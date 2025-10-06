@@ -1,0 +1,72 @@
+/* Text Color Utilities */
+.text-default {
+  color: var(--color-text-default);
+}
+
+.text-strong {
+  color: var(--color-text-strong);
+}
+
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.text-tertiary {
+  color: var(--color-text-tertiary);
+}
+
+.text-on-primary {
+  color: var(--color-on-primary);
+}
+
+.text-on-accent {
+  color: var(--color-on-accent);
+}
+
+/* Destructive Color Utilities */
+.text-destructive {
+  color: var(--color-destructive);
+}
+
+/* Background Color Utilities */
+.bg-background {
+  background-color: var(--color-background);
+}
+
+.bg-surface {
+  background-color: var(--color-surface);
+}
+
+/* Border Color Utilities */
+.border-strong {
+  border-color: var(--color-border-strong);
+}
+
+.border-default {
+  border-color: var(--color-border-default);
+}
+
+.border-secondary {
+  border-color: var(--color-border-secondary);
+}
+
+.border-tertiary {
+  border-color: var(--color-border-tertiary);
+}
+
+/* Divider Utilities */
+.divider-strong {
+  border-top: 1px solid var(--color-divider-strong);
+}
+
+.divider-default {
+  border-top: 1px solid var(--color-divider-default);
+}
+
+.divider-secondary {
+  border-top: 1px solid var(--color-divider-secondary);
+}
+
+.divider-tertiary {
+  border-top: 1px solid var(--color-divider-tertiary);
+}

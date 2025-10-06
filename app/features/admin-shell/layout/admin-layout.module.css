@@ -1,0 +1,304 @@
+.sidebarContainer {
+    --sidebar-width: 260px;
+    --sidebar-px: 12px;
+    --sidebar-scrollbar-width: 6px;
+    --sidebar-scrollbar-border-radius: 8px;
+    --sidebar-branding-size: 32px;
+
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--sidebar-text);
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--sidebar-border);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+.sidebarLight {
+    --sidebar-branding-text-color: var(--color-primary-700);
+    --sidebar-bg: var(--color-primary-50);
+    --sidebar-nav-bg: var(--sidebar-bg);
+    --sidebar-text: var(--color-text-default);
+    --sidebar-text-secondary: var(--color-text-secondary);
+    --sidebar-menu-item-text: var(--color-text-secondary);
+    --sidebar-menu-item-hover-bg: var(--color-primary-200);
+    --sidebar-menu-item-hover-text: var(--color-primary-700);
+    --sidebar-menu-item-active-bg: var(--color-primary-600);
+    --sidebar-menu-item-active-text: white;
+    --sidebar-border: var(--color-gray-200);
+    --sidebar-nav-divider: var(--color-gray-200);
+    --sidebar-divider: var(--color-gray-200);
+    --sidebar-scrollbar-bg: var(--sidebar-bg);
+    --sidebar-scrollbar-thumb: var(--color-gray-300);
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px var(--sidebar-px) 10px;
+    background: var(--sidebar-nav-bg);
+    flex-grow: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sidebar-scrollbar-thumb) var(--sidebar-scrollbar-bg);
+}
+
+.nav::-webkit-scrollbar {
+    width: var(--sidebar-scrollbar-width);
+}
+
+.nav::-webkit-scrollbar-track {
+    background: var(--sidebar-scrollbar-bg);
+    border-radius: var(--sidebar-scrollbar-border-radius);
+}
+
+.nav::-webkit-scrollbar-thumb {
+    background: var(--sidebar-scrollbar-thumb);
+    border-radius: var(--sidebar-scrollbar-border-radius);
+}
+
+.nav::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gray-400);
+}
+
+.navSection {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 0 6px;
+    position: relative;
+}
+
+.navDivider {
+    height: 1px;
+    background: var(--sidebar-nav-divider);
+    margin: 4px 0;
+}
+
+.navSectionHeader {
+    padding: 1px 2px;
+}
+
+.navSectionLabel {
+    color: var(--color-primary-950);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.navSectionItems {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.navItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--sidebar-menu-item-text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    width: 100%;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+    min-height: 28px;
+    border: none;
+    text-align: left;
+    user-select: none;
+}
+
+.navItem:hover {
+    background: var(--sidebar-menu-item-hover-bg);
+    color: var(--sidebar-menu-item-hover-text);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.navItem:global(.active) {
+    background: var(--sidebar-menu-item-active-bg);
+    color: var(--sidebar-menu-item-active-text);
+    position: relative;
+}
+
+.navItemSection {
+    padding-left: calc(8px + 2px);
+}
+
+.navItemLabel {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    flex: 1 1 auto;
+}
+
+.iconNoShrink {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brandingContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 4px var(--sidebar-px);
+    border-bottom: 1px solid var(--sidebar-divider);
+    min-height: 56px;
+    max-height: 56px;
+}
+
+.brandingLogo {
+    height: var(--sidebar-branding-size);
+    width: auto;
+    object-fit: contain;
+}
+
+.brandingTitle {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--sidebar-branding-text-color);
+}
+
+.brandingSubtitle {
+    font-size: 0.875rem;
+    color: var(--sidebar-text-secondary);
+}
+
+.profileContainer {
+    border-bottom: 1px solid var(--sidebar-divider);
+}
+
+.profileTrigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px var(--sidebar-px);
+    background: transparent;
+    color: var(--sidebar-text);
+    border: none;
+    cursor: pointer;
+    transition: background 150ms ease;
+    outline: none;
+    user-select: none;
+}
+
+.profileTrigger:hover {
+    background: var(--sidebar-menu-item-hover-bg);
+}
+
+.profileIcon {
+    flex-shrink: 0;
+}
+
+.profileInfo {
+    flex: 1;
+    text-align: left;
+    min-width: 0;
+}
+
+.profileName {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--sidebar-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profileRole {
+    font-size: 0.75rem;
+    color: var(--sidebar-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.scrollableContent {
+    flex: 1;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sidebar-scrollbar-thumb) var(--sidebar-scrollbar-bg);
+}
+
+.scrollableContent::-webkit-scrollbar {
+    width: var(--sidebar-scrollbar-width);
+}
+
+.scrollableContent::-webkit-scrollbar-track {
+    background: var(--sidebar-scrollbar-bg);
+    border-radius: var(--sidebar-scrollbar-border-radius);
+}
+
+.scrollableContent::-webkit-scrollbar-thumb {
+    background: var(--sidebar-scrollbar-thumb);
+    border-radius: var(--sidebar-scrollbar-border-radius);
+}
+
+.scrollableContent::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gray-400);
+}
+
+.sidebarFooter {
+    padding: 8px var(--sidebar-px);
+    border-top: 1px solid var(--sidebar-divider);
+}
+
+.footerButton {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-destructive-500);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    width: 100%;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+    min-height: 28px;
+    border: none;
+    text-align: left;
+    user-select: none;
+}
+
+.footerButton:hover {
+    background: var(--color-destructive-50);
+    color: var(--color-destructive-600);
+}
+
+.layoutContainer {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.contentArea {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.mainContent {
+    flex: 1;
+    overflow: auto;
+    background-color: var(--color-background);
+}

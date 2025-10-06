@@ -1,0 +1,1 @@
+export const defaultLogoPath = "/branding/logo.png";

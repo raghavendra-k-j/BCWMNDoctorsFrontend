@@ -1,0 +1,37 @@
+{
+  "include": [
+    "**/*",
+    "**/.server/**/*",
+    "**/.client/**/*",
+    ".react-router/types/**/*"
+  ],
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "types": ["node", "vite/client"],
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "rootDirs": [".", "./.react-router/types"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["app/*"],
+      "@/components/*": ["app/ui/components/*"],
+      "@/kit/*": ["app/ui/kit/*"],
+      "@/ui/*": ["app/ui/*"],
+      "@/domain/*": ["app/domain/*"],
+      "@/infra/*": ["app/infra/*"],
+      "@/site/*": ["app/site/*"],
+      "@/admin/*": ["app/admin/*"],
+      "@/patient/*": ["app/patient/*"],
+      "@/core/*": ["app/core/*"],
+      "@/features/*": ["app/features/*"]
+    },
+    "esModuleInterop": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true
+  }
+}

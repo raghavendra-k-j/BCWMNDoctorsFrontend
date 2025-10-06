@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');
+@import "./variables.css";
+@import "./colors.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+		font-family: var(--font-sans);
+	}
+
+	body {
+		font-family: inherit;
+		background-color: var(--color-background);
+		color: var(--color-text-default);
+		margin: 0;
+		padding: 0;
+	}
+
+	/* Custom Scrollbar Styling */
+	::-webkit-scrollbar {
+		width: 12px;
+		height: 12px;
+	}
+
+	::-webkit-scrollbar-button {
+		display: none;
+	}
+
+	::-webkit-scrollbar-track {
+		background: var(--color-background);
+		border-radius: 4px;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background: linear-gradient(135deg, #9ca3af, #6b7280);
+		border-radius: 4px;
+		transition: all 0.3s ease;
+	}
+
+	::-webkit-scrollbar-thumb:hover {
+		background: linear-gradient(135deg, #6b7280, #4b5563);
+		box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+	}
+
+	::-webkit-scrollbar-corner {
+		background: var(--color-background);
+	}
+
+	/* Firefox scrollbar styling */
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: #9ca3af var(--color-background);
+	}
+}
+
+.container {
+	max-width: var(--container-max-width);
+	margin: 0 auto;
+}
+
+/* Geist Variable Font Class */
+/* Usage: Set --geist-weight to a value from 100 to 900 */
+.geist {
+	font-family: 'Geist Sans', sans-serif !important;
+	font-weight: var(--geist-weight, 400);
+}

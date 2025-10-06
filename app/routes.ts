@@ -1,0 +1,38 @@
+import { type RouteConfig, index, route, layout } from "@react-router/dev/routes";
+
+export default [
+    layout("./features/app-shell/shell.tsx", [
+        layout("./features/site-shell/shell.tsx", [
+            index("./features/site/home/page.tsx"),
+            route("about", "./features/site/about/page.tsx"),
+            route("contact", "./features/site/contact/page.tsx"),
+            route("services", "./features/site/services/page.tsx")
+        ]),
+        layout("./features/webapp-shell/shell.tsx", [
+            route("patient", "./features/patient-shell/shell.tsx", [
+                index("./features/patient/home/redirect.tsx"),
+                route("home", "./features/patient/home/page.tsx"),
+                route("appointments", "./features/patient/appointments/page.tsx"),
+                route("profile", "./features/patient/profile/page.tsx")
+            ]),
+            route("admin", "./features/admin-shell/shell.tsx", [
+                index("./features/admin/home/redirect.tsx"),
+                route("home", "./features/admin/home/page.tsx"),
+                route("new-user", "./features/admin/new-user/page.tsx"),
+                route("roles", "./features/admin/roles/page.tsx"),
+                route("users", "./features/admin/users/page.tsx"),
+                route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
+                route("myappointments", "./features/admin/my-appointments/page.tsx"),
+                route("appointments", "./features/admin/appointments/page.tsx"),
+                route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
+                route("patients", "./features/admin/patients/page.tsx", [
+                    route(":patientId", "./features/admin/patients/patient-detail.tsx")
+                ]),
+                route("facilities", "./features/admin/facilities/page.tsx"),
+                route("slots", "./features/admin/slots/page.tsx"),
+                route("new-appointment", "./features/admin/new-appointment/page.tsx"),
+                route("settings", "./features/admin/settings/page.tsx")
+            ])
+        ])
+    ])
+] satisfies RouteConfig;
