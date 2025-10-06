@@ -157,10 +157,32 @@ Contains reusable UI components that can be easily copied to other applications:
 - **Kit**: Application-specific components (not easily copyable)
 - **Utils**: UI-only utilities (styling helpers, etc.)
 
+#### Component Libraries & Dependencies
+- **ShadCN UI**: Copy components directly from the website for maximum flexibility
+- **Radix UI**: Used for primitives and low-level component foundations
+- **Philosophy**: Choose popular, version-independent libraries that can be copied directly
+- **Benefits**: No React version constraints, modern, easily customizable, avoid upgrade/downgrade issues
+- **Icon Libraries**:
+  - **Lucide React Icons**: Primary icon library with tree shaking support
+  - **React Icons**: Additional icon package with tree shaking support
+- **Library Selection Criteria**:
+  - Supports tree shaking for optimal bundle size
+  - Stable and widely used by other applications
+  - Won't break the application with updates
+  - Only add when necessary - avoid unnecessary dependencies
+
 ### Styles Folder
 Global CSS files kept at the root level for easy access:
 - **Why not in UI**: Practicality over strict organization rules
 - **Contents**: Colors, globals, variables, component-specific styles
+
+#### Styling Approach
+- **Tailwind CSS**: Primary styling framework for utility-first CSS
+- **Minimal Design Tokens**: Only essential tokens defined (primary colors, text colors, borders, dividers)
+- **Token Location**: Base design tokens in `variables.css` file
+- **Tailwind Integration**: Uses Tailwind's suggested design tokens and utilities
+- **Responsive Design**: Built-in Tailwind breakpoints for responsive behavior
+- **Custom Breakpoints**: Added only when specific screen requirements demand them
 
 ### Infra Folder
 Handles external service integrations and infrastructure concerns:
