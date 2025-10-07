@@ -6,7 +6,13 @@ export default [
             index("./features/site/home/page.tsx"),
             route("about", "./features/site/about/page.tsx"),
             route("contact", "./features/site/contact/page.tsx"),
-            route("services", "./features/site/services/page.tsx")
+            route("services", "./features/site/services/page.tsx"),
+            route("design", "./features/design/shell/shell.tsx", [
+                route("button", "./features/design/button/page.tsx"),
+                route("input", "./features/design/input/page.tsx"),
+                route("button-group", "./features/design/button-group/page.tsx"),
+                route("input-group", "./features/design/input-group/page.tsx")
+            ])
         ]),
         layout("./features/webapp-shell/shell.tsx", [
             route("patient", "./features/patient-shell/shell.tsx", [

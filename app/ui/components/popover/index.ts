@@ -1,3 +1,3 @@
-export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./Popover"
-export { EasyPopover, EasyPopoverItem } from "./EasyPopover"
-export type { EasyPopoverProps, EasyPopoverItemProps } from "./EasyPopover"
+export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./popover"
+export { EasyPopover, EasyPopoverItem } from "./easy-popover"
+export type { EasyPopoverProps, EasyPopoverItemProps } from "./easy-popover"

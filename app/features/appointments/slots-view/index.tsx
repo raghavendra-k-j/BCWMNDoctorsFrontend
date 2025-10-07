@@ -1,31 +1,28 @@
-import React from "react";
 import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
 import {
     Calendar,
-    Clock,
-    Search,
-    Filter,
+    Check,
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
-    Plus,
-    X,
-    Check,
-    Settings,
     ChevronUp,
-    ChevronDown,
-    LayoutGrid,
+    Clock,
+    Filter,
+    Plus,
     Rows3,
-    Table
+    Search,
+    Table,
+    X
 } from "lucide-react";
+import React from "react";
 import { NotionCalendarView } from "./calendar-view";
 import type {
-    Doctor,
-    TimeSlot,
-    Service,
     AppointmentSlotsFilter,
     AppointmentSlotsProps,
-    CalendarView
+    CalendarView,
+    Doctor,
+    TimeSlot
 } from "./types";
 
 export function AppointmentSlots({

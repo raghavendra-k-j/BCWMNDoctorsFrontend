@@ -3,7 +3,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "./Popover"
+} from "./popover"
 import { cn } from "@/ui/utils/cn"
 
 export interface EasyPopoverItemProps {

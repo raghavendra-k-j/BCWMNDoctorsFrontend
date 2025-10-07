@@ -1,6 +1,8 @@
+/* Tailwind Sematic Tokens */
 @theme {
   --font-sans: "Geist Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-    /* Primary Colors */
+
+  /* Primary Colors */
   --color-primary-50: var(--color-sky-50);
   --color-primary-100: var(--color-sky-100);
   --color-primary-200: var(--color-sky-200);
@@ -14,21 +16,7 @@
   --color-primary-950: var(--color-sky-950);
   --color-primary: var(--color-sky-600);
 
-  /* Accent Colors */
-  --color-accent-50: var(--color-fuchsia-50);
-  --color-accent-100: var(--color-fuchsia-100);
-  --color-accent-200: var(--color-fuchsia-200);
-  --color-accent-300: var(--color-fuchsia-300);
-  --color-accent-400: var(--color-fuchsia-400);
-  --color-accent-500: var(--color-fuchsia-500);
-  --color-accent-600: var(--color-fuchsia-600);
-  --color-accent-700: var(--color-fuchsia-700);
-  --color-accent-800: var(--color-fuchsia-800);
-  --color-accent-900: var(--color-fuchsia-900);
-  --color-accent-950: var(--color-fuchsia-950);
-  --color-accent: var(--color-fuchsia-500);
-
-  /* Error/Destructive Colors */
+  /* Semantic Colors */
   --color-error-50: var(--color-red-50);
   --color-error-100: var(--color-red-100);
   --color-error-200: var(--color-red-200);
@@ -42,7 +30,6 @@
   --color-error-950: var(--color-red-950);
   --color-error: var(--color-red-500);
 
-  /* Destructive Colors (alias for error) */
   --color-destructive-50: var(--color-red-50);
   --color-destructive-100: var(--color-red-100);
   --color-destructive-200: var(--color-red-200);
@@ -56,21 +43,19 @@
   --color-destructive-950: var(--color-red-950);
   --color-destructive: var(--color-red-500);
 
-  /* Success Colors */
-  --color-success-50: var(--color-green-50);
-  --color-success-100: var(--color-green-100);
-  --color-success-200: var(--color-green-200);
-  --color-success-300: var(--color-green-300);
-  --color-success-400: var(--color-green-400);
-  --color-success-500: var(--color-green-500);
-  --color-success-600: var(--color-green-600);
-  --color-success-700: var(--color-green-700);
-  --color-success-800: var(--color-green-800);
-  --color-success-900: var(--color-green-900);
-  --color-success-950: var(--color-green-950);
-  --color-success: var(--color-green-500);
+  --color-success-50: var(--color-emerald-50);
+  --color-success-100: var(--color-emerald-100);
+  --color-success-200: var(--color-emerald-200);
+  --color-success-300: var(--color-emerald-300);
+  --color-success-400: var(--color-emerald-400);
+  --color-success-500: var(--color-emerald-500);
+  --color-success-600: var(--color-emerald-600);
+  --color-success-700: var(--color-emerald-700);
+  --color-success-800: var(--color-emerald-800);
+  --color-success-900: var(--color-emerald-900);
+  --color-success-950: var(--color-emerald-950);
+  --color-success: var(--color-emerald-500);
 
-  /* Neutral Colors */
   --color-neutral-50: var(--color-gray-50);
   --color-neutral-100: var(--color-gray-100);
   --color-neutral-200: var(--color-gray-200);
@@ -86,23 +71,27 @@
 }
 
 
+/* Base Tokens */
 :root {
   --container-max-width: 1200px;
 
-  /* Neutral Colors */
-  --color-background: white;
-  --color-surface: white;
+  /* Layout Colors */
+  --color-background: var(--color-white);
+  --color-surface: var(--color-white);
+
+  /* Text Colors */
   --color-text-strong: var(--color-gray-900);
   --color-text-default: var(--color-gray-800);
   --color-text-secondary: var(--color-gray-600);
   --color-text-tertiary: var(--color-gray-400);
 
-  /* Borders and Dividers */
+  /* Border Colors */
   --color-border-strong: var(--color-gray-400);
   --color-border-default: var(--color-gray-300);
   --color-border-secondary: var(--color-gray-200);
   --color-border-tertiary: var(--color-gray-100);
 
+  /* Divider Colors */
   --color-divider-strong: var(--color-gray-400);
   --color-divider-default: var(--color-gray-300);
   --color-divider-secondary: var(--color-gray-200);
@@ -110,15 +99,38 @@
 
   /* On Colors */
   --color-on-primary: white;
-  --color-on-accent: white;
   --color-on-error: white;
   --color-on-destructive: white;
   --color-on-success: white;
 
+  /* Scrollbar */
+  --scrollbar-thumb-bg: linear-gradient(135deg, #9ca3af, #6b7280);
+  --scrollbar-thumb-hover-bg: linear-gradient(135deg, #6b7280, #4b5563);
+  --scrollbar-thumb-color: #9ca3af;
+}
 
+
+/* Component Specific Tokens */
+:root {
+  /* Input/TextArea/Select or Similar Component Tokens */
+  --input-bg: var(--color-surface);
+  --input-bg-disabled: var(--color-neutral-100);
+  --input-placeholder: var(--color-text-tertiary);
+  --input-text: var(--color-text-default);
+  --input-radius: 6px;
+  --input-border: var(--color-border-default);
+  --input-focus-ring: var(--color-primary);
+  --input-focus-ring-offset: 2px;
+  --input-shadow: var(--shadow-xs);
+  --button-shadow: var(--shadow-xs);
+  --button-radius: 6px;
+
+
+
+  /* Overlays */
   --dialog-backdrop: rgba(0, 0, 0, 0.5);
 
-  /* Component Design Tokens */
+  /* Component Tokens */
   --dropdown-min-width: 200px;
   --dropdown-border-radius: 6px;
   --dropdown-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
@@ -129,7 +141,6 @@
   --dropdown-item-focus-bg: var(--color-neutral-100);
   --dropdown-separator-margin: 4px;
 
-  /* Popover Design Tokens */
   --popover-border-radius: 8px;
   --popover-border-color: var(--color-gray-200);
 }

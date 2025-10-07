@@ -16,8 +16,6 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["app/*"],
-      "@/components/*": ["app/ui/components/*"],
-      "@/kit/*": ["app/ui/kit/*"],
       "@/ui/*": ["app/ui/*"],
       "@/domain/*": ["app/domain/*"],
       "@/infra/*": ["app/infra/*"],
