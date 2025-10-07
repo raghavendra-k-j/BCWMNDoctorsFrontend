@@ -1,6 +1,6 @@
 /* Tailwind Sematic Tokens */
 @theme {
-  --font-sans: "Geist Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-sans: "Geist", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
 
   /* Primary Colors */
   --color-primary-50: var(--color-sky-50);
@@ -86,16 +86,10 @@
   --color-text-tertiary: var(--color-gray-400);
 
   /* Border Colors */
-  --color-border-strong: var(--color-gray-400);
-  --color-border-default: var(--color-gray-300);
-  --color-border-secondary: var(--color-gray-200);
-  --color-border-tertiary: var(--color-gray-100);
-
-  /* Divider Colors */
-  --color-divider-strong: var(--color-gray-400);
-  --color-divider-default: var(--color-gray-300);
-  --color-divider-secondary: var(--color-gray-200);
-  --color-divider-tertiary: var(--color-gray-100);
+  --color-border-strong: var(--color-gray-300);
+  --color-border-default: var(--color-gray-200);
+  --color-border-secondary: var(--color-gray-100);
+  --color-border-tertiary: var(--color-gray-50);
 
   /* On Colors */
   --color-on-primary: white;

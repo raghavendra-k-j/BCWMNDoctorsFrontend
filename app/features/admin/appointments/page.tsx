@@ -3,9 +3,10 @@ import { useNavigate } from "react-router";
 import { AppointmentsContext } from "./context";
 import { AppointmentsStore } from "./store";
 import { Button } from "@/ui/components/button";
+import { Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { Calendar, Clock, User, Search, Plus, Filter, List, Grid3X3 } from "lucide-react";
 import { AppointmentSlots } from "@/features/appointments/slots-view";
-import type { Doctor, Service, TimeSlot, Holiday } from "@/features/appointments/slots-view/exports";
+import type { Doctor, TimeSlot } from "@/features/appointments/slots-view/exports";
 import { SlotStatus } from "@/features/appointments/slots-view/exports";
 
 type ViewType = 'list' | 'slots';
@@ -90,11 +91,11 @@ export default function AppointmentsPage() {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'confirmed': return 'bg-green-100 text-green-800';
-            case 'pending': return 'bg-yellow-100 text-yellow-800';
-            case 'completed': return 'bg-blue-100 text-blue-800';
-            case 'cancelled': return 'bg-red-100 text-red-800';
-            default: return 'bg-gray-100 text-gray-800';
+            case 'confirmed': return 'bg-success-100 text-success-800';
+            case 'pending': return 'bg-neutral-100 text-neutral-800';
+            case 'completed': return 'bg-primary-100 text-primary-800';
+            case 'cancelled': return 'bg-error-100 text-error-800';
+            default: return 'bg-neutral-100 text-neutral-800';
         }
     };
 
@@ -124,14 +125,14 @@ export default function AppointmentsPage() {
             </div>
 
             {/* Appointments List */}
-            <div className="bg-white rounded-lg border border-secondary overflow-hidden">
+            <div className="bg-surface rounded-lg border border-secondary overflow-hidden">
                 <div className="px-6 py-4 border-b border-secondary">
                     <h2 className="text-lg font-semibold text-strong">Appointments</h2>
                 </div>
 
                 <div className="divide-y divide-secondary">
                     {appointments.map((appointment) => (
-                        <div key={appointment.id} className="p-6 hover:bg-gray-50 transition-colors">
+                        <div key={appointment.id} className="p-6 hover:bg-neutral-50 transition-colors">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-4">
                                     <div className="flex items-center gap-3">
@@ -283,30 +284,18 @@ export default function AppointmentsPage() {
                 </div>
 
                 {/* View Toggle Tabs */}
-                <div className="flex items-center gap-1 p-1 bg-gray-100 rounded-lg w-fit">
-                    <button
-                        onClick={() => setActiveView('list')}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                            activeView === 'list'
-                                ? 'bg-white text-primary shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
-                        }`}
-                    >
-                        <List className="w-4 h-4" />
-                        List View
-                    </button>
-                    <button
-                        onClick={() => setActiveView('slots')}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                            activeView === 'slots'
-                                ? 'bg-white text-primary shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
-                        }`}
-                    >
-                        <Grid3X3 className="w-4 h-4" />
-                        Availability Slots
-                    </button>
-                </div>
+                <Tabs value={activeView} onValueChange={(value) => setActiveView(value as ViewType)} className="w-fit">
+                    <TabsList>
+                        <TabsTrigger value="list" className="flex items-center gap-2">
+                            <List className="w-4 h-4" />
+                            List View
+                        </TabsTrigger>
+                        <TabsTrigger value="slots" className="flex items-center gap-2">
+                            <Grid3X3 className="w-4 h-4" />
+                            Availability Slots
+                        </TabsTrigger>
+                    </TabsList>
+                </Tabs>
 
                 {/* Content based on active view */}
                 {activeView === 'list' ? renderListView() : renderSlotsView()}

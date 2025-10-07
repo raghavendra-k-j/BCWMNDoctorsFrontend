@@ -90,6 +90,13 @@ export class AdminLayoutStore {
                     actionType: NavItemActionType.LINK,
                     data: "/admin/appointments",
                 }),
+                new NavItem({
+                    id: "availability-calendar",
+                    label: "Practitioners Calendar",
+                    icon: Clock,
+                    actionType: NavItemActionType.LINK,
+                    data: "/admin/availability-calendar",
+                }),
             ],
         });
 

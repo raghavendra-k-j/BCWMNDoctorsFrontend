@@ -53,8 +53,12 @@ export class DataState<Data> {
         return this.stateValue === DataStatus.ERROR;
     }
 
-    get value(): Data | null {
-        return this.dataValue;
+    get value(): Data {
+        return this.dataValue!;
+    }
+
+    get error(): AppError {
+        return this.errorValue!;
     }
 
     getErrorOrThrow(): AppError {

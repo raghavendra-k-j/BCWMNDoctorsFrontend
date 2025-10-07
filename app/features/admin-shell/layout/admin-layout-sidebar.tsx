@@ -14,7 +14,7 @@ function SidebarBranding() {
     return (
         <div className={styles.brandingContainer}>
             <img src={defaultLogoPath} alt="Logo" className={styles.brandingLogo} />
-            <div className={styles.brandingTitle}>ARYAMBA</div>
+            <div className={styles.brandingTitle}>Aryamba</div>
         </div>
     );
 }

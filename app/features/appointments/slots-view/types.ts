@@ -1,145 +1,90 @@
+// Simplified data structure for doctor availability
 export interface Doctor {
     id: string;
     name: string;
     specialty: string;
     avatar?: string;
-    services: string[];
-    color?: string; // For calendar view
+    color?: string; // For visual distinction
 }
 
-// Enum for different slot states
+// Slot status with semantic colors
 export enum SlotStatus {
-    FREE = 'free',                 // Available for booking - white/default
-    BUSY = 'busy',                 // Booked appointment - doctor's color
-    UNAVAILABLE = 'unavailable',   // Doctor not available - gray
-    BREAK = 'break',               // Break time - yellow
-    HOLIDAY = 'holiday',           // Holiday - red/pink
-    WEEKEND = 'weekend'            // Weekend - light blue (if doctor works)
+    AVAILABLE = 'available',     // Free/Open - Emerald/Green
+    BOOKED = 'booked',           // Already booked - Blue
+    UNAVAILABLE = 'unavailable'  // Break/Not available - Amber
 }
 
-export interface Holiday {
-    id: string;
-    date: string; // YYYY-MM-DD format
-    name: string;
-    description?: string;
-    recurring?: boolean; // If true, repeats every year
-}
-
+// Time slot with continuous duration support
 export interface TimeSlot {
-    time: string;
-    date: string;
-    doctorId: string;
-    status: SlotStatus;
-    booking?: {
-        id: string;
-        patientName: string;
-        purpose: string;
-        appointmentStatus: 'completed' | 'registered' | 'vital_sign_required' | 'cancelled';
-        duration?: number; // in minutes
-        startTime?: string;
-        endTime?: string;
-    };
-    reason?: string; // For unavailable/break/holiday - reason text
-}
-
-export interface Service {
     id: string;
-    name: string;
-    description?: string;
+    doctorId: string;
+    date: string; // YYYY-MM-DD format
+    startTime: string; // In minutes from midnight (e.g., 540 = 9:00 AM)
+    endTime: string; // In minutes from midnight (e.g., 600 = 10:00 AM)
+    status: SlotStatus;
+    patientName?: string; // For booked slots
+    purpose?: string; // For booked slots
+    reason?: string; // For unavailable slots (e.g., "Lunch Break", "Meeting")
 }
 
-export type CalendarView = 'day' | 'week';
-
-export interface AppointmentSlotsFilter {
-    searchQuery: string;
-    selectedServices: string[];
-    selectedDoctors: string[];
-    dateRange: {
-        start: Date;
-        end: Date;
-    };
-    timeRange: {
-        start: string;
-        end: string;
-    };
-    showAdvancedFilters: boolean;
-}
-
+// Props for the simplified slots view
 export interface AppointmentSlotsProps {
     doctors: Doctor[];
-    services: Service[];
     slots: TimeSlot[];
-    holidays: Holiday[];
     selectedDate: Date;
-    onDateChange: (date: Date) => void;
-    onSlotSelect?: (slot: TimeSlot) => void;
-    onAddAppointment?: (doctorId: string, timeSlot: string, date: string) => void;
+    onSlotClick?: (slot: TimeSlot) => void;
     className?: string;
-    showFilters?: boolean;
-    showDateSelector?: boolean;
-    showSearch?: boolean;
-    timeSlots?: string[];
-    compact?: boolean;
-    view?: CalendarView;
-    onViewChange?: (view: CalendarView) => void;
-    doctorsPerPage?: number; // For pagination
+    intervalMinutes?: number; // Time interval for grid lines (default: 30)
+    startHour?: number; // Start hour of day (default: 8)
+    endHour?: number; // End hour of day (default: 18)
 }
 
 // Helper functions
-export function isWeekend(date: Date): boolean {
-    const day = date.getDay();
-    return day === 0 || day === 6; // Sunday or Saturday
+export function minutesToTime(minutes: number): string {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    const period = hours >= 12 ? 'PM' : 'AM';
+    const displayHours = hours > 12 ? hours - 12 : hours === 0 ? 12 : hours;
+    return `${displayHours}:${mins.toString().padStart(2, '0')} ${period}`;
 }
 
-export function isHoliday(date: Date, holidays: Holiday[]): Holiday | null {
-    if (!holidays || !Array.isArray(holidays)) {
-        return null;
+export function timeToMinutes(time: string): number {
+    const [hourMin, period] = time.split(' ');
+    const [hours, minutes] = hourMin.split(':').map(Number);
+    let totalMinutes = minutes;
+    
+    if (period === 'PM' && hours !== 12) {
+        totalMinutes += (hours + 12) * 60;
+    } else if (period === 'AM' && hours === 12) {
+        totalMinutes += 0;
+    } else {
+        totalMinutes += hours * 60;
     }
-    const dateStr = date.toISOString().split('T')[0];
-    return holidays.find(h => {
-        if (h.recurring) {
-            // Compare month-day only for recurring holidays
-            const holidayMonthDay = h.date.substring(5); // MM-DD
-            const currentMonthDay = dateStr.substring(5);
-            return holidayMonthDay === currentMonthDay;
-        }
-        return h.date === dateStr;
-    }) || null;
+    
+    return totalMinutes;
 }
 
-export function getSlotStatusColor(status: SlotStatus, doctorColor?: string): string {
+export function getSlotStatusColor(status: SlotStatus): string {
     switch (status) {
-        case SlotStatus.FREE:
-            return 'bg-white hover:bg-blue-50 border-gray-200 text-gray-600 hover:border-blue-300';
-        case SlotStatus.BUSY:
-            return doctorColor || 'bg-blue-500/10 text-blue-700 border-blue-500/20 hover:bg-blue-500/20';
+        case SlotStatus.AVAILABLE:
+            return 'bg-success-100 border-success-300 text-success-800';
+        case SlotStatus.BOOKED:
+            return 'bg-primary-100 border-primary-300 text-primary-800';
         case SlotStatus.UNAVAILABLE:
-            return 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed';
-        case SlotStatus.BREAK:
-            return 'bg-yellow-50 text-yellow-700 border-yellow-200';
-        case SlotStatus.HOLIDAY:
-            return 'bg-red-50 text-red-600 border-red-200';
-        case SlotStatus.WEEKEND:
-            return 'bg-blue-50 text-blue-600 border-blue-200';
+            return 'bg-neutral-200 border-neutral-400 text-neutral-700';
         default:
-            return 'bg-white border-gray-200';
+            return 'bg-neutral-100 border-neutral-300';
     }
 }
 
-export function getSlotStatusLabel(status: SlotStatus, holiday?: Holiday): string {
+export function getSlotStatusLabel(status: SlotStatus): string {
     switch (status) {
-        case SlotStatus.FREE:
+        case SlotStatus.AVAILABLE:
             return 'Available';
-        case SlotStatus.BUSY:
+        case SlotStatus.BOOKED:
             return 'Booked';
         case SlotStatus.UNAVAILABLE:
             return 'Unavailable';
-        case SlotStatus.BREAK:
-            return 'Break';
-        case SlotStatus.HOLIDAY:
-            return holiday?.name || 'Holiday';
-        case SlotStatus.WEEKEND:
-            return 'Weekend';
         default:
             return '';
     }

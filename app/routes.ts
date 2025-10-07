@@ -30,6 +30,7 @@ export default [
                 route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
                 route("myappointments", "./features/admin/my-appointments/page.tsx"),
                 route("appointments", "./features/admin/appointments/page.tsx"),
+                route("availability-calendar", "./features/admin/availability-calendar/page.tsx"),
                 route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
                 route("patients", "./features/admin/patients/page.tsx", [
                     route(":patientId", "./features/admin/patients/patient-detail.tsx")
