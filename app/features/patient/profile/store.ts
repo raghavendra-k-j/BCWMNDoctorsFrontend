@@ -4,7 +4,7 @@ export class PatientProfileStore {
 
     constructor() {
         makeObservable(this, {
-
+            
         });
     }
 }

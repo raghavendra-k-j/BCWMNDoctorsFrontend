@@ -1,9 +1,9 @@
-import React from "react";
+import React, { useRef } from "react";
 import { PatientProfileContext } from "./context";
 import { PatientProfileStore } from "./store";
 
 export default function PatientProfilePage() {
-    const storeRef = React.useRef<PatientProfileStore | null>(null);
+    const storeRef = useRef<PatientProfileStore | null>(null);
 
     if (!storeRef.current) {
         storeRef.current = new PatientProfileStore();

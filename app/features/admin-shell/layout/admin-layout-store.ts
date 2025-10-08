@@ -14,18 +14,23 @@ import { BaseNavItem, NavItem, NavItemActionType, NavSection, NavDivider } from 
 import { makeObservable } from "mobx";
 import type { SessionStore } from "../../session/store";
 import type { AdminUser } from "@/domain/common/models/admin-user";
+import { getAdminLoginPath } from "@/ui/utils/auth-nav-util";
+import type { NavigateFunction } from "react-router";
 
 
 type AdminLayoutStoreProps = {
     sessionStore: SessionStore;
+    navigate: NavigateFunction;
 }
 
 export class AdminLayoutStore {
     items: BaseNavItem[] = [];
     sessionStore: SessionStore;
+    navigate: NavigateFunction;
 
-    constructor({ sessionStore }: AdminLayoutStoreProps) {
+    constructor({ sessionStore, navigate }: AdminLayoutStoreProps) {
         this.sessionStore = sessionStore;
+        this.navigate = navigate;
         this.items = this.initItems();
         makeObservable(this, {});
     }
@@ -47,7 +52,8 @@ export class AdminLayoutStore {
     };
 
     onLogout = () => {
-        console.log("Logout");
+        this.sessionStore.updateSession({ currentUser: null, authToken: null });
+        this.navigate(getAdminLoginPath());
     };
 
     private initItems(): BaseNavItem[] {
@@ -96,6 +102,13 @@ export class AdminLayoutStore {
                     icon: Clock,
                     actionType: NavItemActionType.LINK,
                     data: "/admin/availability-calendar",
+                }),
+                new NavItem({
+                    id: "my-availability",
+                    label: "My Availability",
+                    icon: Calendar,
+                    actionType: NavItemActionType.LINK,
+                    data: "/admin/my-availability",
                 }),
             ],
         });

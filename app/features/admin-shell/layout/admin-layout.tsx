@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useNavigate } from "react-router";
 import { AdminLayoutSidebar } from "./admin-layout-sidebar";
 import { AdminLayoutContext } from "./admin-layout-context";
 import { AdminLayoutStore } from "./admin-layout-store";
@@ -11,10 +12,12 @@ interface AdminLayoutProps {
 
 export function AdminLayout({ children }: AdminLayoutProps) {
     const sessionStore = useSessionStore();
+    const navigate = useNavigate();
     const storeRef = useRef<AdminLayoutStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new AdminLayoutStore({
             sessionStore: sessionStore,
+            navigate: navigate,
         });
     }
     

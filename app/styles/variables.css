@@ -68,12 +68,18 @@
   --color-neutral-900: var(--color-gray-900);
   --color-neutral-950: var(--color-gray-950);
   --color-neutral: var(--color-gray-500);
+
+  --color-muted-foreground: var(--color-gray-500);
 }
 
 
 /* Base Tokens */
 :root {
   --container-max-width: 1200px;
+
+  /* Base Colors */
+  --color-white: #ffffff;
+  --color-black: #000000;
 
   /* Layout Colors */
   --color-background: var(--color-white);
@@ -84,6 +90,7 @@
   --color-text-default: var(--color-gray-800);
   --color-text-secondary: var(--color-gray-600);
   --color-text-tertiary: var(--color-gray-400);
+  --color-muted-foreground: var(--color-gray-500);
 
   /* Border Colors */
   --color-border-strong: var(--color-gray-300);

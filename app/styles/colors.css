@@ -15,6 +15,10 @@
   color: var(--color-text-tertiary);
 }
 
+.text-muted-foreground {
+  color: var(--color-muted-foreground);
+}
+
 .text-destructive {
   color: var(--color-destructive);
 }
@@ -58,6 +62,11 @@
 
 .border-tertiary {
   border-color: var(--color-border-tertiary);
+}
+
+/* Background Colors for Borders */
+.bg-border-default {
+  background-color: var(--color-border-default);
 }
 
 /* Dividers */

@@ -27,8 +27,9 @@ const InputGroupAddon = React.forwardRef<HTMLDivElement, InputGroupAddonProps>(
   ({ className, align = "inline-start", ...props }, ref) => (
     <div
       ref={ref}
+      data-align={align}
       className={cn(
-        "flex shrink-0 items-center",
+        "flex shrink-0 items-center gap-1 text-muted-foreground pointer-events-none [&_button]:pointer-events-auto",
         {
           "absolute inset-y-0 start-0 ps-3": align === "inline-start",
           "absolute inset-y-0 end-0 pe-3": align === "inline-end",
@@ -64,14 +65,16 @@ const InputGroupButton = React.forwardRef<HTMLButtonElement, InputGroupButtonPro
 InputGroupButton.displayName = "InputGroupButton"
 
 const InputGroupInput = React.forwardRef<HTMLInputElement, React.ComponentProps<typeof Input>>(
-  ({ className, ...props }, ref) => (
-    <Input
-      ref={ref}
-      data-slot="input-group-control"
-      className={cn("flex-1", className)}
-      {...props}
-    />
-  )
+  ({ className, ...props }, ref) => {
+    return (
+      <Input
+        ref={ref}
+        data-slot="input-group-control"
+        className={cn(className)}
+        {...props}
+      />
+    )
+  }
 )
 InputGroupInput.displayName = "InputGroupInput"
 

@@ -1,10 +1,21 @@
+import { useRef } from "react";
 import { Outlet } from "react-router";
+import { AppContext } from "./context";
+import { AppStore } from "./store";
 import { SessionProvider } from "../session/provider";
 
 export default function AppShell() {
+    const storeRef = useRef<AppStore | null>(null);
+
+    if (!storeRef.current) {
+        storeRef.current = new AppStore();
+    }
+
     return (
-        <SessionProvider>
-            <Outlet />
-        </SessionProvider>
+        <AppContext.Provider value={storeRef.current}>
+            <SessionProvider>
+                <Outlet />
+            </SessionProvider>
+        </AppContext.Provider>
     );
 }

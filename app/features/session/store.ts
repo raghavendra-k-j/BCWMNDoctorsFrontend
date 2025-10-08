@@ -16,24 +16,7 @@ export class SessionStore {
             _authToken: observable.ref,
             updateSession: action,
         });
-        this.initDummyUser();
     }
-
-    initDummyUser() {
-        this._currentUser = new AdminUser({
-            id: 1,
-            userType: UserRoleType.ADMIN,
-            email: "dr.shivaram@gmail.com",
-            firstName: "Shivaram",
-            lastName: "Rajgopal",
-            role: new UserRole({
-                id: 1,
-                name: "Doctor",
-            })
-        });
-    }
-
-
     get currentUser(): CurrentUser {
         return this._currentUser!;
     }
@@ -51,9 +34,9 @@ export class SessionStore {
         return this._authToken!;
     }
 
-    updateSession({ currentUser, authToken }: { currentUser: CurrentUser; authToken: AuthToken }) {
-        this._currentUser = currentUser;
-        this._authToken = authToken;
+    updateSession({ currentUser, authToken }: { currentUser?: CurrentUser | null; authToken?: AuthToken | null }) {
+        if (currentUser !== undefined) this._currentUser = currentUser;
+        if (authToken !== undefined) this._authToken = authToken;
     }
 
 }

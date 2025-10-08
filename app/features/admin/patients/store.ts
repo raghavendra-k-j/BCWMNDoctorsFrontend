@@ -43,6 +43,8 @@ export class PatientsStore {
     searchQuery: string = '';
     sortBy: 'name' | 'lastVisit' | 'registrationDate' | 'totalVisits' = 'name';
     sortOrder: 'asc' | 'desc' = 'asc';
+    currentPage: number = 1;
+    pageSize: number = 10;
 
     constructor() {
         makeObservable(this, {
@@ -51,12 +53,18 @@ export class PatientsStore {
             searchQuery: observable,
             sortBy: observable,
             sortOrder: observable,
+            currentPage: observable,
+            pageSize: observable,
             filteredPatients: computed,
+            paginatedPatients: computed,
+            totalPages: computed,
             patientStats: computed,
             recentPatients: computed,
             setFilter: action,
             setSearchQuery: action,
             setSort: action,
+            setPage: action,
+            setPageSize: action,
             loadPatients: action,
         });
 
@@ -128,6 +136,16 @@ export class PatientsStore {
         return filtered;
     }
 
+    get paginatedPatients(): Patient[] {
+        const startIndex = (this.currentPage - 1) * this.pageSize;
+        const endIndex = startIndex + this.pageSize;
+        return this.filteredPatients.slice(startIndex, endIndex);
+    }
+
+    get totalPages(): number {
+        return Math.ceil(this.filteredPatients.length / this.pageSize);
+    }
+
     get patientStats() {
         const total = this.patients.length;
         const active = this.patients.filter(p => p.status === 'active').length;
@@ -174,6 +192,15 @@ export class PatientsStore {
             this.sortBy = sortBy;
             this.sortOrder = 'asc';
         }
+    }
+
+    setPage(page: number) {
+        this.currentPage = page;
+    }
+
+    setPageSize(size: number) {
+        this.pageSize = size;
+        this.currentPage = 1; // Reset to first page when changing page size
     }
 
     loadPatients() {

@@ -11,10 +11,14 @@ export default [
                 route("button", "./features/design/button/page.tsx"),
                 route("input", "./features/design/input/page.tsx"),
                 route("button-group", "./features/design/button-group/page.tsx"),
-                route("input-group", "./features/design/input-group/page.tsx")
+                route("input-group", "./features/design/input-group/page.tsx"),
+                route("mobx-example", "./features/design/mobx-example/page.tsx")
             ])
         ]),
         layout("./features/webapp-shell/shell.tsx", [
+            route("admin-login", "./features/auth/admin-login/page.tsx"),
+            route("forgot-password", "./features/auth/forgot-password/page.tsx"),
+            route("reset-password", "./features/auth/reset-password/page.tsx"),
             route("patient", "./features/patient-shell/shell.tsx", [
                 index("./features/patient/home/redirect.tsx"),
                 route("home", "./features/patient/home/page.tsx"),
@@ -26,19 +30,20 @@ export default [
                 route("home", "./features/admin/home/page.tsx"),
                 route("new-user", "./features/admin/new-user/page.tsx"),
                 route("roles", "./features/admin/roles/page.tsx"),
-                route("users", "./features/admin/users/page.tsx"),
+                route("users", "./features/admin/users/page.tsx", [
+                    route(":userId/availability", "./features/admin/availability-mgmt/page.tsx")
+                ]),
                 route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
                 route("myappointments", "./features/admin/my-appointments/page.tsx"),
                 route("appointments", "./features/admin/appointments/page.tsx"),
                 route("availability-calendar", "./features/admin/availability-calendar/page.tsx"),
                 route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
-                route("patients", "./features/admin/patients/page.tsx", [
-                    route(":patientId", "./features/admin/patients/patient-detail.tsx")
-                ]),
+                route("patients", "./features/admin/patients/page.tsx"),
                 route("facilities", "./features/admin/facilities/page.tsx"),
                 route("slots", "./features/admin/slots/page.tsx"),
                 route("new-appointment", "./features/admin/new-appointment/page.tsx"),
-                route("settings", "./features/admin/settings/page.tsx")
+                route("settings", "./features/admin/settings/page.tsx"),
+                route("my-availability", "./features/admin/my-availability/page.tsx")
             ])
         ])
     ])

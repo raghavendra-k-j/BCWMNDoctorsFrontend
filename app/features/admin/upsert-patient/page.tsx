@@ -3,77 +3,24 @@ import { observer } from 'mobx-react-lite';
 import { UpsertPatientContext, useUpsertPatientStore } from "./context";
 import { UpsertPatientStore } from "./store";
 import { Button } from "@/ui/components/button";
+import { Input } from "@/ui/components/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/ui/components/select";
+import { DatePicker } from '@/ui/components/date-picker';
 import { useNavigate } from 'react-router';
 import {
     ArrowLeft,
-    User,
-    Phone,
-    MapPin,
-    Heart,
-    CreditCard,
     Save,
     X,
-    CheckCircle,
     AlertCircle
 } from "lucide-react";
-
-const FormField = ({
-    label,
-    type = "text",
-    value,
-    onChange,
-    error,
-    placeholder,
-    required = false,
-    options
-}: {
-    label: string;
-    type?: string;
-    value: string;
-    onChange: (value: string) => void;
-    error?: string;
-    placeholder?: string;
-    required?: boolean;
-    options?: { value: string; label: string }[];
-}) => {
-    const baseInputClasses = "w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent";
-    const errorClasses = error ? "border-red-300 focus:ring-red-500" : "border-gray-300";
-
-    return (
-        <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-                {label} {required && <span className="text-red-500">*</span>}
-            </label>
-            {type === "select" ? (
-                <select
-                    value={value}
-                    onChange={(e) => onChange(e.target.value)}
-                    className={`${baseInputClasses} ${errorClasses}`}
-                >
-                    {options?.map(option => (
-                        <option key={option.value} value={option.value}>
-                            {option.label}
-                        </option>
-                    ))}
-                </select>
-            ) : (
-                <input
-                    type={type}
-                    value={value}
-                    onChange={(e) => onChange(e.target.value)}
-                    placeholder={placeholder}
-                    className={`${baseInputClasses} ${errorClasses}`}
-                />
-            )}
-            {error && (
-                <p className="mt-1 text-sm text-red-600 flex items-center">
-                    <AlertCircle className="w-4 h-4 mr-1" />
-                    {error}
-                </p>
-            )}
-        </div>
-    );
-};
+import { EasyAppbarPageLayout } from "@/features/admin-shell/components/easy-appbar-page-layout";
+import { EasyAdminAppBarTitle } from "@/features/admin-shell/components/easy-admin-appbar";
 
 const UpsertPatientPageContent: React.FC<{ store: UpsertPatientStore }> = observer(({ store }) => {
     const navigate = useNavigate();
@@ -82,7 +29,6 @@ const UpsertPatientPageContent: React.FC<{ store: UpsertPatientStore }> = observ
         e.preventDefault();
         const success = await store.submitForm();
         if (success) {
-            // Navigate back to patients list
             navigate('/admin/patients');
         }
     };
@@ -92,259 +38,352 @@ const UpsertPatientPageContent: React.FC<{ store: UpsertPatientStore }> = observ
     };
 
     return (
-        <div className="max-w-4xl mx-auto p-6">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center space-x-4">
-                    <Button variant="outline" size="sm" onClick={handleCancel}>
-                        <ArrowLeft className="w-4 h-4 mr-2" />
-                        Back to Patients
-                    </Button>
-                    <div>
-                        <h1 className="text-3xl font-bold text-gray-900">Add New Patient</h1>
-                        <p className="text-gray-600 mt-1">Create a new patient record</p>
+        <EasyAppbarPageLayout
+            appBar={{
+                startContent: <EasyAdminAppBarTitle>Add New Patient</EasyAdminAppBarTitle>,
+                endContent: (
+                    <div className="flex items-center space-x-3">
+                        <Button variant="outline" size="sm" onClick={handleCancel}>
+                            <X className="w-4 h-4 mr-2" />
+                            Cancel
+                        </Button>
+                        <Button
+                            size="sm"
+                            onClick={handleSubmit}
+                            disabled={store.isSubmitting}
+                        >
+                            {store.isSubmitting ? (
+                                <>
+                                    <div className="w-4 h-4 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                    Saving...
+                                </>
+                            ) : (
+                                <>
+                                    <Save className="w-4 h-4 mr-2" />
+                                    Save Patient
+                                </>
+                            )}
+                        </Button>
                     </div>
-                </div>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-8">
+                )
+            }}
+            bodyClassName="bg-neutral-50"
+        >
+            <form onSubmit={handleSubmit} className="max-w-4xl mx-auto space-y-6 p-4">
                 {/* Personal Information */}
-                <div className="bg-white p-6 rounded-lg border border-gray-200">
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-                        <User className="w-5 h-5 mr-2" />
-                        Personal Information
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormField
-                            label="First Name"
-                            value={store.formData.firstName}
-                            onChange={(value) => store.updateField('firstName', value)}
-                            error={store.errors.firstName}
-                            placeholder="Enter first name"
-                            required
-                        />
-                        <FormField
-                            label="Last Name"
-                            value={store.formData.lastName}
-                            onChange={(value) => store.updateField('lastName', value)}
-                            error={store.errors.lastName}
-                            placeholder="Enter last name"
-                            required
-                        />
-                        <FormField
-                            label="Email"
-                            type="email"
-                            value={store.formData.email}
-                            onChange={(value) => store.updateField('email', value)}
-                            error={store.errors.email}
-                            placeholder="patient@example.com"
-                            required
-                        />
-                        <FormField
-                            label="Phone"
-                            type="tel"
-                            value={store.formData.phone}
-                            onChange={(value) => store.updateField('phone', value)}
-                            error={store.errors.phone}
-                            placeholder="+1 (555) 123-4567"
-                            required
-                        />
-                        <FormField
-                            label="Date of Birth"
-                            type="date"
-                            value={store.formData.dateOfBirth}
-                            onChange={(value) => store.updateField('dateOfBirth', value)}
-                            error={store.errors.dateOfBirth}
-                            required
-                        />
-                        <FormField
-                            label="Gender"
-                            type="select"
-                            value={store.formData.gender}
-                            onChange={(value) => store.updateField('gender', value)}
-                            options={[
-                                { value: 'male', label: 'Male' },
-                                { value: 'female', label: 'Female' },
-                                { value: 'other', label: 'Other' }
-                            ]}
-                        />
+                <div className="bg-white rounded-lg border border-gray-200 p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Personal Information</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">
+                                First Name <span className="text-red-500">*</span>
+                            </label>
+                            <Input
+                                value={store.formData.firstName}
+                                onChange={(e) => store.updateField('firstName', e.target.value)}
+                                placeholder="Enter first name"
+                                className={store.errors.firstName ? "border-red-300 focus:ring-red-500" : ""}
+                            />
+                            {store.errors.firstName && (
+                                <p className="text-sm text-red-600 flex items-center">
+                                    <AlertCircle className="w-4 h-4 mr-1" />
+                                    {store.errors.firstName}
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">
+                                Last Name <span className="text-red-500">*</span>
+                            </label>
+                            <Input
+                                value={store.formData.lastName}
+                                onChange={(e) => store.updateField('lastName', e.target.value)}
+                                placeholder="Enter last name"
+                                className={store.errors.lastName ? "border-red-300 focus:ring-red-500" : ""}
+                            />
+                            {store.errors.lastName && (
+                                <p className="text-sm text-red-600 flex items-center">
+                                    <AlertCircle className="w-4 h-4 mr-1" />
+                                    {store.errors.lastName}
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">
+                                Email <span className="text-red-500">*</span>
+                            </label>
+                            <Input
+                                type="email"
+                                value={store.formData.email}
+                                onChange={(e) => store.updateField('email', e.target.value)}
+                                placeholder="patient@example.com"
+                                className={store.errors.email ? "border-red-300 focus:ring-red-500" : ""}
+                            />
+                            {store.errors.email && (
+                                <p className="text-sm text-red-600 flex items-center">
+                                    <AlertCircle className="w-4 h-4 mr-1" />
+                                    {store.errors.email}
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">
+                                Phone <span className="text-red-500">*</span>
+                            </label>
+                            <Input
+                                type="tel"
+                                value={store.formData.phone}
+                                onChange={(e) => store.updateField('phone', e.target.value)}
+                                placeholder="+1 (555) 123-4567"
+                                className={store.errors.phone ? "border-red-300 focus:ring-red-500" : ""}
+                            />
+                            {store.errors.phone && (
+                                <p className="text-sm text-red-600 flex items-center">
+                                    <AlertCircle className="w-4 h-4 mr-1" />
+                                    {store.errors.phone}
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">
+                                Date of Birth <span className="text-red-500">*</span>
+                            </label>
+                            <DatePicker
+                                date={store.formData.dateOfBirth ? new Date(store.formData.dateOfBirth) : undefined}
+                                onDateChange={(date) => store.updateField('dateOfBirth', date ? date.toISOString().split('T')[0] : '')}
+                                placeholder="Select date of birth"
+                                className={store.errors.dateOfBirth ? "border-red-300 focus:ring-red-500" : ""}
+                            />
+                            {store.errors.dateOfBirth && (
+                                <p className="text-sm text-red-600 flex items-center">
+                                    <AlertCircle className="w-4 h-4 mr-1" />
+                                    {store.errors.dateOfBirth}
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">Gender</label>
+                            <Select
+                                value={store.formData.gender}
+                                onValueChange={(value) => store.updateField('gender', value)}
+                            >
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select gender" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="male">Male</SelectItem>
+                                    <SelectItem value="female">Female</SelectItem>
+                                    <SelectItem value="other">Other</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
                 </div>
 
                 {/* Address Information */}
-                <div className="bg-white p-6 rounded-lg border border-gray-200">
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-                        <MapPin className="w-5 h-5 mr-2" />
-                        Address Information
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="md:col-span-2">
-                            <FormField
-                                label="Street Address"
+                <div className="bg-white rounded-lg border border-gray-200 p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Address Information</h3>
+                    <div className="space-y-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">
+                                Street Address <span className="text-red-500">*</span>
+                            </label>
+                            <Input
                                 value={store.formData.address.street}
-                                onChange={(value) => store.updateAddressField('street', value)}
-                                error={store.errors['address.street']}
+                                onChange={(e) => store.updateAddressField('street', e.target.value)}
                                 placeholder="123 Main Street"
-                                required
+                                className={store.errors['address.street'] ? "border-red-300 focus:ring-red-500" : ""}
+                            />
+                            {store.errors['address.street'] && (
+                                <p className="text-sm text-red-600 flex items-center">
+                                    <AlertCircle className="w-4 h-4 mr-1" />
+                                    {store.errors['address.street']}
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-700">
+                                    City <span className="text-red-500">*</span>
+                                </label>
+                                <Input
+                                    value={store.formData.address.city}
+                                    onChange={(e) => store.updateAddressField('city', e.target.value)}
+                                    placeholder="New York"
+                                    className={store.errors['address.city'] ? "border-red-300 focus:ring-red-500" : ""}
+                                />
+                                {store.errors['address.city'] && (
+                                    <p className="text-sm text-red-600 flex items-center">
+                                        <AlertCircle className="w-4 h-4 mr-1" />
+                                        {store.errors['address.city']}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-700">
+                                    State <span className="text-red-500">*</span>
+                                </label>
+                                <Input
+                                    value={store.formData.address.state}
+                                    onChange={(e) => store.updateAddressField('state', e.target.value)}
+                                    placeholder="NY"
+                                    className={store.errors['address.state'] ? "border-red-300 focus:ring-red-500" : ""}
+                                />
+                                {store.errors['address.state'] && (
+                                    <p className="text-sm text-red-600 flex items-center">
+                                        <AlertCircle className="w-4 h-4 mr-1" />
+                                        {store.errors['address.state']}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-700">
+                                    ZIP Code <span className="text-red-500">*</span>
+                                </label>
+                                <Input
+                                    value={store.formData.address.zipCode}
+                                    onChange={(e) => store.updateAddressField('zipCode', e.target.value)}
+                                    placeholder="10001"
+                                    className={store.errors['address.zipCode'] ? "border-red-300 focus:ring-red-500" : ""}
+                                />
+                                {store.errors['address.zipCode'] && (
+                                    <p className="text-sm text-red-600 flex items-center">
+                                        <AlertCircle className="w-4 h-4 mr-1" />
+                                        {store.errors['address.zipCode']}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">Country</label>
+                            <Input
+                                value={store.formData.address.country}
+                                onChange={(e) => store.updateAddressField('country', e.target.value)}
+                                placeholder="USA"
                             />
                         </div>
-                        <FormField
-                            label="City"
-                            value={store.formData.address.city}
-                            onChange={(value) => store.updateAddressField('city', value)}
-                            error={store.errors['address.city']}
-                            placeholder="New York"
-                            required
-                        />
-                        <FormField
-                            label="State"
-                            value={store.formData.address.state}
-                            onChange={(value) => store.updateAddressField('state', value)}
-                            error={store.errors['address.state']}
-                            placeholder="NY"
-                            required
-                        />
-                        <FormField
-                            label="ZIP Code"
-                            value={store.formData.address.zipCode}
-                            onChange={(value) => store.updateAddressField('zipCode', value)}
-                            error={store.errors['address.zipCode']}
-                            placeholder="10001"
-                            required
-                        />
-                        <FormField
-                            label="Country"
-                            value={store.formData.address.country}
-                            onChange={(value) => store.updateAddressField('country', value)}
-                            placeholder="USA"
-                        />
                     </div>
                 </div>
 
                 {/* Emergency Contact */}
-                <div className="bg-white p-6 rounded-lg border border-gray-200">
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-                        <Phone className="w-5 h-5 mr-2" />
-                        Emergency Contact
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <FormField
-                            label="Contact Name"
-                            value={store.formData.emergencyContact.name}
-                            onChange={(value) => store.updateEmergencyContactField('name', value)}
-                            placeholder="John Doe"
-                        />
-                        <FormField
-                            label="Relationship"
-                            value={store.formData.emergencyContact.relationship}
-                            onChange={(value) => store.updateEmergencyContactField('relationship', value)}
-                            placeholder="Spouse, Parent, etc."
-                        />
-                        <FormField
-                            label="Phone Number"
-                            type="tel"
-                            value={store.formData.emergencyContact.phone}
-                            onChange={(value) => store.updateEmergencyContactField('phone', value)}
-                            placeholder="+1 (555) 123-4567"
-                        />
+                <div className="bg-white rounded-lg border border-gray-200 p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Emergency Contact</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">Contact Name</label>
+                            <Input
+                                value={store.formData.emergencyContact.name}
+                                onChange={(e) => store.updateEmergencyContactField('name', e.target.value)}
+                                placeholder="John Doe"
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">Relationship</label>
+                            <Input
+                                value={store.formData.emergencyContact.relationship}
+                                onChange={(e) => store.updateEmergencyContactField('relationship', e.target.value)}
+                                placeholder="Spouse, Parent, etc."
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">Phone Number</label>
+                            <Input
+                                type="tel"
+                                value={store.formData.emergencyContact.phone}
+                                onChange={(e) => store.updateEmergencyContactField('phone', e.target.value)}
+                                placeholder="+1 (555) 123-4567"
+                            />
+                        </div>
                     </div>
                 </div>
 
                 {/* Medical Information */}
-                <div className="bg-white p-6 rounded-lg border border-gray-200">
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-                        <Heart className="w-5 h-5 mr-2" />
-                        Medical Information
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormField
-                            label="Blood Type"
-                            type="select"
-                            value={store.formData.medicalInfo.bloodType}
-                            onChange={(value) => store.updateMedicalInfoField('bloodType', value)}
-                            options={[
-                                { value: '', label: 'Select blood type' },
-                                { value: 'A+', label: 'A+' },
-                                { value: 'A-', label: 'A-' },
-                                { value: 'B+', label: 'B+' },
-                                { value: 'B-', label: 'B-' },
-                                { value: 'AB+', label: 'AB+' },
-                                { value: 'AB-', label: 'AB-' },
-                                { value: 'O+', label: 'O+' },
-                                { value: 'O-', label: 'O-' }
-                            ]}
-                        />
-                        <FormField
-                            label="Insurance Provider"
-                            value={store.formData.medicalInfo.insuranceProvider}
-                            onChange={(value) => store.updateMedicalInfoField('insuranceProvider', value)}
-                            placeholder="Blue Cross, Aetna, etc."
-                        />
-                        <FormField
-                            label="Insurance Number"
-                            value={store.formData.medicalInfo.insuranceNumber}
-                            onChange={(value) => store.updateMedicalInfoField('insuranceNumber', value)}
-                            placeholder="Policy number"
-                        />
-                        <div></div>
-                        <div className="md:col-span-2">
-                            <FormField
-                                label="Allergies"
+                <div className="bg-white rounded-lg border border-gray-200 p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Medical Information</h3>
+                    <div className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-700">Blood Type</label>
+                                <Select
+                                    value={store.formData.medicalInfo.bloodType}
+                                    onValueChange={(value) => store.updateMedicalInfoField('bloodType', value)}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select blood type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="A+">A+</SelectItem>
+                                        <SelectItem value="A-">A-</SelectItem>
+                                        <SelectItem value="B+">B+</SelectItem>
+                                        <SelectItem value="B-">B-</SelectItem>
+                                        <SelectItem value="AB+">AB+</SelectItem>
+                                        <SelectItem value="AB-">AB-</SelectItem>
+                                        <SelectItem value="O+">O+</SelectItem>
+                                        <SelectItem value="O-">O-</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-700">Insurance Provider</label>
+                                <Input
+                                    value={store.formData.medicalInfo.insuranceProvider}
+                                    onChange={(e) => store.updateMedicalInfoField('insuranceProvider', e.target.value)}
+                                    placeholder="Blue Cross, Aetna, etc."
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">Insurance Number</label>
+                            <Input
+                                value={store.formData.medicalInfo.insuranceNumber}
+                                onChange={(e) => store.updateMedicalInfoField('insuranceNumber', e.target.value)}
+                                placeholder="Policy number"
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">Allergies</label>
+                            <Input
                                 value={store.formData.medicalInfo.allergies}
-                                onChange={(value) => store.updateMedicalInfoField('allergies', value)}
+                                onChange={(e) => store.updateMedicalInfoField('allergies', e.target.value)}
                                 placeholder="List any allergies (penicillin, nuts, etc.)"
                             />
                         </div>
-                        <div className="md:col-span-2">
-                            <FormField
-                                label="Current Medications"
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">Current Medications</label>
+                            <Input
                                 value={store.formData.medicalInfo.medications}
-                                onChange={(value) => store.updateMedicalInfoField('medications', value)}
+                                onChange={(e) => store.updateMedicalInfoField('medications', e.target.value)}
                                 placeholder="List current medications and dosages"
                             />
                         </div>
-                        <div className="md:col-span-2">
-                            <FormField
-                                label="Chronic Conditions"
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-700">Chronic Conditions</label>
+                            <Input
                                 value={store.formData.medicalInfo.chronicConditions}
-                                onChange={(value) => store.updateMedicalInfoField('chronicConditions', value)}
+                                onChange={(e) => store.updateMedicalInfoField('chronicConditions', e.target.value)}
                                 placeholder="List any chronic conditions (diabetes, hypertension, etc.)"
                             />
                         </div>
                     </div>
                 </div>
-
-                {/* Form Actions */}
-                <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleCancel}
-                        disabled={store.isSubmitting}
-                    >
-                        <X className="w-4 h-4 mr-2" />
-                        Cancel
-                    </Button>
-                    <Button
-                        type="submit"
-                        disabled={store.isSubmitting}
-                        className="min-w-[120px]"
-                    >
-                        {store.isSubmitting ? (
-                            <>
-                                <div className="w-4 h-4 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                Saving...
-                            </>
-                        ) : (
-                            <>
-                                <Save className="w-4 h-4 mr-2" />
-                                Save Patient
-                            </>
-                        )}
-                    </Button>
-                </div>
             </form>
-        </div>
+        </EasyAppbarPageLayout>
     );
 });
 
