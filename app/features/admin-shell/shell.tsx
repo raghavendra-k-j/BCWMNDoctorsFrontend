@@ -1,5 +1,4 @@
 import { getAdminLoginPath } from "@/ui/utils/auth-nav-util";
-import { useEffect } from "react";
 import { Navigate, Outlet } from "react-router";
 import { useSessionStore } from "../session/context";
 import { AdminLayout } from "./layout/admin-layout";

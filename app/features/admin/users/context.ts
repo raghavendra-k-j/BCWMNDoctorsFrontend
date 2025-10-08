@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
-import { UsersStore } from "./store";
+import { AdminUsersListStore } from "./store";
 
-export const UsersContext = createContext<UsersStore | null>(null);
+export const AdminUsersListContext = createContext<AdminUsersListStore | null>(null);
 
-export const useUsersStore = () => {
-    const store = useContext(UsersContext);
+export const useAdminUsersListStore = () => {
+    const store = useContext(AdminUsersListContext);
     if (!store) {
-        throw new Error("useUsersStore must be used within a UsersContext.Provider");
+        throw new Error("useAdminUsersListStore must be used within a AdminUsersListContext.Provider");
     }
     return store;
 };

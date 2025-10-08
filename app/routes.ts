@@ -1,3 +1,8 @@
+/*
+For adding more routes, please refer to the official documentation:
+https://reactrouter.com/start/framework/routing
+*/
+
 import { type RouteConfig, index, route, layout } from "@react-router/dev/routes";
 
 export default [
@@ -31,7 +36,9 @@ export default [
                 route("new-user", "./features/admin/new-user/page.tsx"),
                 route("roles", "./features/admin/roles/page.tsx"),
                 route("users", "./features/admin/users/page.tsx", [
-                    route(":userId/availability", "./features/admin/availability-mgmt/page.tsx")
+                    route(":userId/availability", "./features/admin/availability-mgmt/page.tsx"),
+                    route("details/:userId", "./features/admin/user-detail/page.tsx"),
+                    route("details/:userId/availability", "./features/admin/doctor-availability/page.tsx")
                 ]),
                 route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
                 route("myappointments", "./features/admin/my-appointments/page.tsx"),

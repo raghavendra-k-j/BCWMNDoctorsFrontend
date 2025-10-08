@@ -335,7 +335,7 @@
 /* App Bar (Mobile only) */
 .appBar {
     --app-bar-height: 48px;
-    --app-bar-bg: var(--color-white);
+    --app-bar-bg: #ffffff;
     --app-bar-border: var(--color-gray-200);
     --app-bar-logo-size: 28px;
 

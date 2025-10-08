@@ -15,10 +15,6 @@
   color: var(--color-text-tertiary);
 }
 
-.text-muted-foreground {
-  color: var(--color-muted-foreground);
-}
-
 .text-destructive {
   color: var(--color-destructive);
 }

@@ -1,21 +1,34 @@
-import * as React from "react"
-
+import { forwardRef, type TextareaHTMLAttributes } from "react"
 import { cn } from "@/ui/utils/cn"
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> { }
 
-const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ className, ...props }, ref) => {
+const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({ className, ...props }, ref) => {
   return (
     <textarea
+      ref={ref}
       className={cn(
-        "block w-full rounded-[var(--input-radius)] border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2 text-sm text-[var(--input-text)] shadow-[var(--input-shadow)] placeholder:text-[var(--input-placeholder)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[var(--input-bg-disabled)] min-h-[80px]",
+        `block w-full
+        rounded-[var(--input-radius)]
+        border border-[var(--input-border-color)]
+        bg-[var(--input-bg)]
+        px-[var(--input-padding-x)] py-[var(--input-padding-y)]
+        [font-size:var(--input-font-size)] [color:var(--input-text-color)]
+        shadow-[var(--input-shadow)]
+        placeholder:[color:var(--input-placeholder-color)]
+        focus:outline-none
+        focus:ring-2 focus:ring-offset-2
+        focus:[--tw-ring-color:var(--input-ring-color)]
+        focus:[--tw-ring-offset-color:var(--input-ring-offset-color)]
+        disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[var(--input-bg-disabled)]
+        min-h-[120px] resize-y`,
         className
       )}
-      ref={ref}
       {...props}
     />
   )
 })
+
 Textarea.displayName = "Textarea"
 
 export { Textarea }

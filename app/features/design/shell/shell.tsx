@@ -1,85 +1,151 @@
-import { Outlet, Link, useLocation } from "react-router";
+import { Outlet, NavLink, useNavigate } from "react-router";
+import { useState, useMemo } from "react";
 import { DesignProvider } from "./provider";
 import { cn } from "@/ui/utils/cn";
+import { Button } from "@/ui/components/button";
+import { SearchInput } from "@/ui/components/search-input";
+
+const navItems = [
+    { to: "/design/button", label: "Button" },
+    { to: "/design/button-group", label: "Button Group" },
+    { to: "/design/input", label: "Input & Textarea" },
+    { to: "/design/input-group", label: "Input Group" },
+];
+
+function Sidebar() {
+    const [query, setQuery] = useState("");
+    const navigate = useNavigate();
+
+    const filtered = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        if (!q) return navItems;
+        return navItems.filter((i) => i.label.toLowerCase().includes(q));
+    }, [query]);
+
+    const handleSearchChange = (text: string) => {
+        setQuery(text);
+    };
+
+    return (
+        <aside
+            className={cn(
+                "w-56 shrink-0 border-r border-default bg-surface/80 backdrop-blur-sm",
+                "shadow-lg transition-colors"
+            )}
+        >
+            {/* Search input using shared component */}
+            <div className="p-4 border-b border-default">
+                <SearchInput
+                    placeholder="Search components…"
+                    onTextChanged={handleSearchChange}
+                    debounceMs={200}
+                    className="w-full"
+                />
+            </div>
+
+            <nav className="p-3">
+                {filtered.length === 0 ? (
+                    <div className="px-2 py-1.5 text-[12px] text-text-subtle">
+                        No matches
+                    </div>
+                ) : (
+                    <ul className="space-y-1">
+                        {filtered.map((item) => (
+                            <li key={item.to}>
+                                <NavLink
+                                    to={item.to}
+                                    onClick={() => navigate(item.to)}
+                                    className={({ isActive }) =>
+                                        cn(
+                                            "block rounded px-2 py-1.5 text-[13px] leading-5 transition-colors",
+                                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+                                            isActive
+                                                ? "bg-primary text-on-primary font-medium"
+                                                : "text-text-default hover:bg-neutral-100"
+                                        )
+                                    }
+                                >
+                                    {item.label}
+                                </NavLink>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </nav>
+        </aside>
+    );
+}
+
+function AppBar({
+    useSurfaceBg,
+    onToggleBg,
+}: {
+    useSurfaceBg: boolean;
+    onToggleBg: () => void;
+}) {
+    return (
+        <header
+            className={cn(
+                "sticky top-0 z-20 flex items-center justify-between",
+                "h-14 px-4 border-b border-default bg-surface/80 backdrop-blur-sm",
+                "shadow-md"
+            )}
+        >
+            <div className="text-sm font-medium text-text-default">Design System</div>
+
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={onToggleBg}
+                className="text-xs"
+                title="Toggle main area background"
+            >
+                {useSurfaceBg ? "Use Background" : "Use Surface"}
+            </Button>
+        </header>
+    );
+}
+
+function Main() {
+    return (
+        <main className="flex-1 overflow-y-auto p-6">
+            <Outlet />
+        </main>
+    );
+}
+
+function PageInner({
+    useSurfaceBg,
+    onToggleBg,
+}: {
+    useSurfaceBg: boolean;
+    onToggleBg: () => void;
+}) {
+    return (
+        <div
+            className={cn(
+                "flex min-h-screen flex-col transition-colors",
+                useSurfaceBg ? "bg-surface" : "bg-background"
+            )}
+        >
+            <AppBar useSurfaceBg={useSurfaceBg} onToggleBg={onToggleBg} />
+            <div className="flex flex-1">
+                <Sidebar />
+                <Main />
+            </div>
+        </div>
+    );
+}
 
 export default function DesignShell() {
-    const location = useLocation();
-    const isActive = (path: string) => location.pathname === path;
+    const [useSurfaceBg, setUseSurfaceBg] = useState(false);
 
     return (
         <DesignProvider>
-            <div className="min-h-screen bg-neutral-50">
-                <header className="bg-white border-b shadow-sm">
-                    <div className="container mx-auto px-6 py-4">
-                        <h1 className="text-2xl font-bold text-primary">Design System</h1>
-                        <p className="text-sm text-text-secondary mt-1">Component library and design tokens</p>
-                    </div>
-                </header>
-                <div className="container mx-auto flex gap-6 py-6 px-6">
-                    <nav className="w-64 shrink-0">
-                        <div className="bg-white rounded-lg border p-4">
-                            <h2 className="text-sm font-semibold text-text-secondary mb-3">Components</h2>
-                            <ul className="space-y-1">
-                                <li>
-                                    <Link 
-                                        to="/design/button" 
-                                        className={cn(
-                                            "block px-3 py-2 rounded-md text-sm transition-colors",
-                                            isActive("/design/button") 
-                                                ? "bg-primary text-on-primary font-medium" 
-                                                : "hover:bg-neutral-100 text-text-default"
-                                        )}
-                                    >
-                                        Button
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link 
-                                        to="/design/button-group" 
-                                        className={cn(
-                                            "block px-3 py-2 rounded-md text-sm transition-colors",
-                                            isActive("/design/button-group") 
-                                                ? "bg-primary text-on-primary font-medium" 
-                                                : "hover:bg-neutral-100 text-text-default"
-                                        )}
-                                    >
-                                        Button Group
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link 
-                                        to="/design/input" 
-                                        className={cn(
-                                            "block px-3 py-2 rounded-md text-sm transition-colors",
-                                            isActive("/design/input") 
-                                                ? "bg-primary text-on-primary font-medium" 
-                                                : "hover:bg-neutral-100 text-text-default"
-                                        )}
-                                    >
-                                        Input & Textarea
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link 
-                                        to="/design/input-group" 
-                                        className={cn(
-                                            "block px-3 py-2 rounded-md text-sm transition-colors",
-                                            isActive("/design/input-group") 
-                                                ? "bg-primary text-on-primary font-medium" 
-                                                : "hover:bg-neutral-100 text-text-default"
-                                        )}
-                                    >
-                                        Input Group
-                                    </Link>
-                                </li>
-                            </ul>
-                        </div>
-                    </nav>
-                    <main className="flex-1 bg-white rounded-lg border p-6 min-w-0">
-                        <Outlet />
-                    </main>
-                </div>
-            </div>
+            <PageInner
+                useSurfaceBg={useSurfaceBg}
+                onToggleBg={() => setUseSurfaceBg((v) => !v)}
+            />
         </DesignProvider>
     );
 }
