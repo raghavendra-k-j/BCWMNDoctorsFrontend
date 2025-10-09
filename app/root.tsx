@@ -6,6 +6,8 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { toast, Toaster } from 'sonner';
+
 
 import type { Route } from "./+types/root";
 import "./styles/globals.css";
@@ -35,6 +37,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
+        <Toaster richColors />
         <ScrollRestoration />
         <Scripts />
       </body>

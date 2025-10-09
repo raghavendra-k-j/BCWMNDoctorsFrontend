@@ -13,70 +13,193 @@ import { Card, CardContent } from "@/ui/components/card/card";
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { Label } from "@/ui/components/label/label";
 import { getAdminHomePath } from "@/ui/utils/auth-nav-util";
+import { useForm, Controller } from "react-hook-form";
+import {
+    validate_login_identifier,
+    validate_login_password,
+} from "@/ui/validations/auth-validations";
 
-function BrandingSection() {
-    const appStore = useAppStore();
-
+function AppBar() {
+    const app = useAppStore();
     return (
-        <div className="flex flex-col items-center justify-center w-full lg:w-1/2 h-full gap-3 py-8 lg:py-0">
-            <div className="bg-surface rounded-full p-2 backdrop-blur-sm">
-                <img
-                    alt={appStore.appName}
-                    className="object-contain h-[56px] lg:h-[120px] w-auto"
-                    src={appStore.logoPath}
-                />
+        <header className="sticky top-0 z-20 w-full border-b border-slate-200 bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60 shadow-lg">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-full bg-white shadow-sm flex items-center justify-center">
+                        <img alt={app.appName} src={app.logoPath} className="h-6 w-6 object-contain" />
+                    </div>
+                    <span className="font-extrabold tracking-tight text-base sm:text-lg">{app.appName}</span>
+                </div>
+                <div className="text-sm text-slate-600 font-medium">Login</div>
             </div>
-            <div className="text-center">
-                <h1 className="font-black text-xl lg:text-3xl text-primary">
-                    {appStore.appName}
-                </h1>
-                <p className="text-sm text-secondary mt-1 hidden lg:block">
-                    {appStore.slogan}
-                </p>
-            </div>
+        </header>
+    );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+    return (
+        <div className="min-h-screen w-full bg-slate-50">
+            <AppBar />
+            <main className="mx-auto max-w-6xl px-4 sm:px-6">
+                <div className="min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)] flex items-center justify-center py-10">
+                    {children}
+                </div>
+            </main>
         </div>
     );
 }
 
-function Footer() {
-    const appStore = useAppStore();
+type LoginFormValues = {
+    identifier: string;
+    password: string;
+    rememberMe: boolean;
+};
+
+function FormContent() {
+    const store = useAdminLoginStore();
+
+    const {
+        register,
+        handleSubmit,
+        control,
+        formState: { errors, isSubmitting },
+    } = useForm<LoginFormValues>({
+        defaultValues: {
+            identifier: store.identifier ?? "",
+            password: "",
+            rememberMe: store.rememberMe ?? false,
+        },
+        mode: "onSubmit",
+        reValidateMode: "onChange",
+    });
+
+    const onSubmit = async (values: LoginFormValues) => {
+        store.setEmail(values.identifier);
+        store.setPassword(values.password);
+        store.setRememberMe(values.rememberMe);
+        await store.login();
+    };
 
     return (
-        <footer className="w-full flex flex-col items-center mt-6">
-            <div className="text-sm text-secondary text-center">
-                © 2025 <span className="font-semibold">{appStore.appName}</span>. All rights reserved.
+        <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
+            <Field>
+                <FieldLabel htmlFor="inputEmail" className="font-medium text-default text-sm">
+                    Email
+                </FieldLabel>
+                <InputGroup>
+                    <InputGroupAddon>
+                        <Mail className="w-4 h-4" />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                        id="inputEmail"
+                        autoComplete="username"
+                        placeholder="you@company.com"
+                        type="email"
+                        className="ps-10"
+                        aria-invalid={!!errors.identifier || undefined}
+                        {...register("identifier", { validate: validate_login_identifier })}
+                    />
+                </InputGroup>
+                {errors.identifier && (
+                    <span className="text-xs text-red-600 mt-1">{errors.identifier.message}</span>
+                )}
+            </Field>
+
+            <Field>
+                <FieldLabel htmlFor="inputPassword" className="font-medium text-default text-sm">
+                    Password
+                </FieldLabel>
+                <InputGroup>
+                    <InputGroupAddon>
+                        <Lock className="w-4 h-4" />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                        id="inputPassword"
+                        autoComplete="current-password"
+                        placeholder="Enter your password"
+                        type={store.showPassword ? "text" : "password"}
+                        className="ps-10 pe-12"
+                        aria-invalid={!!errors.password || undefined}
+                        {...register("password", { validate: validate_login_password })}
+                    />
+                    <InputGroupAddon align="inline-end">
+                        <InputGroupButton
+                            type="button"
+                            className="rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                            onClick={() => store.toggleShowPassword()}
+                            aria-label={store.showPassword ? "Hide password" : "Show password"}
+                        >
+                            <Observer>
+                                {() => (store.showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />)}
+                            </Observer>
+                        </InputGroupButton>
+                    </InputGroupAddon>
+                </InputGroup>
+                {errors.password && (
+                    <span className="text-xs text-red-600 mt-1">{errors.password.message}</span>
+                )}
+            </Field>
+
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <Controller
+                        name="rememberMe"
+                        control={control}
+                        render={({ field }) => (
+                            <Checkbox
+                                id="remember"
+                                checked={!!field.value}
+                                onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+                            />
+                        )}
+                    />
+                    <Label htmlFor="remember" className="text-sm">Remember me</Label>
+                </div>
+
+                <Button
+                    size="sm"
+                    className="shadow-none"
+                    variant="link"
+                    type="button"
+                    onClick={() => store.goToForgotPassword()}
+                >
+                    Forgot password?
+                </Button>
             </div>
-        </footer>
+
+            <Observer>
+                {() => (
+                    <Button
+                        type="submit"
+                        size="lg"
+                        disabled={store.loginState.isLoading || isSubmitting}
+                    >
+                        {store.loginState.isLoading || isSubmitting ? "Logging in…" : "Login"}
+                        <ArrowRight className="w-4 h-4" />
+                    </Button>
+                )}
+            </Observer>
+        </form>
     );
 }
 
-function PageInner() {
+function LoginCard() {
+    const store = useAdminLoginStore();
+
     return (
-        <div className="h-screen overflow-y-auto bg-background">
-            <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
-                <Card className="rounded-lg shadow-lg w-full max-w-4xl border border-strong overflow-hidden p-0">
-                    <CardContent className="p-0">
-                        <div className="flex flex-col lg:flex-row min-h-[500px]">
-                            {/* Branding Section */}
-                            <div className="w-full lg:w-1/2 flex items-center justify-center p-6 lg:p-8">
-                                <BrandingSection />
-                            </div>
+        <Card className="w-full max-w-md rounded-lg border border-slate-200 shadow-sm bg-white">
+            <CardContent className="p-6 sm:p-8">
+                <div className="mb-6 text-center space-y-2">
+                    <div className="mx-auto h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                        <Lock className="h-6 w-6" />
+                    </div>
+                    <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">Login</h1>
+                    <p className="text-xs sm:text-sm text-slate-500">Enter your admin credentials to continue</p>
+                </div>
 
-                            {/* Divider */}
-                            <div className="w-full lg:w-px h-px lg:h-auto bg-border-default" />
-
-                            {/* Login Form Section */}
-                            <div className="w-full lg:w-1/2 bg-white p-6 lg:p-8 flex items-center">
-                                <div className="w-full">
-                                    <LoginForm />
-                                </div>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-                <Footer />
-            </div>
-        </div>
+                <FormContent />
+            </CardContent>
+        </Card>
     );
 }
 
@@ -97,113 +220,9 @@ export default function AdminLoginPage() {
 
     return (
         <AdminLoginContext.Provider value={storeRef.current}>
-            <PageInner />
+            <Shell>
+                <LoginCard />
+            </Shell>
         </AdminLoginContext.Provider>
-    );
-}
-
-function LoginForm() {
-    const store = useAdminLoginStore();
-
-    return (
-        <>
-            <div className="space-y-1">
-                <h1 className="text-lg font-bold">Login</h1>
-                <p className="text-sm md:text-base text-secondary">
-                    Please enter your credentials to continue
-                </p>
-            </div>
-            <form className="flex flex-col gap-4 w-full" onSubmit={async (e) => { e.preventDefault(); await store.login(); }}>
-                <Field>
-                    <FieldLabel htmlFor="inputEmail" className="font-medium text-default text-sm">
-                        Email
-                    </FieldLabel>
-                    <InputGroup>
-                        <InputGroupAddon>
-                            <Mail className="w-4 h-4" />
-                        </InputGroupAddon>
-                        <Observer>
-                            {() => (
-                                <InputGroupInput
-                                    id="inputEmail"
-                                    autoComplete="username"
-                                    placeholder="Enter your email address"
-                                    type="email"
-                                    required
-                                    value={store.email}
-                                    onChange={(e) => store.setEmail(e.target.value)}
-                                    className="ps-10"
-                                />
-                            )}
-                        </Observer>
-                    </InputGroup>
-                </Field>
-                <Field>
-                    <FieldLabel htmlFor="inputPassword" className="font-medium text-default text-sm">
-                        Password
-                    </FieldLabel>
-                    <InputGroup>
-                        <InputGroupAddon>
-                            <Lock className="w-4 h-4" />
-                        </InputGroupAddon>
-                        <Observer>
-                            {() => (
-                                <InputGroupInput
-                                    id="inputPassword"
-                                    autoComplete="current-password"
-                                    placeholder="Enter password"
-                                    type={store.showPassword ? "text" : "password"}
-                                    required
-                                    value={store.password}
-                                    onChange={(e) => store.setPassword(e.target.value)}
-                                    className="ps-10 pe-12"
-                                />
-                            )}
-                        </Observer>
-                        <InputGroupAddon align="inline-end">
-                            <InputGroupButton onClick={() => store.toggleShowPassword()}>
-                                <Observer>
-                                    {() => (
-                                        store.showPassword ? (
-                                            <EyeOff className="w-4 h-4" />
-                                        ) : (
-                                            <Eye className="w-4 h-4" />
-                                        )
-                                    )}
-                                </Observer>
-                            </InputGroupButton>
-                        </InputGroupAddon>
-                    </InputGroup>
-                </Field>
-                <div className="flex justify-between items-center">
-                    <div className="flex items-center space-x-2">
-                        <Observer>
-                            {() => (
-                                <Checkbox
-                                    id="remember"
-                                    checked={store.rememberMe}
-                                    onCheckedChange={(checked) => store.setRememberMe(checked as boolean)}
-                                />
-                            )}
-                        </Observer>
-                        <Label htmlFor="remember" className="text-sm">Remember me</Label>
-                    </div>
-                    <Button size="sm" className="shadow-none" variant="link" onClick={() => store.goToForgotPassword()}>
-                        Forgot password?
-                    </Button>
-                </div>
-                <Observer>
-                    {() => (
-                        <Button
-                            type="submit"
-                            disabled={store.loginState.isLoading}
-                        >
-                            {store.loginState.isLoading ? "Logging in..." : "Login"}
-                            <ArrowRight className="w-4 h-4" />
-                        </Button>
-                    )}
-                </Observer>
-            </form>
-        </>
     );
 }

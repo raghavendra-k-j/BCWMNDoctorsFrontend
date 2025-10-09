@@ -24,6 +24,11 @@ export class SessionStore {
         return this._currentUser !== null;
     }
 
+    get isAdminLoggedIn(): boolean {
+        return this.isLoggedIn && this.currentUser.isAdmin;
+    }
+
+
     get isPatientLoggedIn(): boolean {
         return this.isLoggedIn && this.currentUser.isPatient;
     }

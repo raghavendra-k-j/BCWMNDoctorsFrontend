@@ -8,7 +8,7 @@ import type { NavigateFunction } from "react-router";
 import { SessionStore } from "../../session/store";
 
 export class AdminLoginStore {
-    email = "";
+    identifier = "";
     password = "";
     rememberMe = false;
     loginState: DataState<void> = DataState.init<void>();
@@ -21,12 +21,12 @@ export class AdminLoginStore {
         this.navigate = navigate;
         const savedCredentials = getSavedCredentials();
         if (savedCredentials) {
-            this.email = savedCredentials.identifier;
+            this.identifier = savedCredentials.identifier;
             this.password = savedCredentials.password;
             this.rememberMe = true;
         }
         makeObservable(this, {
-            email: observable,
+            identifier: observable,
             password: observable,
             rememberMe: observable,
             loginState: observable.ref,
@@ -40,7 +40,7 @@ export class AdminLoginStore {
     }
 
     setEmail(email: string) {
-        this.email = email;
+        this.identifier = email;
     }
 
     setPassword(password: string) {
@@ -62,7 +62,7 @@ export class AdminLoginStore {
     async login() {
         this.loginState = DataState.loading<void>();
         try {
-            const req = new LoginReq({ identifier: this.email, password: this.password, rememberMe: this.rememberMe });
+            const req = new LoginReq({ identifier: this.identifier, password: this.password, rememberMe: this.rememberMe });
             const result = await login(req);
             if (result.isData()) {
                 const loginRes = result.getData();
@@ -71,7 +71,7 @@ export class AdminLoginStore {
                     authToken: loginRes.accessToken
                 });
                 console.log("Login successful:", {
-                    email: this.email,
+                    email: this.identifier,
                     password: this.password,
                     rememberMe: this.rememberMe
                 });
