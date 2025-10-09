@@ -4,6 +4,7 @@ import { action, makeObservable, observable } from "mobx";
 
 export class SessionStore {
 
+
     _currentUser: CurrentUser | null = null;
     _authToken: AuthToken | null = null;
 
@@ -12,6 +13,7 @@ export class SessionStore {
             _currentUser: observable.ref,
             _authToken: observable.ref,
             updateSession: action,
+            logout: action,
         });
     }
     get currentUser(): CurrentUser {
@@ -26,7 +28,6 @@ export class SessionStore {
         return this.isLoggedIn && this.currentUser.isAdmin;
     }
 
-
     get authToken(): AuthToken {
         return this._authToken!;
     }
@@ -35,4 +36,10 @@ export class SessionStore {
         if (currentUser !== undefined) this._currentUser = currentUser;
         if (authToken !== undefined) this._authToken = authToken;
     }
+
+    logout() {
+        this._currentUser = null;
+        this._authToken = null;
+    }
+
 }

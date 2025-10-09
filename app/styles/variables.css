@@ -3,18 +3,18 @@
   --font-sans: "Geist", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
 
   /* Primary Colors */
-  --color-primary-50: var(--color-blue-50);
-  --color-primary-100: var(--color-blue-100);
-  --color-primary-200: var(--color-blue-200);
-  --color-primary-300: var(--color-blue-300);
-  --color-primary-400: var(--color-blue-400);
-  --color-primary-500: var(--color-blue-500);
-  --color-primary-600: var(--color-blue-600);
-  --color-primary-700: var(--color-blue-700);
-  --color-primary-800: var(--color-blue-800);
-  --color-primary-900: var(--color-blue-900);
-  --color-primary-950: var(--color-blue-950);
-  --color-primary: var(--color-blue-600);
+  --color-primary-50: var(--color-sky-50);
+  --color-primary-100: var(--color-sky-100);
+  --color-primary-200: var(--color-sky-200);
+  --color-primary-300: var(--color-sky-300);
+  --color-primary-400: var(--color-sky-400);
+  --color-primary-500: var(--color-sky-500);
+  --color-primary-600: var(--color-sky-600);
+  --color-primary-700: var(--color-sky-700);
+  --color-primary-800: var(--color-sky-800);
+  --color-primary-900: var(--color-sky-900);
+  --color-primary-950: var(--color-sky-950);
+  --color-primary: var(--color-sky-600);
 
   /* Semantic Colors */
   --color-error-50: var(--color-red-50);
@@ -73,10 +73,10 @@
   --color-surface: #ffffff;
 
   /* Font Sizes */
-  --font-size-sm-m: 13px;
-  --font-size-base-m: 15px;
-  --font-size-base-p: 17px;
-  --font-size-lg-p: 19px;
+  --text-sm-m: 13px;
+  --text-base-m: 15px;
+  --text-base-p: 17px;
+  --text-lg-p: 19px;
 }
 
 
@@ -137,7 +137,7 @@
 
 
 
-  --button-shadow: var(--shadow-xs);
+  --button-shadow: var(--shadow-sm);
   --button-radius: 6px;
   --button-ring-width: 3px;
 

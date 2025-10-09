@@ -10,6 +10,8 @@ import { AdminLayoutContext, useAdminLayoutStore } from "./admin-layout-context"
 import { AdminLayoutSidebar } from "./admin-layout-sidebar";
 import { AdminLayoutStore } from "./admin-layout-store";
 import styles from "./admin-layout.module.css";
+import { BrandLogo } from "@/ui/kit/branding/brand-logo";
+import { AppbarUserProfile } from "@/features/session/components/profile-menu";
 
 function AdminSidebarProfile() {
     const store = useAdminLayoutStore();
@@ -19,7 +21,7 @@ function AdminSidebarProfile() {
             <EasyPopover
                 trigger={
                     <button
-                    className="cursor-pointer px-3 p-1"
+                        className="cursor-pointer px-3 p-1"
                     >
                         <div className="flex flex-row">
                             <Avatar
@@ -95,16 +97,11 @@ function AdminSidebarProfile() {
 
 function AppBar() {
     const appStore = useAppStore();
-    return (<div className="bg-surface/80 z-50 border-b border-default shadow-sm min-h-12 px-3 py-1 flex flex-row justify-between items-center">
-        <Link className="flex flex-row items-center gap-2" to={getAdminHomePath()}>
-            <img
-                className="h-10"
-                src={appStore.logoPath}
-                alt="Logo"
-            />
-            <h1 className="text-xl text-primary font-bold">{appStore.appName}</h1>
+    return (<div className="bg-surface z-50 border-b border-default shadow-sm min-h-13 h-13 px-3 py-1 flex flex-row justify-between items-center">
+        <Link to={getAdminHomePath()}>
+            <BrandLogo />
         </Link>
-        <AdminSidebarProfile />
+        <AppbarUserProfile />
     </div>);
 }
 

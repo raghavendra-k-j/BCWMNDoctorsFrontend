@@ -28,7 +28,9 @@ export default [
                 index("./features/patient/home/redirect.tsx"),
                 route("home", "./features/patient/home/page.tsx"),
                 route("appointments", "./features/patient/appointments/page.tsx"),
-                route("profile", "./features/patient/profile/page.tsx")
+                route("profile", "./features/patient/profile/page.tsx"),
+                route("visits", "./features/patient/visits/page.tsx"),
+                route("lab-records", "./features/patient/lab-records/page.tsx")
             ]),
             route("admin", "./features/admin-shell/shell.tsx", [
                 index("./features/admin/home/redirect.tsx"),
@@ -53,5 +55,6 @@ export default [
                 route("my-availability", "./features/admin/my-availability/page.tsx")
             ])
         ])
-    ])
+    ]),
+    route("*", "./features/site/not-found/page.tsx")
 ] satisfies RouteConfig;
