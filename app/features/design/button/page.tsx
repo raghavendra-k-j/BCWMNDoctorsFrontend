@@ -1,116 +1,135 @@
 import { Button } from "@/ui/components/button";
-import { Settings, ArrowUpIcon, CircleFadingArrowUpIcon, GitBranch } from "lucide-react";
+import { Settings, ArrowUpIcon, CircleFadingArrowUpIcon, GitBranch, Plus, Trash2 } from "lucide-react";
 
 export default function ButtonPage() {
     return (
-        <div className="space-y-8">
-            <h2 className="text-2xl font-bold">Button Component</h2>
-
-            {/* Size */}
+        <div className="space-y-12 p-8">
             <div>
-                <h3 className="text-lg font-semibold mb-3">Size</h3>
+                <h1 className="text-3xl font-bold mb-2">Button Component Demo</h1>
+                <p className="text-muted-foreground">
+                    Demonstrating all variants, sizes, icon buttons, buttons with icons, and loading states.
+                </p>
+            </div>
+
+            {/* Variants */}
+            <section>
+                <h2 className="text-2xl font-semibold mb-4">Variants</h2>
+                <div className="flex flex-wrap gap-4">
+                    <Button variant="default">Default</Button>
+                    <Button variant="destructive">Destructive</Button>
+                    <Button variant="success">Success</Button>
+                    <Button variant="outline">Outline</Button>
+                    <Button variant="ghost">Ghost</Button>
+                    <Button variant="link">Link</Button>
+                </div>
+            </section>
+
+            {/* Sizes */}
+            <section>
+                <h2 className="text-2xl font-semibold mb-4">Sizes</h2>
+                <div className="flex flex-wrap items-center gap-4">
+                    <Button size="sm">Small</Button>
+                    <Button size="default">Default</Button>
+                    <Button size="lg">Large</Button>
+                </div>
+            </section>
+
+            {/* Icon Buttons */}
+            <section>
+                <h2 className="text-2xl font-semibold mb-4">Icon Buttons</h2>
+                <div className="flex flex-wrap items-center gap-4">
+                    <Button size="icon-sm" aria-label="Small icon">
+                        <Plus />
+                    </Button>
+                    <Button size="icon" aria-label="Default icon">
+                        <Plus />
+                    </Button>
+                    <Button size="icon-lg" aria-label="Large icon">
+                        <Plus />
+                    </Button>
+                </div>
+            </section>
+
+            {/* Buttons with Icons */}
+            <section>
+                <h2 className="text-2xl font-semibold mb-4">Buttons with Icons</h2>
                 <div className="space-y-4">
+                    <div className="flex flex-wrap gap-4">
+                        <Button variant="default">
+                            <Plus /> Add Item
+                        </Button>
+                        <Button variant="destructive">
+                            <Trash2 /> Delete
+                        </Button>
+                        <Button variant="success">
+                            <GitBranch /> Create Branch
+                        </Button>
+                        <Button variant="outline">
+                            <Settings /> Settings
+                        </Button>
+                        <Button variant="ghost">
+                            <ArrowUpIcon /> Upload
+                        </Button>
+                    </div>
+                    <div className="flex flex-wrap gap-4">
+                        <Button variant="default" size="sm">
+                            <Plus /> Add
+                        </Button>
+                        <Button variant="outline" size="lg">
+                            <GitBranch /> New Branch
+                        </Button>
+                    </div>
+                </div>
+            </section>
+
+            {/* Loading States */}
+            <section>
+                <h2 className="text-2xl font-semibold mb-4">Loading States</h2>
+                <div className="space-y-6">
                     <div>
-                        <p className="text-sm text-muted-foreground mb-2">Small</p>
-                        <div className="flex gap-2">
-                            <Button size="sm" variant="outline">Small</Button>
-                            <Button size="icon-sm" aria-label="Submit" variant="outline">
-                                <ArrowUpIcon />
+                        <h3 className="text-lg font-medium mb-3">Different Variants</h3>
+                        <div className="flex flex-wrap gap-4">
+                            <Button variant="default" loading>
+                                Loading
+                            </Button>
+                            <Button variant="destructive" loading>
+                                Deleting
+                            </Button>
+                            <Button variant="success" loading>
+                                Saving
+                            </Button>
+                            <Button variant="outline" loading>
+                                Processing
                             </Button>
                         </div>
                     </div>
                     <div>
-                        <p className="text-sm text-muted-foreground mb-2">Medium</p>
-                        <div className="flex gap-2">
-                            <Button variant="outline">Default</Button>
-                            <Button size="icon" aria-label="Submit" variant="outline">
-                                <ArrowUpIcon />
+                        <h3 className="text-lg font-medium mb-3">Different Sizes</h3>
+                        <div className="flex flex-wrap items-center gap-4">
+                            <Button size="sm" loading>
+                                Small
+                            </Button>
+                            <Button size="default" loading>
+                                Default
+                            </Button>
+                            <Button size="lg" loading>
+                                Large
                             </Button>
                         </div>
                     </div>
                     <div>
-                        <p className="text-sm text-muted-foreground mb-2">Large</p>
-                        <div className="flex gap-2">
-                            <Button size="lg" variant="outline">Large</Button>
-                            <Button size="icon-lg" aria-label="Submit" variant="outline">
-                                <ArrowUpIcon />
+                        <h3 className="text-lg font-medium mb-3">With Icons</h3>
+                        <div className="flex flex-wrap gap-4">
+                            <Button variant="outline" loading>
+                                <Plus /> Adding
+                            </Button>
+                            <Button variant="destructive" size="sm" loading>
+                                <Trash2 /> Removing
                             </Button>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            {/* Default */}
-            <div>
-                <h3 className="text-lg font-semibold mb-3">Default</h3>
-                <Button>Button</Button>
-            </div>
-
-            {/* Outline */}
-            <div>
-                <h3 className="text-lg font-semibold mb-3">Outline</h3>
-                <Button variant="outline">Outline</Button>
-            </div>
-
-            {/* Secondary */}
-            <div>
-                <h3 className="text-lg font-semibold mb-3">Secondary</h3>
-                <Button variant="secondary">Secondary</Button>
-            </div>
-
-            {/* Ghost */}
-            <div>
-                <h3 className="text-lg font-semibold mb-3">Ghost</h3>
-                <Button variant="ghost">Ghost</Button>
-            </div>
-
-            {/* Destructive */}
-            <div>
-                <h3 className="text-lg font-semibold mb-3">Destructive</h3>
-                <Button variant="destructive">Destructive</Button>
-            </div>
-
-            {/* Link */}
-            <div>
-                <h3 className="text-lg font-semibold mb-3">Link</h3>
-                <Button variant="link">Link</Button>
-            </div>
-
-            {/* Icon */}
-            <div>
-                <h3 className="text-lg font-semibold mb-3">Icon</h3>
-                <Button variant="outline" size="icon" aria-label="Submit">
-                    <CircleFadingArrowUpIcon />
-                </Button>
-            </div>
-
-            {/* With Icon */}
-            <div>
-                <h3 className="text-lg font-semibold mb-3">With Icon</h3>
-                <Button variant="outline" size="sm">
-                    <GitBranch /> New Branch
-                </Button>
-            </div>
-
-            {/* Rounded */}
-            <div>
-                <h3 className="text-lg font-semibold mb-3">Rounded</h3>
-                <Button variant="outline" size="icon" className="rounded-full">
-                    <ArrowUpIcon />
-                </Button>
-            </div>
-
-            {/* Spinner */}
-            <div>
-                <h3 className="text-lg font-semibold mb-3">Spinner</h3>
-                <Button size="sm" variant="outline" disabled>
-                    <Settings className="animate-spin" />
-                    Submit
-                </Button>
-            </div>
-
-            
-
+            </section>
         </div>
     );
 }

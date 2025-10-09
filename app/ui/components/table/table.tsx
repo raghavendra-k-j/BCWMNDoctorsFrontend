@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { cn } from "@/ui/utils/cn"
+import { Loader } from "lucide-react"
 
 const Table = React.forwardRef<
   HTMLTableElement,
@@ -58,7 +59,7 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-default transition-colors hover:bg-neutral-50 data-[state=selected]:bg-primary-50",
+      "border-b border-default transition-colors hover:bg-neutral-50/50 data-[state=selected]:bg-primary-50",
       className
     )}
     {...props}
@@ -73,7 +74,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-12 px-4 text-left align-middle font-medium text-secondary [&:has([role=checkbox])]:pr-0",
+      "h-10 px-2 text-left align-middle font-medium text-secondary bg-neutral-200 [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -87,7 +88,7 @@ const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("p-4 align-middle [&:has([role=checkbox])]:pr-0", className)}
+    className={cn("p-2 align-middle [&:has([role=checkbox])]:pr-0", className)}
     {...props}
   />
 ))
@@ -105,6 +106,44 @@ const TableCaption = React.forwardRef<
 ))
 TableCaption.displayName = "TableCaption"
 
+interface TableLoadingProps {
+  colSpan?: number
+  className?: string
+}
+
+const TableLoading = React.forwardRef<
+  HTMLTableRowElement,
+  TableLoadingProps
+>(({ colSpan = 1, className }, ref) => (
+  <TableRow ref={ref} className={cn("", className)}>
+    <TableCell colSpan={colSpan} className="h-24 text-center">
+      <div className="flex items-center justify-center">
+        <Loader className="h-4 w-4 animate-spin mr-2" />
+        Loading...
+      </div>
+    </TableCell>
+  </TableRow>
+))
+TableLoading.displayName = "TableLoading"
+
+interface TableEmptyProps {
+  colSpan?: number
+  children?: React.ReactNode
+  className?: string
+}
+
+const TableEmpty = React.forwardRef<
+  HTMLTableRowElement,
+  TableEmptyProps
+>(({ colSpan = 1, children = "No data available", className }, ref) => (
+  <TableRow ref={ref} className={cn("", className)}>
+    <TableCell colSpan={colSpan} className="h-24 text-center text-muted-foreground">
+      {children}
+    </TableCell>
+  </TableRow>
+))
+TableEmpty.displayName = "TableEmpty"
+
 export {
   Table,
   TableHeader,
@@ -114,4 +153,6 @@ export {
   TableRow,
   TableCell,
   TableCaption,
+  TableLoading,
+  TableEmpty,
 }

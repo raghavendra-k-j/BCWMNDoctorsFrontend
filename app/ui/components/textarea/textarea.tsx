@@ -17,7 +17,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({ className, ..
         shadow-[var(--input-shadow)]
         placeholder:[color:var(--input-placeholder-color)]
         focus:outline-none
-        focus:ring-2 focus:ring-offset-2
+        focus:ring-2
         focus:[--tw-ring-color:var(--input-ring-color)]
         focus:[--tw-ring-offset-color:var(--input-ring-offset-color)]
         disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[var(--input-bg-disabled)]

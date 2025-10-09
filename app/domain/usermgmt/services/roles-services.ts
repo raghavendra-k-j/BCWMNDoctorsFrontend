@@ -199,7 +199,7 @@ export async function queryRoles(req: QueryRolesReq): Promise<ResEither<AppError
     }
 
     const totalItems = filteredRoles.length;
-    const startIndex = req.page * req.pageSize;
+    const startIndex = (req.page - 1) * req.pageSize;
     const endIndex = startIndex + req.pageSize;
     const paginatedRoles = filteredRoles.slice(startIndex, endIndex);
 

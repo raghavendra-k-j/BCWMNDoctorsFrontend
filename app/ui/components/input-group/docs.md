@@ -1,33 +1,106 @@
 # Input Group
 
-Display additional information or actions alongside inputs or textareas.
+A flexible input component that supports addons, buttons, and text elements positioned around inputs and textareas.
 
 ## API
 
-**InputGroup:**
-- `className` (string, optional): Additional classes
+### InputGroup
 
-**InputGroupAddon:**
-- `align` ("inline-start" | "inline-end" | "block-start" | "block-end", optional): Position of the addon
-- `className` (string, optional): Additional classes
+Container component that groups input elements with addons and buttons.
 
-**InputGroupButton:**
-- `size` ("xs" | "icon-xs" | "sm" | "icon-sm", optional): Button size
-- `variant` (Button variants, optional): Button variant
-- `className` (string, optional): Additional classes
+- Extends standard `<div />` props
+- `className` (string, optional): Additional CSS classes
 
-**InputGroupInput:**
-- All Input props
-- `className` (string, optional): Additional classes
+### InputGroupAddon
 
-**InputGroupTextarea:**
-- All Textarea props
-- `className` (string, optional): Additional classes
+Displays additional content or icons alongside the input.
 
-**InputGroupText:**
-- `className` (string, optional): Additional classes
+- Extends standard `<div />` props
+- `align` ("inline-start" | "inline-end" | "block-start" | "block-end", default: "inline-start"): Position relative to input
+- `className` (string, optional): Additional CSS classes
 
-## Usage
+### InputGroupButton
+
+Button component integrated within the input group.
+
+- Extends Button props (excluding `size`)
+- `size` ("xs" | "sm" | "icon-xs" | "icon-sm", default: "xs"): Button size variant
+- `variant` (Button variants, default: "ghost"): Button style variant
+- `className` (string, optional): Additional CSS classes
+
+### InputGroupInput
+
+Input component styled for use within input groups.
+
+- Extends standard `<input />` props
+- `className` (string, optional): Additional CSS classes
+
+### InputGroupTextarea
+
+Textarea component styled for use within input groups.
+
+- Extends standard `<textarea />` props
+- `className` (string, optional): Additional CSS classes
+
+### InputGroupText
+
+Displays text content within the input group.
+
+- Extends standard `<span />` props
+- `className` (string, optional): Additional CSS classes
+
+## Usage Examples
+
+### Basic Input with Addon
+
+```tsx
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/ui/components/input-group"
+
+<InputGroup>
+  <InputGroupAddon>
+    <SearchIcon />
+  </InputGroupAddon>
+  <InputGroupInput placeholder="Search..." />
+</InputGroup>
+```
+
+### Input with Button
+
+```tsx
+import {
+  InputGroup,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/ui/components/input-group"
+
+<InputGroup>
+  <InputGroupInput placeholder="Enter email" />
+  <InputGroupButton>Subscribe</InputGroupButton>
+</InputGroup>
+```
+
+### Textarea with Addon
+
+```tsx
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupTextarea,
+} from "@/ui/components/input-group"
+
+<InputGroup>
+  <InputGroupTextarea placeholder="Enter your message..." />
+  <InputGroupAddon align="block-end">
+    <CharacterCount />
+  </InputGroupAddon>
+</InputGroup>
+```
+
+### Complex Input Group
 
 ```tsx
 import {
@@ -35,14 +108,14 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-  InputGroupTextarea,
   InputGroupText,
 } from "@/ui/components/input-group"
 
 <InputGroup>
-  <InputGroupInput placeholder="Search..." />
-  <InputGroupAddon>
-    <SearchIcon />
-  </InputGroupAddon>
+  <InputGroupText>https://</InputGroupText>
+  <InputGroupInput placeholder="example.com" />
+  <InputGroupButton size="icon-xs">
+    <CopyIcon />
+  </InputGroupButton>
 </InputGroup>
 ```

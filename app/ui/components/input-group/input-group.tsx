@@ -1,67 +1,166 @@
-import { forwardRef, type HTMLAttributes, type ButtonHTMLAttributes } from "react"
+"use client"
+
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/ui/utils/cn"
-import { Button } from "@/ui/components/button"
-import { Input } from "@/ui/components/input"
-import { Textarea } from "@/ui/components/textarea"
+import { Button } from "../button"
+import { Input } from "../input"
+import { Textarea } from "../textarea"
 
-const InputGroup = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("relative flex min-w-0")} {...props} />
-  )
-)
-InputGroup.displayName = "InputGroup"
-
-interface InputGroupAddonProps extends HTMLAttributes<HTMLDivElement> {
-  align?: "inline-start" | "inline-end" | "block-start" | "block-end"
-}
-
-const InputGroupAddon = forwardRef<HTMLDivElement, InputGroupAddonProps>(
-  ({ className, align = "inline-start", ...props }, ref) => (
+function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+  return (
     <div
-      ref={ref}
-      data-align={align}
+      data-slot="input-group"
+      role="group"
       className={cn(
-        "flex shrink-0 items-center gap-1 text-[var(--color-text-secondary)] pointer-events-none [&_button]:pointer-events-auto",
-        align === "inline-start" && "absolute inset-y-0 start-0 ps-3",
-        align === "inline-end" && "absolute inset-y-0 end-0 pe-3",
-        align === "block-start" && "absolute top-0 start-0 pt-3",
-        align === "block-end" && "absolute bottom-0 start-0 pb-3",
+        "group/input-group bg-surface border border-default rounded-[var(--input-radius)] shadow-[var(--input-shadow)] relative flex w-full items-center transition-[color,box-shadow] outline-none",
+        "h-9 min-w-0 has-[>textarea]:h-auto",
+        "has-[>[data-align=inline-start]]:[&>input]:pl-2",
+        "has-[>[data-align=inline-end]]:[&>input]:pr-2",
+        "has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3",
+        "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3",
+        "has-[[data-slot=input-group-control]:focus-visible]:border-[var(--color-primary-500)]",
+        "has-[[data-slot=input-group-control]:focus-visible]:ring-[var(--color-primary-400)]",
+        "has-[[data-slot=input-group-control]:focus-visible]:ring-[2px]",
+        "has-[[data-slot][aria-invalid=true]]:border-[var(--color-destructive)]",
+        "has-[[data-slot][aria-invalid=true]]:ring-[color:var(--color-destructive)]/20",
         className
       )}
       {...props}
     />
   )
-)
-InputGroupAddon.displayName = "InputGroupAddon"
-
-interface InputGroupButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "size"> {
-  size?: "xs" | "icon-xs" | "sm" | "icon-sm"
-  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
 }
 
-const InputGroupButton = forwardRef<HTMLButtonElement, InputGroupButtonProps>(
-  ({ className, size = "xs", variant = "ghost", ...props }, ref) => {
-    const buttonSize = size === "xs" ? "sm" : size === "icon-xs" ? "icon" : size === "sm" ? "sm" : "icon"
-    return <Button ref={ref} size={buttonSize as any} variant={variant} className={cn("h-auto", className)} {...props} />
+const inputGroupAddonVariants = cva(
+  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 font-medium select-none [&>svg:not([class*='size-'])]:size-4 [&>kbd]:rounded-[calc(var(--radius)-5px)] group-data-[disabled=true]/input-group:opacity-50",
+  {
+    variants: {
+      align: {
+        "inline-start":
+          "order-first pl-3 has-[>button]:ml-[-0.45rem] has-[>kbd]:ml-[-0.35rem]",
+        "inline-end":
+          "order-last pr-3 has-[>button]:mr-[-0.45rem] has-[>kbd]:mr-[-0.35rem]",
+        "block-start":
+          "order-first w-full justify-start px-3 pt-3 [.border-b]:pb-3 group-has-[>input]/input-group:pt-2.5",
+        "block-end":
+          "order-last w-full justify-start px-3 pb-3 [.border-t]:pt-3 group-has-[>input]/input-group:pb-2.5",
+      },
+    },
+    defaultVariants: {
+      align: "inline-start",
+    },
   }
 )
-InputGroupButton.displayName = "InputGroupButton"
 
-const InputGroupInput = forwardRef<HTMLInputElement, React.ComponentProps<typeof Input>>(
-  ({ className, ...props }, ref) => <Input ref={ref} data-slot="input-group-control" className={cn(className)} {...props} />
-)
-InputGroupInput.displayName = "InputGroupInput"
-
-const InputGroupTextarea = forwardRef<HTMLTextAreaElement, React.ComponentProps<typeof Textarea>>(
-  ({ className, ...props }, ref) => (
-    <Textarea ref={ref} data-slot="input-group-control" className={cn("flex-1 resize-none", className)} {...props} />
+function InputGroupAddon({
+  className,
+  align = "inline-start",
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
+  return (
+    <div
+      role="group"
+      data-slot="input-group-addon"
+      data-align={align}
+      className={cn(
+        inputGroupAddonVariants({ align }),
+        "text-secondary text-[length:var(--font-size-sm-m)]",
+        className
+      )}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("button")) return
+        e.currentTarget.parentElement?.querySelector("input")?.focus()
+      }}
+      {...props}
+    />
   )
-)
-InputGroupTextarea.displayName = "InputGroupTextarea"
+}
 
-const InputGroupText = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(
-  ({ className, ...props }, ref) => <span ref={ref} className={cn("text-sm text-[var(--color-text-secondary)]", className)} {...props} />
-)
-InputGroupText.displayName = "InputGroupText"
+const inputGroupButtonVariants = cva("flex gap-2 items-center", {
+  variants: {
+    size: {
+      xs: "h-6 gap-1 px-2 rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-3.5 has-[>svg]:px-2",
+      sm: "h-8 px-2.5 gap-1.5 rounded-md has-[>svg]:px-2.5",
+      "icon-xs": "size-6 rounded-[calc(var(--radius)-5px)] p-0 has-[>svg]:p-0",
+      "icon-sm": "size-8 p-0 has-[>svg]:p-0",
+    },
+  },
+  defaultVariants: {
+    size: "xs",
+  },
+})
 
-export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupTextarea, InputGroupText }
+function InputGroupButton({
+  className,
+  type = "button",
+  variant = "ghost",
+  size = "xs",
+  ...props
+}: Omit<React.ComponentProps<typeof Button>, "size"> &
+  VariantProps<typeof inputGroupButtonVariants>) {
+  return (
+    <Button
+      type={type}
+      data-size={size}
+      variant={variant}
+      className={cn(
+        inputGroupButtonVariants({ size }),
+        "text-[length:var(--font-size-sm-m)]",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn(
+        "text-secondary text-[length:var(--font-size-sm-m)] flex items-center gap-2 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function InputGroupInput({
+  className,
+  ...props
+}: React.ComponentProps<"input">) {
+  return (
+    <Input
+      data-slot="input-group-control"
+      className={cn(
+        "text-default text-[length:var(--input-font-size)] flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 placeholder:text-tertiary",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function InputGroupTextarea({
+  className,
+  ...props
+}: React.ComponentProps<"textarea">) {
+  return (
+    <Textarea
+      data-slot="input-group-control"
+      className={cn(
+        "text-default text-[length:var(--input-font-size)] flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 placeholder:text-tertiary",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupText,
+  InputGroupInput,
+  InputGroupTextarea,
+}

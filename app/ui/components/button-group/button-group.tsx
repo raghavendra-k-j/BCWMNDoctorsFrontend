@@ -1,15 +1,26 @@
-import * as React from "react"
+import { cn } from "@/ui/utils/cn"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/ui/utils/cn"
+import { Separator } from "../separator"
+
+
 
 const buttonGroupVariants = cva(
-  "inline-flex",
+  `flex w-fit items-stretch
+  [&>*]:focus-visible:z-10 [&>*]:focus-visible:relative
+  [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit
+  [&>input]:flex-1
+  has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md
+  has-[>[data-slot=button-group]]:gap-2`,
   {
     variants: {
       orientation: {
-        horizontal: "flex-row",
-        vertical: "flex-col",
+        horizontal:
+          `[&>*:not(:first-child)]:rounded-l-none [&>*:not(:first-child)]:border-l-0
+          [&>*:not(:last-child)]:rounded-r-none`,
+        vertical:
+          `flex-col [&>*:not(:first-child)]:rounded-t-none
+          [&>*:not(:first-child)]:border-t-0 [&>*:not(:last-child)]:rounded-b-none`,
       },
     },
     defaultVariants: {
@@ -18,73 +29,63 @@ const buttonGroupVariants = cva(
   }
 )
 
-export interface ButtonGroupProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof buttonGroupVariants> {}
-
-const ButtonGroup = React.forwardRef<HTMLDivElement, ButtonGroupProps>(
-  ({ className, orientation, ...props }, ref) => {
-    return (
-      <div
-        ref={ref}
-        className={cn(buttonGroupVariants({ orientation }), className)}
-        role="group"
-        {...props}
-      />
-    )
-  }
-)
-ButtonGroup.displayName = "ButtonGroup"
-
-const buttonGroupSeparatorVariants = cva(
-  "shrink-0 bg-border-default",
-  {
-    variants: {
-      orientation: {
-        horizontal: "w-px self-stretch",
-        vertical: "h-px w-full",
-      },
-    },
-    defaultVariants: {
-      orientation: "vertical",
-    },
-  }
-)
-
-export interface ButtonGroupSeparatorProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof buttonGroupSeparatorVariants> {}
-
-const ButtonGroupSeparator = React.forwardRef<HTMLDivElement, ButtonGroupSeparatorProps>(
-  ({ className, orientation, ...props }, ref) => {
-    return (
-      <div
-        ref={ref}
-        className={cn(buttonGroupSeparatorVariants({ orientation }), className)}
-        {...props}
-      />
-    )
-  }
-)
-ButtonGroupSeparator.displayName = "ButtonGroupSeparator"
-
-export interface ButtonGroupTextProps
-  extends React.HTMLAttributes<HTMLSpanElement> {
-  asChild?: boolean
+function ButtonGroup({
+  className,
+  orientation,
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
+  return (
+    <div
+      role="group"
+      data-slot="button-group"
+      data-orientation={orientation}
+      className={cn(buttonGroupVariants({ orientation }), className)}
+      {...props}
+    />
+  )
 }
 
-const ButtonGroupText = React.forwardRef<HTMLSpanElement, ButtonGroupTextProps>(
-  ({ className, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "span"
-    return (
-      <Comp
-        ref={ref}
-        className={cn("flex items-center px-3 text-sm text-text-secondary", className)}
-        {...props}
-      />
-    )
-  }
-)
-ButtonGroupText.displayName = "ButtonGroupText"
+function ButtonGroupText({
+  className,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"div"> & {
+  asChild?: boolean
+}) {
+  const Comp = asChild ? Slot : "div"
 
-export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText }
+  return (
+    <Comp
+      className={cn(
+        "flex items-center gap-2 rounded-md border px-4 text-sm font-medium shadow-xs [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function ButtonGroupSeparator({
+  className,
+  orientation = "vertical",
+  ...props
+}: React.ComponentProps<typeof Separator>) {
+  return (
+    <Separator
+      data-slot="button-group-separator"
+      orientation={orientation}
+      className={cn(
+        "bg-border-default relative !m-0 self-stretch data-[orientation=vertical]:h-auto",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export {
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+  buttonGroupVariants,
+}

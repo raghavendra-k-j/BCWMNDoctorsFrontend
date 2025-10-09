@@ -5,6 +5,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 
 export class AdminRolesStore {
+    
 
     page: number = 1;
     pageSize: number = 10;
@@ -30,6 +31,10 @@ export class AdminRolesStore {
 
     changePage(newPage: number) {
         this.page = newPage;
+    }
+
+    onSearchQueryChanged(text: string): void {
+        this.searchQuery = text;
     }
 
     async loadRoles() {

@@ -22,12 +22,12 @@ function BrandingSection() {
             <div className="bg-surface rounded-full p-2 backdrop-blur-sm">
                 <img
                     alt={appStore.appName}
-                    className="object-contain h-[56px] lg:h-[80px] w-auto"
+                    className="object-contain h-[56px] lg:h-[120px] w-auto"
                     src={appStore.logoPath}
                 />
             </div>
             <div className="text-center">
-                <h1 className="font-black text-xl lg:text-2xl text-primary">
+                <h1 className="font-black text-xl lg:text-3xl text-primary">
                     {appStore.appName}
                 </h1>
                 <p className="text-sm text-secondary mt-1 hidden lg:block">
@@ -52,13 +52,13 @@ function Footer() {
 
 function PageInner() {
     return (
-        <div className="h-screen overflow-y-auto bg-gradient-to-b from-primary-50 to-primary-100">
+        <div className="h-screen overflow-y-auto bg-background">
             <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
                 <Card className="rounded-lg shadow-lg w-full max-w-4xl border border-strong overflow-hidden p-0">
                     <CardContent className="p-0">
                         <div className="flex flex-col lg:flex-row min-h-[500px]">
                             {/* Branding Section */}
-                            <div className="w-full lg:w-1/2 bg-gradient-to-br from-primary-50 to-primary-100 flex items-center justify-center p-6 lg:p-8">
+                            <div className="w-full lg:w-1/2 flex items-center justify-center p-6 lg:p-8">
                                 <BrandingSection />
                             </div>
 

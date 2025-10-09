@@ -2,10 +2,11 @@
 
 Extends standard `<button />` props.
 
-- `variant`: "default" | "destructive" | "success" | "outline" | "secondary" | "ghost" | "link"
+- `variant`: "default" | "destructive" | "success" | "outline" | "ghost" | "link"
 - `size`: "default" | "sm" | "lg" | "icon" | "icon-sm" | "icon-lg"
 - `loading`: boolean
 - `asChild`: boolean
+
 
 ## Usage
 

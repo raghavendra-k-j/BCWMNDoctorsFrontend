@@ -60,6 +60,25 @@
   border-color: var(--color-border-tertiary);
 }
 
+.bg-border-strong {
+  background-color: var(--color-border-strong);
+}
+
+.bg-border-default {
+  background-color: var(--color-border-default);
+}
+
+.bg-border-secondary {
+  background-color: var(--color-border-secondary);
+}
+
+.bg-border-tertiary {
+  background-color: var(--color-border-tertiary);
+}
+
+
+
+
 /* Background Colors for Borders */
 .bg-border-default {
   background-color: var(--color-border-default);

@@ -6,13 +6,19 @@ A container that groups related buttons together with consistent styling.
 
 ### ButtonGroup
 
+Extends standard `<div />` props.
+
 - `orientation`: `"horizontal"` | `"vertical"` - Layout orientation (default: `"horizontal"`)
 
 ### ButtonGroupSeparator
 
+Extends standard `<Separator />` props.
+
 - `orientation`: `"horizontal"` | `"vertical"` - Separator orientation (default: `"vertical"`)
 
 ### ButtonGroupText
+
+Extends standard `<div />` props.
 
 - `asChild`: `boolean` - Render as child element (default: false)
 

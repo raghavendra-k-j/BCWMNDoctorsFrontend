@@ -7,4 +7,6 @@ export {
   TableRow,
   TableCell,
   TableCaption,
+  TableLoading,
+  TableEmpty,
 } from "./table"
