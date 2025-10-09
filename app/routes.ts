@@ -22,6 +22,7 @@ export default [
         ]),
         layout("./features/webapp-shell/shell.tsx", [
             route("admin-login", "./features/auth/admin-login/page.tsx"),
+            route("patient-login", "./features/auth/patient-login/page.tsx"),
             route("forgot-password", "./features/auth/forgot-password/page.tsx"),
             route("reset-password", "./features/auth/reset-password/page.tsx"),
             route("patient", "./features/patient-shell/shell.tsx", [

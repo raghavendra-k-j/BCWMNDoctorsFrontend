@@ -20,6 +20,18 @@ export function getForgotPasswordPath() {
     return "/forgot-password";
 }
 
-export function navigateToForgotPassword(navigate: NavigateFunction) {
-    navigate(getForgotPasswordPath());
+export function navigateToPatientLogin(navigate: NavigateFunction) {
+    navigate(getPatientLoginPath());
+}
+
+export function getPatientLoginPath() {
+    return "/patient-login";
+}
+
+export function getPatientHomePath() {
+    return "/patient/home";
+}
+
+export function navigateToPatientHome(navigate: NavigateFunction) {
+    navigate(getPatientHomePath());
 }
