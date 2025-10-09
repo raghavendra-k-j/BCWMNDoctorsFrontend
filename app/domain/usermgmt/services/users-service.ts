@@ -1,14 +1,18 @@
 import { QueryUsersReq, QueryUsersRes, QueryDoctorsReq, QueryDoctorsRes } from "../models/query-users-models";
-import { UserItem } from "../models/user-item";
+import { UserListItem } from "../models/user-list-item";
 import { DoctorItem } from "../models/doctor-item";
 import { Gender } from "@/domain/common/models/gender";
 import { PhoneNumber } from "@/domain/common/models/phone-number";
 import { UserActiveStatus } from "@/domain/common/models/user-active-status";
 import { UserRole } from "@/domain/common/models/user-role";
 import { PageInfo } from "@/domain/common/models/page-info";
+import type { UserId } from "@/domain/common/types/user-id";
+import { UserDetail } from "../models/user-detail";
+import { ResEither } from "@/core/utils/res-either";
+import type { AppError } from "@/core/error/app-error";
 
-const sampleUsers: UserItem[] = [
-    new UserItem({
+const sampleUsers: UserListItem[] = [
+    new UserListItem({
         id: 1,
         role: new UserRole({ id: 1, name: "Admin" }),
         facilityId: 1,
@@ -25,7 +29,7 @@ const sampleUsers: UserItem[] = [
         updatedBy: 1,
         updatedAt: new Date("2025-09-01T10:00:00Z")
     }),
-    new UserItem({
+    new UserListItem({
         id: 2,
         role: new UserRole({ id: 1, name: "Admin" }),
         facilityId: 1,
@@ -42,7 +46,7 @@ const sampleUsers: UserItem[] = [
         updatedBy: 1,
         updatedAt: new Date("2025-09-02T10:00:00Z")
     }),
-    new UserItem({
+    new UserListItem({
         id: 3,
         role: new UserRole({ id: 2, name: "Patient" }),
         facilityId: 1,
@@ -59,7 +63,7 @@ const sampleUsers: UserItem[] = [
         updatedBy: 1,
         updatedAt: new Date("2025-09-03T10:00:00Z")
     }),
-    new UserItem({
+    new UserListItem({
         id: 4,
         role: new UserRole({ id: 2, name: "Patient" }),
         facilityId: 1,
@@ -76,7 +80,7 @@ const sampleUsers: UserItem[] = [
         updatedBy: 1,
         updatedAt: new Date("2025-09-04T10:00:00Z")
     }),
-    new UserItem({
+    new UserListItem({
         id: 5,
         role: new UserRole({ id: 3, name: "Doctor" }),
         facilityId: 1,
@@ -240,16 +244,12 @@ export async function queryDoctors(req: QueryDoctorsReq): Promise<QueryDoctorsRe
     });
 }
 
-export async function getUserById(userId: number): Promise<UserItem | DoctorItem | null> {
-    await new Promise((resolve) => setTimeout(resolve, 300)); // Simulate API delay
-
-    // First check if it's a doctor
-    const doctor = sampleDoctors.find(d => d.id === userId);
-    if (doctor) {
-        return doctor;
-    }
-
-    // Then check if it's a regular user
+export async function getUserDetailById({ userId }: { userId: UserId }): Promise<ResEither<AppError, UserDetail>> {
+    await new Promise((resolve) => setTimeout(resolve, 300));
     const user = sampleUsers.find(u => u.id === userId);
-    return user || null;
+    if (!user) {
+        throw new Error("User not found");
+    }
+    const userDetail = UserDetail.fromJson(user);
+    return ResEither.data(userDetail);
 }

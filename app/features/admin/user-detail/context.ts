@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
-import { UserDetailStore } from "./store";
+import { AdminUserDetailStore } from "./store";
 
-export const UserDetailContext = createContext<UserDetailStore | null>(null);
+export const AdminUserDetailContext = createContext<AdminUserDetailStore | null>(null);
 
-export const useUserDetailStore = () => {
-    const store = useContext(UserDetailContext);
+export const useAdminUserDetailStore = () => {
+    const store = useContext(AdminUserDetailContext);
     if (!store) {
-        throw new Error("useUserDetailStore must be used within a UserDetailContext.Provider");
+        throw new Error("useAdminUserDetailStore must be used within a AdminUserDetailContext.Provider");
     }
     return store;
 };

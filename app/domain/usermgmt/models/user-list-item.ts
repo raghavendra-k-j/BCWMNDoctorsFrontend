@@ -6,7 +6,7 @@ import type { FacilityId } from "@/domain/common/types/facility-id";
 import type { UserId } from "@/domain/common/types/user-id";
 import type { JsonObject } from "@/core/types/json";
 
-export type UserItemProps = {
+export type UserListItemProps = {
     id: UserId;
     role: UserRole;
     facilityId: FacilityId;
@@ -24,7 +24,7 @@ export type UserItemProps = {
     updatedAt: Date;
 }
 
-export class UserItem {
+export class UserListItem {
     public readonly id: UserId;
     public readonly role: UserRole;
     public readonly facilityId: FacilityId;
@@ -41,7 +41,7 @@ export class UserItem {
     public readonly updatedBy: UserId;
     public readonly updatedAt: Date;
 
-    constructor(props: UserItemProps) {
+    constructor(props: UserListItemProps) {
         this.id = props.id;
         this.role = props.role;
         this.facilityId = props.facilityId;
@@ -59,8 +59,8 @@ export class UserItem {
         this.updatedAt = props.updatedAt;
     }
 
-    static fromJson(json: JsonObject): UserItem {
-        return new UserItem({
+    static fromJson(json: JsonObject): UserListItem {
+        return new UserListItem({
             id: json.id as UserId,
             role: UserRole.fromJson(json.role),
             facilityId: json.facilityId as FacilityId,

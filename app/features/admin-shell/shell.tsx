@@ -10,11 +10,12 @@ export const clientLoader = async () => {
 export default function AdminShell() {
     const session = useSessionStore();
     if (!session.isAdminLoggedIn) {
-        return (<Navigate to={getAdminLoginPath()} replace={true} />);
+        return (<Navigate
+            to={getAdminLoginPath()}
+            replace={true}
+        />);
     }
     return (
-        <AdminLayout>
-            <Outlet />
-        </AdminLayout>
+        <AdminLayout />
     );
 }

@@ -5,9 +5,9 @@ import { UserRole } from "@/domain/common/models/user-role";
 import type { FacilityId } from "@/domain/common/types/facility-id";
 import type { UserId } from "@/domain/common/types/user-id";
 import type { JsonObject } from "@/core/types/json";
-import type { UserItemProps } from "./user-item";
+import type { UserListItemProps } from "./user-list-item";
 
-export type DoctorItemProps = UserItemProps & {
+export type DoctorItemProps = UserListItemProps & {
     doctorId: UserId;
     doctorSpeciality: string;
     doctorQualification: string | null;

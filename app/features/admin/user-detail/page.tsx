@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { UserDetailContext } from "./context";
-import { UserDetailStore } from "./store";
+import React, { useState, useEffect, useRef } from "react";
+import { AdminUserDetailContext, useAdminUserDetailStore } from "./context";
+import { AdminUserDetailStore } from "./store";
 import { observer } from 'mobx-react-lite';
 import { useParams, useNavigate, useLocation } from 'react-router';
 import { Outlet } from 'react-router';
@@ -8,8 +8,8 @@ import { EasyAppbarPageLayout } from "@/features/admin-shell/components/easy-app
 import { EasyAdminAppBarTitle } from "@/features/admin-shell/components/easy-admin-appbar";
 import { Button } from "@/ui/components/button";
 import { ChevronRight, User, Calendar } from "lucide-react";
-import { getUserById } from "@/domain/usermgmt/services/users-service";
-import { UserItem } from "@/domain/usermgmt/models/user-item";
+import { getUserDetailById } from "@/domain/usermgmt/services/users-service";
+import { UserListItem } from "@/domain/usermgmt/models/user-list-item";
 import { DoctorItem } from "@/domain/usermgmt/models/doctor-item";
 
 // Components
@@ -77,7 +77,7 @@ const TabHeaders: React.FC<{
     </div>
 );
 
-const ProfileTab: React.FC<{ user: UserItem | DoctorItem }> = ({ user }) => {
+const ProfileTab: React.FC<{ user: UserListItem | DoctorItem }> = ({ user }) => {
     const isDoctor = user instanceof DoctorItem;
 
     return (
@@ -90,7 +90,7 @@ const ProfileTab: React.FC<{ user: UserItem | DoctorItem }> = ({ user }) => {
     );
 };
 
-const AvailabilityTab: React.FC<{ user: UserItem | DoctorItem }> = ({ user }) => {
+const AvailabilityTab: React.FC<{ user: UserListItem | DoctorItem }> = ({ user }) => {
     const isDoctor = user instanceof DoctorItem;
 
     if (!isDoctor) {
@@ -113,7 +113,7 @@ const AvailabilityTab: React.FC<{ user: UserItem | DoctorItem }> = ({ user }) =>
     );
 };
 
-const UserDetailPageContent: React.FC<{ store: UserDetailStore }> = observer(({ store }) => {
+const UserDetailPageContent: React.FC<{ store: AdminUserDetailStore }> = observer(({ store }) => {
     const { userId } = useParams<{ userId: string }>();
     const navigate = useNavigate();
     const location = useLocation();
@@ -129,7 +129,7 @@ const UserDetailPageContent: React.FC<{ store: UserDetailStore }> = observer(({ 
             store.setLoading(true);
             store.setError(null);
             try {
-                const user = await getUserById(parseInt(userId));
+                const user = await getUserDetailById(parseInt(userId));
                 store.setUser(user);
             } catch (error) {
                 store.setError('Failed to load user details');
@@ -198,24 +198,33 @@ const UserDetailPageContent: React.FC<{ store: UserDetailStore }> = observer(({ 
     );
 });
 
-export default function UserDetailPage() {
-    const [store, setStore] = React.useState<UserDetailStore | null>(null);
-    const [isClient, setIsClient] = React.useState(false);
-
-    React.useEffect(() => {
-        setIsClient(true);
-        if (!store) {
-            setStore(new UserDetailStore());
-        }
-    }, [store]);
-
-    if (!isClient || !store) {
-        return <LoadingState />;
+export default function AdminUserDetailPage() {
+    const { userId } = useParams<{ userId: string }>();
+    if (!userId) {
+        throw new Error("User ID is required");
+    }
+    const storeRef = useRef<AdminUserDetailStore | null>(null);
+    if (!storeRef.current) {
+        storeRef.current = new AdminUserDetailStore({ userId: parseInt(userId) });
     }
 
     return (
-        <UserDetailContext.Provider value={store}>
-            <UserDetailPageContent store={store} />
-        </UserDetailContext.Provider>
+        <AdminUserDetailContext.Provider value={storeRef.current}>
+            <PageInner />
+        </AdminUserDetailContext.Provider>
+    );
+}
+
+
+function PageInner() {
+    const store = useAdminUserDetailStore();
+    return (
+        <div>
+            <div className="bg-primary-50 shadow-sm z-100 font-bold px-3 py-2">
+                User Detail
+            </div>
+            <h1>AppBar</h1>
+            <div>Main Content</div>
+        </div>
     );
 }

@@ -1,5 +1,5 @@
 import { makeObservable, observable, action, computed } from "mobx";
-import { UserItem } from "@/domain/usermgmt/models/user-item";
+import { UserListItem } from "@/domain/usermgmt/models/user-list-item";
 import { DoctorItem } from "@/domain/usermgmt/models/doctor-item";
 import { PageInfo } from "@/domain/common/models/page-info";
 import { QueryUsersReq, QueryDoctorsReq } from "@/domain/usermgmt/models/query-users-models";
@@ -10,7 +10,7 @@ import { AppError } from "@/core/error/app-error";
 export type UserTypeFilter = 'all' | 'doctors';
 
 export type UsersData = {
-    items: UserItem[] | DoctorItem[];
+    items: UserListItem[] | DoctorItem[];
     pageInfo: PageInfo;
 };
 
@@ -41,7 +41,7 @@ export class AdminUsersListStore {
         this.loadData();
     }
 
-    get currentItems(): UserItem[] | DoctorItem[] {
+    get currentItems(): UserListItem[] | DoctorItem[] {
         return this.dataState.ifLoadedOr({
             loaded: (data) => data.items,
             or: () => [],
@@ -85,7 +85,7 @@ export class AdminUsersListStore {
     async loadData() {
         this.dataState = DataState.loading<UsersData>();
         try {
-            let items: UserItem[] | DoctorItem[];
+            let items: UserListItem[] | DoctorItem[];
             let pageInfo: PageInfo;
 
             if (this.userType === 'all') {

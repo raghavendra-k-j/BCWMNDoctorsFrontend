@@ -20,7 +20,7 @@
 
 .sidebarLight {
     --sidebar-branding-text-color: var(--color-primary-700);
-    --sidebar-bg: var(--color-primary-50);
+    --sidebar-bg: var(--color-surface);
     --sidebar-nav-bg: var(--sidebar-bg);
     --sidebar-text: var(--color-text-default);
     --sidebar-text-secondary: var(--color-text-secondary);
@@ -282,6 +282,13 @@
 .footerButton:hover {
     background: var(--color-destructive-50);
     color: var(--color-destructive-600);
+}
+
+.rootLayout {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
 }
 
 .layoutContainer {

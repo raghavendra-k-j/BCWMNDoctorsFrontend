@@ -244,7 +244,6 @@ function SidebarInner() {
 
     return (
         <aside className={sidebarClasses}>
-            <SidebarBranding />
             <AdminSidebarProfile />
             <div className={styles.scrollableContent}>
                 <nav className={styles.nav} aria-label="Main navigation">
