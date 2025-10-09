@@ -1,8 +1,5 @@
-import { AdminUser } from "@/domain/common/models/admin-user";
 import type { AuthToken } from "@/domain/common/models/auth-token";
 import type { CurrentUser } from "@/domain/common/models/current-user";
-import { UserRole } from "@/domain/common/models/user-role";
-import { UserRoleType } from "@/domain/common/models/user-role-type";
 import { action, makeObservable, observable } from "mobx";
 
 export class SessionStore {
@@ -38,5 +35,4 @@ export class SessionStore {
         if (currentUser !== undefined) this._currentUser = currentUser;
         if (authToken !== undefined) this._authToken = authToken;
     }
-
 }

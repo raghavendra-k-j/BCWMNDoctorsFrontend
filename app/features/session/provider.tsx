@@ -7,6 +7,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     if (!storeRef.current) {
         storeRef.current = new SessionStore();
     }
+
     return (
         <SessionContext.Provider value={storeRef.current}>
             {children}
