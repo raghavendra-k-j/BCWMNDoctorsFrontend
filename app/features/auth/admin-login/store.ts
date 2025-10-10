@@ -16,7 +16,7 @@ export class AdminLoginStore {
     sessionStore: SessionStore;
     navigate: NavigateFunction;
 
-    constructor(sessionStore: SessionStore, navigate: NavigateFunction) {
+    constructor({ sessionStore, navigate }: { sessionStore: SessionStore; navigate: NavigateFunction; }) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
         const savedCredentials = getSavedCredentials();

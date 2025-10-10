@@ -54,12 +54,19 @@
 
 	/* Hide scrollbar utility */
 	.scrollbar-hide {
-		-ms-overflow-style: none;  /* IE and Edge */
-		scrollbar-width: none;  /* Firefox */
+		-ms-overflow-style: none;
+		/* IE and Edge */
+		scrollbar-width: none;
+		/* Firefox */
 	}
 
 	.scrollbar-hide::-webkit-scrollbar {
-		display: none;  /* Chrome, Safari, Opera */
+		display: none;
+		/* Chrome, Safari, Opera */
+	}
+
+	.font-branding {
+		font-family: "Merriweather", serif;
 	}
 }
 

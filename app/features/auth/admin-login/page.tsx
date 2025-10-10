@@ -1,53 +1,22 @@
 import { Button } from "@/ui/components/button/button";
+import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { Field, FieldLabel } from "@/ui/components/field/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/ui/components/input-group/input-group";
-import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
-import { Observer } from "mobx-react-lite";
-import React, { useEffect, useRef } from "react";
-import { useNavigate } from "react-router";
-import { useAppStore } from "../../app-shell/context";
-import { AdminLoginContext, useAdminLoginStore } from "./context";
-import { AdminLoginStore } from "./store";
-import { useSessionStore } from "../../session/context";
-import { Card, CardContent } from "@/ui/components/card/card";
-import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { Label } from "@/ui/components/label/label";
 import { getAdminHomePath } from "@/ui/utils/auth-nav-util";
-import { useForm, Controller } from "react-hook-form";
 import {
     validate_login_identifier,
     validate_login_password,
 } from "@/ui/validations/auth-validations";
-
-function AppBar() {
-    const app = useAppStore();
-    return (
-        <header className="sticky top-0 z-20 w-full border-b border-slate-200 bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60 shadow-lg">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-full bg-white shadow-sm flex items-center justify-center">
-                        <img alt={app.appName} src={app.logoPath} className="h-6 w-6 object-contain" />
-                    </div>
-                    <span className="font-extrabold tracking-tight text-base sm:text-lg">{app.appName}</span>
-                </div>
-                <div className="text-sm text-slate-600 font-medium">Login</div>
-            </div>
-        </header>
-    );
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-    return (
-        <div className="min-h-screen w-full bg-slate-50">
-            <AppBar />
-            <main className="mx-auto max-w-6xl px-4 sm:px-6">
-                <div className="min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)] flex items-center justify-center py-10">
-                    {children}
-                </div>
-            </main>
-        </div>
-    );
-}
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import React, { useEffect, useRef } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { useNavigate } from "react-router";
+import { useSessionStore } from "../../session/context";
+import { AuthCard, AuthLayout } from "../layout/auth-layout";
+import { AdminLoginContext, useAdminLoginStore } from "./context";
+import { AdminLoginStore } from "./store";
 
 type LoginFormValues = {
     identifier: string;
@@ -185,23 +154,18 @@ function FormContent() {
 
 function LoginCard() {
     const store = useAdminLoginStore();
-
     return (
-        <Card className="w-full max-w-md rounded-lg border border-slate-200 shadow-sm bg-white">
-            <CardContent className="p-6 sm:p-8">
-                <div className="mb-6 text-center space-y-2">
-                    <div className="mx-auto h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-                        <Lock className="h-6 w-6" />
-                    </div>
-                    <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">Login</h1>
-                    <p className="text-xs sm:text-sm text-slate-500">Enter your admin credentials to continue</p>
-                </div>
-
-                <FormContent />
-            </CardContent>
-        </Card>
+        <div className="p-6">
+            <div className="mb-6 text-start">
+                <h1 className="text-xl font-extrabold tracking-tight">Welcome Back, Admin</h1>
+                <p className="text-base text-secondary">Enter your credentials to continue</p>
+            </div>
+            <FormContent />
+        </div>
     );
 }
+
+
 
 export default function AdminLoginPage() {
     const storeRef = useRef<AdminLoginStore | null>(null);
@@ -215,14 +179,19 @@ export default function AdminLoginPage() {
     }, [sessionStore.isAdminLoggedIn, navigate]);
 
     if (!storeRef.current) {
-        storeRef.current = new AdminLoginStore(sessionStore, navigate);
+        storeRef.current = new AdminLoginStore({
+            sessionStore: sessionStore,
+            navigate: navigate,
+        });
     }
 
     return (
         <AdminLoginContext.Provider value={storeRef.current}>
-            <Shell>
-                <LoginCard />
-            </Shell>
+            <AuthLayout>
+                <AuthCard>
+                    <LoginCard />
+                </AuthCard>
+            </AuthLayout>
         </AdminLoginContext.Provider>
     );
 }

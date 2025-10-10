@@ -30,7 +30,7 @@ export function BrandLogo({
                 alt="Logo"
                 className={cn("h-8 w-auto", imageClassName)}
             />
-            <div className={cn("text-lg lg:text-2xl font-bold text-primary hover:text-primary-700", textClassName)}>
+            <div className={cn("text-lg lg:text-2xl font-black text-primary hover:text-primary-700 font-branding", textClassName)}>
                 {appStore.appName}
             </div>
         </div>

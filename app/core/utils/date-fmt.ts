@@ -1,10 +1,14 @@
-export function formatDate(date: Date | string | null | undefined): string {
-    if (!date) return 'N/A';
-    const d = typeof date === 'string' ? new Date(date) : date;
-    if (isNaN(d.getTime())) return 'Invalid Date';
-    return d.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-    });
+import { appEnv } from "../config/app-env";
+import dayjs from "dayjs";
+
+export function formatDate(date: Date): string {
+    return dayjs(date).format(appEnv.dateFormat);
+}
+
+export function formatDateTime(date: Date): string {
+    return dayjs(date).format(appEnv.dateTimeFormat);
+}
+
+export function formatTime(date: Date): string {
+    return dayjs(date).format(appEnv.timeFormat);
 }
