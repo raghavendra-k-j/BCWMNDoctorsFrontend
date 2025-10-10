@@ -1,10 +1,16 @@
-import { UserRoleType } from "./user-role-type";
+import type { JsonObject } from "@/core/types/json";
+import { UserType } from "./user-type";
+
+export type CurrentUserProps = {
+    id: number;
+    userType: UserType;
+}
 
 export abstract class CurrentUser {
     public readonly id: number;
-    public readonly userType: UserRoleType;
+    public readonly userType: UserType;
 
-    constructor({ id, userType }: { id: number; userType: UserRoleType }) {
+    constructor({ id, userType }: CurrentUserProps) {
         this.id = id;
         this.userType = userType;
     }
@@ -20,12 +26,10 @@ export abstract class CurrentUser {
     }
 
     get isAdmin(): boolean {
-        return this.userType === UserRoleType.ADMIN;
+        return this.userType === UserType.ADMIN;
     }
 
     get isPatient(): boolean {
-        return this.userType === UserRoleType.PATIENT;
+        return this.userType === UserType.PATIENT;
     }
-
-    
 }

@@ -1,15 +1,23 @@
-import { CurrentUser } from "./current-user";
-import { UserRole } from "./user-role";
-import { UserRoleType } from "./user-role-type";
 import type { JsonObject } from "@/core/types/json";
+import { CurrentUser, type CurrentUserProps } from "./current-user";
+import { UserRoleBase } from "./user-role-base";
+import { UserType } from "./user-type";
+
+type AdminUserProps = CurrentUserProps & {
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: UserRoleBase;
+}
 
 export class AdminUser extends CurrentUser {
+    
     public readonly email: string;
     public readonly firstName: string;
     public readonly lastName: string;
-    public readonly role: UserRole;
+    public readonly role: UserRoleBase;
 
-    constructor({ id, userType, email, firstName, lastName, role }: { id: number; userType: UserRoleType; email: string; firstName: string; lastName: string; role: UserRole }) {
+    constructor({ id, userType, email, firstName, lastName, role }: AdminUserProps) {
         super({ id, userType });
         this.email = email;
         this.firstName = firstName;
@@ -20,11 +28,11 @@ export class AdminUser extends CurrentUser {
     static fromJson(json: JsonObject): AdminUser {
         return new AdminUser({
             id: json.id,
-            userType: UserRoleType.fromValue(json.userType),
+            userType: UserType.ADMIN,
             email: json.email,
             firstName: json.firstName,
             lastName: json.lastName,
-            role: UserRole.fromJson(json.role)
+            role: UserRoleBase.fromJson(json.role)
         });
     }
 
@@ -39,6 +47,5 @@ export class AdminUser extends CurrentUser {
     get profileUrl(): string | null {
         return null;
     }
-
 
 }

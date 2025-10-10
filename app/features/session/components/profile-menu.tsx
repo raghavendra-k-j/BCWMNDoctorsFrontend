@@ -67,14 +67,15 @@ function AppbarUserProfileAvatar() {
                     </div>
                 </div>
 
-                <div className="px-3 py-2 border-b border-secondary">
+                {user.userType.isAdmin && (<div className="px-3 py-2 border-b border-secondary">
                     <div className="text-sm text-text-secondary font-medium flex items-center justify-between">
                         Role:
                         <span className="bg-primary text-on-primary px-2 py-0.5 rounded-full text-sm font-semibold">
-                            Role Name
+                            {sessionStore.adminUser.role.name}
                         </span>
                     </div>
-                </div>
+                </div>)}
+
 
                 <div className="p-1">
                     <EasyPopoverItem

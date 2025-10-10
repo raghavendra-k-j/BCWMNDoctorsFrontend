@@ -1,6 +1,6 @@
 import type { JsonObject } from "@/core/types/json";
 
-export class UserRoleType {
+export class UserType {
 
     public readonly value: string;
     public readonly label: string;
@@ -10,11 +10,10 @@ export class UserRoleType {
         this.label = label;
     }
 
+    static ADMIN = new UserType({ value: "ADMIN", label: "Admin" });
+    static PATIENT = new UserType({ value: "PATIENT", label: "Patient" });
 
-    static ADMIN = new UserRoleType({ value: "ADMIN", label: "Admin" });
-    static PATIENT = new UserRoleType({ value: "PATIENT", label: "Patient" });
-
-    static fromValue(value: string): UserRoleType {
+    static fromValue(value: string): UserType {
         const type = Object.values(this).find(role => role.value === value);
         if (!type) {
             throw new Error(`Invalid UserRoleType value: ${value}`);
@@ -22,8 +21,17 @@ export class UserRoleType {
         return type;
     }
 
-    static fromJson(json: JsonObject): UserRoleType {
-        return new UserRoleType({
+    get isAdmin(): boolean {
+        return this.value === UserType.ADMIN.value;
+    }
+
+    get isPatient(): boolean {
+        return this.value === UserType.PATIENT.value;
+    }
+
+
+    static fromJson(json: JsonObject): UserType {
+        return new UserType({
             value: json.value,
             label: json.label
         });

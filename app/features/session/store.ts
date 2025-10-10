@@ -1,10 +1,11 @@
+import { clearSavedAuthDetails, refreshAuthToken, saveAuthToken, updateAuthTokenInStorage } from "@/domain/auth/services/auth-service";
+import type { AdminUser } from "@/domain/common/models/admin-user";
 import type { AuthToken } from "@/domain/common/models/auth-token";
 import type { CurrentUser } from "@/domain/common/models/current-user";
+import { addAuthInterceptor } from "@/infra/api/api";
 import { action, makeObservable, observable } from "mobx";
 
 export class SessionStore {
-
-
     _currentUser: CurrentUser | null = null;
     _authToken: AuthToken | null = null;
 
@@ -15,9 +16,36 @@ export class SessionStore {
             updateSession: action,
             logout: action,
         });
+        this.setUpAuthInterceptor();
     }
+
+    private setUpAuthInterceptor() {
+        addAuthInterceptor({
+            getAuthToken: () => this._authToken,
+            getNewAuthToken: async () => {
+                try {
+                    const res = (await refreshAuthToken({
+                        refreshToken: this._authToken?.refreshToken ?? ""
+                    })).getOrThrow();
+                    this._authToken = res;
+                    updateAuthTokenInStorage({ authToken: res });
+                    return res;
+                }
+                catch (error) {
+                    this.logout();
+                    clearSavedAuthDetails();
+                    return null;
+                }
+            },
+        });
+    }
+
     get currentUser(): CurrentUser {
         return this._currentUser!;
+    }
+
+    get adminUser(): AdminUser {
+        return this.currentUser as AdminUser;
     }
 
     get isLoggedIn(): boolean {
@@ -45,6 +73,7 @@ export class SessionStore {
     logout() {
         this._currentUser = null;
         this._authToken = null;
+        clearSavedAuthDetails();
     }
 
 }

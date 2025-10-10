@@ -10,15 +10,12 @@ import {
 import { Toaster } from "sonner";
 
 import type { Route } from "./+types/root";
-import { setAppEnv, type AppEnvProps } from "./core/config/app-env";
-import { loadAppEnvJsonFile } from "./core/config/load-app-env";
+import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
+import { createApi } from "./infra/api/api";
 import "./styles/globals.css";
 
 export async function loader({ request }: { request: Request }) {
-  const envUrl = new URL("/.env.json", new URL(request.url).origin).toString();
-  const appEnvProps = (await loadAppEnvJsonFile(envUrl)).getOrThrow();
-  setAppEnv(appEnvProps);
-  return { appEnv: appEnvProps };
+  return { appEnv: appEnv.toProps };
 }
 
 export const links: Route.LinksFunction = () => [
@@ -65,6 +62,7 @@ function bootApp() {
     const w = window as any;
     if (w.__APP_ENV__) {
       setAppEnv(w.__APP_ENV__ as AppEnvProps);
+      createApi({ baseURL: appEnv.apiUrl });
       delete w.__APP_ENV__;
     }
   }

@@ -4,17 +4,31 @@ import { DoctorItem } from "../models/doctor-item";
 import { Gender } from "@/domain/common/models/gender";
 import { PhoneNumber } from "@/domain/common/models/phone-number";
 import { UserActiveStatus } from "@/domain/common/models/user-active-status";
-import { UserRole } from "@/domain/common/models/user-role";
+import { UserRoleBase } from "@/domain/common/models/user-role-base";
 import { PageInfo } from "@/domain/common/models/page-info";
 import type { UserId } from "@/domain/common/types/user-id";
 import { UserDetail } from "../models/user-detail";
 import { ResEither } from "@/core/utils/res-either";
-import type { AppError } from "@/core/error/app-error";
+import { AppError } from "@/core/error/app-error";
+import { api } from "@/infra/api/api";
+
+export async function queryUsersFromServer(req: QueryUsersReq): Promise<ResEither<AppError, QueryUsersRes>> {
+    try {
+        const response = await api.client.get('/api/users/');
+        const data = QueryUsersRes.fromJson(response.data);
+        return ResEither.data(data);
+    }
+    catch (error) {
+        console.error("Query Users error:", error);
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
 
 const sampleUsers: UserListItem[] = [
     new UserListItem({
         id: 1,
-        role: new UserRole({ id: 1, name: "Admin" }),
+        role: new UserRoleBase({ id: 1, name: "Admin" }),
         facilityId: 1,
         firstName: "Priya",
         lastName: "Sharma",
@@ -31,7 +45,7 @@ const sampleUsers: UserListItem[] = [
     }),
     new UserListItem({
         id: 2,
-        role: new UserRole({ id: 1, name: "Admin" }),
+        role: new UserRoleBase({ id: 1, name: "Admin" }),
         facilityId: 1,
         firstName: "Rajesh",
         lastName: "Kumar",
@@ -48,7 +62,7 @@ const sampleUsers: UserListItem[] = [
     }),
     new UserListItem({
         id: 3,
-        role: new UserRole({ id: 2, name: "Patient" }),
+        role: new UserRoleBase({ id: 2, name: "Patient" }),
         facilityId: 1,
         firstName: "Anita",
         lastName: "Verma",
@@ -65,7 +79,7 @@ const sampleUsers: UserListItem[] = [
     }),
     new UserListItem({
         id: 4,
-        role: new UserRole({ id: 2, name: "Patient" }),
+        role: new UserRoleBase({ id: 2, name: "Patient" }),
         facilityId: 1,
         firstName: "Vikram",
         lastName: "Singh",
@@ -82,7 +96,7 @@ const sampleUsers: UserListItem[] = [
     }),
     new UserListItem({
         id: 5,
-        role: new UserRole({ id: 3, name: "Doctor" }),
+        role: new UserRoleBase({ id: 3, name: "Doctor" }),
         facilityId: 1,
         firstName: "Suresh",
         lastName: "Patel",
@@ -102,7 +116,7 @@ const sampleUsers: UserListItem[] = [
 const sampleDoctors: DoctorItem[] = [
     new DoctorItem({
         id: 5,
-        role: new UserRole({ id: 3, name: "Doctor" }),
+        role: new UserRoleBase({ id: 3, name: "Doctor" }),
         facilityId: 1,
         firstName: "Suresh",
         lastName: "Patel",
@@ -129,7 +143,7 @@ const sampleDoctors: DoctorItem[] = [
     }),
     new DoctorItem({
         id: 6,
-        role: new UserRole({ id: 3, name: "Doctor" }),
+        role: new UserRoleBase({ id: 3, name: "Doctor" }),
         facilityId: 1,
         firstName: "Meera",
         lastName: "Gupta",
@@ -156,7 +170,7 @@ const sampleDoctors: DoctorItem[] = [
     }),
     new DoctorItem({
         id: 7,
-        role: new UserRole({ id: 3, name: "Doctor" }),
+        role: new UserRoleBase({ id: 3, name: "Doctor" }),
         facilityId: 1,
         firstName: "Arjun",
         lastName: "Nair",
@@ -184,6 +198,10 @@ const sampleDoctors: DoctorItem[] = [
 ];
 
 export async function queryUsers(req: QueryUsersReq): Promise<QueryUsersRes> {
+    if (1 === 1) {
+        return (await queryUsersFromServer(req)).getOrThrow();
+    }
+
     await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate API delay
 
     let filteredUsers = sampleUsers;

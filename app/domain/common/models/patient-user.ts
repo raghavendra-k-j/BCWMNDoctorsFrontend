@@ -1,11 +1,17 @@
 import { CurrentUser } from "./current-user";
-import { UserRoleType } from "./user-role-type";
+import { UserType } from "./user-type";
 import type { JsonObject } from "@/core/types/json";
+
+export type PatientUserProps = {
+    id: number;
+    userType: UserType;
+    fullName: string;
+}
 
 export class PatientUser extends CurrentUser {
     public readonly _fullName: string;
 
-    constructor({ id, userType, fullName }: { id: number; userType: UserRoleType; fullName: string }) {
+    constructor({ id, userType, fullName }: PatientUserProps) {
         super({ id, userType });
         this._fullName = fullName;
     }
@@ -13,7 +19,7 @@ export class PatientUser extends CurrentUser {
     static fromJson(json: JsonObject): PatientUser {
         return new PatientUser({
             id: json.id,
-            userType: UserRoleType.fromValue(json.userType),
+            userType: UserType.fromValue(json.userType),
             fullName: json.fullName
         });
     }
@@ -23,10 +29,17 @@ export class PatientUser extends CurrentUser {
     }
 
     get identifier(): string {
-        return "patient-" + this.id;
+        return this.id.toString();
     }
 
     get profileUrl(): string | null {
         return null;
+    }
+
+    toJson(): JsonObject {
+        return {
+            ...super.toJson(),
+            fullName: this.fullName
+        };
     }
 }

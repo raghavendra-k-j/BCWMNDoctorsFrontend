@@ -9,7 +9,6 @@ export async function loadAppEnvJsonFile(url: string): Promise<ResEither<AppErro
             throw new Error(`Failed to fetch env from ${url}: ${response.statusText}`);
         }
         const envJson: AppEnvProps = await response.json();
-        console.log("Loaded app env:", envJson);
         return ResEither.data(envJson);
     }
     catch (error) {

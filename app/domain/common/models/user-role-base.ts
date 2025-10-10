@@ -1,6 +1,6 @@
 import type { JsonObject } from "@/core/types/json";
 
-export class UserRole {
+export class UserRoleBase {
     public readonly id: number;
     public readonly name: string;
 
@@ -9,10 +9,18 @@ export class UserRole {
         this.name = name;
     }
 
-    static fromJson(json: JsonObject): UserRole {
-        return new UserRole({
+    static fromJson(json: JsonObject): UserRoleBase {
+        return new UserRoleBase({
             id: json.id,
             name: json.name
         });
     }
+
+    toJson(): JsonObject {
+        return {
+            id: this.id,
+            name: this.name
+        };
+    }
+
 }
