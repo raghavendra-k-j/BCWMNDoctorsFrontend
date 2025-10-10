@@ -8,6 +8,8 @@ import { EasyPagination } from "@/ui/components/pagination";
 import { Separator } from "@/ui/components/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { Clock, Plus, Edit, Trash2, Calendar } from "lucide-react";
+import { AddAvailabilityDrawer } from "./add-availability-drawer";
+import { AddNonAvailabilityDrawer } from "./add-non-availability-drawer";
 
 const availabilityData = [
     {
@@ -234,10 +236,7 @@ function AvailabilityCard() {
         <div className="bg-surface border border-default rounded-lg shadow-sm">
             <div className="px-2 py-2 flex items-center justify-between">
                 <h3 className="text-lg font-semibold">Availability Schedule</h3>
-                <Button size="sm">
-                    <Plus className="size-4 mr-2" />
-                    Add Availability
-                </Button>
+                <AddAvailabilityDrawer />
             </div>
             <Separator />
             <Table className="m-0">
@@ -320,10 +319,7 @@ function NonWorkingDaysCard() {
         <div className="bg-surface border border-default rounded-lg shadow-sm">
             <div className="px-2 py-2 flex items-center justify-between">
                 <h3 className="text-lg font-semibold">Non-Working Days</h3>
-                <Button size="sm">
-                    <Plus className="size-4 mr-2" />
-                    Add Non-Working Day
-                </Button>
+                <AddNonAvailabilityDrawer />
             </div>
             <Separator />
             <Table>
