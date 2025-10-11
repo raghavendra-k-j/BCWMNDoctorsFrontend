@@ -42,7 +42,7 @@ export function SearchInput({
   }, [query, onTextChanged, debounceMs])
 
   return (
-    <InputGroup className={cn("max-w-sm", className)}>
+    <InputGroup className={cn("shadow-[var(--button-shadow)]", className)}>
       <InputGroupAddon align="inline-start">
         <SearchIcon className="h-4 w-4 text-tertiary" />
       </InputGroupAddon>

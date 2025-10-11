@@ -11,7 +11,7 @@ import {
     Clock,
 } from "lucide-react";
 import { BaseNavItem, NavItem, NavItemActionType, NavSection, NavDivider } from "./admin-layout-models";
-import { makeObservable } from "mobx";
+import { makeObservable, observable, action } from "mobx";
 import type { SessionStore } from "../../session/store";
 import type { AdminUser } from "@/domain/common/models/admin-user";
 import { getAdminLoginPath } from "@/ui/utils/auth-nav-util";
@@ -27,12 +27,18 @@ export class AdminLayoutStore {
     items: BaseNavItem[] = [];
     sessionStore: SessionStore;
     navigate: NavigateFunction;
+    isDrawerOpen: boolean = false;
 
     constructor({ sessionStore, navigate }: AdminLayoutStoreProps) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
         this.items = this.initItems();
-        makeObservable(this, {});
+        makeObservable(this, {
+            isDrawerOpen: observable,
+            toggleDrawer: action,
+            closeDrawer: action,
+            setDrawerOpen: action,
+        });
     }
 
     get user(): AdminUser {
@@ -41,6 +47,18 @@ export class AdminLayoutStore {
 
     cleanup = () => {
         // Cleanup if needed in the future
+    };
+
+    toggleDrawer = () => {
+        this.isDrawerOpen = !this.isDrawerOpen;
+    };
+
+    closeDrawer = () => {
+        this.isDrawerOpen = false;
+    };
+
+    setDrawerOpen = (open: boolean) => {
+        this.isDrawerOpen = open;
     };
 
     onMyProfile = () => {

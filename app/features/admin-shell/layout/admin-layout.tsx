@@ -1,111 +1,70 @@
 import { useAppStore } from "@/features/app-shell/context";
-import { Avatar } from "@/ui/components/avatar";
-import { EasyPopover, EasyPopoverItem } from "@/ui/components/popover";
+import { AppbarUserProfile } from "@/features/session/components/profile-menu";
+import { Button } from "@/ui/components/button";
+import { BrandLogo } from "@/ui/kit/branding/brand-logo";
 import { getAdminHomePath } from "@/ui/utils/auth-nav-util";
-import { Lock, LogOut, User } from "lucide-react";
-import { useRef } from "react";
-import { Link, Outlet, useNavigate } from "react-router";
+import { Menu } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { useMediaQuery } from "react-responsive";
+import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { useSessionStore } from "../../session/context";
 import { AdminLayoutContext, useAdminLayoutStore } from "./admin-layout-context";
 import { AdminLayoutSidebar } from "./admin-layout-sidebar";
 import { AdminLayoutStore } from "./admin-layout-store";
 import styles from "./admin-layout.module.css";
-import { BrandLogo } from "@/ui/kit/branding/brand-logo";
-import { AppbarUserProfile } from "@/features/session/components/profile-menu";
-
-function AdminSidebarProfile() {
-    const store = useAdminLayoutStore();
-    const user = store.user;
-    return (
-        <div className={styles.profileContainer}>
-            <EasyPopover
-                trigger={
-                    <button
-                        className="cursor-pointer px-3 p-1"
-                    >
-                        <div className="flex flex-row">
-                            <Avatar
-                                id={user.idString}
-                                name={user.fullName}
-                                imageUrl={user.profileUrl}
-                                sizeClass="w-8 h-8"
-                                textSizeClass="text-base"
-                                className="cursor-pointer"
-                            />
-                            <div className="flex flex-col">
-                                <div>{user.fullName}</div>
-                            </div>
-                        </div>
-                    </button>
-
-                }
-                side="bottom"
-                contentClassName="w-72 p-0"
-            >
-                <div className="px-3 py-3 border-b border-secondary">
-                    <div className="flex items-center gap-3">
-                        <Avatar
-                            id={user.idString}
-                            name={user.fullName}
-                            imageUrl={user.profileUrl}
-                            sizeClass="w-8 h-8"
-                            textSizeClass="text-base"
-                        />
-                        <div className="flex-1 min-w-0">
-                            <div className="font-semibold text-sm text-text-strong truncate">
-                                {user.fullName}
-                            </div>
-                            <div className="text-sm text-text-secondary truncate">
-                                {user.identifier}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="px-3 py-2 border-b border-secondary">
-                    <div className="text-sm text-text-secondary font-medium flex items-center justify-between">
-                        Role:
-                        <span className="bg-primary text-on-primary px-2 py-0.5 rounded-full text-sm font-semibold">
-                            {user.role.name}
-                        </span>
-                    </div>
-                </div>
-
-                <div className="p-1">
-                    <EasyPopoverItem
-                        label="My Profile"
-                        icon={User}
-                        onClick={store.onMyProfile}
-                    />
-                    <EasyPopoverItem
-                        label="Change Password"
-                        icon={Lock}
-                        onClick={store.onChangePassword}
-                    />
-                    <EasyPopoverItem
-                        label="Logout"
-                        icon={LogOut}
-                        onClick={store.onLogout}
-                        className="text-destructive"
-                    />
-                </div>
-            </EasyPopover>
-        </div>
-    );
-}
-
 
 function AppBar() {
-    const appStore = useAppStore();
+    const layoutStore = useAdminLayoutStore();
     return (<div className="bg-surface z-50 border-b border-default shadow-sm min-h-13 h-13 px-3 py-1 flex flex-row justify-between items-center">
-        <Link to={getAdminHomePath()}>
-            <BrandLogo />
-        </Link>
+        <div className="flex flex-row items-center gap-3">
+            <Button
+                className="flex md:hidden"
+                variant="ghost"
+                size="icon"
+                onClick={layoutStore.toggleDrawer}
+            >
+                <Menu className="size-5" />
+            </Button>
+            <Link to={getAdminHomePath()}>
+                <BrandLogo
+                    imageClassName="h-8 w-auto"
+                    textClassName="text-lg lg:text-xl"
+                />
+            </Link>
+        </div>
         <AppbarUserProfile />
     </div>);
 }
 
 function AdminLayoutInner() {
+    const store = useAdminLayoutStore();
+    const location = useLocation();
+
+    // Close drawer on navigation
+    useEffect(() => {
+        store.closeDrawer();
+    }, [location.pathname]);
+
+    // Close drawer on Escape key
+    useEffect(() => {
+        if (!store.isDrawerOpen) return;
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                store.closeDrawer();
+            }
+        };
+        window.addEventListener("keydown", handleEscape);
+        return () => window.removeEventListener("keydown", handleEscape);
+    }, [store.isDrawerOpen]);
+
+    // Close drawer when screen size changes to desktop (768px and up)
+    const isMdUp = useMediaQuery({ minWidth: 768 });
+    useEffect(() => {
+        if (isMdUp && store.isDrawerOpen) {
+            store.closeDrawer();
+        }
+    }, [isMdUp, store.isDrawerOpen]);
+
     return (<div className={styles.rootLayout}>
         <AppBar />
         <div className={styles.layoutContainer}>

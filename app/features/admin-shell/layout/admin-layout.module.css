@@ -18,6 +18,13 @@
     box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
+/* Hide sidebar on mobile, show on desktop */
+@media (max-width: 767px) {
+    .sidebarContainer {
+        display: none;
+    }
+}
+
 .sidebarLight {
     --sidebar-branding-text-color: var(--color-primary-700);
     --sidebar-bg: var(--color-surface);
@@ -308,4 +315,40 @@
     flex: 1;
     overflow: auto;
     background-color: var(--color-background);
+}
+
+/* Mobile AppBar */
+.mobileAppBar {
+    --app-bar-height: 56px;
+    --app-bar-bg: var(--color-surface);
+    --app-bar-border: var(--color-gray-200);
+
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--app-bar-height);
+    background: var(--app-bar-bg);
+    border-bottom: 1px solid var(--app-bar-border);
+    padding: 0 16px;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    z-index: 40;
+}
+
+/* Show mobile app bar on mobile, hide on desktop */
+@media (max-width: 767px) {
+    .mobileAppBar {
+        display: flex;
+    }
+}
+
+.appBarLeft {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.appBarRight {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }

@@ -3,11 +3,14 @@ import { ChevronDown, LogOut, Lock, User } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { useAdminLayoutStore } from "./admin-layout-context";
 import { EasyPopover, EasyPopoverItem } from "@/ui/components/popover";
+import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader } from "@/ui/components/drawer";
 import styles from "./admin-layout.module.css";
 import { ICON_SIZE } from "./admin-layout-const";
 import { Avatar } from "@/ui/components/avatar";
 import { defaultLogoPath } from "@/core/config/branding";
 import { type NavItem, NavItemActionType, type NavSection, type NavDivider, type BaseNavItem, NavItemType } from "./admin-layout-models";
+import { Observer } from "mobx-react-lite";
+import { useAppStore } from "@/features/app-shell/context";
 
 
 function SidebarBranding() {
@@ -117,9 +120,10 @@ function AdminSidebarProfile() {
 type NavItemViewProps = {
     item: NavItem;
     isSection?: boolean;
+    isDrawer?: boolean;
 };
 
-function NavItemView({ item, isSection = false }: NavItemViewProps) {
+function NavItemView({ item, isSection = false, isDrawer = false }: NavItemViewProps) {
     const Icon = item.icon;
 
     const wrapperClass = `${styles.navItem} ${isSection ? styles.navItemSection : ''}`;
@@ -131,37 +135,46 @@ function NavItemView({ item, isSection = false }: NavItemViewProps) {
         </>
     );
 
+    const ItemWrapper = isDrawer ? DrawerClose : 'div';
+    const wrapperProps = isDrawer ? { asChild: true } : {};
+
     switch (item.actionType) {
         case NavItemActionType.ACTION:
             return (
-                <button
-                    className={wrapperClass}
-                    onClick={item.data as () => void}
-                >
-                    {itemContent}
-                </button>
+                <ItemWrapper {...wrapperProps}>
+                    <button
+                        className={wrapperClass}
+                        onClick={item.data as () => void}
+                    >
+                        {itemContent}
+                    </button>
+                </ItemWrapper>
             );
 
         case NavItemActionType.LINK:
             return (
-                <NavLink
-                    to={item.data as string}
-                    className={wrapperClass}
-                >
-                    {itemContent}
-                </NavLink>
+                <ItemWrapper {...wrapperProps}>
+                    <NavLink
+                        to={item.data as string}
+                        className={wrapperClass}
+                    >
+                        {itemContent}
+                    </NavLink>
+                </ItemWrapper>
             );
 
         case NavItemActionType.EXTERNAL_LINK:
             return (
-                <a
-                    href={item.data as string}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={wrapperClass}
-                >
-                    {itemContent}
-                </a>
+                <ItemWrapper {...wrapperProps}>
+                    <a
+                        href={item.data as string}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={wrapperClass}
+                    >
+                        {itemContent}
+                    </a>
+                </ItemWrapper>
             );
 
         default:
@@ -177,7 +190,7 @@ function NavSectionHeader({ section }: { section: NavSection }) {
     );
 }
 
-function NavSectionView({ section }: { section: NavSection }) {
+function NavSectionView({ section, isDrawer = false }: { section: NavSection; isDrawer?: boolean }) {
     return (
         <div className={styles.navSection}>
             <NavSectionHeader section={section} />
@@ -187,6 +200,7 @@ function NavSectionView({ section }: { section: NavSection }) {
                         key={item.id}
                         item={item}
                         isSection={true}
+                        isDrawer={isDrawer}
                     />
                 ))}
             </div>
@@ -200,7 +214,7 @@ function NavDividerView({ divider }: { divider: NavDivider }) {
     );
 }
 
-function SidebarNavList({ items }: { items: BaseNavItem[] }) {
+function SidebarNavList({ items, isDrawer = false }: { items: BaseNavItem[]; isDrawer?: boolean }) {
     return (
         <>
             {items.map((item) => {
@@ -209,6 +223,7 @@ function SidebarNavList({ items }: { items: BaseNavItem[] }) {
                         <NavItemView
                             key={item.id}
                             item={item as NavItem}
+                            isDrawer={isDrawer}
                         />
                     );
                 }
@@ -217,6 +232,7 @@ function SidebarNavList({ items }: { items: BaseNavItem[] }) {
                         <NavSectionView
                             key={item.id}
                             section={item as NavSection}
+                            isDrawer={isDrawer}
                         />
                     );
                 }
@@ -260,5 +276,47 @@ function SidebarInner() {
 }
 
 export function AdminLayoutSidebar() {
+    return (
+        <>
+            <DesktopSidebar />
+            <MobileSidebarDrawer />
+        </>
+    );
+}
+
+function DesktopSidebar() {
     return <SidebarInner />;
+}
+
+function MobileSidebarDrawer() {
+    const store = useAdminLayoutStore();
+    const appStore = useAppStore();
+
+    return (
+        <Observer>
+            {() => (
+                <Drawer
+                    open={store.isDrawerOpen}
+                    onOpenChange={(open) => store.setDrawerOpen(open)}
+                    direction="left"
+                >
+                    <DrawerContent className="overflow-y-auto h-full">
+                        <div className="flex-1 overflow-auto">
+                            <nav className="p-3" aria-label="Main navigation">
+                                <SidebarNavList items={store.items} isDrawer={true} />
+                            </nav>
+                        </div>
+                        <DrawerFooter className="border-t border-secondary pt-2">
+                            <DrawerClose asChild>
+                                <button className={styles.footerButton} onClick={store.onLogout}>
+                                    <LogOut size={ICON_SIZE} />
+                                    <span>Logout</span>
+                                </button>
+                            </DrawerClose>
+                        </DrawerFooter>
+                    </DrawerContent>
+                </Drawer>
+            )}
+        </Observer>
+    );
 }

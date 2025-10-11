@@ -5,8 +5,11 @@ import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 
 export class AdminRolesStore {
-    
 
+    onClickCreateRole() {
+        throw new Error("Method not implemented.");
+    }
+    
     page: number = 1;
     pageSize: number = 10;
     searchQuery: string = "";

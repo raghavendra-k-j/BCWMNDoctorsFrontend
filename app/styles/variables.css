@@ -137,7 +137,7 @@
 
 
 
-  --button-shadow: var(--shadow-md);
+  --button-shadow: var(--shadow-sm);
   --button-radius: 6px;
   --button-ring-width: 3px;
 
