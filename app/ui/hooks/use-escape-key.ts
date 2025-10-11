@@ -1,6 +1,11 @@
 import { useEffect } from "react";
 
-export function useEscapeKey({ callback, active }: { callback: () => void; active: boolean; }) {
+interface UseEscapeKeyProps {
+    callback: () => void;
+    active: boolean;
+}
+
+export function useEscapeKey({ callback, active }: UseEscapeKeyProps) {
     useEffect(() => {
         if (!active) return;
 

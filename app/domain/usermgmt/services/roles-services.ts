@@ -110,8 +110,9 @@ export async function createRole(req: CreateRoleReq): Promise<ResEither<AppError
     }
 }
 
-export function updateRole(req: UpdateRoleReq): ResEither<AppError, RoleDetail> {
+export async function updateRole(req: UpdateRoleReq): Promise<ResEither<AppError, RoleDetail>> {
     try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
         const updatedRole = new RoleDetail({
             id: req.id,
             type: UserRoleType.STAFF,

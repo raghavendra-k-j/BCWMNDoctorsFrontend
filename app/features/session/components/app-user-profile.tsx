@@ -28,7 +28,12 @@ function AppbarUserProfileAvatar() {
         <div>
             <EasyPopover
                 trigger={
-                    <button className="cursor-pointer flex flex-row items-center gap-2 rounded-sm px-2 py-1 max-w-[200px]">
+                    <button
+                        className="cursor-pointer flex flex-row items-center gap-2 rounded-sm px-2 py-1 max-w-[200px]"
+                        aria-label="User profile menu"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                    >
                         <Avatar
                             id={user.idString}
                             name={user.fullName}
