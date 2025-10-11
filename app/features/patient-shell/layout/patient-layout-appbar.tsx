@@ -6,7 +6,7 @@ import {
     getPatientProfilePath,
     getPatientVisitsPath,
 } from "@/features/patient/utils/nav-utils";
-import { AppbarUserProfile } from "@/features/session/components/profile-menu";
+import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
 import { Button } from "@/ui/components/button";
 import {
     Drawer,
@@ -137,7 +137,7 @@ function AppBarInner() {
                 </Link>
             </div>
             <DesktopNavBar />
-            <AppbarUserProfile />
+            <AppBarUserProfile />
         </div>
         <MobileNavDrawer />
     </div>;

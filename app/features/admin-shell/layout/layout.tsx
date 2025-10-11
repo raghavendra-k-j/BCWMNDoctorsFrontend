@@ -1,0 +1,143 @@
+import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
+import { Button } from "@/ui/components/button";
+import { DialogHeader } from "@/ui/components/dialog";
+import {
+    Drawer,
+    DrawerContent
+} from "@/ui/components/drawer";
+import { BrandLogo } from "@/ui/kit/branding/brand-logo";
+import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import { Menu, X } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useEffect, useRef } from "react";
+import { useMediaQuery } from "react-responsive";
+import { Outlet, useLocation, useNavigate } from "react-router";
+import { useSessionStore } from "../../session/context";
+import { AdminLayoutContext, useAdminLayoutStore } from "./context";
+import { AdminLayoutStore } from "./store";
+import styles from "./styles.module.css";
+import { AdminMenuList } from "./menu";
+
+function AdminAppBar() {
+    const sidebarStore = useAdminLayoutStore();
+    return (<div className="bg-surface shadow-sm z-50 h-14 min-h-14 border-b border-default flex items-center justify-between px-4">
+        <div className="flex items-center gap-2">
+            <Button
+                className="flex lg:hidden shadow-none"
+                variant="ghost"
+                onClick={() => sidebarStore.openDrawer()}
+            >
+                <Menu className="size-5" />
+            </Button>
+            <BrandLogo
+                textClassName="text-lg lg:text-xl"
+                imageClassName="h-8 w-auto"
+            />
+        </div>
+        <AppBarUserProfile />
+    </div>);
+}
+
+
+function PersistentSidebar() {
+    return (<aside className="h-full z-40 border-r border-default w-[var(--admin-sidebar-width)] min-w-[var(--admin-sidebar-width)] bg-surface shadow-sm hidden lg:flex flex-col">
+        <AdminMenuList />
+    </aside>);
+}
+
+
+function DrawerSidebar() {
+    const sidebarStore = useAdminLayoutStore();
+    return (
+        <Observer>
+            {() => (<Drawer
+                open={sidebarStore.isDrawerOpen}
+                onOpenChange={(open) => !open && sidebarStore.closeDrawer()}
+                direction="left"
+            >
+                <DrawerContent>
+                    <DialogHeader className="px-4 py-2 border-b border-default flex flex-row items-center justify-between gap-2">
+                        <div>
+                            <DialogTitle className="text-lg font-bold mb-0">Menu</DialogTitle>
+                            <VisuallyHidden>
+                                <DialogDescription>Admin navigation menu</DialogDescription>
+                            </VisuallyHidden>
+                        </div>
+                        <Button
+                            onClick={() => sidebarStore.closeDrawer()}
+                            variant="ghost"
+                            className="shadow-none"
+                        >
+                            <X className="size-5" />
+                        </Button>
+                    </DialogHeader>
+                    <AdminMenuList />
+                </DrawerContent>
+            </Drawer>)}
+        </Observer>
+    );
+}
+
+
+function AdminLayoutInner() {
+    const store = useAdminLayoutStore();
+    const location = useLocation();
+
+    // Close drawer on navigation
+    useEffect(() => {
+        store.closeDrawer();
+    }, [location.pathname]);
+
+    // Close drawer on Escape key
+    useEffect(() => {
+        if (!store.isDrawerOpen) return;
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                store.closeDrawer();
+            }
+        };
+        window.addEventListener("keydown", handleEscape);
+        return () => window.removeEventListener("keydown", handleEscape);
+    }, [store.isDrawerOpen]);
+
+    // Close drawer when screen size changes to desktop (768px and up)
+    const isMdUp = useMediaQuery({ minWidth: 768 });
+    useEffect(() => {
+        if (isMdUp && store.isDrawerOpen) {
+            store.closeDrawer();
+        }
+    }, [isMdUp, store.isDrawerOpen]);
+
+    return (<div className="flex flex-col h-full overflow-y-hidden">
+        <AdminAppBar />
+        <div className="flex flex-1 h-full overflow-y-hidden relative">
+            <Observer>
+                {() => isMdUp ? <PersistentSidebar /> : store.isDrawerOpen ? <DrawerSidebar /> : null}
+            </Observer>
+            <Outlet />
+        </div>
+    </div>);
+}
+
+
+export function AdminLayout() {
+    const sessionStore = useSessionStore();
+    const navigate = useNavigate();
+
+    const storeRef = useRef<AdminLayoutStore | null>(null);
+    if (!storeRef.current) {
+        storeRef.current = new AdminLayoutStore({
+            sessionStore: sessionStore,
+            navigate: navigate,
+        });
+    }
+    const store = storeRef.current;
+
+    return (
+        <AdminLayoutContext.Provider value={store}>
+            <AdminLayoutInner />
+        </AdminLayoutContext.Provider>
+    );
+}
+

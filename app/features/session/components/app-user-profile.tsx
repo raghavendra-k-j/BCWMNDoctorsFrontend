@@ -90,7 +90,7 @@ function AppbarUserProfileAvatar() {
     );
 }
 
-export function AppbarUserProfile() {
+export function AppBarUserProfile() {
     const sessionStore = useSessionStore();
     if (!sessionStore.isLoggedIn) {
         return <Button>Login</Button>;

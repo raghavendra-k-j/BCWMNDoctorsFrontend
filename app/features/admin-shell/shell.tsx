@@ -1,7 +1,7 @@
 import { getAdminLoginPath } from "@/ui/utils/auth-nav-util";
-import { Navigate, Outlet } from "react-router";
+import { Navigate } from "react-router";
 import { useSessionStore } from "../session/context";
-import { AdminLayout } from "./layout/admin-layout";
+import { AdminLayout } from "./layout/layout";
 
 export const clientLoader = async () => {
     return null;
@@ -15,7 +15,5 @@ export default function AdminShell() {
             replace={true}
         />);
     }
-    return (
-        <AdminLayout />
-    );
+    return <AdminLayout />;
 }

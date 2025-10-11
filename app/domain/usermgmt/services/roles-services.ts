@@ -3,214 +3,159 @@ import { RoleItem } from "../models/role-item";
 import { PageInfo } from "@/domain/common/models/page-info";
 import { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
+import { UserRoleType } from "@/domain/common/models/user-role-type";
+import type { CreateRoleReq, UpdateRoleReq } from "../models/upsert-role-models";
+import { RoleDetail } from "../models/role-detail";
 
-const sampleRoles: RoleItem[] = [
-    new RoleItem({
-        id: 1,
-        name: "Admin",
-        createdById: 1,
-        createdAt: new Date("2025-09-01T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 2,
-        name: "Patient",
-        createdById: 1,
-        createdAt: new Date("2025-09-01T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 3,
-        name: "Doctor",
-        createdById: 1,
-        createdAt: new Date("2025-09-01T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 4,
-        name: "Nurse",
-        createdById: 1,
-        createdAt: new Date("2025-09-02T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 5,
-        name: "Receptionist",
-        createdById: 1,
-        createdAt: new Date("2025-09-02T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 6,
-        name: "Pharmacist",
-        createdById: 1,
-        createdAt: new Date("2025-09-03T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 7,
-        name: "Lab Technician",
-        createdById: 1,
-        createdAt: new Date("2025-09-03T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 8,
-        name: "Manager",
-        createdById: 1,
-        createdAt: new Date("2025-09-04T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 9,
-        name: "Accountant",
-        createdById: 1,
-        createdAt: new Date("2025-09-04T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 10,
-        name: "Security Guard",
-        createdById: 1,
-        createdAt: new Date("2025-09-05T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 11,
-        name: "IT Support",
-        createdById: 1,
-        createdAt: new Date("2025-09-05T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 12,
-        name: "Cleaner",
-        createdById: 1,
-        createdAt: new Date("2025-09-06T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 13,
-        name: "Driver",
-        createdById: 1,
-        createdAt: new Date("2025-09-06T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 14,
-        name: "Cook",
-        createdById: 1,
-        createdAt: new Date("2025-09-07T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 15,
-        name: "Ward Boy",
-        createdById: 1,
-        createdAt: new Date("2025-09-07T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 16,
-        name: "Medical Assistant",
-        createdById: 1,
-        createdAt: new Date("2025-09-08T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 17,
-        name: "Radiologist",
-        createdById: 1,
-        createdAt: new Date("2025-09-08T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 18,
-        name: "Pathologist",
-        createdById: 1,
-        createdAt: new Date("2025-09-09T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 19,
-        name: "Anesthesiologist",
-        createdById: 1,
-        createdAt: new Date("2025-09-09T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 20,
-        name: "Surgeon",
-        createdById: 1,
-        createdAt: new Date("2025-09-10T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 21,
-        name: "Pediatrician",
-        createdById: 1,
-        createdAt: new Date("2025-09-10T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 22,
-        name: "Gynecologist",
-        createdById: 1,
-        createdAt: new Date("2025-09-11T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 23,
-        name: "Cardiologist",
-        createdById: 1,
-        createdAt: new Date("2025-09-11T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 24,
-        name: "Neurologist",
-        createdById: 1,
-        createdAt: new Date("2025-09-12T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 25,
-        name: "Orthopedic Surgeon",
-        createdById: 1,
-        createdAt: new Date("2025-09-12T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 26,
-        name: "Dermatologist",
-        createdById: 1,
-        createdAt: new Date("2025-09-13T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 27,
-        name: "Ophthalmologist",
-        createdById: 1,
-        createdAt: new Date("2025-09-13T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 28,
-        name: "ENT Specialist",
-        createdById: 1,
-        createdAt: new Date("2025-09-14T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 29,
-        name: "Psychiatrist",
-        createdById: 1,
-        createdAt: new Date("2025-09-14T10:00:00Z")
-    }),
-    new RoleItem({
-        id: 30,
-        name: "Physiotherapist",
-        createdById: 1,
-        createdAt: new Date("2025-09-15T10:00:00Z")
-    })
-];
+/* 
+1. create role
+2. update role
+3. delete role
+4. get role by id
+5. list all roles with search and pagination
+6. lookup roles
+*/
 
-export async function queryRoles(req: QueryRolesReq): Promise<ResEither<AppError, QueryRolesRes>> {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    let filteredRoles = sampleRoles;
-    if (req.searchQuery) {
-        const searchLower = req.searchQuery.toLowerCase();
-        filteredRoles = sampleRoles.filter(role =>
-            role.name.toLowerCase().includes(searchLower)
-        );
-    }
-
-    const totalItems = filteredRoles.length;
-    const startIndex = (req.page - 1) * req.pageSize;
-    const endIndex = startIndex + req.pageSize;
-    const paginatedRoles = filteredRoles.slice(startIndex, endIndex);
-
-    const pageInfo = new PageInfo({
-        totalItems,
-        pageSize: req.pageSize,
-        currentPage: req.page
-    });
-
-    return ResEither.data(new QueryRolesRes({
-        items: paginatedRoles,
-        pageInfo
+function getDummyRoles(): RoleItem[] {
+    const roleDefinitions = [
+        { name: "Admin", type: UserRoleType.STAFF },
+        { name: "Doctor", type: UserRoleType.DOCTOR },
+        { name: "Nurse", type: UserRoleType.DOCTOR },
+        { name: "Receptionist", type: UserRoleType.STAFF },
+        { name: "Pharmacist", type: UserRoleType.DOCTOR },
+        { name: "Lab Technician", type: UserRoleType.DOCTOR },
+        { name: "Accountant", type: UserRoleType.STAFF },
+        { name: "HR Manager", type: UserRoleType.STAFF },
+        { name: "IT Support", type: UserRoleType.STAFF },
+        { name: "Cleaner", type: UserRoleType.STAFF },
+        { name: "Security", type: UserRoleType.STAFF },
+        { name: "Therapist", type: UserRoleType.DOCTOR },
+        { name: "Radiologist", type: UserRoleType.DOCTOR },
+        { name: "Surgeon", type: UserRoleType.DOCTOR },
+        { name: "Anesthetist", type: UserRoleType.DOCTOR },
+        { name: "Dietitian", type: UserRoleType.DOCTOR },
+        { name: "Paramedic", type: UserRoleType.DOCTOR },
+        { name: "Counselor", type: UserRoleType.STAFF },
+        { name: "Social Worker", type: UserRoleType.STAFF },
+        { name: "Medical Assistant", type: UserRoleType.DOCTOR },
+        { name: "Billing Specialist", type: UserRoleType.STAFF },
+        { name: "Case Manager", type: UserRoleType.STAFF },
+        { name: "Clinical Research Coordinator", type: UserRoleType.DOCTOR },
+        { name: "Health Information Technician", type: UserRoleType.STAFF },
+        { name: "Patient Advocate", type: UserRoleType.STAFF },
+        { name: "Quality Improvement Coordinator", type: UserRoleType.STAFF },
+        { name: "Infection Control Specialist", type: UserRoleType.DOCTOR },
+        { name: "Occupational Therapist", type: UserRoleType.DOCTOR },
+        { name: "Physical Therapist", type: UserRoleType.DOCTOR },
+        { name: "Speech Therapist", type: UserRoleType.DOCTOR },
+        { name: "Emergency Medical Technician", type: UserRoleType.DOCTOR }
+    ];
+    return roleDefinitions.map((def, index) => new RoleItem({
+        id: index + 1,
+        name: def.name,
+        type: def.type,
+        createdAt: new Date(`2025-09-${((index + 1) % 30) + 1}T10:00:00Z`)
     }));
 }
+
+
+
+export async function queryRoles(req: QueryRolesReq): Promise<ResEither<AppError, QueryRolesRes>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const allRoles = getDummyRoles();
+        let filteredRoles = allRoles;
+        if (req.searchQuery) {
+            const searchLower = req.searchQuery.toLowerCase();
+            filteredRoles = allRoles.filter(role =>
+                role.name.toLowerCase().includes(searchLower)
+            );
+        }
+        const totalItems = filteredRoles.length;
+        const startIndex = (req.page - 1) * req.pageSize;
+        const endIndex = startIndex + req.pageSize;
+        const paginatedRoles = filteredRoles.slice(startIndex, endIndex);
+        const pageInfo = new PageInfo({
+            totalItems,
+            pageSize: req.pageSize,
+            currentPage: req.page
+        });
+        const response = new QueryRolesRes({
+            items: paginatedRoles,
+            pageInfo
+        });
+        return ResEither.data(response);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+
+export async function createRole(req: CreateRoleReq): Promise<ResEither<AppError, RoleDetail>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const newRole = new RoleDetail({
+            id: Math.floor(Math.random() * 1000) + 100,
+            type: UserRoleType.STAFF,
+            name: req.name,
+            createdAt: new Date(),
+        });
+        return ResEither.data(newRole);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+export function updateRole(req: UpdateRoleReq): ResEither<AppError, RoleDetail> {
+    try {
+        const updatedRole = new RoleDetail({
+            id: req.id,
+            type: UserRoleType.STAFF,
+            name: req.name,
+            createdAt: new Date(),
+        });
+        return ResEither.data(updatedRole);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+
+export async function deleteRole(id: number): Promise<ResEither<AppError, null>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        return ResEither.data(null);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function getRoleById(id: number): Promise<ResEither<AppError, RoleDetail>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const role = new RoleDetail({
+            id,
+            type: UserRoleType.STAFF,
+            name: `Role ${id}`,
+            createdAt: new Date(`2025-09-${(id % 30) + 1}T10:00:00Z`),
+        });
+        return ResEither.data(role);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+
+
+
+

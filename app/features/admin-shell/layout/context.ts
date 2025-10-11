@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { AdminLayoutStore } from "./admin-layout-store";
+import { AdminLayoutStore } from "./store";
 
 export const AdminLayoutContext = createContext<AdminLayoutStore | null>(null);
 
