@@ -3,7 +3,7 @@ import { Observer } from "mobx-react-lite"
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { Center } from "../center"
 import { Popover, PopoverContent, PopoverTrigger } from "../popover"
-import { Spinner } from "../../kit/spinner"
+import { Spinner } from "../spinner"
 import { cn } from "../../utils/cn"
 import { SelectListErrorView } from "./common"
 import { 

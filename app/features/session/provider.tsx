@@ -3,7 +3,7 @@ import { SessionContext } from "./context";
 import { SessionStore } from "./store";
 import { getSavedAuthRes } from "@/domain/auth/services/auth-service";
 import { Center } from "@/ui/components/center";
-import { Spinner } from "@/ui/kit/spinner";
+import { Spinner } from "@/ui/components/spinner";
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);

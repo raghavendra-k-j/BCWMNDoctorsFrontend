@@ -1,10 +1,11 @@
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { Button } from "@/ui/components/button";
-import { SelectList, SelectListItem, SelectListErrorView } from "@/ui/components/select-list";
+import { SelectListItem } from "@/ui/components/select-list";
 import { SearchInput } from "@/ui/components/search-input";
+import { AsyncSelectList } from "@/ui/kit/select-list";
 import { Filter, Plus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { AdminUsersListContext, useAdminUsersListStore } from "./context";
 import { AdminUsersListStore } from "./store";
 
@@ -52,38 +53,15 @@ function Header() {
 
 function FilterByRolePopover() {
     const store = useAdminUsersListStore();
-    const [selectedRole, setSelectedRole] = useState(new Set<number>(store.role ? [store.role.id] : []));
 
     return (
-        <SelectList<RoleLookupItem>
-            dataSource={{
-                type: "async",
-                loadOptions: async () => {
-                    await store.lookupRoles();
-                    return store.rolesQueryRes.items;
-                },
-                errorRenderer: (error, retry) => (
-                    <SelectListErrorView
-                        message="Unable to load roles"
-                        retryOptions={{
-                            callback: retry
-                        }}
-                    />
-                )
+        <AsyncSelectList<RoleLookupItem>
+            loadOptions={async () => {
+                await store.lookupRoles();
+                return store.rolesQueryRes.items;
             }}
-            selectedOptionKeys={selectedRole}
-            onOptionsConfirmed={(keys) => {
-                const roleId = Array.from(keys)[0] as number;
-                const role = store.rolesQueryRes.items.find(r => r.id === roleId);
-                if (role) {
-                    store.changeRole(role);
-                    setSelectedRole(new Set([roleId]));
-                } else {
-                    store.changeRole(null);
-                    setSelectedRole(new Set());
-                }
-            }}
-            multiple={false}
+            selectedItem={store.role}
+            onItemSelected={store.changeRole}
             keyExtractor={r => r.id}
             itemRenderer={(role, selectStore) => (
                 <SelectListItem
