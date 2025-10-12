@@ -1,11 +1,16 @@
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
-import { Button } from "@/ui/components/button";
-import { SelectListItem } from "@/ui/components/select-list";
+import { UserActiveStatus } from "@/domain/common/models/user-active-status";
 import { SearchInput } from "@/ui/components/search-input";
-import { AsyncSelectList } from "@/ui/kit/select-list";
-import { Filter, Plus, Users } from "lucide-react";
+import { SelectList, SelectListItem } from "@/ui/components/select-list";
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableLoading, TableRow } from "@/ui/components/table";
+import { CreateButton } from "@/ui/kit/button/create-button";
+import { FilterButton } from "@/ui/kit/button/filter-button";
+import DataTableContainer from "@/ui/kit/table/data-table-container";
+import DataTableFooter from "@/ui/kit/table/data-table-footer";
+import DataTableSeparator from "@/ui/kit/table/data-table-separator";
+import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { AdminUsersListContext, useAdminUsersListStore } from "./context";
 import { AdminUsersListStore } from "./store";
 
@@ -21,8 +26,14 @@ export default function AdminUsersListPage() {
 
 function PageInner() {
     const store = useAdminUsersListStore();
+
+    useEffect(() => {
+        store.loadUsersList();
+    }, [store.role, store.status, store.currentPage, store.searchQuery]);
+
     return (<div className="flex-1">
         <Header />
+        <UsersTable />
     </div>);
 }
 
@@ -37,14 +48,12 @@ function Header() {
         <div className="flex items-center gap-3">
             <SearchInput
                 onTextChanged={(text) => {
-                    console.log("Search text:", text);
+                    store.changeSearchQuery(text);
                 }}
             />
             <FilterByRolePopover />
-            <Button>
-                <Plus className="size-4" />
-                Create User
-            </Button>
+            <FilterByStatusPopover />
+            <CreateButton text="Create User" />
         </div>
     </div>);
 }
@@ -55,14 +64,22 @@ function FilterByRolePopover() {
     const store = useAdminUsersListStore();
 
     return (
-        <AsyncSelectList<RoleLookupItem>
-            loadOptions={async () => {
-                await store.lookupRoles();
-                return store.rolesQueryRes.items;
+        <SelectList<RoleLookupItem>
+            dataSource={{
+                type: "async",
+                loadOptions: async () => {
+                    await store.lookupRoles();
+                    return store.rolesQueryRes.items;
+                }
             }}
-            selectedItem={store.role}
-            onItemSelected={store.changeRole}
-            keyExtractor={r => r.id}
+            selectedOptionKeys={store.role ? new Set([store.role.id]) : new Set()}
+            onOptionsConfirmed={(keys) => {
+                const keyArray = Array.from(keys);
+                const role = keyArray.length > 0 ? store.rolesQueryRes.items.find(r => r.id === keyArray[0]) || null : null;
+                store.changeRole(role);
+            }}
+            multiple={false}
+            keyExtractor={(r) => r.id}
             itemRenderer={(role, selectStore) => (
                 <SelectListItem
                     key={role.id}
@@ -72,17 +89,130 @@ function FilterByRolePopover() {
                 />
             )}
             searchOptions={{
-                searchKey: r => r.name,
+                searchKey: (r) => r.name,
                 placeholder: "Search roles..."
             }}
+            heading="Select Role"
             trigger={
-                <Button variant="outline">
-                    <Filter className="size-4" />
+                <FilterButton className="max-w-40 w-40">
                     <Observer>
-                        {() => (<span>{store.role ? store.role.name : "Filter By Role"}</span>)}
+                        {() => <span>{store.role ? store.role.name : "Filter By Role"}</span>}
                     </Observer>
-                </Button>
+                </FilterButton>
             }
         />
+    );
+}
+
+function FilterByStatusPopover() {
+    const store = useAdminUsersListStore();
+
+    return (
+        <SelectList<UserActiveStatus>
+            dataSource={{
+                type: "sync",
+                options: UserActiveStatus.list
+            }}
+            selectedOptionKeys={store.status ? new Set([store.status.value]) : new Set()}
+            onOptionsConfirmed={(keys) => {
+                const keyArray = Array.from(keys);
+                const status = keyArray.length > 0 ? UserActiveStatus.fromValue(keyArray[0] as string) : null;
+                store.changeStatus(status);
+            }}
+            multiple={false}
+            keyExtractor={(s) => s.value}
+            itemRenderer={(status, selectStore) => (
+                <SelectListItem
+                    key={status.value}
+                    label={status.label}
+                    item={status}
+                    store={selectStore}
+                />
+            )}
+            heading="Select Status"
+            trigger={
+                <FilterButton className="max-w-40 w-40">
+                    <Observer>
+                        {() => <span>{store.status ? store.status.label : "Filter By Status"}</span>}
+                    </Observer>
+                </FilterButton>
+            }
+        />
+    );
+}
+
+function UsersTable() {
+    const store = useAdminUsersListStore();
+
+    return (
+        <DataTableContainer>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Username</TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead>Role</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Phone</TableHead>
+                        <TableHead>Created At</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <Observer>
+                        {() => {
+                            if (store.userListState.isPending) {
+                                return <TableLoading colSpan={7} />;
+                            }
+
+                            if (store.userListState.isError) {
+                                return <TableEmpty colSpan={7}>Error loading users</TableEmpty>;
+                            }
+
+                            if (!store.usersList || store.usersList.length === 0) {
+                                return <TableEmpty colSpan={7}>No users found</TableEmpty>;
+                            }
+
+                            return (
+                                <>
+                                    {store.usersList.map((user) => (
+                                        <TableRow key={user.id}>
+                                            <TableCell>{user.firstName} {user.lastName || ''}</TableCell>
+                                            <TableCell>{user.username}</TableCell>
+                                            <TableCell>{user.email}</TableCell>
+                                            <TableCell>{user.role.name}</TableCell>
+                                            <TableCell>{user.status.label}</TableCell>
+                                            <TableCell>{user.phone?.number || '-'}</TableCell>
+                                            <TableCell>{user.createdAt.toLocaleDateString()}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </>
+                            );
+                        }}
+                    </Observer>
+                </TableBody>
+            </Table>
+            <DataTableSeparator />
+            <Observer>
+                {() => {
+                    if (store.userListState.isLoaded) {
+                        return (
+                            <DataTableFooter
+                                isLoading={store.userListState.isPending}
+                                currentPage={store.currentPage}
+                                pageSize={store.pageSize}
+                                totalRecords={store.usersQueryRes.pageInfo.totalItems}
+                                totalPages={store.usersQueryRes.pageInfo.totalPages}
+                                onPageSizeChange={(size) => store.changePageSize(size)}
+                                onPageChange={(page) => {
+                                    store.currentPage = page;
+                                }}
+                            />
+                        );
+                    }
+                    return null;
+                }}
+            </Observer>
+        </DataTableContainer>
     );
 }

@@ -11,6 +11,12 @@ export class UserActiveStatus {
     static ACTIVE = new UserActiveStatus({ value: "active", label: "Active" });
     static INACTIVE = new UserActiveStatus({ value: "inactive", label: "Inactive" });
 
+    public static readonly list: UserActiveStatus[] = [
+        UserActiveStatus.ACTIVE,
+        UserActiveStatus.INACTIVE
+    ];
+
+
     static fromValue(value: string): UserActiveStatus {
         const status = Object.values(this).find(s => s.value === value);
         if (!status) {

@@ -17,6 +17,7 @@ A flexible select list component with search functionality. Supports both synchr
 | `searchOptions` | `SearchOptions<T>` | No | Optional configuration for search functionality. |
 | `trigger` | `ReactNode` | Yes | The element that triggers the popover. |
 | `scrollAreaClassName` | `string` | No | Additional CSS class for the scroll area. |
+| `heading` | `ReactNode` | No | Optional heading displayed at the top of the popover. |
 
 ### SelectListDataSource<T>
 

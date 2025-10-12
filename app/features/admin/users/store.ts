@@ -1,6 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { RolesLookupReq, RolesLookupRes } from "@/domain/common/models/roles-lookup-models";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
+import { UserActiveStatus } from "@/domain/common/models/user-active-status";
 import { QueryUsersReq, QueryUsersRes } from "@/domain/usermgmt/models/query-users-models";
 import { queryUsers } from "@/domain/usermgmt/services/users-service";
 import { DataState } from "@/ui/utils/data-state";
@@ -10,9 +11,10 @@ import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
 export class AdminUsersListStore {
 
     role: RoleLookupItem | null = null;
+    status: UserActiveStatus | null = null;
     searchQuery: string = '';
     rolesSearchQuery: string = '';
-    currentPage: number = 0;
+    currentPage: number = 1;
     pageSize: number = 10;
     userListState: DataState<QueryUsersRes> = DataState.init();
     rolesLookupState: DataState<RolesLookupRes> = DataState.init();
@@ -21,6 +23,7 @@ export class AdminUsersListStore {
     constructor() {
         makeObservable(this, {
             role: observable.ref,
+            status: observable.ref,
             searchQuery: observable,
             rolesSearchQuery: observable,
             currentPage: observable,
@@ -28,6 +31,9 @@ export class AdminUsersListStore {
             userListState: observable.ref,
             rolesLookupState: observable.ref,
             changeRole: action,
+            changeStatus: action,
+            changeSearchQuery: action,
+            changePageSize: action,
         });
     }
 
@@ -47,12 +53,28 @@ export class AdminUsersListStore {
 
     changeRole(role: RoleLookupItem | null) {
         this.role = role;
+        this.currentPage = 1;
+    }
+
+    changeStatus(status: UserActiveStatus | null) {
+        this.status = status;
+        this.currentPage = 1;
+    }
+
+    changeSearchQuery(query: string) {
+        this.searchQuery = query;
+        this.currentPage = 1;
+    }
+
+    changePageSize(pageSize: number) {
+        this.pageSize = pageSize;
+        this.currentPage = 1;
     }
 
     async lookupRoles() {
         try {
             runInAction(() => {
-                this.userListState = DataState.loading();
+                this.rolesLookupState = DataState.loading();
             });
             const req = new RolesLookupReq({
                 searchQuery: this.rolesSearchQuery,
@@ -79,6 +101,8 @@ export class AdminUsersListStore {
                 page: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
+                roleId: this.role ? this.role.id : null,
+                status: this.status ? this.status.value : null,
             });
             const res = (await queryUsers(req)).getOrThrow();
             runInAction(() => {

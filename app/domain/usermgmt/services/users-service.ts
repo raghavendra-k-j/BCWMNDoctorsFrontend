@@ -526,6 +526,7 @@ const SAMPLE_USERS: UserListItem[] = [
 
 export async function queryUsers(req: QueryUsersReq): Promise<ResEither<AppError, QueryUsersRes>> {
     try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
         let filteredUsers = SAMPLE_USERS;
         if (req.searchQuery) {
             const query = req.searchQuery.toLowerCase();
@@ -535,6 +536,12 @@ export async function queryUsers(req: QueryUsersReq): Promise<ResEither<AppError
                 user.username.toLowerCase().includes(query) ||
                 user.email.toLowerCase().includes(query)
             );
+        }
+        if (req.roleId !== null) {
+            filteredUsers = filteredUsers.filter(user => user.role.id === req.roleId);
+        }
+        if (req.status !== null) {
+            filteredUsers = filteredUsers.filter(user => user.status.value === req.status);
         }
         const totalItems = filteredUsers.length;
         const startIndex = (req.page - 1) * req.pageSize;

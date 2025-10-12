@@ -1,5 +1,5 @@
 :root {
-    --admin-appbar-bg: #fcfcfc;
+    --admin-appbar-bg: var(--color-surface);
     --admin-sidebar-bg: #fcfcfc;
     --admin-sidebar-border-color: #e9ebf0;
     --admin-sidebar-height: 48px;

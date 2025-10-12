@@ -1,4 +1,4 @@
-import { action, computed, makeObservable, observable } from "mobx"
+import { action, computed, makeObservable, observable, runInAction } from "mobx"
 import { Observer } from "mobx-react-lite"
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { Center } from "../center"
@@ -6,16 +6,16 @@ import { Popover, PopoverContent, PopoverTrigger } from "../popover"
 import { Spinner } from "../spinner"
 import { cn } from "../../utils/cn"
 import { SelectListErrorView } from "./common"
-import { 
-  applySearch, 
-  SelectListItemBase, 
-  SelectListScrollAreaContent, 
-  SelectListSearchInput, 
-  type BaseSearchOptions, 
-  type SelectListItemKey 
+import {
+  applySearch,
+  SelectListItemBase,
+  SelectListScrollAreaContent,
+  SelectListSearchInput,
+  type BaseSearchOptions,
+  type SelectListItemKey
 } from "./common"
 
-export interface SearchOptions<T = any> extends BaseSearchOptions<T> {}
+export interface SearchOptions<T = any> extends BaseSearchOptions<T> { }
 
 export type SyncSelectListDataSource<T> = {
   type: "sync";
@@ -41,6 +41,7 @@ export interface SelectListProps<T = any> {
   trigger: ReactNode;
   scrollAreaClassName?: string;
   closePopover?: () => void;
+  heading?: ReactNode;
 }
 
 export class SelectListStore<T = any> {
@@ -63,6 +64,7 @@ export class SelectListStore<T = any> {
   error: Error | null;
   errorRenderer?: (error: Error, retry: () => void) => ReactNode;
   isAsync: boolean;
+  heading?: ReactNode;
 
   constructor(props: SelectListProps<T>) {
     this.isAsync = props.dataSource.type === "async";
@@ -83,6 +85,7 @@ export class SelectListStore<T = any> {
     this.isLoaded = !this.isAsync;
     this.error = null;
     this.errorRenderer = props.dataSource.type === "async" ? props.dataSource.errorRenderer : undefined;
+    this.heading = props.heading;
     makeObservable(this, {
       options: observable.shallow,
       activeSelectedKeys: observable.shallow,
@@ -105,17 +108,24 @@ export class SelectListStore<T = any> {
 
   load = async () => {
     if (!this.isAsync || this.isLoading || this.isLoaded) return;
-    
+
     this.isLoading = true;
     this.error = null;
     try {
       const data = await this.loadOptions!();
-      this.options = data;
-      this.isLoaded = true;
-    } catch (err) {
-      this.error = err as Error;
+      runInAction(() => {
+        this.options = data;
+        this.isLoaded = true;
+      });
+    }
+    catch (err) {
+      runInAction(() => {
+        this.error = err as Error;
+      });
     } finally {
-      this.isLoading = false;
+      runInAction(() => {
+        this.isLoading = false;
+      });
     }
   }
 
@@ -192,13 +202,13 @@ function SelectList<T = any>(props: SelectListProps<T>) {
 
 function SelectListContainer<T = any>({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   const store = useSelectListContext<T>();
-  
+
   useEffect(() => {
     if (isOpen && store.isAsync && !store.isLoaded && !store.isLoading) {
       store.load();
     }
   }, [isOpen, store]);
-  
+
   return (<Popover open={isOpen} onOpenChange={(open) => {
     onOpenChange(open);
     if (!open && store.multiple) {
@@ -227,7 +237,7 @@ function SelectListView<T = any>() {
             </Center>
           );
         }
-        
+
         if (store.error) {
           return (
             <Center className="py-4 px-2">
@@ -242,11 +252,11 @@ function SelectListView<T = any>() {
             </Center>
           );
         }
-        
+
         if (store.isLoaded) {
           return <SelectListContent<T> />;
         }
-        
+
         return null;
       }}
     </Observer>
@@ -257,6 +267,11 @@ function SelectListContent<T = any>() {
   const store = useSelectListContext<T>();
   return (
     <>
+      {store.heading && (
+        <div className="px-3 py-2 border-b border-default">
+          <div className="text-sm font-medium text-default">{store.heading}</div>
+        </div>
+      )}
       {store.searchOptions && (
         <Observer>
           {() => (

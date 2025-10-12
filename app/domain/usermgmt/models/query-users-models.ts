@@ -6,18 +6,24 @@ export class QueryUsersReq {
     public readonly page: number;
     public readonly pageSize: number;
     public readonly searchQuery: string | null;
+    public readonly roleId: number | null;
+    public readonly status: string | null;
 
-    constructor({ page, pageSize, searchQuery }: { page: number; pageSize: number; searchQuery: string | null }) {
+    constructor({ page, pageSize, searchQuery, roleId, status }: { page: number; pageSize: number; searchQuery: string | null; roleId: number | null; status: string | null }) {
         this.page = page;
         this.pageSize = pageSize;
         this.searchQuery = searchQuery;
+        this.roleId = roleId;
+        this.status = status;
     }
 
     toJson(): JsonObject {
         return {
             page: this.page,
             pageSize: this.pageSize,
-            searchQuery: this.searchQuery
+            searchQuery: this.searchQuery,
+            roleId: this.roleId,
+            status: this.status
         };
     }
 }
