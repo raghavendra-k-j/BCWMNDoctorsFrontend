@@ -18,7 +18,7 @@ export default [
                 route("button-group", "./features/design/button-group/page.tsx"),
                 route("input-group", "./features/design/input-group/page.tsx"),
                 route("select-list", "./features/design/select-list/page.tsx"),
-                route("radio", "./features/design/radio/page.tsx"),
+                route("radio-checkbox", "./features/design/radio-checkbox/page.tsx"),
                 route("mobx-example", "./features/design/mobx-example/page.tsx")
             ])
         ]),

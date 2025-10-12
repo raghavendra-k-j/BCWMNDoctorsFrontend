@@ -13,7 +13,7 @@ const navItems = [
     { to: "/design/input", label: "Input & Textarea", category: "Form Controls" },
     { to: "/design/input-group", label: "Input Group", category: "Form Controls" },
     { to: "/design/select-list", label: "SelectList", category: "Form Controls" },
-    { to: "/design/radio", label: "Radio Group", category: "Form Controls" },
+    { to: "/design/radio-checkbox", label: "Radio & Checkbox", category: "Form Controls" },
 ];
 
 const categories = Array.from(new Set(navItems.map(item => item.category)));
