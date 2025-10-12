@@ -21,7 +21,7 @@ import { AdminMenuList } from "./menu";
 
 function AdminAppBar() {
     const sidebarStore = useAdminLayoutStore();
-    return (<div className="bg-surface shadow-sm z-50 h-14 min-h-14 border-b border-default flex items-center justify-between px-4">
+    return (<div className="bg-[var(--admin-appbar-bg)] shadow-xs z-50 h-[var(--admin-sidebar-height)] border-b border-default flex items-center justify-between px-4">
         <div className="flex items-center gap-2">
             <Button
                 className="flex lg:hidden shadow-none"
@@ -41,7 +41,7 @@ function AdminAppBar() {
 
 
 function PersistentSidebar() {
-    return (<aside className="h-full z-40 border-r border-default w-[var(--admin-sidebar-width)] min-w-[var(--admin-sidebar-width)] bg-surface shadow-sm hidden lg:flex flex-col">
+    return (<aside className="h-full shadow-xs z-50 border-r border-[var(--admin-sidebar-border-color)] w-[var(--admin-sidebar-width)] min-w-[var(--admin-sidebar-width)] bg-[var(--admin-sidebar-bg)] hidden lg:flex flex-col">
         <AdminMenuList />
     </aside>);
 }

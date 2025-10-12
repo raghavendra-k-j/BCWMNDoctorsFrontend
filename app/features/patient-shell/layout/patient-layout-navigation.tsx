@@ -2,7 +2,7 @@ import { NavLink } from "react-router";
 import { ChevronDown, LogOut, Lock, Calendar } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { usePatientLayoutStore } from "./patient-layout-context";
-import { EasyPopover, EasyPopoverItem } from "@/ui/components/popover";
+import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover";
 import styles from "./patient-layout.module.css";
 import { ICON_SIZE } from "./patient-layout-const";
 import { Avatar } from "@/ui/components/avatar";
@@ -50,12 +50,12 @@ function PatientProfileMenuItems() {
 
     return (
         <>
-            <EasyPopoverItem
+            <ActionPopoverItem
                 label="Change Password"
                 icon={Lock}
                 onClick={store.onChangePassword}
             />
-            <EasyPopoverItem
+            <ActionPopoverItem
                 label="Logout"
                 icon={LogOut}
                 onClick={store.onLogout}
@@ -70,7 +70,7 @@ function PatientSidebarProfile() {
     const user = store.user;
     return (
         <div className={styles.profileContainer}>
-            <EasyPopover
+            <ActionPopover
                 trigger={
                     <SidebarProfile
                         avatarId={user.idString}
@@ -105,7 +105,7 @@ function PatientSidebarProfile() {
                 <div className="p-1">
                     <PatientProfileMenuItems />
                 </div>
-            </EasyPopover>
+            </ActionPopover>
         </div>
     );
 }
@@ -227,7 +227,7 @@ function PatientAppBarProfile() {
     const user = store.user;
 
     return (
-        <EasyPopover
+        <ActionPopover
             trigger={
                 <button className="flex items-center gap-2 p-1 rounded-full hover:bg-primary/10 transition-colors">
                     <Avatar
@@ -266,7 +266,7 @@ function PatientAppBarProfile() {
             <div className="p-1">
                 <PatientProfileMenuItems />
             </div>
-        </EasyPopover>
+        </ActionPopover>
     );
 }
 

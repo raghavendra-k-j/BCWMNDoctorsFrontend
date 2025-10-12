@@ -23,7 +23,7 @@ const buttonVariants = cva(
         default: "bg-primary text-on-primary hover:bg-primary-700",
         destructive: "bg-destructive text-on-destructive hover:bg-destructive-700 focus-visible:ring-destructive/20",
         success: "bg-success text-on-success hover:bg-success-700 focus-visible:ring-success/20",
-        outline: "border border-neutral-300 bg-surface hover:bg-neutral-300 hover:text-strong",
+        outline: "border border-neutral-300/70 bg-surface hover:bg-neutral-300 hover:text-strong",
         ghost: "hover:bg-primary-50 hover:text-primary",
         link: "text-primary underline-offset-4 hover:underline",
       },

@@ -1,6 +1,6 @@
 import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
-import { EasyPopover, EasyPopoverItem } from "@/ui/components/popover";
+import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover";
 import { getAdminHomePath, navigateToAdminHome } from "@/ui/utils/auth-nav-util";
 import { ChevronDown, LogOut } from "lucide-react";
 import { useNavigate } from "react-router";
@@ -26,7 +26,7 @@ function AppbarUserProfileAvatar() {
 
     return (
         <div>
-            <EasyPopover
+            <ActionPopover
                 trigger={
                     <button
                         className="cursor-pointer flex flex-row items-center gap-2 rounded-sm px-2 py-1 max-w-[200px]"
@@ -83,14 +83,14 @@ function AppbarUserProfileAvatar() {
 
 
                 <div className="p-1">
-                    <EasyPopoverItem
+                    <ActionPopoverItem
                         label="Logout"
                         icon={LogOut}
                         onClick={handleLogout}
-                        className="text-destructive"
+                        variant="destructive"
                     />
                 </div>
-            </EasyPopover>
+            </ActionPopover>
         </div>
     );
 }

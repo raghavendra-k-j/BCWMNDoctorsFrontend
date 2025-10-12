@@ -6,15 +6,8 @@ import { ResEither } from "@/core/utils/res-either";
 import { UserRoleType } from "@/domain/common/models/user-role-type";
 import type { CreateRoleReq, UpdateRoleReq } from "../models/upsert-role-models";
 import { RoleDetail } from "../models/role-detail";
-
-/* 
-1. create role
-2. update role
-3. delete role
-4. get role by id
-5. list all roles with search and pagination
-6. lookup roles
-*/
+import { RolesLookupReq, RolesLookupRes } from "@/domain/common/models/roles-lookup-models";
+import { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 
 function getDummyRoles(): RoleItem[] {
     const roleDefinitions = [
@@ -157,6 +150,35 @@ export async function getRoleById(id: number): Promise<ResEither<AppError, RoleD
 }
 
 
-
-
-
+export async function lookupRoles(req: RolesLookupReq): Promise<ResEither<AppError, RolesLookupRes>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const allRoles = getDummyRoles();
+        let filteredRoles = allRoles;
+        if (req.searchQuery) {
+            const searchLower = req.searchQuery.toLowerCase();
+            filteredRoles = allRoles.filter(role =>
+                role.name.toLowerCase().includes(searchLower)
+            );
+        }
+        const items = filteredRoles.map(role => new RoleLookupItem({
+            id: role.id,
+            name: role.name,
+            type: role.type
+        }));
+        const pageInfo = new PageInfo({
+            totalItems: items.length,
+            pageSize: items.length,
+            currentPage: 1
+        });
+        const response = new RolesLookupRes({
+            items,
+            pageInfo
+        });
+        return ResEither.data(response);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}

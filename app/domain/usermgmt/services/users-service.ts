@@ -1,273 +1,558 @@
-import { QueryUsersReq, QueryUsersRes, QueryDoctorsReq, QueryDoctorsRes } from "../models/query-users-models";
-import { UserListItem } from "../models/user-list-item";
-import { DoctorItem } from "../models/doctor-item";
-import { Gender } from "@/domain/common/models/gender";
-import { PhoneNumber } from "@/domain/common/models/phone-number";
-import { UserActiveStatus } from "@/domain/common/models/user-active-status";
-import { UserRoleBase } from "@/domain/common/models/user-role-base";
-import { PageInfo } from "@/domain/common/models/page-info";
-import type { UserId } from "@/domain/common/types/user-id";
-import { UserDetail } from "../models/user-detail";
-import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
-import { api } from "@/infra/api/api";
+import { ResEither } from "@/core/utils/res-either";
+import type { QueryUsersReq } from "../models/query-users-models";
+import { QueryUsersRes } from "../models/query-users-models";
+import { UserListItem } from "../models/user-list-item";
+import { Gender } from "../../common/models/gender";
+import { UserActiveStatus } from "../../common/models/user-active-status";
+import { UserRoleBase } from "../../common/models/user-role-base";
+import { PhoneNumber } from "../../common/models/phone-number";
+import { PageInfo } from "../../common/models/page-info";
+import type { UserId } from "../../common/types/user-id";
+import type { FacilityId } from "../../common/types/facility-id";
 
-export async function queryUsersFromServer(req: QueryUsersReq): Promise<ResEither<AppError, QueryUsersRes>> {
+const SAMPLE_USERS: UserListItem[] = [
+    new UserListItem({
+        id: 1 as UserId,
+        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Sushma",
+        lastName: "Sharma",
+        username: "sushmasharma",
+        email: "sushma.sharma@example.com",
+        phone: new PhoneNumber({ number: "9876543210" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 2 as UserId,
+        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Rajesh",
+        lastName: "Kumar",
+        username: "rajeshkumar",
+        email: "rajesh.kumar@example.com",
+        phone: new PhoneNumber({ number: "9876543211" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 3 as UserId,
+        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Priya",
+        lastName: "Patel",
+        username: "priyapatel",
+        email: "priya.patel@example.com",
+        phone: new PhoneNumber({ number: "9876543212" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 4 as UserId,
+        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Anjali",
+        lastName: "Singh",
+        username: "anjalisingh",
+        email: "anjali.singh@example.com",
+        phone: new PhoneNumber({ number: "9876543213" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 5 as UserId,
+        role: new UserRoleBase({ id: 3, name: "Admin" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Ramesh",
+        lastName: "Gupta",
+        username: "rameshgupta",
+        email: "ramesh.gupta@example.com",
+        phone: new PhoneNumber({ number: "9876543214" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 6 as UserId,
+        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Vikram",
+        lastName: "Joshi",
+        username: "vikramjoshi",
+        email: "vikram.joshi@example.com",
+        phone: new PhoneNumber({ number: "9876543215" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 7 as UserId,
+        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Meera",
+        lastName: "Agarwal",
+        username: "meeraagarwal",
+        email: "meera.agarwal@example.com",
+        phone: new PhoneNumber({ number: "9876543216" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 8 as UserId,
+        role: new UserRoleBase({ id: 4, name: "Receptionist" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Arjun",
+        lastName: "Verma",
+        username: "arjunverma",
+        email: "arjun.verma@example.com",
+        phone: new PhoneNumber({ number: "9876543217" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 9 as UserId,
+        role: new UserRoleBase({ id: 5, name: "Pharmacist" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Kavita",
+        lastName: "Rao",
+        username: "kavitarao",
+        email: "kavita.rao@example.com",
+        phone: new PhoneNumber({ number: "9876543218" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 10 as UserId,
+        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Sanjay",
+        lastName: "Mehta",
+        username: "sanjaymehta",
+        email: "sanjay.mehta@example.com",
+        phone: new PhoneNumber({ number: "9876543219" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 11 as UserId,
+        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Neha",
+        lastName: "Jain",
+        username: "nehajain",
+        email: "neha.jain@example.com",
+        phone: new PhoneNumber({ number: "9876543220" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 12 as UserId,
+        role: new UserRoleBase({ id: 6, name: "Lab Technician" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Rohit",
+        lastName: "Sharma",
+        username: "rohitsharma",
+        email: "rohit.sharma@example.com",
+        phone: new PhoneNumber({ number: "9876543221" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 13 as UserId,
+        role: new UserRoleBase({ id: 3, name: "Admin" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Pooja",
+        lastName: "Desai",
+        username: "poojadesai",
+        email: "pooja.desai@example.com",
+        phone: new PhoneNumber({ number: "9876543222" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 14 as UserId,
+        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Amit",
+        lastName: "Tiwari",
+        username: "amittiwari",
+        email: "amit.tiwari@example.com",
+        phone: new PhoneNumber({ number: "9876543223" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 15 as UserId,
+        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Sunita",
+        lastName: "Choudhury",
+        username: "sunitachoudhury",
+        email: "sunita.choudhury@example.com",
+        phone: new PhoneNumber({ number: "9876543224" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 16 as UserId,
+        role: new UserRoleBase({ id: 4, name: "Receptionist" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Karan",
+        lastName: "Bansal",
+        username: "karanbansal",
+        email: "karan.bansal@example.com",
+        phone: new PhoneNumber({ number: "9876543225" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 17 as UserId,
+        role: new UserRoleBase({ id: 5, name: "Pharmacist" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Ritu",
+        lastName: "Kapoor",
+        username: "ritukapoor",
+        email: "ritu.kapoor@example.com",
+        phone: new PhoneNumber({ number: "9876543226" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 18 as UserId,
+        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Manoj",
+        lastName: "Pandey",
+        username: "manojpandey",
+        email: "manoj.pandey@example.com",
+        phone: new PhoneNumber({ number: "9876543227" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 19 as UserId,
+        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Swati",
+        lastName: "Saxena",
+        username: "swatisaxena",
+        email: "swati.saxena@example.com",
+        phone: new PhoneNumber({ number: "9876543228" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 20 as UserId,
+        role: new UserRoleBase({ id: 6, name: "Lab Technician" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Deepak",
+        lastName: "Yadav",
+        username: "deepakyadav",
+        email: "deepak.yadav@example.com",
+        phone: new PhoneNumber({ number: "9876543229" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 21 as UserId,
+        role: new UserRoleBase({ id: 3, name: "Admin" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Alka",
+        lastName: "Mishra",
+        username: "alkamishra",
+        email: "alka.mishra@example.com",
+        phone: new PhoneNumber({ number: "9876543230" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 22 as UserId,
+        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Naveen",
+        lastName: "Khanna",
+        username: "naveenkhanna",
+        email: "naveen.khanna@example.com",
+        phone: new PhoneNumber({ number: "9876543231" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 23 as UserId,
+        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Preeti",
+        lastName: "Bhatt",
+        username: "preetibhatt",
+        email: "preeti.bhatt@example.com",
+        phone: new PhoneNumber({ number: "9876543232" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 24 as UserId,
+        role: new UserRoleBase({ id: 4, name: "Receptionist" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Vijay",
+        lastName: "Soni",
+        username: "vijaysoni",
+        email: "vijay.soni@example.com",
+        phone: new PhoneNumber({ number: "9876543233" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 25 as UserId,
+        role: new UserRoleBase({ id: 5, name: "Pharmacist" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Madhuri",
+        lastName: "Iyer",
+        username: "madhuriiyer",
+        email: "madhuri.iyer@example.com",
+        phone: new PhoneNumber({ number: "9876543234" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 26 as UserId,
+        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Harish",
+        lastName: "Nair",
+        username: "harishnair",
+        email: "harish.nair@example.com",
+        phone: new PhoneNumber({ number: "9876543235" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 27 as UserId,
+        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Geeta",
+        lastName: "Reddy",
+        username: "geetareddy",
+        email: "geeta.reddy@example.com",
+        phone: new PhoneNumber({ number: "9876543236" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 28 as UserId,
+        role: new UserRoleBase({ id: 6, name: "Lab Technician" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Suresh",
+        lastName: "Pillai",
+        username: "sureshpillai",
+        email: "suresh.pillai@example.com",
+        phone: new PhoneNumber({ number: "9876543237" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 29 as UserId,
+        role: new UserRoleBase({ id: 3, name: "Admin" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Lakshmi",
+        lastName: "Menon",
+        username: "lakshmimenon",
+        email: "lakshmi.menon@example.com",
+        phone: new PhoneNumber({ number: "9876543238" }),
+        gender: Gender.FEMALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    }),
+    new UserListItem({
+        id: 30 as UserId,
+        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        facilityId: 1 as FacilityId,
+        firstName: "Ravi",
+        lastName: "Chatterjee",
+        username: "ravichatterjee",
+        email: "ravi.chatterjee@example.com",
+        phone: new PhoneNumber({ number: "9876543239" }),
+        gender: Gender.MALE,
+        profileUrl: null,
+        status: UserActiveStatus.ACTIVE,
+        createdBy: 1 as UserId,
+        createdAt: new Date(),
+        updatedBy: 1 as UserId,
+        updatedAt: new Date()
+    })
+];
+
+export async function queryUsers(req: QueryUsersReq): Promise<ResEither<AppError, QueryUsersRes>> {
     try {
-        const response = await api.client.get('/api/users/');
-        const data = QueryUsersRes.fromJson(response.data);
-        return ResEither.data(data);
+        let filteredUsers = SAMPLE_USERS;
+        if (req.searchQuery) {
+            const query = req.searchQuery.toLowerCase();
+            filteredUsers = SAMPLE_USERS.filter(user =>
+                user.firstName.toLowerCase().includes(query) ||
+                (user.lastName && user.lastName.toLowerCase().includes(query)) ||
+                user.username.toLowerCase().includes(query) ||
+                user.email.toLowerCase().includes(query)
+            );
+        }
+        const totalItems = filteredUsers.length;
+        const startIndex = (req.page - 1) * req.pageSize;
+        const endIndex = startIndex + req.pageSize;
+        const items = filteredUsers.slice(startIndex, endIndex);
+        const pageInfo = new PageInfo({
+            totalItems,
+            pageSize: req.pageSize,
+            currentPage: req.page
+        });
+        const result = new QueryUsersRes({
+            items,
+            pageInfo
+        });
+        return ResEither.data(result);
     }
     catch (error) {
-        console.error("Query Users error:", error);
         const appError = AppError.fromAny(error);
         return ResEither.error(appError);
     }
-}
-
-const sampleUsers: UserListItem[] = [
-    new UserListItem({
-        id: 1,
-        role: new UserRoleBase({ id: 1, name: "Admin" }),
-        facilityId: 1,
-        firstName: "Priya",
-        lastName: "Sharma",
-        username: "priya.sharma",
-        email: "priya.sharma@clinicmgmt.com",
-        phone: new PhoneNumber({ number: "+91-9876543210" }),
-        gender: Gender.FEMALE,
-        profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
-        createdBy: 1,
-        createdAt: new Date("2025-09-01T10:00:00Z"),
-        updatedBy: 1,
-        updatedAt: new Date("2025-09-01T10:00:00Z")
-    }),
-    new UserListItem({
-        id: 2,
-        role: new UserRoleBase({ id: 1, name: "Admin" }),
-        facilityId: 1,
-        firstName: "Rajesh",
-        lastName: "Kumar",
-        username: "rajesh.kumar",
-        email: "rajesh.kumar@clinicmgmt.com",
-        phone: new PhoneNumber({ number: "+91-9876543211" }),
-        gender: Gender.MALE,
-        profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
-        createdBy: 1,
-        createdAt: new Date("2025-09-02T10:00:00Z"),
-        updatedBy: 1,
-        updatedAt: new Date("2025-09-02T10:00:00Z")
-    }),
-    new UserListItem({
-        id: 3,
-        role: new UserRoleBase({ id: 2, name: "Patient" }),
-        facilityId: 1,
-        firstName: "Anita",
-        lastName: "Verma",
-        username: "anita.verma",
-        email: "anita.verma@clinicmgmt.com",
-        phone: new PhoneNumber({ number: "+91-9876543212" }),
-        gender: Gender.FEMALE,
-        profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
-        createdBy: 1,
-        createdAt: new Date("2025-09-03T10:00:00Z"),
-        updatedBy: 1,
-        updatedAt: new Date("2025-09-03T10:00:00Z")
-    }),
-    new UserListItem({
-        id: 4,
-        role: new UserRoleBase({ id: 2, name: "Patient" }),
-        facilityId: 1,
-        firstName: "Vikram",
-        lastName: "Singh",
-        username: "vikram.singh",
-        email: "vikram.singh@clinicmgmt.com",
-        phone: new PhoneNumber({ number: "+91-9876543213" }),
-        gender: Gender.MALE,
-        profileUrl: null,
-        status: UserActiveStatus.INACTIVE,
-        createdBy: 1,
-        createdAt: new Date("2025-09-04T10:00:00Z"),
-        updatedBy: 1,
-        updatedAt: new Date("2025-09-04T10:00:00Z")
-    }),
-    new UserListItem({
-        id: 5,
-        role: new UserRoleBase({ id: 3, name: "Doctor" }),
-        facilityId: 1,
-        firstName: "Suresh",
-        lastName: "Patel",
-        username: "suresh.patel",
-        email: "suresh.patel@clinicmgmt.com",
-        phone: new PhoneNumber({ number: "+91-9876543214" }),
-        gender: Gender.MALE,
-        profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
-        createdBy: 1,
-        createdAt: new Date("2025-09-05T10:00:00Z"),
-        updatedBy: 1,
-        updatedAt: new Date("2025-09-05T10:00:00Z")
-    })
-];
-
-const sampleDoctors: DoctorItem[] = [
-    new DoctorItem({
-        id: 5,
-        role: new UserRoleBase({ id: 3, name: "Doctor" }),
-        facilityId: 1,
-        firstName: "Suresh",
-        lastName: "Patel",
-        username: "suresh.patel",
-        email: "suresh.patel@clinicmgmt.com",
-        phone: new PhoneNumber({ number: "+91-9876543214" }),
-        gender: Gender.MALE,
-        profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
-        createdBy: 1,
-        createdAt: new Date("2025-09-05T10:00:00Z"),
-        updatedBy: 1,
-        updatedAt: new Date("2025-09-05T10:00:00Z"),
-        doctorId: 1,
-        doctorSpeciality: "Cardiology",
-        doctorQualification: "MBBS, MD",
-        doctorRegistrationNo: "MCI12345",
-        doctorCareerStartDate: "2010-01-01",
-        doctorYearsOfExperience: 15,
-        doctorCreatedBy: 1,
-        doctorCreatedAt: new Date("2025-09-05T10:00:00Z"),
-        doctorUpdatedBy: 1,
-        doctorUpdatedAt: new Date("2025-09-05T10:00:00Z")
-    }),
-    new DoctorItem({
-        id: 6,
-        role: new UserRoleBase({ id: 3, name: "Doctor" }),
-        facilityId: 1,
-        firstName: "Meera",
-        lastName: "Gupta",
-        username: "meera.gupta",
-        email: "meera.gupta@clinicmgmt.com",
-        phone: new PhoneNumber({ number: "+91-9876543215" }),
-        gender: Gender.FEMALE,
-        profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
-        createdBy: 1,
-        createdAt: new Date("2025-09-06T10:00:00Z"),
-        updatedBy: 1,
-        updatedAt: new Date("2025-09-06T10:00:00Z"),
-        doctorId: 2,
-        doctorSpeciality: "Dermatology",
-        doctorQualification: "MBBS, DDVL",
-        doctorRegistrationNo: "MCI12346",
-        doctorCareerStartDate: "2012-01-01",
-        doctorYearsOfExperience: 13,
-        doctorCreatedBy: 1,
-        doctorCreatedAt: new Date("2025-09-06T10:00:00Z"),
-        doctorUpdatedBy: 1,
-        doctorUpdatedAt: new Date("2025-09-06T10:00:00Z")
-    }),
-    new DoctorItem({
-        id: 7,
-        role: new UserRoleBase({ id: 3, name: "Doctor" }),
-        facilityId: 1,
-        firstName: "Arjun",
-        lastName: "Nair",
-        username: "arjun.nair",
-        email: "arjun.nair@clinicmgmt.com",
-        phone: new PhoneNumber({ number: "+91-9876543216" }),
-        gender: Gender.MALE,
-        profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
-        createdBy: 1,
-        createdAt: new Date("2025-09-07T10:00:00Z"),
-        updatedBy: 1,
-        updatedAt: new Date("2025-09-07T10:00:00Z"),
-        doctorId: 3,
-        doctorSpeciality: "Orthopedics",
-        doctorQualification: "MBBS, MS",
-        doctorRegistrationNo: "MCI12347",
-        doctorCareerStartDate: "2008-01-01",
-        doctorYearsOfExperience: 17,
-        doctorCreatedBy: 1,
-        doctorCreatedAt: new Date("2025-09-07T10:00:00Z"),
-        doctorUpdatedBy: 1,
-        doctorUpdatedAt: new Date("2025-09-07T10:00:00Z")
-    })
-];
-
-export async function queryUsers(req: QueryUsersReq): Promise<QueryUsersRes> {
-    if (1 === 1) {
-        return (await queryUsersFromServer(req)).getOrThrow();
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate API delay
-
-    let filteredUsers = sampleUsers;
-    if (req.search) {
-        const searchLower = req.search.toLowerCase();
-        filteredUsers = sampleUsers.filter(user =>
-            user.firstName.toLowerCase().includes(searchLower) ||
-            user.lastName?.toLowerCase().includes(searchLower) ||
-            user.email.toLowerCase().includes(searchLower)
-        );
-    }
-
-    const totalItems = filteredUsers.length;
-    const startIndex = req.page * req.size;
-    const endIndex = startIndex + req.size;
-    const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
-
-    const pageInfo = new PageInfo({
-        totalItems,
-        pageSize: req.size,
-        currentPage: req.page
-    });
-
-    return new QueryUsersRes({
-        users: paginatedUsers,
-        pageInfo
-    });
-}
-
-export async function queryDoctors(req: QueryDoctorsReq): Promise<QueryDoctorsRes> {
-    await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate API delay
-
-    let filteredDoctors = sampleDoctors;
-    if (req.search) {
-        const searchLower = req.search.toLowerCase();
-        filteredDoctors = sampleDoctors.filter(doctor =>
-            doctor.firstName.toLowerCase().includes(searchLower) ||
-            doctor.lastName?.toLowerCase().includes(searchLower) ||
-            doctor.email.toLowerCase().includes(searchLower) ||
-            doctor.doctorSpeciality.toLowerCase().includes(searchLower)
-        );
-    }
-
-    const totalItems = filteredDoctors.length;
-    const startIndex = req.page * req.size;
-    const endIndex = startIndex + req.size;
-    const paginatedDoctors = filteredDoctors.slice(startIndex, endIndex);
-
-    const pageInfo = new PageInfo({
-        totalItems,
-        pageSize: req.size,
-        currentPage: req.page
-    });
-
-    return new QueryDoctorsRes({
-        doctors: paginatedDoctors,
-        pageInfo
-    });
-}
-
-export async function getUserDetailById({ userId }: { userId: UserId }): Promise<ResEither<AppError, UserDetail>> {
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    const user = sampleUsers.find(u => u.id === userId);
-    if (!user) {
-        throw new Error("User not found");
-    }
-    const userDetail = UserDetail.fromJson(user);
-    return ResEither.data(userDetail);
 }

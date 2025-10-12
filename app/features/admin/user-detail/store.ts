@@ -1,7 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import type { UserId } from "@/domain/common/types/user-id";
 import type { UserDetail } from "@/domain/usermgmt/models/user-detail";
-import { getUserDetailById, queryUsers } from "@/domain/usermgmt/services/users-service";
+// import { getUserDetailById, queryUsers } from "@/domain/usermgmt/services/users-service";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 
@@ -24,7 +24,8 @@ export class AdminUserDetailStore {
             runInAction(() => {
                 this.userState = DataState.loading();
             });
-            const res = (await getUserDetailById({ userId: this.userId })).getOrThrow();
+            // const res = (await getUserDetailById({ userId: this.userId })).getOrThrow();
+            const res: any = null;
             runInAction(() => {
                 this.userState = DataState.data(res);
             });

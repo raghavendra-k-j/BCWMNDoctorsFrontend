@@ -1,117 +1,95 @@
-import { makeObservable, observable, action, computed } from "mobx";
-import { UserListItem } from "@/domain/usermgmt/models/user-list-item";
-import { DoctorItem } from "@/domain/usermgmt/models/doctor-item";
-import { PageInfo } from "@/domain/common/models/page-info";
-import { QueryUsersReq, QueryDoctorsReq } from "@/domain/usermgmt/models/query-users-models";
-import { queryUsers, queryDoctors } from "@/domain/usermgmt/services/users-service";
-import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
-
-export type UserTypeFilter = 'all' | 'doctors';
-
-export type UsersData = {
-    items: UserListItem[] | DoctorItem[];
-    pageInfo: PageInfo;
-};
+import { RolesLookupReq, RolesLookupRes } from "@/domain/common/models/roles-lookup-models";
+import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
+import { QueryUsersReq, QueryUsersRes } from "@/domain/usermgmt/models/query-users-models";
+import { queryUsers } from "@/domain/usermgmt/services/users-service";
+import { DataState } from "@/ui/utils/data-state";
+import { action, makeObservable, observable, runInAction } from "mobx";
+import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
 
 export class AdminUsersListStore {
-    userType: UserTypeFilter = 'all';
+
+    role: RoleLookupItem | null = null;
     searchQuery: string = '';
-    currentPage: number = 0; // 0-based for API
+    rolesSearchQuery: string = '';
+    currentPage: number = 0;
     pageSize: number = 10;
-    dataState: DataState<UsersData> = DataState.init<UsersData>();
+    userListState: DataState<QueryUsersRes> = DataState.init();
+    rolesLookupState: DataState<RolesLookupRes> = DataState.init();
+
 
     constructor() {
         makeObservable(this, {
-            userType: observable,
+            role: observable.ref,
             searchQuery: observable,
+            rolesSearchQuery: observable,
             currentPage: observable,
             pageSize: observable,
-            dataState: observable.ref,
-            currentItems: computed,
-            totalPages: computed,
-            hasData: computed,
-            setUserType: action,
-            setSearchQuery: action,
-            setPage: action,
-            setPageSize: action,
-            loadData: action,
-        });
-
-        this.loadData();
-    }
-
-    get currentItems(): UserListItem[] | DoctorItem[] {
-        return this.dataState.ifLoadedOr({
-            loaded: (data) => data.items,
-            or: () => [],
+            userListState: observable.ref,
+            rolesLookupState: observable.ref,
+            changeRole: action,
         });
     }
 
-    get totalPages(): number {
-        return this.dataState.ifLoadedOr({
-            loaded: (data) => data.pageInfo.totalPages,
-            or: () => 0,
-        });
+    get usersQueryRes(): QueryUsersRes {
+        return this.userListState.value!;
     }
 
-    get hasData(): boolean {
-        return this.currentItems.length > 0;
+    get usersList() {
+        return this.userListState.value.items;
     }
 
-    setUserType(userType: UserTypeFilter) {
-        this.userType = userType;
-        this.currentPage = 0;
-        this.loadData();
+
+    get rolesQueryRes() {
+        return this.rolesLookupState.value!;
     }
 
-    setSearchQuery(query: string) {
-        this.searchQuery = query;
-        this.currentPage = 0;
-        this.loadData();
+
+    changeRole(role: RoleLookupItem | null) {
+        this.role = role;
     }
 
-    setPage(page: number) {
-        this.currentPage = page;
-        this.loadData();
-    }
-
-    setPageSize(size: number) {
-        this.pageSize = size;
-        this.currentPage = 0;
-        this.loadData();
-    }
-
-    async loadData() {
-        this.dataState = DataState.loading<UsersData>();
+    async lookupRoles() {
         try {
-            let items: UserListItem[] | DoctorItem[];
-            let pageInfo: PageInfo;
+            runInAction(() => {
+                this.userListState = DataState.loading();
+            });
+            const req = new RolesLookupReq({
+                searchQuery: this.rolesSearchQuery,
+            });
+            const res = (await lookupRoles(req)).getOrThrow();
+            runInAction(() => {
+                this.rolesLookupState = DataState.data(res);
+            });
+        }
+        catch (error) {
+            const appError = AppError.fromAny(error);
+            runInAction(() => {
+                this.rolesLookupState = DataState.error(appError);
+            });
+        }
+    }
 
-            if (this.userType === 'all') {
-                const req = new QueryUsersReq({
-                    page: this.currentPage,
-                    size: this.pageSize,
-                    search: this.searchQuery || null,
-                });
-                const res = await queryUsers(req);
-                items = res.users;
-                pageInfo = res.pageInfo;
-            } else {
-                const req = new QueryDoctorsReq({
-                    page: this.currentPage,
-                    size: this.pageSize,
-                    search: this.searchQuery || null,
-                });
-                const res = await queryDoctors(req);
-                items = res.doctors;
-                pageInfo = res.pageInfo;
-            }
-
-            this.dataState = DataState.data<UsersData>({ items, pageInfo });
-        } catch (error) {
-            console.error('Failed to load users/doctors:', error);
-            this.dataState = DataState.error<UsersData>(AppError.fromAny(error));
+    async loadUsersList() {
+        try {
+            runInAction(() => {
+                this.userListState = DataState.loading();
+            });
+            const req: QueryUsersReq = new QueryUsersReq({
+                page: this.currentPage,
+                pageSize: this.pageSize,
+                searchQuery: this.searchQuery,
+            });
+            const res = (await queryUsers(req)).getOrThrow();
+            runInAction(() => {
+                this.userListState = DataState.data(res);
+            });
+        }
+        catch (error) {
+            const appError = AppError.fromAny(error);
+            runInAction(() => {
+                this.userListState = DataState.error(appError);
+            });
         }
     }
 }

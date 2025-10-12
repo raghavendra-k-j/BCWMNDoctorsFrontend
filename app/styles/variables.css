@@ -69,7 +69,7 @@
   --color-neutral-950: var(--color-gray-950);
   --color-neutral: var(--color-gray-500);
 
-  --color-background: #f9fafb;
+  --color-background: #f9f9f9;
   --color-surface: #ffffff;
 
   /* Font Sizes */
@@ -125,7 +125,7 @@
 
 
 
-  --input-radius: 6px;
+  --input-radius: 8px;
   --input-padding-x: 12px;
   --input-padding-y: 8px;
   --input-font-size: 15px;
@@ -138,7 +138,7 @@
 
 
   --button-shadow: var(--shadow-sm);
-  --button-radius: 6px;
+  --button-radius: 8px;
   --button-ring-width: 3px;
 
 

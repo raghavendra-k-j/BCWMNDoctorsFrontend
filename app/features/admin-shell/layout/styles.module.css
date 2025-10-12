@@ -1,4 +1,8 @@
 :root {
+    --admin-appbar-bg: #fcfcfc;
+    --admin-sidebar-bg: #fcfcfc;
+    --admin-sidebar-border-color: #e9ebf0;
+    --admin-sidebar-height: 48px;
     --admin-sidebar-width: 260px;
     --admin-nav-item-padding: 6px 12px;
     --admin-nav-item-margin: 2px 4px;
@@ -8,7 +12,7 @@
     --admin-nav-section-label-padding: 4px 12px;
     --admin-nav-section-label-margin: 4px 4px 2px 4px;
     --admin-nav-divider-margin: 6px 0px;
-    --admin-nav-divider-bg: var(--color-border-secondary);
+    --admin-nav-divider-bg: #e8e8e8;
     --admin-menu-list-padding-top: 8px;
     --admin-nav-item-color: var(--color-text-secondary);
     --admin-nav-item-hover-bg: var(--color-primary-50);
@@ -17,7 +21,6 @@
     --admin-nav-item-active-color: var(--color-on-primary);
     --admin-nav-section-label-color: var(--color-text-secondary);
 }
-
 
 .menuList {
     overflow-y: auto;

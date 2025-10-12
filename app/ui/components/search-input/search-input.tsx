@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react"
+import { useState } from "react"
 import { XIcon, SearchIcon } from "lucide-react"
 import { cn } from "@/ui/utils/cn"
 import { Button } from "@/ui/components/button"
@@ -7,39 +7,26 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/in
 interface SearchProps {
   placeholder?: string
   onTextChanged: (query: string) => void
-  debounceMs?: number
   className?: string
 }
 
 export function SearchInput({
   placeholder = "Search...",
   onTextChanged,
-  debounceMs = 300,
   className,
 }: SearchProps) {
   const [query, setQuery] = useState("")
-  const debounceRef = useRef<NodeJS.Timeout | null>(null)
 
   const clearSearch = () => {
     setQuery("")
     onTextChanged("")
   }
 
-  useEffect(() => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current)
-    }
-
-    debounceRef.current = setTimeout(() => {
-      onTextChanged(query)
-    }, debounceMs)
-
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current)
-      }
-    }
-  }, [query, onTextChanged, debounceMs])
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+    setQuery(value)
+    onTextChanged(value)
+  }
 
   return (
     <InputGroup className={cn("shadow-[var(--button-shadow)]", className)}>
@@ -50,7 +37,7 @@ export function SearchInput({
         type="search"
         placeholder={placeholder}
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={handleInputChange}
         className={cn("pl-10", query && "pr-10", "[&::-webkit-search-cancel-button]:hidden")}
       />
       {query && (
@@ -60,9 +47,9 @@ export function SearchInput({
             onClick={clearSearch}
             variant="ghost"
             size="icon"
-            className="h-4 w-4 hover:text-foreground text-muted-foreground"
+            className="size-4 hover:text-foreground text-muted-foreground"
           >
-            <XIcon className="h-4 w-4" />
+            <XIcon className="size-full" />
           </Button>
         </InputGroupAddon>
       )}
