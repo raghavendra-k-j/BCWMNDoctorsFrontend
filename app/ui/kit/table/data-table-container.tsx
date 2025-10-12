@@ -11,7 +11,7 @@ const DataTableContainer: React.FC<DataTableContainerProps> = ({
   className,
 }) => {
   return (
-    <div className={cn("bg-surface shadow-sm", className)}>
+    <div className={cn("bg-surface border border-default ", className)}>
       {children}
     </div>
   );

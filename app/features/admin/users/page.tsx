@@ -1,5 +1,6 @@
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { UserActiveStatus } from "@/domain/common/models/user-active-status";
+import { Avatar } from "@/ui/components/avatar";
 import { SearchInput } from "@/ui/components/search-input";
 import { SelectList, SelectListItem } from "@/ui/components/select-list";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableLoading, TableRow } from "@/ui/components/table";
@@ -145,74 +146,87 @@ function UsersTable() {
     const store = useAdminUsersListStore();
 
     return (
-        <DataTableContainer>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Username</TableHead>
-                        <TableHead>Email</TableHead>
-                        <TableHead>Role</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Phone</TableHead>
-                        <TableHead>Created At</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    <Observer>
-                        {() => {
-                            if (store.userListState.isPending) {
-                                return <TableLoading colSpan={7} />;
-                            }
+        <div className="p-4">
+            <DataTableContainer>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Username</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Role</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Phone</TableHead>
+                            <TableHead>Created At</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        <Observer>
+                            {() => {
+                                if (store.userListState.isPending) {
+                                    return <TableLoading colSpan={7} />;
+                                }
 
-                            if (store.userListState.isError) {
-                                return <TableEmpty colSpan={7}>Error loading users</TableEmpty>;
-                            }
+                                if (store.userListState.isError) {
+                                    return <TableEmpty
+                                        colSpan={7} message="Error loading users" />;
+                                }
 
-                            if (!store.usersList || store.usersList.length === 0) {
-                                return <TableEmpty colSpan={7}>No users found</TableEmpty>;
-                            }
+                                if (!store.usersList || store.usersList.length === 0) {
+                                    return <TableEmpty colSpan={7} message="No users found" />;
+                                }
 
+                                return (
+                                    <>
+                                        {store.usersList.map((user) => (
+                                            <TableRow key={user.id}>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-2">
+                                                        <Avatar
+                                                            sizeClass="size-6"
+                                                            id={user.id.toString()}
+                                                            name={user.fullName}
+                                                            imageUrl={user.profileUrl}
+                                                        />
+                                                        {user.fullName}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>{user.username}</TableCell>
+                                                <TableCell>{user.email}</TableCell>
+                                                <TableCell>{user.role.name}</TableCell>
+                                                <TableCell>{user.status.label}</TableCell>
+                                                <TableCell>{user.phone?.number || '-'}</TableCell>
+                                                <TableCell>{user.createdAt.toLocaleDateString()}</TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </>
+                                );
+                            }}
+                        </Observer>
+                    </TableBody>
+                </Table>
+                <DataTableSeparator />
+                <Observer>
+                    {() => {
+                        if (store.userListState.isLoaded) {
                             return (
-                                <>
-                                    {store.usersList.map((user) => (
-                                        <TableRow key={user.id}>
-                                            <TableCell>{user.firstName} {user.lastName || ''}</TableCell>
-                                            <TableCell>{user.username}</TableCell>
-                                            <TableCell>{user.email}</TableCell>
-                                            <TableCell>{user.role.name}</TableCell>
-                                            <TableCell>{user.status.label}</TableCell>
-                                            <TableCell>{user.phone?.number || '-'}</TableCell>
-                                            <TableCell>{user.createdAt.toLocaleDateString()}</TableCell>
-                                        </TableRow>
-                                    ))}
-                                </>
+                                <DataTableFooter
+                                    isLoading={store.userListState.isPending}
+                                    currentPage={store.currentPage}
+                                    pageSize={store.pageSize}
+                                    totalRecords={store.usersQueryRes.pageInfo.totalItems}
+                                    totalPages={store.usersQueryRes.pageInfo.totalPages}
+                                    onPageSizeChange={(size) => store.changePageSize(size)}
+                                    onPageChange={(page) => {
+                                        store.currentPage = page;
+                                    }}
+                                />
                             );
-                        }}
-                    </Observer>
-                </TableBody>
-            </Table>
-            <DataTableSeparator />
-            <Observer>
-                {() => {
-                    if (store.userListState.isLoaded) {
-                        return (
-                            <DataTableFooter
-                                isLoading={store.userListState.isPending}
-                                currentPage={store.currentPage}
-                                pageSize={store.pageSize}
-                                totalRecords={store.usersQueryRes.pageInfo.totalItems}
-                                totalPages={store.usersQueryRes.pageInfo.totalPages}
-                                onPageSizeChange={(size) => store.changePageSize(size)}
-                                onPageChange={(page) => {
-                                    store.currentPage = page;
-                                }}
-                            />
-                        );
-                    }
-                    return null;
-                }}
-            </Observer>
-        </DataTableContainer>
+                        }
+                        return null;
+                    }}
+                </Observer>
+            </DataTableContainer>
+        </div>
     );
 }

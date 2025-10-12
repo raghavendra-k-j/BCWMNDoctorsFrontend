@@ -41,7 +41,7 @@ function AdminAppBar() {
 
 
 function PersistentSidebar() {
-    return (<aside className="h-full shadow-xs z-50 border-r border-[var(--admin-sidebar-border-color)] w-[var(--admin-sidebar-width)] min-w-[var(--admin-sidebar-width)] bg-[var(--admin-sidebar-bg)] hidden lg:flex flex-col">
+    return (<aside className="h-full shadow-xs z-50 border-r border-[var(--admin-sidebar-border-color)] w-[var(--admin-sidebar-width)] min-w-[var(--admin-sidebar-width)] bg-[var(--admin-sidebar-bg)] hidden lg:flex flex-col overflow-y-auto">
         <AdminMenuList />
     </aside>);
 }
@@ -109,9 +109,9 @@ function AdminLayoutInner() {
         }
     }, [isMdUp, store.isDrawerOpen]);
 
-    return (<div className="flex flex-col h-full overflow-y-hidden">
+    return (<div className="flex flex-col h-full overflow-hidden">
         <AdminAppBar />
-        <div className="flex flex-1 h-full overflow-y-hidden relative">
+        <div className="flex flex-1 overflow-hidden relative">
             <Observer>
                 {() => isMdUp ? <PersistentSidebar /> : store.isDrawerOpen ? <DrawerSidebar /> : null}
             </Observer>

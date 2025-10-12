@@ -18,7 +18,19 @@ const SelectTrigger = forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-10 w-full items-center justify-between rounded-[var(--input-radius)] border border-default bg-surface px-3 py-2 text-sm ring-offset-background placeholder:text-tertiary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+      `flex w-full items-center justify-between
+      rounded-[var(--input-radius)]
+      border border-[var(--input-border-color)]
+      bg-[var(--input-bg)]
+      px-[var(--input-padding-x)] py-[var(--input-padding-y)]
+      [font-size:var(--input-font-size)] [color:var(--input-text-color)]
+      shadow-[var(--input-shadow)]
+      focus:outline-none
+      focus:ring-2
+      focus:[--tw-ring-color:var(--input-ring-color)]
+      focus:[--tw-ring-offset-color:var(--input-ring-offset-color)]
+      disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[var(--input-bg-disabled)]
+      [&>span]:line-clamp-1`,
       className
     )}
     {...props}

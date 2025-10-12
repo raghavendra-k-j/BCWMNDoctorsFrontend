@@ -1,5 +1,4 @@
-import { Check, Search, AlertCircle } from "lucide-react"
-import { Observer } from "mobx-react-lite"
+import { AlertCircle, Check, Search } from "lucide-react"
 import type { ReactNode } from "react"
 import { cn } from "../../utils/cn"
 import { Button } from "../button"
@@ -52,7 +51,13 @@ export function SelectListScrollAreaContent({
     noResultsMessage
 }: SelectListScrollAreaProps) {
     return (
-        <div className={cn("w-full overflow-y-auto p-1", className)}>
+        <div
+            className={cn("w-full overflow-y-auto p-1", className)}
+            style={{ touchAction: 'pan-y' }}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            onWheel={(e) => e.stopPropagation()}
+        >
             {filteredOptions.map((option) => itemRenderer(option))}
             {filteredOptions.length === 0 && hasSearchQuery && (
                 <div className="text-center text-secondary text-sm py-4">

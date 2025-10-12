@@ -2,6 +2,8 @@ import * as React from "react"
 
 import { cn } from "@/ui/utils/cn"
 import { Loader } from "lucide-react"
+import { Spinner } from "../spinner"
+import { Empty, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from "../empty"
 
 const Table = React.forwardRef<
   HTMLTableElement,
@@ -25,6 +27,7 @@ const TableHeader = React.forwardRef<
 ))
 TableHeader.displayName = "TableHeader"
 
+
 const TableBody = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
@@ -44,7 +47,7 @@ const TableFooter = React.forwardRef<
   <tfoot
     ref={ref}
     className={cn(
-      "border-t bg-neutral-50 font-medium [&>tr]:last:border-b-0",
+      "border-t bg-[var(--table-footer-bg)] font-medium [&>tr]:last:border-b-0",
       className
     )}
     {...props}
@@ -59,7 +62,7 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-default transition-colors hover:bg-neutral-50/50 data-[state=selected]:bg-primary-50",
+      "border-b border-[var(--table-border-color)] transition-colors hover:bg-[var(--table-row-hover-bg)] data-[state=selected]:bg-[var(--table-row-selected-bg)]",
       className
     )}
     {...props}
@@ -74,7 +77,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-8 px-2 text-left align-middle font-medium text-secondary bg-neutral-50 [&:has([role=checkbox])]:pr-0",
+      "h-8 px-2 text-left align-middle font-medium text-secondary bg-[var(--table-header-bg)] [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -118,8 +121,9 @@ const TableLoading = React.forwardRef<
   <TableRow ref={ref} className={cn("", className)}>
     <TableCell colSpan={colSpan} className="h-24 text-center">
       <div className="flex items-center justify-center">
-        <Loader className="h-4 w-4 animate-spin mr-2" />
-        Loading...
+        <Spinner
+          className="size-8 mr-2"
+        />
       </div>
     </TableCell>
   </TableRow>
@@ -128,21 +132,30 @@ TableLoading.displayName = "TableLoading"
 
 interface TableEmptyProps {
   colSpan?: number
-  children?: React.ReactNode
   className?: string
+  icon?: React.ReactNode
+  message?: string
+  description?: string
+  content?: React.ReactNode
 }
 
 const TableEmpty = React.forwardRef<
   HTMLTableRowElement,
   TableEmptyProps
->(({ colSpan = 1, children = "No data available", className }, ref) => (
+>(({ colSpan = 1, icon, message, description, content, className }, ref) => (
   <TableRow ref={ref} className={cn("", className)}>
-    <TableCell colSpan={colSpan} className="h-24 text-center text-muted-foreground">
-      {children}
+    <TableCell colSpan={colSpan} className="h-24 text-center">
+      <Empty>
+        {icon && <EmptyMedia variant="icon">{icon}</EmptyMedia>}
+        {message && <EmptyTitle>{message}</EmptyTitle>}
+        {description && <EmptyDescription>{description}</EmptyDescription>}
+        {content && <EmptyContent>{content}</EmptyContent>}
+      </Empty>
     </TableCell>
   </TableRow>
 ))
 TableEmpty.displayName = "TableEmpty"
+
 
 export {
   Table,

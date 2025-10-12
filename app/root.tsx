@@ -39,7 +39,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body className="h-dvh overflow-y-hidden">
+      <body className="h-full overflow-hidden">
         {children}
         <script dangerouslySetInnerHTML={{ __html: inlineEnv }} />
         <Toaster richColors />

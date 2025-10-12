@@ -34,6 +34,7 @@ export class AdminUsersListStore {
             changeStatus: action,
             changeSearchQuery: action,
             changePageSize: action,
+            changePage: action,
         });
     }
 
@@ -69,6 +70,10 @@ export class AdminUsersListStore {
     changePageSize(pageSize: number) {
         this.pageSize = pageSize;
         this.currentPage = 1;
+    }
+
+    changePage(page: number) {
+        this.currentPage = page;
     }
 
     async lookupRoles() {

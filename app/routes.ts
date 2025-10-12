@@ -40,7 +40,7 @@ export default [
                 route("home", "./features/admin/home/page.tsx"),
                 route("new-user", "./features/admin/new-user/page.tsx"),
                 route("roles", "./features/admin/roles/page.tsx"),
-                route("users", "./features/admin/users/page.tsx", [
+                route("users", "./features/admin/users/page-with-datatable.tsx", [
                     route(":userId/availability", "./features/admin/availability-mgmt/page.tsx"),
                     route("details/:userId", "./features/admin/user-detail/page.tsx"),
                     route("details/:userId/availability", "./features/admin/doctor-availability/page.tsx")

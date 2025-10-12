@@ -124,7 +124,6 @@
   --input-placeholder-color: var(--color-gray-400);
 
 
-
   --input-radius: 8px;
   --input-padding-x: 12px;
   --input-padding-y: 8px;
@@ -159,4 +158,17 @@
 
   --popover-border-radius: 8px;
   --popover-border-color: var(--color-gray-300);
+
+
+  --table-footer-bg: var(--color-neutral-50);
+  --table-border-color: var(--color-gray-200);
+  --table-row-hover-bg: var(--color-neutral-50);
+  --table-row-selected-bg: var(--color-primary-50);
+  --table-header-bg: var(--color-neutral-100);
+
+  /* Data Table specific */
+  --data-table-max-height: calc(100vh - 300px);
+  --data-table-header-sticky-bg: var(--color-neutral-100);
+
+
 }

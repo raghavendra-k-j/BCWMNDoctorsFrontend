@@ -59,6 +59,10 @@ export class UserListItem {
         this.updatedAt = props.updatedAt;
     }
 
+    get fullName(): string {
+        return this.lastName ? `${this.firstName} ${this.lastName}` : this.firstName;
+    }
+
     static fromJson(json: JsonObject): UserListItem {
         return new UserListItem({
             id: json.id as UserId,
