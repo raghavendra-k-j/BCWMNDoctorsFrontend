@@ -1,341 +1,305 @@
-import { cn } from "@/ui/utils/cn"
-import * as PopoverPrimitive from "@radix-ui/react-popover"
-import { Check, ChevronDown, Circle, Search, X } from "lucide-react"
-import type { ComponentRef, ReactNode } from "react"
-import { forwardRef, useMemo, useState } from "react"
+import { action, computed, makeObservable, observable } from "mobx"
+import { Observer } from "mobx-react-lite"
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
+import { Center } from "../center"
+import { Popover, PopoverContent, PopoverTrigger } from "../popover"
+import { Spinner } from "../../kit/spinner"
+import { cn } from "../../utils/cn"
+import { SelectListErrorView } from "./common"
+import { 
+  applySearch, 
+  SelectListItemBase, 
+  SelectListScrollAreaContent, 
+  SelectListSearchInput, 
+  type BaseSearchOptions, 
+  type SelectListItemKey 
+} from "./common"
 
-export interface SelectListOption<T = any> {
-  label: string | React.ReactNode
-  value: T
-  disabled?: boolean
+export interface SearchOptions<T = any> extends BaseSearchOptions<T> {}
+
+export type SyncSelectListDataSource<T> = {
+  type: "sync";
+  options: T[];
 }
 
-export interface SearchOptions<T = any> {
-  placeholder?: string
-  searchFunction?: (option: SelectListOption<T>, query: string) => boolean
+export type AsyncSelectListDataSource<T> = {
+  type: "async";
+  loadOptions: () => Promise<T[]>;
+  errorRenderer?: (error: Error, retry: () => void) => ReactNode;
 }
+
+export type SelectListDataSource<T> = SyncSelectListDataSource<T> | AsyncSelectListDataSource<T>;
 
 export interface SelectListProps<T = any> {
-  options: SelectListOption<T>[]
-  value?: T | T[] | null
-  onValueChange?: (value: T | T[] | null) => void
-  multiple?: boolean
-  placeholder?: string
-  disabled?: boolean
-  className?: string
-  keyExtractor?: (value: T) => string | number
-  itemRenderer?: (value: T) => string | React.ReactNode
-  searchOptions?: SearchOptions<T>
-  selectedItemRenderer?: (value: T, index: number) => ReactNode
-  selectedItemsRenderer?: (values: T[]) => ReactNode
-  trigger?: (selectedItemsDisplay: ReactNode, isOpen: boolean) => ReactNode
+  dataSource: SelectListDataSource<T>;
+  selectedOptionKeys: Set<SelectListItemKey>;
+  onOptionsConfirmed: (keys: Set<SelectListItemKey>) => void;
+  multiple: boolean;
+  keyExtractor: (value: T) => SelectListItemKey;
+  itemRenderer: (value: T, store: SelectListStore<T>) => ReactNode;
+  searchOptions?: SearchOptions<T>;
+  trigger: ReactNode;
+  scrollAreaClassName?: string;
+  closePopover?: () => void;
 }
 
-interface SearchInputProps {
-  searchQuery: string
-  onSearchChange: (query: string) => void
-  onClearSearch: () => void
-  placeholder: string
-}
+export class SelectListStore<T = any> {
 
-const SearchInput = ({ searchQuery, onSearchChange, onClearSearch, placeholder }: SearchInputProps) => (
-  <div className="p-2 border-b border-default">
-    <div className="relative">
-      <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-      <input
-        type="text"
-        placeholder={placeholder}
-        value={searchQuery}
-        onChange={(e) => onSearchChange(e.target.value)}
-        className="w-full pl-8 pr-8 py-1.5 text-sm bg-transparent border-none outline-none placeholder:text-muted-foreground focus:outline-none"
-        onClick={(e) => e.stopPropagation()}
-        autoFocus
-      />
-      {searchQuery && (
-        <button
-          type="button"
-          onClick={onClearSearch}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
-      )}
-    </div>
-  </div>
-)
+  options: T[];
+  selectedOptionKeys: Set<SelectListItemKey>;
+  activeSelectedKeys: Set<SelectListItemKey>;
+  multiple: boolean;
+  keyExtractor: (value: T) => SelectListItemKey;
+  itemRenderer: (value: T, store: SelectListStore<T>) => ReactNode;
+  searchOptions?: SearchOptions<T>;
+  onOptionsConfirmed: (keys: Set<SelectListItemKey>) => void;
+  trigger: ReactNode;
+  scrollAreaClassName?: string;
+  searchQuery: string;
+  closePopover?: () => void;
+  loadOptions?: () => Promise<T[]>;
+  isLoading: boolean;
+  isLoaded: boolean;
+  error: Error | null;
+  errorRenderer?: (error: Error, retry: () => void) => ReactNode;
+  isAsync: boolean;
 
-interface SelectedItemsProps<T> {
-  values: T[]
-  keyExtractor: (value: T) => string | number
-  itemRenderer: (value: T) => string | React.ReactNode
-  multiple: boolean
-  selectedItemRenderer?: (value: T, index: number) => ReactNode
-  selectedItemsRenderer?: (values: T[]) => ReactNode
-  onRemove: (value: T) => void
-}
-
-const SelectedItems = <T,>({
-  values,
-  keyExtractor,
-  itemRenderer,
-  multiple,
-  selectedItemRenderer,
-  selectedItemsRenderer,
-  onRemove
-}: SelectedItemsProps<T>) => {
-  if (values.length === 0) return null
-
-  if (selectedItemsRenderer && multiple) {
-    return <>{selectedItemsRenderer(values)}</>
+  constructor(props: SelectListProps<T>) {
+    this.isAsync = props.dataSource.type === "async";
+    this.options = props.dataSource.type === "sync" ? props.dataSource.options : [];
+    this.selectedOptionKeys = props.selectedOptionKeys;
+    this.activeSelectedKeys = new Set(props.selectedOptionKeys);
+    this.multiple = props.multiple;
+    this.keyExtractor = props.keyExtractor;
+    this.itemRenderer = props.itemRenderer;
+    this.searchOptions = props.searchOptions;
+    this.onOptionsConfirmed = props.onOptionsConfirmed;
+    this.trigger = props.trigger;
+    this.scrollAreaClassName = props.scrollAreaClassName;
+    this.searchQuery = "";
+    this.closePopover = props.closePopover;
+    this.loadOptions = props.dataSource.type === "async" ? props.dataSource.loadOptions : undefined;
+    this.isLoading = false;
+    this.isLoaded = !this.isAsync;
+    this.error = null;
+    this.errorRenderer = props.dataSource.type === "async" ? props.dataSource.errorRenderer : undefined;
+    makeObservable(this, {
+      options: observable.shallow,
+      activeSelectedKeys: observable.shallow,
+      searchQuery: observable,
+      isLoading: observable,
+      isLoaded: observable,
+      error: observable,
+      filteredOptions: computed,
+      toggleOption: action,
+      clearSelection: action,
+      setSearchQuery: action,
+      load: action,
+      retry: action,
+    });
   }
 
+  get filteredOptions() {
+    return applySearch(this.options, this.searchQuery, this.searchOptions);
+  }
+
+  load = async () => {
+    if (!this.isAsync || this.isLoading || this.isLoaded) return;
+    
+    this.isLoading = true;
+    this.error = null;
+    try {
+      const data = await this.loadOptions!();
+      this.options = data;
+      this.isLoaded = true;
+    } catch (err) {
+      this.error = err as Error;
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  retry = () => {
+    if (!this.isAsync) return;
+    this.isLoaded = false;
+    this.error = null;
+    this.load();
+  }
+
+  toggleOption = (option: T) => {
+    const key = this.keyExtractor(option);
+    if (this.multiple) {
+      if (this.activeSelectedKeys.has(key)) {
+        this.activeSelectedKeys.delete(key);
+      } else {
+        this.activeSelectedKeys.add(key);
+      }
+    } else {
+      if (this.activeSelectedKeys.has(key)) {
+        this.activeSelectedKeys.clear();
+      } else {
+        this.activeSelectedKeys.clear();
+        this.activeSelectedKeys.add(key);
+        this.confirmSelection();
+        this.closePopover?.();
+      }
+    }
+  }
+
+  setSearchQuery = (query: string) => {
+    this.searchQuery = query;
+  }
+
+  confirmSelection = () => {
+    this.onOptionsConfirmed(this.activeSelectedKeys);
+  }
+
+  clearSelection = () => {
+    this.activeSelectedKeys.clear();
+  }
+
+  isSelected = (option: T) => {
+    const key = this.keyExtractor(option);
+    return this.activeSelectedKeys.has(key);
+  }
+
+}
+
+const SelectListContext = createContext<SelectListStore<any> | null>(null);
+
+
+function useSelectListContext<T = any>() {
+  const context = useContext(SelectListContext) as SelectListStore<T> | null;
+  if (!context) {
+    throw new Error("useSelectListContext must be used within a SelectListProvider");
+  }
+  return context;
+}
+
+function SelectList<T = any>(props: SelectListProps<T>) {
+  const storeRef = useRef<SelectListStore<T> | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  if (storeRef.current === null) {
+    storeRef.current = new SelectListStore<T>({ ...props, closePopover: () => setIsOpen(false) });
+  }
+  const store = storeRef.current;
+  return (
+    <SelectListContext.Provider value={store}>
+      <SelectListContainer<T> isOpen={isOpen} onOpenChange={setIsOpen} />
+    </SelectListContext.Provider>
+  );
+}
+
+function SelectListContainer<T = any>({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
+  const store = useSelectListContext<T>();
+  
+  useEffect(() => {
+    if (isOpen && store.isAsync && !store.isLoaded && !store.isLoading) {
+      store.load();
+    }
+  }, [isOpen, store]);
+  
+  return (<Popover open={isOpen} onOpenChange={(open) => {
+    onOpenChange(open);
+    if (!open && store.multiple) {
+      store.confirmSelection();
+    }
+  }}>
+    <PopoverTrigger asChild>
+      {store.trigger}
+    </PopoverTrigger>
+    <PopoverContent className="p-0">
+      <SelectListView<T> />
+    </PopoverContent>
+  </Popover>);
+}
+
+
+function SelectListView<T = any>() {
+  const store = useSelectListContext<T>();
+  return (
+    <Observer>
+      {() => {
+        if (store.isLoading) {
+          return (
+            <Center className="py-8">
+              <Spinner />
+            </Center>
+          );
+        }
+        
+        if (store.error) {
+          return (
+            <Center className="py-4 px-2">
+              {store.errorRenderer ? store.errorRenderer(store.error, () => store.retry()) : (
+                <SelectListErrorView
+                  message="Failed to load data"
+                  retryOptions={{
+                    callback: () => store.retry()
+                  }}
+                />
+              )}
+            </Center>
+          );
+        }
+        
+        if (store.isLoaded) {
+          return <SelectListContent<T> />;
+        }
+        
+        return null;
+      }}
+    </Observer>
+  );
+}
+
+function SelectListContent<T = any>() {
+  const store = useSelectListContext<T>();
   return (
     <>
-      {values.map((value, index) => (
-        selectedItemRenderer ? (
-          <div key={keyExtractor(value)}>
-            {selectedItemRenderer(value, index)}
-          </div>
-        ) : (
-          <span
-            key={keyExtractor(value)}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-[var(--input-radius)] px-2 py-1 text-xs",
-              multiple
-                ? "bg-primary/10 text-primary"
-                : "bg-secondary text-secondary-foreground"
-            )}
-          >
-            {itemRenderer(value)}
-            {multiple && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onRemove(value)
-                }}
-                className="ml-1 hover:bg-primary/20 rounded-sm p-0.5"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </span>
-        )
-      ))}
-    </>
-  )
-}
-
-interface OptionItemProps<T> {
-  option: SelectListOption<T>
-  isSelected: boolean
-  multiple: boolean
-  keyExtractor: (value: T) => string | number
-  onSelect: (option: SelectListOption<T>) => void
-}
-
-interface SelectionIndicatorProps {
-  isSelected: boolean
-  multiple: boolean
-}
-
-const SelectionIndicator = ({ isSelected, multiple }: SelectionIndicatorProps) => (
-  <div className={cn(
-    "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-all",
-    multiple ? "rounded-md" : "rounded-full",
-    isSelected
-      ? "border-primary-600 bg-primary-600 shadow-sm"
-      : "border-neutral-300 bg-white"
-  )}>
-    {isSelected && (
-      multiple ? (
-        <Check className="h-3.5 w-3.5 text-white stroke-[3]" />
-      ) : (
-        <Circle className="h-2.5 w-2.5 fill-white text-white" />
-      )
-    )}
-  </div>
-)
-
-const OptionItem = <T,>({ option, isSelected, multiple, keyExtractor, onSelect }: OptionItemProps<T>) => (
-  <div
-    key={keyExtractor(option.value)}
-    className={cn(
-      "relative flex w-full cursor-pointer select-none items-center gap-3 rounded-[var(--dropdown-border-radius)] py-2.5 px-3 text-sm outline-none transition-colors",
-      "hover:bg-neutral-50 focus:bg-neutral-50",
-      option.disabled && "pointer-events-none opacity-50",
-      isSelected && "bg-primary-50/50"
-    )}
-    onClick={() => onSelect(option)}
-  >
-    <SelectionIndicator isSelected={isSelected} multiple={multiple} />
-
-    <div className="flex-1 truncate">
-      {option.label}
-    </div>
-  </div>
-)
-
-const SelectList = forwardRef<
-  ComponentRef<typeof PopoverPrimitive.Trigger>,
-  SelectListProps
->(({
-  options,
-  value,
-  onValueChange,
-  multiple = false,
-  placeholder = "Select an option...",
-  disabled = false,
-  className,
-  keyExtractor = (value) => String(value),
-  itemRenderer = (value) => String(value),
-  searchOptions = {},
-  selectedItemRenderer,
-  selectedItemsRenderer,
-  trigger,
-  ...props
-}, ref) => {
-  const [open, setOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState("")
-
-  const searchable = !!searchOptions
-
-  const {
-    placeholder: searchPlaceholder = "Search...",
-    searchFunction,
-  } = searchOptions || {}
-
-  const defaultSearchFunction = (option: SelectListOption, query: string): boolean => {
-    const label = typeof option.label === 'string' ? option.label : ''
-    return label.toLowerCase().includes(query.toLowerCase())
-  }
-
-  const filteredOptions = useMemo(() => {
-    if (!searchable || !searchQuery.trim()) {
-      return options
-    }
-    const searchFn = searchFunction || defaultSearchFunction
-    return options.filter(option => searchFn(option, searchQuery))
-  }, [options, searchQuery, searchable, searchFunction])
-
-  const currentValue = multiple
-    ? (Array.isArray(value) ? value : [])
-    : (value !== null && value !== undefined ? [value] : [])
-
-  const handleSelect = (option: SelectListOption) => {
-    if (option.disabled) return
-
-    if (multiple) {
-      const isSelected = currentValue.some(v => keyExtractor(v) === keyExtractor(option.value))
-      const newValue = isSelected
-        ? currentValue.filter(v => keyExtractor(v) !== keyExtractor(option.value))
-        : [...currentValue, option.value]
-      onValueChange?.(newValue)
-    } else {
-      onValueChange?.(option.value)
-      setOpen(false)
-    }
-  }
-
-  const handleOpenChange = (newOpen: boolean) => {
-    setOpen(newOpen)
-    if (!newOpen) {
-      setSearchQuery("")
-    }
-  }
-
-  const handleRemove = (itemValue: any) => {
-    if (multiple) {
-      const newValue = currentValue.filter(v => keyExtractor(v) !== keyExtractor(itemValue))
-      onValueChange?.(newValue)
-    }
-  }
-
-  const handleClearSearch = () => {
-    setSearchQuery("")
-  }
-
-  const selectedLabels = currentValue.map(v => itemRenderer(v))
-
-  const selectedItemsDisplay = (
-    <div className="flex flex-1 flex-wrap gap-1">
-      {selectedLabels.length > 0 ? (
-        <SelectedItems
-          values={currentValue}
-          keyExtractor={keyExtractor}
-          itemRenderer={itemRenderer}
-          multiple={multiple}
-          selectedItemRenderer={selectedItemRenderer}
-          selectedItemsRenderer={selectedItemsRenderer}
-          onRemove={handleRemove}
-        />
-      ) : (
-        <span className="text-tertiary">{placeholder}</span>
-      )}
-    </div>
-  )
-
-  return (
-    <PopoverPrimitive.Root open={open} onOpenChange={handleOpenChange}>
-      <PopoverPrimitive.Trigger asChild>
-        {trigger ? (
-          trigger(selectedItemsDisplay, open)
-        ) : (
-          <button
-            ref={ref}
-            type="button"
-            disabled={disabled}
-            className={cn(
-              "flex min-h-10 w-full items-center justify-between rounded-[var(--input-radius)] border border-default bg-surface px-3 py-2 text-sm ring-offset-background placeholder:text-tertiary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-              className
-            )}
-            {...props}
-          >
-            {selectedItemsDisplay}
-            <ChevronDown className="h-4 w-4 opacity-50" />
-          </button>
-        )}
-      </PopoverPrimitive.Trigger>
-      <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Content
-          align="start"
-          className="z-50 w-[var(--radix-popover-trigger-width)] rounded-[var(--dropdown-border-radius)] border border-default bg-surface p-1 text-default shadow-[var(--dropdown-shadow)] outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
-        >
-          {searchable && (
-            <SearchInput
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              onClearSearch={handleClearSearch}
-              placeholder={searchPlaceholder}
+      {store.searchOptions && (
+        <Observer>
+          {() => (
+            <SelectListSearchInput
+              searchQuery={store.searchQuery}
+              placeholder={store.searchOptions?.placeholder || "Search..."}
+              onSearchChange={store.setSearchQuery}
             />
           )}
-          <div className="max-h-60 overflow-y-auto">
-            {filteredOptions.length > 0 ? (
-              filteredOptions.map((option) => {
-                const isSelected = currentValue.some(v => keyExtractor(v) === keyExtractor(option.value))
-                return (
-                  <OptionItem
-                    key={keyExtractor(option.value)}
-                    option={option}
-                    isSelected={isSelected}
-                    multiple={multiple}
-                    keyExtractor={keyExtractor}
-                    onSelect={handleSelect}
-                  />
-                )
-              })
-            ) : (
-              <div className="py-6 text-center text-sm text-muted-foreground">
-                {searchQuery ? "No options found" : "No options available"}
-              </div>
-            )}
-          </div>
-        </PopoverPrimitive.Content>
-      </PopoverPrimitive.Portal>
-    </PopoverPrimitive.Root>
-  )
-})
+        </Observer>
+      )}
+      <Observer>
+        {() => (
+          <SelectListScrollAreaContent
+            className={cn("max-h-60", store.scrollAreaClassName)}
+            filteredOptions={store.filteredOptions}
+            itemRenderer={(option) => store.itemRenderer(option, store)}
+            hasSearchQuery={!!store.searchQuery.trim()}
+            noResultsMessage={store.searchOptions?.noResultsMessage || "No results found"}
+          />
+        )}
+      </Observer>
+    </>
+  );
+}
 
-SelectList.displayName = "SelectList"
+function SelectListItem<T = any>({ label, store, item }: { label: ReactNode; store: SelectListStore<T>, item: T }) {
+  return (
+    <Observer>
+      {() => {
+        const isSelected = store.isSelected(item);
+        return (
+          <SelectListItemBase
+            label={label}
+            multiple={store.multiple}
+            isSelected={isSelected}
+            onToggle={() => store.toggleOption(item)}
+          />
+        );
+      }}
+    </Observer>
+  );
+}
 
-export { SelectList }
+export { SelectList, SelectListItem }
+

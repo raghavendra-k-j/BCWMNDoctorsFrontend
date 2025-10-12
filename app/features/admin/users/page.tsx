@@ -1,14 +1,10 @@
-import type { AppError } from "@/core/error/app-error";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { Button } from "@/ui/components/button";
-import { Center } from "@/ui/components/center";
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
-import { ScrollArea } from "@/ui/components/scroll-area";
+import { SelectList, SelectListItem, SelectListErrorView } from "@/ui/components/select-list";
 import { SearchInput } from "@/ui/components/search-input";
-import { Spinner } from "@/ui/kit/spinner";
 import { Filter, Plus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import { AdminUsersListContext, useAdminUsersListStore } from "./context";
 import { AdminUsersListStore } from "./store";
 
@@ -56,65 +52,59 @@ function Header() {
 
 function FilterByRolePopover() {
     const store = useAdminUsersListStore();
-
-    useEffect(() => {
-        if (store.rolesLookupState.isInit) {
-            store.lookupRoles();
-        }
-    }, []);
+    const [selectedRole, setSelectedRole] = useState(new Set<number>(store.role ? [store.role.id] : []));
 
     return (
-        <Popover>
-            <PopoverTrigger>
+        <SelectList<RoleLookupItem>
+            dataSource={{
+                type: "async",
+                loadOptions: async () => {
+                    await store.lookupRoles();
+                    return store.rolesQueryRes.items;
+                },
+                errorRenderer: (error, retry) => (
+                    <SelectListErrorView
+                        message="Unable to load roles"
+                        retryOptions={{
+                            callback: retry
+                        }}
+                    />
+                )
+            }}
+            selectedOptionKeys={selectedRole}
+            onOptionsConfirmed={(keys) => {
+                const roleId = Array.from(keys)[0] as number;
+                const role = store.rolesQueryRes.items.find(r => r.id === roleId);
+                if (role) {
+                    store.changeRole(role);
+                    setSelectedRole(new Set([roleId]));
+                } else {
+                    store.changeRole(null);
+                    setSelectedRole(new Set());
+                }
+            }}
+            multiple={false}
+            keyExtractor={r => r.id}
+            itemRenderer={(role, selectStore) => (
+                <SelectListItem
+                    key={role.id}
+                    label={role.name}
+                    item={role}
+                    store={selectStore}
+                />
+            )}
+            searchOptions={{
+                searchKey: r => r.name,
+                placeholder: "Search roles..."
+            }}
+            trigger={
                 <Button variant="outline">
                     <Filter className="size-4" />
                     <Observer>
                         {() => (<span>{store.role ? store.role.name : "Filter By Role"}</span>)}
                     </Observer>
                 </Button>
-            </PopoverTrigger>
-            <PopoverContent>
-                <Observer>
-                    {() => {
-                        if (store.rolesLookupState.isLoaded) {
-                            return (<RoleFilerMainContent />);
-                        }
-                        else if (store.rolesLookupState.isError) {
-                            const error: AppError = store.rolesLookupState.error;
-                            return (<Center>
-                                <div>{error.message}</div>
-                            </Center>);
-                        }
-                        else {
-                            return (<Center className="p-6"><Spinner /></Center>);
-                        }
-                    }}
-                </Observer>
-            </PopoverContent>
-        </Popover>
+            }
+        />
     );
-}
-
-
-function RoleFilerMainContent() {
-    const store = useAdminUsersListStore();
-    return (<ScrollArea className="h-[300px]">
-        {store.rolesQueryRes.items.map((item) => (
-            <RoleFilterItem
-                key={item.id}
-                item={item}
-                isSelected={store.role?.id === item.id}
-                onClick={() => store.changeRole(item)}
-            />
-        ))}
-    </ScrollArea>);
-}
-
-function RoleFilterItem({ item, onClick, isSelected }: { item: RoleLookupItem, onClick: () => void, isSelected: boolean }) {
-    return (<button
-        onClick={onClick}
-        className={`w-full text-left px-3 py-2 rounded hover:bg-primary/10 ${isSelected ? "bg-primary/20 font-semibold" : ""}`}
-    >
-        {item.name}
-    </button>);
 }

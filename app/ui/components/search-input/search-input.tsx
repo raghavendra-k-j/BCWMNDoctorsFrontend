@@ -8,24 +8,41 @@ interface SearchProps {
   placeholder?: string
   onTextChanged: (query: string) => void
   className?: string
+  value?: string
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
 }
 
 export function SearchInput({
   placeholder = "Search...",
   onTextChanged,
   className,
+  value,
+  onChange,
 }: SearchProps) {
-  const [query, setQuery] = useState("")
+  const [internalQuery, setInternalQuery] = useState("")
+  
+  // Use controlled value if provided, otherwise use internal state
+  const query = value !== undefined ? value : internalQuery
 
   const clearSearch = () => {
-    setQuery("")
+    if (onChange) {
+      // For controlled usage, call onChange with empty value
+      const fakeEvent = { target: { value: "" } } as React.ChangeEvent<HTMLInputElement>
+      onChange(fakeEvent)
+    } else {
+      setInternalQuery("")
+    }
     onTextChanged("")
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    setQuery(value)
-    onTextChanged(value)
+    const newValue = e.target.value
+    if (onChange) {
+      onChange(e)
+    } else {
+      setInternalQuery(newValue)
+    }
+    onTextChanged(newValue)
   }
 
   return (

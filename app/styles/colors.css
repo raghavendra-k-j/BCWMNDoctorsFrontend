@@ -32,6 +32,10 @@
 }
 
 
+.fill-on-primary {
+  fill: var(--color-on-primary);
+}
+
 
 
 /* Background Colors */
