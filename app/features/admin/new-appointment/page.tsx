@@ -3,7 +3,12 @@ import { AppointmentHeader } from "./components/header";
 import { AppointmentStepper } from "./components/stepper";
 import { PatientSelection } from "./components/patient-selection";
 import { Confirmation } from "./components/confirmation";
-import { AppointmentSlots, type Doctor, type TimeSlot, type Service, type Holiday, SlotStatus } from "@/features/appointments/slots-view/exports";
+import { AppointmentSlots, 
+    type Doctor, 
+    type TimeSlot, 
+    type Service,
+    type Holiday, 
+    SlotStatus } from "@/features/appointments/slots-view/exports";
 import { User, Clock, Check } from "lucide-react";
 
 interface Patient {
@@ -21,6 +26,8 @@ interface AppointmentData {
     doctor?: Doctor;
     selectedSlot?: TimeSlot;
 }
+
+
 
 export default function NewAppointmentPage() {
     const [currentStep, setCurrentStep] = React.useState<Step>('patient');
@@ -87,11 +94,11 @@ export default function NewAppointmentPage() {
 
     const slots = generateMockSlots();
 
-    const steps = [
-        { key: 'patient' as Step, label: 'Patient', icon: React.createElement('div', { className: 'w-4 h-4 rounded-full bg-current' }) },
-        { key: 'slots' as Step, label: 'Time Slot', icon: React.createElement('div', { className: 'w-4 h-4 rounded-full bg-current' }) },
-        { key: 'confirmation' as Step, label: 'Confirm', icon: React.createElement('div', { className: 'w-4 h-4 rounded-full bg-current' }) },
-    ];
+    // const steps = [
+    //     { key: 'patient' as Step, label: 'Patient', icon: React.createElement('div', { className: 'w-4 h-4 rounded-full bg-current' }) },
+    //     { key: 'slots' as Step, label: 'Time Slot', icon: React.createElement('div', { className: 'w-4 h-4 rounded-full bg-current' }) },
+    //     { key: 'confirmation' as Step, label: 'Confirm', icon: React.createElement('div', { className: 'w-4 h-4 rounded-full bg-current' }) },
+    // ];
 
     const handlePatientSelect = (patient: Patient) => {
         setAppointmentData(prev => ({ ...prev, patient }));
@@ -198,7 +205,7 @@ export default function NewAppointmentPage() {
                 onBack={currentStep !== 'patient' ? handleBack : undefined}
             />
 
-            <AppointmentStepper currentStep={currentStep} steps={steps} />
+            {/* <AppointmentStepper currentStep={currentStep} steps={steps} /> */}
 
             <main className="px-6 pb-8">
                 <div className="max-w-6xl mx-auto">

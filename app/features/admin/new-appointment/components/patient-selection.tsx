@@ -1,203 +1,665 @@
 import React from "react";
 import { Button } from "@/ui/components/button";
 import { Avatar } from "@/ui/components/avatar";
-import { Search, User, Plus, Phone, ArrowRight, Check } from "lucide-react";
+import { Search, User, Plus, Phone, ArrowRight, Check, DivideCircle } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { Input } from "@/ui/components/input";
+import { Label } from "@/ui/components/label";
+import { Field } from "@/ui/components/field";
+import Error_Msg from "@/ui/components/Error_Message/Error_Msg";
+import { doctors } from "./doctors";
+import { useState } from "react";
+import ReactDOM from "react-dom";
+import type { Doctor } from "./doctors";
+import DialogBox from "@/ui/components/dialog_box/DialogBox";
+// Doctor type definition
+
 
 interface Patient {
-    id: string;
-    name: string;
-    phone: string;
-    email: string;
-    dateOfBirth: string;
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  dateOfBirth: string;
 }
 
 interface PatientSelectionProps {
-    onNext: (patient: Patient) => void;
+  onNext: (patient: Patient) => void;
 }
 
+interface PatientDetailsForm {
+  hospitalId?: string;
+  fullName: string;
+  dob: string;
+  age: number;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  emergencyName: string;
+  emergencyPhone: string;
+  emergencyRelation: string;
+}
+
+
+interface HandleThirdForm {
+  consultationType: string;
+  reason: string;
+  notifications?: string[]; // optional array
+  appointmentDate?: string; // optional if you’ll use it later
+}
+
+
+
+// Remove unused AppointmentDetails component
 export function PatientSelection({ onNext }: PatientSelectionProps) {
-    const [mode, setMode] = React.useState<'search' | 'create'>('search');
-    const [searchQuery, setSearchQuery] = React.useState('');
-    const [selectedPatient, setSelectedPatient] = React.useState<Patient | null>(null);
-    const [newPatient, setNewPatient] = React.useState({
-        name: '',
-        phone: ''
-    });
+    const [mode, setMode] = React.useState<'appoinmentdetails'>('appoinmentdetails');
+    // Doctor selection state (moved from AppointmentDetails)
+    // const [selectedSlot, setSelectedSlot] = useState(null);
 
-    // Dummy patient data
-    const patients: Patient[] = [
-        { id: '1', name: 'John Smith', phone: '+1-555-0123', email: 'john@example.com', dateOfBirth: '1985-03-15' },
-        { id: '2', name: 'Sarah Johnson', phone: '+1-555-0124', email: 'sarah@example.com', dateOfBirth: '1990-07-22' },
-        { id: '3', name: 'Mike Davis', phone: '+1-555-0125', email: 'mike@example.com', dateOfBirth: '1978-11-08' },
-        { id: '4', name: 'Emily Brown', phone: '+1-555-0126', email: 'emily@example.com', dateOfBirth: '1982-05-14' },
-        { id: '5', name: 'David Wilson', phone: '+1-555-0127', email: 'david@example.com', dateOfBirth: '1975-09-30' },
-    ];
+    const [selectedDoctorId, setSelectedDoctorId] = useState<number | "">("");
+    // const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+    const [selectedSlots, setSelectedSlots] = useState<Record<string, string | null>>({});
+    const selectedDoctor = doctors.find((doc) => doc.id === selectedDoctorId);
+    const [step, setStep] = useState(1);
 
-    const filteredPatients = patients.filter(patient =>
-        patient.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        patient.phone.includes(searchQuery) ||
-        patient.email.toLowerCase().includes(searchQuery)
-    );
+    const [filteredDay, setFilteredDay] = useState<string>("");
+    const [filteredDoctors, setFilteredDoctors] = useState<Doctor[]>([]);
 
-    const handleCreatePatient = () => {
-        if (newPatient.name && newPatient.phone) {
-            const patient: Patient = {
-                id: Date.now().toString(),
-                name: newPatient.name,
-                phone: newPatient.phone,
-                email: '',
-                dateOfBirth: ''
-            };
-            onNext(patient);
-        }
+    const [showDialog, setShowDialog] = useState(false);
+    const [dialogMessage, setDialogMessage] = useState("");
+    const [dialogTitle, setDialogTitle] = useState("Notice");
+
+
+
+    const handleReset = () => {
+        reset(); // This clears all form fields
     };
 
-    const handleSelectPatient = () => {
-        if (selectedPatient) {
-            onNext(selectedPatient);
+    React.useEffect(() => {
+        if (filteredDay) {
+          const availableDocs = doctors.filter((doc) => doc.slots[filteredDay]);
+          setFilteredDoctors(availableDocs);
+        } else {
+          setFilteredDoctors([]);
         }
-    };
+      }, [filteredDay]);
+
+
+        const {
+            register,
+            handleSubmit,
+            setValue,
+            watch,
+            reset,
+            formState: { errors },
+        } = useForm<PatientDetailsForm & HandleThirdForm>({
+            mode: "onChange",
+            defaultValues: { country: "India" },
+        });
+    
+        const dob = watch("dob");
+        React.useEffect(() => {
+            if (dob) {
+                const birthDate = new Date(dob);
+                const age = new Date().getFullYear() - birthDate.getFullYear();
+                setValue("age", age);
+            }
+        }, [dob, setValue]);
+
+        const onSubmit = (data: PatientDetailsForm & HandleThirdForm) => {
+            console.log("Form data:", data);
+
+            if (step === 2) {
+              // Patient details form
+              setDialogTitle("Success");
+              setDialogMessage("Patient Details saved successfully!");
+              setShowDialog(true);
+
+              // Move to step 3 after closing the dialog
+              setTimeout(() => {
+                setStep(3);
+              }, 500);
+            } 
+            else if (step === 3) {
+              // Final step - Notifications form
+              setDialogTitle("All Set!");
+              setDialogMessage("All appointments saved successfully!");
+              setShowDialog(true);
+            }
+          };
+
+
 
     return (
-        <div className="max-w-2xl mx-auto space-y-6">
-            <div className="text-center">
-                <h2 className="text-2xl font-bold text-strong mb-2">Select or Create Patient</h2>
-                <p className="text-secondary">Choose an existing patient or create a new one</p>
-            </div>
-
+        <div className="max-w-2xl mx-auto space-y-6 pt-10">
             {/* Mode Selection */}
-            <div className="grid grid-cols-2 gap-4">
-                <button
-                    onClick={() => setMode('search')}
-                    className={`p-4 border rounded-lg text-left transition-all ${
-                        mode === 'search'
-                            ? 'border-primary bg-primary/5'
-                            : 'border-secondary hover:border-primary/50'
-                    }`}
-                >
-                    <Search className="w-6 h-6 text-primary mb-2" />
-                    <h3 className="font-semibold text-strong">Search Patient</h3>
-                    <p className="text-sm text-secondary">Find an existing patient</p>
-                </button>
-
-                <button
-                    onClick={() => setMode('create')}
-                    className={`p-4 border rounded-lg text-left transition-all ${
-                        mode === 'create'
-                            ? 'border-primary bg-primary/5'
-                            : 'border-secondary hover:border-primary/50'
-                    }`}
-                >
-                    <Plus className="w-6 h-6 text-primary mb-2" />
-                    <h3 className="font-semibold text-strong">New Patient</h3>
-                    <p className="text-sm text-secondary">Create a new patient record</p>
-                </button>
+            <div className="grid grid-cols-4 gap-1">
+                
             </div>
 
-            {/* Search Patient Mode */}
-            {mode === 'search' && (
-                <div className="space-y-4">
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary w-4 h-4" />
-                        <input
-                            type="text"
-                            placeholder="Search by name, phone, or email..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-3 border border-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            {mode === "appoinmentdetails" && (
+              <div className="space-y-6">
+                {/* Step Tabs */}
+                <div className="flex items-center justify-between mb-4">
+                  {["Doctor & Slot", "Patient Details", "Notifications"].map(
+                    (label, index) => (
+                      <div key={label} className="flex items-center">
+                        <div
+                          className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold ${
+                            step === index + 1
+                              ? "bg-blue-600 text-white"
+                              : "bg-gray-200 text-gray-600"
+                          }`}
+                        >
+                          {index + 1}
+                        </div>
+                        <p
+                          className={`ml-2 font-medium ${
+                            step === index + 1 ? "text-blue-600" : "text-gray-500"
+                          }`}
+                        >
+                          {label}
+                        </p>
+                        {index < 2 && <div className="w-10 h-[2px] bg-gray-300 mx-4"></div>}
+                      </div>
+                    )
+                  )}
+                </div>
+
+                {/* Step 1: Doctor Selection */}
+                {step === 1 && (
+                <div className="w-full">
+                  <div className="bg-white rounded-2xl shadow-lg p-6 transition hover:shadow-xl">
+                    <div className="flex flex-col md:flex-row gap-6">
+                      {/* Date of Appointment */}
+                      <Field className="flex-1">
+                        <Label>Date of Appointment<span className="text-red-500">*</span></Label>
+                        <Input
+                          type="date"
+                          {...register("appointmentDate", {
+                            required: "Appointment date is required",
+                          })}
+                          onChange={(e) => {
+                            const selectedDate = e.target.value;
+                            setValue("appointmentDate", selectedDate);
+
+                            if (selectedDate) {
+                              const selectedDay = new Date(selectedDate).toLocaleDateString("en-US", {
+                                weekday: "long",
+                              });
+                              setFilteredDay(selectedDay);
+                            } else {
+                              setFilteredDay("");
+                            }
+                          }}
                         />
+                        {errors.appointmentDate && (
+                          <Error_Msg>{errors.appointmentDate.message}</Error_Msg>
+                        )}
+                      </Field>
                     </div>
 
-                    <div className="space-y-3 max-h-96 overflow-y-auto">
-                        {filteredPatients.map((patient) => (
-                            <div
-                                key={patient.id}
-                                onClick={() => setSelectedPatient(patient)}
-                                className={`p-4 border rounded-lg cursor-pointer transition-all hover:shadow-md ${
-                                    selectedPatient?.id === patient.id
-                                        ? 'border-primary bg-primary/5'
-                                        : 'border-secondary hover:border-primary/50'
+                    {/* Filtered Doctor List */}
+                    {filteredDay && (
+                      <div className="mt-6">
+                        <h3 className="font-semibold text-lg mb-3">
+                          Doctors Available on {filteredDay}
+                        </h3>
+                        <div className="space-y-4">
+                          {filteredDoctors.length > 0 ? (
+                            filteredDoctors.map((doctor) => (
+                              <div
+                                key={doctor.id}
+                                className={`p-4 border rounded-lg transition ${
+                                  selectedDoctorId === doctor.id
+                                    ? "border-blue-600 bg-blue-50"
+                                    : "border-gray-200 hover:border-blue-400"
                                 }`}
-                            >
-                                <div className="flex items-center gap-3">
-                                    <Avatar
-                                        id={patient.id}
-                                        name={patient.name}
-                                        sizeClass="w-10 h-10"
-                                        textSizeClass="text-sm"
-                                    />
-                                    <div className="flex-1">
-                                        <h3 className="font-semibold text-strong">{patient.name}</h3>
-                                        <p className="text-sm text-secondary">{patient.phone}</p>
-                                        <p className="text-sm text-secondary">{patient.email}</p>
-                                    </div>
-                                    {selectedPatient?.id === patient.id && (
-                                        <Check className="w-5 h-5 text-primary" />
-                                    )}
+                              >
+                                <div className="flex justify-between items-center">
+                                  <div>
+                                    <h4 className="font-semibold text-gray-800">{doctor.name}</h4>
+                                    <p className="text-sm text-gray-600">
+                                      Consultation Fee: ₹{doctor.counsulationFee}{" "}
+                                      <span className="text-green-600 font-medium">
+                                        (Discount ₹{doctor.discount})
+                                      </span>
+                                    </p>
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant={selectedDoctorId === doctor.id ? "default" : "outline"}
+                                    onClick={() => {
+                                      setSelectedDoctorId(doctor.id);
+                                      setSelectedSlots((prev) => ({
+                                        ...prev,
+                                        [doctor.id]: null,
+                                      }));
+                                    }}
+                                  >
+                                    {selectedDoctorId === doctor.id ? "Selected" : "Select"}
+                                  </Button>
                                 </div>
-                            </div>
-                        ))}
-                    </div>
 
-                    <div className="flex justify-end">
-                        <Button
-                            onClick={handleSelectPatient}
-                            disabled={!selectedPatient}
-                            className="flex items-center gap-2"
-                        >
-                            Next
-                            <ArrowRight className="w-4 h-4" />
-                        </Button>
-                    </div>
+                                {/* Slots for that day */}
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  {doctor.slots[filteredDay]?.map((slot) => (
+                                    <button
+                                      key={slot}
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedDoctorId(doctor.id); 
+                                        setSelectedSlots({ [doctor.id]: slot });
+                                      }}
+                                      className={`px-3 py-1 rounded-md border text-sm transition-all duration-200
+                                        ${
+                                          selectedSlots[doctor.id] === slot
+                                            ? "bg-blue-600 text-white border-blue-600"
+                                            : "bg-gray-100 hover:bg-gray-200 border-gray-300"
+                                        }`}
+                                    >
+                                      {slot}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            ))
+                          ) : (
+                            <p className="text-gray-500">No doctors available on {filteredDay}</p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-            )}
+              )}
 
-            {/* Create Patient Mode */}
-            {mode === 'create' && (
-                <div className="space-y-4">
-                    <div className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium text-strong mb-2">
-                                Full Name *
-                            </label>
-                            <input
-                                type="text"
-                                value={newPatient.name}
-                                onChange={(e) => setNewPatient(prev => ({ ...prev, name: e.target.value }))}
-                                className="w-full px-3 py-2 border border-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                                placeholder="Enter patient's full name"
+                {/* Step 2: Consultation Details */}
+                {step === 2 && (
+                  <div className="space-y-4">
+                    {/* Consultation Type */}
+                    <div className="bg-white rounded-2xl shadow-lg p-6 transition hover:shadow-xl">
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                        {/* Hospital ID (optional) */}
+                        <Field>
+                            <Label>Hospital ID</Label>
+                            <Input {...register("hospitalId")} placeholder="Enter Hospital ID (Optional)" />
+                        </Field>
+
+                        {/* Full Name */}
+                        <Field>
+                            <Label>Full Name <span className="text-red-500">*</span></Label>
+                            <Input
+                            {...register("fullName", {
+                                required: "Full name is required",
+                                minLength: { value: 4, message: "Name must be at least 4 characters" },
+                                pattern: {
+                                value: /^[A-Za-z ]+$/,
+                                message: "Name should contain alphabets only",
+                                },
+                            })}
+                            placeholder="Enter full name"
                             />
+                            {errors.fullName && <Error_Msg>{errors.fullName.message}</Error_Msg>}
+                        </Field>
+
+                        {/* DOB + Age */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <Field>
+                            <Label>Date of Birth <span className="text-red-500">*</span></Label>
+                            <Input
+                                type="date"
+                                {...register("dob", {
+                                required: "Date of Birth is required",
+                                })}
+                            />
+                            {errors.dob && <Error_Msg>{errors.dob.message}</Error_Msg>}
+                            </Field>
+
+                            <Field>
+                            <Label>Age</Label>
+                            <Input
+                                type="number"
+                                {...register("age", {
+                                required: "Age is required",
+                                min: { value: 1, message: "Invalid age" },
+                                max: { value: 120, message: "Invalid age" },
+                                })}
+                                placeholder="Auto-calculated"
+                                readOnly
+                            />
+                            {errors.age && <Error_Msg>{errors.age.message}</Error_Msg>}
+                            </Field>
                         </div>
 
-                        <div>
-                            <label className="block text-sm font-medium text-strong mb-2">
-                                Mobile Number *
-                            </label>
-                            <div className="relative">
-                                <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary w-4 h-4" />
-                                <input
-                                    type="tel"
-                                    value={newPatient.phone}
-                                    onChange={(e) => setNewPatient(prev => ({ ...prev, phone: e.target.value }))}
-                                    className="w-full pl-10 pr-3 py-2 border border-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                                    placeholder="Enter mobile number"
-                                />
-                            </div>
-                        </div>
-                    </div>
+                        {/* Phone + Email */}
+                        <div className="grid grid-cols-3 gap-4">
+                            <Field>
+                            <Label>Phone <span className="text-red-500">*</span></Label>
+                            <Input
+                                {...register("phone", {
+                                required: "Phone number is required",
+                                pattern: { value: /^[0-9]{10}$/, message: "Must be exactly 10 digits" },
+                                })}
+                                placeholder="Enter phone number"
+                            />
+                            {errors.phone && <Error_Msg>{errors.phone.message}</Error_Msg>}
+                            </Field>
 
-                    <div className="flex justify-end">
-                        <Button
-                            onClick={handleCreatePatient}
-                            disabled={!newPatient.name || !newPatient.phone}
-                            className="flex items-center gap-2"
-                        >
-                            Create & Continue
+                            <Field>
+                            <Label>Whatsapp number <span className="text-red-500">*</span></Label>
+                            <Input
+                                {...register("whatsapp", {
+                                required: "Whatsapp number is required",
+                                pattern: { value: /^[0-9]{10}$/, message: "Must be exactly 10 digits" },
+                                })}
+                                placeholder="Enter phone number"
+                            />
+                            {errors.whatsapp && <Error_Msg>{errors.whatsapp.message}</Error_Msg>}
+                            </Field>
+
+                            <Field>
+                              <Label>Email <span className="text-red-500">*</span></Label>
+                              <Input
+                                  {...register("email", {
+                                  required: "Email is required",
+                                  pattern: {
+                                      value: /^[^@ ]+@[^@ ]+\.[^@ .]{2,}$/,
+                                      message: "Invalid email address",
+                                  },
+                                  })}
+                                  placeholder="Enter email address"
+                              />
+                              {errors.email && <Error_Msg>{errors.email.message}</Error_Msg>}
+                            </Field>
+                        </div>
+
+                        {/* Address */}
+                        <Field>
+                            <Label>Address <span className="text-red-500">*</span></Label>
+                            <Input
+                            {...register("address", {
+                                required: "Full address is required",
+                                minLength: { value: 4, message: "Address must be at least 4 characters" },
+                            })}
+                            placeholder="Enter full address"
+                            />
+                            {errors.address && <Error_Msg>{errors.address.message}</Error_Msg>}
+                        </Field>
+
+                        {/* City / State / Country */}
+                        <div className="grid grid-cols-3 gap-4">
+                            <Field>
+                            <Label>City <span className="text-red-500">*</span></Label>
+                            <Input
+                            {...register("city", {
+                                required: "City required",
+                                minLength: { value: 4, message: "city name must at least 4 characters" },
+                                pattern: { value: /^[A-Za-z ]+$/, message: "Only letters allowed" }
+                                },
+                            )}
+                            placeholder="Enter City"
+                            />
+                            {errors.city && <Error_Msg>{errors.city.message}</Error_Msg>}
+                            </Field>
+
+                            <Field>
+                            <Label>State <span className="text-red-500">*</span></Label>
+                            <Input
+                                {...register("state", {
+                                required: "State is required",
+                                pattern: { value: /^[A-Za-z ]+$/, message: "Only letters allowed" },
+                                })}
+                                placeholder="Enter state"
+                            />
+                            {errors.state && <Error_Msg>{errors.state.message}</Error_Msg>}
+                            </Field>
+
+                            <Field>
+                            <Label>Country <span className="text-red-500">*</span></Label>
+                            <Input
+                                {...register("country", {
+                                required: "Country is required",
+                                pattern: { value: /^[A-Za-z ]+$/, message: "Only letters allowed" },
+                                })}
+                                placeholder="Enter country"
+                            />
+                            {errors.country && <Error_Msg>{errors.country.message}</Error_Msg>}
+                            </Field>
+                        </div>
+
+                        {/* Emergency Contact */}
+                        <h3 className="font-semibold mt-6 text-strong">Emergency Contact</h3>
+
+                        <div className="grid grid-cols-3 gap-4">
+                            <Field>
+                            <Label>Emergency Contact Name <span className="text-red-500">*</span></Label>
+                            <Input
+                                {...register("emergencyName", {
+                                required: "Emergency name is required",
+                                minLength: { value: 4, message: "Name must be at least 4 characters" },
+                                pattern: {
+                                value: /^[A-Za-z ]+$/,
+                                message: "Name should contain alphabets only",
+                                },
+                            })}
+                                placeholder="Enter emergency name"
+                            />
+                            {errors.emergencyName && (
+                                <Error_Msg>{errors.emergencyName.message}</Error_Msg>
+                            )}
+                            </Field>
+
+                            <Field>
+                            <Label>Emergency Phone <span className="text-red-500">*</span></Label>
+                            <Input
+                                {...register("emergencyPhone", {
+                                required: "Phone number is required",
+                                pattern: { value: /^[0-9]{10}$/, message: "Must be exactly 10 digits" },
+                                })}
+                                placeholder="Enter emergency phone"
+                            />
+                            {errors.emergencyPhone && (
+                                <Error_Msg>{errors.emergencyPhone.message}</Error_Msg>
+                            )}
+                            </Field>
+
+                            <Field>
+                            <Label>Relationship <span className="text-red-500">*</span></Label>
+                            <Input
+                                {...register("emergencyRelation", {
+                                required: "Relationship is required",
+                                minLength: { value: 3, message: "Enter valid relationship" },
+                                })}
+                                placeholder="Enter relationship"
+                            />
+                            {errors.emergencyRelation && (
+                                <Error_Msg>{errors.emergencyRelation.message}</Error_Msg>
+                            )}
+                            </Field>
+                        </div>
+
+                        {/* Submit */}
+                        <div className="flex justify-end mt-6">
+                            <Button type="submit" className="flex items-center gap-2">
+                            Save & Continue
                             <ArrowRight className="w-4 h-4" />
+                            </Button>
+                            &nbsp;
+                            <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleReset}
+                            className="bg-sky-100">
+                            Reset</Button>
+                        </div>
+                        </form>
+                      </div>
+                  </div>
+                )}
+
+           
+
+                {/* Step 3: Notifications */}
+                {step === 3 && (
+                  <div className="space-y-4">
+                    <div className="bg-white rounded-2xl shadow-lg p-6 transition hover:shadow-xl">
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                      {/* Consultation Type */}
+                      <Field>
+                        <Label>Consultation Type <span className="text-red-500">*</span></Label>
+                        <div className="flex items-center gap-4">
+                          <label className="flex items-center gap-2">
+                            <input
+                              type="radio"
+                              value="Gynae"
+                              {...register("consultationType", {
+                                required: "Please select a consultation type",
+                              })}
+                            />
+                            Gynae
+                          </label>
+                          <label className="flex items-center gap-2">
+                            <input
+                              type="radio"
+                              value="Obstetrics"
+                              {...register("consultationType", {
+                                required: "Please select a consultation type",
+                              })}
+                            />
+                            Obstetrics
+                          </label>
+                        </div>
+                        {errors.consultationType && (
+                          <Error_Msg>{errors.consultationType.message}</Error_Msg>
+                        )}
+                      </Field>
+
+                      {/* Reason for Visit */}
+                      <Field>
+                        <Label>Reason for Visit <span className="text-red-500">*</span></Label>
+                        <textarea
+                          {...register("reason", {
+                            required: "Please enter a reason for visit",
+                            minLength: {
+                              value: 10,
+                              message: "Reason must be at least 10 characters long",
+                            },
+                          })}
+                          placeholder="Describe reason for visit..."
+                          className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          rows={3}
+                        />
+                        {errors.reason && <Error_Msg>{errors.reason.message}</Error_Msg>}
+                      </Field>
+
+                      {/* Notifications */}
+                      <Field>
+                          <Label>Notifications <span className="text-red-500">*</span></Label>
+                          <div className="flex flex-row gap-6">
+                            <label className="flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                value="Email"
+                                {...register("notifications", {
+                                  validate: (value, allValues) =>
+                                    (Array.isArray(allValues.notifications) && allValues.notifications.length > 0) || "Please select at least one notification method",
+                                })}
+                              />
+                              Email
+                            </label>
+                            <label className="flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                value="SMS"
+                                {...register("notifications", {
+                                  validate: (value, allValues) =>
+                                    (Array.isArray(allValues.notifications) && allValues.notifications.length > 0) || "Please select at least one notification method",
+                                })}
+                              />
+                              SMS
+                            </label>
+                          </div>
+                          {errors.notifications && (
+                            <Error_Msg>{errors.notifications.message}</Error_Msg>
+                          )}
+                        </Field>
+
+                      {/* Submit Button */}
+                      <div className="flex justify-end mt-6">
+                        <Button type="submit" className="flex items-center gap-2">
+                          Save & Continue
+                          <ArrowRight className="w-4 h-4" />
                         </Button>
+                      </div>
+                    </form>
                     </div>
+                  </div>
+                )}
+
+                {/* Step Navigation Buttons */}
+                <div className="flex justify-between pt-4">
+                  {step > 1 ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setStep(step - 1)}
+                    >
+                      Previous
+                    </Button>
+                  ) : (
+                    <div></div>
+                  )}
+
+                  {step < 3 ? (
+  <>
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        if (step === 1) {
+                          if (!selectedDoctorId) {
+                            setDialogMessage("Please select a doctor before continuing.");
+                            setShowDialog(true);
+                            return;
+                          }
+                          if (!selectedSlots[selectedDoctorId]) {
+                            setDialogMessage("Please select a time slot before continuing.");
+                            setShowDialog(true);
+                            return;
+                          }
+                          setStep(2);
+                        } else if (step === 2) {
+                          handleSubmit(() => {
+                            setStep(3);
+                          })();
+                        }
+                      }}
+                    >
+                      Next
+                    </Button>
+
+                    {/* ✅ Use your custom DialogBox component */}
+                  </>
+                ) : ( ""
+                  // <Button type="submit" className="bg-blue-600 text-white">
+                  //   Submit Appointment
+                  // </Button>
+                )}
                 </div>
+
+                <DialogBox
+                  isOpen={showDialog}
+                  title={dialogTitle}
+                  message={dialogMessage}
+                  onClose={() => setShowDialog(false)}
+                  confirmLabel="OK"
+                />
+              </div>
             )}
-        </div>
-    );
-}
+            </div>
+        );
+    }
