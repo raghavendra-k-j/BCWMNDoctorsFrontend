@@ -20,7 +20,7 @@ import {
 } from "@/ui/components/drawer";
 import { AdminUsersListContext, useAdminUsersListStore } from "./context";
 import { AdminUsersListStore } from "./store";
-import { DataTable, createColumn, createActionsColumn } from "@/ui/components/data-table";
+import { DataTable, createColumn, createActionsColumn, DataTableColumnOrder, useDataTable } from "@/ui/components/data-table";
 import { Button } from "@/ui/components/button";
 import { Header } from "./components/header";
 
@@ -76,9 +76,12 @@ const PageInner = observer(function PageInner() {
   );
 });
 
-// Define columns using the helper functions
+// Define columns using the helper functions with custom sizes for resizing
 const columns: ColumnDef<User, any>[] = [
   createColumn<User, string>("fullName", "Name", "fullName", {
+    size: 200,
+    minSize: 100,
+    maxSize: 400,
     cell: ({ getValue, row }) => (
       <div className="flex items-center gap-2">
         <Avatar
@@ -91,33 +94,59 @@ const columns: ColumnDef<User, any>[] = [
       </div>
     ),
   }),
-  createColumn<User, string>("username", "Username", "username"),
-  createColumn<User, string>("email", "Email", "email"),
-  createColumn<User, string>("role", "Role", "role.name"),
-  createColumn<User, string>("status", "Status", "status.label"),
+  createColumn<User, string>("username", "Username", "username", {
+    size: 150,
+    minSize: 100,
+    maxSize: 300,
+  }),
+  createColumn<User, string>("email", "Email", "email", {
+    size: 220,
+    minSize: 150,
+    maxSize: 400,
+  }),
+  createColumn<User, string>("role", "Role", "role.name", {
+    size: 120,
+    minSize: 80,
+    maxSize: 200,
+  }),
+  createColumn<User, string>("status", "Status", "status.label", {
+    size: 100,
+    minSize: 80,
+    maxSize: 150,
+  }),
   createColumn<User, string | undefined>(
     "phone",
     "Phone",
     "phone.number",
     {
+      size: 140,
+      minSize: 100,
+      maxSize: 200,
       cell: ({ getValue }) => getValue() || "-",
     }
   ),
   createColumn<User, Date>("createdAt", "Created At", "createdAt", {
+    size: 130,
+    minSize: 100,
+    maxSize: 200,
     cell: ({ getValue }) => getValue().toLocaleDateString(),
   }),
   createActionsColumn<User>((user) => (
     <Button variant="ghost" size="sm">
       View
     </Button>
-  )),
+  ), "actions", {
+    size: 100,
+    minSize: 80,
+    maxSize: 150,
+  }),
 ];
 
 function UsersTable() {
   const store = useAdminUsersListStore();
 
   return (
-    <div className="flex-1 overflow-hidden p-4">
+    <div className="flex-1 overflow-hidden p-4 flex flex-col">
       <Observer>
         {() => {
           const data = store.userListState.value?.items || [];
@@ -127,30 +156,87 @@ function UsersTable() {
           const totalPages = isLoaded ? store.usersQueryRes.pageInfo.totalPages : 1;
 
           return (
-            <DataTable
-              columns={columns}
+            <DataTableWithControls
               data={data}
               isLoading={isLoading}
-              emptyMessage="No users found"
-              emptyDescription="Try adjusting your filters or search query"
-              emptyIcon={<Users className="size-12 text-tertiary" />}
-              pagination={{
-                pageIndex: store.currentPage - 1,
-                pageSize: store.pageSize,
-                totalItems: totalItems,
-                totalPages: totalPages,
-                onPageChange: (pageIndex) => {
-                  store.changePage(pageIndex + 1);
-                },
-                onPageSizeChange: (pageSize) => {
-                  store.changePageSize(pageSize);
-                },
-                pageSizeOptions: [10, 20, 30, 50],
-              }}
+              totalItems={totalItems}
+              totalPages={totalPages}
+              currentPage={store.currentPage}
+              pageSize={store.pageSize}
+              onPageChange={(pageIndex) => store.changePage(pageIndex + 1)}
+              onPageSizeChange={(pageSize) => store.changePageSize(pageSize)}
             />
           );
         }}
       </Observer>
+    </div>
+  );
+}
+
+// Wrapper component to manage the table with controls
+function DataTableWithControls({
+  data,
+  isLoading,
+  totalItems,
+  totalPages,
+  currentPage,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+}: {
+  data: User[];
+  isLoading: boolean;
+  totalItems: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
+  onPageChange: (pageIndex: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
+}) {
+  return (
+    <>
+      {/* Instructions */}
+      <div className="mb-3 p-3 bg-surface-hover border border-default rounded-md">
+        <div className="text-sm font-medium mb-1">✨ Column Features Enabled:</div>
+        <ul className="text-xs text-tertiary space-y-1 ml-4">
+          <li>� <strong>Drag column headers</strong> left/right to reorder columns</li>
+          <li>↔️ <strong>Drag column borders</strong> (right edge) to resize widths</li>
+          <li>🎛️ <strong>Use "Reorder Columns" button</strong> below for organized reordering</li>
+        </ul>
+      </div>
+
+      <DataTable
+        columns={columns}
+        data={data}
+        isLoading={isLoading}
+        emptyMessage="No users found"
+        emptyDescription="Try adjusting your filters or search query"
+        emptyIcon={<Users className="size-12 text-tertiary" />}
+        enableColumnResizing={true}
+        enableColumnOrdering={true}
+        pagination={{
+          pageIndex: currentPage - 1,
+          pageSize: pageSize,
+          totalItems: totalItems,
+          totalPages: totalPages,
+          onPageChange: onPageChange,
+          onPageSizeChange: onPageSizeChange,
+          pageSizeOptions: [10, 20, 30, 50],
+        }}
+        renderTableControls={() => <TableControls />}
+        tableControlsPosition="bottom"
+      />
+    </>
+  );
+}
+
+// Separate component to use the table context
+function TableControls() {
+  const { table } = useDataTable();
+  
+  return (
+    <div className="flex items-center justify-end">
+      <DataTableColumnOrder table={table} />
     </div>
   );
 }

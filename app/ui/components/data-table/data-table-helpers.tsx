@@ -9,6 +9,7 @@ export function createColumn<TData, TValue = unknown>(
     cell?: (info: { getValue: () => TValue; row: TData }) => React.ReactNode;
     enableSorting?: boolean;
     enableHiding?: boolean;
+    enableResizing?: boolean;
     size?: number;
     minSize?: number;
     maxSize?: number;
@@ -33,9 +34,10 @@ export function createColumn<TData, TValue = unknown>(
         },
     enableSorting: options?.enableSorting ?? true,
     enableHiding: options?.enableHiding ?? true,
-    size: options?.size,
-    minSize: options?.minSize,
-    maxSize: options?.maxSize,
+    enableResizing: options?.enableResizing ?? true,
+    size: options?.size ?? 150,
+    minSize: options?.minSize ?? 50,
+    maxSize: options?.maxSize ?? 500,
   };
 }
 
@@ -47,7 +49,12 @@ export function createCustomColumn<TData, TValue = unknown>(
 
 export function createActionsColumn<TData>(
   cell: (row: TData) => React.ReactNode,
-  id: string = "actions"
+  id: string = "actions",
+  options?: {
+    size?: number;
+    minSize?: number;
+    maxSize?: number;
+  }
 ): ColumnDef<TData> {
   return {
     id,
@@ -55,6 +62,10 @@ export function createActionsColumn<TData>(
     cell: ({ row }) => <div className="text-right">{cell(row.original)}</div>,
     enableSorting: false,
     enableHiding: false,
+    enableResizing: options ? true : false,
+    size: options?.size ?? 100,
+    minSize: options?.minSize ?? 50,
+    maxSize: options?.maxSize ?? 200,
   };
 }
 
