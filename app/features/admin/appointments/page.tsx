@@ -54,6 +54,14 @@ export default function AppointmentsPage() {
         }
     ];
 
+     type Doctor = {
+    id: string;
+    name: string;
+    specialty: string;
+    avatar: string;
+    services: string[];
+};
+
     // Mock data for slots view
     const doctors: Doctor[] = [
         { id: '1', name: 'Dr. Smith', specialty: 'Cardiology', avatar: '', services: ['cardiology'] },
