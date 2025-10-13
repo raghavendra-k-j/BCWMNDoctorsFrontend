@@ -12,8 +12,11 @@ import { useState } from "react";
 import ReactDOM from "react-dom";
 import type { Doctor } from "./doctors";
 import DialogBox from "@/ui/components/dialog_box/DialogBox";
+import { useNavigate } from "react-router-dom";
+
 // Doctor type definition
 
+const navigate = useNavigate();
 
 interface Patient {
   id: string;
@@ -111,26 +114,39 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
         }, [dob, setValue]);
 
         const onSubmit = (data: PatientDetailsForm & HandleThirdForm) => {
-            console.log("Form data:", data);
+  console.log("Form data:", data);
 
-            if (step === 2) {
-              // Patient details form
-              setDialogTitle("Success");
-              setDialogMessage("Patient Details saved successfully!");
-              setShowDialog(true);
+  if (step === 2) {
+    setDialogTitle("Success");
+    setDialogMessage("Patient Details saved successfully!");
+    setShowDialog(true);
 
-              // Move to step 3 after closing the dialog
-              setTimeout(() => {
-                setStep(3);
-              }, 500);
-            } 
-            else if (step === 3) {
-              // Final step - Notifications form
-              setDialogTitle("All Set!");
-              setDialogMessage("All appointments saved successfully!");
-              setShowDialog(true);
-            }
-          };
+    // Move to step 3 after closing dialog
+    setTimeout(() => setStep(3), 500);
+  } else if (step === 3) {
+    // ✅ Final submission — Navigate to AppointmentsPage with all form data
+    const appointmentData = {
+      ...data,
+      selectedDoctor: selectedDoctor ? selectedDoctor.name : "N/A",
+      selectedSlot:
+        selectedDoctor && selectedSlots[selectedDoctor.id]
+          ? selectedSlots[selectedDoctor.id]
+          : "N/A",
+      appointmentDate: data.appointmentDate || "N/A",
+    };
+
+    console.log("Final appointment data:", appointmentData);
+
+    setDialogTitle("All Set!");
+    setDialogMessage("Appointment saved successfully!");
+    setShowDialog(true);
+
+    setTimeout(() => {
+      navigate("/admin/appointments", { state: { appointment: appointmentData } });
+    }, 800);
+  }
+};
+
 
 
 
