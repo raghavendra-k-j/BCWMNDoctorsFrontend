@@ -1,49 +1,41 @@
 import { AppError } from "@/core/error/app-error";
 import { LoginReq } from "@/domain/auth/models/login-models";
-import { getSavedCredentials, login } from "@/domain/auth/services/auth-service";
-import { getPatientHomePath, getForgotPasswordPath } from "@/ui/utils/auth-nav-util";
+import { login, saveAuthToken } from "@/domain/auth/services/auth-service";
+import { toast } from "@/ui/components/toast";
+import { getForgotPasswordPath, navigateToPatientHome } from "@/ui/utils/auth-nav-util";
 import { DataState } from "@/ui/utils/data-state";
-import { action, makeObservable, observable } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { SessionStore } from "../../session/store";
 
 export class PatientLoginStore {
-    email = "";
+    identifier = "";
     password = "";
     rememberMe = false;
     loginState: DataState<void> = DataState.init<void>();
-    googleLoginState: DataState<void> = DataState.init<void>();
     showPassword = false;
     sessionStore: SessionStore;
     navigate: NavigateFunction;
 
-    constructor(sessionStore: SessionStore, navigate: NavigateFunction) {
+    constructor({ sessionStore, navigate }: { sessionStore: SessionStore; navigate: NavigateFunction; }) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
-        const savedCredentials = getSavedCredentials();
-        if (savedCredentials) {
-            this.email = savedCredentials.identifier;
-            this.password = savedCredentials.password;
-            this.rememberMe = true;
-        }
         makeObservable(this, {
-            email: observable,
+            identifier: observable,
             password: observable,
             rememberMe: observable,
             loginState: observable.ref,
-            googleLoginState: observable.ref,
             showPassword: observable,
-            setEmail: action,
+            setIdentifier: action,
             setPassword: action,
             setRememberMe: action,
             toggleShowPassword: action,
             goToForgotPassword: action,
-            loginWithGoogle: action,
         });
     }
 
-    setEmail(email: string) {
-        this.email = email;
+    setIdentifier(identifier: string) {
+        this.identifier = identifier;
     }
 
     setPassword(password: string) {
@@ -63,47 +55,35 @@ export class PatientLoginStore {
     }
 
     async login() {
-        this.loginState = DataState.loading<void>();
         try {
-            const req = new LoginReq({ identifier: this.email, password: this.password, rememberMe: this.rememberMe });
-            const result = await login(req);
-            if (result.isData()) {
-                const loginRes = result.getData();
-                this.sessionStore.updateSession({
-                    currentUser: loginRes.currentUser,
-                    authToken: loginRes.accessToken
-                });
-                console.log("Login successful:", {
-                    email: this.email,
-                    password: this.password,
-                    rememberMe: this.rememberMe
-                });
-                this.loginState = DataState.data(void 0);
-                this.navigate(getPatientHomePath());
-            } else {
-                const error = result.getError();
-                console.error("Login failed:", error);
-                this.loginState = DataState.error(error);
-            }
-        } catch (error) {
-            console.error("Login failed:", error);
-            this.loginState = DataState.error(AppError.fromAny(error));
+            runInAction(() => {
+                this.loginState = DataState.loading();
+            });
+            const req = new LoginReq({ identifier: this.identifier, password: this.password });
+            const result = (await login(req)).getOrThrow();
+            this.sessionStore.updateSession({
+                currentUser: result.currentUser,
+                authToken: result.authToken
+            });
+            runInAction(() => {
+                this.loginState = DataState.data(undefined);
+            });
+            saveAuthToken({
+                authToken: result.authToken,
+                currentUser: result.currentUser,
+                rememberMe: this.rememberMe
+            });
+            navigateToPatientHome(this.navigate);
+            toast.success("Login successful");
         }
-    }
-
-    async loginWithGoogle() {
-        this.googleLoginState = DataState.loading<void>();
-        try {
-            // TODO: Implement Google OAuth login
-            console.log("Google login initiated");
-            // For now, simulate a successful login
-            // In a real implementation, this would redirect to Google OAuth
-            // and handle the callback
-            this.googleLoginState = DataState.data(void 0);
-            // Note: Actual Google login implementation would be more complex
-        } catch (error) {
-            console.error("Google login failed:", error);
-            this.googleLoginState = DataState.error(AppError.fromAny(error));
+        catch (error) {
+            const appError = AppError.fromAny(error);
+            runInAction(() => {
+                this.loginState = DataState.error(AppError.fromAny(error));
+            });
+            toast.error(appError.message, {
+                description: appError.description
+            });
         }
     }
 }
