@@ -3,13 +3,16 @@ import { AppointmentHeader } from "./components/header";
 import { AppointmentStepper } from "./components/stepper";
 import { PatientSelection } from "./components/patient-selection";
 import { Confirmation } from "./components/confirmation";
-import { AppointmentSlots, 
-    type Doctor, 
-    type TimeSlot, 
+import {
+    AppointmentSlots,
+    type Doctor,
+    type TimeSlot,
     type Service,
-    type Holiday, 
-    SlotStatus } from "@/features/appointments/slots-view/exports";
+    type Holiday,
+    SlotStatus
+} from "@/features/appointments/slots-view/exports";
 import { User, Clock, Check } from "lucide-react";
+import { ScrollableMain } from "@/features/admin-shell/layout/scrollable-main";
 
 interface Patient {
     id: string;
@@ -198,7 +201,7 @@ export default function NewAppointmentPage() {
     };
 
     return (
-        <div className="min-h-screen bg-neutral-50">
+        <ScrollableMain>
             <AppointmentHeader
                 title={getHeaderTitle()}
                 subtitle={getHeaderSubtitle()}
@@ -212,6 +215,6 @@ export default function NewAppointmentPage() {
                     {renderStep()}
                 </div>
             </main>
-        </div>
+        </ScrollableMain>
     );
 }
