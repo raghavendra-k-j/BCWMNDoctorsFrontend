@@ -15,6 +15,9 @@ function apiBaseUrl(path: string): string {
 
 export async function login(req: LoginReq): Promise<ResEither<AppError, AuthRes>> {
     try {
+        if(1 === 1) {
+            return mockLogin(req);
+        }
         const response = await api.client.post(apiBaseUrl("login/"), req.toJson());
         const data = AuthRes.tempFromJson(response.data);
         return ResEither.data(data);
@@ -24,6 +27,26 @@ export async function login(req: LoginReq): Promise<ResEither<AppError, AuthRes>
         const appError = AppError.fromAny(error);
         return ResEither.error(appError);
     }
+}
+
+export async function mockLogin(req: LoginReq): Promise<ResEither<AppError, AuthRes>> {
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    // Mock successful login response
+    const mockResponse = {
+        access: "mock_access_token_" + Date.now(),
+        refresh: "mock_refresh_token_" + Date.now(),
+        user: {
+            id: 1,
+            email: req.identifier,
+            first_name: "Mock User",
+            role_name: "Admin"
+        }
+    };
+
+    const data = AuthRes.tempFromJson(mockResponse);
+    return ResEither.data(data);
 }
 
 export async function saveAuthToken({ authToken, currentUser, rememberMe }: { authToken: AuthToken; currentUser: CurrentUser; rememberMe: boolean }): Promise<void> {
