@@ -26,6 +26,7 @@ export default [
             route("admin-login", "./features/auth/admin-login/page.tsx"),
             route("patient-login", "./features/auth/patient-login/page.tsx"),
             route("forgot-password", "./features/auth/forgot-password/page.tsx"),
+            route("otp-verification", "./features/auth/otp-verification/page.tsx"), 
             route("reset-password", "./features/auth/reset-password/page.tsx"),
             route("patient", "./features/patient-shell/shell.tsx", [
                 index("./features/patient/home/redirect.tsx"),
