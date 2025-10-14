@@ -7,7 +7,7 @@ import type { UserId } from "@/domain/common/types/user-id";
 import type { UserDetail } from "@/domain/usermgmt/models/user-detail";
 import { UpdateUserReq } from "@/domain/usermgmt/models/update-user-models";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import { getUserDetailById, updateUser } from "@/domain/usermgmt/services/users-service";
+import { updateUser, uploadProfilePhoto } from "@/domain/usermgmt/services/users-service";
 import { validateEmail } from "@/domain/validation/email-validation";
 import { validateMobile } from "@/domain/validation/mobile-validation";
 import {
@@ -23,13 +23,12 @@ import {
 import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
 import { validateInputValues } from "@/ui/utils/input-value-utils";
-import { makeObservable, observable, runInAction, computed } from "mobx";
-import type { NavigateFunction } from "react-router";
+import { makeObservable, observable, runInAction, computed, action } from "mobx";
 import { toast } from "sonner";
+import type { AdminUserProfileStore } from "./store";
 
-export class AdminUserProfileStore {
-    userId: UserId;
-    userDetail: UserDetail | null = null;
+export class AdminUserProfileEditStore {
+    parentStore: AdminUserProfileStore;
 
     // Edit form fields
     firstName = new InputValue<string>("");
@@ -48,19 +47,32 @@ export class AdminUserProfileStore {
     submitState: DataState<undefined> = DataState.init();
     roles: RoleLookupItem[] = [];
 
-    navigate: NavigateFunction;
+    // Profile photo upload
+    isPhotoUploadDialogOpen: boolean = false;
+    photoUploadState: DataState<undefined> = DataState.init();
 
-    constructor({ userId, navigate }: { userId: UserId; navigate: NavigateFunction }) {
-        this.userId = userId;
-        this.navigate = navigate;
+    constructor({ parentStore }: { parentStore: AdminUserProfileStore }) {
+        this.parentStore = parentStore;
         this.initFormSchema();
         this.loadData();
         makeObservable(this, {
-            userDetail: observable.ref,
             isDoctorRoleSelected: computed,
             initLoadState: observable.ref,
             submitState: observable.ref,
+            isPhotoUploadDialogOpen: observable,
+            photoUploadState: observable.ref,
+            openPhotoUploadDialog: action,
+            closePhotoUploadDialog: action,
+            handlePhotoUpload: action,
         });
+    }
+
+    get userDetail(): UserDetail {
+        return this.parentStore.userDetail;
+    }
+
+    get userId(): UserId {
+        return this.userDetail.id;
     }
 
     get isDoctorRoleSelected(): boolean {
@@ -74,22 +86,16 @@ export class AdminUserProfileStore {
                 this.initLoadState = DataState.loading();
             });
 
-            // Load user detail and roles in parallel
-            const [userResult, rolesReq] = await Promise.all([
-                getUserDetailById({ userId: this.userId }),
-                new RolesLookupReq({ searchQuery: null })
-            ]);
-
-            const userDetail = userResult.getOrThrow();
-            const rolesResult = (await lookupRoles(rolesReq)).getOrThrow();
+            // Load roles
+            const req = new RolesLookupReq({ searchQuery: null });
+            const rolesResult = (await lookupRoles(req)).getOrThrow();
 
             runInAction(() => {
-                this.userDetail = userDetail;
                 this.roles = rolesResult.items;
             });
 
             // Populate form with user data
-            this.populateFromUserDetail(userDetail);
+            this.populateFromUserDetail(this.userDetail);
 
             runInAction(() => {
                 this.initLoadState = DataState.data(undefined);
@@ -115,11 +121,21 @@ export class AdminUserProfileStore {
         const userRole = this.roles.find(r => r.id === userDetail.role.id);
         this.role.set(userRole || null);
 
-        // For now, we'll leave doctor-specific fields empty as they're not in UserDetail
-        this.speciality.set("");
-        this.qualification.set("");
-        this.registrationNo.set("");
-        this.careerStartDate.set("");
+        // Populate doctor-specific fields if available
+        if (userDetail.doctorDetail) {
+            this.qualification.set(userDetail.doctorDetail.qualification);
+            this.speciality.set(userDetail.doctorDetail.speciality);
+            this.registrationNo.set(userDetail.doctorDetail.registrationNo);
+            // Format date as YYYY-MM-DD for input[type="date"]
+            const date = userDetail.doctorDetail.careerStartDate;
+            const formattedDate = date.toISOString().split('T')[0];
+            this.careerStartDate.set(formattedDate);
+        } else {
+            this.qualification.set("");
+            this.speciality.set("");
+            this.registrationNo.set("");
+            this.careerStartDate.set("");
+        }
     }
 
     initFormSchema() {
@@ -142,6 +158,52 @@ export class AdminUserProfileStore {
         this.careerStartDate.validator = (value) => validateCareerStartDate({
             value: value, required: this.isDoctorRoleSelected
         });
+    }
+
+    openPhotoUploadDialog() {
+        runInAction(() => {
+            this.isPhotoUploadDialogOpen = true;
+        });
+    }
+
+    closePhotoUploadDialog() {
+        runInAction(() => {
+            this.isPhotoUploadDialogOpen = false;
+        });
+    }
+
+    async handlePhotoUpload(photoBlob: Blob) {
+        try {
+            runInAction(() => {
+                this.photoUploadState = DataState.loading();
+            });
+
+            const result = await uploadProfilePhoto({
+                userId: this.userId,
+                photoBlob: photoBlob,
+            });
+
+            result.getOrThrow();
+
+            runInAction(() => {
+                this.photoUploadState = DataState.data(undefined);
+            });
+
+            toast.success("Profile photo uploaded successfully!");
+
+            // Reload user detail to get updated photo
+            await this.parentStore.parentStore.loadUserDetail();
+
+            // Close dialog
+            this.closePhotoUploadDialog();
+        }
+        catch (error) {
+            const appError = AppError.fromAny(error);
+            runInAction(() => {
+                this.photoUploadState = DataState.error(appError);
+            });
+            toast.error(appError.message);
+        }
     }
 
     async submitForm() {
@@ -178,8 +240,12 @@ export class AdminUserProfileStore {
                 this.submitState = DataState.data(undefined);
             });
             toast.success("User profile updated successfully!");
-            // Reload data to reflect changes
-            await this.loadData();
+
+            // Reload parent user detail to reflect changes
+            await this.parentStore.parentStore.loadUserDetail();
+
+            // Exit edit mode
+            this.parentStore.exitEditMode();
         }
         catch (error) {
             const appError = AppError.fromAny(error);

@@ -48,11 +48,6 @@ export default [
                         route("availability", "./features/admin/user-detail/availability/page.tsx"),
                     ]),
                 ]),
-                route("users-redesign/:userId", "./features/admin/user-detail-redesign/layout.tsx", [
-                    index("./features/admin/user-detail-redesign/redirect.tsx"),
-                    route("profile", "./features/admin/user-detail-redesign/profile/page.tsx"),
-                    route("availability", "./features/admin/user-detail-redesign/availability/page.tsx"),
-                ]),
                 route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
                 route("myappointments", "./features/admin/my-appointments/page.tsx"),
                 route("appointments", "./features/admin/appointments/page.tsx"),

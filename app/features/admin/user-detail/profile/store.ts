@@ -1,192 +1,33 @@
-import { AppError } from "@/core/error/app-error";
-import { Gender } from "@/domain/common/models/gender";
-import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
-import { RolesLookupReq } from "@/domain/common/models/roles-lookup-models";
-import { UserRoleType } from "@/domain/common/models/user-role-type";
-import type { UserId } from "@/domain/common/types/user-id";
 import type { UserDetail } from "@/domain/usermgmt/models/user-detail";
-import { UpdateUserReq } from "@/domain/usermgmt/models/update-user-models";
-import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import { getUserDetailById, updateUser } from "@/domain/usermgmt/services/users-service";
-import { validateEmail } from "@/domain/validation/email-validation";
-import { validateMobile } from "@/domain/validation/mobile-validation";
-import {
-    validateCareerStartDate,
-    validateDoctorQualification,
-    validateDoctorRegistrationNo,
-    validateDoctorSpeciality,
-    validateGender,
-    validateNamePart,
-    validateRole,
-    validateUsername
-} from "@/domain/validation/user-validations";
-import { DataState } from "@/ui/utils/data-state";
-import { InputValue } from "@/ui/utils/input-value";
-import { validateInputValues } from "@/ui/utils/input-value-utils";
-import { makeObservable, observable, runInAction, computed } from "mobx";
-import type { NavigateFunction } from "react-router";
-import { toast } from "sonner";
+import { makeObservable, observable, runInAction } from "mobx";
+import type { AdminUserDetailStore } from "../store";
 
 export class AdminUserProfileStore {
-    userId: UserId;
-    userDetail: UserDetail | null = null;
 
-    // Edit form fields
-    firstName = new InputValue<string>("");
-    lastName = new InputValue<string>("");
-    email = new InputValue<string>("");
-    mobile = new InputValue<string>("");
-    gender = new InputValue<Gender | null>(null);
-    role = new InputValue<RoleLookupItem | null>(null);
-    username = new InputValue<string>("");
-    speciality = new InputValue<string>("");
-    qualification = new InputValue<string>("");
-    registrationNo = new InputValue<string>("");
-    careerStartDate = new InputValue<string>("");
+    parentStore: AdminUserDetailStore;
+    isEditMode: boolean = false;
 
-    initLoadState: DataState<undefined> = DataState.init();
-    submitState: DataState<undefined> = DataState.init();
-    roles: RoleLookupItem[] = [];
-
-    navigate: NavigateFunction;
-
-    constructor({ userId, navigate }: { userId: UserId; navigate: NavigateFunction }) {
-        this.userId = userId;
-        this.navigate = navigate;
-        this.initFormSchema();
-        this.loadData();
+    constructor({ parentStore }: { parentStore: AdminUserDetailStore }) {
+        this.parentStore = parentStore;
         makeObservable(this, {
-            userDetail: observable.ref,
-            isDoctorRoleSelected: computed,
-            initLoadState: observable.ref,
-            submitState: observable.ref,
+            isEditMode: observable,
         });
     }
 
-    get isDoctorRoleSelected(): boolean {
-        if (this.role.value === null) return false;
-        return this.role.value.type === UserRoleType.DOCTOR;
+    get userDetail(): UserDetail {
+        return this.parentStore.userDetail!;
     }
 
-    async loadData() {
-        try {
-            runInAction(() => {
-                this.initLoadState = DataState.loading();
-            });
-
-            // Load user detail and roles in parallel
-            const [userResult, rolesReq] = await Promise.all([
-                getUserDetailById({ userId: this.userId }),
-                new RolesLookupReq({ searchQuery: null })
-            ]);
-
-            const userDetail = userResult.getOrThrow();
-            const rolesResult = (await lookupRoles(rolesReq)).getOrThrow();
-
-            runInAction(() => {
-                this.userDetail = userDetail;
-                this.roles = rolesResult.items;
-            });
-
-            // Populate form with user data
-            this.populateFromUserDetail(userDetail);
-
-            runInAction(() => {
-                this.initLoadState = DataState.data(undefined);
-            });
-        }
-        catch (error) {
-            const appError = AppError.fromAny(error);
-            runInAction(() => {
-                this.initLoadState = DataState.error(appError);
-            });
-        }
-    }
-
-    populateFromUserDetail(userDetail: UserDetail) {
-        this.firstName.set(userDetail.firstName);
-        this.lastName.set(userDetail.lastName || "");
-        this.username.set(userDetail.username);
-        this.email.set(userDetail.email);
-        this.mobile.set(userDetail.phone?.number || "");
-        this.gender.set(userDetail.gender);
-
-        // Find the role from the loaded roles
-        const userRole = this.roles.find(r => r.id === userDetail.role.id);
-        this.role.set(userRole || null);
-
-        // For now, we'll leave doctor-specific fields empty as they're not in UserDetail
-        this.speciality.set("");
-        this.qualification.set("");
-        this.registrationNo.set("");
-        this.careerStartDate.set("");
-    }
-
-    initFormSchema() {
-        this.firstName.validator = (value) => validateNamePart({ value: value, label: "First Name" });
-        this.lastName.validator = (value) => validateNamePart({ value: value, label: "Last Name" });
-        this.email.validator = (value) => validateEmail({ value: value });
-        this.mobile.validator = (value) => validateMobile({ value: value });
-        this.gender.validator = (value) => validateGender({ value: value });
-        this.role.validator = (value) => validateRole({ value: value });
-        this.username.validator = (value) => validateUsername({ value: value });
-        this.speciality.validator = (value) => validateDoctorSpeciality({
-            value: value, required: this.isDoctorRoleSelected
-        });
-        this.qualification.validator = (value) => validateDoctorQualification({
-            value: value, required: this.isDoctorRoleSelected
-        });
-        this.registrationNo.validator = (value) => validateDoctorRegistrationNo({
-            value: value, required: this.isDoctorRoleSelected
-        });
-        this.careerStartDate.validator = (value) => validateCareerStartDate({
-            value: value, required: this.isDoctorRoleSelected
+    enterEditMode() {
+        runInAction(() => {
+            this.isEditMode = true;
         });
     }
 
-    async submitForm() {
-        const fields = [
-            this.firstName, this.lastName, this.email, this.mobile,
-            this.gender, this.role, this.username,
-        ];
-        if (this.isDoctorRoleSelected) {
-            fields.push(this.speciality, this.qualification, this.registrationNo, this.careerStartDate);
-        }
-        const isValid = validateInputValues(fields);
-        if (!isValid) return;
-
-        try {
-            runInAction(() => {
-                this.submitState = DataState.loading();
-            });
-            const req = new UpdateUserReq({
-                userId: this.userId,
-                firstName: this.firstName.value,
-                lastName: this.lastName.value,
-                username: this.username.value,
-                email: this.email.value,
-                mobile: this.mobile.value,
-                gender: this.gender.value!,
-                roleId: this.role.value!.id,
-                speciality: this.speciality.value || null,
-                qualification: this.qualification.value || null,
-                registrationNo: this.registrationNo.value || null,
-                careerStartDate: this.careerStartDate.value || null,
-            });
-            (await updateUser(req)).getOrThrow();
-            runInAction(() => {
-                this.submitState = DataState.data(undefined);
-            });
-            toast.success("User profile updated successfully!");
-            // Reload data to reflect changes
-            await this.loadData();
-        }
-        catch (error) {
-            const appError = AppError.fromAny(error);
-            runInAction(() => {
-                this.submitState = DataState.error(appError);
-            });
-            toast.error(appError.message);
-        }
+    exitEditMode() {
+        runInAction(() => {
+            this.isEditMode = false;
+        });
     }
+
 }

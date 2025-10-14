@@ -9,4 +9,10 @@ export default defineConfig({
     reactRouter(),
     tsconfigPaths()
   ],
+  optimizeDeps: {
+    include: ['react-advanced-cropper']
+  },
+  ssr: {
+    noExternal: ['react-advanced-cropper']
+  }
 });

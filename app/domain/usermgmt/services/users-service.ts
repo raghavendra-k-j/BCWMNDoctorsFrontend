@@ -578,6 +578,9 @@ export async function updateUser(req: UpdateUserReq): Promise<ResEither<AppError
     return ResEither.data(undefined);
 }
 
+// Store for profile photos (simulating backend storage)
+const userProfilePhotos = new Map<UserId, string>();
+
 export async function getUserDetailById(req: { userId: UserId }): Promise<ResEither<AppError, UserDetail>> {
     try {
         await new Promise(resolve => setTimeout(resolve, 500));
@@ -591,14 +594,44 @@ export async function getUserDetailById(req: { userId: UserId }): Promise<ResEit
             email: "sushil.sharma@hospital.com",
             phone: new PhoneNumber({ number: "9876543210" }),
             gender: Gender.MALE,
-            profileUrl: null,
+            profileUrl: userProfilePhotos.get(req.userId) || null,
             status: UserActiveStatus.ACTIVE,
             createdBy: 1 as UserId,
             createdAt: new Date(),
             updatedBy: 1 as UserId,
-            updatedAt: new Date()
+            updatedAt: new Date(),
+            doctorDetail: null
         });
         return ResEither.data(mockUser);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+export interface UploadProfilePhotoReq {
+    userId: UserId;
+    photoBlob: Blob;
+}
+
+export async function uploadProfilePhoto(req: UploadProfilePhotoReq): Promise<ResEither<AppError, string>> {
+    try {
+        // Simulate upload delay
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        // Convert blob to data URL (simulating upload and getting back URL)
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(req.photoBlob);
+        });
+
+        // Store the photo URL
+        userProfilePhotos.set(req.userId, dataUrl);
+
+        return ResEither.data(dataUrl);
     }
     catch (error) {
         const appError = AppError.fromAny(error);

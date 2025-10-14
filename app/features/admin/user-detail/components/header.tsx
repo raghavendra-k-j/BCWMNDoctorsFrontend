@@ -1,3 +1,4 @@
+import { formatUserId } from "@/domain/common/utils/format-user-id";
 import { AdminFlexHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { UserStatusBadge } from "@/features/shared/components/badges/user-status-badge";
 import { AdminBreadcrumbs, type AdminBreadcrumbItemData } from "@/features/shared/components/breadcrumbs/admin-breadcrumb";
@@ -5,16 +6,14 @@ import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
-import { Delete, Mail, Phone, Trash } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useAdminUserDetailStore } from "../context";
-import { formatUserId } from "@/domain/common/utils/format-user-id";
 
 export function Header() {
     const store = useAdminUserDetailStore();
     const user = store.userDetail;
     const items: AdminBreadcrumbItemData[] = [
-        { label: 'Home', link: '/admin' },
         { label: 'Users', link: '/admin/users' },
         { label: `${user.firstName} ${user.lastName}`, isCurrent: true },
     ];
@@ -22,6 +21,7 @@ export function Header() {
         <AdminFlexHeaderContainer>
             <AdminBreadcrumbs items={items} />
             <UserInfoSection />
+            <NavigationSection />
         </AdminFlexHeaderContainer>
     );
 }
