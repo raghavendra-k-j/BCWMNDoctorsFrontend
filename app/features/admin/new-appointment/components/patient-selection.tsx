@@ -16,8 +16,6 @@ import { useNavigate } from "react-router-dom";
 
 // Doctor type definition
 
-const navigate = useNavigate();
-
 interface Patient {
   id: string;
   name: string;
@@ -28,6 +26,12 @@ interface Patient {
 
 interface PatientSelectionProps {
   onNext: (patient: Patient) => void;
+}
+
+interface PaymentForm {
+  paymentMode: string;
+  totalAmount: number;
+  paymentStatus: string;
 }
 
 interface PatientDetailsForm {
@@ -77,7 +81,7 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
     const [dialogTitle, setDialogTitle] = useState("Notice");
 
 
-
+    const navigate = useNavigate();
     const handleReset = () => {
         reset(); // This clears all form fields
     };
@@ -91,6 +95,7 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
         }
       }, [filteredDay]);
 
+      interface AppointmentForm extends PatientDetailsForm, HandleThirdForm, PaymentForm {}
 
         const {
             register,
@@ -99,7 +104,7 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
             watch,
             reset,
             formState: { errors },
-        } = useForm<PatientDetailsForm & HandleThirdForm>({
+        } = useForm<AppointmentForm>({
             mode: "onChange",
             defaultValues: { country: "India" },
         });
@@ -151,7 +156,7 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
 
 
     return (
-        <div className="max-w-2xl mx-auto space-y-6 pt-10">
+        <div className="max-w-[100%] mx-auto space-y-6 pt-10">
             {/* Mode Selection */}
             <div className="grid grid-cols-4 gap-1">
                 
@@ -161,7 +166,7 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
               <div className="space-y-6">
                 {/* Step Tabs */}
                 <div className="flex items-center justify-between mb-4">
-                  {["Doctor & Slot", "Patient Details", "Notifications"].map(
+                  {["Doctor & Slot", "Patient Details", "Notifications", "Payment"].map(
                     (label, index) => (
                       <div key={label} className="flex items-center">
                         <div
@@ -180,7 +185,7 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                         >
                           {label}
                         </p>
-                        {index < 2 && <div className="w-10 h-[2px] bg-gray-300 mx-4"></div>}
+                        {index < 3 && <div className="w-10 h-[2px] bg-gray-300 mx-4"></div>}
                       </div>
                     )
                   )}
@@ -617,6 +622,53 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                   </div>
                 )}
 
+                {/* Step 4 - Payment */}
+                {step === 4 && (
+                  <div className="bg-white rounded-2xl shadow-lg p-6 space-y-4">
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                      <Field>
+                        <Label>Payment Mode <span className="text-red-500">*</span></Label>
+                        <select
+                          {...register("paymentMode", { required: "Select payment mode" })}
+                          className="border p-2 rounded-md w-full"
+                        >
+                          <option value="">Select Mode</option>
+                          <option value="Cash">Cash</option>
+                          <option value="Card">Card</option>
+                          <option value="UPI">UPI</option>
+                        </select>
+                        {errors.paymentMode && <Error_Msg>{errors.paymentMode.message}</Error_Msg>}
+                      </Field>
+
+                      <Field>
+                        <Label>Total Amount (₹)</Label>
+                        <Input
+                          type="number"
+                          {...register("totalAmount", { required: "Enter total amount" })}
+                          placeholder="Enter amount"
+                        />
+                        {errors.totalAmount && <Error_Msg>{errors.totalAmount.message}</Error_Msg>}
+                      </Field>
+
+                      <Field>
+                        <Label>Payment Status</Label>
+                        <select {...register("paymentStatus")} className="border p-2 rounded-md w-full">
+                          <option value="Pending">Pending</option>
+                          <option value="Paid">Paid</option>
+                        </select>
+                      </Field>
+
+                      <div className="flex justify-end mt-6">
+                        {/* ✅ Final Submit */}
+                        <Button type="submit" className="flex items-center gap-2">
+                          Save & Continue
+                          <ArrowRight className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </form>
+                  </div>
+                )}
+
                 {/* Step Navigation Buttons */}
                 <div className="flex justify-between pt-4">
                   {step > 1 ? (
@@ -632,7 +684,7 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                   )}
 
                   {step < 3 ? (
-  <>
+                      <>
                     <Button
                       type="button"
                       onClick={() => {
