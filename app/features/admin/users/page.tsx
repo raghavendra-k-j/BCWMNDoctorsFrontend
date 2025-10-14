@@ -18,11 +18,15 @@ import { TwoColCell } from "../../shared/components/table-cells/two-col-cell";
 import { AdminUsersListContext, useAdminUsersListStore } from "./context";
 import { AdminUsersListStore } from "./store";
 import { Header } from "./header";
+import { useNavigate } from "react-router";
 
 export default function AdminUsersListPage() {
     const storeRef = useRef<AdminUsersListStore | null>(null);
+    const navigate = useNavigate();
     if (!storeRef.current) {
-        storeRef.current = new AdminUsersListStore();
+        storeRef.current = new AdminUsersListStore({
+            navigate: navigate,
+        });
     }
     return (<AdminUsersListContext.Provider value={storeRef.current}>
         <PageInner />
@@ -60,6 +64,7 @@ function UsersTable() {
             cellRenderFn: (user) => (<AdminUserTableCell
                 id={user.id}
                 name={user.fullName}
+                onClick={() => store.navigateToUserDetail(user.id)}
                 secondaryText={`@${user.username}`}
             />),
         },
