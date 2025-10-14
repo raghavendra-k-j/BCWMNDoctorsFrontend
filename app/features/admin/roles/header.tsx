@@ -16,7 +16,7 @@ export function Header() {
                         store.changeSearchQuery(text);
                     }}
                 />
-                <CreateButton text="Create Role" onClick={() => store.setIsUpsertDrawerOpen(true)} />
+                <CreateButton text="Create Role" onClick={() => store.openUpsertDrawer()} />
             </div>
         </AdminHeaderContainer>
     );

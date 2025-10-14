@@ -7,6 +7,26 @@
 		{
 			"name": "app",
 			"path": "./app"
+		},
+		{
+			"name": "features",
+			"path": "./app/features"
+		},
+		{
+			"name": "ui",
+			"path": "./app/ui"
+		},
+		{
+			"name": "domain",
+			"path": "./app/domain"
+		},
+		{
+			"name": "admin",
+			"path": "./app/features/admin"
+		},
+		{
+			"name": "shared",
+			"path": "./app/features/shared"
 		}
 	],
 	"settings": {

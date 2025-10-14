@@ -30,20 +30,20 @@ function PageInner() {
 
     useEffect(() => {
         store.loadRolesList();
-    }, [store.currentPage, store.searchQuery]);
+    }, []);
 
     return (
         <AdminFixedMain>
             <Header />
             <AdminDataTableContainer>
-                <RolesTable onEditRole={() => store.setIsUpsertDrawerOpen(true)} />
+                <RolesTable />
                 <AdminRolesUpsertDrawer />
             </AdminDataTableContainer>
         </AdminFixedMain>
     );
 }
 
-function RolesTable({ onEditRole }: { onEditRole: (roleId: number) => void }) {
+function RolesTable() {
     const store = useAdminRolesListStore();
     const columns = useMemo<ColumnDef<RoleItem>[]>(() => [
         {
@@ -60,7 +60,7 @@ function RolesTable({ onEditRole }: { onEditRole: (roleId: number) => void }) {
                         {
                             label: "Edit",
                             icon: Edit,
-                            onClick: () => onEditRole(role.id)
+                            onClick: () => store.onClickEditRole(role.id)
                         },
                         {
                             label: "Delete",
@@ -73,7 +73,7 @@ function RolesTable({ onEditRole }: { onEditRole: (roleId: number) => void }) {
             ),
             width: { kind: "fixed", value: 80, min: 80 },
         },
-    ], [onEditRole]);
+    ], []);
     return (
         <>
             <DataTable
