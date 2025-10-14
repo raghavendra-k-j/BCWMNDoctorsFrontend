@@ -39,6 +39,7 @@ export default function AppointmentsPage() {
     };
 
 
+
      // ✅ Define TypeScript interface
         interface PatientInformation {
         Appointment_id: number;
