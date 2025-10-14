@@ -10,6 +10,7 @@ interface AdminUserTableCellProps {
     className?: string;
     asChild?: boolean;
     secondaryText?: ReactNode;
+    onClick?: () => void;
 }
 
 export function AdminUserTableCell({
@@ -18,13 +19,15 @@ export function AdminUserTableCell({
     className,
     asChild,
     secondaryText,
+    onClick,
     ...props
 }: AdminUserTableCellProps) {
     const Comp = asChild ? Slot : "div";
 
     return (
         <Comp
-            className={cn("flex flex-row gap-2 items-center", className)}
+            className={cn("flex flex-row gap-2 items-center", onClick && "cursor-pointer", className)}
+            onClick={onClick}
             {...props}
         >
             <Avatar
