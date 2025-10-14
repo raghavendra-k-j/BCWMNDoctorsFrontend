@@ -22,7 +22,6 @@ export function Header() {
         <AdminFlexHeaderContainer>
             <AdminBreadcrumbs items={items} />
             <UserInfoSection />
-            <NavigationSection />
         </AdminFlexHeaderContainer>
     );
 }

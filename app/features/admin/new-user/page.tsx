@@ -2,9 +2,10 @@ import { AppError } from "@/core/error/app-error";
 import { Gender } from "@/domain/common/models/gender";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminFlexHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminBreadcrumbs, type AdminBreadcrumbItemData } from "@/features/shared/components/breadcrumbs/admin-breadcrumb";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { EasyRetriableErrorState } from "@/features/shared/components/states/easy-retriable-error-state";
 import { Center } from "@/ui/components/center";
@@ -39,22 +40,32 @@ function PageInner() {
         e.preventDefault();
         store.submitForm();
     }
+
+    const items: AdminBreadcrumbItemData[] = [
+        { label: 'Home', link: '/admin' },
+        { label: 'Users', link: '/admin/users' },
+        { label: 'New User', isCurrent: true },
+    ];
+
     return (
         <AdminFixedMain asChild>
             <form onSubmit={handleSubmit}>
-                <AdminHeaderContainer>
-                    <AdminPageTitle title="New User" icon={UserPlus} />
-                    <Observer>
-                        {() => (
-                            <SaveButton
-                                text={store.submitState.isLoading ? "Saving..." : "Save"}
-                                type="submit"
-                                loading={store.submitState.isLoading}
-                                disabled={store.submitState.isLoading}
-                            />
-                        )}
-                    </Observer>
-                </AdminHeaderContainer>
+                <AdminFlexHeaderContainer>
+                    <AdminBreadcrumbs items={items} />
+                    <div className="flex flex-row items-center justify-between gap-3 px-6 py-1 border-t border-default">
+                        <AdminPageTitle title="New User" icon={UserPlus} />
+                        <Observer>
+                            {() => (
+                                <SaveButton
+                                    text={store.submitState.isLoading ? "Saving..." : "Save"}
+                                    type="submit"
+                                    loading={store.submitState.isLoading}
+                                    disabled={store.submitState.isLoading}
+                                />
+                            )}
+                        </Observer>
+                    </div>
+                </AdminFlexHeaderContainer>
                 <AdminScrollableContainer className="p-6">
                     <Observer>
                         {() => {
@@ -99,6 +110,18 @@ function NewUserForm() {
                 field={store.username}
                 placeholder="Enter username"
             />
+            <SelectField
+                label="Gender"
+                required
+                field={store.gender}
+                placeholder="Select gender"
+                options={[Gender.FEMALE, Gender.MALE, Gender.OTHER]}
+                valueGetter={(v: Gender | null) => v?.value || ""}
+                valueSetter={(value: string) => value === "" ? null : Gender.fromValue(value)}
+                optionValueGetter={(g: Gender) => g.value}
+                optionLabelGetter={(g: Gender) => g.label}
+                clearable={true}
+            />
             <TextField
                 label="Email"
                 required
@@ -111,18 +134,6 @@ function NewUserForm() {
                 required
                 field={store.mobile}
                 placeholder="Enter mobile number"
-            />
-            <SelectField
-                label="Gender"
-                required
-                field={store.gender}
-                placeholder="Select gender"
-                options={[Gender.FEMALE, Gender.MALE, Gender.OTHER]}
-                valueGetter={(v: Gender | null) => v?.value || ""}
-                valueSetter={(value: string) => value === "" ? null : Gender.fromValue(value)}
-                optionValueGetter={(g: Gender) => g.value}
-                optionLabelGetter={(g: Gender) => g.label}
-                clearable={true}
             />
             <SelectField
                 label="Role"
@@ -146,22 +157,26 @@ function NewUserForm() {
                     }
                     return (<>
                         <TextField
-                            label="Speciality"
-                            field={store.speciality}
-                            placeholder="Enter speciality"
-                        />
-                        <TextField
                             label="Qualification"
+                            required
                             field={store.qualification}
                             placeholder="Enter qualification"
                         />
                         <TextField
+                            label="Speciality"
+                            required
+                            field={store.speciality}
+                            placeholder="Enter speciality"
+                        />
+                        <TextField
                             label="Registration Number"
+                            required
                             field={store.registrationNo}
                             placeholder="Enter registration number"
                         />
                         <TextField
                             label="Career Start Date"
+                            required
                             field={store.careerStartDate}
                             placeholder="Enter career start date"
                             type="date"

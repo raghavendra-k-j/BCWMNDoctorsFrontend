@@ -1,4 +1,4 @@
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminFixedMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Observer } from "mobx-react-lite";

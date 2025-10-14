@@ -22,11 +22,11 @@ export type AdminBreadcrumbsProps = {
 
 export function AdminBreadcrumbs({ items, className }: AdminBreadcrumbsProps) {
     return (
-        <Breadcrumb className={cn("px-6 py-2", className)}>
+        <Breadcrumb className={cn("px-6 py-1", className)}>
             <BreadcrumbList>
                 {items.map((item, index) => (
                     <React.Fragment key={index}>
-                        <BreadcrumbItem>
+                        <BreadcrumbItem className='text-sm-m'>
                             {item.link ? (
                                 typeof item.link === 'string' ? (
                                     <BreadcrumbLink href={item.link} className={cn("font-semibold text-secondary", item.isCurrent && "font-bold")}>{item.label}</BreadcrumbLink>
