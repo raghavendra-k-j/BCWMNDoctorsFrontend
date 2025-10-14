@@ -11,6 +11,7 @@ export class AdminRolesListStore {
     currentPage: number = 1;
     pageSize: number = 10;
     rolesListState: DataState<QueryRolesRes> = DataState.init();
+    isUpsertDrawerOpen: boolean = false;
 
     private debouncedLoadRoles: () => void;
 
@@ -23,9 +24,15 @@ export class AdminRolesListStore {
             changeSearchQuery: action,
             changePageSize: action,
             changePage: action,
+            isUpsertDrawerOpen: observable,
+            setIsUpsertDrawerOpen: action,
         });
 
         this.debouncedLoadRoles = debounce({ callback: () => this.loadRolesList() });
+    }
+
+    setIsUpsertDrawerOpen(isOpen: boolean) {
+        this.isUpsertDrawerOpen = isOpen;
     }
 
     get rolesQueryRes(): QueryRolesRes {
