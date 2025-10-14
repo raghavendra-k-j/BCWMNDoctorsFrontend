@@ -1,102 +1,98 @@
-import { AdminUserDetailStore } from "../store";
+import { AdminFlexHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { UserStatusBadge } from "@/features/shared/components/badges/user-status-badge";
+import { AdminBreadcrumbs, type AdminBreadcrumbItemData } from "@/features/shared/components/breadcrumbs/admin-breadcrumb";
+import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbPage,
-    BreadcrumbSeparator,
-} from "@/ui/components/breadcrumb";
-import { SquareTab as Tabs, SquareTabContent as TabsContent, SquareTabList as TabsList, SquareTabTrigger as TabsTrigger } from "@/ui/components/tabs";
-import { Mail, Phone } from "lucide-react";
-import { ProfileContent } from "./profile-tab";
-import { AvailabilityContent } from "./availability-tab";
+import { Delete, Mail, Phone, Trash } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useAdminUserDetailStore } from "../context";
+import { formatUserId } from "@/domain/common/utils/format-user-id";
 
-interface User {
-    user_id: number;
-    first_name: string;
-    last_name: string;
-    username: string;
-    email: string;
-    phone: string;
-    gender: string;
-    role: string;
-    facility: string;
-    status: string;
-}
-
-interface HeaderProps {
-    user: User;
-}
-
-export function Header({ user }: HeaderProps) {
+export function Header() {
+    const store = useAdminUserDetailStore();
+    const user = store.userDetail;
+    const items: AdminBreadcrumbItemData[] = [
+        { label: 'Home', link: '/admin' },
+        { label: 'Users', link: '/admin/users' },
+        { label: `${user.firstName} ${user.lastName}`, isCurrent: true },
+    ];
     return (
-        <div className="bg-surface shadow-xs border-b border-default">
-            <Breadcrumb className="px-6 py-1">
-                <BreadcrumbList>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink href="/">Home</BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                        <BreadcrumbLink href="/admin/users">Users</BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                        <BreadcrumbPage>{user.first_name} {user.last_name}</BreadcrumbPage>
-                    </BreadcrumbItem>
-                </BreadcrumbList>
-            </Breadcrumb>
-            <div className="flex items-center justify-between border-t border-default px-6 py-3">
-                <div className="flex items-center gap-4">
-                    <Avatar id={user.user_id.toString()} className="size-16" />
-                    <div className="flex flex-col gap-1">
+        <AdminFlexHeaderContainer>
+            <AdminBreadcrumbs items={items} />
+            <UserInfoSection />
+            <NavigationSection />
+        </AdminFlexHeaderContainer>
+    );
+}
+
+function UserInfoSection() {
+    const store = useAdminUserDetailStore();
+    return (
+        <Observer>
+            {() => {
+                const user = store.userDetail;
+                return (
+                    <div className="flex items-center justify-between border-t border-default px-6 py-3">
+                        <div className="flex items-center gap-4">
+                            <Avatar
+                                id={user.id.toString()}
+                                className="size-10"
+                                textSizeClass="text-lg"
+                                name={user.fullName}
+                                imageUrl={user.profileUrl}
+                            />
+                            <div className="flex flex-col">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-lg font-semibold text-strong">{user.fullName}</span>
+                                    <Badge variant="secondary"># {formatUserId(user.id)}</Badge>
+                                    <UserStatusBadge status={user.status} />
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-secondary">
+                                    <span>Role: {user.role.name}</span>
+                                    <span className="mx-1">|</span>
+                                    <span className="flex items-center gap-1">
+                                        <Mail className="size-4" />
+                                        {user.email}
+                                    </span>
+                                    {user.phone?.number && (
+                                        <>
+                                            <span className="mx-1">|</span>
+                                            <span className="flex items-center gap-1">
+                                                <Phone className="size-4" />
+                                                {user.phone.number}
+                                            </span>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
                         <div className="flex items-center gap-2">
-                            <span className="text-lg font-semibold text-strong">{user.first_name} {user.last_name}</span>
-                            <Badge variant="secondary"># {user.user_id}</Badge>
-                            <Badge variant="success">Active</Badge>
-                        </div>
-                        <div className="flex items-center gap-4 text-sm text-secondary">
-                            <Badge variant="default">{user.role}</Badge>
-                            <span className="flex items-center gap-1">
-                                <Mail className="size-4" />
-                                {user.email}
-                            </span>
-                            <span className="flex items-center gap-1">
-                                <Phone className="size-4" />
-                                {user.phone}
-                            </span>
-                            <span>{user.gender}</span>
-                        </div>
-                        <div className="text-sm text-secondary">
-                            {user.facility}
+                            <Button variant="outline" size="sm">
+                                Deactivate
+                            </Button>
                         </div>
                     </div>
-                </div>
-                <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm">
-                        Deactivate
-                    </Button>
-                    <Button variant="destructive" size="sm">
-                        Delete
-                    </Button>
-                </div>
-            </div>
-            <Tabs defaultValue="profile" className="border-t border-default gap-0">
-                <TabsList>
-                    <TabsTrigger value="profile">Profile</TabsTrigger>
-                    <TabsTrigger value="availability">Availability</TabsTrigger>
-                </TabsList>
-                <TabsContent value="profile">
-                    <ProfileContent />
-                </TabsContent>
-                <TabsContent value="availability">
-                    <AvailabilityContent />
-                </TabsContent>
-            </Tabs>
-        </div>
+                );
+            }}
+        </Observer>
+    );
+}
+
+function NavigationSection() {
+    const store = useAdminUserDetailStore();
+    const userId = store.userDetail.id;
+    return (
+        <AdminNavTabs className="border-t border-default gap-0">
+            <AdminNavTabsList>
+                <AdminNavTabsTrigger to={`/admin/users/${userId}/profile`}>Profile</AdminNavTabsTrigger>
+                {store.userDetail.role.type.isDoctor && (
+                    <AdminNavTabsTrigger to={`/admin/users/${userId}/availability`}>
+                        Availability
+                    </AdminNavTabsTrigger>
+                )}
+            </AdminNavTabsList>
+        </AdminNavTabs>
     );
 }

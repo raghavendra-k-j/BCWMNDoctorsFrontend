@@ -78,4 +78,8 @@ export class UserDetail {
             updatedAt: new Date(json.updatedAt)
         });
     }
+
+    get fullName(): string {
+        return this.lastName ? `${this.firstName} ${this.lastName}` : this.firstName;
+    }
 }

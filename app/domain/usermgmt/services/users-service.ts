@@ -10,8 +10,9 @@ import { PhoneNumber } from "../../common/models/phone-number";
 import { PageInfo } from "../../common/models/page-info";
 import type { UserId } from "../../common/types/user-id";
 import type { FacilityId } from "../../common/types/facility-id";
-import type { UserDetail } from "../models/user-detail";
+import { UserDetail } from "../models/user-detail";
 import { CreateUserReq } from "../models/create-user-models";
+import { UpdateUserReq } from "../models/update-user-models";
 
 const SAMPLE_USERS: UserListItem[] = [
     new UserListItem({
@@ -570,4 +571,37 @@ export async function queryUsers(req: QueryUsersReq): Promise<ResEither<AppError
 export async function createUser(req: CreateUserReq): Promise<ResEither<AppError, UserId>> {
     await new Promise(resolve => setTimeout(resolve, 2000));
     return ResEither.data(999 as UserId);
+}
+
+export async function updateUser(req: UpdateUserReq): Promise<ResEither<AppError, void>> {
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    return ResEither.data(undefined);
+}
+
+export async function getUserDetailById(req: { userId: UserId }): Promise<ResEither<AppError, UserDetail>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        const mockUser = new UserDetail({
+            id: req.userId,
+            role: new UserRoleBase({ id: 1, name: "Doctor" }),
+            facilityId: 1 as FacilityId,
+            firstName: "Sushil",
+            lastName: "Sharma",
+            username: "sushilsharma",
+            email: "sushil.sharma@hospital.com",
+            phone: new PhoneNumber({ number: "9876543210" }),
+            gender: Gender.MALE,
+            profileUrl: null,
+            status: UserActiveStatus.ACTIVE,
+            createdBy: 1 as UserId,
+            createdAt: new Date(),
+            updatedBy: 1 as UserId,
+            updatedAt: new Date()
+        });
+        return ResEither.data(mockUser);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
 }

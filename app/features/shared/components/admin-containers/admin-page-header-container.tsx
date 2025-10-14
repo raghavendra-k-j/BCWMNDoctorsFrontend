@@ -7,3 +7,11 @@ export function AdminHeaderContainer({ children, className }: { children: React.
         </div>
     );
 }
+
+export function AdminFlexHeaderContainer({ children, className }: { children: React.ReactNode; className?: string }) {
+    return (
+        <div className={cn("bg-surface border-b border-default flex flex-col", className)}>
+            {children}
+        </div>
+    );
+}

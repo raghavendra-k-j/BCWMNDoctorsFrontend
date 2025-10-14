@@ -42,7 +42,11 @@ export default [
                 route("users", "./features/admin/users/shell.tsx", [
                     index("./features/admin/users/page.tsx"),
                     route("new", "./features/admin/new-user/page.tsx"),
-                    route(":userId", "./features/admin/user-detail/page.tsx"),
+                    route(":userId", "./features/admin/user-detail/layout.tsx", [
+                        index("./features/admin/user-detail/redirect.tsx"),
+                        route("profile", "./features/admin/user-detail/profile/page.tsx"),
+                        route("availability", "./features/admin/user-detail/availability/page.tsx"),
+                    ]),
                 ]),
                 route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
                 route("myappointments", "./features/admin/my-appointments/page.tsx"),
