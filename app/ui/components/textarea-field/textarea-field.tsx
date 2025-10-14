@@ -1,41 +1,53 @@
 "use client"
 
 import { forwardRef } from "react"
+import { Observer } from "mobx-react-lite"
 import { Textarea, type TextareaProps } from "@/ui/components/textarea/textarea"
-import { Field, FieldLabel, FieldError } from "@/ui/components/field/field"
+import { Field, FieldLabel, FieldError, FieldReqMark } from "@/ui/components/field/field"
+import { cn } from "@/ui/utils/cn"
+import { InputValue } from "@/ui/utils/input-value"
 
-export interface TextAreaFieldProps extends Omit<TextareaProps, 'onChange'> {
+export interface TextAreaFieldProps extends Omit<TextareaProps, 'onChange' | 'value'> {
   label: string
   required?: boolean
-  value: string
-  onChange: (value: string) => void
-  errors?: Array<{ message?: string }> | string
+  field: InputValue<any>
+  name?: string
+  id?: string
+  placeholder?: string
 }
 
 const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(({
   label,
   required,
-  value,
-  onChange,
-  errors,
+  field,
+  name,
+  id,
+  placeholder,
   className,
   ...props
 }, ref) => {
-  const errorArray = typeof errors === 'string' ? [{ message: errors }] : errors
-
   return (
-    <Field className={className}>
-      <FieldLabel>
+    <Field className={cn("gap-1", className)}>
+      <FieldLabel htmlFor={id}>
         {label}
-        {required && <span className="text-destructive ml-1">*</span>}
+        {required && <FieldReqMark />}
       </FieldLabel>
-      <Textarea
-        ref={ref}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        {...props}
-      />
-      <FieldError errors={errorArray} />
+      <Observer>
+        {() => (
+          <Textarea
+            ref={ref}
+            id={id}
+            value={field.value}
+            onChange={(e) => field.set(e.target.value)}
+            name={name}
+            placeholder={placeholder}
+            {...props}
+          />
+        )}
+      </Observer>
+      <Observer>
+        {() => field.error ? <FieldError errors={[{ message: field.error }]} /> : null}
+      </Observer>
     </Field>
   )
 })

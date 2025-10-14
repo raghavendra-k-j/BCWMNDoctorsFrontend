@@ -10,7 +10,7 @@ import Cookies from "js-cookie";
 import { LoginReq } from "../models/login-models";
 
 function apiBaseUrl(path: string): string {
-    return `/api/users/auth/${path}`;
+    return `/api/v1/users/auth/${path}`;
 }
 
 export async function login(req: LoginReq): Promise<ResEither<AppError, AuthRes>> {

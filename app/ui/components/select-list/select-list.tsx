@@ -30,6 +30,11 @@ export type AsyncSelectListDataSource<T> = {
 
 export type SelectListDataSource<T> = SyncSelectListDataSource<T> | AsyncSelectListDataSource<T>;
 
+export interface NullableOption {
+  label: string;
+  key: SelectListItemKey;
+}
+
 export interface SelectListProps<T = any> {
   dataSource: SelectListDataSource<T>;
   selectedOptionKeys: Set<SelectListItemKey>;
@@ -42,6 +47,7 @@ export interface SelectListProps<T = any> {
   scrollAreaClassName?: string;
   closePopover?: () => void;
   heading?: ReactNode;
+  nullableOption?: NullableOption;
 }
 
 export class SelectListStore<T = any> {
@@ -65,6 +71,7 @@ export class SelectListStore<T = any> {
   errorRenderer?: (error: Error, retry: () => void) => ReactNode;
   isAsync: boolean;
   heading?: ReactNode;
+  nullableOption?: NullableOption;
 
   constructor(props: SelectListProps<T>) {
     this.isAsync = props.dataSource.type === "async";
@@ -86,6 +93,7 @@ export class SelectListStore<T = any> {
     this.error = null;
     this.errorRenderer = props.dataSource.type === "async" ? props.dataSource.errorRenderer : undefined;
     this.heading = props.heading;
+    this.nullableOption = props.nullableOption;
     makeObservable(this, {
       options: observable.shallow,
       activeSelectedKeys: observable.shallow,
@@ -94,11 +102,13 @@ export class SelectListStore<T = any> {
       isLoaded: observable,
       error: observable,
       filteredOptions: computed,
+      isNullOptionSelected: computed,
       toggleOption: action,
       clearSelection: action,
       setSearchQuery: action,
       load: action,
       retry: action,
+      selectNullOption: action,
     });
   }
 
@@ -171,6 +181,21 @@ export class SelectListStore<T = any> {
   isSelected = (option: T) => {
     const key = this.keyExtractor(option);
     return this.activeSelectedKeys.has(key);
+  }
+
+  selectNullOption = () => {
+    if (!this.nullableOption) return;
+    this.activeSelectedKeys.clear();
+    this.activeSelectedKeys.add(this.nullableOption.key);
+    if (!this.multiple) {
+      this.confirmSelection();
+      this.closePopover?.();
+    }
+  }
+
+  get isNullOptionSelected() {
+    if (!this.nullableOption) return false;
+    return this.activeSelectedKeys.has(this.nullableOption.key) || this.activeSelectedKeys.size === 0;
   }
 
 }
@@ -291,6 +316,14 @@ function SelectListContent<T = any>() {
             itemRenderer={(option) => store.itemRenderer(option, store)}
             hasSearchQuery={!!store.searchQuery.trim()}
             noResultsMessage={store.searchOptions?.noResultsMessage || "No results found"}
+            nullableOptionRenderer={store.nullableOption && !store.searchQuery.trim() ? () => (
+              <SelectListItemBase
+                label={store.nullableOption!.label}
+                multiple={store.multiple}
+                isSelected={store.isNullOptionSelected}
+                onToggle={store.selectNullOption}
+              />
+            ) : undefined}
           />
         )}
       </Observer>

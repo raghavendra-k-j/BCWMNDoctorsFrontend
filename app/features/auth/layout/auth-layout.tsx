@@ -1,5 +1,5 @@
-import { BrandLogo } from "@/ui/kit/branding/brand-logo";
-import { getSiteHomePath } from "@/ui/utils/site-nav-utils";
+import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
+import { getSiteHomePath } from "@/features/shared/utils/site-nav-utils";
 import { Link } from "react-router";
 
 

@@ -5,7 +5,7 @@ import {
     Drawer,
     DrawerContent
 } from "@/ui/components/drawer";
-import { BrandLogo } from "@/ui/kit/branding/brand-logo";
+import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { Menu, X } from "lucide-react";

@@ -121,6 +121,4 @@ export class DataState<Data> {
                 throw new Error('Unhandled state in DataState.ifLoadedOr()');
         }
     }
-
-
 }

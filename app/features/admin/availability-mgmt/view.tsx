@@ -2,7 +2,7 @@ import React from "react";
 import { observer } from "mobx-react-lite";
 import { useAvailabilityMgmtStore } from "./context";
 import { SlotStatus } from "../../appointments/availability-schedule/models";
-import { EasyEmptyState } from "../../../ui/kit/states/easy-empty-state";
+import { EasyEmptyState } from "../../shared/components/states/easy-empty-state";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../../ui/components/tabs/tabs";
 
 /**

@@ -1,0 +1,1 @@
+export const adminCreateUserRoute = "/admin/users/new";

@@ -8,6 +8,8 @@ import type { CreateRoleReq, UpdateRoleReq } from "../models/upsert-role-models"
 import { RoleDetail } from "../models/role-detail";
 import { RolesLookupReq, RolesLookupRes } from "@/domain/common/models/roles-lookup-models";
 import { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
+import { PermissionBase } from "@/domain/common/models/permission-base";
+import { PermissionGroupBase } from "@/domain/common/models/permission-group-base";
 
 function getDummyRoles(): RoleItem[] {
     const roleDefinitions = [
@@ -51,6 +53,75 @@ function getDummyRoles(): RoleItem[] {
     }));
 }
 
+function getDummyPermissionGroups(): PermissionGroupBase[] {
+    const permissionGroups = [
+        {
+            id: "user-management",
+            name: "User Management",
+            permissions: [
+                new PermissionBase({ id: "create-user", name: "Create User" }),
+                new PermissionBase({ id: "edit-user", name: "Edit User" }),
+                new PermissionBase({ id: "delete-user", name: "Delete User" }),
+                new PermissionBase({ id: "view-users", name: "View Users" }),
+                new PermissionBase({ id: "manage-roles", name: "Manage Roles" })
+            ]
+        },
+        {
+            id: "patient-management",
+            name: "Patient Management",
+            permissions: [
+                new PermissionBase({ id: "add-patient", name: "Add Patient" }),
+                new PermissionBase({ id: "edit-patient", name: "Edit Patient" }),
+                new PermissionBase({ id: "view-patients", name: "View Patients" }),
+                new PermissionBase({ id: "delete-patient", name: "Delete Patient" })
+            ]
+        },
+        {
+            id: "appointment-management",
+            name: "Appointment Management",
+            permissions: [
+                new PermissionBase({ id: "schedule-appointment", name: "Schedule Appointment" }),
+                new PermissionBase({ id: "cancel-appointment", name: "Cancel Appointment" }),
+                new PermissionBase({ id: "reschedule-appointment", name: "Reschedule Appointment" }),
+                new PermissionBase({ id: "view-appointments", name: "View Appointments" })
+            ]
+        },
+        {
+            id: "billing",
+            name: "Billing",
+            permissions: [
+                new PermissionBase({ id: "create-invoice", name: "Create Invoice" }),
+                new PermissionBase({ id: "view-invoices", name: "View Invoices" }),
+                new PermissionBase({ id: "process-payments", name: "Process Payments" })
+            ]
+        },
+        {
+            id: "inventory",
+            name: "Inventory",
+            permissions: [
+                new PermissionBase({ id: "manage-inventory", name: "Manage Inventory" }),
+                new PermissionBase({ id: "view-stock", name: "View Stock" })
+            ]
+        },
+        {
+            id: "reports",
+            name: "Reports",
+            permissions: [
+                new PermissionBase({ id: "view-reports", name: "View Reports" }),
+                new PermissionBase({ id: "generate-reports", name: "Generate Reports" })
+            ]
+        },
+        {
+            id: "settings",
+            name: "Settings",
+            permissions: [
+                new PermissionBase({ id: "system-settings", name: "System Settings" }),
+                new PermissionBase({ id: "clinic-settings", name: "Clinic Settings" })
+            ]
+        }
+    ];
+    return permissionGroups.map(group => new PermissionGroupBase(group));
+}
 
 
 export async function queryRoles(req: QueryRolesReq): Promise<ResEither<AppError, QueryRolesRes>> {
@@ -94,6 +165,7 @@ export async function createRole(req: CreateRoleReq): Promise<ResEither<AppError
             type: UserRoleType.STAFF,
             name: req.name,
             createdAt: new Date(),
+            permissionIds: new Set(req.permissionIds),
         });
         return ResEither.data(newRole);
     }
@@ -111,6 +183,7 @@ export async function updateRole(req: UpdateRoleReq): Promise<ResEither<AppError
             type: UserRoleType.STAFF,
             name: req.name,
             createdAt: new Date(),
+            permissionIds: new Set(req.permissionIds),
         });
         return ResEither.data(updatedRole);
     }
@@ -140,6 +213,7 @@ export async function getRoleById(id: number): Promise<ResEither<AppError, RoleD
             type: UserRoleType.STAFF,
             name: `Role ${id}`,
             createdAt: new Date(`2025-09-${(id % 30) + 1}T10:00:00Z`),
+            permissionIds: new Set(),
         });
         return ResEither.data(role);
     }
@@ -176,6 +250,18 @@ export async function lookupRoles(req: RolesLookupReq): Promise<ResEither<AppErr
             pageInfo
         });
         return ResEither.data(response);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function getAllPermissionGroups(): Promise<ResEither<AppError, PermissionGroupBase[]>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const permissionGroups = getDummyPermissionGroups();
+        return ResEither.data(permissionGroups);
     }
     catch (error) {
         const appError = AppError.fromAny(error);

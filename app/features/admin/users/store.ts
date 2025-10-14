@@ -5,10 +5,12 @@ import { UserActiveStatus } from "@/domain/common/models/user-active-status";
 import { QueryUsersReq, QueryUsersRes } from "@/domain/usermgmt/models/query-users-models";
 import { queryUsers } from "@/domain/usermgmt/services/users-service";
 import { DataState } from "@/ui/utils/data-state";
+import { debounce } from "@/features/shared/utils/debounce";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
 
 export class AdminUsersListStore {
+    
 
     role: RoleLookupItem | null = null;
     status: UserActiveStatus | null = null;
@@ -19,6 +21,7 @@ export class AdminUsersListStore {
     userListState: DataState<QueryUsersRes> = DataState.init();
     rolesLookupState: DataState<RolesLookupRes> = DataState.init();
 
+    private debouncedLoadUsers: () => void;
 
     constructor() {
         makeObservable(this, {
@@ -36,6 +39,8 @@ export class AdminUsersListStore {
             changePageSize: action,
             changePage: action,
         });
+
+        this.debouncedLoadUsers = debounce({ callback: () => this.loadUsersList() });
     }
 
     get usersQueryRes(): QueryUsersRes {
@@ -55,25 +60,30 @@ export class AdminUsersListStore {
     changeRole(role: RoleLookupItem | null) {
         this.role = role;
         this.currentPage = 1;
+        this.loadUsersList();
     }
 
     changeStatus(status: UserActiveStatus | null) {
         this.status = status;
         this.currentPage = 1;
+        this.loadUsersList();
     }
 
     changeSearchQuery(query: string) {
         this.searchQuery = query;
         this.currentPage = 1;
+        this.debouncedLoadUsers();
     }
 
     changePageSize(pageSize: number) {
         this.pageSize = pageSize;
         this.currentPage = 1;
+        this.loadUsersList();
     }
 
     changePage(page: number) {
         this.currentPage = page;
+        this.loadUsersList();
     }
 
     async lookupRoles() {

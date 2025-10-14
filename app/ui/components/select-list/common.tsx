@@ -41,6 +41,7 @@ export interface SelectListScrollAreaProps {
     itemRenderer: (option: any) => ReactNode
     hasSearchQuery: boolean
     noResultsMessage: string
+    nullableOptionRenderer?: () => ReactNode
 }
 
 export function SelectListScrollAreaContent({
@@ -48,7 +49,8 @@ export function SelectListScrollAreaContent({
     filteredOptions,
     itemRenderer,
     hasSearchQuery,
-    noResultsMessage
+    noResultsMessage,
+    nullableOptionRenderer
 }: SelectListScrollAreaProps) {
     return (
         <div
@@ -58,6 +60,7 @@ export function SelectListScrollAreaContent({
             onTouchMove={(e) => e.stopPropagation()}
             onWheel={(e) => e.stopPropagation()}
         >
+            {nullableOptionRenderer && nullableOptionRenderer()}
             {filteredOptions.map((option) => itemRenderer(option))}
             {filteredOptions.length === 0 && hasSearchQuery && (
                 <div className="text-center text-secondary text-sm py-4">

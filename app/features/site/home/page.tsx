@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { SiteHomeContext } from "./context";
 import { SiteHomeStore } from "./store";
-import { BrandLogo } from "@/ui/kit/branding/brand-logo";
+import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 
 /* ============================
    Tiny UI Primitives (local)
