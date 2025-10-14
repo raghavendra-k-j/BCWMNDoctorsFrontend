@@ -55,7 +55,9 @@ export default [
                 route("slots", "./features/admin/slots/page.tsx"),
                 route("new-appointment", "./features/admin/new-appointment/page.tsx"),
                 route("settings", "./features/admin/settings/page.tsx"),
-                route("my-availability", "./features/admin/my-availability/page.tsx")
+                route("my-availability", "./features/admin/my-availability/page.tsx"),
+                route("email-config", "./features/email_template/email_config.tsx"),
+                route("email-temp", "./features/email_template/email_temp_page.tsx")
             ])
         ])
     ]),
