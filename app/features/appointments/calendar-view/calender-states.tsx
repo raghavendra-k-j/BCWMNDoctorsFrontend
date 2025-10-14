@@ -1,8 +1,8 @@
 import { CalendarDaysIcon, AlertTriangleIcon } from "lucide-react";
 import { Spinner } from "@/ui/components/spinner";
 import { Button } from "@/ui/components/button";
-import { EasyEmptyState } from "@/ui/kit/states/easy-empty-state";
-import { EasyAppErrorState } from "@/ui/kit/states/easy-error-state";
+import { EasyEmptyState } from "@/features/shared/components/states/easy-empty-state";
+import { EasyAppErrorState } from "@/features/shared/components/states/easy-error-state";
 import type { AppError } from "@/core/error/app-error";
 
 export function CalendarEmptyState() {

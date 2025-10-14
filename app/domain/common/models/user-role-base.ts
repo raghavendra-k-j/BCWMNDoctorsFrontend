@@ -1,4 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
+import { UserRoleType } from "./user-role-type";
 
 export class UserRoleBase {
     public readonly id: number;
@@ -15,6 +16,11 @@ export class UserRoleBase {
             name: json.name
         });
     }
+
+    get type() {
+        return UserRoleType.DOCTOR;
+    }
+
 
     toJson(): JsonObject {
         return {

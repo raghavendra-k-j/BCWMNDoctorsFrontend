@@ -111,6 +111,7 @@
   --scrollbar-thumb-bg: linear-gradient(135deg, #9ca3af, #6b7280);
   --scrollbar-thumb-hover-bg: linear-gradient(135deg, #6b7280, #4b5563);
   --scrollbar-thumb-color: #9ca3af;
+  
 }
 
 
@@ -164,7 +165,8 @@
   --table-border-color: var(--color-gray-200);
   --table-row-hover-bg: var(--color-neutral-50);
   --table-row-selected-bg: var(--color-primary-50);
-  --table-header-bg: var(--color-neutral-100);
+  --table-header-bg: var(--color-neutral-50);
+  --table-header-text-default: var(--color-text-default);
 
   /* Data Table specific */
   --data-table-max-height: calc(100vh - 300px);

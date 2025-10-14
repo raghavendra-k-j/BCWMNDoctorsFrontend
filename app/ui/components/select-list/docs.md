@@ -18,6 +18,14 @@ A flexible select list component with search functionality. Supports both synchr
 | `trigger` | `ReactNode` | Yes | The element that triggers the popover. |
 | `scrollAreaClassName` | `string` | No | Additional CSS class for the scroll area. |
 | `heading` | `ReactNode` | No | Optional heading displayed at the top of the popover. |
+| `nullableOption` | `NullableOption` | No | Optional nullable option to allow clearing selection (e.g., "All", "None"). |
+
+### NullableOption
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `label` | `string` | Yes | Display label for the nullable option (e.g., "All", "None", "Clear Selection"). |
+| `key` | `SelectListItemKey` | Yes | Unique key for the nullable option. Should not conflict with data keys. |
 
 ### SelectListDataSource<T>
 
@@ -119,4 +127,61 @@ const selectedUsers = new Set<number>([1]);
   trigger={<Button>Load Users</Button>}
 />
 ```
+
+### Nullable Option - Single Select with Clear Option
+
+```tsx
+const roles = [
+  { id: 1, name: "Admin" },
+  { id: 2, name: "User" },
+];
+
+const selectedRole = new Set<number>([1]);
+
+<SelectList<Role>
+  dataSource={{ type: "sync", options: roles }}
+  selectedOptionKeys={selectedRole}
+  onOptionsConfirmed={(keys) => {
+    const keyArray = Array.from(keys);
+    if (keyArray.length === 0 || keyArray[0] === "null-role") {
+      // Handle null/clear selection
+      console.log("No role selected");
+    } else {
+      const role = roles.find(r => r.id === keyArray[0]);
+      console.log("Selected role:", role);
+    }
+  }}
+  multiple={false}
+  keyExtractor={(role) => role.id}
+  itemRenderer={(role, store) => (
+    <SelectListItem
+      label={role.name}
+      item={role}
+      store={store}
+    />
+  )}
+  heading="Select Role"
+  nullableOption={{
+    label: "All Roles",
+    key: "null-role"
+  }}
+  trigger={<Button>Select Role</Button>}
+/>
+```
+
+## Features
+
+### Nullable Option
+
+The `nullableOption` prop allows users to clear their selection or select a "none"/"all" option. When provided:
+- The nullable option appears at the top of the scrollable list (inside the scroll area)
+- It's only visible when no search query is active
+- Selecting it clears all other selections
+- For single-select mode, selecting it immediately confirms and closes the popover
+- The nullable option key should be unique and not conflict with actual data keys
+
+This is especially useful for:
+- Filter dropdowns where "All" means no filter applied
+- Optional selections where users need to clear their choice
+- Reverting to a default "no selection" state
 ```

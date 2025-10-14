@@ -12,7 +12,7 @@ const badgeVariants = cva(
                 default:
                     "border-transparent bg-primary text-on-primary [a&]:hover:bg-primary/90",
                 secondary:
-                    "border-transparent bg-neutral text-on-primary [a&]:hover:bg-neutral/90",
+                    "border-transparent bg-neutral-100 text-default [a&]:hover:bg-neutral/90",
                 destructive:
                     "border-transparent bg-destructive text-on-destructive [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20",
                 success:

@@ -33,7 +33,7 @@ export function DatePicker({
           variant="outline"
           data-empty={!date}
           className={cn(
-            "data-[empty=true]:text-muted-foreground w-[280px] justify-start text-left font-normal",
+            "data-[empty=true]:text-tertiary w-[320px] justify-start text-left font-normal",
             className
           )}
         >

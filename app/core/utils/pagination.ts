@@ -23,3 +23,7 @@ export function calculatePaginationRange({
         endItem: adjustedEndItem,
     };
 }
+
+export function calculateTotalPages({ totalItems, pageSize }: { totalItems: number; pageSize: number }): number {
+    return Math.ceil(totalItems / pageSize);
+}

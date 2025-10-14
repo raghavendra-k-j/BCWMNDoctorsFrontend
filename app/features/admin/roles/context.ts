@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
-import { AdminRolesStore } from "./store";
+import { AdminRolesListStore } from "./store";
 
-export const AdminRolesContext = createContext<AdminRolesStore | null>(null);
+export const AdminRolesListContext = createContext<AdminRolesListStore | null>(null);
 
-export const useAdminRolesStore = () => {
-    const store = useContext(AdminRolesContext);
+export const useAdminRolesListStore = () => {
+    const store = useContext(AdminRolesListContext);
     if (!store) {
-        throw new Error("useAdminRolesStore must be used within a AdminRolesContext.Provider");
+        throw new Error("useAdminRolesListStore must be used within a AdminRolesListContext.Provider");
     }
     return store;
 };
