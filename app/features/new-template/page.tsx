@@ -128,13 +128,7 @@ function PageInner() {
 function TemplateForm() {
   const store = useAdminInsertEmailTemplateStore();
 
-  // Extract placeholders like {{patient_name}}, {{user_name}}, etc.
-  const extractVariables = (html: string) => {
-    const matches = html.match(/{{\s*[\w.]+\s*}}/g);
-    return matches ? Array.from(new Set(matches)) : [];
-  };
-
-  const variables = extractVariables(store.body.value);
+  // Variables are computed in the store (extracted from subject + body)
 
   return (
     <div className="bg-surface shadow-sm p-6 rounded space-y-6">
@@ -179,22 +173,28 @@ function TemplateForm() {
         placeholder="Enter email subject"
       />
 
-      {/* VARIABLES SECTION */}
-      {variables.length > 0 && (
-        <div className="bg-muted/30 border rounded p-4">
-          <h4 className="text-sm font-semibold mb-2">Variables</h4>
-          <div className="flex flex-wrap gap-2">
-            {variables.map((variable, idx) => (
-              <span
-                key={idx}
-                className="px-2 py-1 bg-background border rounded text-sm font-mono"
-              >
-                {variable}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* VARIABLES SECTION - reads computed availableVariables from the store */}
+      <Observer>
+        {() => {
+          const variables = store.availableVariables;
+          if (!variables || variables.length === 0) return null;
+          return (
+            <div className="bg-muted/30 border rounded p-4">
+              <h4 className="text-sm font-semibold mb-2">Variables</h4>
+              <div className="flex flex-wrap gap-2">
+                {variables.map((variable, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2 py-1 bg-background border rounded text-sm font-mono"
+                  >
+                    {"{{" + variable + "}}"}
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+        }}
+      </Observer>
 
       {/* BODY FIELD */}
       <div>

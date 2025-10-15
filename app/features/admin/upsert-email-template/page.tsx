@@ -160,6 +160,26 @@ function TemplateForm() {
                     placeholder="Enter email subject"
                 />
 
+                                {/* VARIABLES SECTION - reads computed availableVariables from the store */}
+                                <Observer>
+                                    {() => {
+                                        const variables = store.availableVariables;
+                                        if (!variables || variables.length === 0) return null;
+                                        return (
+                                            <div className="bg-muted/30 border rounded p-4">
+                                                <h4 className="text-sm font-semibold mb-2">Variables</h4>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {variables.map((variable, idx) => (
+                                                        <span key={idx} className="px-2 py-1 bg-background border rounded text-sm font-mono">
+                                                            {"{{" + variable + "}}"}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        );
+                                    }}
+                                </Observer>
+
                 <div>
                     <label className="block text-sm font-medium mb-2">
                         Body (HTML) <span className="text-destructive">*</span>

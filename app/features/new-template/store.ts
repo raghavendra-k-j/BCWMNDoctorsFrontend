@@ -5,7 +5,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
 import { validateInputValues } from "@/ui/utils/input-value-utils";
 import { toast } from "sonner";
-import { makeObservable, observable, reaction } from "mobx";
+import { makeObservable, observable, reaction, computed } from "mobx";
 import type { NavigateFunction } from "react-router";
 
 interface AdminInsertEmailTemplateStoreProps {
@@ -61,6 +61,7 @@ export class AdminInsertEmailTemplateStore {
             initLoadState: observable.ref,
             submitState: observable.ref,
             isPreviewOpen: observable,
+            availableVariables: computed,
         });
     }
 
@@ -109,6 +110,34 @@ export class AdminInsertEmailTemplateStore {
         }
 
         this.openPreview();
+    }
+
+    /**
+     * Extract available template variables from subject and body.
+     * Example: returns ["patient_name", "facility_name"] for text containing {{patient_name}} and {{facility_name}}.
+     */
+    get availableVariables(): string[] {
+        const subjectText = this.subject?.value ?? "";
+        const bodyText = this.body?.value ?? "";
+        const vars = new Set<string>([
+            ...AdminInsertEmailTemplateStore.extractVariablesFromText(subjectText),
+            ...AdminInsertEmailTemplateStore.extractVariablesFromText(bodyText),
+        ]);
+        return Array.from(vars).sort();
+    }
+
+    static extractVariablesFromText(text: string): string[] {
+        if (!text) return [];
+        const re = /\{\{\s*([^}]+?)\s*\}\}/g;
+        const results: string[] = [];
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(text)) !== null) {
+            // m[1] contains the inner content, trim and remove any surrounding braces/spaces
+            const v = m[1].trim();
+            if (v) results.push(v);
+        }
+        // dedupe while preserving order
+        return Array.from(new Set(results));
     }
 
     // Default templates

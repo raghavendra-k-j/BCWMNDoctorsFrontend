@@ -35,6 +35,7 @@ export class AdminUpsertEmailTemplateStore {
         }
         makeObservable(this, {
             isEditMode: computed,
+            availableVariables: computed,
             initLoadState: observable.ref,
             submitState: observable.ref,
         });
@@ -126,5 +127,30 @@ export class AdminUpsertEmailTemplateStore {
             body: this.body.value
         });
         toast.info("Preview feature coming soon!");
+    }
+
+    /**
+     * Extract available template variables from subject and body.
+     */
+    get availableVariables(): string[] {
+        const subjectText = this.subject?.value ?? "";
+        const bodyText = this.body?.value ?? "";
+        const vars = new Set<string>([
+            ...AdminUpsertEmailTemplateStore.extractVariablesFromText(subjectText),
+            ...AdminUpsertEmailTemplateStore.extractVariablesFromText(bodyText),
+        ]);
+        return Array.from(vars).sort();
+    }
+
+    static extractVariablesFromText(text: string): string[] {
+        if (!text) return [];
+        const re = /\{\{\s*([^}]+?)\s*\}\}/g;
+        const results: string[] = [];
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(text)) !== null) {
+            const v = m[1].trim();
+            if (v) results.push(v);
+        }
+        return Array.from(new Set(results));
     }
 }
