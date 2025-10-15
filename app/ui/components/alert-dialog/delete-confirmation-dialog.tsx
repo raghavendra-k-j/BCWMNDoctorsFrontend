@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ConfirmationDialog, ConfirmationDialogProps } from "./confirmation-dialog"
+import { ConfirmationDialog, type ConfirmationDialogProps } from "./confirmation-dialog"
 import { AlertDialogTrigger } from "./alert-dialog"
 
 export interface DeleteConfirmationDialogProps extends Omit<ConfirmationDialogProps, "variant"> {

@@ -1,92 +1,172 @@
 import { AppError } from "@/core/error/app-error";
-import { Center } from "@/ui/components/center";
-import { Spinner } from "@/ui/components/spinner";
-import { EasyRetriableErrorState } from "@/features/shared/components/states/easy-retriable-error-state";
-import { EasyPagination } from "@/ui/components/pagination";
-import { XCircle } from "lucide-react";
+import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { Badge } from "@/ui/components/badge";
+import { Edit, Trash2, RefreshCcw } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { useMemo, useState } from "react";
+import type { NonWorkingDayItem } from "@/domain/usermgmt/models/non-working-day-models";
 import { useUserAvailabilityStore } from "../context";
-import { NonWorkingDayCard } from "./non-working-day-card";
-import { AddNonAvailabilityDrawer } from "./add-non-availability-drawer";
+import { NonWorkingDayDrawer } from "./non-working-day-drawer";
+import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog";
 
 export function NonWorkingDaysSection() {
     const store = useUserAvailabilityStore();
+    const [deleteItem, setDeleteItem] = useState<NonWorkingDayItem | null>(null);
+    const [editItem, setEditItem] = useState<NonWorkingDayItem | null>(null);
+
+    const handleDelete = async () => {
+        if (deleteItem) {
+            console.log("Deleting non-working day:", deleteItem.id);
+            // TODO: Implement actual delete logic via store
+            setDeleteItem(null);
+        }
+    };
+
+    const handleEdit = (item: NonWorkingDayItem) => {
+        setEditItem(item);
+    };
+
+    const handleSave = async (data: any) => {
+        console.log("Saving non-working day:", data);
+        // TODO: Implement save logic via store
+        setEditItem(null);
+    };
+
+    const columns = useMemo<ColumnDef<NonWorkingDayItem>[]>(() => [
+        {
+            id: "date",
+            headerRenderFn: () => "Date",
+            cellRenderFn: (item) => (
+                <div>
+                    <div className="text-sm font-medium text-strong">{item.formattedDate}</div>
+                </div>
+            ),
+            width: { kind: "fixed", value: 150, min: 150 },
+        },
+        {
+            id: "type",
+            headerRenderFn: () => "Reason",
+            cellRenderFn: (item) => (
+                <span className="text-sm text-default">{item.typeLabel}</span>
+            ),
+            width: { kind: "fixed", value: 140, min: 140 },
+        },
+        {
+            id: "description",
+            headerRenderFn: () => "Details",
+            cellRenderFn: (item) => (
+                <span className="text-sm text-default">{item.description}</span>
+            ),
+        },
+        {
+            id: "recurrence",
+            headerRenderFn: () => "Repeats",
+            cellRenderFn: (item) => {
+                if (item.recurrenceLabel === "None") {
+                    return <span className="text-sm text-secondary">One-time</span>;
+                }
+                return (
+                    <Badge variant="outline" className="text-xs">
+                        <RefreshCcw className="size-3 mr-1" />
+                        {item.recurrenceLabel}
+                    </Badge>
+                );
+            },
+            width: { kind: "fixed", value: 120, min: 120 },
+        },
+        {
+            id: "actions",
+            headerRenderFn: () => "Actions",
+            cellRenderFn: (item) => (
+                <ActionCell
+                    actions={[
+                        {
+                            label: "Edit closure",
+                            icon: Edit,
+                            onClick: () => handleEdit(item)
+                        },
+                        {
+                            label: "Delete closure",
+                            icon: Trash2,
+                            onClick: () => setDeleteItem(item),
+                            variant: "destructive"
+                        }
+                    ]}
+                />
+            ),
+            width: { kind: "fixed", value: 80, min: 80 },
+        },
+    ], []);
 
     return (
         <Observer>
             {() => {
-                if (store.nonWorkingDaysState.isLoading) {
-                    return (
-                        <div className="py-12">
-                            <Center><Spinner /></Center>
-                        </div>
-                    );
-                }
-
-                if (store.nonWorkingDaysState.isError) {
-                    const appError = AppError.fromAny(store.nonWorkingDaysState.error);
-                    return (
-                        <div className="py-6">
-                            <EasyRetriableErrorState
-                                error={appError}
-                                onClickRetry={() => store.loadNonWorkingDays()}
-                            />
-                        </div>
-                    );
-                }
-
-                if (!store.nonWorkingDaysState.isLoaded) {
-                    return null;
-                }
-
                 const items = store.nonWorkingDaysItems;
                 const pageInfo = store.nonWorkingDaysPageInfo;
 
                 return (
-                    <div className="space-y-4">
-                        {/* Header */}
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h3 className="text-lg font-semibold text-strong">Non-Working Days</h3>
-                                <p className="text-sm text-secondary mt-0.5">
-                                    Manage holidays, leaves, and clinic closures
-                                </p>
-                            </div>
-                            <AddNonAvailabilityDrawer />
+                    <div>
+                        {/* Action Button */}
+                        <div className="flex justify-end mb-4">
+                            <NonWorkingDayDrawer onSave={handleSave} />
                         </div>
 
-                        {/* Content */}
-                        {items.length === 0 ? (
-                            <div className="text-center py-12 bg-surface border border-default rounded-lg">
-                                <XCircle className="size-12 text-secondary mx-auto mb-3" />
-                                <h4 className="text-base-m font-medium text-default mb-2">
-                                    No Non-Working Days
-                                </h4>
-                                <p className="text-sm text-secondary mb-4">
-                                    Add holidays, leaves, or clinic closure dates
-                                </p>
-                                <AddNonAvailabilityDrawer />
-                            </div>
-                        ) : (
-                            <>
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {items.map((item) => (
-                                        <NonWorkingDayCard key={item.id} item={item} />
-                                    ))}
-                                </div>
-
-                                {/* Pagination */}
-                                {pageInfo && pageInfo.totalPages > 1 && (
-                                    <div className="flex justify-center pt-4">
-                                        <EasyPagination
-                                            totalPages={pageInfo.totalPages}
-                                            currentPage={pageInfo.currentPage}
-                                            onPageChange={(page) => store.changeNonWorkingDaysPage(page)}
+                        {/* Data Table */}
+                        <div className="border border-default rounded-lg overflow-hidden">
+                            <DataTable
+                                columns={columns}
+                                isInit={() => store.nonWorkingDaysState.isInit}
+                                isLoading={() => store.nonWorkingDaysState.isLoading}
+                                isError={() => store.nonWorkingDaysState.isError}
+                                isLoaded={() => store.nonWorkingDaysState.isLoaded}
+                                getError={() => store.nonWorkingDaysState.error as any}
+                                getData={() => items}
+                                errorRenderFn={(error) => {
+                                    const appError = AppError.fromAny(error);
+                                    return (
+                                        <DataTableError
+                                            message={appError.message}
+                                            description={appError.description}
+                                            retryOptions={{
+                                                onRetry: () => store.loadNonWorkingDays()
+                                            }}
                                         />
-                                    </div>
+                                    );
+                                }}
+                                emptyRenderFn={() => (
+                                    <DataTableEmpty
+                                        description="No unavailable dates set. Add holidays, vacations, or other closures to block appointments on specific dates."
+                                    />
                                 )}
-                            </>
-                        )}
+                            />
+                            {store.nonWorkingDaysState.isLoaded && pageInfo && pageInfo.totalPages > 1 && (
+                                <DataTableFooter
+                                    currentPage={pageInfo.currentPage}
+                                    pageSize={store.nonWorkingDaysPageSize}
+                                    totalItems={pageInfo.totalItems}
+                                    onPageChange={(page) => store.changeNonWorkingDaysPage(page)}
+                                    onPageSizeChange={(size) => store.changeNonWorkingDaysPageSize(size)}
+                                />
+                            )}
+                        </div>
+
+                        {/* Edit Drawer */}
+                        <NonWorkingDayDrawer
+                            item={editItem}
+                            open={editItem !== null}
+                            onOpenChange={(open) => !open && setEditItem(null)}
+                            onSave={handleSave}
+                        />
+
+                        {/* Delete Confirmation Dialog */}
+                        <DeleteConfirmationDialog
+                            open={deleteItem !== null}
+                            onOpenChange={(open) => !open && setDeleteItem(null)}
+                            itemName={deleteItem ? `unavailable date on ${deleteItem.formattedDate}` : "this date"}
+                            onConfirm={handleDelete}
+                        />
                     </div>
                 );
             }}

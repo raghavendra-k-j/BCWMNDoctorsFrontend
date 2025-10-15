@@ -1,8 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { ConfirmationDialog, ConfirmationDialogProps } from "./confirmation-dialog"
-import { DeleteConfirmationDialog, DeleteConfirmationDialogProps } from "./delete-confirmation-dialog"
+import { ConfirmationDialog, type ConfirmationDialogProps } from "./confirmation-dialog"
+import { DeleteConfirmationDialog, type DeleteConfirmationDialogProps } from "./delete-confirmation-dialog"
 
 export interface ConfirmDialogOptions extends Omit<ConfirmationDialogProps, "open" | "onOpenChange"> {
   // Additional options can be added here
