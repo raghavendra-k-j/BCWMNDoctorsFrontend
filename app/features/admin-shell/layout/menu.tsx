@@ -19,7 +19,7 @@ export function AdminMenuList() {
             </NavSection>
             <NavSeparator />
             <NavSection label="Facilities">
-                <NavLinkItem to="/admin/facility" label="Facility" icon={UserRoundCog} />
+                <NavLinkItem to="/admin/facilities" label="Facility" icon={UserRoundCog} />
             </NavSection>
             <NavSeparator />
             <NavSection label="Patients">

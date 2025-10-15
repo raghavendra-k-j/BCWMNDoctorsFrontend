@@ -121,7 +121,7 @@ const getStatusStyle = (status?: string) => {
   }
 };
 
-    const renderListView = () => (
+    const renderListView = () => ( 
         <>
             {/* Search Bar */}
             <div className="relative mb-6">
