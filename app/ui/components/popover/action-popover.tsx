@@ -3,7 +3,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "./popover"
+} from "./Popover"
 import { cn } from "@/ui/utils/cn"
 
 type ActionPopoverContextType = { close: () => void }

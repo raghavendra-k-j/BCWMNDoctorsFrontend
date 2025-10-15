@@ -5,6 +5,7 @@ export type {
   SelectListProps, 
   SelectListDataSource, 
   SyncSelectListDataSource, 
-  AsyncSelectListDataSource 
+  AsyncSelectListDataSource,
+  NullableOption
 } from "./select-list"
 export type { SelectListErrorViewProps } from "./common"

@@ -109,8 +109,10 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
 
 function FieldLabel({
   className,
+  children,
   ...props
-}: React.ComponentProps<typeof Label>) {
+}: React.ComponentProps<typeof Label> & {
+}) {
   return (
     <Label
       data-slot="field-label"
@@ -121,8 +123,15 @@ function FieldLabel({
         className
       )}
       {...props}
-    />
+    >
+      {children}
+    </Label>
   )
+}
+
+
+function FieldReqMark() {
+  return <span className="text-destructive">*</span>
 }
 
 function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
@@ -241,4 +250,5 @@ export {
   FieldSet,
   FieldContent,
   FieldTitle,
+  FieldReqMark,
 }

@@ -1,7 +1,7 @@
 import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover";
-import { getAdminHomePath, navigateToAdminHome } from "@/ui/utils/auth-nav-util";
+import { getAdminHomePath, navigateToAdminHome } from "@/features/shared/utils/auth-nav-util";
 import { ChevronDown, LogOut } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useSessionStore } from "../context";

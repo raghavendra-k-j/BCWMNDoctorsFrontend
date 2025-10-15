@@ -6,6 +6,7 @@ import type {
   VisibilityState,
   PaginationState,
   Table as TanStackTable,
+  ColumnOrderState,
 } from "@tanstack/react-table";
 import {
   flexRender,
@@ -73,11 +74,19 @@ export interface DataTableProps<TData, TValue> {
     state?: VisibilityState;
     onVisibilityChange?: (visibility: VisibilityState) => void;
   };
+  columnOrder?: {
+    state?: ColumnOrderState;
+    onColumnOrderChange?: (order: ColumnOrderState) => void;
+  };
   enableRowSelection?: boolean;
+  enableColumnResizing?: boolean;
+  enableColumnOrdering?: boolean;
   className?: string;
   containerClassName?: string;
   emptyComponent?: React.ReactNode;
   maxHeight?: string;
+  renderTableControls?: () => React.ReactNode;
+  tableControlsPosition?: "top" | "bottom";
 }
 
 export function DataTable<TData, TValue>({
@@ -90,11 +99,16 @@ export function DataTable<TData, TValue>({
   pagination,
   sorting,
   columnVisibility,
+  columnOrder,
   enableRowSelection = false,
+  enableColumnResizing = false,
+  enableColumnOrdering = false,
   className,
   containerClassName,
   emptyComponent,
   maxHeight = "calc(100vh - 300px)",
+  renderTableControls,
+  tableControlsPosition = "bottom",
 }: DataTableProps<TData, TValue>) {
   const [localSorting, setLocalSorting] = React.useState<SortingState>(
     sorting?.state || []
@@ -110,6 +124,10 @@ export function DataTable<TData, TValue>({
     }
   );
 
+  const [localColumnOrder, setLocalColumnOrder] = React.useState<ColumnOrderState>(
+    columnOrder?.state || []
+  );
+
   const sortingState = sorting?.state !== undefined ? sorting.state : localSorting;
   const visibilityState =
     columnVisibility?.state !== undefined
@@ -122,6 +140,8 @@ export function DataTable<TData, TValue>({
           pageSize: pagination.pageSize,
         }
       : localPagination;
+  const columnOrderState =
+    columnOrder?.state !== undefined ? columnOrder.state : localColumnOrder;
 
   const table = useReactTable({
     data,
@@ -130,6 +150,7 @@ export function DataTable<TData, TValue>({
       sorting: sortingState,
       columnVisibility: visibilityState,
       pagination: paginationState,
+      columnOrder: columnOrderState,
     },
     onSortingChange: (updater) => {
       const newSorting =
@@ -164,6 +185,15 @@ export function DataTable<TData, TValue>({
         setLocalPagination(newPagination);
       }
     },
+    onColumnOrderChange: (updater) => {
+      const newOrder =
+        typeof updater === "function" ? updater(columnOrderState) : updater;
+      if (columnOrder?.onColumnOrderChange) {
+        columnOrder.onColumnOrderChange(newOrder);
+      } else {
+        setLocalColumnOrder(newOrder);
+      }
+    },
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: sorting?.manualSorting ? undefined : getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -171,6 +201,8 @@ export function DataTable<TData, TValue>({
     manualSorting: sorting?.manualSorting,
     manualPagination: pagination !== undefined,
     pageCount: pagination?.totalPages ?? -1,
+    enableColumnResizing: enableColumnResizing,
+    columnResizeMode: enableColumnResizing ? "onChange" : undefined,
   });
 
   const columnCount = table.getAllColumns().length;
@@ -190,6 +222,45 @@ export function DataTable<TData, TValue>({
     [table, isLoading, pagination]
   );
 
+  // Drag and drop handlers for column ordering
+  const [draggedColumn, setDraggedColumn] = React.useState<string | null>(null);
+
+  const handleDragStart = (columnId: string) => (e: React.DragEvent) => {
+    setDraggedColumn(columnId);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  };
+
+  const handleDrop = (targetColumnId: string) => (e: React.DragEvent) => {
+    e.preventDefault();
+    if (!draggedColumn || draggedColumn === targetColumnId) {
+      setDraggedColumn(null);
+      return;
+    }
+
+    const currentOrder = table.getState().columnOrder;
+    const allColumns = table.getAllColumns().map(col => col.id);
+    const orderToUse = currentOrder.length > 0 ? currentOrder : allColumns;
+
+    const draggedIndex = orderToUse.indexOf(draggedColumn);
+    const targetIndex = orderToUse.indexOf(targetColumnId);
+
+    const newOrder = [...orderToUse];
+    newOrder.splice(draggedIndex, 1);
+    newOrder.splice(targetIndex, 0, draggedColumn);
+
+    table.setColumnOrder(newOrder);
+    setDraggedColumn(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedColumn(null);
+  };
+
   return (
     <DataTableContext.Provider value={contextValue}>
       <div
@@ -198,6 +269,12 @@ export function DataTable<TData, TValue>({
           containerClassName
         )}
       >
+        {renderTableControls && tableControlsPosition === "top" && (
+          <div className="p-4 border-b border-default">
+            {renderTableControls()}
+          </div>
+        )}
+
         <div
           className={cn("relative flex-1 w-full overflow-auto scrollbar-thin", className)}
         >
@@ -206,13 +283,39 @@ export function DataTable<TData, TValue>({
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id}>
+                    <TableHead 
+                      key={header.id}
+                      style={{
+                        width: enableColumnResizing ? header.getSize() : undefined,
+                        position: 'relative',
+                      }}
+                      draggable={enableColumnOrdering}
+                      onDragStart={enableColumnOrdering ? handleDragStart(header.column.id) : undefined}
+                      onDragOver={enableColumnOrdering ? handleDragOver : undefined}
+                      onDrop={enableColumnOrdering ? handleDrop(header.column.id) : undefined}
+                      onDragEnd={enableColumnOrdering ? handleDragEnd : undefined}
+                      className={cn(
+                        enableColumnOrdering && "cursor-move",
+                        draggedColumn === header.column.id && "opacity-50"
+                      )}
+                    >
                       {header.isPlaceholder
                         ? null
                         : flexRender(
                             header.column.columnDef.header,
                             header.getContext()
                           )}
+                      {enableColumnResizing && header.column.getCanResize() && (
+                        <div
+                          onMouseDown={header.getResizeHandler()}
+                          onTouchStart={header.getResizeHandler()}
+                          className={cn(
+                            "absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none",
+                            "bg-border opacity-0 hover:opacity-100 hover:bg-primary",
+                            header.column.getIsResizing() && "bg-primary opacity-100"
+                          )}
+                        />
+                      )}
                     </TableHead>
                   ))}
                 </TableRow>
@@ -228,7 +331,12 @@ export function DataTable<TData, TValue>({
                     data-state={row.getIsSelected() && "selected"}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
+                      <TableCell 
+                        key={cell.id}
+                        style={{
+                          width: enableColumnResizing ? cell.column.getSize() : undefined,
+                        }}
+                      >
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext()
@@ -256,6 +364,12 @@ export function DataTable<TData, TValue>({
         </div>
 
         {pagination && <DataTableFooter />}
+
+        {renderTableControls && tableControlsPosition === "bottom" && (
+          <div className="p-4 border-t border-default">
+            {renderTableControls()}
+          </div>
+        )}
       </div>
     </DataTableContext.Provider>
   );

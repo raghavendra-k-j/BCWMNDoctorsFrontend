@@ -38,12 +38,10 @@ export default [
             route("admin", "./features/admin-shell/shell.tsx", [
                 index("./features/admin/home/redirect.tsx"),
                 route("home", "./features/admin/home/page.tsx"),
-                route("new-user", "./features/admin/new-user/page.tsx"),
                 route("roles", "./features/admin/roles/page.tsx"),
-                route("users", "./features/admin/users/page-with-datatable.tsx", [
-                    route(":userId/availability", "./features/admin/availability-mgmt/page.tsx"),
-                    route("details/:userId", "./features/admin/user-detail/page.tsx"),
-                    route("details/:userId/availability", "./features/admin/doctor-availability/page.tsx")
+                route("users", "./features/admin/users/shell.tsx", [
+                    index("./features/admin/users/page.tsx"),
+                    route("new", "./features/admin/new-user/page.tsx"),
                 ]),
                 route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
                 route("myappointments", "./features/admin/my-appointments/page.tsx"),

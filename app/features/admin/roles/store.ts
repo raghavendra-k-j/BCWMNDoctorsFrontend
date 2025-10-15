@@ -2,65 +2,77 @@ import { AppError } from "@/core/error/app-error";
 import { QueryRolesReq, QueryRolesRes } from "@/domain/usermgmt/models/query-roles-model";
 import { queryRoles } from "@/domain/usermgmt/services/roles-services";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { debounce } from "@/features/shared/utils/debounce";
+import { action, makeObservable, observable, runInAction } from "mobx";
 
-export class AdminRolesStore {
+export class AdminRolesListStore {
 
-    onClickCreateRole() {
-        throw new Error("Method not implemented.");
-    }
-    
-    page: number = 1;
+    searchQuery: string = '';
+    currentPage: number = 1;
     pageSize: number = 10;
-    searchQuery: string = "";
-    rolesLoadState: DataState<QueryRolesRes> = DataState.init();
+    rolesListState: DataState<QueryRolesRes> = DataState.init();
+
+    private debouncedLoadRoles: () => void;
 
     constructor() {
         makeObservable(this, {
-            rolesLoadState: observable.ref,
-            page: observable,
-            pageSize: observable,
             searchQuery: observable,
+            currentPage: observable,
+            pageSize: observable,
+            rolesListState: observable.ref,
+            changeSearchQuery: action,
+            changePageSize: action,
+            changePage: action,
         });
+
+        this.debouncedLoadRoles = debounce({ callback: () => this.loadRolesList() });
     }
 
-    get data() {
-        return this.rolesLoadState.value!;
+    get rolesQueryRes(): QueryRolesRes {
+        return this.rolesListState.value!;
     }
 
-    get pageInfo() {
-        return this.data.pageInfo;
+    get rolesList() {
+        return this.rolesListState.value.items;
     }
 
-    changePage(newPage: number) {
-        this.page = newPage;
+    changeSearchQuery(query: string) {
+        this.searchQuery = query;
+        this.currentPage = 1;
+        this.debouncedLoadRoles();
     }
 
-    onSearchQueryChanged(text: string): void {
-        this.searchQuery = text;
+    changePageSize(pageSize: number) {
+        this.pageSize = pageSize;
+        this.currentPage = 1;
+        this.loadRolesList();
     }
 
-    async loadRoles() {
+    changePage(page: number) {
+        this.currentPage = page;
+        this.loadRolesList();
+    }
+
+    async loadRolesList() {
         try {
             runInAction(() => {
-                this.rolesLoadState = DataState.loading();
+                this.rolesListState = DataState.loading();
             });
-            const req = new QueryRolesReq({
-                page: this.page,
+            const req: QueryRolesReq = new QueryRolesReq({
+                page: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
             });
             const res = (await queryRoles(req)).getOrThrow();
             runInAction(() => {
-                this.rolesLoadState = DataState.data(res);
+                this.rolesListState = DataState.data(res);
             });
         }
         catch (error) {
             const appError = AppError.fromAny(error);
             runInAction(() => {
-                this.rolesLoadState = DataState.error(appError);
+                this.rolesListState = DataState.error(appError);
             });
         }
     }
-
 }

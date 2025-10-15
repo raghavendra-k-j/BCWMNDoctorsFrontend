@@ -3,11 +3,11 @@ import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { Field, FieldLabel } from "@/ui/components/field/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/ui/components/input-group/input-group";
 import { Label } from "@/ui/components/label/label";
-import { getPatientHomePath } from "@/ui/utils/auth-nav-util";
+import { getPatientHomePath } from "@/features/shared/utils/auth-nav-util";
 import {
     validate_login_identifier,
     validate_login_password,
-} from "@/ui/validations/auth-validations";
+} from "@/features/shared/validations/auth-validations";
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import React, { useEffect, useRef } from "react";

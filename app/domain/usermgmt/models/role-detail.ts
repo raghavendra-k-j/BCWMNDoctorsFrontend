@@ -6,12 +6,14 @@ export class RoleDetail {
     type: UserRoleType;
     name: string;
     createdAt: Date;
+    permissionIds: Set<string>;
 
-    constructor({ id, type, name, createdAt }: { id: number; type: UserRoleType; name: string; createdAt: Date; }) {
+    constructor({ id, type, name, createdAt, permissionIds }: { id: number; type: UserRoleType; name: string; createdAt: Date; permissionIds: Set<string>; }) {
         this.id = id;
         this.type = type;
         this.name = name;
         this.createdAt = createdAt;
+        this.permissionIds = permissionIds;
     }
 
     static fromJson(json: JsonObject): RoleDetail {
@@ -20,6 +22,7 @@ export class RoleDetail {
             type: UserRoleType.fromValue(json.type),
             name: json.name,
             createdAt: new Date(json.createdAt),
+            permissionIds: new Set(json.permissionIds as string[]),
         });
     }
 

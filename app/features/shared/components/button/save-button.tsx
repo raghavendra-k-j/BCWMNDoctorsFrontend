@@ -1,0 +1,22 @@
+import { Button } from "@/ui/components/button";
+import { Plus, Save } from "lucide-react";
+import { forwardRef } from "react";
+
+type ButtonProps = React.ComponentProps<typeof Button>;
+
+interface SaveButtonProps extends Omit<ButtonProps, 'children'> {
+    text: string;
+}
+
+export const SaveButton = forwardRef<HTMLButtonElement, SaveButtonProps>(
+    ({ text, ...buttonProps }, ref) => {
+        return (
+            <Button {...buttonProps} ref={ref}>
+                <Save className="size-4" />
+                {text}
+            </Button>
+        );
+    }
+);
+
+SaveButton.displayName = "SaveButton";

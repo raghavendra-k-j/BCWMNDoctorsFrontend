@@ -10,6 +10,8 @@ import { PhoneNumber } from "../../common/models/phone-number";
 import { PageInfo } from "../../common/models/page-info";
 import type { UserId } from "../../common/types/user-id";
 import type { FacilityId } from "../../common/types/facility-id";
+import type { UserDetail } from "../models/user-detail";
+import { CreateUserReq } from "../models/create-user-models";
 
 const SAMPLE_USERS: UserListItem[] = [
     new UserListItem({
@@ -40,7 +42,7 @@ const SAMPLE_USERS: UserListItem[] = [
         phone: new PhoneNumber({ number: "9876543211" }),
         gender: Gender.MALE,
         profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
+        status: UserActiveStatus.INACTIVE,
         createdBy: 1 as UserId,
         createdAt: new Date(),
         updatedBy: 1 as UserId,
@@ -91,7 +93,7 @@ const SAMPLE_USERS: UserListItem[] = [
         phone: new PhoneNumber({ number: "9876543214" }),
         gender: Gender.MALE,
         profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
+        status: UserActiveStatus.INACTIVE,
         createdBy: 1 as UserId,
         createdAt: new Date(),
         updatedBy: 1 as UserId,
@@ -108,7 +110,7 @@ const SAMPLE_USERS: UserListItem[] = [
         phone: new PhoneNumber({ number: "9876543215" }),
         gender: Gender.MALE,
         profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
+        status: UserActiveStatus.INACTIVE,
         createdBy: 1 as UserId,
         createdAt: new Date(),
         updatedBy: 1 as UserId,
@@ -142,7 +144,7 @@ const SAMPLE_USERS: UserListItem[] = [
         phone: new PhoneNumber({ number: "9876543217" }),
         gender: Gender.MALE,
         profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
+        status: UserActiveStatus.INACTIVE,
         createdBy: 1 as UserId,
         createdAt: new Date(),
         updatedBy: 1 as UserId,
@@ -159,7 +161,7 @@ const SAMPLE_USERS: UserListItem[] = [
         phone: new PhoneNumber({ number: "9876543218" }),
         gender: Gender.FEMALE,
         profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
+        status: UserActiveStatus.INACTIVE,
         createdBy: 1 as UserId,
         createdAt: new Date(),
         updatedBy: 1 as UserId,
@@ -176,7 +178,7 @@ const SAMPLE_USERS: UserListItem[] = [
         phone: new PhoneNumber({ number: "9876543219" }),
         gender: Gender.MALE,
         profileUrl: null,
-        status: UserActiveStatus.ACTIVE,
+        status: UserActiveStatus.INACTIVE,
         createdBy: 1 as UserId,
         createdAt: new Date(),
         updatedBy: 1 as UserId,
@@ -562,4 +564,10 @@ export async function queryUsers(req: QueryUsersReq): Promise<ResEither<AppError
         const appError = AppError.fromAny(error);
         return ResEither.error(appError);
     }
+}
+
+
+export async function createUser(req: CreateUserReq): Promise<ResEither<AppError, UserId>> {
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    return ResEither.data(999 as UserId);
 }

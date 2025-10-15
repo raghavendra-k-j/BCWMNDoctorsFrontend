@@ -15,7 +15,7 @@ import {
     DrawerFooter,
     DrawerHeader
 } from "@/ui/components/drawer";
-import { BrandLogo } from "@/ui/kit/branding/brand-logo";
+import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { cn } from "@/ui/utils/cn";
 import clsx from "clsx";
 import { Calendar, FlaskConical, LayoutDashboard, Menu, Stethoscope, User } from "lucide-react";

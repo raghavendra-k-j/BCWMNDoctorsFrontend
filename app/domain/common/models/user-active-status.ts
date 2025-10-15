@@ -16,6 +16,15 @@ export class UserActiveStatus {
         UserActiveStatus.INACTIVE
     ];
 
+    get isActive(): boolean {
+        return this.value === UserActiveStatus.ACTIVE.value;
+    }
+
+    get isInactive(): boolean {
+        return this.value === UserActiveStatus.INACTIVE.value;
+    }
+
+
 
     static fromValue(value: string): UserActiveStatus {
         const status = Object.values(this).find(s => s.value === value);

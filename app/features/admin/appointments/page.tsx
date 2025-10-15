@@ -1,18 +1,18 @@
 import React from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router-dom";
 import { AppointmentsContext } from "./context";
 import { AppointmentsStore } from "./store";
 import { Button } from "@/ui/components/button";
-import { Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs";
-import { Calendar, Clock, User, Search, Plus, Filter, List, Grid3X3 } from "lucide-react";
-import { AppointmentSlots } from "@/features/appointments/slots-view";
-import type { Doctor, TimeSlot } from "@/features/appointments/slots-view/exports";
-import { SlotStatus } from "@/features/appointments/slots-view/exports";
+import { Calendar, Search, Plus, Filter } from "lucide-react";
+import { useState } from "react";
 
 type ViewType = 'list' | 'slots';
 
 export default function AppointmentsPage() {
     const navigate = useNavigate();
+    const location = useLocation(); // ✅ Correct location usage
+    const appointment = location.state?.appointment;
+
     const storeRef = React.useRef<AppointmentsStore | null>(null);
     const [activeView, setActiveView] = React.useState<ViewType>('list');
     const [selectedDate, setSelectedDate] = React.useState(new Date());
@@ -23,252 +23,223 @@ export default function AppointmentsPage() {
         storeRef.current = new AppointmentsStore();
     }
 
-    // Mock data for demonstration
-    const appointments = [
-        {
-            id: "1",
-            patientName: "John Doe",
-            doctorName: "Dr. Smith",
-            date: "2025-10-06",
-            time: "10:00 AM",
-            status: "confirmed",
-            type: "consultation"
-        },
-        {
-            id: "2",
-            patientName: "Jane Smith",
-            doctorName: "Dr. Johnson",
-            date: "2025-10-06",
-            time: "11:30 AM",
-            status: "pending",
-            type: "follow-up"
-        },
-        {
-            id: "3",
-            patientName: "Bob Wilson",
-            doctorName: "Dr. Brown",
-            date: "2025-10-07",
-            time: "2:00 PM",
-            status: "completed",
-            type: "check-up"
-        }
-    ];
-
-     type Doctor = {
-    id: string;
-    name: string;
-    specialty: string;
-    avatar: string;
-    services: string[];
-};
-
-    // Mock data for slots view
-    const doctors: Doctor[] = [
-        { id: '1', name: 'Dr. Smith', specialty: 'Cardiology', avatar: '', services: ['cardiology'] },
-        { id: '2', name: 'Dr. Johnson', specialty: 'Dermatology', avatar: '', services: ['dermatology'] },
-        { id: '3', name: 'Dr. Brown', specialty: 'Orthopedics', avatar: '', services: ['orthopedics'] },
-    ];
-
-    const services: Service[] = [
-        { id: 'cardiology', name: 'Cardiology', description: 'Heart and cardiovascular care' },
-        { id: 'dermatology', name: 'Dermatology', description: 'Skin care and treatment' },
-        { id: 'orthopedics', name: 'Orthopedics', description: 'Bone and joint care' },
-    ];
-
-    const holidays: Holiday[] = [];
-
-    // Generate mock slots data
-    const slots: TimeSlot[] = [];
-    doctors.forEach(doctor => {
-        const timeSlots = ['9:00 AM', '10:00 AM', '11:00 AM', '2:00 PM', '3:00 PM', '4:00 PM'];
-        timeSlots.forEach(time => {
-            slots.push({
-                time,
-                status: Math.random() > 0.3 ? SlotStatus.FREE : SlotStatus.BUSY,
-                doctorId: doctor.id,
-                date: selectedDate.toISOString().split('T')[0],
-                booking: Math.random() > 0.7 ? {
-                    id: Math.random().toString(),
-                    patientName: 'John Doe',
-                    purpose: 'Consultation',
-                    appointmentStatus: 'registered' as const
-                } : undefined
-            });
-        });
-    });
-
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'confirmed': return 'bg-success-100 text-success-800';
-            case 'pending': return 'bg-neutral-100 text-neutral-800';
-            case 'completed': return 'bg-primary-100 text-primary-800';
-            case 'cancelled': return 'bg-error-100 text-error-800';
-            default: return 'bg-neutral-100 text-neutral-800';
-        }
-    };
-
-    const handleSlotSelect = (slot: TimeSlot) => {
-        console.log('Selected slot:', slot);
-    };
-
-    const handleAddAppointment = (doctorId: string, timeSlot: string) => {
-        console.log('Add appointment for', doctorId, 'at', timeSlot);
-        navigate('/admin/new-appointment', {
-            state: { doctorId, timeSlot, date: selectedDate.toISOString().split('T')[0] }
-        });
-    };
-
     const totalPages = 5;
+
+    const handleView = (appointment: any) => {
+        navigate('/admin/view-appointment', { state: { appointment } });
+    };
+
+    const handleReschedule = (appointment: any) => {
+        navigate('/admin/reschedule-appointment', { state: { appointment } });
+    };
+
+    const handleCancel = (appointment: any) => {
+        alert(`Cancel appointment for ${appointment.fullName}?`);
+        // Add your cancel logic here
+    };
+
+
+     // ✅ Define TypeScript interface
+        interface PatientInformation {
+        Appointment_id: number;
+        patient_name: string;
+        doctor_name: string;
+        date?: string;
+        time?: string;
+        paymentStatus: string;
+        report?: string;
+        status?: "Completed" | "Upcoming" | "Rescheduled" | "Cancelled";
+        }
+
+    // ✅ Mock Data
+        const patientData: PatientInformation[] = [
+        {
+            Appointment_id: 1,
+            patient_name: "John Doe",
+            doctor_name: "Dr. Richard James",
+            date: "2025-10-14",
+            time: "10:00 AM",
+            paymentStatus: "Paid",
+            report: "https://example.com/report1.pdf",
+            status: "Completed",
+        },
+        {
+            Appointment_id: 2,
+            patient_name: "Alice Smith",
+            doctor_name: "Dr. Mary Joseph",
+            date: "2025-10-18",
+            time: "11:30 AM",
+            paymentStatus: "Pending",
+            report: "https://example.com/report2.pdf",
+            status: "Upcoming",
+        },
+        {
+            Appointment_id: 3,
+            patient_name: "Robert Taylor",
+            doctor_name: "Dr. John Carter",
+            date: "2025-10-10",
+            time: "09:15 AM",
+            paymentStatus: "Paid",
+            report: "https://example.com/report3.pdf",
+            status: "Cancelled",
+        },
+        {
+            Appointment_id: 4,
+            patient_name: "Emma Wilson",
+            doctor_name: "Dr. Lisa Adams",
+            date: "2025-10-20",
+            time: "02:00 PM",
+            paymentStatus: "Paid",
+            report: "https://example.com/report4.pdf",
+            status: "Rescheduled",
+        },
+        ];
+
+    // ✅ Helper to get color styles based on status
+        const getStatusStyle = (status?: string) => {
+        switch (status) {
+            case "Completed":
+            return "bg-green-100 text-green-700";
+            case "Upcoming":
+            return "bg-blue-100 text-blue-700";
+            case "Rescheduled":
+            return "bg-yellow-100 text-yellow-700";
+            case "Cancelled":
+            return "bg-red-100 text-red-700";
+            default:
+            return "bg-gray-100 text-gray-700";
+        }
+    };
+
+    
+            // ✅ State for search
+            const [searchTerm, setSearchTerm] = useState("");
+
+            // ✅ Filtered data logic
+            const filteredData = patientData.filter((item) => {
+                const term = searchTerm.toLowerCase();
+                return (
+                item.patient_name.toLowerCase().includes(term) ||
+                item.doctor_name.toLowerCase().includes(term) ||
+                item.paymentStatus.toLowerCase().includes(term) ||
+                item.status?.toLowerCase().includes(term)
+                );
+            });
+
+    
 
     const renderListView = () => (
         <>
-            {/* Search Bar */}
+            {/* ✅ Search Bar */}
             <div className="relative mb-6">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary w-4 h-4" />
-                <input
-                    type="text"
-                    placeholder="Search appointments..."
-                    className="w-full pl-10 pr-4 py-3 border border-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                />
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary w-4 h-4" />
+                    <input
+                        type="text"
+                        placeholder="Search appointments..."
+                        className="w-full pl-10 pr-4 py-3 border border-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
             </div>
 
-            {/* Appointments List */}
-            <div className="bg-surface rounded-lg border border-secondary overflow-hidden">
-                <div className="px-6 py-4 border-b border-secondary">
-                    <h2 className="text-lg font-semibold text-strong">Appointments</h2>
-                </div>
-
-                <div className="divide-y divide-secondary">
-                    {appointments.map((appointment) => (
-                        <div key={appointment.id} className="p-6 hover:bg-neutral-50 transition-colors">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className="flex items-center gap-3">
-                                        <User className="w-10 h-10 text-secondary" />
-                                        <div>
-                                            <h3 className="font-semibold text-strong">{appointment.patientName}</h3>
-                                            <p className="text-secondary text-sm">{appointment.doctorName}</p>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-4 text-sm text-secondary">
-                                        <div className="flex items-center gap-2">
-                                            <Calendar className="w-4 h-4" />
-                                            {appointment.date}
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <Clock className="w-4 h-4" />
-                                            {appointment.time}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center gap-3">
-                                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(appointment.status)}`}>
-                                        {appointment.status}
+            {/* Appointment Table */}
+                <div className="bg-white rounded-lg shadow overflow-x-auto">
+                    <div className="min-w-full">
+                        <table className="w-full table-auto border-collapse text-sm text-left">
+                        <thead className="bg-gray-100 text-gray-700 uppercase text-xs">
+                            <tr>
+                            <th className="px-4 py-3">ID</th>
+                            <th className="px-4 py-3">Patient Name</th>
+                            <th className="px-4 py-3">Doctor</th>
+                            <th className="px-4 py-3">Date</th>
+                            <th className="px-4 py-3">Time</th>
+                            <th className="px-4 py-3">Payment</th>
+                            <th className="px-4 py-3">Status</th>
+                            <th className="px-4 py-3 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filteredData.length > 0 ? (
+                            filteredData.map((item) => (
+                                <tr key={item.Appointment_id} className="border-b hover:bg-gray-50 transition">
+                                <td className="px-4 py-3 font-medium text-gray-800">{item.Appointment_id}</td>
+                                <td className="px-4 py-3">{item.patient_name}</td>
+                                <td className="px-4 py-3">{item.doctor_name}</td>
+                                <td className="px-4 py-3">{item.date}</td>
+                                <td className="px-4 py-3">{item.time}</td>
+                                <td className="px-4 py-3">{item.paymentStatus}</td>
+                                <td className="px-4 py-3">
+                                    <span
+                                    className={`px-2 py-1 rounded-full text-xs font-semibold ${getStatusStyle(item.status)}`}
+                                    >
+                                    {item.status}
                                     </span>
-                                    <span className="text-secondary text-sm">{appointment.type}</span>
-                                    <Button variant="outline" size="sm">
-                                        View Details
-                                    </Button>
-                                </div>
+                                </td>
+                                <td className="px-4 py-3 text-center space-x-2">
+                                    <button className="px-3 py-1 bg-blue-500 text-white rounded-md text-xs hover:bg-blue-600">View</button>
+                                    <button className="px-3 py-1 bg-yellow-500 text-white rounded-md text-xs hover:bg-yellow-600">Reschedule</button>
+                                    <button className="px-3 py-1 bg-red-500 text-white rounded-md text-xs hover:bg-red-600">Cancel</button>
+                                </td>
+                                </tr>
+                            ))
+                            ) : (
+                            <tr>
+                                <td colSpan={8} className="text-center py-6 text-gray-500 text-sm">
+                                No records found
+                                </td>
+                            </tr>
+                            )}
+                        </tbody>
+                        </table>
+                    </div>
+                </div>
+                </>
+            );
+
+            const renderSlotsView = () => (
+                <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-2 px-3 py-2 border border-secondary rounded-lg">
+                                <Calendar className="w-4 h-4 text-secondary" />
+                                <span className="text-sm font-medium text-strong">
+                                    {selectedDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                                </span>
                             </div>
+
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setSelectedDate(new Date(selectedDate.setDate(selectedDate.getDate() - 1)))}
+                            >
+                                ← Previous
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setSelectedDate(new Date(selectedDate.setDate(selectedDate.getDate() + 1)))}
+                            >
+                                Next →
+                            </Button>
                         </div>
-                    ))}
-                </div>
-
-                {appointments.length === 0 && (
-                    <div className="p-12 text-center">
-                        <Calendar className="w-12 h-12 text-secondary mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-strong mb-2">No appointments found</h3>
-                        <p className="text-secondary">There are no appointments scheduled yet.</p>
                     </div>
-                )}
-            </div>
-        </>
-    );
 
-    const renderSlotsView = () => (
-        <div className="space-y-6">
-            {/* Date Selector and Search for Slots View */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2 px-3 py-2 border border-secondary rounded-lg">
-                        <Calendar className="w-4 h-4 text-secondary" />
-                        <span className="text-sm font-medium text-strong">
-                            {selectedDate.toLocaleDateString('en-US', {
-                                weekday: 'short',
-                                month: 'short',
-                                day: 'numeric'
-                            })}
-                        </span>
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary w-4 h-4" />
+                        <input
+                            type="text"
+                            placeholder="Search doctors or services..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full pl-10 pr-4 py-3 border border-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        />
                     </div>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                            const newDate = new Date(selectedDate);
-                            newDate.setDate(newDate.getDate() - 1);
-                            setSelectedDate(newDate);
-                        }}
-                    >
-                        ← Previous
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                            const newDate = new Date(selectedDate);
-                            newDate.setDate(newDate.getDate() + 1);
-                            setSelectedDate(newDate);
-                        }}
-                    >
-                        Next →
-                    </Button>
                 </div>
-
-                <div className="flex items-center gap-4">
-                    <Button variant="outline" className="flex items-center gap-2">
-                        <Filter className="w-4 h-4" />
-                        Filter
-                    </Button>
-                </div>
-            </div>
-
-            {/* Search Bar for Slots View */}
-            <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary w-4 h-4" />
-                <input
-                    type="text"
-                    placeholder="Search doctors or services..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 border border-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                />
-            </div>
-
-            {/* Appointment Slots Component */}
-            <AppointmentSlots
-                doctors={doctors}
-                services={services}
-                slots={slots}
-                holidays={holidays}
-                selectedDate={selectedDate}
-                onDateChange={setSelectedDate}
-                onSlotSelect={handleSlotSelect}
-                onAddAppointment={handleAddAppointment}
-                showFilters={true}
-                showDateSelector={false} // We have our own date selector above
-                showSearch={false} // We have our own search above
-                compact={false}
-            />
-        </div>
-    );
+            );
 
     return (
         <AppointmentsContext.Provider value={storeRef.current}>
             <main className="max-w-7xl mx-auto p-6 space-y-6">
-                {/* Header Section */}
                 <div className="flex items-center justify-between mb-6">
                     <div>
                         <h1 className="text-3xl font-bold text-strong">All Appointments</h1>
@@ -291,24 +262,8 @@ export default function AppointmentsPage() {
                     </div>
                 </div>
 
-                {/* View Toggle Tabs */}
-                <Tabs value={activeView} onValueChange={(value) => setActiveView(value as ViewType)} className="w-fit">
-                    <TabsList>
-                        <TabsTrigger value="list" className="flex items-center gap-2">
-                            <List className="w-4 h-4" />
-                            List View
-                        </TabsTrigger>
-                        <TabsTrigger value="slots" className="flex items-center gap-2">
-                            <Grid3X3 className="w-4 h-4" />
-                            Availability Slots
-                        </TabsTrigger>
-                    </TabsList>
-                </Tabs>
-
-                {/* Content based on active view */}
                 {activeView === 'list' ? renderListView() : renderSlotsView()}
 
-                {/* Pagination (only for list view) */}
                 {activeView === 'list' && (
                     <div className="flex items-center justify-between pt-6">
                         <div className="text-sm text-secondary">

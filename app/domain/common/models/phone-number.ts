@@ -5,4 +5,10 @@ export class PhoneNumber {
     constructor(params: { number: string }) {
         this.number = params.number;
     }
+
+    get formatted(): string {
+        return this.number;
+    }
+
+    
 }

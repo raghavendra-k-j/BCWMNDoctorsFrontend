@@ -1,176 +1,158 @@
-import { useEffect, useRef } from "react";
-import { AdminRolesContext, useAdminRolesStore } from "./context";
-import { AdminRolesStore } from "./store";
-import { SearchInput } from "@/ui/components/search-input";
-import { Button } from "@/ui/components/button";
-import { Plus } from "lucide-react";
+import { AppError } from "@/core/error/app-error";
+import type { RoleItem } from "@/domain/usermgmt/models/role-item";
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from "@/ui/components/drawer";
+import { Edit, Trash2 } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AdminRolesListContext, useAdminRolesListStore } from "./context";
+import { Header } from "./header";
+import { AdminRolesListStore } from "./store";
+import { UpsertRoleForm } from "../upsert-role/page";
 
-export default function AdminRolesPage() {
-    const storeRef = useRef<AdminRolesStore | null>(null);
+export default function AdminRolesListPage() {
+    const storeRef = useRef<AdminRolesListStore | null>(null);
     if (!storeRef.current) {
-        storeRef.current = new AdminRolesStore();
+        storeRef.current = new AdminRolesListStore();
     }
     return (
-        <AdminRolesContext.Provider value={storeRef.current}>
+        <AdminRolesListContext.Provider value={storeRef.current}>
             <PageInner />
-        </AdminRolesContext.Provider>
+        </AdminRolesListContext.Provider>
     );
 }
-
-
 
 function PageInner() {
-    const store = useAdminRolesStore();
+    const store = useAdminRolesListStore();
+    const [upsertRoleId, setUpsertRoleId] = useState<number | null>(null);
+    const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
     useEffect(() => {
-        store.loadRoles();
-    }, []);
+        store.loadRolesList();
+    }, [store.currentPage, store.searchQuery]);
 
-    return (<div className="p-6">
-        <div className="bg-surface shadow-sm rounded-md">
-            <Header />
-            <RolesListTable />
-        </div>
-    </div>);
-}
+    const handleCreateRole = () => {
+        setUpsertRoleId(null);
+        setIsDrawerOpen(true);
+    };
 
+    const handleEditRole = (roleId: number) => {
+        setUpsertRoleId(roleId);
+        setIsDrawerOpen(true);
+    };
 
-function Header() {
-    const store = useAdminRolesStore();
+    const handleSuccess = () => {
+        store.loadRolesList();
+        setIsDrawerOpen(false);
+    };
 
     return (
-        <header className="bg-surface border-b border-default">
-            <div className="px-4 py-2">
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                    <h1 className="text-base lg:text-lg font-semibold leading-tight">
-                        Roles
-                    </h1>
-                    <div className="flex w-full flex-col gap-2 lg:w-auto lg:flex-row lg:items-center lg:justify-end">
-                        <SearchInput
-                            className="w-full min-w-0 lg:w-80"
-                            placeholder="Search roles"
-                            aria-label="Search roles"
-                            onTextChanged={store.onSearchQueryChanged.bind(store)}
+        <AdminFixedMain>
+            <Header onCreateRole={handleCreateRole} />
+            <AdminDataTableContainer>
+                <RolesTable onEditRole={handleEditRole} />
+            </AdminDataTableContainer>
+
+            <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
+                <DrawerContent>
+                    <DrawerHeader className="flex flex-row items-center justify-between border-b border-default px-6 py-4">
+                        <DrawerTitle>{upsertRoleId ? "Edit Role" : "Create Role"}</DrawerTitle>
+                        <DrawerClose asChild>
+                            <button
+                                type="button"
+                                className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
+                            >
+                                <span className="sr-only">Close</span>
+                                ×
+                            </button>
+                        </DrawerClose>
+                    </DrawerHeader>
+                    <div className="p-6">
+                        <UpsertRoleForm
+                            roleId={upsertRoleId}
+                            onSuccess={handleSuccess}
                         />
-                        <Button
-                            className="w-full lg:w-auto"
-                            onClick={store.onClickCreateRole.bind(store)}
-                        >
-                            <Plus className="size-4" />
-                            <span className="ml-2">Create Role</span>
-                        </Button>
                     </div>
-                </div>
-            </div>
-        </header>
+                </DrawerContent>
+            </Drawer>
+        </AdminFixedMain>
     );
 }
 
-
-function RolesListTable() {
+function RolesTable({ onEditRole }: { onEditRole: (roleId: number) => void }) {
+    const store = useAdminRolesListStore();
+    const columns = useMemo<ColumnDef<RoleItem>[]>(() => [
+        {
+            id: "name",
+            headerRenderFn: () => "Name",
+            cellRenderFn: (role: RoleItem) => role.name,
+        },
+        {
+            id: "actions",
+            headerRenderFn: () => "Actions",
+            cellRenderFn: (role: RoleItem) => (
+                <ActionCell
+                    actions={[
+                        {
+                            label: "Edit",
+                            icon: Edit,
+                            onClick: () => onEditRole(role.id)
+                        },
+                        {
+                            label: "Delete",
+                            icon: Trash2,
+                            onClick: () => console.log("Delete action clicked for role:", role.id),
+                            variant: "destructive"
+                        }
+                    ]}
+                />
+            ),
+            width: { kind: "fixed", value: 80, min: 80 },
+        },
+    ], [onEditRole]);
     return (
-        <table>
-            <thead>
-                <tr>
-                    <th>
-                        ID
-                    </th>
-                    <th>
-                        Name
-                    </th>
-                    <th>
-                        Created At
-                    </th>
-                    <th>
-                        Actions
-                    </th>
-                </tr>
-            </thead>
-        </table>
+        <>
+            <DataTable
+                columns={columns}
+                isInit={() => store.rolesListState.isInit}
+                isLoading={() => store.rolesListState.isLoading}
+                isError={() => store.rolesListState.isError}
+                isLoaded={() => store.rolesListState.isLoaded}
+                getError={() => store.rolesListState.error as any}
+                getData={() => store.rolesList}
+                errorRenderFn={(error) => {
+                    const appError = AppError.fromAny(error);
+                    return (
+                        <DataTableError
+                            message={appError.message}
+                            description={appError.description}
+                            retryOptions={{
+                                onRetry: () => store.loadRolesList()
+                            }}
+                        />
+                    );
+                }}
+                emptyRenderFn={() => (
+                    <DataTableEmpty
+                        description="No roles found"
+                    />
+                )}
+            />
+            <Observer>
+                {() => store.rolesListState.isLoaded ? (
+                    <DataTableFooter
+                        currentPage={store.currentPage}
+                        pageSize={store.pageSize}
+                        totalItems={store.rolesQueryRes.pageInfo.totalItems}
+                        onPageChange={(page) => store.changePage(page)}
+                        onPageSizeChange={(size) => store.changePageSize(size)}
+                    />
+                ) : null}
+            </Observer>
+        </>
     );
 }
-
-
-
-// const PageInner = observer(() => {
-//     const store = useAdminRolesStore();
-
-//     useEffect(() => {
-//         store.loadRoles();
-//     }, [store.page, store.searchQuery]);
-
-//     return (
-//         <EasyAppbarPageLayout
-//             appBar={{
-//                 startContent: <EasyAdminAppBarTitle>Roles</EasyAdminAppBarTitle>,
-//                 endContent: (
-//                     <div className="flex items-center gap-2">
-//                         <SearchInput
-//                             placeholder="Search roles..."
-//                             onTextChanged={(text) => store.onSearchQueryChanged(text)}
-//                         />
-//                         <Button onClick={() => console.log("Add Role")}>
-//                             <PlusIcon className="h-4 w-4" />
-//                             Add Role
-//                         </Button>
-//                     </div>
-//                 ),
-//             }}
-//             bodyClassName="p-4"
-//         >
-//             {store.rolesLoadState.fold({
-//                 pending: () => <div>Loading...</div>,
-//                 loaded: (data: QueryRolesRes) => (
-//                     <Card className="p-0">
-//                         <CardContent className="p-0">
-//                             <Table>
-//                                 <TableHeader>
-//                                     <TableRow>
-//                                         <TableHead>ID</TableHead>
-//                                         <TableHead>Name</TableHead>
-//                                         <TableHead>Created At</TableHead>
-//                                         <TableHead>Actions</TableHead>
-//                                     </TableRow>
-//                                 </TableHeader>
-//                                 <TableBody>
-//                                     {data.items.map((role) => (
-//                                         <TableRow key={role.id}>
-//                                             <TableCell>{role.id}</TableCell>
-//                                             <TableCell>{role.name}</TableCell>
-//                                             <TableCell>{formatDate(role.createdAt)}</TableCell>
-//                                             <TableCell>
-//                                                 <div className="flex gap-2">
-//                                                     <Button
-//                                                         variant="ghost"
-//                                                         size="icon"
-//                                                         onClick={() => console.log("Edit role", role.id)}
-//                                                     >
-//                                                         <EditIcon className="h-4 w-4" />
-//                                                     </Button>
-//                                                     <Button
-//                                                         variant="ghost"
-//                                                         size="icon"
-//                                                         onClick={() => console.log("Delete role", role.id)}
-//                                                     >
-//                                                         <Trash2Icon className="h-4 w-4" />
-//                                                     </Button>
-//                                                 </div>
-//                                             </TableCell>
-//                                         </TableRow>
-//                                     ))}
-//                                 </TableBody>
-//                             </Table>
-//                             <div className="flex justify-end p-4">
-//                                 <EasyPagination
-//                                     totalPages={data.pageInfo.totalPages}
-//                                     currentPage={data.pageInfo.currentPage}
-//                                     onPageChange={(page) => store.changePage(page)}
-//                                 />
-//                             </div>
-//                         </CardContent>
-//                     </Card>
-//                 ),
-//                 error: (error: AppError) => <div>Error: {error.message}</div>,
-//             })}
-//         </EasyAppbarPageLayout>
-//     );
-// });
