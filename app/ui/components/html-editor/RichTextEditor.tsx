@@ -92,6 +92,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
         <div className="flex flex-wrap gap-2 items-center">
           {/* Image Upload */}
           <button
+          type="button"
             onClick={triggerFileUpload}
             className="text-sm px-2 py-1 hover:bg-gray-200 rounded"
             title="Insert Image"
@@ -102,6 +103,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
           {/* Headings Dropdown */}
           <div className="relative">
             <button
+            type="button"
               onClick={() => setIsHeadingDropdownOpen((prev) => !prev)}
               className="text-sm font-semibold px-2 py-1 hover:bg-gray-200 rounded"
               title="Headings"
@@ -111,18 +113,21 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
             {isHeadingDropdownOpen && (
               <div className="absolute z-10 mt-1 w-32 bg-white border border-gray-300 rounded shadow-lg">
                 <button
+                type="button"
                   onClick={() => setHeading(1)}
                   className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-sm"
                 >
                   H₁ Heading 1
                 </button>
                 <button
+                type="button"
                   onClick={() => setHeading(2)}
                   className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-sm"
                 >
                   H₂ Heading 2
                 </button>
                 <button
+                type="button"
                   onClick={() => setHeading(3)}
                   className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-sm"
                 >
@@ -134,6 +139,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
 
           {/* Basic Formatting */}
           <button
+          type="button"
             onClick={toggleBold}
             className="px-2 py-1 hover:bg-gray-200 rounded"
             title="Bold"
@@ -141,6 +147,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
             <MdFormatBold className="w-5 h-5" />
           </button>
           <button
+          type="button"
             onClick={toggleItalic}
             className="px-2 py-1 hover:bg-gray-200 rounded"
             title="Italic"
@@ -148,6 +155,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
             <MdFormatItalic className="w-5 h-5" />
           </button>
           <button
+          type="button"
             onClick={toggleUnderline}
             className="px-2 py-1 hover:bg-gray-200 rounded"
             title="Underline"
@@ -155,6 +163,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
             <MdFormatUnderlined className="w-5 h-5" />
           </button>
           <button
+          type="button"
             onClick={setParagraph}
             className="px-2 py-1 hover:bg-gray-200 rounded"
             title="Paragraph"
@@ -164,6 +173,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
 
           {/* Text Alignment */}
           <button
+          type="button"
             onClick={() => setAlignment("left")}
             className="px-2 py-1 hover:bg-gray-200 rounded"
             title="Align Left"
@@ -171,6 +181,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
             <MdFormatAlignLeft className="w-5 h-5" />
           </button>
           <button
+          type="button"
             onClick={() => setAlignment("center")}
             className="px-2 py-1 hover:bg-gray-200 rounded"
             title="Align Center"
@@ -178,6 +189,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
             <MdFormatAlignCenter className="w-5 h-5" />
           </button>
           <button
+          type="button"
             onClick={() => setAlignment("right")}
             className="px-2 py-1 hover:bg-gray-200 rounded"
             title="Align Right"
@@ -187,6 +199,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
 
           {/* Super/Subscript */}
           <button
+          type="button"
             onClick={() => editor.chain().focus().run()}
             className="px-2 py-1 hover:bg-gray-200 rounded"
             title="Superscript"
@@ -194,6 +207,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
             <MdSuperscript className="w-5 h-5" />
           </button>
           <button
+          type="button"
             onClick={() => editor.chain().focus().run()}
             className="px-2 py-1 hover:bg-gray-200 rounded"
             title="Subscript"
@@ -203,6 +217,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
 
           {/* Fullscreen */}
           <button
+          type="button"
             onClick={toggleFullscreen}
             className="px-2 py-1 hover:bg-gray-200 rounded"
             title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
@@ -227,7 +242,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
 
       {/* Hidden Image Input */}
       <input
-        type="file"
+      type="file"
         accept="image/*"
         ref={fileInputRef}
         onChange={handleFileChange}

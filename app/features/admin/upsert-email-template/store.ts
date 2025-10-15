@@ -53,7 +53,7 @@ export class AdminUpsertEmailTemplateStore {
             await new Promise(resolve => setTimeout(resolve, 500));
             
             // Mock data - in real app, fetch from service
-            this.useCase.value = EmailTemplateUseCase.REGISTRATION;
+            this.useCase.value = EmailTemplateUseCase.REGISTRATION_CONFIRMATION_PATIENT;
             this.subject.value = "Welcome to Our Platform";
             this.body.value = "<p>Hi {{user_name}},</p><p>Welcome to our platform!</p>";
             this.status.value = EmailTemplateStatus.ACTIVE;
