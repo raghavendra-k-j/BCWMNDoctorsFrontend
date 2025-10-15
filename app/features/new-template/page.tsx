@@ -23,6 +23,7 @@ import {
   useAdminInsertEmailTemplateStore,
 } from "./context";
 import { AdminInsertEmailTemplateStore } from "./store";
+import { EmailTemplatePreviewDialog } from "./email-template-preview-dialog";
 
 export default function AdminInsertEmailTemplatePage() {
   const navigate = useNavigate();
@@ -50,61 +51,77 @@ function PageInner() {
   };
 
   return (
-    <AdminFixedMain asChild>
-      <form onSubmit={handleSubmit}>
-        <AdminHeaderContainer>
-          <AdminPageTitle title="New Email Template" icon={Mail} />
-          <div className="flex items-center gap-3">
-            <Observer>
-              {() => (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => store.previewTemplate()}
-                  disabled={store.submitState.isLoading}
-                >
-                  <Eye className="w-4 h-4 mr-2" />
-                  Preview
-                </Button>
-              )}
-            </Observer>
-            <Observer>
-              {() => (
-                <SaveButton
-                  text={store.submitState.isLoading ? "Saving..." : "Save"}
-                  type="submit"
-                  loading={store.submitState.isLoading}
-                  disabled={store.submitState.isLoading}
-                />
-              )}
-            </Observer>
-          </div>
-        </AdminHeaderContainer>
-
-        <AdminScrollableContainer className="p-6">
-          <Observer>
-            {() => {
-              if (store.initLoadState.isLoaded) {
-                return <TemplateForm />;
-              } else if (store.initLoadState.isError) {
-                const appError = AppError.fromAny(store.initLoadState.error);
-                return (
-                  <EasyRetriableErrorState
-                    error={appError}
-                    onClickRetry={() => store.loadTemplateData()}
+    <>
+      <AdminFixedMain asChild>
+        <form onSubmit={handleSubmit}>
+          <AdminHeaderContainer>
+            <AdminPageTitle title="New Email Template" icon={Mail} />
+            <div className="flex items-center gap-3">
+              <Observer>
+                {() => (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => store.previewTemplate()}
+                    disabled={store.submitState.isLoading}
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Preview
+                  </Button>
+                )}
+              </Observer>
+              <Observer>
+                {() => (
+                  <SaveButton
+                    text={store.submitState.isLoading ? "Saving..." : "Save"}
+                    type="submit"
+                    loading={store.submitState.isLoading}
+                    disabled={store.submitState.isLoading}
                   />
+                )}
+              </Observer>
+            </div>
+          </AdminHeaderContainer>
+
+          <AdminScrollableContainer className="p-6">
+            <Observer>
+              {() => {
+                if (store.initLoadState.isLoaded) {
+                  return <TemplateForm />;
+                } else if (store.initLoadState.isError) {
+                  const appError = AppError.fromAny(store.initLoadState.error);
+                  return (
+                    <EasyRetriableErrorState
+                      error={appError}
+                      onClickRetry={() => store.loadTemplateData()}
+                    />
+                  );
+                }
+                return (
+                  <Center>
+                    <Spinner />
+                  </Center>
                 );
-              }
-              return (
-                <Center>
-                  <Spinner />
-                </Center>
-              );
-            }}
-          </Observer>
-        </AdminScrollableContainer>
-      </form>
-    </AdminFixedMain>
+              }}
+            </Observer>
+          </AdminScrollableContainer>
+        </form>
+      </AdminFixedMain>
+
+      {/* Preview Dialog */}
+      <Observer>
+        {() => (
+          <EmailTemplatePreviewDialog
+            open={store.isPreviewOpen}
+            onClose={() => store.closePreview()}
+            useCase={store.useCase.value?.label || ""}
+            status={store.status.value?.value || ""}
+            subject={store.subject.value}
+            body={store.body.value}
+          />
+        )}
+      </Observer>
+    </>
   );
 }
 

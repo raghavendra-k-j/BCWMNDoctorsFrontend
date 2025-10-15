@@ -16,7 +16,8 @@ import { Textarea } from "@/ui/components/textarea";
 import { RichTextEditor } from "@/ui/components/html-editor/RichTextEditor";
 import { Mail, Eye } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { EmailTemplatePreviewDialog } from "@/features/new-template/email-template-preview-dialog";
 import { useNavigate, useParams } from "react-router";
 import { AdminUpsertEmailTemplateContext, useAdminUpsertEmailTemplateStore } from "./context";
 import { AdminUpsertEmailTemplateStore } from "./store";
@@ -42,6 +43,7 @@ export default function AdminUpsertEmailTemplatePage() {
 
 function PageInner() {
     const store = useAdminUpsertEmailTemplateStore();
+    const [previewOpen, setPreviewOpen] = useState(false);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -62,7 +64,7 @@ function PageInner() {
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    onClick={() => store.previewTemplate()}
+                                    onClick={() => setPreviewOpen(true)}
                                     disabled={store.submitState.isLoading}
                                 >
                                     <Eye className="w-4 h-4 mr-2" />
@@ -101,6 +103,14 @@ function PageInner() {
                         }}
                     </Observer>
                 </AdminScrollableContainer>
+                <EmailTemplatePreviewDialog
+                    open={previewOpen}
+                    onClose={() => setPreviewOpen(false)}
+                    useCase={store.useCase.value?.label || ""}
+                    status={store.status.value?.value || ""}
+                    subject={store.subject.value || ""}
+                    body={store.body.value || ""}
+                />
             </form>
         </AdminFixedMain>
     );
