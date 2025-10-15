@@ -1,10 +1,10 @@
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { useAdminUserDetailStore } from "../context";
-import { AdminUserProfileContext, useAdminUserProfileStore } from "./context";
-import { ProfileEditMode } from "./profile-edit-mode";
-import { ProfileViewMode } from "./profile-view-mode";
-import { AdminUserProfileStore } from "./store";
+import { AdminUserProfileContext, useAdminUserProfileStore } from "./contexts/profile-context";
+import { ProfileEditView } from "./views/profile-edit-view";
+import { ProfileView } from "./views/profile-view";
+import { AdminUserProfileStore } from "./stores/profile-store";
 
 export default function UserProfilePage() {
     const parentStore = useAdminUserDetailStore();
@@ -23,7 +23,7 @@ function ProfileInner() {
     return (
         <Observer>
             {() => (
-                store.isEditMode ? <ProfileEditMode /> : <ProfileViewMode />
+                store.isEditMode ? <ProfileEditView /> : <ProfileView />
             )}
         </Observer>
     );

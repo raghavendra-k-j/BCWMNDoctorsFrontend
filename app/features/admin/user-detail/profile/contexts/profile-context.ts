@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { AdminUserProfileStore } from "./store";
+import { AdminUserProfileStore } from "../stores/profile-store";
 
 export const AdminUserProfileContext = createContext<AdminUserProfileStore | null>(null);
 

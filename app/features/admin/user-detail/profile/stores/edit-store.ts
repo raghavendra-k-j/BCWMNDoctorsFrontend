@@ -25,12 +25,11 @@ import { InputValue } from "@/ui/utils/input-value";
 import { validateInputValues } from "@/ui/utils/input-value-utils";
 import { makeObservable, observable, runInAction, computed, action } from "mobx";
 import { toast } from "sonner";
-import type { AdminUserProfileStore } from "./store";
+import type { AdminUserProfileStore } from "./profile-store";
 
 export class AdminUserProfileEditStore {
     parentStore: AdminUserProfileStore;
 
-    // Edit form fields
     firstName = new InputValue<string>("");
     lastName = new InputValue<string>("");
     email = new InputValue<string>("");
@@ -47,23 +46,24 @@ export class AdminUserProfileEditStore {
     submitState: DataState<undefined> = DataState.init();
     roles: RoleLookupItem[] = [];
 
-    // Profile photo upload
     isPhotoUploadDialogOpen: boolean = false;
     photoUploadState: DataState<undefined> = DataState.init();
 
     constructor({ parentStore }: { parentStore: AdminUserProfileStore }) {
         this.parentStore = parentStore;
-        this.initFormSchema();
+        this.initializeValidators();
         this.loadData();
         makeObservable(this, {
             isDoctorRoleSelected: computed,
             initLoadState: observable.ref,
             submitState: observable.ref,
+            roles: observable.ref,
             isPhotoUploadDialogOpen: observable,
             photoUploadState: observable.ref,
             openPhotoUploadDialog: action,
             closePhotoUploadDialog: action,
-            handlePhotoUpload: action,
+            uploadPhoto: action,
+            submitForm: action,
         });
     }
 
@@ -80,13 +80,34 @@ export class AdminUserProfileEditStore {
         return this.role.value.type === UserRoleType.DOCTOR;
     }
 
+    private initializeValidators() {
+        this.firstName.validator = (value) => validateNamePart({ value, label: "First Name" });
+        this.lastName.validator = (value) => validateNamePart({ value, label: "Last Name" });
+        this.email.validator = (value) => validateEmail({ value });
+        this.mobile.validator = (value) => validateMobile({ value });
+        this.gender.validator = (value) => validateGender({ value });
+        this.role.validator = (value) => validateRole({ value });
+        this.username.validator = (value) => validateUsername({ value });
+        this.speciality.validator = (value) => validateDoctorSpeciality({
+            value, required: this.isDoctorRoleSelected
+        });
+        this.qualification.validator = (value) => validateDoctorQualification({
+            value, required: this.isDoctorRoleSelected
+        });
+        this.registrationNo.validator = (value) => validateDoctorRegistrationNo({
+            value, required: this.isDoctorRoleSelected
+        });
+        this.careerStartDate.validator = (value) => validateCareerStartDate({
+            value, required: this.isDoctorRoleSelected
+        });
+    }
+
     async loadData() {
         try {
             runInAction(() => {
                 this.initLoadState = DataState.loading();
             });
 
-            // Load roles
             const req = new RolesLookupReq({ searchQuery: null });
             const rolesResult = (await lookupRoles(req)).getOrThrow();
 
@@ -94,8 +115,7 @@ export class AdminUserProfileEditStore {
                 this.roles = rolesResult.items;
             });
 
-            // Populate form with user data
-            this.populateFromUserDetail(this.userDetail);
+            this.populateFormFromUserDetail(this.userDetail);
 
             runInAction(() => {
                 this.initLoadState = DataState.data(undefined);
@@ -109,7 +129,7 @@ export class AdminUserProfileEditStore {
         }
     }
 
-    populateFromUserDetail(userDetail: UserDetail) {
+    private populateFormFromUserDetail(userDetail: UserDetail) {
         this.firstName.set(userDetail.firstName);
         this.lastName.set(userDetail.lastName || "");
         this.username.set(userDetail.username);
@@ -117,18 +137,14 @@ export class AdminUserProfileEditStore {
         this.mobile.set(userDetail.phone?.number || "");
         this.gender.set(userDetail.gender);
 
-        // Find the role from the loaded roles
         const userRole = this.roles.find(r => r.id === userDetail.role.id);
         this.role.set(userRole || null);
 
-        // Populate doctor-specific fields if available
         if (userDetail.doctorDetail) {
             this.qualification.set(userDetail.doctorDetail.qualification);
             this.speciality.set(userDetail.doctorDetail.speciality);
             this.registrationNo.set(userDetail.doctorDetail.registrationNo);
-            // Format date as YYYY-MM-DD for input[type="date"]
-            const date = userDetail.doctorDetail.careerStartDate;
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = userDetail.doctorDetail.careerStartDate.toISOString().split('T')[0];
             this.careerStartDate.set(formattedDate);
         } else {
             this.qualification.set("");
@@ -136,28 +152,6 @@ export class AdminUserProfileEditStore {
             this.registrationNo.set("");
             this.careerStartDate.set("");
         }
-    }
-
-    initFormSchema() {
-        this.firstName.validator = (value) => validateNamePart({ value: value, label: "First Name" });
-        this.lastName.validator = (value) => validateNamePart({ value: value, label: "Last Name" });
-        this.email.validator = (value) => validateEmail({ value: value });
-        this.mobile.validator = (value) => validateMobile({ value: value });
-        this.gender.validator = (value) => validateGender({ value: value });
-        this.role.validator = (value) => validateRole({ value: value });
-        this.username.validator = (value) => validateUsername({ value: value });
-        this.speciality.validator = (value) => validateDoctorSpeciality({
-            value: value, required: this.isDoctorRoleSelected
-        });
-        this.qualification.validator = (value) => validateDoctorQualification({
-            value: value, required: this.isDoctorRoleSelected
-        });
-        this.registrationNo.validator = (value) => validateDoctorRegistrationNo({
-            value: value, required: this.isDoctorRoleSelected
-        });
-        this.careerStartDate.validator = (value) => validateCareerStartDate({
-            value: value, required: this.isDoctorRoleSelected
-        });
     }
 
     openPhotoUploadDialog() {
@@ -172,7 +166,7 @@ export class AdminUserProfileEditStore {
         });
     }
 
-    async handlePhotoUpload(photoBlob: Blob) {
+    async uploadPhoto(photoBlob: Blob) {
         try {
             runInAction(() => {
                 this.photoUploadState = DataState.loading();
@@ -191,10 +185,8 @@ export class AdminUserProfileEditStore {
 
             toast.success("Profile photo uploaded successfully!");
 
-            // Reload user detail to get updated photo
             await this.parentStore.parentStore.loadUserDetail();
 
-            // Close dialog
             this.closePhotoUploadDialog();
         }
         catch (error) {
@@ -211,9 +203,11 @@ export class AdminUserProfileEditStore {
             this.firstName, this.lastName, this.email, this.mobile,
             this.gender, this.role, this.username,
         ];
+
         if (this.isDoctorRoleSelected) {
             fields.push(this.speciality, this.qualification, this.registrationNo, this.careerStartDate);
         }
+
         const isValid = validateInputValues(fields);
         if (!isValid) return;
 
@@ -221,6 +215,7 @@ export class AdminUserProfileEditStore {
             runInAction(() => {
                 this.submitState = DataState.loading();
             });
+
             const req = new UpdateUserReq({
                 userId: this.userId,
                 firstName: this.firstName.value,
@@ -235,16 +230,17 @@ export class AdminUserProfileEditStore {
                 registrationNo: this.registrationNo.value || null,
                 careerStartDate: this.careerStartDate.value || null,
             });
+
             (await updateUser(req)).getOrThrow();
+
             runInAction(() => {
                 this.submitState = DataState.data(undefined);
             });
+
             toast.success("User profile updated successfully!");
 
-            // Reload parent user detail to reflect changes
             await this.parentStore.parentStore.loadUserDetail();
 
-            // Exit edit mode
             this.parentStore.exitEditMode();
         }
         catch (error) {

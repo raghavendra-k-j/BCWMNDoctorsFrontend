@@ -45,6 +45,17 @@ export class DoctorDetail {
         this.careerStartDate = props.careerStartDate;
     }
 
+    get yearsOfExperience(): number {
+        const now = new Date();
+        let years = now.getFullYear() - this.careerStartDate.getFullYear();
+        const m = now.getMonth() - this.careerStartDate.getMonth();
+        if (m < 0 || (m === 0 && now.getDate() < this.careerStartDate.getDate())) {
+            years--;
+        }
+        return years >= 0 ? years : 0;
+    }
+
+
     static fromJson(json: JsonObject): DoctorDetail {
         return new DoctorDetail({
             qualification: json.qualification,
