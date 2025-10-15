@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { UserAvailabilityContext } from "./context";
 import { UserAvailabilityStore } from "./store";
-import { AvailabilityContentRedesign } from "../components/availability-tab-redesign";
+import { AvailabilityContent } from "./availability-content";
 import { useAdminUserDetailStore } from "../context";
 
 export default function UserAvailabilityPage() {
@@ -21,8 +21,8 @@ export default function UserAvailabilityPage() {
 
 function PageInner() {
     return (
-        <div>
-            <AvailabilityContentRedesign />
+        <div className="overflow-y-auto">
+            <AvailabilityContent />
         </div>
     );
 }
