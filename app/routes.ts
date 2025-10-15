@@ -55,9 +55,14 @@ export default [
                 route("settings", "./features/admin/settings/page.tsx"),
                 route("my-availability", "./features/admin/my-availability/page.tsx"),
                 route("email-config", "./features/email_template/email_config.tsx"),
-                route("email-temp", "./features/email_template/email_temp_page.tsx")
+                route("email-temp", "./features/email_template/email_temp_page.tsx"),
+                route("email-templates", "./features/admin/email-templates/page.tsx"),
+                route("email-template/:id/edit", "./features/admin/upsert-email-template/page.tsx"),
+                route("new-template", "./features/new-template/page.tsx")
             ])
         ])
     ]),
     route("*", "./features/site/not-found/page.tsx")
 ] satisfies RouteConfig;
+
+
