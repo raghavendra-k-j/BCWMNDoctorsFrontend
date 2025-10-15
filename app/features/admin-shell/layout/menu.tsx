@@ -1,6 +1,7 @@
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
 import { Home, Plus, CalendarDays, Calendar, Clock, User, Users, Shield, Building, Settings, LogOut } from "lucide-react";
+import { UserRoundCog } from 'lucide-react';
 import { NavLink } from "react-router";
 import styles from "./styles.module.css";
 
@@ -15,6 +16,10 @@ export function AdminMenuList() {
                 <NavLinkItem to="/admin/appointments" label="All Appointments" icon={Calendar} />
                 <NavLinkItem to="/admin/availability-calendar" label="Practitioners Calendar" icon={Clock} />
                 <NavLinkItem to="/admin/my-availability" label="My Availability" icon={Calendar} />
+            </NavSection>
+            <NavSeparator />
+            <NavSection label="Facilities">
+                <NavLinkItem to="/admin/facility" label="Facility" icon={UserRoundCog} />
             </NavSection>
             <NavSeparator />
             <NavSection label="Patients">
