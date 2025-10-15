@@ -156,3 +156,18 @@ export async function queryEmailTemplates(
         }, 500); // simulate network delay
     });
 }
+
+/**
+ * Get a single email template by id from the mock store.
+ */
+export async function getEmailTemplate(id: number): Promise<ResEither<AppError, EmailTemplateListItem>> {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            const tpl = mockTemplates.find((t) => t.id === id);
+            if (!tpl) {
+                return resolve(ResEither.error(new AppError({ message: 'Not found', description: 'Email template not found' })));
+            }
+            resolve(ResEither.data(tpl));
+        }, 300);
+    });
+}

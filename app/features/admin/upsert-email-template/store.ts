@@ -4,7 +4,8 @@ import { EmailTemplateUseCase } from "@/domain/common/models/email-template-use-
 import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
 import { validateInputValues } from "@/ui/utils/input-value-utils";
-import { computed, makeObservable, observable } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
+import { getEmailTemplate } from "@/domain/common/services/email-templates-service";
 import type { NavigateFunction } from "react-router";
 import { toast } from "sonner";
 
@@ -49,21 +50,38 @@ export class AdminUpsertEmailTemplateStore {
         // Mock loading template data
         try {
             this.initLoadState = DataState.loading();
-            
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 500));
-            
-            // Mock data - in real app, fetch from service
-            this.useCase.value = EmailTemplateUseCase.REGISTRATION_CONFIRMATION_PATIENT;
-            this.subject.value = "Welcome to Our Platform";
-            this.body.value = "<p>Hi {{user_name}},</p><p>Welcome to our platform!</p>";
-            this.status.value = EmailTemplateStatus.ACTIVE;
-            
-            this.initLoadState = DataState.data(undefined);
+
+            if (!this.templateId) {
+                // nothing to load
+                runInAction(() => {
+                    this.initLoadState = DataState.data(undefined);
+                });
+                return;
+            }
+
+            const res = await getEmailTemplate(this.templateId);
+            if (res.isError()) {
+                runInAction(() => {
+                    this.initLoadState = DataState.error(res.getError());
+                });
+                return;
+            }
+
+            const tpl = res.getData();
+            runInAction(() => {
+                // map values into InputValue wrappers
+                this.useCase.value = tpl.useCase;
+                this.subject.value = tpl.subject;
+                this.body.value = tpl.body;
+                this.status.value = tpl.status;
+                this.initLoadState = DataState.data(undefined);
+            });
         }
         catch (error) {
             const appError = AppError.fromAny(error);
-            this.initLoadState = DataState.error(appError);
+            runInAction(() => {
+                this.initLoadState = DataState.error(appError);
+            });
         }
     }
 
