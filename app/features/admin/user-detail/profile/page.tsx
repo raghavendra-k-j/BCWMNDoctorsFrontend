@@ -2,7 +2,7 @@ import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { useAdminUserDetailStore } from "../context";
 import { AdminUserProfileContext, useAdminUserProfileStore } from "./context";
-import { ProfileEditMode } from "./profile-edit-mode'";
+import { ProfileEditMode } from "./profile-edit-mode";
 import { ProfileViewMode } from "./profile-view-mode";
 import { AdminUserProfileStore } from "./store";
 
