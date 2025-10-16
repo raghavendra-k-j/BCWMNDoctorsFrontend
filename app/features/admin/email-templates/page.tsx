@@ -69,7 +69,6 @@ function TemplatesTable() {
       cellRenderFn: (template) => (
         <TwoColCell
           primaryText={template.useCase.label}
-          secondaryText={template.useCase.description}
         />
       ),
       width: { kind: "fixed", value: 220, min: 180 },
