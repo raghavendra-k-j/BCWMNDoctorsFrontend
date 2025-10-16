@@ -5,9 +5,17 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import { Label } from "@/ui/components/label";
+import { Textarea } from "@/ui/components/textarea";
+
 
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/ui/components/select";
 import { Field } from "@/ui/components/field";
+import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { SearchInput } from "@/ui/components/search-input";
+import { SaveButton } from "@/features/shared/components/button/save-button";
+import { UserRoundCog } from "lucide-react";
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 
 export default function FacilitiesPage() {
     const storeRef = React.useRef<FacilitiesStore | null>(null);
@@ -53,14 +61,17 @@ export default function FacilitiesPage() {
 
 
     return (
-       
         <FacilitiesContext.Provider value={storeRef.current}>
-            <main className="max-w-7xl mx-auto p-6 space-y-6">
-                <div className="flex items-center justify-between mb-6">
-                    <div>
-                        <h1 className="text-3xl font-bold text-strong">Facilities</h1>
-                        <p className="text-secondary mt-1">View and manage all facilities</p>
-                    </div>
+            <AdminFixedMain>
+                <div>
+                    <AdminHeaderContainer>
+                        <AdminPageTitle title="Users" icon={UserRoundCog} />
+                        <div className="flex items-center gap-3">
+                            <SaveButton
+                                text="Save User"
+                            />
+                        </div>
+                    </AdminHeaderContainer>
                 </div>
             
             <div className="w-full">
@@ -72,7 +83,7 @@ export default function FacilitiesPage() {
                         {/* Facility Name */}
                         <div>
                             <Field>
-                                <Label>Facility Name</Label>
+                                <Label>Facility Name <span className="text-red-500">*</span></Label>
                                 <Input
                                     {...register("facility_name", { required: "Facility name is required" })}
                                     placeholder="Rangadore Memorial Hospital"
@@ -83,30 +94,7 @@ export default function FacilitiesPage() {
                             </Field>
                         </div>
 
-                        {/* Facility Type */}
-                        {/*
-                        <div>
-                             <Field>
-                                <Label>Facility Type</Label>
-                                <Select
-                                    onValueChange={(value) =>
-                                    register("facility_type").onChange({ target: { value } })
-                                    }
-                                    defaultValue="Hospital"
-                                >
-                                    <SelectTrigger>
-                                    <SelectValue placeholder="Select Type" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                    <SelectItem value="Clinic">Clinic</SelectItem>
-                                    <SelectItem value="Hospital">Hospital</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                {errors.facility_type && (
-                                    <p className="text-red-500 text-sm">{errors.facility_type.message}</p>
-                                )}
-                            </Field> 
-                        </div>*/}
+                        
 
                         {/* Facility Logo */}
                         <div>
@@ -121,15 +109,18 @@ export default function FacilitiesPage() {
                     <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
                         <div>
                             <Field>
-                                <Label>Address Line 1</Label>
-                                <Input
-                                {...register("address_line1", { required: "Address is required" })}
-                                placeholder="123 MG Road"
+                                <Label>
+                                    Address Line 1 <span className="text-red-500">*</span>
+                                </Label>
+                                <Textarea
+                                    {...register("address_line1", { required: "Address is required" })}
+                                    placeholder="123 MG Road"
+                                    rows={2} // you can adjust number of rows as needed
                                 />
                                 {errors.address_line1 && (
-                                <p className="text-red-500 text-sm">{errors.address_line1.message}</p>
+                                    <p className="text-red-500 text-sm">{errors.address_line1.message}</p>
                                 )}
-                            </Field>
+                                </Field>
                         </div>
                         <div>
                             <Field>
@@ -143,7 +134,7 @@ export default function FacilitiesPage() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <Field>
-                                <Label>City</Label>
+                                <Label>City <span className="text-red-500">*</span></Label>
                                 <Input
                                     {...register("city", { required: "City is required" })}
                                     placeholder="Bangalore"
@@ -156,7 +147,7 @@ export default function FacilitiesPage() {
 
                         <div>
                             <Field>
-                                <Label>State</Label>
+                                <Label>State <span className="text-red-500">*</span></Label>
                                 <Input
                                     {...register("state", { required: "State is required" })}
                                     placeholder="Karnataka"
@@ -169,7 +160,7 @@ export default function FacilitiesPage() {
 
                         <div>
                             <Field>
-                                <Label>Pincode</Label>
+                                <Label>Pincode <span className="text-red-500">*</span></Label>
                                 <Input
                                     {...register("pincode", {
                                     required: "Pincode is required",
@@ -188,13 +179,13 @@ export default function FacilitiesPage() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <Field>
-                                <Label>Country</Label>
+                                <Label>Country <span className="text-red-500">*</span></Label>
                                 <Input {...register("country")} placeholder="India" />
                             </Field>
                         </div>
                         <div>
                             <Field>
-                                <Label>Contact Number</Label>
+                                <Label>Contact Number <span className="text-red-500">*</span></Label>
                                 <Input
                                 {...register("contact_number", {
                                     pattern: { value: /^[0-9+\-\s]{10,15}$/, message: "Invalid contact number" },
@@ -209,7 +200,7 @@ export default function FacilitiesPage() {
 
                         <div>
                             <Field>
-                                <Label>Email</Label>
+                                <Label>Email <span className="text-red-500">*</span></Label>
                                 <Input
                                 {...register("email", {
                                     pattern: { value: /^\S+@\S+$/i, message: "Invalid email" },
@@ -297,7 +288,7 @@ export default function FacilitiesPage() {
 
                 </div>
         </div>
-    </main>
+    </AdminFixedMain>
 </FacilitiesContext.Provider>
     );
 }
