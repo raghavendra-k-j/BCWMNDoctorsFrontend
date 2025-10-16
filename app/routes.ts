@@ -54,7 +54,8 @@ export default [
                 route("patients", "./features/admin/patients/page.tsx"),
                 route("facilities", "./features/admin/facilities/page.tsx"),
                 route("slots", "./features/admin/slots/page.tsx"),
-                route("new-appointment", "./features/admin/new-appointment/page.tsx"),
+                route("new-appt", "./features/admin/new-appt/page.tsx"),
+                route("new-patient", "./features/admin/new-patient/page.tsx"),
                 route("settings", "./features/admin/settings/shell.tsx", [
                     index("./features/admin/settings/redirect.tsx"),
                     route("general", "./features/admin/general-settings/page.tsx"),
