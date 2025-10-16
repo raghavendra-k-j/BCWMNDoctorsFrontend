@@ -1,34 +1,38 @@
 import React from "react";
-import { Baby, Heart, Flower, Sparkles, Calendar, Activity, User, Clock, Droplets } from "lucide-react";
+import { HeartPulse, Baby, Stethoscope, Calendar, Activity, Droplets, UserRound, Flame, Heart, Dumbbell, Sparkles } from "lucide-react";
 import { SectionHeader } from "./section-header";
 import { useSiteHomeStore } from "../context";
+import { SECTION_ID_SERVICES } from "../const";
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
-  Heart,
-  Flower,
+  HeartPulse,
   Baby,
+  Stethoscope,
   Calendar,
-  Droplets,
-  User,
   Activity,
+  Droplets,
+  UserRound,
+  Flame,
+  Heart,
+  Dumbbell,
   Sparkles,
 };
 
 export function ServicesGrid() {
   const { services } = useSiteHomeStore();
   return (
-    <section id="services" className="py-12 lg:py-16 bg-gradient-to-b from-white via-slate-50 to-white">
+    <section id={SECTION_ID_SERVICES} className="py-12 lg:py-16 bg-gradient-to-b from-white via-slate-50 to-white">
       <div className="container mx-auto px-4">
         <SectionHeader
           badgeIcon={Sparkles}
-          badgeText="Our Specialities"
+          badgeText="What We Treat"
           badgeBgGradient="from-indigo-100 to-purple-100"
           badgeTextColor="text-indigo-800"
           badgeBorderColor="border-indigo-200"
           badgeIconColor="text-indigo-600"
-          title="Comprehensive Women's Healthcare"
+          title="Complete Women's Healthcare Services"
           titleGradient="from-slate-800 via-indigo-800 to-purple-800"
-          subtitle="From fertility to menopause, we provide specialized care for every stage of a woman's health journey"
+          subtitle="Expert care for every health concern—from pregnancy and fertility to hormonal health and beyond"
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
@@ -74,7 +78,7 @@ export function ServicesGrid() {
                     <h3 className="text-lg font-bold text-slate-800 leading-tight">
                       {title}
                     </h3>
-                    <p className="text-sm text-slate-700 leading-relaxed">
+                    <p className="text-base text-slate-700 leading-relaxed">
                       {description}
                     </p>
                   </div>

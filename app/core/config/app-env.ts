@@ -5,6 +5,21 @@ export type AppEnvProps = {
     brandLogoName: string;
     brandName: string;
     apiUrl: string;
+    developerBrandingName: string;
+    developerBrandingURL: string;
+    defaultContactEmail: string;
+    legalLinks: {
+        privacyPolicy: string;
+        termsOfService: string;
+        refundPolicy: string;
+    };
+    address: {
+        line1: string;
+        line2: string;
+        city: string;
+        state: string;
+        pincode: string;
+    };
 };
 
 let _appEnv: AppEnvProps | null = null;
@@ -29,6 +44,11 @@ export const appEnv = {
     get brandName() { return ensureEnv().brandName; },
     get brandLogoName() { return ensureEnv().brandLogoName; },
     get apiUrl() { return ensureEnv().apiUrl; },
+    get developerBrandingName() { return ensureEnv().developerBrandingName; },
+    get developerBrandingURL() { return ensureEnv().developerBrandingURL; },
+    get defaultContactEmail() { return ensureEnv().defaultContactEmail; },
+    get legalLinks() { return ensureEnv().legalLinks; },
+    get address() { return ensureEnv().address; },
     get toProps() { return { ...ensureEnv() }; },
 };
 

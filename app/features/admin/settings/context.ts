@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
-import { SettingsStore } from "./store";
+import { AdminSettingsStore } from "./store";
 
-export const SettingsContext = createContext<SettingsStore | null>(null);
+export const AdminSettingsContext = createContext<AdminSettingsStore | null>(null);
 
-export const useSettingsStore = () => {
-    const store = useContext(SettingsContext);
+export const useAdminSettingsStore = () => {
+    const store = useContext(AdminSettingsContext);
     if (!store) {
-        throw new Error("useSettingsStore must be used within a SettingsContext.Provider");
+        throw new Error("useAdminSettingsStore must be used within a AdminSettingsContext.Provider");
     }
     return store;
 };

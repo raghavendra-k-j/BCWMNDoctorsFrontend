@@ -1,5 +1,5 @@
 import React from "react";
-import type { ColumnDef } from "./data-table-models";
+import type { ColumnDef, RowClickCallback } from "./data-table-models";
 import { DataTableLoader } from "./data-table-state-views";
 import { action, computed, makeObservable, observable } from "mobx";
 
@@ -14,6 +14,7 @@ export class DataTableStore<T = any> {
     errorRenderFn: (error: Error) => React.ReactNode;
     loadingRenderFn: () => React.ReactNode;
     emptyRenderFn: () => React.ReactNode;
+    onRowClick?: RowClickCallback<T>;
     hiddenColumnsIds: Set<string>;
 
     constructor(params: {
@@ -27,6 +28,7 @@ export class DataTableStore<T = any> {
         errorRenderFn: (error: Error) => React.ReactNode;
         loadingRenderFn?: () => React.ReactNode;
         emptyRenderFn: () => React.ReactNode;
+        onRowClick?: RowClickCallback<T>;
     }) {
         this.columns = params.columns;
         this.isInit = params.isInit;
@@ -38,6 +40,7 @@ export class DataTableStore<T = any> {
         this.errorRenderFn = params.errorRenderFn;
         this.loadingRenderFn = params.loadingRenderFn || (() => React.createElement(DataTableLoader));
         this.emptyRenderFn = params.emptyRenderFn;
+        this.onRowClick = params.onRowClick;
         const hiddenColumns = new Set<string>();
         this.columns.forEach(col => {
             if (col.hidden === true) {

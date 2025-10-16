@@ -9,9 +9,6 @@ export default [
     layout("./features/app-shell/shell.tsx", [
         layout("./features/site-shell/shell.tsx", [
             index("./features/site/home/page.tsx"),
-            route("about", "./features/site/about/page.tsx"),
-            route("contact", "./features/site/contact/page.tsx"),
-            route("services", "./features/site/services/page.tsx"),
             route("design", "./features/design/shell/shell.tsx", [
                 route("button", "./features/design/button/page.tsx"),
                 route("input", "./features/design/input/page.tsx"),
@@ -58,7 +55,13 @@ export default [
                 route("facilities", "./features/admin/facilities/page.tsx"),
                 route("slots", "./features/admin/slots/page.tsx"),
                 route("new-appointment", "./features/admin/new-appointment/page.tsx"),
-                route("settings", "./features/admin/settings/page.tsx"),
+                route("settings", "./features/admin/settings/shell.tsx", [
+                    index("./features/admin/settings/redirect.tsx"),
+                    route("general", "./features/admin/general-settings/page.tsx"),
+                    route("consultation-hours", "./features/admin/consultation-hours/page.tsx"),
+                    route("notification-templates", "./features/admin/notification-templates/page.tsx")
+                ]),
+
                 route("my-availability", "./features/admin/my-availability/page.tsx"),
                 route("template", "./features/admin/template/page.tsx")
             ])

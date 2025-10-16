@@ -1,27 +1,61 @@
+import { getContactInfo, getDoctors, getHomePageMeta, getServices, getTestimonials } from "@/domain/site/services/site-service";
 import React from "react";
-import { SiteHomeContext } from "./context";
-import { SiteHomeStore } from "./store";
-import { Navbar } from "./components/navbar";
-import { HeroView } from "./components/hero-view";
-import { ServicesGrid } from "./components/services-grid";
+import type { Route } from "./+types/page";
 import { DoctorsList } from "./components/doctors-list";
-import { Testimonials } from "./components/testimonials";
 import { Footer } from "./components/footer";
+import { HeroView } from "./components/hero-view";
+import { Navbar } from "./components/navbar";
+import { ServicesGrid } from "./components/services-grid";
+import { SiteHomeContext, useSiteHomeStore } from "./context";
+import { SiteHomeStore } from "./store";
 
-export default function SiteHomePage() {
+export async function loader() {
+  const [doctorsResult, contactInfoResult, servicesResult, testimonialsResult, homePageMetaResult] = await Promise.all([
+    getDoctors(),
+    getContactInfo(),
+    getServices(),
+    getTestimonials(),
+    getHomePageMeta()
+  ]);
+  const doctors = doctorsResult.getOrThrow();
+  const contactInfo = contactInfoResult.getOrThrow();
+  const services = servicesResult.getOrThrow();
+  const testimonials = testimonialsResult.getOrThrow();
+  const homePageMeta = homePageMetaResult.getOrThrow();
+
+  return {
+    doctors,
+    contactInfo,
+    services,
+    testimonials,
+    homePageMeta
+  };
+}
+
+export default function SiteHomePage({ loaderData }: Route.ComponentProps) {
   const storeRef = React.useRef<SiteHomeStore | null>(null);
-  if (!storeRef.current) storeRef.current = new SiteHomeStore();
+  if (!storeRef.current) {
+    storeRef.current = new SiteHomeStore(loaderData);
+  }
 
   return (
     <SiteHomeContext.Provider value={storeRef.current}>
-      <div className="h-screen bg-gradient-to-b from-indigo-50 via-white to-purple-50 text-slate-900 overflow-y-auto" style={{scrollBehavior: 'smooth'}}>
-        <Navbar />
-        <HeroView />
-        <ServicesGrid />
-        <DoctorsList />
-        <Testimonials />
-        <Footer />
-      </div>
+      <PageInner />
     </SiteHomeContext.Provider>
   );
+}
+
+function PageInner() {
+  const store = useSiteHomeStore();
+  return (<>
+    <title>{store.homePageMeta.pageTitle}</title>
+    <meta name="description" content={store.homePageMeta.homePageDescription} />
+    <div className="h-screen overflow-y-auto" style={{ scrollBehavior: 'smooth' }}>
+      <Navbar />
+      <HeroView />
+      <ServicesGrid />
+      <DoctorsList />
+      <Footer />
+    </div>
+  </>);
 }

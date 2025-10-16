@@ -7,6 +7,8 @@ export type AutoColumnWidth = { kind: "auto"; min?: number; max?: number };
 
 export type ColumnWidth = FixedColumnWidth | FlexColumnWidth | AutoColumnWidth;
 
+export type RowClickCallback<T = any> = (row: T, index: number) => void;
+
 
 export interface ColumnDef<T = any> {
     id: ColumnId;

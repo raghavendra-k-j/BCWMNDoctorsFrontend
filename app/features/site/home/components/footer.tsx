@@ -1,10 +1,11 @@
-import { Mail, Phone, MapPin, Heart, Stethoscope, Shield } from "lucide-react";
+import { Heart, Mail, MapPin, Phone, Shield, Stethoscope } from "lucide-react";
+import { appEnv } from "../../../../core/config/app-env";
 import { useSiteHomeStore } from "../context";
+import { SECTION_ID_DOCTORS, SECTION_ID_SERVICES } from "../const";
 
-export function Footer() {
-  const { contactInfo } = useSiteHomeStore();
+function FooterBackground() {
   return (
-    <footer className="relative bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 text-slate-300 py-12 overflow-hidden">
+    <>
       <div className="absolute inset-0 opacity-10">
         <div className="absolute inset-0" style={{
           backgroundImage: `
@@ -32,78 +33,108 @@ export function Footer() {
         <Stethoscope size={40} className="absolute top-2/3 left-1/3 text-blue-300" />
         <Shield size={46} className="absolute top-1/4 right-1/4 text-green-300" />
       </div>
+    </>
+  );
+}
+
+function FooterAbout() {
+  return (
+    <div>
+      <h3 className="text-lg font-semibold text-white mb-3">About {appEnv.brandName}</h3>
+      <p className="text-sm leading-relaxed">
+        Leading maternity and women's healthcare center providing comprehensive care
+        from preconception to postpartum. Committed to excellence in obstetric and
+        gynecological services.
+      </p>
+    </div>
+  );
+}
+
+function FooterContact() {
+  const { contactInfo } = useSiteHomeStore();
+  return (
+    <div>
+      <h3 className="text-lg font-semibold text-white mb-3">Contact Us</h3>
+      <div className="space-y-3">
+        <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-lg p-3 hover:bg-white/15 transition-colors">
+          <Mail size={18} className="text-blue-400 flex-shrink-0" />
+          <a href={`mailto:${appEnv.defaultContactEmail}`} className="hover:text-white transition-colors text-sm">
+            {appEnv.defaultContactEmail}
+          </a>
+        </div>
+        <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-lg p-3 hover:bg-white/15 transition-colors">
+          <Phone size={18} className="text-blue-400 flex-shrink-0" />
+          <a href={`tel:${contactInfo.contactPhone}`} className="hover:text-white transition-colors text-sm">
+            {contactInfo.contactPhone.slice(1)}
+          </a>
+        </div>
+        <div className="flex items-start gap-3 bg-white/10 backdrop-blur-sm rounded-lg p-3 hover:bg-white/15 transition-colors">
+          <MapPin size={18} className="text-blue-400 flex-shrink-0 mt-0.5" />
+          <div className="text-sm">
+            <div>{appEnv.address.line1}</div>
+            <div>{appEnv.address.line2}</div>
+            <div>{appEnv.address.city}, {appEnv.address.state} {appEnv.address.pincode}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FooterQuickLinks() {
+  const { contactInfo } = useSiteHomeStore();
+  return (
+    <div>
+      <h3 className="text-lg font-semibold text-white mb-3">Quick Links</h3>
+      <div className="space-y-2 mb-4">
+        <a href={`#${SECTION_ID_SERVICES}`} className="block text-sm hover:text-white transition-colors">Our Services</a>
+        <a href={`#${SECTION_ID_DOCTORS}`} className="block text-sm hover:text-white transition-colors">Our Doctors</a>
+      </div>
+
+      <a
+        href={`tel:${contactInfo.bookingPhone}`}
+        className="inline-flex flex-col items-center gap-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-8 py-3 rounded-lg text-base font-medium transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+      >
+        <div className="flex items-center gap-2">
+          <Phone size={18} className="flex-shrink-0" />
+          <span>Call us to book</span>
+        </div>
+        <div className="text-base font-bold">{contactInfo.bookingPhone.slice(1)}</div>
+      </a>
+    </div>
+  );
+}
+
+function FooterCopyright() {
+  return (
+    <div className="border-t border-slate-700 pt-6">
+      <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+        <div className="text-sm">
+          <p>© {new Date().getFullYear()} {appEnv.brandName}. All rights reserved.</p>
+          <p className="text-slate-400 mt-1">Designed and developed by <a href={appEnv.developerBrandingURL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">{appEnv.developerBrandingName}</a></p>
+        </div>
+        <div className="flex gap-6 text-sm">
+          <a href={appEnv.legalLinks.privacyPolicy} className="hover:text-white transition-colors">Privacy Policy</a>
+          <a href={appEnv.legalLinks.termsOfService} className="hover:text-white transition-colors">Terms of Service</a>
+          <a href={appEnv.legalLinks.refundPolicy} className="hover:text-white transition-colors">Refund Policy</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Footer() {
+  const { contactInfo } = useSiteHomeStore();
+  return (
+    <footer className="relative bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 text-slate-300 py-12 overflow-hidden">
+      <FooterBackground />
       <div className="relative z-10 container mx-auto px-4">
         <div className="grid md:grid-cols-3 gap-8 mb-8">
-          <div>
-            <h3 className="text-lg font-semibold text-white mb-3">About Aryamba</h3>
-            <p className="text-sm leading-relaxed">
-              Leading maternity and women's healthcare center providing comprehensive care
-              from preconception to postpartum. Committed to excellence in obstetric and
-              gynecological services.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold text-white mb-3">Contact Us</h3>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-lg p-3 hover:bg-white/15 transition-colors">
-                <Mail size={18} className="text-blue-400 flex-shrink-0" />
-                <a href={`mailto:${contactInfo.email}`} className="hover:text-white transition-colors text-sm">
-                  {contactInfo.email}
-                </a>
-              </div>
-              <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-lg p-3 hover:bg-white/15 transition-colors">
-                <Phone size={18} className="text-blue-400 flex-shrink-0" />
-                <a href={`tel:${contactInfo.contactPhone}`} className="hover:text-white transition-colors text-sm">
-                  {contactInfo.contactPhone.slice(1)}
-                </a>
-              </div>
-              <div className="flex items-start gap-3 bg-white/10 backdrop-blur-sm rounded-lg p-3 hover:bg-white/15 transition-colors">
-                <MapPin size={18} className="text-blue-400 flex-shrink-0 mt-0.5" />
-                <div className="text-sm">
-                  <div>{contactInfo.address.line1}</div>
-                  <div>{contactInfo.address.line2}</div>
-                  <div>{contactInfo.address.city}, {contactInfo.address.state} {contactInfo.address.pincode}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold text-white mb-3">Quick Links</h3>
-            <div className="space-y-2 mb-4">
-              <a href="#about" className="block text-sm hover:text-white transition-colors">About Us</a>
-              <a href="#services" className="block text-sm hover:text-white transition-colors">Our Services</a>
-              <a href="#doctors" className="block text-sm hover:text-white transition-colors">Our Doctors</a>
-              <a href="#testimonials" className="block text-sm hover:text-white transition-colors">Patient Stories</a>
-              <a href="/admin-login" className="block text-sm hover:text-white transition-colors">Admin Login</a>
-            </div>
-
-            <a
-              href={`tel:${contactInfo.bookingPhone}`}
-              className="inline-flex flex-col items-center gap-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-8 py-3 rounded-lg text-base font-medium transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
-            >
-              <div className="flex items-center gap-2">
-                <Phone size={18} className="flex-shrink-0" />
-                <span>Call us to book</span>
-              </div>
-              <div className="text-base font-bold">{contactInfo.bookingPhone.slice(1)}</div>
-            </a>
-          </div>
+          <FooterAbout />
+          <FooterContact />
+          <FooterQuickLinks />
         </div>
-
-        <div className="border-t border-slate-700 pt-6">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="text-sm">
-              <p>© 2025 Aryamba. All rights reserved.</p>
-              <p className="text-slate-400 mt-1">Designed and developed by Blue Crimson</p>
-            </div>
-            <div className="flex gap-6 text-sm">
-              <a href="#terms" className="hover:text-white transition-colors">Terms of Service</a>
-              <a href="#privacy" className="hover:text-white transition-colors">Privacy Policy</a>
-            </div>
-          </div>
-        </div>
+        <FooterCopyright />
       </div>
     </footer>
   );

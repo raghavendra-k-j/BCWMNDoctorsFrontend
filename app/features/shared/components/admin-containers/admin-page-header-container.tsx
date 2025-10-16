@@ -15,3 +15,12 @@ export function AdminFlexHeaderContainer({ children, className }: { children: Re
         </div>
     );
 }
+
+
+export function AdminFlexHeaderTitleContainer({ children, className }: { children: React.ReactNode; className?: string }) {
+    return (
+        <div className={cn("flex items-center px-6 py-2 min-h-[52px]", className)}>
+            {children}
+        </div>
+    );
+}
