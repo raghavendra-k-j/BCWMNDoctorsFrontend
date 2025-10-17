@@ -58,7 +58,7 @@ export default [
                 route("sms-config","./features/email_template/SMSConfigurationForm.tsx"),
                 route("whatsapp-config","./features/email_template/WhatsappConfigurationForm.tsx"),
                 route("email-temp", "./features/email_template/email_temp_page.tsx"),
-                route("email-templates", "./features/admin/email-templates/page.tsx"),
+                route("email-templates", "./features/admin/email-template-new/page.tsx"),
                 route("email-template/:id/edit", "./features/admin/upsert-email-template/page.tsx"),
                 route("new-template", "./features/new-template/page.tsx"),
                  route("email-list", "./features/admin/notifications_list/page.tsx"),
