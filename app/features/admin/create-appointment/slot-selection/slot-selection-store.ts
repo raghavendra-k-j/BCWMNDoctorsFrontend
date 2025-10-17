@@ -6,12 +6,15 @@ import { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-it
 import { debounce } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
-import type { SelectedSlot } from "../models/selected-slot";
 import { toast } from "sonner";
-
+import type { SelectedSlot } from "../models/selected-slot";
+import type { AdminNewAppointmentStore } from "../store";
+import { CurrentView } from "../models/current-view";
 
 
 export class SlotSelectionStore {
+
+    parentStore: AdminNewAppointmentStore;
 
     searchQuery: string = '';
     currentPage: number = 1;
@@ -26,7 +29,8 @@ export class SlotSelectionStore {
 
     private debouncedLoadSlots: () => void;
 
-    constructor() {
+    constructor({ parentStore }: { parentStore: AdminNewAppointmentStore }) {
+        this.parentStore = parentStore;
         makeObservable(this, {
             searchQuery: observable,
             currentPage: observable,
@@ -65,7 +69,7 @@ export class SlotSelectionStore {
         return this.slotsListState.value ?? null;
     }
 
-    get slotsList(): DoctorWithSlots[] {
+    get doctorList(): DoctorWithSlots[] {
         return this.slotsQueryRes?.items ?? [];
     }
 
@@ -92,7 +96,7 @@ export class SlotSelectionStore {
         this.loadDoctors();
     }
 
-    selectPatient(patient: PatientLookupItem) {
+    selectPatient(patient: PatientLookupItem | null) {
         this.selectedPatient = patient;
     }
 
@@ -104,10 +108,24 @@ export class SlotSelectionStore {
         this.isPatientDrawerOpen = false;
     }
 
-    selectSlot(item: DoctorWithSlots, slot: SlotItem): SelectedSlot {
+    selectSlot(item: DoctorWithSlots, slot: SlotItem) {
         this.selectedSlot = { item, slot };
-        return this.selectedSlot;
     }
+
+    isSelectedSlot(item: DoctorWithSlots, slot: SlotItem) {
+        if (!this.selectedSlot) {
+            return false;
+        }
+        return this.selectedSlot.item.doctor.id === item.doctor.id && this.selectedSlot.slot.id === slot.id;
+    }
+
+    isSelectedDoctor(item: DoctorWithSlots) {
+        if (!this.selectedSlot) {
+            return false;
+        }
+        return this.selectedSlot.item.doctor.id === item.doctor.id;
+    }
+
 
     handlePatientDrawerOpenChange(open: boolean): void {
         this.isPatientDrawerOpen = open;
@@ -139,4 +157,9 @@ export class SlotSelectionStore {
             });
         }
     }
+
+    gotoNextStep(): void {
+        this.parentStore.changeView(CurrentView.CONSULATION_DETAILS);
+    }
+
 }

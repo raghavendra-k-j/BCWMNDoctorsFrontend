@@ -34,12 +34,12 @@ function VisitDetailsViewInner() {
 
     const handleContinue = () => {
         if (store.isValid()) {
-            appointmentStore.changeView(CurrentView.REVIEW);
+            appointmentStore.changeView(CurrentView.REVIEW_AND_CONFIRM);
         }
     };
 
     const handleBack = () => {
-        appointmentStore.changeView(CurrentView.SLOT_SELECTION);
+        appointmentStore.changeView(CurrentView.SLOT_AND_PATIENT);
     };
 
     return (

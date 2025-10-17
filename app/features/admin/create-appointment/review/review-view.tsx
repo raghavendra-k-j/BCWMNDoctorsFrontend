@@ -17,7 +17,7 @@ export function ReviewView() {
     };
 
     const handleBack = () => {
-        appointmentStore.changeView(CurrentView.VISIT_DETAILS);
+        appointmentStore.changeView(CurrentView.CONSULATION_DETAILS);
     };
 
     return (

@@ -10,9 +10,11 @@ export const adminSettingsNotificationTemplatesRoute = "/admin/settings/notifica
 
 
 export const adminAppointmentsListRoute = "/admin/appointments";
-export const adminNewAppointmentRoute = "/admin/appointments/new";
+export const adminNewAppointmentRoute = "/admin/new-appointment";
 
 
 export const adminPatientsListRoute = "/admin/patients";
 export const adminNewPatientRoute = "/admin/new-patient";
 export const adminUpsertPatientRoute = "/admin/:patientId/profile";
+
+export const adminMyAppointmentsRoute = "/admin/my-appointments";

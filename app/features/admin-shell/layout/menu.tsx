@@ -4,74 +4,98 @@ import { Home, Plus, Calendar, User, Users, Shield, Settings } from "lucide-reac
 import { NavLink } from "react-router";
 import styles from "./styles.module.css";
 import { useSessionStore } from "@/features/session/context";
+import { UserRoleType } from "@/domain/common/models/user-role-type";
+import {
+    adminHomeRoute,
+    adminAppointmentsListRoute,
+    adminNewAppointmentRoute,
+    adminPatientsListRoute,
+    adminNewPatientRoute,
+    adminUsersListRoute,
+    adminRolesListRoute,
+    adminSettingsRoute,
+    adminMyAppointmentsRoute
+} from "@/features/shared/routes/admin-routes";
 
 export function AdminMenuList() {
     const store = useSessionStore();
     const user = store.adminUser;
-    const isDoctor = user.role.type.value === "DOCTOR";
-    const isFrontDesk = user.role.type.value === "FRONT_DESK";
 
-    if (isDoctor) {
+    if (user.role.type === UserRoleType.DOCTOR) {
         return <DoctorMenuList />;
-    } else if (isFrontDesk) {
+    } else if (user.role.type === UserRoleType.FRONT_DESK) {
         return <FrontDeskMenuList />;
     } else {
-        // Fallback, perhaps full admin menu
         return <FullAdminMenuList />;
     }
 }
 
+function MenuContainer({ children }: { children: React.ReactNode }) {
+    return <div className={clsx("flex flex-col", styles.menuList)}>{children}</div>;
+}
+
 function DoctorMenuList() {
     return (
-        <div className={clsx("flex flex-col", styles.menuList)}>
-            <NavLinkItem to="/admin/home" label="Home" icon={Home} />
+        <MenuContainer>
+            <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
             <NavSection label="Appointments">
-                <NavLinkItem to="/admin/appointments" label="All Appointments" icon={Calendar} />
+                <NavLinkItem to={adminMyAppointmentsRoute} label="My Appointments" icon={Calendar} />
             </NavSection>
-        </div>
+            <NavSeparator />
+            <NavSection label="Patients">
+                <NavLinkItem to={adminNewPatientRoute} label="New Patient" icon={User} />
+                <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
+            </NavSection>
+        </MenuContainer>
     );
 }
 
 function FrontDeskMenuList() {
     return (
-        <div className={clsx("flex flex-col", styles.menuList)}>
-            <NavLinkItem to="/admin/home" label="Home" icon={Home} />
+        <MenuContainer>
+            <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
             <NavSection label="Appointments">
-                <NavLinkItem to="/admin/new-appointment" label="New Appointment" icon={Plus} />
-                <NavLinkItem to="/admin/appointments" label="All Appointments" icon={Calendar} />
+                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} />
+                <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
             </NavSection>
             <NavSeparator />
             <NavSection label="Patients">
-                <NavLinkItem to="/admin/upsertpatient" label="New Patient" icon={User} />
-                <NavLinkItem to="/admin/patients" label="Patients" icon={Users} />
+                <NavLinkItem to={adminNewPatientRoute} label="New Patient" icon={User} />
+                <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
             </NavSection>
-        </div>
+            <NavSeparator />
+            <NavSection label="Administration">
+                <NavLinkItem to={adminUsersListRoute} label="Users" icon={Users} />
+                <NavLinkItem to={adminRolesListRoute} label="Roles" icon={Shield} />
+                <NavLinkItem to={adminSettingsRoute} label="Settings" icon={Settings} />
+            </NavSection>
+        </MenuContainer>
     );
 }
 
 function FullAdminMenuList() {
     return (
-        <div className={clsx("flex flex-col", styles.menuList)}>
-            <NavLinkItem to="/admin/home" label="Home" icon={Home} />
+        <MenuContainer>
+            <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
             <NavSection label="Appointments">
-                <NavLinkItem to="/admin/new-appointment" label="New Appointment" icon={Plus} />
-                <NavLinkItem to="/admin/appointments" label="All Appointments" icon={Calendar} />
+                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} />
+                <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
             </NavSection>
             <NavSeparator />
             <NavSection label="Patients">
-                <NavLinkItem to="/admin/upsertpatient" label="New Patient" icon={User} />
-                <NavLinkItem to="/admin/patients" label="Patients" icon={Users} />
+                <NavLinkItem to={adminNewPatientRoute} label="New Patient" icon={User} />
+                <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
             </NavSection>
             <NavSeparator />
             <NavSection label="Administration">
-                <NavLinkItem to="/admin/users" label="Users" icon={Users} />
-                <NavLinkItem to="/admin/roles" label="Roles" icon={Shield} />
-                <NavLinkItem to="/admin/settings" label="Settings" icon={Settings} />
+                <NavLinkItem to={adminUsersListRoute} label="Users" icon={Users} />
+                <NavLinkItem to={adminRolesListRoute} label="Roles" icon={Shield} />
+                <NavLinkItem to={adminSettingsRoute} label="Settings" icon={Settings} />
             </NavSection>
-        </div>
+        </MenuContainer>
     );
 }
 

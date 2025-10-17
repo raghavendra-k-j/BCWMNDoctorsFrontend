@@ -4,7 +4,6 @@ import { AdminScrollableContainer } from "@/features/shared/components/admin-con
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { Header } from "./components/header";
-import { ConfirmationView } from "./confirmation/confirmation-view";
 import { AdminNewAppointmentContext, useAdminNewAppointmentStore } from "./context";
 import { CurrentView } from "./models/current-view";
 import { ReviewView } from "./review/review-view";
@@ -33,20 +32,19 @@ function PageInner() {
             <AdminFlexHeaderContainer>
                 <Header />
             </AdminFlexHeaderContainer>
-            <AdminScrollableContainer className="p-0">
+            <AdminScrollableContainer>
                 <Observer>
                     {() => {
                         switch (store.currentView) {
-                            case CurrentView.SLOT_SELECTION:
+                            case CurrentView.SLOT_AND_PATIENT:
                                 return <SlotSelectionView />;
-                            case CurrentView.VISIT_DETAILS:
+                            case CurrentView.CONSULATION_DETAILS:
                                 return <VisitDetailsView />;
-                            case CurrentView.REVIEW:
+                            case CurrentView.REVIEW_AND_CONFIRM:
                                 return <ReviewView />;
-                            case CurrentView.CONFIRMATION:
-                                return <ConfirmationView />;
                             default:
-                                return <SlotSelectionView />;
+                                const _never: never = store.currentView;
+                                throw new Error(`Unknown view: ${_never}`);
                         }
                     }}
                 </Observer>

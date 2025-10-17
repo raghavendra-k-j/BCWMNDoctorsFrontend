@@ -3,22 +3,26 @@ import { CurrentView } from "./models/current-view";
 import type { Step } from "./models/step";
 import type { SelectedSlot } from "./models/selected-slot";
 import type { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
+import { SlotSelectionStore } from "./slot-selection/slot-selection-store";
 
 export class AdminNewAppointmentStore {
 
-    currentView: CurrentView = CurrentView.SLOT_SELECTION;
+    currentView: CurrentView = CurrentView.SLOT_AND_PATIENT;
     selectedSlot: SelectedSlot | null = null;
     selectedPatient: PatientLookupItem | null = null;
     appointmentDate: Date = new Date();
 
+    slotSelectionStore: SlotSelectionStore;
+
+
     steps: Step[] = [
-        { id: CurrentView.SLOT_SELECTION, label: "Select Slot" },
-        { id: CurrentView.VISIT_DETAILS, label: "Visit Details" },
-        { id: CurrentView.REVIEW, label: "Review" },
-        { id: CurrentView.CONFIRMATION, label: "Confirmation" },
+        { id: CurrentView.SLOT_AND_PATIENT, label: "Slot & Patient" },
+        { id: CurrentView.CONSULATION_DETAILS, label: "Consulation Details" },
+        { id: CurrentView.REVIEW_AND_CONFIRM, label: "Review and Confirm" },
     ];
 
     constructor() {
+        this.slotSelectionStore = new SlotSelectionStore({ parentStore: this });
         makeObservable(this, {
             currentView: observable,
             selectedSlot: observable.ref,

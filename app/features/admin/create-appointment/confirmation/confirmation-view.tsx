@@ -29,7 +29,7 @@ export function ConfirmationView() {
     };
 
     const handleBackToStart = () => {
-        appointmentStore.changeView(CurrentView.SLOT_SELECTION);
+        appointmentStore.changeView(CurrentView.SLOT_AND_PATIENT);
     };
 
     return (

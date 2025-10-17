@@ -6,13 +6,15 @@ export class DoctorInfo {
     public readonly name: string;
     public readonly specialization: string;
     public readonly experience: number;
+    public readonly profilePhoto: string | null;
     public readonly consultationFee: number;
 
-    constructor({ id, name, specialization, experience, consultationFee }: { id: string; name: string; specialization: string; experience: number; consultationFee: number; }) {
+    constructor({ id, name, specialization, experience, profilePhoto, consultationFee }: { id: string; name: string; specialization: string; experience: number; profilePhoto: string | null; consultationFee: number; }) {
         this.id = id;
         this.name = name;
         this.specialization = specialization;
         this.experience = experience;
+        this.profilePhoto = profilePhoto;
         this.consultationFee = consultationFee;
     }
 
@@ -22,6 +24,7 @@ export class DoctorInfo {
             name: json.name,
             specialization: json.specialization,
             experience: json.experience,
+            profilePhoto: json.profilePhoto,
             consultationFee: json.consultationFee,
         });
     }

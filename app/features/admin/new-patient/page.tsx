@@ -1,17 +1,17 @@
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminFlexHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { AdminBreadcrumbs, type AdminBreadcrumbItemData } from "@/features/shared/components/breadcrumbs/admin-breadcrumb";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { TextField } from "@/ui/components/text-field";
 import { TextAreaField } from "@/ui/components/textarea-field/textarea-field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
-import { AlertCircle, UserPlus } from "lucide-react";
+import { AlertCircle, UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useRef, useState } from "react";
 import { AdminNewPatientContext, useAdminNewPatientStore } from "./context";
 import { AdminNewPatientStore } from "./store";
+import { adminPatientsListRoute } from "@/features/shared/routes/admin-routes";
 
 export default function AdminNewPatientPage() {
     const storeRef = useRef<AdminNewPatientStore | null>(null);
@@ -33,31 +33,35 @@ function PageInner() {
         store.submitForm();
     };
 
-    const items: AdminBreadcrumbItemData[] = [
-        { label: "Home", link: "/admin" },
-        { label: "Patients", link: "/admin/patients" },
-        { label: "New Patient", isCurrent: true },
-    ];
-
     return (
         <AdminFixedMain asChild>
             <form onSubmit={handleSubmit}>
-                <AdminFlexHeaderContainer>
-                    <AdminBreadcrumbs items={items} />
-                    <div className="flex flex-row items-center justify-between gap-3 px-6 py-3 border-t border-default">
-                        <AdminPageTitle title="New Patient" icon={UserPlus} />
-                        <Observer>
-                            {() => (
-                                <SaveButton
-                                    text={store.submitState.isLoading ? "Saving..." : "Save Patient"}
-                                    type="submit"
-                                    loading={store.submitState.isLoading}
-                                    disabled={store.submitState.isLoading}
-                                />
-                            )}
-                        </Observer>
-                    </div>
-                </AdminFlexHeaderContainer>
+                <AdminPageHeaderBar>
+                    <AdminTitleGroup>
+                        <AdminPageCrumb
+                            title="Patients"
+                            variant="inactive"
+                            to={adminPatientsListRoute}
+                            icon={Users}
+                        />
+                        <AdminPageCrumbSeparator />
+                        <AdminPageCrumb
+                            title="New Patient"
+                            variant="active"
+                            icon={UserPlus}
+                        />
+                    </AdminTitleGroup>
+                    <Observer>
+                        {() => (
+                            <SaveButton
+                                text={store.submitState.isLoading ? "Saving..." : "Save Patient"}
+                                type="submit"
+                                loading={store.submitState.isLoading}
+                                disabled={store.submitState.isLoading}
+                            />
+                        )}
+                    </Observer>
+                </AdminPageHeaderBar>
 
                 <AdminScrollableContainer className="px-6 py-6">
                     <Observer>

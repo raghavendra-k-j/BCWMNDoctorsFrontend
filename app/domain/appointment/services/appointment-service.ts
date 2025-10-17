@@ -7,18 +7,23 @@ import { GetDoctorSlotsReq, GetDoctorSlotsRes } from "../models/get-doctor-slots
 
 function getDummyDoctorSlots(): DoctorSlot[] {
     const doctors = [
-        { id: "doc-001", name: "Dr. Sarah Johnson", specialization: "Cardiology", experience: 15, consultationFee: 500 },
-        { id: "doc-002", name: "Dr. Michael Chen", specialization: "Dermatology", experience: 12, consultationFee: 450 },
-        { id: "doc-003", name: "Dr. Emily Davis", specialization: "Pediatrics", experience: 10, consultationFee: 400 },
-        { id: "doc-004", name: "Dr. Robert Wilson", specialization: "Orthopedics", experience: 18, consultationFee: 600 },
-        { id: "doc-005", name: "Dr. Lisa Brown", specialization: "Gynecology", experience: 14, consultationFee: 550 },
-        { id: "doc-006", name: "Dr. David Lee", specialization: "Neurology", experience: 16, consultationFee: 700 },
-        { id: "doc-007", name: "Dr. Maria Garcia", specialization: "Ophthalmology", experience: 11, consultationFee: 450 },
-        { id: "doc-008", name: "Dr. James Taylor", specialization: "Dentistry", experience: 9, consultationFee: 350 },
-        { id: "doc-009", name: "Dr. Anna Martinez", specialization: "Psychiatry", experience: 13, consultationFee: 650 },
-        { id: "doc-010", name: "Dr. Thomas Anderson", specialization: "Urology", experience: 17, consultationFee: 600 },
-        { id: "doc-011", name: "Dr. Jennifer White", specialization: "General Medicine", experience: 8, consultationFee: 300 },
-        { id: "doc-012", name: "Dr. Christopher Harris", specialization: "Radiology", experience: 14, consultationFee: 500 },
+        { id: "doc-001", name: "Dr. Latha Venkataram", specialization: "Obstetrics & Gynecology", experience: 20, consultationFee: 800, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-46.png" },
+        { id: "doc-002", name: "Dr. Shreelakshmi G", specialization: "Obstetrics & Gynecology", experience: 15, consultationFee: 700, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-47.png" },
+        { id: "doc-003", name: "Dr. Vinutha G", specialization: "Obstetrics & Gynecology", experience: 12, consultationFee: 650, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-48.png" },
+        { id: "doc-004", name: "Dr. Srimathy Raman", specialization: "Obstetrics & Gynecology", experience: 18, consultationFee: 750, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-49.png" },
+        { id: "doc-005", name: "Dr. Saritha Mudium", specialization: "Obstetrics & Gynecology", experience: 14, consultationFee: 680, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-52.png" },
+        { id: "doc-006", name: "Dr. Prakruthi K.P.", specialization: "Obstetrics & Gynecology", experience: 13, consultationFee: 720, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-53.png" },
+        { id: "doc-007", name: "Dr. Reena Lethicia", specialization: "Obstetrics & Gynecology", experience: 11, consultationFee: 690, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-54.png" },
+        { id: "doc-008", name: "Dr. Neelam Saraswat", specialization: "Obstetrics & Gynecology", experience: 16, consultationFee: 730, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-55.png" },
+        { id: "doc-009", name: "Dr. Bhargavi Brahmakal", specialization: "Obstetrics & Gynecology", experience: 15, consultationFee: 710, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-56.png" },
+        { id: "doc-010", name: "Dr. Padmaja T.J.", specialization: "Obstetrics & Gynecology", experience: 12, consultationFee: 660, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-57.png" },
+        { id: "doc-011", name: "Dr. Ashwini J A", specialization: "Obstetrics & Gynecology", experience: 14, consultationFee: 740, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-58.png" },
+        { id: "doc-012", name: "Dr. Ramya Priya", specialization: "Obstetrics & Gynecology", experience: 10, consultationFee: 670, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-59.png" },
+        { id: "doc-013", name: "Dr. Vinita Udupa", specialization: "Obstetrics & Gynecology", experience: 17, consultationFee: 780, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner.png" },
+        { id: "doc-014", name: "Dr Ashwitha Gundmi", specialization: "Obstetrics & Gynecology", experience: 13, consultationFee: 700, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-1.png" },
+        { id: "doc-015", name: "Dr. Sowmya Sadanandappa", specialization: "Obstetrics & Gynecology", experience: 16, consultationFee: 750, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-2.png" },
+        { id: "doc-016", name: "Dr. Sai Keerthana Setty", specialization: "Physiotherapy", experience: 8, consultationFee: 400, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-60.png" },
+        { id: "doc-017", name: "Dr. Varsha V Kumar", specialization: "Physiotherapy", experience: 9, consultationFee: 420, profilePhoto: "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-3.png" },
     ];
 
     const timeSlots: { id: number; startTime: Time; endTime: Time }[] = [
@@ -42,6 +47,7 @@ function getDummyDoctorSlots(): DoctorSlot[] {
                 name: doctor.name,
                 specialization: doctor.specialization,
                 experience: doctor.experience,
+                profilePhoto: doctor.profilePhoto,
                 consultationFee: doctor.consultationFee
             });
 
