@@ -55,7 +55,7 @@ export default [
                 route("facilities", "./features/admin/facilities/page.tsx"),
                 route("slots", "./features/admin/slots/page.tsx"),
                 route("new-appointment", "./features/admin/new-appointment/page.tsx"),
-                route("settings", "./features/admin/settings/page.tsx"),
+                route("settings", "./features/admin/settings/shell.tsx"),
                 route("my-availability", "./features/admin/my-availability/page.tsx"),
                 route("email-config", "./features/email_template/email_config.tsx"),
                 route("sms-config","./features/email_template/SMSConfigurationForm.tsx"),

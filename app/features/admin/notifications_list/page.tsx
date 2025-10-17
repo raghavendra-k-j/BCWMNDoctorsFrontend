@@ -18,6 +18,7 @@ import {
 import { NotificationMediumSettingStore } from "./store";
 import type { NotificationUseCaseItem, NotificationMediumType } from "./types";
 import AddNotificationUseCase from "./AddNotificationUseCase";
+import { Drawer, DrawerContent } from "@/ui/components/drawer";
 
 const ALL_MEDIUMS: NotificationMediumType[] = ["email", "sms", "whatsapp", "push"];
 
@@ -61,10 +62,24 @@ function Container() {
     }
   };
 
-  return showAddForm ? (
-    <AddNotificationUseCase onCancel={onCancelAddEdit} initialItem={editingItem ?? undefined} />
-  ) : (
-    <PageInner onAddClick={() => setShowAddForm(true)} onEditClick={onEdit} onDeleteClick={onDelete} />
+  return (
+    <>
+      <PageInner onAddClick={() => setShowAddForm(true)} onEditClick={onEdit} onDeleteClick={onDelete} />
+
+      <Drawer
+        direction="right"
+        open={showAddForm}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            onCancelAddEdit();
+          }
+        }}
+      >
+        <DrawerContent>
+          <AddNotificationUseCase onCancel={onCancelAddEdit} initialItem={editingItem ?? undefined} />
+        </DrawerContent>
+      </Drawer>
+    </>
   );
 }
 

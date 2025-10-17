@@ -127,9 +127,9 @@ export default function AddNotificationUseCase({
           {/* Mediums */}
           <div>
             <label className="block text-sm font-medium mb-2">Select Mediums</label>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="flex flex-col gap-3">
               {ALL_MEDIUMS.map((medium) => (
-                <label key={medium} className="flex items-center gap-2">
+                <label key={medium} className="flex items-center gap-3 w-full">
                   <Checkbox
                     checked={selectedMediums.has(medium)}
                     onCheckedChange={(checked) =>
