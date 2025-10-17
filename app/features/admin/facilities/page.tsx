@@ -65,7 +65,7 @@ export default function FacilitiesPage() {
             <AdminFixedMain>
                 <div>
                     <AdminHeaderContainer>
-                        <AdminPageTitle title="Users" icon={UserRoundCog} />
+                        <AdminPageTitle title="Facilities" icon={UserRoundCog} />
                         <div className="flex items-center gap-3">
                             <SaveButton
                                 text="Save User"
@@ -74,7 +74,7 @@ export default function FacilitiesPage() {
                     </AdminHeaderContainer>
                 </div>
             
-            <div className="w-full">
+            <div className="w-full mt-2">
                 <div className="max-w-4xl mx-auto bg-white p-6 rounded-2xl shadow">
                     {/* <h2 className="text-2xl font-semibold mb-6 text-gray-800">Facility Registration</h2> */}
                     <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-6">
