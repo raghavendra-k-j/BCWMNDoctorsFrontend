@@ -15,7 +15,7 @@ import { Edit, Trash2, Eye } from "lucide-react";
 import { AdminEmailTemplateNewContext, useAdminEmailTemplateNewStore } from "./context";
 import { AdminEmailTemplateNewStore } from "./store";
 import { Header } from "./header";
-import { EmailTemplatePreview } from "../email-templates/EmailTemplatePreview";
+import { EmailTemplatePreview } from "./emailtemplatepreview";
 
 export default function EmailTemplateNewPage() {
   const storeRef = useRef<AdminEmailTemplateNewStore | null>(null);

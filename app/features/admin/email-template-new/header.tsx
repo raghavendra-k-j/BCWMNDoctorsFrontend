@@ -24,9 +24,7 @@ export function Header() {
                 <FilterByUseCasePopover />
                 <FilterByStatusPopover />
                 <CreateButton
-                    onClick={() => {
-                        // intentionally no-op (per request)
-                    }}
+                    onClick={() => store.navigateToCreateTemplate()}
                     text="Create Template"
                 />
             </div>

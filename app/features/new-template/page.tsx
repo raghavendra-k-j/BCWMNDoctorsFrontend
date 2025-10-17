@@ -128,8 +128,6 @@ function PageInner() {
 function TemplateForm() {
   const store = useAdminInsertEmailTemplateStore();
 
-  // Variables are computed in the store (extracted from subject + body)
-
   return (
     <div className="bg-surface shadow-sm p-6 rounded space-y-6">
       {/* USE CASE + STATUS */}
@@ -170,31 +168,15 @@ function TemplateForm() {
         label="Subject"
         required
         field={store.subject}
-        placeholder="Enter email subject"
+        placeholder="Enter the subject for the email template"
       />
 
-      {/* VARIABLES SECTION - reads computed availableVariables from the store */}
-      <Observer>
-        {() => {
-          const variables = store.availableVariables;
-          if (!variables || variables.length === 0) return null;
-          return (
-            <div className="bg-muted/30 border rounded p-4">
-              <h4 className="text-sm font-semibold mb-2">Variables</h4>
-              <div className="flex flex-wrap gap-2">
-                {variables.map((variable, idx) => (
-                  <span
-                    key={idx}
-                    className="px-2 py-1 bg-background border rounded text-sm font-mono"
-                  >
-                    {"{{" + variable + "}}"}
-                  </span>
-                ))}
-              </div>
-            </div>
-          );
-        }}
-      </Observer>
+      {/* CUSTOM VARIABLES FIELD */}
+      <TextField
+        label="Variables"
+        field={store.customVariables} // <-- You need to add this observable field in your store
+        placeholder="Enter custom variables"
+      />
 
       {/* BODY FIELD */}
       <div>
@@ -204,7 +186,7 @@ function TemplateForm() {
         <Observer>
           {() => (
             <RichTextEditor
-              key={store.body.value}
+              
               content={store.body.value}
               onChange={(html) => store.body.set(html)}
             />
@@ -219,10 +201,7 @@ function TemplateForm() {
             ) : null
           }
         </Observer>
-        <p className="text-sm text-muted-foreground mt-2">
-          You can use HTML tags and placeholders directly in the editor. <br />
-          Common placeholders: {"{{patient_name}}"}, {"{{user_name}}"}, {"{{modified_date}}"}, {"{{modified_time}}"}.
-        </p>
+        
       </div>
     </div>
   );

@@ -134,7 +134,7 @@ export class AdminEmailTemplateNewStore {
 
     // navigation methods are intentionally no-ops for the "new" flow
     navigateToCreateTemplate(): void {
-        // no-op by design
+         this.navigate("/admin/new-template");
     }
 
     navigateToEditTemplate(id: number): void {
