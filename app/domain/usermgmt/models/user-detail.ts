@@ -22,7 +22,50 @@ export type UserDetailProps = {
     createdAt: Date;
     updatedBy: UserId;
     updatedAt: Date;
+    doctorDetail: DoctorDetail | null;
 }
+
+export type DoctorDetailProps = {
+    qualification: string;
+    speciality: string;
+    registrationNo: string;
+    careerStartDate: Date;
+}
+
+export class DoctorDetail {
+    public readonly qualification: string;
+    public readonly speciality: string;
+    public readonly registrationNo: string;
+    public readonly careerStartDate: Date;
+
+    constructor(props: DoctorDetailProps) {
+        this.qualification = props.qualification;
+        this.speciality = props.speciality;
+        this.registrationNo = props.registrationNo;
+        this.careerStartDate = props.careerStartDate;
+    }
+
+    get yearsOfExperience(): number {
+        const now = new Date();
+        let years = now.getFullYear() - this.careerStartDate.getFullYear();
+        const m = now.getMonth() - this.careerStartDate.getMonth();
+        if (m < 0 || (m === 0 && now.getDate() < this.careerStartDate.getDate())) {
+            years--;
+        }
+        return years >= 0 ? years : 0;
+    }
+
+
+    static fromJson(json: JsonObject): DoctorDetail {
+        return new DoctorDetail({
+            qualification: json.qualification,
+            speciality: json.speciality,
+            registrationNo: json.registrationNo,
+            careerStartDate: new Date(json.careerStartDate),
+        });
+    }
+}
+
 
 export class UserDetail {
     public readonly id: UserId;
@@ -40,6 +83,7 @@ export class UserDetail {
     public readonly createdAt: Date;
     public readonly updatedBy: UserId;
     public readonly updatedAt: Date;
+    public readonly doctorDetail: DoctorDetail | null = null;
 
     constructor(props: UserDetailProps) {
         this.id = props.id;
@@ -57,6 +101,7 @@ export class UserDetail {
         this.createdAt = props.createdAt;
         this.updatedBy = props.updatedBy;
         this.updatedAt = props.updatedAt;
+        this.doctorDetail = props.doctorDetail;
     }
 
     static fromJson(json: JsonObject): UserDetail {
@@ -75,7 +120,12 @@ export class UserDetail {
             createdBy: json.createdBy as UserId,
             createdAt: new Date(json.createdAt),
             updatedBy: json.updatedBy as UserId,
-            updatedAt: new Date(json.updatedAt)
+            updatedAt: new Date(json.updatedAt),
+            doctorDetail: json.doctorDetail ? DoctorDetail.fromJson(json.doctorDetail) : null,
         });
+    }
+
+    get fullName(): string {
+        return this.lastName ? `${this.firstName} ${this.lastName}` : this.firstName;
     }
 }

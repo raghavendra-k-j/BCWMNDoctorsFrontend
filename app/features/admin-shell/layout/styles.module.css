@@ -3,10 +3,10 @@
     --admin-sidebar-bg: #fcfcfc;
     --admin-sidebar-border-color: #e9ebf0;
     --admin-sidebar-height: 48px;
-    --admin-sidebar-width: 260px;
+    --admin-sidebar-width: 250px;
     --admin-nav-item-padding: 6px 12px;
     --admin-nav-item-margin: 2px 4px;
-    --admin-nav-item-gap: 6px;
+    --admin-nav-item-gap: 8px;
     --admin-nav-item-border-radius: 6px;
     --admin-nav-section-margin-bottom: 6px;
     --admin-nav-section-label-padding: 4px 12px;
@@ -36,7 +36,7 @@
     padding: var(--admin-nav-item-padding);
     gap: var(--admin-nav-item-gap);
     border-radius: var(--admin-nav-item-border-radius);
-    font-weight: 600;
+    font-weight: 500;
     font-size: var(--text-sm);
     margin: var(--admin-nav-item-margin);
 }

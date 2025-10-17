@@ -1,15 +1,15 @@
-import { QueryRolesReq, QueryRolesRes } from "../models/query-roles-model";
-import { RoleItem } from "../models/role-item";
-import { PageInfo } from "@/domain/common/models/page-info";
 import { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
-import { UserRoleType } from "@/domain/common/models/user-role-type";
-import type { CreateRoleReq, UpdateRoleReq } from "../models/upsert-role-models";
-import { RoleDetail } from "../models/role-detail";
-import { RolesLookupReq, RolesLookupRes } from "@/domain/common/models/roles-lookup-models";
-import { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
+import { PageInfo } from "@/domain/common/models/page-info";
 import { PermissionBase } from "@/domain/common/models/permission-base";
 import { PermissionGroupBase } from "@/domain/common/models/permission-group-base";
+import { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
+import { RolesLookupReq, RolesLookupRes } from "@/domain/common/models/roles-lookup-models";
+import { UserRoleType } from "@/domain/common/models/user-role-type";
+import { QueryRolesReq, QueryRolesRes } from "../models/query-roles-model";
+import { RoleDetail } from "../models/role-detail";
+import { RoleItem } from "../models/role-item";
+import type { UpsertRoleReq } from "../models/upsert-role-models";
 
 function getDummyRoles(): RoleItem[] {
     const roleDefinitions = [
@@ -157,42 +157,10 @@ export async function queryRoles(req: QueryRolesReq): Promise<ResEither<AppError
 }
 
 
-export async function createRole(req: CreateRoleReq): Promise<ResEither<AppError, RoleDetail>> {
-    try {
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        const newRole = new RoleDetail({
-            id: Math.floor(Math.random() * 1000) + 100,
-            type: UserRoleType.STAFF,
-            name: req.name,
-            createdAt: new Date(),
-            permissionIds: new Set(req.permissionIds),
-        });
-        return ResEither.data(newRole);
-    }
-    catch (error) {
-        const appError = AppError.fromAny(error);
-        return ResEither.error(appError);
-    }
+export async function upsertRole(req: UpsertRoleReq): Promise<ResEither<AppError, number>> {
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return ResEither.data(1);
 }
-
-export async function updateRole(req: UpdateRoleReq): Promise<ResEither<AppError, RoleDetail>> {
-    try {
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        const updatedRole = new RoleDetail({
-            id: req.id,
-            type: UserRoleType.STAFF,
-            name: req.name,
-            createdAt: new Date(),
-            permissionIds: new Set(req.permissionIds),
-        });
-        return ResEither.data(updatedRole);
-    }
-    catch (error) {
-        const appError = AppError.fromAny(error);
-        return ResEither.error(appError);
-    }
-}
-
 
 export async function deleteRole(id: number): Promise<ResEither<AppError, null>> {
     try {

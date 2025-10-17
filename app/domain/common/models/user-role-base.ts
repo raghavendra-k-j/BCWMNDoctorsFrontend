@@ -20,6 +20,7 @@ export class UserRoleBase {
     get type() {
         return UserRoleType.DOCTOR;
     }
+    
 
 
     toJson(): JsonObject {

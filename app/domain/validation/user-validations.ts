@@ -122,14 +122,18 @@ export function validateCareerStartDate({
     required = true,
     requiredError = '{label} is required',
     invalidDateError = '{label} must be a valid date',
-    futureDateError = '{label} cannot be in the future'
+    minDate,
+    minDateError = '{label} cannot be before {minDate}',
+    referenceDate = new Date()
 }: {
     value: string;
     label?: string;
     required?: boolean;
     requiredError?: string;
     invalidDateError?: string;
-    futureDateError?: string;
+    minDate?: Date;
+    minDateError?: string;
+    referenceDate?: Date;
 }): string | null {
     const trimmed = value.trim();
 
@@ -139,14 +143,22 @@ export function validateCareerStartDate({
     const date = new Date(trimmed);
     if (isNaN(date.getTime())) return formatTemplate(invalidDateError, { label });
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (date > today) return formatTemplate(futureDateError, { label });
+    // Default minimum date is 70 years ago from the reference date
+    const defaultMinDate = new Date(referenceDate);
+    defaultMinDate.setFullYear(defaultMinDate.getFullYear() - 70);
+    defaultMinDate.setHours(0, 0, 0, 0);
+    
+    const effectiveMinDate = minDate || defaultMinDate;
+    
+    if (date < effectiveMinDate) {
+        return formatTemplate(minDateError, { 
+            label, 
+            minDate: effectiveMinDate.toLocaleDateString() 
+        });
+    }
 
     return null;
-}
-
-export function validateGender({
+}export function validateGender({
     value,
     label = "Gender",
     required = true,

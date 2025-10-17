@@ -1,0 +1,1 @@
+export const patientLoginRoute = "/patient-login";

@@ -79,7 +79,7 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
     const [showDialog, setShowDialog] = useState(false);
     const [dialogMessage, setDialogMessage] = useState("");
     const [dialogTitle, setDialogTitle] = useState("Notice");
-
+    const [showPaymentSuccess, setShowPaymentSuccess] = useState(false);
 
     const navigate = useNavigate();
     const handleReset = () => {
@@ -119,48 +119,48 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
         }, [dob, setValue]);
 
         const onSubmit = (data: PatientDetailsForm & HandleThirdForm) => {
-  console.log("Form data:", data);
+          console.log("Form data:", data);
 
-  if (step === 2) {
-    setDialogTitle("Success");
-    setDialogMessage("Patient Details saved successfully!");
-    setShowDialog(true);
+        if (step === 2) {
+          setDialogTitle("Success");
+          setDialogMessage("Patient Details saved successfully!");
+          setShowDialog(true);
 
-    // Move to step 3 after closing dialog
-    setTimeout(() => setStep(3), 500);
-  } else if (step === 3) {
-    // ✅ Final submission — Navigate to AppointmentsPage with all form data
-    const appointmentData = {
-      ...data,
-      selectedDoctor: selectedDoctor ? selectedDoctor.name : "N/A",
-      selectedSlot:
-        selectedDoctor && selectedSlots[selectedDoctor.id]
-          ? selectedSlots[selectedDoctor.id]
-          : "N/A",
-      appointmentDate: data.appointmentDate || "N/A",
-    };
+          // Move to step 3 after closing dialog
+          setTimeout(() => setStep(3), 500);
+        } else if (step === 3) {
+          // ✅ Final submission — Navigate to AppointmentsPage with all form data
+          const appointmentData = {
+            ...data,
+            selectedDoctor: selectedDoctor ? selectedDoctor.name : "N/A",
+            selectedSlot:
+              selectedDoctor && selectedSlots[selectedDoctor.id]
+                ? selectedSlots[selectedDoctor.id]
+                : "N/A",
+            appointmentDate: data.appointmentDate || "N/A",
+          };
 
-    console.log("Final appointment data:", appointmentData);
+          console.log("Final appointment data:", appointmentData);
 
-    setDialogTitle("All Set!");
-    setDialogMessage("Appointment saved successfully!");
-    setShowDialog(true);
+          setDialogTitle("All Set!");
+          setDialogMessage("Appointment saved successfully!");
+          setShowDialog(true);
 
-    setTimeout(() => {
-      navigate("/admin/appointments", { state: { appointment: appointmentData } });
-    }, 800);
-  }
-};
+          setTimeout(() => {
+            navigate("/admin/appointments", { state: { appointment: appointmentData } });
+          }, 800);
+        }
+      };
 
-
+      const handlePaymentSubmit = (data: any) => {
+        console.log("Payment Data:", data); // optional: process payment logic here
+        setShowPaymentSuccess(true); // show success popup
+      };
 
 
     return (
         <div className="max-w-[100%] mx-auto space-y-6 pt-10">
             {/* Mode Selection */}
-            <div className="grid grid-cols-4 gap-1">
-                
-            </div>
 
             {mode === "appoinmentdetails" && (
               <div className="space-y-6">
@@ -185,7 +185,7 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                         >
                           {label}
                         </p>
-                        {index < 3 && <div className="w-10 h-[2px] bg-gray-300 mx-4"></div>}
+                        {index < 3 && <div className="w-40 h-[2px] bg-gray-300 mx-4"></div>}
                       </div>
                     )
                   )}
@@ -523,64 +523,68 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                   </div>
                 )}
 
-           
-
                 {/* Step 3: Notifications */}
                 {step === 3 && (
                   <div className="space-y-4">
                     <div className="bg-white rounded-2xl shadow-lg p-6 transition hover:shadow-xl">
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                      {/* Consultation Type */}
-                      <Field>
-                        <Label>Consultation Type <span className="text-red-500">*</span></Label>
-                        <div className="flex items-center gap-4">
-                          <label className="flex items-center gap-2">
-                            <input
-                              type="radio"
-                              value="Gynae"
-                              {...register("consultationType", {
-                                required: "Please select a consultation type",
-                              })}
-                            />
-                            Gynae
-                          </label>
-                          <label className="flex items-center gap-2">
-                            <input
-                              type="radio"
-                              value="Obstetrics"
-                              {...register("consultationType", {
-                                required: "Please select a consultation type",
-                              })}
-                            />
-                            Obstetrics
-                          </label>
-                        </div>
-                        {errors.consultationType && (
-                          <Error_Msg>{errors.consultationType.message}</Error_Msg>
-                        )}
-                      </Field>
+                      <form onSubmit={handleSubmit(() => setStep(4))} className="space-y-4">
+                        {/* Consultation Type */}
+                        <Field>
+                          <Label>
+                            Consultation Type <span className="text-red-500">*</span>
+                          </Label>
+                          <div className="flex items-center gap-4">
+                            <label className="flex items-center gap-2">
+                              <input
+                                type="radio"
+                                value="Gynae"
+                                {...register("consultationType", {
+                                  required: "Please select a consultation type",
+                                })}
+                              />
+                              Gynae
+                            </label>
+                            <label className="flex items-center gap-2">
+                              <input
+                                type="radio"
+                                value="Obstetrics"
+                                {...register("consultationType", {
+                                  required: "Please select a consultation type",
+                                })}
+                              />
+                              Obstetrics
+                            </label>
+                          </div>
+                          {errors.consultationType && (
+                            <Error_Msg>{errors.consultationType.message}</Error_Msg>
+                          )}
+                        </Field>
 
-                      {/* Reason for Visit */}
-                      <Field>
-                        <Label>Reason for Visit <span className="text-red-500">*</span></Label>
-                        <textarea
-                          {...register("reason", {
-                            required: "Please enter a reason for visit",
-                            minLength: {
-                              value: 10,
-                              message: "Reason must be at least 10 characters long",
-                            },
-                          })}
-                          placeholder="Describe reason for visit..."
-                          className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          rows={3}
-                        />
-                        {errors.reason && <Error_Msg>{errors.reason.message}</Error_Msg>}
-                      </Field>
+                        {/* Reason for Visit */}
+                        <Field>
+                          <Label>
+                            Reason for Visit <span className="text-red-500">*</span>
+                          </Label>
+                          <textarea
+                            {...register("reason", {
+                              required: "Please enter a reason for visit",
+                              minLength: {
+                                value: 10,
+                                message: "Reason must be at least 10 characters long",
+                              },
+                            })}
+                            placeholder="Describe reason for visit..."
+                            className="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            rows={3}
+                          />
+                          {errors.reason && <Error_Msg>{errors.reason.message}</Error_Msg>}
+                        </Field>
 
-                      {/* Notifications */}
-                      <Field>
-                          <Label>Notifications <span className="text-red-500">*</span></Label>
+                        {/* Notifications */}
+                        <Field>
+                          <Label>
+                            Notifications <span className="text-red-500">*</span>
+                          </Label>
                           <div className="flex flex-row gap-6">
                             <label className="flex items-center gap-2">
                               <input
@@ -588,7 +592,9 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                                 value="Email"
                                 {...register("notifications", {
                                   validate: (value, allValues) =>
-                                    (Array.isArray(allValues.notifications) && allValues.notifications.length > 0) || "Please select at least one notification method",
+                                    (Array.isArray(allValues.notifications) &&
+                                      allValues.notifications.length > 0) ||
+                                    "Please select at least one notification method",
                                 })}
                               />
                               Email
@@ -599,7 +605,9 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                                 value="SMS"
                                 {...register("notifications", {
                                   validate: (value, allValues) =>
-                                    (Array.isArray(allValues.notifications) && allValues.notifications.length > 0) || "Please select at least one notification method",
+                                    (Array.isArray(allValues.notifications) &&
+                                      allValues.notifications.length > 0) ||
+                                    "Please select at least one notification method",
                                 })}
                               />
                               SMS
@@ -609,23 +617,16 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                             <Error_Msg>{errors.notifications.message}</Error_Msg>
                           )}
                         </Field>
-
-                      {/* Submit Button */}
-                      <div className="flex justify-end mt-6">
-                        <Button type="submit" className="flex items-center gap-2">
-                          Save & Continue
-                          <ArrowRight className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </form>
+                      </form>
                     </div>
                   </div>
                 )}
 
+
                 {/* Step 4 - Payment */}
                 {step === 4 && (
                   <div className="bg-white rounded-2xl shadow-lg p-6 space-y-4">
-                    <form onSubmit={handleSubmit(onSubmit)}>
+                    <form onSubmit={handleSubmit(handlePaymentSubmit)}>
                       <Field>
                         <Label>Payment Mode <span className="text-red-500">*</span></Label>
                         <select
@@ -669,6 +670,24 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                   </div>
                 )}
 
+                {showPaymentSuccess && (
+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 h-full">
+                  <div className="bg-white rounded-xl p-6 w-96 text-center shadow-xl space-y-4">
+                    <h2 className="text-xl font-semibold text-green-600">Payment Successful 🎉</h2>
+                    <p>Your appointment has been booked successfully.</p>
+                    <Button
+                      onClick={() => {
+                        setShowPaymentSuccess(false);
+                        navigate("/admin/appointments"); // 👈 redirect
+                      }}
+                    >
+                      OK
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+
                 {/* Step Navigation Buttons */}
                 <div className="flex justify-between pt-4">
                   {step > 1 ? (
@@ -683,8 +702,7 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                     <div></div>
                   )}
 
-                  {step < 3 ? (
-                      <>
+                  {step < 4 ? (
                     <Button
                       type="button"
                       onClick={() => {
@@ -701,22 +719,17 @@ export function PatientSelection({ onNext }: PatientSelectionProps) {
                           }
                           setStep(2);
                         } else if (step === 2) {
-                          handleSubmit(() => {
-                            setStep(3);
-                          })();
+                          handleSubmit(() => setStep(3))();
+                        } else if (step === 3) {
+                          handleSubmit(() => setStep(4))(); // ✅ move to Payment after validation
                         }
                       }}
                     >
                       Next
                     </Button>
-
-                    {/* ✅ Use your custom DialogBox component */}
-                  </>
-                ) : ( ""
-                  // <Button type="submit" className="bg-blue-600 text-white">
-                  //   Submit Appointment
-                  // </Button>
-                )}
+                  ) : (
+                    ""
+                  )}
                 </div>
 
                 <DialogBox

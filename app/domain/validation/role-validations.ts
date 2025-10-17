@@ -9,7 +9,7 @@ function formatTemplate(template: string, replacements: { [k: string]: string | 
 
 export function validateRoleName({
     value,
-    label = "Role Name",
+    label = "Role name",
     required = true,
     minLength = ROLE_NAME_MIN_LENGTH,
     maxLength = ROLE_NAME_MAX_LENGTH,

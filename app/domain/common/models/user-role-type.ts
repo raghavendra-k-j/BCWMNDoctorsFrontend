@@ -19,4 +19,9 @@ export class UserRoleType {
         return role;
     }
 
+    get isDoctor() {
+        return this.value === UserRoleType.DOCTOR.value;
+    }
+
+
 }

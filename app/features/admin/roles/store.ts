@@ -1,16 +1,19 @@
 import { AppError } from "@/core/error/app-error";
 import { QueryRolesReq, QueryRolesRes } from "@/domain/usermgmt/models/query-roles-model";
 import { queryRoles } from "@/domain/usermgmt/services/roles-services";
-import { DataState } from "@/ui/utils/data-state";
 import { debounce } from "@/features/shared/utils/debounce";
+import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 
-export class AdminRolesListStore {
 
+export class AdminRolesListStore {
+    
     searchQuery: string = '';
     currentPage: number = 1;
     pageSize: number = 10;
     rolesListState: DataState<QueryRolesRes> = DataState.init();
+    isUpsertDrawerOpen: boolean = false;
+    upsertRoleId: number | null = null;
 
     private debouncedLoadRoles: () => void;
 
@@ -23,10 +26,23 @@ export class AdminRolesListStore {
             changeSearchQuery: action,
             changePageSize: action,
             changePage: action,
+            isUpsertDrawerOpen: observable,
+            openUpsertDrawer: action,
+            closeUpsertDrawer: action,
         });
 
         this.debouncedLoadRoles = debounce({ callback: () => this.loadRolesList() });
     }
+
+    openUpsertDrawer({ roleId }: { roleId?: number | null } = {}) {
+        this.isUpsertDrawerOpen = true;
+        this.upsertRoleId = roleId ?? null;
+    }
+
+    closeUpsertDrawer(): void {
+        this.isUpsertDrawerOpen = false;
+    }
+
 
     get rolesQueryRes(): QueryRolesRes {
         return this.rolesListState.value!;
@@ -75,4 +91,9 @@ export class AdminRolesListStore {
             });
         }
     }
+
+    onClickEditRole(id: number) {
+        this.openUpsertDrawer({ roleId: id });
+    }
+
 }

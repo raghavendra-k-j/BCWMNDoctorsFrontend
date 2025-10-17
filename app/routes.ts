@@ -9,9 +9,6 @@ export default [
     layout("./features/app-shell/shell.tsx", [
         layout("./features/site-shell/shell.tsx", [
             index("./features/site/home/page.tsx"),
-            route("about", "./features/site/about/page.tsx"),
-            route("contact", "./features/site/contact/page.tsx"),
-            route("services", "./features/site/services/page.tsx"),
             route("design", "./features/design/shell/shell.tsx", [
                 route("button", "./features/design/button/page.tsx"),
                 route("input", "./features/design/input/page.tsx"),
@@ -42,10 +39,16 @@ export default [
                 route("users", "./features/admin/users/shell.tsx", [
                     index("./features/admin/users/page.tsx"),
                     route("new", "./features/admin/new-user/page.tsx"),
+                    route(":userId", "./features/admin/user-detail/layout.tsx", [
+                        index("./features/admin/user-detail/redirect.tsx"),
+                        route("profile", "./features/admin/user-detail/profile/page.tsx"),
+                        route("availability", "./features/admin/user-detail/availability/page.tsx"),
+                    ]),
                 ]),
                 route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
                 route("myappointments", "./features/admin/my-appointments/page.tsx"),
                 route("appointments", "./features/admin/appointments/page.tsx"),
+                route("appointments-list", "./features/admin/appointments-list/page.tsx"),
                 route("availability-calendar", "./features/admin/availability-calendar/page.tsx"),
                 route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
                 route("patients", "./features/admin/patients/page.tsx"),

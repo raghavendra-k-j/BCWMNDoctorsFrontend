@@ -23,7 +23,10 @@ export class AppError extends Error {
     }
 
     static unexpected({ debugMessage }: { debugMessage?: string } = {}): AppError {
-        return new AppError({ message: 'Unexpected error', description: 'An unexpected error occurred' });
+        return new AppError({
+            message: 'Something went wrong',
+            description: 'We\'re sorry, but an unexpected error occurred. Please try again or contact support if the problem persists.'
+        });
     }
 
 }

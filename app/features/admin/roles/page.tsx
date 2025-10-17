@@ -5,14 +5,13 @@ import { AdminDataTableContainer } from "@/features/shared/components/admin-cont
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from "@/ui/components/drawer";
 import { Edit, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { AdminRolesListContext, useAdminRolesListStore } from "./context";
 import { Header } from "./header";
 import { AdminRolesListStore } from "./store";
-import { UpsertRoleForm } from "../upsert-role/page";
+import { AdminRolesUpsertDrawer } from "./upsert-drawer";
 
 export default function AdminRolesListPage() {
     const storeRef = useRef<AdminRolesListStore | null>(null);
@@ -28,62 +27,23 @@ export default function AdminRolesListPage() {
 
 function PageInner() {
     const store = useAdminRolesListStore();
-    const [upsertRoleId, setUpsertRoleId] = useState<number | null>(null);
-    const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
     useEffect(() => {
         store.loadRolesList();
-    }, [store.currentPage, store.searchQuery]);
-
-    const handleCreateRole = () => {
-        setUpsertRoleId(null);
-        setIsDrawerOpen(true);
-    };
-
-    const handleEditRole = (roleId: number) => {
-        setUpsertRoleId(roleId);
-        setIsDrawerOpen(true);
-    };
-
-    const handleSuccess = () => {
-        store.loadRolesList();
-        setIsDrawerOpen(false);
-    };
+    }, []);
 
     return (
         <AdminFixedMain>
-            <Header onCreateRole={handleCreateRole} />
+            <Header />
             <AdminDataTableContainer>
-                <RolesTable onEditRole={handleEditRole} />
+                <RolesTable />
+                <AdminRolesUpsertDrawer />
             </AdminDataTableContainer>
-
-            <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-                <DrawerContent>
-                    <DrawerHeader className="flex flex-row items-center justify-between border-b border-default px-6 py-4">
-                        <DrawerTitle>{upsertRoleId ? "Edit Role" : "Create Role"}</DrawerTitle>
-                        <DrawerClose asChild>
-                            <button
-                                type="button"
-                                className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
-                            >
-                                <span className="sr-only">Close</span>
-                                ×
-                            </button>
-                        </DrawerClose>
-                    </DrawerHeader>
-                    <div className="p-6">
-                        <UpsertRoleForm
-                            roleId={upsertRoleId}
-                            onSuccess={handleSuccess}
-                        />
-                    </div>
-                </DrawerContent>
-            </Drawer>
         </AdminFixedMain>
     );
 }
 
-function RolesTable({ onEditRole }: { onEditRole: (roleId: number) => void }) {
+function RolesTable() {
     const store = useAdminRolesListStore();
     const columns = useMemo<ColumnDef<RoleItem>[]>(() => [
         {
@@ -100,7 +60,7 @@ function RolesTable({ onEditRole }: { onEditRole: (roleId: number) => void }) {
                         {
                             label: "Edit",
                             icon: Edit,
-                            onClick: () => onEditRole(role.id)
+                            onClick: () => store.onClickEditRole(role.id)
                         },
                         {
                             label: "Delete",
@@ -113,7 +73,7 @@ function RolesTable({ onEditRole }: { onEditRole: (roleId: number) => void }) {
             ),
             width: { kind: "fixed", value: 80, min: 80 },
         },
-    ], [onEditRole]);
+    ], []);
     return (
         <>
             <DataTable

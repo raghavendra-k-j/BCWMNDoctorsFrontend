@@ -1,4 +1,4 @@
-export type { ColumnDef, ColumnId, RowKey, ColumnWidth, FixedColumnWidth, FlexColumnWidth, AutoColumnWidth } from "./data-table-models";
+export type { ColumnDef, ColumnId, RowKey, ColumnWidth, FixedColumnWidth, FlexColumnWidth, AutoColumnWidth, RowClickCallback } from "./data-table-models";
 export { DataTableStore } from "./data-table-store";
 export { DataTableContext, useDataTableContext } from "./data-table-context";
 export { DataTable } from "./data-table";

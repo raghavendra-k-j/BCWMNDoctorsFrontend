@@ -2,23 +2,21 @@ import { AppError } from "@/core/error/app-error";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatUserId } from "@/domain/common/utils/format-user-id";
 import type { UserListItem } from "@/domain/usermgmt/models/user-list-item";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { UserStatusBadge } from "@/features/shared/components/badges/user-status-badge";
-import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
-import { SearchInput } from "@/ui/components/search-input";
 import { Edit, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
+import { useNavigate } from "react-router";
 import { TwoColCell } from "../../shared/components/table-cells/two-col-cell";
 import { AdminUsersListContext, useAdminUsersListStore } from "./context";
-import { AdminUsersListStore } from "./store";
 import { Header } from "./header";
-import { useNavigate } from "react-router";
+import { AdminUsersListStore } from "./store";
 
 export default function AdminUsersListPage() {
     const storeRef = useRef<AdminUsersListStore | null>(null);
@@ -146,6 +144,9 @@ function UsersTable() {
                         description="No users found"
                     />
                 )}
+                onRowClick={(item) => {
+                    store.navigateToUserDetail(item.id);
+                }}
             />
             <Observer>
                 {() => store.userListState.isLoaded ? (

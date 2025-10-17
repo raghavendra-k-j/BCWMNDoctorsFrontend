@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { DataTableContext, useDataTableContext } from "./data-table-context";
-import type { ColumnDef } from "./data-table-models";
+import type { ColumnDef, RowClickCallback } from "./data-table-models";
 import { DataTableStore } from "./data-table-store";
 import { Observer } from "mobx-react-lite";
 import {
@@ -24,6 +24,7 @@ export interface DataTableProps<T> {
     errorRenderFn: (error: Error) => React.ReactNode;
     loadingRenderFn?: () => React.ReactNode;
     emptyRenderFn: () => React.ReactNode;
+    onRowClick?: RowClickCallback<T>;
 }
 
 export function DataTable<T = any>(props: DataTableProps<T>) {
@@ -120,7 +121,11 @@ function MainTableBody<T = any>() {
     return (
         <TableBody>
             {store.getData().map((row, rowIndex) => (
-                <TableRow key={rowIndex}>
+                <TableRow
+                    key={rowIndex}
+                    onClick={() => store.onRowClick?.(row, rowIndex)}
+                    className={store.onRowClick ? "cursor-pointer hover:bg-muted/50" : ""}
+                >
                     {store.visibleColumns.map((col) => (
                         <TableCell
                             key={col.id}

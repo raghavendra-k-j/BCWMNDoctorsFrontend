@@ -1,6 +1,6 @@
 import { makeObservable, observable } from "mobx";
 
-export class SettingsStore {
+export class AdminSettingsStore {
 
     constructor() {
         makeObservable(this, {
