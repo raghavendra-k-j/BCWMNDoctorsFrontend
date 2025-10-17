@@ -9,7 +9,8 @@ export class UserRoleType {
     }
 
     static DOCTOR = new UserRoleType({ value: "DOCTOR", label: "Doctor" });
-    static STAFF = new UserRoleType({ value: "STAFF", label: "Staff" });
+    static FRONT_DESK = new UserRoleType({ value: "FRONT_DESK", label: "Front Desk" });
+    static ADMIN = new UserRoleType({ value: "ADMIN", label: "Admin" });
 
     static fromValue(value: string): UserRoleType {
         const role = Object.values(this).find(role => role.value === value);
@@ -23,5 +24,8 @@ export class UserRoleType {
         return this.value === UserRoleType.DOCTOR.value;
     }
 
+    get isAdmin() {
+        return this.value === UserRoleType.ADMIN.value;
+    }
 
 }

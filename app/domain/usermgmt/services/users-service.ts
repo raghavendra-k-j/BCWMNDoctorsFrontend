@@ -6,6 +6,7 @@ import { UserListItem } from "../models/user-list-item";
 import { Gender } from "../../common/models/gender";
 import { UserActiveStatus } from "../../common/models/user-active-status";
 import { UserRoleBase } from "../../common/models/user-role-base";
+import { UserRoleType } from "../../common/models/user-role-type";
 import { PhoneNumber } from "../../common/models/phone-number";
 import { PageInfo } from "../../common/models/page-info";
 import type { UserId } from "../../common/types/user-id";
@@ -17,7 +18,7 @@ import { UpdateUserReq } from "../models/update-user-models";
 const SAMPLE_USERS: UserListItem[] = [
     new UserListItem({
         id: 1 as UserId,
-        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
         facilityId: 1 as FacilityId,
         firstName: "Sushma",
         lastName: "Sharma",
@@ -34,7 +35,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 2 as UserId,
-        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
         facilityId: 1 as FacilityId,
         firstName: "Rajesh",
         lastName: "Kumar",
@@ -51,7 +52,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 3 as UserId,
-        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        role: new UserRoleBase({ id: 2, type: UserRoleType.DOCTOR, name: "Nurse" }),
         facilityId: 1 as FacilityId,
         firstName: "Priya",
         lastName: "Patel",
@@ -68,7 +69,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 4 as UserId,
-        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        role: new UserRoleBase({ id: 2, type: UserRoleType.DOCTOR, name: "Nurse" }),
         facilityId: 1 as FacilityId,
         firstName: "Anjali",
         lastName: "Singh",
@@ -85,7 +86,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 5 as UserId,
-        role: new UserRoleBase({ id: 3, name: "Admin" }),
+        role: new UserRoleBase({ id: 3, type: UserRoleType.ADMIN, name: "Admin" }),
         facilityId: 1 as FacilityId,
         firstName: "Ramesh",
         lastName: "Gupta",
@@ -102,7 +103,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 6 as UserId,
-        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
         facilityId: 1 as FacilityId,
         firstName: "Vikram",
         lastName: "Joshi",
@@ -119,7 +120,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 7 as UserId,
-        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        role: new UserRoleBase({ id: 2, type: UserRoleType.DOCTOR, name: "Nurse" }),
         facilityId: 1 as FacilityId,
         firstName: "Meera",
         lastName: "Agarwal",
@@ -136,7 +137,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 8 as UserId,
-        role: new UserRoleBase({ id: 4, name: "Receptionist" }),
+        role: new UserRoleBase({ id: 4, type: UserRoleType.FRONT_DESK, name: "Receptionist" }),
         facilityId: 1 as FacilityId,
         firstName: "Arjun",
         lastName: "Verma",
@@ -153,7 +154,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 9 as UserId,
-        role: new UserRoleBase({ id: 5, name: "Pharmacist" }),
+        role: new UserRoleBase({ id: 5, type: UserRoleType.DOCTOR, name: "Pharmacist" }),
         facilityId: 1 as FacilityId,
         firstName: "Kavita",
         lastName: "Rao",
@@ -170,7 +171,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 10 as UserId,
-        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
         facilityId: 1 as FacilityId,
         firstName: "Sanjay",
         lastName: "Mehta",
@@ -187,7 +188,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 11 as UserId,
-        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        role: new UserRoleBase({ id: 2, type: UserRoleType.DOCTOR, name: "Nurse" }),
         facilityId: 1 as FacilityId,
         firstName: "Neha",
         lastName: "Jain",
@@ -204,7 +205,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 12 as UserId,
-        role: new UserRoleBase({ id: 6, name: "Lab Technician" }),
+        role: new UserRoleBase({ id: 6, type: UserRoleType.DOCTOR, name: "Lab Technician" }),
         facilityId: 1 as FacilityId,
         firstName: "Rohit",
         lastName: "Sharma",
@@ -221,7 +222,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 13 as UserId,
-        role: new UserRoleBase({ id: 3, name: "Admin" }),
+        role: new UserRoleBase({ id: 3, type: UserRoleType.ADMIN, name: "Admin" }),
         facilityId: 1 as FacilityId,
         firstName: "Pooja",
         lastName: "Desai",
@@ -238,7 +239,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 14 as UserId,
-        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
         facilityId: 1 as FacilityId,
         firstName: "Amit",
         lastName: "Tiwari",
@@ -255,7 +256,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 15 as UserId,
-        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        role: new UserRoleBase({ id: 2, type: UserRoleType.DOCTOR, name: "Nurse" }),
         facilityId: 1 as FacilityId,
         firstName: "Sunita",
         lastName: "Choudhury",
@@ -272,7 +273,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 16 as UserId,
-        role: new UserRoleBase({ id: 4, name: "Receptionist" }),
+        role: new UserRoleBase({ id: 4, type: UserRoleType.FRONT_DESK, name: "Receptionist" }),
         facilityId: 1 as FacilityId,
         firstName: "Karan",
         lastName: "Bansal",
@@ -289,7 +290,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 17 as UserId,
-        role: new UserRoleBase({ id: 5, name: "Pharmacist" }),
+        role: new UserRoleBase({ id: 5, type: UserRoleType.DOCTOR, name: "Pharmacist" }),
         facilityId: 1 as FacilityId,
         firstName: "Ritu",
         lastName: "Kapoor",
@@ -306,7 +307,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 18 as UserId,
-        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
         facilityId: 1 as FacilityId,
         firstName: "Manoj",
         lastName: "Pandey",
@@ -323,7 +324,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 19 as UserId,
-        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        role: new UserRoleBase({ id: 2, type: UserRoleType.DOCTOR, name: "Nurse" }),
         facilityId: 1 as FacilityId,
         firstName: "Swati",
         lastName: "Saxena",
@@ -340,7 +341,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 20 as UserId,
-        role: new UserRoleBase({ id: 6, name: "Lab Technician" }),
+        role: new UserRoleBase({ id: 6, type: UserRoleType.DOCTOR, name: "Lab Technician" }),
         facilityId: 1 as FacilityId,
         firstName: "Deepak",
         lastName: "Yadav",
@@ -357,7 +358,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 21 as UserId,
-        role: new UserRoleBase({ id: 3, name: "Admin" }),
+        role: new UserRoleBase({ id: 3, type: UserRoleType.ADMIN, name: "Admin" }),
         facilityId: 1 as FacilityId,
         firstName: "Alka",
         lastName: "Mishra",
@@ -374,7 +375,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 22 as UserId,
-        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
         facilityId: 1 as FacilityId,
         firstName: "Naveen",
         lastName: "Khanna",
@@ -391,7 +392,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 23 as UserId,
-        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        role: new UserRoleBase({ id: 2, type: UserRoleType.DOCTOR, name: "Nurse" }),
         facilityId: 1 as FacilityId,
         firstName: "Preeti",
         lastName: "Bhatt",
@@ -408,7 +409,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 24 as UserId,
-        role: new UserRoleBase({ id: 4, name: "Receptionist" }),
+        role: new UserRoleBase({ id: 4, type: UserRoleType.FRONT_DESK, name: "Receptionist" }),
         facilityId: 1 as FacilityId,
         firstName: "Vijay",
         lastName: "Soni",
@@ -425,7 +426,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 25 as UserId,
-        role: new UserRoleBase({ id: 5, name: "Pharmacist" }),
+        role: new UserRoleBase({ id: 5, type: UserRoleType.DOCTOR, name: "Pharmacist" }),
         facilityId: 1 as FacilityId,
         firstName: "Madhuri",
         lastName: "Iyer",
@@ -442,7 +443,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 26 as UserId,
-        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
         facilityId: 1 as FacilityId,
         firstName: "Harish",
         lastName: "Nair",
@@ -459,7 +460,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 27 as UserId,
-        role: new UserRoleBase({ id: 2, name: "Nurse" }),
+        role: new UserRoleBase({ id: 2, type: UserRoleType.DOCTOR, name: "Nurse" }),
         facilityId: 1 as FacilityId,
         firstName: "Geeta",
         lastName: "Reddy",
@@ -476,7 +477,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 28 as UserId,
-        role: new UserRoleBase({ id: 6, name: "Lab Technician" }),
+        role: new UserRoleBase({ id: 6, type: UserRoleType.DOCTOR, name: "Lab Technician" }),
         facilityId: 1 as FacilityId,
         firstName: "Suresh",
         lastName: "Pillai",
@@ -493,7 +494,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 29 as UserId,
-        role: new UserRoleBase({ id: 3, name: "Admin" }),
+        role: new UserRoleBase({ id: 3, type: UserRoleType.ADMIN, name: "Admin" }),
         facilityId: 1 as FacilityId,
         firstName: "Lakshmi",
         lastName: "Menon",
@@ -510,7 +511,7 @@ const SAMPLE_USERS: UserListItem[] = [
     }),
     new UserListItem({
         id: 30 as UserId,
-        role: new UserRoleBase({ id: 1, name: "Doctor" }),
+        role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
         facilityId: 1 as FacilityId,
         firstName: "Ravi",
         lastName: "Chatterjee",
@@ -586,7 +587,7 @@ export async function getUserDetailById(req: { userId: UserId }): Promise<ResEit
         await new Promise(resolve => setTimeout(resolve, 500));
         const mockUser = new UserDetail({
             id: req.userId,
-            role: new UserRoleBase({ id: 1, name: "Doctor" }),
+            role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
             facilityId: 1 as FacilityId,
             firstName: "Sushil",
             lastName: "Sharma",

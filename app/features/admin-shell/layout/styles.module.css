@@ -1,8 +1,8 @@
 :root {
-    --admin-appbar-bg: var(--color-surface);
+    --admin-appbar-bg: linear-gradient(to right, var(--color-primary-500), var(--color-primary-600));
     --admin-sidebar-bg: #fcfcfc;
     --admin-sidebar-border-color: #e9ebf0;
-    --admin-sidebar-height: 48px;
+    --admin-sidebar-height: 44px;
     --admin-sidebar-width: 250px;
     --admin-nav-item-padding: 6px 12px;
     --admin-nav-item-margin: 2px 4px;
@@ -20,6 +20,19 @@
     --admin-nav-item-active-bg: var(--color-primary);
     --admin-nav-item-active-color: var(--color-on-primary);
     --admin-nav-section-label-color: var(--color-text-secondary);
+}
+
+/* 
+h-[var(--admin-sidebar-height)]
+*/
+
+.appbar {
+    background: var(--admin-appbar-bg);
+    height: var(--admin-sidebar-height);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    box-shadow: var(--shadow-sm);
 }
 
 .menuList {
@@ -49,6 +62,7 @@
 .active {
     background-color: var(--admin-nav-item-active-bg);
     color: var(--admin-nav-item-active-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .active:hover {

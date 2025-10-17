@@ -1,0 +1,6 @@
+export enum CurrentView {
+    SLOT_SELECTION = "SLOT_SELECTION",
+    VISIT_DETAILS = "VISIT_DETAILS",
+    REVIEW = "REVIEW",
+    CONFIRMATION = "CONFIRMATION",
+}

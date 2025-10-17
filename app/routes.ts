@@ -3,70 +3,121 @@ For adding more routes, please refer to the official documentation:
 https://reactrouter.com/start/framework/routing
 */
 
-import { type RouteConfig, index, route, layout } from "@react-router/dev/routes";
+import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
 
+// Site routes
+const siteRoutes = [
+    index("./features/site/home/page.tsx"),
+    route("design", "./features/design/shell/shell.tsx", [
+        route("button", "./features/design/button/page.tsx"),
+        route("input", "./features/design/input/page.tsx"),
+        route("button-group", "./features/design/button-group/page.tsx"),
+        route("input-group", "./features/design/input-group/page.tsx"),
+        route("select-list", "./features/design/select-list/page.tsx"),
+        route("radio-checkbox", "./features/design/radio-checkbox/page.tsx"),
+        route("mobx-example", "./features/design/mobx-example/page.tsx")
+    ])
+];
+
+// Auth routes
+const authRoutes = [
+    route("admin-login", "./features/auth/admin-login/page.tsx"),
+    route("patient-login", "./features/auth/patient-login/page.tsx"),
+    route("forgot-password", "./features/auth/forgot-password/page.tsx"),
+    route("reset-password", "./features/auth/reset-password/page.tsx")
+];
+
+// Patient routes
+const patientRoutes = [
+    route("patient", "./features/patient-shell/shell.tsx", [
+        index("./features/patient/home/redirect.tsx"),
+        route("home", "./features/patient/home/page.tsx"),
+        route("appointments", "./features/patient/appointments/page.tsx"),
+        route("profile", "./features/patient/profile/page.tsx"),
+        route("visits", "./features/patient/visits/page.tsx"),
+        route("lab-records", "./features/patient/lab-records/page.tsx")
+    ])
+];
+
+// Admin routes - split into manageable sections
+const adminHomeRoutes = [
+    index("./features/admin/home/redirect.tsx"),
+    route("home", "./features/admin/home/page.tsx")
+];
+
+const adminUserManagementRoutes = [
+    route("roles", "./features/admin/roles/page.tsx"),
+    route("users", "./features/admin/users/shell.tsx", [
+        index("./features/admin/users/page.tsx"),
+        route("new", "./features/admin/new-user/page.tsx"),
+        route(":userId", "./features/admin/user-detail/layout.tsx", [
+            index("./features/admin/user-detail/redirect.tsx"),
+            route("profile", "./features/admin/user-detail/profile/page.tsx"),
+            route("availability", "./features/admin/user-detail/availability/page.tsx"),
+        ]),
+    ])
+];
+
+
+const adminAppointmentRoutes = [
+    route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
+    route("myappointments", "./features/admin/my-appointments/page.tsx"),
+    route("appointments", "./features/admin/appointments/page.tsx"),
+    route("appointments-list", "./features/admin/appointments-list/page.tsx"),
+    route("new-appointment", "./features/admin/create-appointment/page.tsx")
+];
+
+const adminPatientRoutes = [
+    route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
+    route("patients", "./features/admin/patients/page.tsx"),
+    route("new-patient", "./features/admin/new-patient/page.tsx")
+];
+
+const adminFacilityRoutes = [
+    route("facilities", "./features/admin/facilities/page.tsx"),
+    route("slots", "./features/admin/slots/page.tsx"),
+    route("availability-calendar", "./features/admin/availability-calendar/page.tsx"),
+    route("my-availability", "./features/admin/my-availability/page.tsx")
+];
+
+const adminSettingsRoutes = [
+    route("settings", "./features/admin/settings/shell.tsx", [
+        index("./features/admin/settings/redirect.tsx"),
+        route("general", "./features/admin/general-settings/page.tsx"),
+        route("consultation-hours", "./features/admin/consultation-hours/page.tsx"),
+        route("notification-templates", "./features/admin/notification-templates/page.tsx")
+    ])
+];
+
+const adminOtherRoutes = [
+    route("template", "./features/admin/template/page.tsx")
+];
+
+// Combined admin routes
+const adminRoutes = [
+    route("admin", "./features/admin-shell/shell.tsx", [
+        ...adminHomeRoutes,
+        ...adminUserManagementRoutes,
+        ...adminAppointmentRoutes,
+        ...adminPatientRoutes,
+        ...adminFacilityRoutes,
+        ...adminSettingsRoutes,
+        ...adminOtherRoutes
+    ])
+];
+
+// Webapp routes (auth + patient + admin)
+const webappRoutes = [
+    ...authRoutes,
+    ...patientRoutes,
+    ...adminRoutes
+];
+
+// Main routes configuration
 export default [
     layout("./features/app-shell/shell.tsx", [
-        layout("./features/site-shell/shell.tsx", [
-            index("./features/site/home/page.tsx"),
-            route("design", "./features/design/shell/shell.tsx", [
-                route("button", "./features/design/button/page.tsx"),
-                route("input", "./features/design/input/page.tsx"),
-                route("button-group", "./features/design/button-group/page.tsx"),
-                route("input-group", "./features/design/input-group/page.tsx"),
-                route("select-list", "./features/design/select-list/page.tsx"),
-                route("radio-checkbox", "./features/design/radio-checkbox/page.tsx"),
-                route("mobx-example", "./features/design/mobx-example/page.tsx")
-            ])
-        ]),
-        layout("./features/webapp-shell/shell.tsx", [
-            route("admin-login", "./features/auth/admin-login/page.tsx"),
-            route("patient-login", "./features/auth/patient-login/page.tsx"),
-            route("forgot-password", "./features/auth/forgot-password/page.tsx"),
-            route("reset-password", "./features/auth/reset-password/page.tsx"),
-            route("patient", "./features/patient-shell/shell.tsx", [
-                index("./features/patient/home/redirect.tsx"),
-                route("home", "./features/patient/home/page.tsx"),
-                route("appointments", "./features/patient/appointments/page.tsx"),
-                route("profile", "./features/patient/profile/page.tsx"),
-                route("visits", "./features/patient/visits/page.tsx"),
-                route("lab-records", "./features/patient/lab-records/page.tsx")
-            ]),
-            route("admin", "./features/admin-shell/shell.tsx", [
-                index("./features/admin/home/redirect.tsx"),
-                route("home", "./features/admin/home/page.tsx"),
-                route("roles", "./features/admin/roles/page.tsx"),
-                route("users", "./features/admin/users/shell.tsx", [
-                    index("./features/admin/users/page.tsx"),
-                    route("new", "./features/admin/new-user/page.tsx"),
-                    route(":userId", "./features/admin/user-detail/layout.tsx", [
-                        index("./features/admin/user-detail/redirect.tsx"),
-                        route("profile", "./features/admin/user-detail/profile/page.tsx"),
-                        route("availability", "./features/admin/user-detail/availability/page.tsx"),
-                    ]),
-                ]),
-                route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
-                route("myappointments", "./features/admin/my-appointments/page.tsx"),
-                route("appointments", "./features/admin/appointments/page.tsx"),
-                route("appointments-list", "./features/admin/appointments-list/page.tsx"),
-                route("availability-calendar", "./features/admin/availability-calendar/page.tsx"),
-                route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
-                route("patients", "./features/admin/patients/page.tsx"),
-                route("facilities", "./features/admin/facilities/page.tsx"),
-                route("slots", "./features/admin/slots/page.tsx"),
-                route("new-appt", "./features/admin/new-appt/page.tsx"),
-                route("new-patient", "./features/admin/new-patient/page.tsx"),
-                route("settings", "./features/admin/settings/shell.tsx", [
-                    index("./features/admin/settings/redirect.tsx"),
-                    route("general", "./features/admin/general-settings/page.tsx"),
-                    route("consultation-hours", "./features/admin/consultation-hours/page.tsx"),
-                    route("notification-templates", "./features/admin/notification-templates/page.tsx")
-                ]),
-
-                route("my-availability", "./features/admin/my-availability/page.tsx"),
-                route("template", "./features/admin/template/page.tsx")
-            ])
-        ])
+        layout("./features/site-shell/shell.tsx", siteRoutes),
+        layout("./features/webapp-shell/shell.tsx", webappRoutes)
     ]),
     route("*", "./features/site/not-found/page.tsx")
 ] satisfies RouteConfig;

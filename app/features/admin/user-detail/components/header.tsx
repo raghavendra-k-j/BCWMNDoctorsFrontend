@@ -86,11 +86,10 @@ function NavigationSection() {
         <AdminNavTabs className="border-t border-default gap-0">
             <AdminNavTabsList>
                 <AdminNavTabsTrigger to={`/admin/users/${userId}/profile`}>Profile</AdminNavTabsTrigger>
-                {store.userDetail.role.type.isDoctor && (
-                    <AdminNavTabsTrigger to={`/admin/users/${userId}/availability`}>
-                        Availability
-                    </AdminNavTabsTrigger>
-                )}
+                {/* TODO - Show only for doctor */}
+                <AdminNavTabsTrigger to={`/admin/users/${userId}/availability`}>
+                    Availability
+                </AdminNavTabsTrigger>
             </AdminNavTabsList>
         </AdminNavTabs>
     );

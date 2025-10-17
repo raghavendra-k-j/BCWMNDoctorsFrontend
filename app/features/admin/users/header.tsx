@@ -1,5 +1,5 @@
-import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageCrumb, AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { FilterButton } from "@/features/shared/components/button/filter-button";
 import { SearchInput } from "@/ui/components/search-input";
@@ -12,12 +12,52 @@ import { useAdminUsersListStore } from "./context";
 import { useNavigate } from "react-router";
 import { adminCreateUserRoute } from "@/features/shared/const/admin-user-mgmt-routes";
 
+
+/* 
+
+function Header() {
+    const store = useAdminNewUserStore();
+    return (<AdminPageHeaderBar>
+        <AdminTitleGroup>
+            <AdminPageCrumb
+                title="Users"
+                variant="inactive"
+                to={adminUsersListRoute}
+                icon={Users}
+            />
+            <AdminPageCrumbSeparator />
+            <AdminPageCrumb
+                title="New User"
+                variant="active"
+                icon={UserPlus}
+            />
+        </AdminTitleGroup>
+        <Observer>
+            {() => (
+                <SaveButton
+                    text="Save"
+                    type="submit"
+                    loading={store.submitState.isLoading}
+                    disabled={store.submitState.isLoading}
+                />
+            )}
+        </Observer>
+    </AdminPageHeaderBar>);
+}
+
+*/
+
 export function Header() {
     const store = useAdminUsersListStore();
     const navigate = useNavigate();
     return (
-        <AdminHeaderContainer>
-            <AdminPageTitle title="Users" icon={Users} />
+        <AdminPageHeaderBar>
+            <AdminTitleGroup>
+                <AdminPageCrumb
+                    title="Users"
+                    icon={Users}
+                />
+            </AdminTitleGroup>
             <div className="flex items-center gap-3">
                 <SearchInput
                     onTextChanged={(text) => {
@@ -31,7 +71,7 @@ export function Header() {
                     text="Create User"
                 />
             </div>
-        </AdminHeaderContainer>
+        </AdminPageHeaderBar>
     );
 }
 

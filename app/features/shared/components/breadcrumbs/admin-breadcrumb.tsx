@@ -26,19 +26,19 @@ export function AdminBreadcrumbs({ items, className }: AdminBreadcrumbsProps) {
             <BreadcrumbList>
                 {items.map((item, index) => (
                     <React.Fragment key={index}>
-                        <BreadcrumbItem className='text-sm-m'>
+                        <BreadcrumbItem className='text-sm'>
                             {item.link ? (
                                 typeof item.link === 'string' ? (
-                                    <BreadcrumbLink href={item.link} className={cn("font-semibold text-secondary", item.isCurrent && "font-bold")}>{item.label}</BreadcrumbLink>
+                                    <BreadcrumbLink href={item.link} className={cn("font-normal text-secondary", item.isCurrent && "font-semibold")}>{item.label}</BreadcrumbLink>
                                 ) : (
                                     <BreadcrumbLink asChild>
-                                        <button onClick={item.link} className={cn("hover:text-default transition-colors font-semibold text-secondary", item.isCurrent && "font-bold")}>
+                                        <button onClick={item.link} className={cn("hover:text-default transition-colors font-normal text-secondary", item.isCurrent && "font-semibold")}>
                                             {item.label}
                                         </button>
                                     </BreadcrumbLink>
                                 )
                             ) : (
-                                <BreadcrumbPage className={cn("font-semibold text-default", item.isCurrent && "font-bold")}>{item.label}</BreadcrumbPage>
+                                <BreadcrumbPage className={cn("font-normal text-default", item.isCurrent && "font-semibold")}>{item.label}</BreadcrumbPage>
                             )}
                         </BreadcrumbItem>
                         {index < items.length - 1 && <BreadcrumbSeparator />}

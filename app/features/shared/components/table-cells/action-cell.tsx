@@ -9,7 +9,7 @@ export interface ActionCellItem {
     label?: string;
     children?: ReactNode;
     icon?: React.ComponentType<{ className?: string }>;
-    onClick?: () => void | Promise<void>;
+    onClick?: (e: React.MouseEvent) => void | Promise<void>;
     disabled?: boolean;
     variant?: "default" | "destructive";
 }
@@ -34,6 +34,7 @@ export function ActionCell({
             variant={triggerVariant}
             size={triggerSize}
             className="shadow-none rounded-full hover:shadow-sm"
+            onClick={(e) => e.stopPropagation()}
         >
             <TriggerIcon className="size-4" />
         </Button>

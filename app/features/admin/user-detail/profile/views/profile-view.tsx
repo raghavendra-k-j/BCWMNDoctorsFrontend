@@ -1,10 +1,10 @@
 import { Button } from "@/ui/components/button"
 import { Pencil } from "lucide-react"
 import { Observer } from "mobx-react-lite"
-import { useAdminUserProfileStore } from "../contexts/profile-context"
-import { ProfilePhotoDisplay } from "../components/profile-photo-display"
-import { PersonalDetailsCard } from "../components/personal-details-card"
 import { MedicalDetailsCard } from "../components/medical-details-card"
+import { PersonalDetailsCard } from "../components/personal-details-card"
+import { ProfilePhotoDisplay } from "../components/profile-photo-display"
+import { useAdminUserProfileStore } from "../contexts/profile-context"
 
 export function ProfileView() {
   const store = useAdminUserProfileStore()
@@ -31,7 +31,7 @@ export function ProfileView() {
             />
             <div className="flex-1 space-y-6 min-w-0">
               <PersonalDetailsCard user={user} />
-              {user.role.type.isDoctor && <MedicalDetailsCard user={user} />}
+              {/* {user.role.type.isDoctor && <MedicalDetailsCard user={user} />} */}
             </div>
           </div>
         </div>

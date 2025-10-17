@@ -8,15 +8,45 @@ import { buildCurrentUserFromJson, buildJsonFromCurrentUser } from "@/domain/com
 import { api } from "@/infra/api/api";
 import Cookies from "js-cookie";
 import { LoginReq } from "../models/login-models";
+import { UserRoleType } from "@/domain/common/models/user-role-type";
 
 function apiBaseUrl(path: string): string {
     return `/api/v1/users/auth/${path}`;
 }
 
+// Mock user definitions
+const MOCK_USERS = {
+    doctor: {
+        id: 1,
+        email: "doctor@gmail.com",
+        firstName: "Dr. Raghavendra",
+        lastName: "K J",
+        roleName: "DOCTOR",
+        roleType: UserRoleType.DOCTOR,
+    },
+    frontDesk: {
+        id: 2,
+        email: "frontdesk@gmail.com",
+        firstName: "Front",
+        lastName: "Desk",
+        roleName: "FRONT_DESK",
+        roleType: UserRoleType.FRONT_DESK,
+    },
+    admin: {
+        id: 3,
+        email: "admin@gmail.com",
+        firstName: "Admin",
+        lastName: "User",
+        roleName: "ADMIN",
+        roleType: UserRoleType.ADMIN,
+    }
+};
+
 export async function login(req: LoginReq): Promise<ResEither<AppError, AuthRes>> {
     try {
-        if(1 === 1) {
-            return mockLogin(req);
+        if (1 === 1) {
+            const res = (await mockLogin(req)).getOrThrow();
+            return ResEither.data(res);
         }
         const response = await api.client.post(apiBaseUrl("login/"), req.toJson());
         const data = AuthRes.tempFromJson(response.data);
@@ -30,21 +60,28 @@ export async function login(req: LoginReq): Promise<ResEither<AppError, AuthRes>
 }
 
 export async function mockLogin(req: LoginReq): Promise<ResEither<AppError, AuthRes>> {
-    // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 1000));
+    const user = Object.values(MOCK_USERS).find(u => u.email === req.identifier);
+    console.log("Mock login user:", user);
 
-    // Mock successful login response
+    if (!user) {
+        return ResEither.error(new AppError({
+            message: "Invalid credentials",
+            description: "The email or password you entered is incorrect.",
+            code: "AUTH_INVALID_CREDENTIALS"
+        }));
+    }
+
     const mockResponse = {
         access: "mock_access_token_" + Date.now(),
         refresh: "mock_refresh_token_" + Date.now(),
         user: {
-            id: 1,
-            email: req.identifier,
-            first_name: "Mock User",
-            role_name: "Admin"
+            id: user.id,
+            email: user.email,
+            first_name: user.firstName,
+            role_name: user.roleName
         }
     };
-
     const data = AuthRes.tempFromJson(mockResponse);
     return ResEither.data(data);
 }

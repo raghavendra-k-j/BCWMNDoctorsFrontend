@@ -101,14 +101,18 @@ function UsersTable() {
                 <ActionCell
                     actions={[
                         {
-                            label: "Edit",
+                            label: "View",
                             icon: Edit,
-                            onClick: () => console.log("Edit action clicked for user:", user.id)
+                            onClick: (e) => {
+                                store.navigateToUserDetail(user.id);
+                            }
                         },
                         {
                             label: "Delete",
                             icon: Trash2,
-                            onClick: () => console.log("Delete action clicked for user:", user.id),
+                            onClick: (e) => {
+                                console.log("Delete action clicked for user:", user.id);
+                            },
                             variant: "destructive"
                         }
                     ]}

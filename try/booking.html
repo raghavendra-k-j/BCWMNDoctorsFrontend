@@ -1,0 +1,574 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Aryamba</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #f7f8f9;
+            color: #172B4D;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        .header {
+            background: #fff;
+            border-bottom: 2px solid #DFE1E6;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #5E6C84;
+            margin-bottom: 16px;
+        }
+
+        .breadcrumb a {
+            color: #0052CC;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 500;
+            color: #172B4D;
+        }
+
+        /* Progress Steps */
+        .progress-steps {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            background: #fff;
+            padding: 20px 24px;
+            border-radius: 3px;
+            box-shadow: 0 1px 1px rgba(9, 30, 66, 0.08);
+        }
+
+        .step {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 3px;
+            background: #F4F5F7;
+            position: relative;
+        }
+
+        .step.active {
+            background: #E6FCFF;
+            border: 2px solid #00B8D9;
+        }
+
+        .step.completed {
+            background: #E3FCEF;
+        }
+
+        .step-number {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #DFE1E6;
+            color: #5E6C84;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .step.active .step-number {
+            background: #00B8D9;
+            color: #fff;
+        }
+
+        .step.completed .step-number {
+            background: #00875A;
+            color: #fff;
+        }
+
+        .step-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #5E6C84;
+        }
+
+        .step.active .step-label {
+            color: #00B8D9;
+        }
+
+        /* Filters Section */
+        .filters {
+            background: #fff;
+            padding: 20px 24px;
+            border-radius: 3px;
+            box-shadow: 0 1px 1px rgba(9, 30, 66, 0.08);
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #5E6C84;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="date"],
+        input[type="text"],
+        select {
+            padding: 8px 12px;
+            border: 2px solid #DFE1E6;
+            border-radius: 3px;
+            font-size: 14px;
+            color: #172B4D;
+            background: #FAFBFC;
+            transition: all 0.2s;
+            min-width: 160px;
+        }
+
+        input[type="date"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #4C9AFF;
+            background: #fff;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 280px;
+            padding-left: 36px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #5E6C84;
+        }
+
+        .btn-clear {
+            padding: 8px 16px;
+            background: #fff;
+            border: 2px solid #DFE1E6;
+            border-radius: 3px;
+            font-size: 14px;
+            color: #5E6C84;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-left: auto;
+        }
+
+        .btn-clear:hover {
+            background: #F4F5F7;
+            border-color: #B3BAC5;
+        }
+
+        /* Doctor Cards */
+        .doctors-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .doctor-card {
+            background: #fff;
+            border-radius: 3px;
+            box-shadow: 0 1px 1px rgba(9, 30, 66, 0.08);
+            padding: 20px 24px;
+            transition: all 0.2s;
+        }
+
+        .doctor-card:hover {
+            box-shadow: 0 4px 8px rgba(9, 30, 66, 0.15);
+        }
+
+        .doctor-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .doctor-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 18px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .avatar-yellow {
+            background: linear-gradient(135deg, #FFAB00 0%, #FF8B00 100%);
+        }
+
+        .avatar-pink {
+            background: linear-gradient(135deg, #FF5630 0%, #DE350B 100%);
+        }
+
+        .doctor-info {
+            flex: 1;
+        }
+
+        .doctor-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #172B4D;
+            margin-bottom: 4px;
+        }
+
+        .doctor-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .specialty {
+            padding: 2px 8px;
+            background: #DFE1E6;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #42526E;
+            text-transform: uppercase;
+        }
+
+        .specialty.cardiology {
+            background: #E6FCFF;
+            color: #00B8D9;
+        }
+
+        .specialty.dermatology {
+            background: #EAE6FF;
+            color: #6554C0;
+        }
+
+        .specialty.pediatrics {
+            background: #FFF0B3;
+            color: #FF8B00;
+        }
+
+        .doctor-stats {
+            font-size: 12px;
+            color: #5E6C84;
+        }
+
+        .doctor-price {
+            text-align: right;
+        }
+
+        .price {
+            font-size: 20px;
+            font-weight: 600;
+            color: #172B4D;
+        }
+
+        .price-label {
+            font-size: 11px;
+            color: #5E6C84;
+            text-transform: uppercase;
+        }
+
+        /* Time Slots */
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 8px;
+        }
+
+        .time-slot {
+            padding: 10px 12px;
+            background: #FAFBFC;
+            border: 2px solid #DFE1E6;
+            border-radius: 3px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: #172B4D;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .time-slot:hover {
+            background: #fff;
+            border-color: #4C9AFF;
+            color: #0052CC;
+        }
+
+        .time-slot.selected {
+            background: #0052CC;
+            border-color: #0052CC;
+            color: #fff;
+        }
+
+        .time-slot:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Section Header */
+        .section-header {
+            font-size: 11px;
+            font-weight: 600;
+            color: #5E6C84;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            padding: 0 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input {
+                min-width: 100%;
+            }
+
+            .time-slots {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+
+            .doctor-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .doctor-price {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="breadcrumb">
+            <a href="#">Appointments</a>
+            <span>›</span>
+            <span>New Appointment</span>
+        </div>
+        <h1 class="page-title">Book Appointment</h1>
+    </div>
+
+    <div class="container">
+        <!-- Progress Steps -->
+        <div class="progress-steps">
+            <div class="step active">
+                <div class="step-number">1</div>
+                <div class="step-label">Select Slot</div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-label">Visit Details</div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-label">Review</div>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-label">Confirmation</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-group">
+                <label class="filter-label">Date</label>
+                <input type="date" value="2025-10-17">
+            </div>
+            
+            <div class="filter-group">
+                <label class="filter-label">Patient</label>
+                <select>
+                    <option>Select patient</option>
+                    <option>John Doe</option>
+                    <option>Jane Smith</option>
+                </select>
+            </div>
+
+            <div class="input-wrapper" style="flex: 1; min-width: 280px;">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                </svg>
+                <input type="text" class="search-input" placeholder="Search doctors...">
+            </div>
+
+            <button class="btn-clear">Clear</button>
+        </div>
+
+        <!-- Doctors List -->
+        <div class="doctors-list">
+            <!-- Doctor 1 -->
+            <div class="doctor-card">
+                <div class="doctor-header">
+                    <div class="doctor-avatar avatar-yellow">D</div>
+                    <div class="doctor-info">
+                        <div class="doctor-name">Dr. Sarah Johnson</div>
+                        <div class="doctor-meta">
+                            <span class="specialty cardiology">Cardiology</span>
+                            <span class="doctor-stats">15y exp. • 12 slots</span>
+                        </div>
+                    </div>
+                    <div class="doctor-price">
+                        <div class="price">₹500</div>
+                        <div class="price-label">Consultation Fee</div>
+                    </div>
+                </div>
+
+                <div class="section-header">Available Slots</div>
+                <div class="time-slots">
+                    <button class="time-slot">9:00 AM</button>
+                    <button class="time-slot">9:30 AM</button>
+                    <button class="time-slot">10:00 AM</button>
+                    <button class="time-slot">10:30 AM</button>
+                    <button class="time-slot">11:00 AM</button>
+                    <button class="time-slot">11:30 AM</button>
+                    <button class="time-slot">2:00 PM</button>
+                    <button class="time-slot">2:30 PM</button>
+                    <button class="time-slot">3:00 PM</button>
+                    <button class="time-slot">3:30 PM</button>
+                    <button class="time-slot">4:00 PM</button>
+                    <button class="time-slot">4:30 PM</button>
+                </div>
+            </div>
+
+            <!-- Doctor 2 -->
+            <div class="doctor-card">
+                <div class="doctor-header">
+                    <div class="doctor-avatar avatar-yellow">D</div>
+                    <div class="doctor-info">
+                        <div class="doctor-name">Dr. Michael Chen</div>
+                        <div class="doctor-meta">
+                            <span class="specialty dermatology">Dermatology</span>
+                            <span class="doctor-stats">12y exp. • 12 slots</span>
+                        </div>
+                    </div>
+                    <div class="doctor-price">
+                        <div class="price">₹450</div>
+                        <div class="price-label">Consultation Fee</div>
+                    </div>
+                </div>
+
+                <div class="section-header">Available Slots</div>
+                <div class="time-slots">
+                    <button class="time-slot">9:00 AM</button>
+                    <button class="time-slot">9:30 AM</button>
+                    <button class="time-slot">10:00 AM</button>
+                    <button class="time-slot">10:30 AM</button>
+                    <button class="time-slot">11:00 AM</button>
+                    <button class="time-slot">11:30 AM</button>
+                    <button class="time-slot">2:00 PM</button>
+                    <button class="time-slot">2:30 PM</button>
+                    <button class="time-slot">3:00 PM</button>
+                    <button class="time-slot">3:30 PM</button>
+                    <button class="time-slot">4:00 PM</button>
+                    <button class="time-slot">4:30 PM</button>
+                </div>
+            </div>
+
+            <!-- Doctor 3 -->
+            <div class="doctor-card">
+                <div class="doctor-header">
+                    <div class="doctor-avatar avatar-pink">D</div>
+                    <div class="doctor-info">
+                        <div class="doctor-name">Dr. Emily Davis</div>
+                        <div class="doctor-meta">
+                            <span class="specialty pediatrics">Pediatrics</span>
+                            <span class="doctor-stats">10y exp. • 12 slots</span>
+                        </div>
+                    </div>
+                    <div class="doctor-price">
+                        <div class="price">₹400</div>
+                        <div class="price-label">Consultation Fee</div>
+                    </div>
+                </div>
+
+                <div class="section-header">Available Slots</div>
+                <div class="time-slots">
+                    <button class="time-slot">9:00 AM</button>
+                    <button class="time-slot">9:30 AM</button>
+                    <button class="time-slot">10:00 AM</button>
+                    <button class="time-slot">10:30 AM</button>
+                    <button class="time-slot">11:00 AM</button>
+                    <button class="time-slot">11:30 AM</button>
+                    <button class="time-slot">2:00 PM</button>
+                    <button class="time-slot">2:30 PM</button>
+                    <button class="time-slot">3:00 PM</button>
+                    <button class="time-slot">3:30 PM</button>
+                    <button class="time-slot">4:00 PM</button>
+                    <button class="time-slot">4:30 PM</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Time slot selection
+        document.querySelectorAll('.time-slot').forEach(slot => {
+            slot.addEventListener('click', function() {
+                // Remove selected class from all slots in the same card
+                const card = this.closest('.doctor-card');
+                card.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                
+                // Add selected class to clicked slot
+                this.classList.add('selected');
+            });
+        });
+    </script>
+</body>
+</html>

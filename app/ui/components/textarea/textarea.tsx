@@ -21,7 +21,8 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({ className, ..
         focus:[--tw-ring-color:var(--input-ring-color)]
         focus:[--tw-ring-offset-color:var(--input-ring-offset-color)]
         disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[var(--input-bg-disabled)]
-        min-h-[120px] resize-y`,
+        resize-y`,
+        !props.rows && 'min-h-[120px]',
         className
       )}
       {...props}

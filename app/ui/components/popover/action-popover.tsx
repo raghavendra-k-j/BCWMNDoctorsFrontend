@@ -15,7 +15,7 @@ export interface ActionPopoverItemProps {
   label?: string
   children?: React.ReactNode
   icon?: React.ComponentType<{ className?: string }>
-  onClick?: () => void
+  onClick?: (e: React.MouseEvent) => void
   disabled?: boolean
   variant?: "default" | "destructive"
   className?: string
@@ -24,10 +24,10 @@ export interface ActionPopoverItemProps {
 export function ActionPopoverItem({ label, children, icon: Icon, onClick, disabled, variant = "default", className, }: ActionPopoverItemProps) {
   const ctx = React.useContext(ActionPopoverContext)
 
-  const handleClick = React.useCallback(() => {
+  const handleClick = React.useCallback((e: React.MouseEvent) => {
     if (disabled) return
     try {
-      const res = onClick && onClick()
+      const res = onClick && onClick(e)
       if (res && typeof (res as any).then === "function") {
         ;(res as Promise<any>).then(() => ctx?.close())
       } else {
@@ -41,7 +41,7 @@ export function ActionPopoverItem({ label, children, icon: Icon, onClick, disabl
 
   return (
     <button
-      onClick={handleClick}
+      onClick={(e) => { e.stopPropagation(); handleClick(e); }}
       disabled={disabled}
       className={cn(
         "flex w-full items-center gap-2 rounded-[var(--dropdown-border-radius)] px-[var(--dropdown-item-padding-x)] py-[var(--dropdown-item-padding-y)] text-left text-sm transition-colors hover:bg-[var(--dropdown-item-hover-bg)] focus:bg-[var(--dropdown-item-focus-bg)] focus:outline-none disabled:pointer-events-none disabled:opacity-50",

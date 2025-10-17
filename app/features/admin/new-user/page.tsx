@@ -2,22 +2,22 @@ import { AppError } from "@/core/error/app-error";
 import { Gender } from "@/domain/common/models/gender";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminFlexHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { AdminBreadcrumbs, type AdminBreadcrumbItemData } from "@/features/shared/components/breadcrumbs/admin-breadcrumb";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { EasyRetriableErrorState } from "@/features/shared/components/states/easy-retriable-error-state";
+import { adminUsersListRoute } from "@/features/shared/routes/admin-routes";
 import { Center } from "@/ui/components/center";
 import { SelectField } from "@/ui/components/select-field";
 import { Spinner } from "@/ui/components/spinner";
 import { TextField } from "@/ui/components/text-field";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
+import { useNavigate } from "react-router";
 import { AdminNewUserContext, useAdminNewUserStore } from "./context";
 import { AdminNewUserStore } from "./store";
-import { useNavigate } from "react-router";
 
 
 export default function AdminNewUserPage() {
@@ -35,37 +35,14 @@ export default function AdminNewUserPage() {
 
 function PageInner() {
     const store = useAdminNewUserStore();
-
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         store.submitForm();
     }
-
-    const items: AdminBreadcrumbItemData[] = [
-        { label: 'Home', link: '/admin' },
-        { label: 'Users', link: '/admin/users' },
-        { label: 'New User', isCurrent: true },
-    ];
-
     return (
         <AdminFixedMain asChild>
             <form onSubmit={handleSubmit}>
-                <AdminFlexHeaderContainer>
-                    <AdminBreadcrumbs items={items} />
-                    <div className="flex flex-row items-center justify-between gap-3 px-6 py-1 border-t border-default">
-                        <AdminPageTitle title="New User" icon={UserPlus} />
-                        <Observer>
-                            {() => (
-                                <SaveButton
-                                    text={store.submitState.isLoading ? "Saving..." : "Save"}
-                                    type="submit"
-                                    loading={store.submitState.isLoading}
-                                    disabled={store.submitState.isLoading}
-                                />
-                            )}
-                        </Observer>
-                    </div>
-                </AdminFlexHeaderContainer>
+                <Header />
                 <AdminScrollableContainer className="p-6">
                     <Observer>
                         {() => {
@@ -87,6 +64,39 @@ function PageInner() {
         </AdminFixedMain >
     );
 }
+
+
+
+function Header() {
+    const store = useAdminNewUserStore();
+    return (<AdminPageHeaderBar>
+        <AdminTitleGroup>
+            <AdminPageCrumb
+                title="Users"
+                variant="inactive"
+                to={adminUsersListRoute}
+                icon={Users}
+            />
+            <AdminPageCrumbSeparator />
+            <AdminPageCrumb
+                title="New User"
+                variant="active"
+                icon={UserPlus}
+            />
+        </AdminTitleGroup>
+        <Observer>
+            {() => (
+                <SaveButton
+                    text="Save"
+                    type="submit"
+                    loading={store.submitState.isLoading}
+                    disabled={store.submitState.isLoading}
+                />
+            )}
+        </Observer>
+    </AdminPageHeaderBar>);
+}
+
 
 function NewUserForm() {
     const store = useAdminNewUserStore();

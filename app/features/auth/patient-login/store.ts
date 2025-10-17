@@ -8,6 +8,8 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { SessionStore } from "../../session/store";
 
+
+
 export class PatientLoginStore {
     identifier = "";
     password = "";

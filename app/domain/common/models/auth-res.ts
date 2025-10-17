@@ -5,6 +5,7 @@ import type { CurrentUser } from "./current-user";
 import { PatientUser } from "./patient-user";
 import { UserType } from "./user-type";
 import { UserRoleBase } from "./user-role-base";
+import { UserRoleType } from "./user-role-type";
 
 export class AuthRes {
     public readonly authToken: AuthToken;
@@ -44,6 +45,7 @@ export class AuthRes {
         const role = new UserRoleBase({
             id: 1,
             name: roleName,
+            type: UserRoleType.fromValue(roleName)
         });
         const user = new AdminUser({
             id: userId,

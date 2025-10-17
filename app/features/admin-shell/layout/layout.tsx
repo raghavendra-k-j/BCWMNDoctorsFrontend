@@ -1,11 +1,12 @@
 import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
+import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { Button } from "@/ui/components/button";
 import { DialogHeader } from "@/ui/components/dialog";
 import {
     Drawer,
     DrawerContent
 } from "@/ui/components/drawer";
-import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
+import { cn } from "@/ui/utils/cn";
 import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { Menu, X } from "lucide-react";
@@ -15,13 +16,13 @@ import { useMediaQuery } from "react-responsive";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { useSessionStore } from "../../session/context";
 import { AdminLayoutContext, useAdminLayoutStore } from "./context";
+import { AdminMenuList } from "./menu";
 import { AdminLayoutStore } from "./store";
 import styles from "./styles.module.css";
-import { AdminMenuList } from "./menu";
 
 function AdminAppBar() {
     const sidebarStore = useAdminLayoutStore();
-    return (<div className="bg-[var(--admin-appbar-bg)] shadow-xs z-50 h-[var(--admin-sidebar-height)] border-b border-default flex items-center justify-between px-4">
+    return (<div className={cn("shadow-xs z-50 flex items-center justify-between px-4", styles.appbar)}>
         <div className="flex items-center gap-2">
             <Button
                 className="flex lg:hidden shadow-none"
@@ -31,11 +32,13 @@ function AdminAppBar() {
                 <Menu className="size-5" />
             </Button>
             <BrandLogo
+                showImage={false}
+                whiteLogo={true}
                 textClassName="text-lg lg:text-xl"
-                imageClassName="h-8 w-auto"
+                imageClassName="h-7 w-auto"
             />
         </div>
-        <AppBarUserProfile />
+        <AppBarUserProfile isDarkBg={true} />
     </div>);
 }
 
