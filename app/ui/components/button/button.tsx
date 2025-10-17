@@ -21,6 +21,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-on-primary hover:bg-primary-700",
+        primaryOutlined: "border border-primary bg-surface text-primary hover:bg-primary-50",
         destructive: "bg-destructive text-on-destructive hover:bg-destructive-700 focus-visible:ring-destructive/20",
         success: "bg-success text-on-success hover:bg-success-700 focus-visible:ring-success/20",
         outline: "border border-neutral-300/70 bg-surface hover:bg-neutral-300 hover:text-strong",

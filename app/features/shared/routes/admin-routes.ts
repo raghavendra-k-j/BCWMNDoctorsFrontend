@@ -10,6 +10,7 @@ export const adminSettingsNotificationTemplatesRoute = "/admin/settings/notifica
 
 
 export const adminAppointmentsListRoute = "/admin/appointments";
+export const adminAppointmentDetailsRoute = "/admin/appointments/:appointmentId";
 export const adminNewAppointmentRoute = "/admin/new-appointment";
 
 

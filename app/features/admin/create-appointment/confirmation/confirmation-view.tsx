@@ -1,268 +1,206 @@
-import { Observer } from "mobx-react-lite";
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { Footer } from "../components/footer";
 import { Button } from "@/ui/components/button";
 import { Avatar } from "@/ui/components/avatar";
-import { useVisitDetailsStore } from "../visit-details/visit-details-context";
+import { Badge } from "@/ui/components/badge";
+import { ChevronLeft } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useNavigate } from "react-router-dom";
+import { ConfirmationContext, useConfirmationStore } from "./confirmation-context";
 import { useAdminNewAppointmentStore } from "../context";
 import { CurrentView } from "../models/current-view";
-import { formatSlotTime } from "@/domain/appointment/utils/time-utils";
 import { formatDate } from "@/core/utils/date-fmt";
-import { CheckCircle2, Copy, Calendar, User, Stethoscope, Clock, Mail, Phone, MapPin, ArrowLeft } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
+import { formatPatientId } from "@/domain/common/utils/format-user-id";
+import { formatSlotTime } from "@/domain/appointment/utils/time-utils";
+import { getConsultationTypes } from "@/domain/appointment/services/appointment-service";
+import { adminAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
+
+function formatEndTime(slot: { endTime: { hours: number; minutes: number } }) {
+    const period = slot.endTime.hours >= 12 ? 'PM' : 'AM';
+    const displayHour = slot.endTime.hours === 0 ? 12 : slot.endTime.hours > 12 ? slot.endTime.hours - 12 : slot.endTime.hours;
+    return `${displayHour}:${slot.endTime.minutes.toString().padStart(2, '0')} ${period}`;
+}
 
 export function ConfirmationView() {
-    const appointmentStore = useAdminNewAppointmentStore();
-    const [copied, setCopied] = useState(false);
+    const parentStore = useAdminNewAppointmentStore();
+    return (<ConfirmationContext.Provider value={parentStore.confirmationStore}>
+        <ConfirmationViewInner />
+    </ConfirmationContext.Provider>);
+}
 
-    // Generate a mock appointment link (you'll replace this with actual logic)
-    const appointmentLink = `https://clinic.example.com/appointment/${Date.now()}`;
-
-    const handleCopyLink = async () => {
-        try {
-            await navigator.clipboard.writeText(appointmentLink);
-            setCopied(true);
-            toast.success("Link copied to clipboard!");
-            setTimeout(() => setCopied(false), 2000);
-        } catch (err) {
-            toast.error("Failed to copy link");
-        }
+function ConfirmationViewInner() {
+    const store = useConfirmationStore();
+    const navigate = useNavigate();
+    
+    const handleCreateAppointment = async () => {
+        // TODO: Implement appointment creation API call
+        // For now, navigate to a placeholder appointment details page
+        const dummyAppointmentId = "123"; // This would come from the API response
+        navigate(adminAppointmentDetailsRoute.replace(":appointmentId", dummyAppointmentId));
     };
-
-    const handleBackToStart = () => {
-        appointmentStore.changeView(CurrentView.SLOT_AND_PATIENT);
-    };
-
+    
     return (
-        <div className="flex flex-col h-full bg-neutral-50">
-            <ConfirmationHeader />
-            <div className="flex-1 overflow-auto">
-                <div className="max-w-3xl mx-auto p-6 space-y-6">
-                    {/* Success Message */}
-                    <div className="bg-surface border border-success-200 rounded-xl p-6 text-center">
-                        <div className="flex justify-center mb-4">
-                            <div className="w-16 h-16 rounded-full bg-success-50 flex items-center justify-center">
-                                <CheckCircle2 className="w-10 h-10 text-success" />
-                            </div>
-                        </div>
-                        <h2 className="text-2xl font-semibold text-default mb-2">Appointment Created!</h2>
-                        <p className="text-sm text-secondary mb-6">
-                            Your appointment has been successfully scheduled. A confirmation has been sent to the patient.
-                        </p>
-
-                        {/* Copy Link Section */}
-                        <div className="bg-neutral-50 border border-default rounded-lg p-4">
-                            <p className="text-xs font-medium text-secondary mb-2">Share Appointment Link</p>
-                            <div className="flex items-center gap-2">
-                                <input
-                                    type="text"
-                                    value={appointmentLink}
-                                    readOnly
-                                    className="flex-1 px-3 py-2 text-sm bg-surface border border-default rounded-md text-default"
-                                />
-                                <Button
-                                    onClick={handleCopyLink}
-                                    variant={copied ? "default" : "outline"}
-                                    size="sm"
-                                    className="flex items-center gap-2"
-                                >
-                                    <Copy className="w-4 h-4" />
-                                    {copied ? "Copied!" : "Copy"}
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Appointment Summary */}
-                    <AppointmentSummary />
+        <AdminFixedMain>
+            <div className="grid grid-cols-12 px-4 pt-4 gap-4 h-full overflow-y-hidden">
+                <div className="col-span-12 px-6 py-6 space-y-6 bg-surface shadow-sm border border-default overflow-y-auto min-h-0">
+                    <ConfirmationHeader />
+                    <MainGrid />
                 </div>
             </div>
-
-            {/* Footer */}
-            <div className="border-t border-default bg-surface px-6 py-4 flex gap-3 justify-between">
-                <Button variant="outline" onClick={handleBackToStart} className="flex items-center gap-2">
-                    <ArrowLeft className="w-4 h-4" />
-                    Create Another Appointment
-                </Button>
-                <Button onClick={() => window.print()}>
-                    Print Details
-                </Button>
-            </div>
-        </div>
+            <Footer>
+                <Observer>
+                    {() => (<div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            onClick={() => store.parentStore.changeView(CurrentView.CONSULATION_DETAILS)}
+                        >
+                            <ChevronLeft className="size-4" />
+                            Back
+                        </Button>
+                        <Button onClick={handleCreateAppointment}>
+                            Create Appointment
+                        </Button>
+                    </div>)}
+                </Observer>
+            </Footer>
+        </AdminFixedMain>
     );
 }
 
 function ConfirmationHeader() {
     return (
-        <div className="bg-surface px-6 py-4 border-b border-default">
-            <h1 className="text-xl font-semibold text-default">Appointment Confirmation</h1>
-            <p className="text-sm text-secondary mt-1">Draft appointment created successfully</p>
+        <div className="space-y-2">
+            <h2 className="text-lg font-bold text-default">Review and Confirm</h2>
+            <p className="text-sm text-secondary">Please review all the details before confirming</p>
         </div>
     );
 }
 
-function AppointmentSummary() {
-    const appointmentStore = useAdminNewAppointmentStore();
-    const visitStore = useVisitDetailsStore();
-
+function MainGrid() {
     return (
         <Observer>
             {() => {
-                const patient = appointmentStore.selectedPatient;
-                const selectedSlot = appointmentStore.selectedSlot;
-                if (!patient || !selectedSlot) return null;
-
-                const doctor = selectedSlot.item.doctor;
-                const slot = selectedSlot.slot;
-                const appointmentDate = appointmentStore.appointmentDate;
+                const store = useConfirmationStore();
+                const parentStore = store.parentStore;
+                const consultationTypes = getConsultationTypes();
+                const selectedConsultationType = consultationTypes.find(ct => ct.value === parentStore.consultationDetailsStore.consultationType);
 
                 return (
-                    <div className="space-y-4">
-                        {/* Patient Details */}
-                        <div className="bg-surface border border-default rounded-lg p-5">
-                            <div className="flex items-center gap-3 mb-4">
-                                <User className="w-5 h-5 text-primary" />
-                                <h3 className="text-base font-semibold text-default">Patient Details</h3>
-                            </div>
-                            <div className="flex items-start gap-4">
-                                <div className="w-14 h-14 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
-                                    <User className="w-7 h-7 text-primary-600" />
-                                </div>
-                                <div className="flex-1 space-y-3">
-                                    <div>
-                                        <p className="text-base font-semibold text-default">{patient.fullName}</p>
-                                        <p className="text-sm text-secondary">ID: {patient.id}</p>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        {patient.email && (
-                                            <div className="flex items-start gap-2">
-                                                <Mail className="w-4 h-4 text-secondary mt-0.5" />
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-xs text-secondary">Email</p>
-                                                    <p className="text-sm text-default truncate">{patient.email}</p>
-                                                </div>
-                                            </div>
-                                        )}
-                                        {patient.phone && (
-                                            <div className="flex items-start gap-2">
-                                                <Phone className="w-4 h-4 text-secondary mt-0.5" />
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-xs text-secondary">Phone</p>
-                                                    <p className="text-sm text-default">{patient.phone.number}</p>
-                                                </div>
-                                            </div>
-                                        )}
-                                        {patient.address && (
-                                            <div className="flex items-start gap-2 col-span-2">
-                                                <MapPin className="w-4 h-4 text-secondary mt-0.5" />
-                                                <div className="flex-1">
-                                                    <p className="text-xs text-secondary">Address</p>
-                                                    <p className="text-sm text-default">{patient.address}</p>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Doctor & Appointment Time */}
-                        <div className="bg-surface border border-default rounded-lg p-5">
-                            <div className="flex items-center gap-3 mb-4">
-                                <Calendar className="w-5 h-5 text-primary" />
-                                <h3 className="text-base font-semibold text-default">Appointment Information</h3>
-                            </div>
-
-                            <div className="space-y-4">
-                                {/* Doctor */}
-                                <div className="flex items-start gap-4 pb-4 border-b border-default">
-                                    <Avatar
-                                        id={doctor.id}
-                                        name={doctor.name}
-                                        sizeClass="w-12 h-12"
-                                        textSizeClass="text-sm"
-                                    />
-                                    <div className="flex-1">
-                                        <p className="text-sm font-semibold text-default mb-1">{doctor.name}</p>
-                                        <p className="text-xs text-secondary">{doctor.specialization}</p>
-                                        <p className="text-xs text-secondary">{doctor.experience} years experience</p>
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="text-lg font-semibold text-default">₹{doctor.consultationFee}</p>
-                                        <p className="text-xs text-secondary">consultation</p>
-                                    </div>
-                                </div>
-
-                                {/* Date & Time */}
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div className="flex items-start gap-3">
-                                        <div className="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center flex-shrink-0">
-                                            <Calendar className="w-5 h-5 text-primary" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-secondary">Appointment Date</p>
-                                            <p className="text-sm font-semibold text-default">{formatDate(appointmentDate)}</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-start gap-3">
-                                        <div className="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center flex-shrink-0">
-                                            <Clock className="w-5 h-5 text-primary" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-secondary">Time Slot</p>
-                                            <p className="text-sm font-semibold text-default">{formatSlotTime(slot)}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Visit Details */}
-                        <div className="bg-surface border border-default rounded-lg p-5">
-                            <div className="flex items-center gap-3 mb-4">
-                                <Stethoscope className="w-5 h-5 text-primary" />
-                                <h3 className="text-base font-semibold text-default">Visit Information</h3>
-                            </div>
-
-                            <div className="space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <p className="text-xs text-secondary mb-1">Specialization</p>
-                                        <p className="text-sm font-medium text-default">
-                                            {visitStore.specialization === "GYNAECOLOGY_AND_OBSTETRICS"
-                                                ? "Gynaecology and Obstetrics"
-                                                : "Not selected"}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs text-secondary mb-1">Visit Type</p>
-                                        <p className="text-sm font-medium text-default">
-                                            {visitStore.visitType === "GYNAE"
-                                                ? "Gynae"
-                                                : visitStore.visitType === "OBSTETRIC"
-                                                ? "Obstetric"
-                                                : "Not selected"}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <p className="text-xs text-secondary mb-2">Reason for Visit</p>
-                                    <div className="bg-neutral-50 p-3 rounded-md">
-                                        <p className="text-sm text-default">{visitStore.reasonForVisit || "Not provided"}</p>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <p className="text-xs text-secondary mb-2">Symptoms</p>
-                                    <div className="bg-neutral-50 p-3 rounded-md">
-                                        <p className="text-sm text-default">{visitStore.symptoms || "Not provided"}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <AppointmentDetailsCard
+                            appointmentDate={parentStore.appointmentDate}
+                            selectedSlot={parentStore.selectedSlot}
+                            selectedPatient={parentStore.selectedPatient}
+                        />
+                        <ConsultationDetailsCard
+                            consultationType={selectedConsultationType}
+                            reason={parentStore.consultationDetailsStore.reason}
+                            symptoms={parentStore.consultationDetailsStore.symptoms}
+                        />
                     </div>
                 );
             }}
         </Observer>
+    );
+}
+
+function AppointmentDetailsCard({
+    appointmentDate,
+    selectedSlot,
+    selectedPatient
+}: {
+    appointmentDate: Date;
+    selectedSlot: any;
+    selectedPatient: any;
+}) {
+    return (
+        <div className="col-span-1 lg:col-span-4 border border-default rounded-md p-3 sm:p-4 bg-surface space-y-6">
+            {/* Appointment Details */}
+            <div>
+                <h3 className="text-base font-semibold mb-2">Appointment Details</h3>
+                <div className="space-y-1">
+                    <p className="text-lg font-bold text-emerald-600">{formatDate(appointmentDate)}</p>
+                    {selectedSlot && (
+                        <p className="text-base font-semibold text-emerald-600">{formatSlotTime(selectedSlot.slot)} - {formatEndTime(selectedSlot.slot)}</p>
+                    )}
+                </div>
+            </div>
+
+            {/* Patient Info */}
+            {selectedPatient && (
+                <div>
+                    <h3 className="text-base font-medium mb-2">Patient</h3>
+                    <div className="flex items-center gap-3">
+                        <Avatar
+                            id={selectedPatient.id.toString()}
+                            name={selectedPatient.fullName}
+                            sizeClass="size-12"
+                            textSizeClass="text-sm"
+                            className="rounded-lg"
+                        />
+                        <div>
+                            <p className="font-medium">{selectedPatient.fullName}</p>
+                            <p className="text-xs text-secondary">ID: {formatPatientId(selectedPatient.id)}</p>
+                            <p className="text-xs text-secondary">{selectedPatient.phone?.formatted}</p>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Doctor Info */}
+            {selectedSlot && (
+                <div>
+                    <h3 className="text-base font-medium mb-2">Doctor</h3>
+                    <div className="flex items-center gap-3">
+                        <Avatar
+                            id={selectedSlot.item.doctor.id}
+                            name={selectedSlot.item.doctor.name}
+                            imageUrl={selectedSlot.item.doctor.profilePhoto}
+                            sizeClass="size-12"
+                            textSizeClass="text-sm"
+                            className="rounded-lg"
+                        />
+                        <div className="flex-1">
+                            <p className="font-medium">{selectedSlot.item.doctor.name}</p>
+                            <div className="flex flex-wrap gap-2 mt-1">
+                                <Badge variant="secondary" className="text-xs">{selectedSlot.item.doctor.specialization}</Badge>
+                                <Badge variant="secondary" className="text-xs">{selectedSlot.item.doctor.experience}y exp</Badge>
+                            </div>
+                            <p className="font-medium text-emerald-700 text-sm mt-1">₹{selectedSlot.item.doctor.consultationFee}</p>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function ConsultationDetailsCard({
+    consultationType,
+    reason,
+    symptoms
+}: {
+    consultationType: any;
+    reason: string;
+    symptoms: string;
+}) {
+    return (
+        <div className="col-span-1 lg:col-span-8 border border-default rounded-md p-3 sm:p-4 bg-surface space-y-4">
+            <h3 className="text-base font-semibold">Consultation Details</h3>
+            <div className="space-y-4">
+                <div>
+                    <span className="text-sm text-secondary">Consultation Type:</span>
+                    <p className="text-sm">{consultationType?.label || 'Not selected'}</p>
+                </div>
+                <div>
+                    <span className="text-sm text-secondary">Reason:</span>
+                    <p className="text-sm whitespace-pre-wrap">{reason || 'Not provided'}</p>
+                </div>
+                <div>
+                    <span className="text-sm text-secondary">Symptoms:</span>
+                    <p className="text-sm whitespace-pre-wrap">{symptoms || 'Not provided'}</p>
+                </div>
+            </div>
+        </div>
     );
 }

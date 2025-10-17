@@ -4,6 +4,7 @@ import { PageInfo } from "@/domain/common/models/page-info";
 import { DoctorSlot, DoctorInfo, SlotItem, DoctorWithSlots } from "../models/doctor-slot";
 import type { Time } from "@/domain/common/types/time";
 import { GetDoctorSlotsReq, GetDoctorSlotsRes } from "../models/get-doctor-slots-models";
+import { ConsultationType } from "../models/consultation-type";
 
 function getDummyDoctorSlots(): DoctorSlot[] {
     const doctors = [
@@ -106,4 +107,11 @@ export async function getDoctorSlots(req: GetDoctorSlotsReq): Promise<ResEither<
         const appError = AppError.fromAny(error);
         return ResEither.error(appError);
     }
+}
+
+export function getConsultationTypes(): ConsultationType[] {
+    return [
+        new ConsultationType({ value: 'gynecology', label: 'Gynecology' }),
+        new ConsultationType({ value: 'obstetric', label: 'Obstetric' }),
+    ];
 }

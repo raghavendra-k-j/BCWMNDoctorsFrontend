@@ -109,7 +109,11 @@ export class SlotSelectionStore {
     }
 
     selectSlot(item: DoctorWithSlots, slot: SlotItem) {
-        this.selectedSlot = { item, slot };
+        if (this.selectedSlot && this.selectedSlot.item.doctor.id === item.doctor.id && this.selectedSlot.slot.id === slot.id) {
+            this.selectedSlot = null;
+        } else {
+            this.selectedSlot = { item, slot };
+        }
     }
 
     isSelectedSlot(item: DoctorWithSlots, slot: SlotItem) {

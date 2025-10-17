@@ -1,18 +1,31 @@
-import { action, makeObservable, observable } from "mobx";
+import { action, computed, makeObservable, observable } from "mobx";
 import { CurrentView } from "./models/current-view";
 import type { Step } from "./models/step";
 import type { SelectedSlot } from "./models/selected-slot";
 import type { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
 import { SlotSelectionStore } from "./slot-selection/slot-selection-store";
+import { ConsultationDetailsStore } from "./consulation-details/consultation-details-store";
+import { ConfirmationStore } from "./confirmation/confirmation-store";
 
 export class AdminNewAppointmentStore {
 
     currentView: CurrentView = CurrentView.SLOT_AND_PATIENT;
-    selectedSlot: SelectedSlot | null = null;
-    selectedPatient: PatientLookupItem | null = null;
-    appointmentDate: Date = new Date();
 
     slotSelectionStore: SlotSelectionStore;
+    consultationDetailsStore: ConsultationDetailsStore;
+    confirmationStore: ConfirmationStore;
+
+    get selectedSlot(): SelectedSlot | null {
+        return this.slotSelectionStore.selectedSlot;
+    }
+
+    get selectedPatient(): PatientLookupItem | null {
+        return this.slotSelectionStore.selectedPatient;
+    }
+
+    get appointmentDate(): Date {
+        return this.slotSelectionStore.appointmentDate;
+    }
 
 
     steps: Step[] = [
@@ -23,32 +36,19 @@ export class AdminNewAppointmentStore {
 
     constructor() {
         this.slotSelectionStore = new SlotSelectionStore({ parentStore: this });
+        this.consultationDetailsStore = new ConsultationDetailsStore({ parentStore: this });
+        this.confirmationStore = new ConfirmationStore({ parentStore: this });
         makeObservable(this, {
-            currentView: observable,
-            selectedSlot: observable.ref,
-            selectedPatient: observable.ref,
-            appointmentDate: observable,
+            currentView: observable.ref,
+            selectedSlot: computed,
+            selectedPatient: computed,
+            appointmentDate: computed,
             changeView: action,
-            setSelectedSlot: action,
-            setSelectedPatient: action,
-            setAppointmentDate: action,
         });
     }
 
     changeView(view: CurrentView) {
         this.currentView = view;
-    }
-
-    setSelectedSlot(slot: SelectedSlot | null) {
-        this.selectedSlot = slot;
-    }
-
-    setSelectedPatient(patient: PatientLookupItem | null) {
-        this.selectedPatient = patient;
-    }
-
-    setAppointmentDate(date: Date) {
-        this.appointmentDate = date;
     }
 
     getCurrentStepIndex(): number {
