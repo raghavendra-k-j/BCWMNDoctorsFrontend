@@ -1,29 +1,16 @@
 import { makeAutoObservable } from "mobx";
 import { AppError } from "@/core/error/app-error";
-
-export interface WhatsappMessageListItem {
-  id: number;
-  useCase: { label: string; value: string };
-  message: string;
-  status: { label: string; value: string };
-  updatedAt: string;
-  updatedBy: string;
-}
-
-export const WhatsappUseCases = [
-  { label: "Event Reminder", value: "event_reminder" },
-  { label: "Donation Thanks", value: "donation_thanks" },
-  { label: "Welcome Message", value: "welcome" },
-  { label: "Weekly Verse", value: "weekly_verse" },
-];
-
-export const WhatsappStatuses = [
-  { label: "Active", value: "active" },
-  { label: "Inactive", value: "inactive" },
-];
+import type { WhatsappMessage } from "@/domain/whatsapp/models/whatsapp-message";
+import {
+  WhatsappMessageService,
+  WhatsappUseCases,
+  WhatsappStatuses,
+} from "@/domain/whatsapp/services/whatsapp-message-service";
 
 export class WhatsappMessageStore {
-  messagesList: WhatsappMessageListItem[] = [];
+  private service = new WhatsappMessageService();
+
+  messagesList: WhatsappMessage[] = [];
   useCase: { label: string; value: string } | null = null;
   status: { label: string; value: string } | null = null;
   searchQuery = "";
@@ -47,34 +34,24 @@ export class WhatsappMessageStore {
       this.messageListState.isLoading = true;
       this.messageListState.isError = false;
 
-      await new Promise((res) => setTimeout(res, 400));
+      const result = await this.service.fetchMessages();
+      if (result.isError()) throw result.getError();
 
-      const mockMessages: WhatsappMessageListItem[] = [
-        {
-          id: 1,
-          useCase: WhatsappUseCases[0],
-          message: "Don't forget our Sunday service tomorrow at 9 AM!",
-          status: WhatsappStatuses[0],
-          updatedAt: "2025-10-12",
-          updatedBy: "Pastor David",
-        },
-        {
-          id: 2,
-          useCase: WhatsappUseCases[3],
-          message: "Weekly Verse: 'The Lord is my Shepherd.' - Psalm 23:1",
-          status: WhatsappStatuses[1],
-          updatedAt: "2025-10-15",
-          updatedBy: "Admin",
-        },
-      ];
+      let data = result.getData() || [];
 
-      let data = mockMessages;
-      if (this.useCase) data = data.filter((m) => m.useCase.value === this.useCase?.value);
-      if (this.status) data = data.filter((m) => m.status.value === this.status?.value);
-      if (this.searchQuery)
+      if (this.useCase?.value) {
+        data = data.filter((m) => m.useCase?.value === this.useCase?.value);
+      }
+
+      if (this.status?.value) {
+        data = data.filter((m) => m.status?.value === this.status?.value);
+      }
+
+      if (this.searchQuery) {
         data = data.filter((m) =>
           m.message.toLowerCase().includes(this.searchQuery.toLowerCase())
         );
+      }
 
       this.messagesList = data;
       this.messageListState.isLoaded = true;
@@ -117,3 +94,6 @@ export class WhatsappMessageStore {
     console.log("Navigate to Edit WhatsApp Message:", id);
   }
 }
+
+// ✅ Re-export for Header & Filters
+export { WhatsappUseCases, WhatsappStatuses };
