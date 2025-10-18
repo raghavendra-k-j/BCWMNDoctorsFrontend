@@ -585,28 +585,26 @@ const userProfilePhotos = new Map<UserId, string>();
 
 export async function getUserDetailById(req: { userId: UserId }): Promise<ResEither<AppError, UserDetail>> {
     try {
-        // await new Promise(resolve => setTimeout(resolve, 500));
-        // const mockUser = new UserDetail({
-        //     id: req.userId,
-        //     role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
-        //     facilityId: 1 as FacilityId,
-        //     firstName: "Sushil",
-        //     lastName: "Sharma",
-        //     username: "sushilsharma",
-        //     email: "sushil.sharma@hospital.com",
-        //     phone: new PhoneNumber({ number: "9876543210" }),
-        //     gender: Gender.MALE,
-        //     profileUrl: userProfilePhotos.get(req.userId) || null,
-        //     status: UserActiveStatus.ACTIVE,
-        //     createdBy: 1 as UserId,
-        //     createdAt: new Date(),
-        //     updatedBy: 1 as UserId,
-        //     updatedAt: new Date(),
-        //     doctorDetail: null
-        // });
-        // return ResEither.data(mockUser);
-        const response = await api.client.get(`/users/${req.userId}`);
-        return ResEither.data(UserDetail.fromJson(response.data));
+        await new Promise(resolve => setTimeout(resolve, 500));
+        const mockUser = new UserDetail({
+            id: req.userId,
+            role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
+            facilityId: 1 as FacilityId,
+            firstName: "Sushil",
+            lastName: "Sharma",
+            username: "sushilsharma",
+            email: "sushil.sharma@hospital.com",
+            phone: new PhoneNumber({ number: "9876543210" }),
+            gender: Gender.MALE,
+            profileUrl: userProfilePhotos.get(req.userId) || null,
+            status: UserActiveStatus.ACTIVE,
+            createdBy: 1 as UserId,
+            createdAt: new Date(),
+            updatedBy: 1 as UserId,
+            updatedAt: new Date(),
+            doctorDetail: null
+        });
+        return ResEither.data(mockUser);
     }
     catch (error) {
         const appError = AppError.fromAny(error);
