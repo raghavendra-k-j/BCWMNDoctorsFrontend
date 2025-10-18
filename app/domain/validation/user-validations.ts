@@ -12,7 +12,7 @@ import {
 import type { Gender } from '../common/models/gender';
 import type { RoleLookupItem } from '../common/models/role-lookup-item';
 
-function formatTemplate(template: string, replacements: { [k: string]: string | number }) {
+export function formatTemplate(template: string, replacements: { [k: string]: string | number }) {
     return Object.keys(replacements).reduce((s, key) => {
         const re = new RegExp(`\\{${key}\\}`, 'g');
         return s.replace(re, String(replacements[key]));
