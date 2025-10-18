@@ -1,5 +1,5 @@
-import React from "react";
-import { FacilitiesContext } from "./context";
+import React, { useEffect } from "react";
+import { FacilitiesContext, useFacilitiesStore } from "./context";
 import { FacilitiesStore } from "./store";
 import { useForm } from "react-hook-form";
 import { Button } from "@/ui/components/button";
@@ -7,8 +7,13 @@ import { Input } from "@/ui/components/input";
 import { Label } from "@/ui/components/label";
 import { Textarea } from "@/ui/components/textarea";
 
-
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/ui/components/select";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/ui/components/select";
 import { Field } from "@/ui/components/field";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
@@ -16,279 +21,371 @@ import { SearchInput } from "@/ui/components/search-input";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { UserRoundCog } from "lucide-react";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { appEnv } from "@/core/config/app-env";
+import { Observer } from "mobx-react-lite";
 
-export default function FacilitiesPage() {
-    const storeRef = React.useRef<FacilitiesStore | null>(null);
+function PageInner() {
+  const store = useFacilitiesStore();
 
-    if (!storeRef.current) {
-        storeRef.current = new FacilitiesStore();
-    }
+  useEffect(() => {
+    store.loadFacilityDetail();
+  }, []);
 
-        type FacilityFormValues = {
-            facility_name: string;
-            facility_type: "Clinic" | "Hospital";
-            facility_logo?: FileList;
-            address_line1: string;
-            address_landmark?: string;
-            city: string;
-            state: string;
-            pincode: string;
-            country: string;
-            contact_number?: string;
-            website?: string;
-            email?: string;
-            is_active: "Active" | "Inactive";
-            inactive_reason?: string;
-        };
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm<FacilityFormValues>({
+    defaultValues: {
+      is_active: "Active",
+      country: "India",
+    },
+  });
 
-          const {
-            register,
-            handleSubmit,
-            watch,
-            formState: { errors },
-        } = useForm<FacilityFormValues>({
-            defaultValues: {
-            is_active: "Active",
-            country: "India",
-            },
-        });
+  const isActive = watch("is_active");
 
-        const isActive = watch("is_active");
+  const onSubmit = (data: FacilityFormValues) => {
+    console.log("Facility Data:", data);
+  };
 
-        const onSubmit = (data: FacilityFormValues) => {
-            console.log("Facility Data:", data);
-        };
-
-
-    return (
-        <FacilitiesContext.Provider value={storeRef.current}>
-            <AdminFixedMain>
+  return (
+    <AdminFixedMain>
+      <Observer>
+        {() => {
+          if (store.facilityDetailsState.isLoaded) {
+            return (
+              <>
                 <div>
-                    <AdminHeaderContainer>
-                        <AdminPageTitle title="Facilities" icon={UserRoundCog} />
-                        <div className="flex items-center gap-3">
-                            <SaveButton
-                                text="Save User"
-                            />
-                        </div>
-                    </AdminHeaderContainer>
+                  <AdminHeaderContainer>
+                    <AdminPageTitle title="Facilities" icon={UserRoundCog} />
+                    <div className="flex items-center gap-3">
+                      <SaveButton text="Save User" />
+                    </div>
+                  </AdminHeaderContainer>
                 </div>
-            
-            <div className="w-full mt-2">
-                <div className="max-w-4xl mx-auto bg-white p-6 rounded-2xl shadow">
+
+                <div className="w-full mt-2">
+                  <div className="max-w-4xl mx-auto bg-white p-6 rounded-2xl shadow">
                     {/* <h2 className="text-2xl font-semibold mb-6 text-gray-800">Facility Registration</h2> */}
-                    <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-6">
-                        {/* Row 1: Facility Name, Type, Logo */}
-                    <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
+                    <form
+                      onSubmit={handleSubmit(onSubmit)}
+                      className="grid grid-cols-1 gap-6"
+                    >
+                      {/* Row 1: Facility Name, Type, Logo */}
+                      <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
                         {/* Facility Name */}
                         <div>
-                            <Field>
-                                <Label>Facility Name <span className="text-red-500">*</span></Label>
-                                <Input
-                                    {...register("facility_name", { required: "Facility name is required" })}
-                                    placeholder="Rangadore Memorial Hospital"
-                                />
-                                {errors.facility_name && (
-                                    <p className="text-red-500 text-sm">{errors.facility_name.message}</p>
-                                )}
-                            </Field>
+                          <Field>
+                            <Label>
+                              Facility Name{" "}
+                              <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                              {...register("facility_name", {
+                                required: "Facility name is required",
+                              })}
+                              placeholder="Rangadore Memorial Hospital"
+                            />
+                            {errors.facility_name && (
+                              <p className="text-red-500 text-sm">
+                                {errors.facility_name.message}
+                              </p>
+                            )}
+                          </Field>
                         </div>
-
-                        
 
                         {/* Facility Logo */}
                         <div>
-                            <Field>
-                                <Label>Facility Logo</Label>
-                                <Input type="file" accept="image/*" {...register("facility_logo")} />
-                            </Field>
+                          <Field>
+                            <Label>Facility Logo</Label>
+                            <Input
+                              type="file"
+                              accept="image/*"
+                              {...register("facility_logo")}
+                            />
+                          </Field>
                         </div>
-                    </div>
+                      </div>
 
-                    {/* Address Fields */}
-                    <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
+                      {/* Address Fields */}
+                      <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
                         <div>
-                            <Field>
-                                <Label>
-                                    Address Line 1 <span className="text-red-500">*</span>
-                                </Label>
-                                <Textarea
-                                    {...register("address_line1", { required: "Address is required" })}
-                                    placeholder="123 MG Road"
-                                    rows={2} // you can adjust number of rows as needed
-                                />
-                                {errors.address_line1 && (
-                                    <p className="text-red-500 text-sm">{errors.address_line1.message}</p>
-                                )}
-                                </Field>
+                          <Field>
+                            <Label>
+                              Address Line 1{" "}
+                              <span className="text-red-500">*</span>
+                            </Label>
+                            <Textarea
+                              {...register("address_line1", {
+                                required: "Address is required",
+                              })}
+                              placeholder="123 MG Road"
+                              rows={2} // you can adjust number of rows as needed
+                            />
+                            {errors.address_line1 && (
+                              <p className="text-red-500 text-sm">
+                                {errors.address_line1.message}
+                              </p>
+                            )}
+                          </Field>
                         </div>
                         <div>
-                            <Field>
-                                <Label>Address Landmark</Label>
-                                <Input {...register("address_landmark")} placeholder="Opp. Metro Station" />
-                            </Field>
+                          <Field>
+                            <Label>Address Landmark</Label>
+                            <Input
+                              {...register("address_landmark")}
+                              placeholder="Opp. Metro Station"
+                            />
+                          </Field>
                         </div>
-                    </div>
+                      </div>
 
-                    {/* Row 2: City, State, Pincode */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {/* Row 2: City, State, Pincode */}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
-                            <Field>
-                                <Label>City <span className="text-red-500">*</span></Label>
-                                <Input
-                                    {...register("city", { required: "City is required" })}
-                                    placeholder="Bangalore"
-                                />
-                                {errors.city && (
-                                    <p className="text-red-500 text-sm">{errors.city.message}</p>
-                                )}
-                            </Field>
-                        </div>
-
-                        <div>
-                            <Field>
-                                <Label>State <span className="text-red-500">*</span></Label>
-                                <Input
-                                    {...register("state", { required: "State is required" })}
-                                    placeholder="Karnataka"
-                                />
-                                {errors.state && (
-                                    <p className="text-red-500 text-sm">{errors.state.message}</p>
-                                )}
-                            </Field>
-                        </div>
-
-                        <div>
-                            <Field>
-                                <Label>Pincode <span className="text-red-500">*</span></Label>
-                                <Input
-                                    {...register("pincode", {
-                                    required: "Pincode is required",
-                                    pattern: { value: /^[0-9]{6}$/, message: "Invalid pincode" },
-                                    })}
-                                    placeholder="560001"
-                                />
-                                {errors.pincode && (
-                                    <p className="text-red-500 text-sm">{errors.pincode.message}</p>
-                                )}
-                            </Field>
-                        </div>
-                    </div>
-
-                    {/* Country */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                            <Field>
-                                <Label>Country <span className="text-red-500">*</span></Label>
-                                <Input {...register("country")} placeholder="India" />
-                            </Field>
-                        </div>
-                        <div>
-                            <Field>
-                                <Label>Contact Number <span className="text-red-500">*</span></Label>
-                                <Input
-                                {...register("contact_number", {
-                                    pattern: { value: /^[0-9+\-\s]{10,15}$/, message: "Invalid contact number" },
-                                })}
-                                placeholder="+91-9876543210"
-                                />
-                                {errors.contact_number && (
-                                <p className="text-red-500 text-sm">{errors.contact_number.message}</p>
-                                )}
-                            </Field>
+                          <Field>
+                            <Label>
+                              City <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                              {...register("city", {
+                                required: "City is required",
+                              })}
+                              placeholder="Bangalore"
+                            />
+                            {errors.city && (
+                              <p className="text-red-500 text-sm">
+                                {errors.city.message}
+                              </p>
+                            )}
+                          </Field>
                         </div>
 
                         <div>
-                            <Field>
-                                <Label>Email <span className="text-red-500">*</span></Label>
-                                <Input
-                                {...register("email", {
-                                    pattern: { value: /^\S+@\S+$/i, message: "Invalid email" },
-                                })}
-                                placeholder="abc@gmail.com"
-                                />
-                                {errors.email && (
-                                <p className="text-red-500 text-sm">{errors.email.message}</p>
-                                )}
-                            </Field>
+                          <Field>
+                            <Label>
+                              State <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                              {...register("state", {
+                                required: "State is required",
+                              })}
+                              placeholder="Karnataka"
+                            />
+                            {errors.state && (
+                              <p className="text-red-500 text-sm">
+                                {errors.state.message}
+                              </p>
+                            )}
+                          </Field>
                         </div>
-                    
-                    </div>
 
-                    {/* Contact Number */}
-                    
+                        <div>
+                          <Field>
+                            <Label>
+                              Pincode <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                              {...register("pincode", {
+                                required: "Pincode is required",
+                                pattern: {
+                                  value: /^[0-9]{6}$/,
+                                  message: "Invalid pincode",
+                                },
+                              })}
+                              placeholder="560001"
+                            />
+                            {errors.pincode && (
+                              <p className="text-red-500 text-sm">
+                                {errors.pincode.message}
+                              </p>
+                            )}
+                          </Field>
+                        </div>
+                      </div>
 
-                    {/* Website */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <Field>
+                      {/* Country */}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                          <Field>
+                            <Label>
+                              Country <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                              {...register("country")}
+                              placeholder="India"
+                            />
+                          </Field>
+                        </div>
+                        <div>
+                          <Field>
+                            <Label>
+                              Contact Number{" "}
+                              <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                              {...register("contact_number", {
+                                pattern: {
+                                  value: /^[0-9+\-\s]{10,15}$/,
+                                  message: "Invalid contact number",
+                                },
+                              })}
+                              placeholder="+91-9876543210"
+                            />
+                            {errors.contact_number && (
+                              <p className="text-red-500 text-sm">
+                                {errors.contact_number.message}
+                              </p>
+                            )}
+                          </Field>
+                        </div>
+
+                        <div>
+                          <Field>
+                            <Label>
+                              Email <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                              {...register("email", {
+                                pattern: {
+                                  value: /^\S+@\S+$/i,
+                                  message: "Invalid email",
+                                },
+                              })}
+                              placeholder="abc@gmail.com"
+                            />
+                            {errors.email && (
+                              <p className="text-red-500 text-sm">
+                                {errors.email.message}
+                              </p>
+                            )}
+                          </Field>
+                        </div>
+                      </div>
+
+                      {/* Contact Number */}
+
+                      {/* Website */}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                          <Field>
                             <Label>Website</Label>
                             <Input
-                            {...register("website", {
+                              {...register("website", {
                                 pattern: {
-                                value: /^(https?:\/\/)?([\w\-]+\.)+[a-z]{2,}(\/\S*)?$/,
-                                message: "Invalid URL",
+                                  value:
+                                    /^(https?:\/\/)?([\w\-]+\.)+[a-z]{2,}(\/\S*)?$/,
+                                  message: "Invalid URL",
                                 },
-                            })}
-                            placeholder="https://rangadorememorialhospital.com"
+                              })}
+                              placeholder="https://rangadorememorialhospital.com"
                             />
                             {errors.website && (
-                            <p className="text-red-500 text-sm">{errors.website.message}</p>
+                              <p className="text-red-500 text-sm">
+                                {errors.website.message}
+                              </p>
                             )}
-                        </Field>
-                    </div>
+                          </Field>
+                        </div>
 
-                    {/* Email */}
-                    
+                        {/* Email */}
 
-                    {/* Status */}
-                    <div>
-                        <Field>
+                        {/* Status */}
+                        <div>
+                          <Field>
                             <Label>Status</Label>
                             <Select
-                            onValueChange={(value) =>
-                                register("is_active").onChange({ target: { value } })
-                            }
-                            defaultValue="Active"
+                              onValueChange={(value) =>
+                                register("is_active").onChange({
+                                  target: { value },
+                                })
+                              }
+                              defaultValue="Active"
                             >
-                            <SelectTrigger>
+                              <SelectTrigger>
                                 <SelectValue placeholder="Select status" />
-                            </SelectTrigger>
-                            <SelectContent>
+                              </SelectTrigger>
+                              <SelectContent>
                                 <SelectItem value="Active">Active</SelectItem>
-                                <SelectItem value="Inactive">Inactive</SelectItem>
-                            </SelectContent>
+                                <SelectItem value="Inactive">
+                                  Inactive
+                                </SelectItem>
+                              </SelectContent>
                             </Select>
-                        </Field>
-                    </div>
-
-                    {/* Inactive Reason */}
-                    {isActive === "Inactive" && (
-                        <div>
-                        <Label>Inactive Reason</Label>
-                        <Input
-                            {...register("inactive_reason", {
-                            required: "Reason required when inactive",
-                            })}
-                            placeholder="Reason for inactivation"
-                        />
-                        {errors.inactive_reason && (
-                            <p className="text-red-500 text-sm">{errors.inactive_reason.message}</p>
-                        )}
+                          </Field>
                         </div>
-                    )}
-                    </div>
-                    {/* Submit */}
-                    <div className="text-right mt-4">
-                        <Button type="submit" className="px-6 py-2 rounded-lg">
-                        Submit
-                        </Button>
-                    </div>
-                    </form>
 
+                        {/* Inactive Reason */}
+                        {isActive === "Inactive" && (
+                          <div>
+                            <Label>Inactive Reason</Label>
+                            <Input
+                              {...register("inactive_reason", {
+                                required: "Reason required when inactive",
+                              })}
+                              placeholder="Reason for inactivation"
+                            />
+                            {errors.inactive_reason && (
+                              <p className="text-red-500 text-sm">
+                                {errors.inactive_reason.message}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      {/* Submit */}
+                      <div className="text-right mt-4">
+                        <Button type="submit" className="px-6 py-2 rounded-lg">
+                          Submit
+                        </Button>
+                      </div>
+                    </form>
+                  </div>
                 </div>
-        </div>
+              </>
+            );
+          } else if (store.facilityDetailsState.isLoading) {
+            return <div>Loading</div>;
+          } else if (store.facilityDetailsState.isError) {
+            return <div>Error View</div>;
+          }
+          return null;
+        }}
+      </Observer>
     </AdminFixedMain>
-</FacilitiesContext.Provider>
-    );
+  );
 }
+
+export default function FacilityDetailPage() {
+  const storeRef = React.useRef<FacilitiesStore | null>(null);
+
+  if (!storeRef.current) {
+    storeRef.current = new FacilitiesStore({
+      facilityId: appEnv.facilityId,
+    });
+  }
+
+  return (
+    <FacilitiesContext.Provider value={storeRef.current}>
+      <PageInner />
+    </FacilitiesContext.Provider>
+  );
+}
+
+type FacilityFormValues = {
+  facility_name: string;
+  facility_type: "Clinic" | "Hospital";
+  facility_logo?: FileList;
+  address_line1: string;
+  address_landmark?: string;
+  city: string;
+  state: string;
+  pincode: string;
+  country: string;
+  contact_number?: string;
+  website?: string;
+  email?: string;
+  is_active: "Active" | "Inactive";
+  inactive_reason?: string;
+};
