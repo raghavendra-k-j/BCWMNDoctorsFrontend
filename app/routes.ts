@@ -65,6 +65,8 @@ export default [
                 //route("email-template/:id/edit", "./features/admin/new-template/page.tsx"),
                 route("new-template", "./features/new-template/page.tsx"),
                  route("email-list", "./features/admin/notifications_list/page.tsx"),
+                 route("sms-templates","./features/admin/sms-templates/page.tsx"),
+                 route("whatsapp-templates","./features/admin/whatsapp-templates/page.tsx")
             ])
         ])
     ]),
