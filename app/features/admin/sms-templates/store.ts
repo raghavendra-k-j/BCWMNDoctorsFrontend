@@ -1,30 +1,16 @@
 import { makeAutoObservable } from "mobx";
 import { AppError } from "@/core/error/app-error";
-
-export interface SmsTemplateListItem {
-  id: number;
-  useCase: { label: string; value: string };
-  message: string;
-  status: { label: string; value: string };
-  updatedAt: string;
-  updatedBy: string;
-}
-
-// Mock Data Lists (instead of EmailTemplateUseCase / Status)
-export const SmsUseCases = [
-  { label: "User Registration", value: "user_registration" },
-  { label: "Password Reset", value: "password_reset" },
-  { label: "Event Reminder", value: "event_reminder" },
-  { label: "Donation Acknowledgment", value: "donation_ack" },
-];
-
-export const SmsStatuses = [
-  { label: "Active", value: "active" },
-  { label: "Inactive", value: "inactive" },
-];
+import type { SmsTemplate } from "@/domain/sms/models/sms-template";
+import {
+  SmsTemplateService,
+  SmsUseCases,
+  SmsStatuses,
+} from "@/domain/sms/services/sms-template-service";
 
 export class SmsTemplateStore {
-  templatesList: SmsTemplateListItem[] = [];
+  private service = new SmsTemplateService();
+
+  templatesList: SmsTemplate[] = [];
   useCase: { label: string; value: string } | null = null;
   status: { label: string; value: string } | null = null;
   searchQuery = "";
@@ -48,36 +34,24 @@ export class SmsTemplateStore {
       this.templateListState.isLoading = true;
       this.templateListState.isError = false;
 
-      // Simulated async fetch
-      await new Promise((res) => setTimeout(res, 400));
+      const result = await this.service.fetchTemplates();
+      if (result.isError()) throw result.getError();
 
-      const mockTemplates: SmsTemplateListItem[] = [
-        {
-          id: 1,
-          useCase: SmsUseCases[0],
-          message: "Welcome to our service!",
-          status: SmsStatuses[0],
-          updatedAt: "2025-10-10",
-          updatedBy: "Admin",
-        },
-        {
-          id: 2,
-          useCase: SmsUseCases[2],
-          message: "Your Bible class starts at 10 AM tomorrow.",
-          status: SmsStatuses[1],
-          updatedAt: "2025-10-14",
-          updatedBy: "John Doe",
-        },
-      ];
+      let data = result.getData() || [];
 
-      // Apply filters/search locally
-      let data = mockTemplates;
-      if (this.useCase) data = data.filter((t) => t.useCase.value === this.useCase?.value);
-      if (this.status) data = data.filter((t) => t.status.value === this.status?.value);
-      if (this.searchQuery)
+      if (this.useCase?.value) {
+        data = data.filter((t) => t.useCase?.value === this.useCase?.value);
+      }
+
+      if (this.status?.value) {
+        data = data.filter((t) => t.status?.value === this.status?.value);
+      }
+
+      if (this.searchQuery) {
         data = data.filter((t) =>
           t.message.toLowerCase().includes(this.searchQuery.toLowerCase())
         );
+      }
 
       this.templatesList = data;
       this.templateListState.isLoaded = true;
@@ -120,3 +94,6 @@ export class SmsTemplateStore {
     console.log("Navigate to Edit SMS Template:", id);
   }
 }
+
+// ✅ Re-export for Header imports
+export { SmsUseCases, SmsStatuses };

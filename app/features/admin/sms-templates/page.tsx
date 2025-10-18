@@ -1,3 +1,4 @@
+// features/admin/sms-templates/page.tsx
 import { useRef, useEffect, useMemo, useState } from "react";
 import { Observer } from "mobx-react-lite";
 import { AppError } from "@/core/error/app-error";
@@ -47,21 +48,13 @@ function TemplatesTable() {
 
   const columns = useMemo(
     () => [
-      {
-        id: "id",
-        headerRenderFn: () => "ID",
-        cellRenderFn: (t: any) => `#${t.id}`,
-      },
+      { id: "id", headerRenderFn: () => "ID", cellRenderFn: (t: any) => `#${t.id}` },
       {
         id: "useCase",
         headerRenderFn: () => "Use Case",
         cellRenderFn: (t: any) => <TwoColCell primaryText={t.useCase.label} />,
       },
-      {
-        id: "message",
-        headerRenderFn: () => "Message",
-        cellRenderFn: (t: any) => t.message,
-      },
+      { id: "message", headerRenderFn: () => "Message", cellRenderFn: (t: any) => t.message },
       {
         id: "status",
         headerRenderFn: () => "Status",
@@ -84,16 +77,8 @@ function TemplatesTable() {
         cellRenderFn: (t: any) => (
           <ActionCell
             actions={[
-              {
-                label: "Preview",
-                icon: Eye,
-                onClick: () => setPreview(t),
-              },
-              {
-                label: "Edit",
-                icon: Edit,
-                onClick: () => store.navigateToEditTemplate(t.id),
-              },
+              { label: "Preview", icon: Eye, onClick: () => setPreview(t) },
+              { label: "Edit", icon: Edit, onClick: () => store.navigateToEditTemplate(t.id) },
               {
                 label: "Delete",
                 icon: Trash2,
@@ -150,10 +135,7 @@ function TemplatesTable() {
           <div className="bg-white rounded-xl shadow-lg p-6 w-[400px]">
             <h2 className="text-lg font-semibold mb-3">SMS Preview</h2>
             <p className="text-gray-700 mb-6">{preview.message}</p>
-            <button
-              onClick={() => setPreview(null)}
-              className="bg-gray-200 px-4 py-2 rounded-md"
-            >
+            <button onClick={() => setPreview(null)} className="bg-gray-200 px-4 py-2 rounded-md">
               Close
             </button>
           </div>
