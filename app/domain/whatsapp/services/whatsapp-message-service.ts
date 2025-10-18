@@ -44,4 +44,23 @@ export class WhatsappMessageService {
       return ResEither.error(AppError.fromAny(error));
     }
   }
+
+  // Optional: mock endpoints for dropdowns if needed
+  async fetchUseCases(): Promise<ResEither<AppError, typeof WhatsappUseCases>> {
+    try {
+      await new Promise((res) => setTimeout(res, 200));
+      return ResEither.data(WhatsappUseCases);
+    } catch (error) {
+      return ResEither.error(AppError.fromAny(error));
+    }
+  }
+
+  async fetchStatuses(): Promise<ResEither<AppError, typeof WhatsappStatuses>> {
+    try {
+      await new Promise((res) => setTimeout(res, 200));
+      return ResEither.data(WhatsappStatuses);
+    } catch (error) {
+      return ResEither.error(AppError.fromAny(error));
+    }
+  }
 }
