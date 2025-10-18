@@ -47,7 +47,7 @@ const PatientsPageContent: React.FC<{ store: PatientsStore }> = observer(({ stor
     };
 
     const handleEditPatient = (patientId: string) => {
-        navigate(`/admin/upsertpatient/${patientId}`);
+        navigate(`/admin/patients/${patientId}/profile`);
     };
 
     const formatDate = (dateString: string) => {
