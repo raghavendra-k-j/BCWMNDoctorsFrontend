@@ -57,7 +57,7 @@ export default [
                 route("new-appointment", "./features/admin/new-appointment/page.tsx"),
                 route("settings", "./features/admin/settings/shell.tsx"),
                 route("my-availability", "./features/admin/my-availability/page.tsx"),
-                route("email-config", "./features/email_template/email_config.tsx"),
+                route("email-config", "./features/admin/email-config-settings/page.tsx"),
                 route("sms-config","./features/email_template/SMSConfigurationForm.tsx"),
                 route("whatsapp-config","./features/email_template/WhatsappConfigurationForm.tsx"),
                 route("email-temp", "./features/email_template/email_temp_page.tsx"),
