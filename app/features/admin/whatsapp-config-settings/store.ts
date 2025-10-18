@@ -1,26 +1,20 @@
+// app/features/admin/whatsapp-config-settings/store.ts
+
 import { makeAutoObservable } from 'mobx';
 import { toast } from 'sonner';
+import type { WhatsAppConfig } from '@/domain/whatsapp-config-setting/models/whatsapp-config';
+import { initialWhatsAppConfig } from '@/domain/whatsapp-config-setting/models/whatsapp-config';
 
-export interface WhatsAppConfig {
-  provider: string;
-  apiToken: string;
-  senderNumber: string;
-  testRecipientNumber: string;
-}
-
-const initialWhatsAppConfig: WhatsAppConfig = {
-  provider: '',
-  apiToken: '',
-  senderNumber: '',
-  testRecipientNumber: '',
-};
+import { WhatsAppConfigService } from '@/domain/whatsapp-config-setting/services/whatsapp-config-service';
 
 export class WhatsAppConfigurationStore {
-  config: WhatsAppConfig = initialWhatsAppConfig;
+  config: WhatsAppConfig = { ...initialWhatsAppConfig };
   errors: Partial<Record<keyof WhatsAppConfig, string>> = {};
   isTested = false;
   isTesting = false;
   isSaving = false;
+
+  private service = new WhatsAppConfigService();
 
   constructor() {
     makeAutoObservable(this);
@@ -28,11 +22,9 @@ export class WhatsAppConfigurationStore {
 
   setConfig = (field: keyof WhatsAppConfig, value: string) => {
     this.config[field] = value;
-    
-    if (this.errors[field]) {
-      delete this.errors[field];
-    }
-    
+
+    if (this.errors[field]) delete this.errors[field];
+
     this.isTested = false;
   };
 
@@ -54,10 +46,10 @@ export class WhatsAppConfigurationStore {
 
   testConfiguration = async () => {
     if (!this.validate()) return;
-    
+
     this.isTesting = true;
     try {
-      await new Promise((res) => setTimeout(res, 1500));
+      await this.service.testConfiguration(this.config);
       toast.success('WhatsApp test message sent!');
       this.isTested = true;
     } catch {
@@ -74,10 +66,10 @@ export class WhatsAppConfigurationStore {
     }
 
     if (!this.validate()) return;
-    
+
     this.isSaving = true;
     try {
-      await new Promise((res) => setTimeout(res, 1000));
+      await this.service.saveConfiguration(this.config);
       toast.success('WhatsApp Configuration saved!');
     } catch {
       toast.error('Failed to save WhatsApp configuration.');

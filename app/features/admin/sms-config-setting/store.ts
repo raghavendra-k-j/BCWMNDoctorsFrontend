@@ -1,26 +1,19 @@
+// app/features/admin/sms-config-settings/store.ts
+
 import { makeAutoObservable } from 'mobx';
 import { toast } from 'sonner';
-
-export interface SMSConfig {
-  provider: string;
-  apiKey: string;
-  senderId: string;
-  phoneNumber: string;
-}
-
-const initialSMSConfig: SMSConfig = {
-  provider: '',
-  apiKey: '',
-  senderId: '',
-  phoneNumber: '',
-};
+import type { SMSConfig } from '@/domain/sms-config-setting/models/sms-config';
+import { initialSMSConfig } from '@/domain/sms-config-setting/models/sms-config';
+import { SMSConfigService } from '@/domain/sms-config-setting/services/sms-config-service';
 
 export class SMSConfigurationStore {
-  config: SMSConfig = initialSMSConfig;
+  config: SMSConfig = { ...initialSMSConfig };
   errors: Partial<Record<keyof SMSConfig, string>> = {};
   isTested = false;
   isTesting = false;
   isSaving = false;
+
+  private service = new SMSConfigService();
 
   constructor() {
     makeAutoObservable(this);
@@ -28,11 +21,8 @@ export class SMSConfigurationStore {
 
   setConfig = (field: keyof SMSConfig, value: string) => {
     this.config[field] = value;
-    
-    if (this.errors[field]) {
-      delete this.errors[field];
-    }
-    
+
+    if (this.errors[field]) delete this.errors[field];
     this.isTested = false;
   };
 
@@ -52,10 +42,10 @@ export class SMSConfigurationStore {
 
   testConfiguration = async () => {
     if (!this.validate()) return;
-    
+
     this.isTesting = true;
     try {
-      await new Promise((res) => setTimeout(res, 1500));
+      await this.service.testConfiguration(this.config);
       toast.success('SMS test sent successfully!');
       this.isTested = true;
     } catch {
@@ -72,10 +62,10 @@ export class SMSConfigurationStore {
     }
 
     if (!this.validate()) return;
-    
+
     this.isSaving = true;
     try {
-      await new Promise((res) => setTimeout(res, 1000));
+      await this.service.saveConfiguration(this.config);
       toast.success('SMS Configuration saved!');
     } catch {
       toast.error('Failed to save SMS configuration.');
