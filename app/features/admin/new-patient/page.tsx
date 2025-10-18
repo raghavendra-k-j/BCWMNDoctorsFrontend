@@ -3,15 +3,15 @@ import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/component
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { SaveButton } from "@/features/shared/components/button/save-button";
+import { adminPatientsListRoute } from "@/features/shared/routes/admin-routes";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { TextField } from "@/ui/components/text-field";
 import { TextAreaField } from "@/ui/components/textarea-field/textarea-field";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
-import { AlertCircle, UserPlus, Users } from "lucide-react";
+import { UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useRef, useState } from "react";
 import { AdminNewPatientContext, useAdminNewPatientStore } from "./context";
 import { AdminNewPatientStore } from "./store";
-import { adminPatientsListRoute } from "@/features/shared/routes/admin-routes";
 
 export default function AdminNewPatientPage() {
     const storeRef = useRef<AdminNewPatientStore | null>(null);

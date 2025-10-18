@@ -1,6 +1,6 @@
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
-import { Home, Plus, Calendar, User, Users, Shield, Settings } from "lucide-react";
+import { Home, Plus, Calendar, User, Users, Shield, Settings, UserRoundCog } from "lucide-react";
 import { NavLink } from "react-router";
 import styles from "./styles.module.css";
 import { useSessionStore } from "@/features/session/context";
