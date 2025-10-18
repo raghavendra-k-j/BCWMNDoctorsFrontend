@@ -1,8 +1,9 @@
+// reset-password/page.tsx
 import React, { useState } from "react";
+import { useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
-import { Lock, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Lock, ArrowLeft } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
-import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { Field, FieldLabel } from "@/ui/components/field/field";
 import {
   InputGroup,
@@ -10,17 +11,29 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/ui/components/input-group/input-group";
-import { Label } from "@/ui/components/label/label";
 import { AuthCard, AuthLayout } from "../layout/auth-layout";
-import { validate_login_password } from "@/ui/validations/auth-validations"; // import from login page
+import { validate_login_password } from "@/features/shared/validations/auth-validations";
+import { ResetPasswordStore } from "./store";
+import { ResetPasswordContext, useResetPasswordStore } from "./context";
 
 interface FormData {
   newPassword: string;
   confirmPassword: string;
-  terms: boolean;
 }
 
 export default function ResetPasswordPage() {
+  const navigate = useNavigate();
+  const store = new ResetPasswordStore({ navigate });
+
+  return (
+    <ResetPasswordContext.Provider value={store}>
+      <ResetPasswordForm />
+    </ResetPasswordContext.Provider>
+  );
+}
+
+function ResetPasswordForm() {
+  const store = useResetPasswordStore();
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -34,104 +47,109 @@ export default function ResetPasswordPage() {
   const newPassword = watch("newPassword");
 
   const onSubmit = (data: FormData) => {
-    console.log("Password reset data:", data);
-    alert("Password reset successfully!");
+    store.setNewPassword(data.newPassword);
+    store.setConfirmPassword(data.confirmPassword);
+    store.resetPassword(); // Toasts and navigation handled here
   };
+
+  const handleBack = () => store.navigate(-1);
 
   return (
     <AuthLayout>
       <AuthCard>
-        <div className="p-6 w-[400px] h-[450px] flex flex-col justify-between">
-          <div>
-            <div className="mb-6 text-start">
-              <h1 className="text-xl font-extrabold tracking-tight">Reset Password</h1>
-              <p className="text-base text-secondary">
-                Please enter a new password for your account
-              </p>
-            </div>
+        <div className="p-4 sm:p-6 w-full max-w-md flex flex-col justify-start gap-6 mx-auto">
+          {/* Back Button */}
+          <button
+            type="button"
+            onClick={handleBack}
+            className="flex items-center text-sm text-primary font-medium hover:underline"
+          >
+            <ArrowLeft className="w-4 h-4 mr-1" /> Back
+          </button>
 
-            <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
-              {/* New Password */}
-              <Field>
-                <FieldLabel htmlFor="newPassword" className="font-medium text-default text-sm">
-                  New Password
-                </FieldLabel>
-                <InputGroup>
-                  <InputGroupAddon>
-                    <Lock className="w-4 h-4" />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    id="newPassword"
-                    placeholder="Enter new password"
-                    type={showNewPassword ? "text" : "password"}
-                    className="ps-10 pe-12"
-                    {...register("newPassword", { validate: validate_login_password })}
-                  />
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupButton
-                      type="button"
-                      className="rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                      onClick={() => setShowNewPassword(!showNewPassword)}
-                    >
-                      {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                </InputGroup>
-                {errors.newPassword && (
-                  <span className="text-xs text-red-600 mt-1">{errors.newPassword.message}</span>
-                )}
-              </Field>
-
-              {/* Confirm Password */}
-              <Field>
-                <FieldLabel htmlFor="confirmPassword" className="font-medium text-default text-sm">
-                  Confirm Password
-                </FieldLabel>
-                <InputGroup>
-                  <InputGroupAddon>
-                    <Lock className="w-4 h-4" />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    id="confirmPassword"
-                    placeholder="Confirm new password"
-                    type={showConfirmPassword ? "text" : "password"}
-                    className="ps-10 pe-12"
-                    {...register("confirmPassword", {
-                      validate: (value) =>
-                        value === newPassword || "Passwords do not match",
-                    })}
-                  />
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupButton
-                      type="button"
-                      className="rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    >
-                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                </InputGroup>
-                {errors.confirmPassword && (
-                  <span className="text-xs text-red-600 mt-1">{errors.confirmPassword.message}</span>
-                )}
-              </Field>
-
-              {/* Terms Checkbox */}
-              <div className="flex items-center gap-2">
-                <Checkbox id="terms" {...register("terms", { required: "You must accept terms" })} />
-                <Label htmlFor="terms" className="text-sm">
-                  I accept the{" "}
-                  <span className="text-primary underline cursor-pointer">terms and conditions</span>
-                </Label>
-              </div>
-              {errors.terms && <span className="text-xs text-red-600 mt-1">{errors.terms.message}</span>}
-
-              {/* Reset Button */}
-              <Button type="submit" size="lg" className="w-full mt-2">
-                Reset Password
-              </Button>
-            </form>
+          {/* Header */}
+          <div className="text-start">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+              Reset Password
+            </h1>
+            <p className="text-base text-secondary">
+              Please enter a new password for your account
+            </p>
           </div>
+
+          {/* Form */}
+          <form className="flex flex-col gap-4 mt-2" onSubmit={handleSubmit(onSubmit)}>
+            {/* New Password */}
+            <Field>
+              <FieldLabel htmlFor="newPassword" className="font-medium text-default text-sm">
+                New Password
+              </FieldLabel>
+              <InputGroup>
+                <InputGroupAddon>
+                  <Lock className="w-4 h-4" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  id="newPassword"
+                  placeholder="Enter new password"
+                  type={showNewPassword ? "text" : "password"}
+                  className="ps-10"
+                  aria-invalid={!!errors.newPassword || undefined}
+                  {...register("newPassword", { validate: validate_login_password })}
+                />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                  >
+                    {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </InputGroupButton>
+                </InputGroupAddon>
+              </InputGroup>
+              {errors.newPassword && (
+                <span className="text-xs text-red-600 mt-1">{errors.newPassword.message}</span>
+              )}
+            </Field>
+
+            {/* Confirm Password */}
+            <Field>
+              <FieldLabel htmlFor="confirmPassword" className="font-medium text-default text-sm">
+                Confirm Password
+              </FieldLabel>
+              <InputGroup>
+                <InputGroupAddon>
+                  <Lock className="w-4 h-4" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  id="confirmPassword"
+                  placeholder="Confirm new password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  className="ps-10"
+                  aria-invalid={!!errors.confirmPassword || undefined}
+                  {...register("confirmPassword", {
+                    validate: (value) => value === newPassword || "Passwords do not match",
+                  })}
+                />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </InputGroupButton>
+                </InputGroupAddon>
+              </InputGroup>
+              {errors.confirmPassword && (
+                <span className="text-xs text-red-600 mt-1">
+                  {errors.confirmPassword.message}
+                </span>
+              )}
+            </Field>
+
+            {/* Reset Button */}
+            <Button type="submit" size="lg" className="w-full mt-4">
+              Reset Password
+            </Button>
+          </form>
         </div>
       </AuthCard>
     </AuthLayout>
