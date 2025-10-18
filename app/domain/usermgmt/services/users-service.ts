@@ -14,6 +14,7 @@ import type { FacilityId } from "../../common/types/facility-id";
 import { UserDetail } from "../models/user-detail";
 import { CreateUserReq } from "../models/create-user-models";
 import { UpdateUserReq } from "../models/update-user-models";
+import { api } from "@/infra/api/api";
 
 const SAMPLE_USERS: UserListItem[] = [
     new UserListItem({
@@ -584,26 +585,28 @@ const userProfilePhotos = new Map<UserId, string>();
 
 export async function getUserDetailById(req: { userId: UserId }): Promise<ResEither<AppError, UserDetail>> {
     try {
-        await new Promise(resolve => setTimeout(resolve, 500));
-        const mockUser = new UserDetail({
-            id: req.userId,
-            role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
-            facilityId: 1 as FacilityId,
-            firstName: "Sushil",
-            lastName: "Sharma",
-            username: "sushilsharma",
-            email: "sushil.sharma@hospital.com",
-            phone: new PhoneNumber({ number: "9876543210" }),
-            gender: Gender.MALE,
-            profileUrl: userProfilePhotos.get(req.userId) || null,
-            status: UserActiveStatus.ACTIVE,
-            createdBy: 1 as UserId,
-            createdAt: new Date(),
-            updatedBy: 1 as UserId,
-            updatedAt: new Date(),
-            doctorDetail: null
-        });
-        return ResEither.data(mockUser);
+        // await new Promise(resolve => setTimeout(resolve, 500));
+        // const mockUser = new UserDetail({
+        //     id: req.userId,
+        //     role: new UserRoleBase({ id: 1, type: UserRoleType.DOCTOR, name: "Doctor" }),
+        //     facilityId: 1 as FacilityId,
+        //     firstName: "Sushil",
+        //     lastName: "Sharma",
+        //     username: "sushilsharma",
+        //     email: "sushil.sharma@hospital.com",
+        //     phone: new PhoneNumber({ number: "9876543210" }),
+        //     gender: Gender.MALE,
+        //     profileUrl: userProfilePhotos.get(req.userId) || null,
+        //     status: UserActiveStatus.ACTIVE,
+        //     createdBy: 1 as UserId,
+        //     createdAt: new Date(),
+        //     updatedBy: 1 as UserId,
+        //     updatedAt: new Date(),
+        //     doctorDetail: null
+        // });
+        // return ResEither.data(mockUser);
+        const response = await api.client.get(`/users/${req.userId}`);
+        return ResEither.data(UserDetail.fromJson(response.data));
     }
     catch (error) {
         const appError = AppError.fromAny(error);
