@@ -1,16 +1,21 @@
 import { AppError } from "@/core/error/app-error";
+import { formatDate } from "@/core/utils/date-fmt";
+import type { AppointmentListItem } from "@/domain/appointment/models/appointment-list-item";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
+import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { Edit, Eye, Trash2 } from "lucide-react";
+import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
+import { Edit, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
 import { AppointmentsListContext, useAppointmentsListStore } from "./context";
 import { Header } from "./header";
-import { AppointmentsListStore, type AppointmentItem } from "./store";
+import { AppointmentsListStore } from "./store";
 
 export default function AppointmentsListPage() {
     const storeRef = useRef<AppointmentsListStore | null>(null);
@@ -30,125 +35,72 @@ function PageInner() {
 
     useEffect(() => {
         store.loadAppointments();
-    }, [store.currentPage, store.pageSize, store.searchQuery]);
+    }, [store.paymentStatus, store.status, store.currentPage, store.searchQuery]);
 
     return (<AdminFixedMain>
         <Header />
         <AdminDataTableContainer>
             <AppointmentsTable />
-            {/* <SampleTable /> */}
         </AdminDataTableContainer>
     </AdminFixedMain>);
 }
 
-type User = {
-    id: number;
-    name: string;
-}
-
-
-// function SampleTable() {
-
-//     const colums: ColumnDef<User>[] = useMemo(() => [
-//         {
-//             id: "id",
-//             headerRenderFn: () => "ID",
-//             cellRenderFn: (user) => user.id.toString(),
-//             hidden: true,
-//         },
-//         {
-//             id: "name",
-//             headerRenderFn: () => "Name",
-//             cellRenderFn: (user) => user.name,
-//         }
-//     ], []);
-
-//     const data: User[] = useMemo(() => [
-//         { id: 1, name: "John Doe" },
-//         { id: 2, name: "Jane Smith" },
-//         { id: 3, name: "Alice Johnson" },
-//     ], []);
-
-//     return (<DataTable
-//         columns={colums}
-//         isInit={() => false}
-//         isLoading={() => false}
-//         isError={() => false}
-//         isLoaded={() => true}
-//         getError={() => new Error("Sample error")}
-//         getData={() => data}
-//         errorRenderFn={(error) => (
-//             <DataTableError
-//                 message="Error"
-//                 description="An error occurred while loading data."
-//                 retryOptions={{
-//                     onRetry: () => { }
-//                 }}
-//             />
-//         )}
-//         emptyRenderFn={() => (
-//             <DataTableEmpty
-//                 description="No data found"
-//             />
-//         )}
-//     />);
-// }
-
-
 
 function AppointmentsTable() {
     const store = useAppointmentsListStore();
-    const columns = useMemo<ColumnDef<AppointmentItem>[]>(() => [
+    const columns = useMemo<ColumnDef<AppointmentListItem>[]>(() => [
         {
             id: "id",
             headerRenderFn: () => "ID",
-            cellRenderFn: (appointment) => appointment.Appointment_id.toString(),
+            cellRenderFn: (appointment) => appointment.id.toString(),
             hidden: true,
         },
         {
-            id: "patientName",
-            headerRenderFn: () => "Patient Name",
-            cellRenderFn: (appointment) => appointment.patient_name,
+            id: "patient",
+            headerRenderFn: () => "Patient",
+            cellRenderFn: (appointment) => (
+                <div className="font-medium">
+                    {appointment.patient.name}
+                </div>
+            ),
         },
         {
-            id: "doctorName",
+            id: "doctor",
             headerRenderFn: () => "Doctor",
-            cellRenderFn: (appointment) => appointment.doctor_name,
+            cellRenderFn: (appointment) => (
+                <div className="font-medium">
+                    {appointment.doctor.fullName}
+                </div>
+            ),
         },
         {
-            id: "date",
-            headerRenderFn: () => "Date",
-            cellRenderFn: (appointment) => appointment.date || "N/A",
-        },
-        {
-            id: "time",
-            headerRenderFn: () => "Time",
-            cellRenderFn: (appointment) => appointment.time || "N/A",
+            id: "appointmentDate",
+            headerRenderFn: () => "Date & Time",
+            cellRenderFn: (appointment) => (
+                <TwoColCell
+                    primaryText={formatDate(appointment.appointmentSlot.date)}
+                    secondaryText={`${appointment.appointmentSlot.slot.startTime.hours}:${appointment.appointmentSlot.slot.startTime.minutes.toString().padStart(2, '0')} - ${appointment.appointmentSlot.slot.endTime.hours}:${appointment.appointmentSlot.slot.endTime.minutes.toString().padStart(2, '0')}`}
+                />
+            ),
+            width: { kind: "fixed", value: 140, min: 140 },
         },
         {
             id: "paymentStatus",
             headerRenderFn: () => "Payment",
-            cellRenderFn: (appointment) => appointment.paymentStatus,
+            cellRenderFn: (appointment) => (<AppointmentPaymentStatusBadge status={appointment.paymentStatus} />),
+            width: { kind: "fixed", value: 100, min: 100 },
         },
         {
             id: "status",
             headerRenderFn: () => "Status",
-            cellRenderFn: (appointment) => (
-                <span
-                    className={`px-2 py-1 rounded-full text-xs font-semibold ${appointment.status === "Completed"
-                        ? "bg-green-100 text-green-700"
-                        : appointment.status === "Upcoming"
-                            ? "bg-blue-100 text-blue-700"
-                            : appointment.status === "Rescheduled"
-                                ? "bg-yellow-100 text-yellow-700"
-                                : appointment.status === "Cancelled"
-                                    ? "bg-red-100 text-red-700"
-                                    : "bg-gray-100 text-gray-700"
-                        }`}
-                >
-                    {appointment.status}
-                </span>
-            ),
+            cellRenderFn: (appointment) => (<AppointmentStatusBadge status={appointment.status} />),
+            width: { kind: "fixed", value: 100, min: 100 },
+        },
+        {
+            id: "createdAt",
+            headerRenderFn: () => "Created",
+            cellRenderFn: (appointment) => formatDate(appointment.createdAt),
+            width: { kind: "fixed", value: 110, min: 110 },
         },
         {
             id: "actions",
@@ -158,18 +110,17 @@ function AppointmentsTable() {
                     actions={[
                         {
                             label: "View",
-                            icon: Eye,
-                            onClick: () => store.navigateToAppointmentDetail(appointment.Appointment_id)
-                        },
-                        {
-                            label: "Edit",
                             icon: Edit,
-                            onClick: () => console.log("Edit action clicked for appointment:", appointment.Appointment_id)
+                            onClick: (e) => {
+                                store.navigateToAppointmentDetail(appointment.id);
+                            }
                         },
                         {
                             label: "Delete",
                             icon: Trash2,
-                            onClick: () => console.log("Delete action clicked for appointment:", appointment.Appointment_id),
+                            onClick: (e) => {
+                                console.log("Delete action clicked for appointment:", appointment.id);
+                            },
                             variant: "destructive"
                         }
                     ]}
@@ -178,7 +129,6 @@ function AppointmentsTable() {
             width: { kind: "fixed", value: 80, min: 80 },
         },
     ], []);
-
     return (
         <>
             <DataTable
@@ -188,7 +138,7 @@ function AppointmentsTable() {
                 isError={() => store.appointmentsState.isError}
                 isLoaded={() => store.appointmentsState.isLoaded}
                 getError={() => store.appointmentsState.error as any}
-                getData={() => store.paginatedAppointments}
+                getData={() => store.appointmentsList}
                 errorRenderFn={(error) => {
                     const appError = AppError.fromAny(error);
                     return (
@@ -206,13 +156,16 @@ function AppointmentsTable() {
                         description="No appointments found"
                     />
                 )}
+                onRowClick={(item) => {
+                    store.navigateToAppointmentDetail(item.id);
+                }}
             />
             <Observer>
                 {() => store.appointmentsState.isLoaded ? (
                     <DataTableFooter
                         currentPage={store.currentPage}
                         pageSize={store.pageSize}
-                        totalItems={store.totalItems}
+                        totalItems={store.appointmentsQueryRes.pageInfo.totalItems}
                         onPageChange={(page) => store.changePage(page)}
                         onPageSizeChange={(size) => store.changePageSize(size)}
                     />

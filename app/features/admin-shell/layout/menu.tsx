@@ -85,10 +85,6 @@ function FullAdminMenuList() {
                 <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
             </NavSection>
             <NavSeparator />
-            <NavSection label="Facilities">
-                <NavLinkItem to="/admin/facilities" label="Facility" icon={UserRoundCog} />
-            </NavSection>
-            <NavSeparator />
             <NavSection label="Patients">
                 <NavLinkItem to={adminNewPatientRoute} label="New Patient" icon={User} />
                 <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
@@ -98,6 +94,7 @@ function FullAdminMenuList() {
                 <NavLinkItem to={adminUsersListRoute} label="Users" icon={Users} />
                 <NavLinkItem to={adminRolesListRoute} label="Roles" icon={Shield} />
                 <NavLinkItem to={adminSettingsRoute} label="Settings" icon={Settings} />
+                <NavLinkItem to="/admin/facilities" label="Facility" icon={UserRoundCog} />
             </NavSection>
         </MenuContainer>
     );

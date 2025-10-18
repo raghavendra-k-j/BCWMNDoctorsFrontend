@@ -6,6 +6,8 @@ import { PhoneNumber } from "../../common/models/phone-number";
 import { PageInfo } from "../../common/models/page-info";
 import type { FacilityId } from "../../common/types/facility-id";
 import type { PatientId } from "../../common/types/patient-id";
+import type { QueryPatientsReq, QueryPatientsRes } from "../models/query-patients-models";
+import { PatientListItem } from "../models/patient-list-item";
 
 const SAMPLE_PATIENTS: PatientLookupItem[] = [
     new PatientLookupItem({
@@ -145,6 +147,189 @@ const SAMPLE_PATIENTS: PatientLookupItem[] = [
     })
 ];
 
+const SAMPLE_PATIENT_LIST_ITEMS: PatientListItem[] = [
+    new PatientListItem({
+        id: 1 as PatientId,
+        fullName: "Amit Sharma",
+        dateOfBirth: new Date("1985-05-15"),
+        phone: new PhoneNumber({ number: "9876543210" }),
+        email: "amit.sharma85@gmail.com",
+        numberOfVisits: 5,
+        createdAt: new Date("2023-01-15")
+    }),
+    new PatientListItem({
+        id: 2 as PatientId,
+        fullName: "Priya Patel",
+        dateOfBirth: new Date("1990-08-22"),
+        phone: new PhoneNumber({ number: "8765432109" }),
+        email: "priya.patel1990@yahoo.com",
+        numberOfVisits: 3,
+        createdAt: new Date("2023-02-20")
+    }),
+    new PatientListItem({
+        id: 3 as PatientId,
+        fullName: "Rajesh Kumar",
+        dateOfBirth: new Date("1978-12-10"),
+        phone: new PhoneNumber({ number: "7654321098" }),
+        email: "rajesh.kumar78@outlook.com",
+        numberOfVisits: 8,
+        createdAt: new Date("2023-03-10")
+    }),
+    new PatientListItem({
+        id: 4 as PatientId,
+        fullName: "Sunita Singh",
+        dateOfBirth: new Date("1982-03-05"),
+        phone: new PhoneNumber({ number: "6543210987" }),
+        email: "sunita.singh82@rediffmail.com",
+        numberOfVisits: 2,
+        createdAt: new Date("2023-04-05")
+    }),
+    new PatientListItem({
+        id: 5 as PatientId,
+        fullName: "Vikram Joshi",
+        dateOfBirth: new Date("1995-11-30"),
+        phone: new PhoneNumber({ number: "9432109876" }),
+        email: "vikram.joshi95@gmail.com",
+        numberOfVisits: 1,
+        createdAt: new Date("2023-05-12")
+    }),
+    new PatientListItem({
+        id: 6 as PatientId,
+        fullName: "Anjali Gupta",
+        dateOfBirth: new Date("1988-07-18"),
+        phone: new PhoneNumber({ number: "8321098765" }),
+        email: "anjali.gupta88@icloud.com",
+        numberOfVisits: 6,
+        createdAt: new Date("2023-06-18")
+    }),
+    new PatientListItem({
+        id: 7 as PatientId,
+        fullName: "Suresh Reddy",
+        dateOfBirth: new Date("1975-09-25"),
+        phone: new PhoneNumber({ number: "7210987654" }),
+        email: "suresh.reddy75@ymail.com",
+        numberOfVisits: 4,
+        createdAt: new Date("2023-07-22")
+    }),
+    new PatientListItem({
+        id: 8 as PatientId,
+        fullName: "Meera Iyer",
+        dateOfBirth: new Date("1992-01-12"),
+        phone: new PhoneNumber({ number: "6109876543" }),
+        email: "meera.iyer92@gmail.com",
+        numberOfVisits: 7,
+        createdAt: new Date("2023-08-30")
+    }),
+    new PatientListItem({
+        id: 9 as PatientId,
+        fullName: "Karan Bansal",
+        dateOfBirth: new Date("1980-06-08"),
+        phone: new PhoneNumber({ number: "5098765432" }),
+        email: "karan.bansal80@hotmail.com",
+        numberOfVisits: 3,
+        createdAt: new Date("2023-09-14")
+    }),
+    new PatientListItem({
+        id: 10 as PatientId,
+        fullName: "Ritu Kapoor",
+        dateOfBirth: new Date("1987-04-20"),
+        phone: new PhoneNumber({ number: "4987654321" }),
+        email: "ritu.kapoor87@gmail.com",
+        numberOfVisits: 9,
+        createdAt: new Date("2023-10-08")
+    }),
+    new PatientListItem({
+        id: 11 as PatientId,
+        fullName: "Arun Nair",
+        dateOfBirth: new Date("1979-10-14"),
+        phone: new PhoneNumber({ number: "3876543210" }),
+        email: "arun.nair79@outlook.com",
+        numberOfVisits: 2,
+        createdAt: new Date("2023-11-25")
+    }),
+    new PatientListItem({
+        id: 12 as PatientId,
+        fullName: "Kavita Desai",
+        dateOfBirth: new Date("1993-02-28"),
+        phone: new PhoneNumber({ number: "2765432109" }),
+        email: "kavita.desai93@yahoo.com",
+        numberOfVisits: 5,
+        createdAt: new Date("2023-12-03")
+    }),
+    new PatientListItem({
+        id: 13 as PatientId,
+        fullName: "Mohan Rao",
+        dateOfBirth: new Date("1984-12-05"),
+        phone: new PhoneNumber({ number: "1654321098" }),
+        email: "mohan.rao84@gmail.com",
+        numberOfVisits: 4,
+        createdAt: new Date("2024-01-17")
+    }),
+    new PatientListItem({
+        id: 14 as PatientId,
+        fullName: "Poonam Agarwal",
+        dateOfBirth: new Date("1989-08-16"),
+        phone: new PhoneNumber({ number: "9543210987" }),
+        email: "poonam.agarwal89@rediffmail.com",
+        numberOfVisits: 6,
+        createdAt: new Date("2024-02-28")
+    }),
+    new PatientListItem({
+        id: 15 as PatientId,
+        fullName: "Vivek Menon",
+        dateOfBirth: new Date("1991-05-22"),
+        phone: new PhoneNumber({ number: "8432109876" }),
+        email: "vivek.menon91@icloud.com",
+        numberOfVisits: 3,
+        createdAt: new Date("2024-03-10")
+    }),
+    new PatientListItem({
+        id: 16 as PatientId,
+        fullName: "Sneha Verma",
+        dateOfBirth: new Date("1994-09-11"),
+        phone: new PhoneNumber({ number: "7321098765" }),
+        email: "sneha.verma94@gmail.com",
+        numberOfVisits: 1,
+        createdAt: new Date("2024-04-15")
+    }),
+    new PatientListItem({
+        id: 17 as PatientId,
+        fullName: "Ravi Shankar",
+        dateOfBirth: new Date("1983-11-07"),
+        phone: new PhoneNumber({ number: "6210987654" }),
+        email: "ravi.shankar83@outlook.com",
+        numberOfVisits: 8,
+        createdAt: new Date("2024-05-20")
+    }),
+    new PatientListItem({
+        id: 18 as PatientId,
+        fullName: "Divya Jain",
+        dateOfBirth: new Date("1996-03-25"),
+        phone: new PhoneNumber({ number: "5109876543" }),
+        email: "divya.jain96@yahoo.com",
+        numberOfVisits: 2,
+        createdAt: new Date("2024-06-12")
+    }),
+    new PatientListItem({
+        id: 19 as PatientId,
+        fullName: "Akhil Saxena",
+        dateOfBirth: new Date("1981-07-30"),
+        phone: new PhoneNumber({ number: "4098765432" }),
+        email: "akhil.saxena81@hotmail.com",
+        numberOfVisits: 7,
+        createdAt: new Date("2024-07-08")
+    }),
+    new PatientListItem({
+        id: 20 as PatientId,
+        fullName: "Neha Choudhary",
+        dateOfBirth: new Date("1997-12-19"),
+        phone: new PhoneNumber({ number: "3987654321" }),
+        email: "neha.choudhary97@gmail.com",
+        numberOfVisits: 4,
+        createdAt: new Date("2024-08-25")
+    })
+];
+
 export async function lookupPatients(req: PatientsLookupReq): Promise<ResEither<AppError, PatientsLookupRes>> {
     try {
         await new Promise(resolve => setTimeout(resolve, 1000));
@@ -167,6 +352,39 @@ export async function lookupPatients(req: PatientsLookupReq): Promise<ResEither<
             items: filteredPatients,
             pageInfo
         });
+        return ResEither.data(result);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<AppError, QueryPatientsRes>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        let filteredPatients = SAMPLE_PATIENT_LIST_ITEMS;
+        if (req.searchQuery) {
+            const query = req.searchQuery.toLowerCase();
+            filteredPatients = SAMPLE_PATIENT_LIST_ITEMS.filter(patient =>
+                patient.fullName.toLowerCase().includes(query) ||
+                (patient.email && patient.email.toLowerCase().includes(query)) ||
+                (patient.phone && patient.phone.number.includes(query))
+            );
+        }
+        const totalItems = filteredPatients.length;
+        const startIndex = (req.page - 1) * req.pageSize;
+        const endIndex = startIndex + req.pageSize;
+        const paginatedItems = filteredPatients.slice(startIndex, endIndex);
+        const pageInfo = new PageInfo({
+            totalItems,
+            pageSize: req.pageSize,
+            currentPage: req.page
+        });
+        const result = {
+            items: paginatedItems,
+            pageInfo
+        };
         return ResEither.data(result);
     }
     catch (error) {

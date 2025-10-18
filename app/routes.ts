@@ -63,12 +63,13 @@ const adminAppointmentRoutes = [
     route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
     route("myappointments", "./features/admin/my-appointments/page.tsx"),
     route("appointments", "./features/admin/appointments-list/page.tsx"),
+    route("appointments/:appointmentId", "./features/admin/appointment-detail/page.tsx"),
     route("new-appointment", "./features/admin/create-appointment/page.tsx")
 ];
 
 const adminPatientRoutes = [
     route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
-    route("patients", "./features/admin/patients/page.tsx"),
+    route("patients", "./features/admin/patient-list/page.tsx"),
     route("new-patient", "./features/admin/new-patient/page.tsx"),
     route("patients/:patientId", "./features/admin/patient-detail/shell.tsx", [
         route("profile", "./features/admin/patient-detail/profile/page.tsx"),
