@@ -6,7 +6,7 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 import { Calendar, FileText } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef, useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useParams } from "react-router";
 import { AdminAppointmentDetailContext, useAdminAppointmentDetailStore } from "./context";
 import { AdminAppointmentDetailStore } from "./store";
