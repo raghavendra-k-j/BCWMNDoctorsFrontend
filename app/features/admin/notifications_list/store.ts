@@ -1,7 +1,16 @@
-import { makeAutoObservable } from "mobx";
-import type { NotificationUseCaseItem, NotificationMediumType } from "./types";
-import { DataState } from "@/ui/utils/data-state";
+// features/admin/notification-medium-settings/store.ts
 
+import { makeAutoObservable } from "mobx";
+import { DataState } from "@/ui/utils/data-state";
+import type {
+  NotificationUseCaseItem,
+  NotificationMediumType,
+} from "@/domain/notification-list/models/notification-medium-model";
+import { notificationMediumService } from "@/domain/notification-list/services/notification-medium-service";
+
+/**
+ * MobX store for managing Notification Medium Settings
+ */
 export class NotificationMediumSettingStore {
   state = DataState.init();
   useCases: NotificationUseCaseItem[] = [];
@@ -9,67 +18,69 @@ export class NotificationMediumSettingStore {
   // Pagination
   currentPage = 1;
   pageSize = 10;
+  totalItems = 0;
 
   constructor() {
     makeAutoObservable(this);
   }
 
+  /**
+   * Loads paginated list of notification use cases
+   */
   async loadUseCases() {
     this.state = DataState.loading();
     try {
-      // Replace with real data fetching logic
-      const mockUseCases: NotificationUseCaseItem[] = [
-        {
-          label: "Order Created",
-          email: true,
-          sms: false,
-          whatsapp: false,
-          push: true,
-        },
-        {
-          label: "Payment Failed",
-          email: true,
-          sms: true,
-          whatsapp: false,
-          push: false,
-        },
-        // Add more mock data here for testing pagination if needed
-      ];
+      const { data, total } = await notificationMediumService.fetchUseCases(
+        this.currentPage,
+        this.pageSize
+      );
 
-      this.useCases = mockUseCases;
-
+      this.useCases = data;
+      this.totalItems = total;
       this.state = DataState.data(undefined);
     } catch (error) {
       this.state = DataState.error(error as any);
     }
   }
 
+  /**
+   * Returns paginated use cases for display
+   */
   get paginatedUseCases() {
     const start = (this.currentPage - 1) * this.pageSize;
     return this.useCases.slice(start, start + this.pageSize);
   }
 
+  /**
+   * Checks whether a medium is enabled for a given use case
+   */
   isMediumEnabled(useCaseLabel: string, medium: NotificationMediumType): boolean {
     const uc = this.useCases.find((u) => u.label === useCaseLabel);
     if (!uc) return false;
+
     switch (medium) {
       case "email":
-        return Boolean(uc.email);
+        return !!uc.email;
       case "sms":
-        return Boolean(uc.sms);
+        return !!uc.sms;
       case "whatsapp":
-        return Boolean(uc.whatsapp);
+        return !!uc.whatsapp;
       case "push":
-        return Boolean(uc.push);
+        return !!uc.push;
       default:
         return false;
     }
   }
 
+  /**
+   * Toggles a single medium for a given use case
+   */
   toggleMedium(useCaseLabel: string, medium: NotificationMediumType, enabled: boolean) {
     const idx = this.useCases.findIndex((u) => u.label === useCaseLabel);
     if (idx === -1) return;
+
     const uc = { ...this.useCases[idx] };
+
     switch (medium) {
       case "email":
         uc.email = enabled;
@@ -84,21 +95,70 @@ export class NotificationMediumSettingStore {
         uc.push = enabled;
         break;
     }
-    // Replace the item to ensure reactivity
-    this.useCases = [...this.useCases.slice(0, idx), uc, ...this.useCases.slice(idx + 1)];
+
+    // replace the item to ensure MobX reactivity
+    this.useCases = [
+      ...this.useCases.slice(0, idx),
+      uc,
+      ...this.useCases.slice(idx + 1),
+    ];
   }
 
+  /**
+   * Adds a new notification use case
+   */
+  async addUseCase(item: NotificationUseCaseItem) {
+    try {
+      await notificationMediumService.addUseCase(item);
+      await this.loadUseCases();
+    } catch (error) {
+      console.error("Failed to add use case:", error);
+    }
+  }
+
+  /**
+   * Updates an existing use case
+   */
+  async updateUseCase(label: string, changes: Partial<NotificationUseCaseItem>) {
+    try {
+      await notificationMediumService.updateUseCase(label, changes);
+      await this.loadUseCases();
+    } catch (error) {
+      console.error("Failed to update use case:", error);
+    }
+  }
+
+  /**
+   * Deletes a use case by label
+   */
+  async deleteUseCase(label: string) {
+    try {
+      await notificationMediumService.deleteUseCase(label);
+      await this.loadUseCases();
+    } catch (error) {
+      console.error("Failed to delete use case:", error);
+    }
+  }
+
+  /**
+   * Changes the current pagination page
+   */
   changePage(page: number) {
     this.currentPage = page;
   }
 
+  /**
+   * Changes page size and resets to page 1
+   */
   changePageSize(size: number) {
     this.pageSize = size;
-    this.currentPage = 1; // Reset page when page size changes
+    this.currentPage = 1;
   }
 
+  /**
+   * Returns a map of label -> medium selections
+   */
   getSelections() {
-    // Return a map of label -> enabled mediums
     const map: Record<string, Record<NotificationMediumType, boolean>> = {};
     this.useCases.forEach((uc) => {
       map[uc.label] = {
@@ -109,22 +169,5 @@ export class NotificationMediumSettingStore {
       };
     });
     return map;
-  }
-
-  addUseCase(item: NotificationUseCaseItem) {
-    if (this.useCases.find((u) => u.label === item.label)) return;
-    this.useCases = [...this.useCases, item];
-  }
-
-  updateUseCase(label: string, changes: Partial<NotificationUseCaseItem>) {
-    const idx = this.useCases.findIndex((u) => u.label === label);
-    if (idx === -1) return;
-    const existing = this.useCases[idx];
-    const updated: NotificationUseCaseItem = {
-      ...existing,
-      ...changes,
-      label: existing.label, // ensure label isn't changed here
-    };
-    this.useCases = [...this.useCases.slice(0, idx), updated, ...this.useCases.slice(idx + 1)];
   }
 }

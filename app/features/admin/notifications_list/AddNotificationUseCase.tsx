@@ -7,7 +7,10 @@ import { AdminHeaderContainer } from "@/features/shared/components/admin-contain
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { useNotificationMediumSettingStore } from "./context";
-import type { NotificationMediumType, NotificationUseCaseItem } from "./types";
+import type {
+  NotificationUseCaseItem,
+  NotificationMediumType,
+} from "@/domain/notification-list/models/notification-medium-model";
 
 const ALL_MEDIUMS: NotificationMediumType[] = ["email", "sms", "whatsapp", "push"];
 

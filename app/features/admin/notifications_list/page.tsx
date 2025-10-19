@@ -16,7 +16,10 @@ import {
   NotificationMediumSettingContext,
 } from "./context";
 import { NotificationMediumSettingStore } from "./store";
-import type { NotificationUseCaseItem, NotificationMediumType } from "./types";
+import type {
+  NotificationUseCaseItem,
+  NotificationMediumType,
+} from "@/domain/notification-list/models/notification-medium-model";
 import AddNotificationUseCase from "./AddNotificationUseCase";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
 
