@@ -14,6 +14,9 @@ import {
     adminUsersListRoute,
     adminRolesListRoute,
     adminSettingsRoute,
+    adminSettingsGeneralRoute,
+    adminSettingsConsultationHoursRoute,
+    adminSettingsNotificationTemplatesRoute,
     adminMyAppointmentsRoute
 } from "@/features/shared/routes/admin-routes";
 
@@ -66,10 +69,15 @@ function FrontDeskMenuList() {
                 <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
             </NavSection>
             <NavSeparator />
-            <NavSection label="Administration">
+            <NavSection label="User Management">
                 <NavLinkItem to={adminUsersListRoute} label="Users" icon={Users} />
                 <NavLinkItem to={adminRolesListRoute} label="Roles" icon={Shield} />
-                <NavLinkItem to={adminSettingsRoute} label="Settings" icon={Settings} />
+            </NavSection>
+            <NavSeparator />
+            <NavSection label="Settings">
+                <NavLinkItem to={adminSettingsGeneralRoute} label="General Settings" icon={Settings} />
+                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Unavailability" icon={Calendar} />
+                <NavLinkItem to={adminSettingsNotificationTemplatesRoute} label="Notification Templates" icon={UserRoundCog} />
             </NavSection>
         </MenuContainer>
     );
@@ -90,10 +98,15 @@ function FullAdminMenuList() {
                 <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
             </NavSection>
             <NavSeparator />
-            <NavSection label="Administration">
+            <NavSection label="User Management">
                 <NavLinkItem to={adminUsersListRoute} label="Users" icon={Users} />
                 <NavLinkItem to={adminRolesListRoute} label="Roles" icon={Shield} />
-                <NavLinkItem to={adminSettingsRoute} label="Settings" icon={Settings} />
+            </NavSection>
+            <NavSeparator />
+            <NavSection label="Settings">
+                <NavLinkItem to={adminSettingsGeneralRoute} label="General Settings" icon={Settings} />
+                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Unavailability" icon={Calendar} />
+                <NavLinkItem to={adminSettingsNotificationTemplatesRoute} label="Notification Templates" icon={UserRoundCog} />
                 <NavLinkItem to="/admin/facilities" label="Facility" icon={UserRoundCog} />
             </NavSection>
         </MenuContainer>

@@ -1,6 +1,8 @@
 import { makeObservable } from "mobx";
 
-export class ConsultationHoursStore {
+export class AdminCreateUserStore {
+
+
     constructor() {
         makeObservable(this, {
             // Add observable properties here

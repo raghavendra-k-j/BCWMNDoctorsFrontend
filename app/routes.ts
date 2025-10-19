@@ -47,6 +47,7 @@ const adminHomeRoutes = [
 
 const adminUserManagementRoutes = [
     route("roles", "./features/admin/roles/page.tsx"),
+    route("create-user", "./features/admin/create-user/page.tsx"),
     route("users", "./features/admin/users/shell.tsx", [
         index("./features/admin/users/page.tsx"),
         route("new", "./features/admin/new-user/page.tsx"),
@@ -55,7 +56,7 @@ const adminUserManagementRoutes = [
             route("profile", "./features/admin/user-detail/profile/page.tsx"),
             route("availability", "./features/admin/user-detail/availability/page.tsx"),
         ]),
-    ])
+    ]),
 ];
 
 
@@ -79,6 +80,7 @@ const adminPatientRoutes = [
 
 const adminFacilityRoutes = [
     route("facilities", "./features/admin/facilities/page.tsx"),
+    route("facility-unavailability", "./features/admin/facility-unavailability/page.tsx"),
     route("slots", "./features/admin/slots/page.tsx"),
     route("availability-calendar", "./features/admin/availability-calendar/page.tsx"),
     route("my-availability", "./features/admin/my-availability/page.tsx")
@@ -88,13 +90,12 @@ const adminSettingsRoutes = [
     route("settings", "./features/admin/settings/shell.tsx", [
         index("./features/admin/settings/redirect.tsx"),
         route("general", "./features/admin/general-settings/page.tsx"),
-        route("consultation-hours", "./features/admin/consultation-hours/page.tsx"),
         route("notification-templates", "./features/admin/notification-templates/page.tsx")
     ])
 ];
 
 const adminOtherRoutes = [
-    route("template", "./features/admin/template/page.tsx")
+    route("template", "./features/admin/template/page.tsx"),
 ];
 
 // Combined admin routes

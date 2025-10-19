@@ -5,7 +5,7 @@ export const adminSettingsRoute = "/admin/settings";
 
 
 export const adminSettingsGeneralRoute = "/admin/settings/general";
-export const adminSettingsConsultationHoursRoute = "/admin/settings/consultation-hours";
+export const adminSettingsConsultationHoursRoute = "/admin/facility-unavailability";
 export const adminSettingsNotificationTemplatesRoute = "/admin/settings/notification-templates";
 
 

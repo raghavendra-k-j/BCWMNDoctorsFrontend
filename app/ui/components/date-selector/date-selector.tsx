@@ -1,45 +1,35 @@
 import * as React from "react";
-import { format } from "date-fns";
-import { cn } from "@/ui/utils/cn";
+import { Input } from "@/ui/components/input/input";
 
-interface DateSelectorProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface DateSelectorProps {
+    value?: Date | null;
     onDateChange?: (date: Date | null) => void;
+    placeholder?: string;
+    className?: string;
+    disabled?: boolean;
 }
 
 export const DateSelector = React.forwardRef<HTMLInputElement, DateSelectorProps>(
-    ({ onDateChange, className, ...props }, ref) => {
+    ({ onDateChange, className, value, placeholder, disabled, ...props }, ref) => {
+        const stringValue = value ? value.toISOString().split('T')[0] : '';
+
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-            const value = e.target.value;
-            if (value) {
-                const date = new Date(value);
-                onDateChange?.(date);
-            } else {
-                onDateChange?.(null);
-            }
-            props.onChange?.(e);
+            const dateStr = e.target.value;
+            const date = dateStr ? new Date(dateStr + 'T00:00:00') : null;
+            onDateChange?.(date);
         };
 
         return (
-            <input
+            <Input
                 ref={ref}
                 type="date"
+                value={stringValue}
                 onChange={handleChange}
-                className={cn(
-                    `block w-full
-                    rounded-[var(--input-radius)]
-                    border border-[var(--input-border-color)]
-                    bg-[var(--input-bg)]
-                    px-[var(--input-padding-x)] py-[var(--input-padding-y)]
-                    [font-size:var(--input-font-size)] [color:var(--input-text-color)]
-                    shadow-[var(--input-shadow)]
-                    placeholder:[color:var(--input-placeholder-color)]
-                    focus:outline-none
-                    focus:ring-2
-                    focus:[--tw-ring-color:var(--input-ring-color)]
-                    focus:[--tw-ring-offset-color:var(--input-ring-offset-color)]
-                    disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[var(--input-bg-disabled)]`,
-                    className
-                )}
+                placeholder={placeholder}
+                onPointerDownCapture={(e) => e.stopPropagation()}
+                onClickCapture={(e) => e.stopPropagation()}
+                disabled={disabled}
+                className={className}
                 {...props}
             />
         );

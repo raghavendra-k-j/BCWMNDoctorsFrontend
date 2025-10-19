@@ -21,10 +21,8 @@ export function formatTimeRange(startTime: Time, endTime: Time): string {
         const displayHour = time.hours === 0 ? 12 : time.hours > 12 ? time.hours - 12 : time.hours;
         return `${displayHour}:${time.minutes.toString().padStart(2, '0')} ${period}`;
     };
-
     const startFormatted = formatTime(startTime);
     const endFormatted = formatTime(endTime);
-
     return `${startFormatted} - ${endFormatted}`;
 }
 
@@ -35,3 +33,5 @@ export function parseInputDateString(dateString: string): Date {
 export function formatInputDateString(date: Date): string {
     return date.toISOString().split('T')[0];
 }
+
+

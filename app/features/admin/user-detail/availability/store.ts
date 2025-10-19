@@ -12,7 +12,7 @@ import {
 import {
     queryAvailability,
     queryNonWorkingDays,
-} from "@/domain/usermgmt/services/availability-service";
+} from "@/domain/availability/services/availability-service";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import type { AdminUserDetailStore } from "../store";
