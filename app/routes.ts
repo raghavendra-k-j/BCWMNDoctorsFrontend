@@ -99,6 +99,7 @@ const adminSettingsRoutes = [
 
 const adminOtherRoutes = [
     route("template", "./features/admin/template/page.tsx"),
+    route("notification-settings", "./features/admin/notification-settings/page.tsx")
 ];
 
 // Combined admin routes
