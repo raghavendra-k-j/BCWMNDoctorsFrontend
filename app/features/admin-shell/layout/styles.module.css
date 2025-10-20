@@ -88,3 +88,59 @@ h-[var(--admin-sidebar-height)]
     background-color: var(--admin-nav-divider-bg);
     margin: var(--admin-nav-divider-margin);
 }
+
+.navSubMenu {
+    color: var(--admin-nav-item-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+    display: flex;
+    align-items: center;
+    padding: var(--admin-nav-item-padding);
+    gap: var(--admin-nav-item-gap);
+    border-radius: var(--admin-nav-item-border-radius);
+    font-weight: 500;
+    font-size: var(--text-sm);
+    margin: var(--admin-nav-item-margin);
+    cursor: pointer;
+}
+
+.navSubMenu:hover {
+    background-color: var(--admin-nav-item-hover-bg);
+    color: var(--admin-nav-item-hover-color);
+}
+
+.navSubItems {
+    margin-left: 20px;
+}
+
+.navSubItem {
+    color: var(--admin-nav-item-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+    display: flex;
+    align-items: center;
+    padding: 4px 12px;
+    gap: var(--admin-nav-item-gap);
+    border-radius: var(--admin-nav-item-border-radius);
+    font-weight: 500;
+    font-size: var(--text-sm);
+    margin: 2px 4px;
+}
+
+.navSubItem:hover {
+    background-color: var(--admin-nav-item-hover-bg);
+    color: var(--admin-nav-item-hover-color);
+}
+
+.navSubItem.active {
+    background-color: var(--admin-nav-item-active-bg);
+    color: var(--admin-nav-item-active-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.navSubItem.active:hover {
+    background-color: var(--admin-nav-item-active-bg);
+    color: var(--admin-nav-item-active-color);
+}
+
+.rotate-180 {
+    transform: rotate(180deg);
+}

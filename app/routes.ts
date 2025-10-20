@@ -24,7 +24,9 @@ const authRoutes = [
     route("admin-login", "./features/auth/admin-login/page.tsx"),
     route("patient-login", "./features/auth/patient-login/page.tsx"),
     route("forgot-password", "./features/auth/forgot-password/page.tsx"),
-    route("reset-password", "./features/auth/reset-password/page.tsx")
+    route("reset-password", "./features/auth/reset-password/page.tsx"),
+    route("email-sent", "./features/auth/email-sent/page.tsx"),
+    route("change-Password", "./features/auth/changePasswordform/page.tsx")
 ];
 
 // Patient routes
@@ -97,6 +99,7 @@ const adminSettingsRoutes = [
 
 const adminOtherRoutes = [
     route("template", "./features/admin/template/page.tsx"),
+    route("notification-settings", "./features/admin/notification-settings/page.tsx")
 ];
 
 // Combined admin routes
