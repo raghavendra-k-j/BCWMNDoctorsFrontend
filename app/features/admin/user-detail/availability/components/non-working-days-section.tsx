@@ -3,7 +3,8 @@ import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/co
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { Badge } from "@/ui/components/badge";
-import { Edit, Trash2 } from "lucide-react";
+import { Button } from "@/ui/components/button";
+import { Edit, Trash2, Plus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo, useState } from "react";
 import type { NonWorkingDayItem } from "@/domain/usermgmt/models/non-working-day-models";
@@ -96,6 +97,14 @@ export function NonWorkingDaysSection() {
 
                 return (
                     <div>
+                        {/* Header with Add Button */}
+                        <div className="flex justify-end mb-4">
+                            <Button size="sm" onClick={() => store.openUnavailabilityDrawer()}>
+                                <Plus className="size-4 mr-2" />
+                                Add Unavailability
+                            </Button>
+                        </div>
+
                         {/* Data Table */}
                         <div className="border border-default rounded-lg overflow-hidden">
                             <DataTable

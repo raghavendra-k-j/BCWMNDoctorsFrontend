@@ -7,71 +7,22 @@ import { Field, FieldLabel, FieldError, FieldReqMark } from "@/ui/components/fie
 import { cn } from "@/ui/utils/cn"
 import { InputValue } from "@/ui/utils/input-value"
 
-/**
- * Props for SelectField component
- * @template T - The type of the field value (what's stored in InputValue)
- * @template O - The type of options in the array
- * @template V - The type of the value used in the select (typically string or number)
- */
 export interface SelectFieldProps<T, O = { value: string; label: string }, V extends string | number = string> {
-  /** Label text displayed above the field */
   label: string
-  /** Shows a required indicator (*) next to the label */
   required?: boolean
-  /** MobX InputValue instance for state management */
   field: InputValue<T>
-  /** Name attribute for the select element (for form submission) */
   name?: string
-  /** ID attribute for the select trigger */
   id?: string
-  /** Array of options to display in the dropdown */
   options: O[]
-  /** Placeholder text when nothing is selected */
   placeholder?: string
-  /** Additional CSS class for the field container */
   className?: string
-  /** 
-   * Function to convert the field value (T) to a select value (V)
-   * Required when T is not string/number
-   * @example (user) => user.id.toString()
-   */
   valueGetter?: (fieldValue: T) => V | ""
-  /** 
-   * Function to convert the select value (V) back to field value (T)
-   * Required when T is not string/number
-   * @example (id) => users.find(u => u.id === Number(id))
-   */
   valueSetter?: (value: V) => T
-  /** 
-   * Function to extract the unique value from each option
-   * Used as the key and value for SelectItem
-   * @default (o) => o.value
-   */
   optionValueGetter?: (option: O) => V
-  /** 
-   * Function to extract the display label from each option
-   * @default (o) => o.label
-   */
   optionLabelGetter?: (option: O) => ReactNode
-  /** 
-   * Enable clearable mode - adds a clear option at the top
-   * When selected, sets field value to null
-   */
   clearable?: boolean
-  /**
-   * Custom label for the clearable option
-   * @default Uses the placeholder text
-   */
   clearableLabel?: string
-  /**
-   * Custom renderer for each option item
-   * Provides full control over option rendering
-   * @example (option) => <div>{option.name} - {option.email}</div>
-   */
   optionRenderer?: (option: O) => ReactNode
-  /**
-   * Disable the select field
-   */
   disabled?: boolean
 }
 
@@ -93,7 +44,6 @@ const SelectField = forwardRef<HTMLButtonElement, SelectFieldProps<any, any, any
   optionRenderer,
   disabled,
 }, ref) => {
-  // Default getters if not provided
   const getOptionValue = optionValueGetter || ((o: any) => o.value);
   const getOptionLabel = optionLabelGetter || ((o: any) => o.label);
   const effectiveClearableLabel = clearableLabel || placeholder;
@@ -106,18 +56,14 @@ const SelectField = forwardRef<HTMLButtonElement, SelectFieldProps<any, any, any
       </FieldLabel>
       <Observer>
         {() => {
-          // Convert field value to select value
           let selectValue: string;
           
           if (field.value === null || field.value === undefined) {
-            // Handle null/undefined
             selectValue = clearable ? "__clear__" : "";
           } else if (valueGetter) {
-            // Use custom valueGetter
             const val = valueGetter(field.value);
             selectValue = val === "" ? "" : String(val);
           } else {
-            // Direct conversion
             selectValue = String(field.value);
           }
 

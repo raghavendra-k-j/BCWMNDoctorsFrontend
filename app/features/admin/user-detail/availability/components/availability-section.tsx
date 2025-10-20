@@ -5,7 +5,8 @@ import { DataTableEmpty, DataTableError } from "@/features/shared/components/dat
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { Badge } from "@/ui/components/badge";
-import { Edit, Trash2, CheckCircle2, XCircle } from "lucide-react";
+import { Button } from "@/ui/components/button";
+import { Edit, Trash2, CheckCircle2, XCircle, Plus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo, useState } from "react";
 import type { AvailabilityItem } from "@/domain/usermgmt/models/availability-models";
@@ -148,6 +149,19 @@ export function AvailabilitySection() {
 
                 return (
                     <div>
+                        {/* Header with Add Button */}
+                        <div className="flex justify-end mb-4">
+                            <AvailabilityDrawer
+                                trigger={
+                                    <Button size="sm">
+                                        <Plus className="size-4 mr-2" />
+                                        Add Schedule
+                                    </Button>
+                                }
+                                onSave={handleSave}
+                            />
+                        </div>
+
                         {/* Data Table */}
                         <div className="border border-default rounded-lg overflow-hidden">
                             <DataTable

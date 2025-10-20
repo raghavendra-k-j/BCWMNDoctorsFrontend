@@ -81,6 +81,7 @@ const adminPatientRoutes = [
 const adminFacilityRoutes = [
     route("facilities", "./features/admin/facilities/page.tsx"),
     route("facility-unavailability", "./features/admin/facility-unavailability/page.tsx"),
+    route("doctor-availability", "./features/admin/doctor-availability/page.tsx"),
     route("slots", "./features/admin/slots/page.tsx"),
     route("availability-calendar", "./features/admin/availability-calendar/page.tsx"),
     route("my-availability", "./features/admin/my-availability/page.tsx")
