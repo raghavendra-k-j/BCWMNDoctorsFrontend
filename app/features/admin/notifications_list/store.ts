@@ -5,14 +5,17 @@ import { DataState } from "@/ui/utils/data-state";
 import type {
   NotificationUseCaseItem,
   NotificationMediumType,
+  PaginatedResponse,
 } from "@/domain/notification-list/models/notification-medium-model";
 import { notificationMediumService } from "@/domain/notification-list/services/notification-medium-service";
+import { AppError } from "@/core/error/app-error";
+import { ResEither } from "@/core/utils/res-either";
 
 /**
  * MobX store for managing Notification Medium Settings
  */
 export class NotificationMediumSettingStore {
-  state = DataState.init();
+  state = DataState.init<PaginatedResponse<NotificationUseCaseItem> | null>();
   useCases: NotificationUseCaseItem[] = [];
 
   // Pagination
@@ -30,16 +33,22 @@ export class NotificationMediumSettingStore {
   async loadUseCases() {
     this.state = DataState.loading();
     try {
-      const { data, total } = await notificationMediumService.fetchUseCases(
+      const res = await notificationMediumService.fetchUseCases(
         this.currentPage,
         this.pageSize
       );
 
-      this.useCases = data;
-      this.totalItems = total;
-      this.state = DataState.data(undefined);
+      if (res.isError()) {
+        this.state = DataState.error(res.getError() as AppError);
+        return;
+      }
+
+      const payload = res.getData();
+      this.useCases = payload.data;
+      this.totalItems = payload.total;
+      this.state = DataState.data(payload);
     } catch (error) {
-      this.state = DataState.error(error as any);
+      this.state = DataState.error(AppError.fromAny(error));
     }
   }
 

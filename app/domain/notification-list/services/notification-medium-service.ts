@@ -1,11 +1,11 @@
-// domain/notification-medium/services/notification-medium-service.ts
-
+import { AppError } from "@/core/error/app-error";
+import { ResEither } from "@/core/utils/res-either";
 import type {
   NotificationUseCaseItem,
+  NotificationMediumType,
   PaginatedResponse,
 } from "../models/notification-medium-model";
 
-// Mock data for local testing (can be replaced with API calls)
 const MOCK_USE_CASES: NotificationUseCaseItem[] = [
   {
     label: "Order Created",
@@ -30,50 +30,94 @@ const MOCK_USE_CASES: NotificationUseCaseItem[] = [
   },
 ];
 
-export class NotificationMediumService {
+class NotificationMediumService {
   async fetchUseCases(
     page: number,
     pageSize: number
-  ): Promise<PaginatedResponse<NotificationUseCaseItem>> {
-    // Simulate API pagination
-    const start = (page - 1) * pageSize;
-    const end = start + pageSize;
+  ): Promise<ResEither<AppError, PaginatedResponse<NotificationUseCaseItem>>> {
+    try {
+      await delay(300);
+      const start = (page - 1) * pageSize;
+      const data = MOCK_USE_CASES.slice(start, start + pageSize);
+      const total = MOCK_USE_CASES.length;
 
-    const data = MOCK_USE_CASES.slice(start, end);
-    const total = MOCK_USE_CASES.length;
-
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 300));
-
-    return {
-      data,
-      total,
-      page,
-      pageSize,
-    };
+      return ResEither.data({
+        data,
+        total,
+        page,
+        pageSize,
+      });
+    } catch (error) {
+      return ResEither.error(AppError.fromAny(error));
+    }
   }
 
-  async addUseCase(item: NotificationUseCaseItem): Promise<void> {
-    // Simulate POST API
-    MOCK_USE_CASES.push(item);
-    await new Promise((resolve) => setTimeout(resolve, 200));
+  async addUseCase(item: NotificationUseCaseItem): Promise<ResEither<AppError, null>> {
+    try {
+      const exists = MOCK_USE_CASES.some((uc) => uc.label === item.label);
+      if (exists) {
+        return ResEither.error(
+          new AppError({
+            message: "A use case with this label already exists.",
+            description: "The provided use case label already exists in the system.",
+          })
+        );
+      }
+
+      MOCK_USE_CASES.push(item);
+      await delay(200);
+      return ResEither.data(null);
+    } catch (error) {
+      return ResEither.error(AppError.fromAny(error));
+    }
   }
 
-  async updateUseCase(label: string, changes: Partial<NotificationUseCaseItem>): Promise<void> {
-    const index = MOCK_USE_CASES.findIndex((u) => u.label === label);
-    if (index === -1) throw new Error("Use case not found");
+  async updateUseCase(
+    label: string,
+    changes: Partial<NotificationUseCaseItem>
+  ): Promise<ResEither<AppError, null>> {
+    try {
+      const index = MOCK_USE_CASES.findIndex((u) => u.label === label);
+      if (index === -1) {
+        return ResEither.error(
+          new AppError({
+            message: "Use case not found",
+            description: "The requested use case could not be found.",
+          })
+        );
+      }
 
-    MOCK_USE_CASES[index] = { ...MOCK_USE_CASES[index], ...changes };
-    await new Promise((resolve) => setTimeout(resolve, 200));
+      MOCK_USE_CASES[index] = { ...MOCK_USE_CASES[index], ...changes };
+      await delay(200);
+      return ResEither.data(null);
+    } catch (error) {
+      return ResEither.error(AppError.fromAny(error));
+    }
   }
 
-  async deleteUseCase(label: string): Promise<void> {
-    const index = MOCK_USE_CASES.findIndex((u) => u.label === label);
-    if (index === -1) throw new Error("Use case not found");
+  async deleteUseCase(label: string): Promise<ResEither<AppError, null>> {
+    try {
+      const index = MOCK_USE_CASES.findIndex((u) => u.label === label);
+      if (index === -1) {
+        return ResEither.error(
+          new AppError({
+            message: "Use case not found",
+            description: "The requested use case could not be found.",
+          })
+        );
+      }
 
-    MOCK_USE_CASES.splice(index, 1);
-    await new Promise((resolve) => setTimeout(resolve, 200));
+      MOCK_USE_CASES.splice(index, 1);
+      await delay(200);
+      return ResEither.data(null);
+    } catch (error) {
+      return ResEither.error(AppError.fromAny(error));
+    }
   }
+}
+
+function delay(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export const notificationMediumService = new NotificationMediumService();
