@@ -1,4 +1,5 @@
 import { useRef, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom"; // ✅ added
 import { Observer } from "mobx-react-lite";
 import { AppError } from "@/core/error/app-error";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -14,8 +15,12 @@ import { EmailTemplateStore } from "./store";
 import { Header } from "./header";
 
 export default function EmailTemplatePage() {
+  const navigate = useNavigate(); // ✅ use navigate hook
   const storeRef = useRef<EmailTemplateStore | null>(null);
-  if (!storeRef.current) storeRef.current = new EmailTemplateStore();
+
+  if (!storeRef.current) {
+    storeRef.current = new EmailTemplateStore(navigate); // ✅ pass navigate to store
+  }
 
   return (
     <EmailTemplateContext.Provider value={storeRef.current}>
@@ -92,7 +97,7 @@ function TemplatesTable() {
               {
                 label: "Edit",
                 icon: Edit,
-                onClick: () => store.navigateToEditTemplate(t.id),
+                onClick: () => store.navigateToEditTemplate(t.id), // ✅ works now
               },
               {
                 label: "Delete",

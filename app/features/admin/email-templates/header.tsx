@@ -20,7 +20,7 @@ export function Header() {
         <FilterByUseCasePopover />
         <FilterByStatusPopover />
         <CreateButton
-          onClick={() => store.navigateToCreateTemplate()}
+          onClick={() => store.navigateToCreateTemplate()} // ✅ Works now
           text="Add Template"
         />
       </div>

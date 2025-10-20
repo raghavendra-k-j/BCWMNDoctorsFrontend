@@ -7,6 +7,7 @@ import { AdminHeaderContainer } from "@/features/shared/components/admin-contain
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { useNotificationMediumSettingStore } from "./context";
+import { QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
 import type {
   NotificationUseCaseItem,
   NotificationMediumType,
@@ -45,11 +46,9 @@ export default function AddNotificationUseCase({
 
   const toggleMedium = (medium: NotificationMediumType, checked: boolean) => {
     const newSet = new Set(selectedMediums);
-    if (checked) {
-      newSet.add(medium);
-    } else {
-      newSet.delete(medium);
-    }
+    if (checked) newSet.add(medium);
+    else newSet.delete(medium);
+
     setSelectedMediums(newSet);
     if (errors.mediums && newSet.size > 0) {
       setErrors((prev) => ({ ...prev, mediums: undefined }));
@@ -93,24 +92,15 @@ export default function AddNotificationUseCase({
     onCancel();
   };
 
-  const handleCancel = () => {
-    onCancel();
-  };
-
   return (
     <AdminFixedMain>
-      <AdminHeaderContainer>
-        <AdminPageTitle title={isEditMode ? "Edit Use Case" : "Add New Use Case"} icon={Bell} />
-        <div className="flex gap-3">
-          <Button onClick={handleSave}>Save</Button>
-          <Button variant="outline" onClick={handleCancel}>
-            Cancel
-          </Button>
-        </div>
-      </AdminHeaderContainer>
+
+              <QuickDrawerHeader
+            title={isEditMode ? "Edit Use Case" : "Create Use Case"}
+        />
 
       <div className="p-6">
-        <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md p-6 space-y-6">
+        <div className="bg-white dark:bg-gray-900 rounded-lg space-y-6">
           {/* Label Input */}
           <div>
             <label className="block text-sm font-medium mb-1">Use Case Label</label>
@@ -135,9 +125,7 @@ export default function AddNotificationUseCase({
                 <label key={medium} className="flex items-center gap-3 w-full">
                   <Checkbox
                     checked={selectedMediums.has(medium)}
-                    onCheckedChange={(checked) =>
-                      toggleMedium(medium, Boolean(checked))
-                    }
+                    onCheckedChange={(checked) => toggleMedium(medium, Boolean(checked))}
                   />
                   <span className="capitalize">{medium}</span>
                 </label>
@@ -147,6 +135,17 @@ export default function AddNotificationUseCase({
               <p className="text-destructive text-sm mt-1">{errors.mediums}</p>
             )}
           </div>
+
+          {/* Buttons */}
+           
+          
+            <QuickDrawerFooter>
+               <Button onClick={handleSave}>Save</Button>
+            <Button variant="outline" onClick={onCancel}>Cancel</Button>
+            </QuickDrawerFooter>
+            
+          
+          
         </div>
       </div>
     </AdminFixedMain>

@@ -71,6 +71,7 @@ export default [
                 // edit route expects an id param
                 route("sms-templates-edit/:id", "./features/admin/sms-templates/SmsTemplateEdit.tsx"),
                 route("email-templates-new","./features/admin/email-templates/page.tsx"),
+                route("email-templates-create", "./features/admin/email-templates/EmailTemplateCreate.tsx"),
 
 
             ])

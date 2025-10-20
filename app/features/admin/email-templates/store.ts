@@ -9,6 +9,7 @@ import {
 
 export class EmailTemplateStore {
   private service = new EmailTemplateService();
+  private navigate: (path: string) => void; // 👈 store navigation handler
 
   templatesList: EmailTemplate[] = [];
   useCase: { label: string; value: string } | null = null;
@@ -25,8 +26,9 @@ export class EmailTemplateStore {
     error: null as AppError | null,
   };
 
-  constructor() {
+  constructor(navigate: (path: string) => void) {
     makeAutoObservable(this);
+    this.navigate = navigate;
   }
 
   async loadTemplatesList() {
@@ -86,12 +88,13 @@ export class EmailTemplateStore {
     this.pageSize = size;
   }
 
+  // ✅ Navigation methods
   navigateToCreateTemplate() {
-    console.log("Navigate to Create Email Template");
+    this.navigate("/admin/email-templates/create");
   }
 
   navigateToEditTemplate(id: number) {
-    console.log("Navigate to Edit Email Template:", id);
+    this.navigate(`/admin/email-templates/edit/${id}`);
   }
 
   previewTemplate(template: EmailTemplate) {
