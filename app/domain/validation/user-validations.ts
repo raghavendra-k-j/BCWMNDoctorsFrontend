@@ -12,11 +12,7 @@ import {
 import type { Gender } from '../common/models/gender';
 import type { RoleLookupItem } from '../common/models/role-lookup-item';
 
-<<<<<<< HEAD
 export function formatTemplate(template: string, replacements: { [k: string]: string | number }) {
-=======
-function formatTemplate(template: string, replacements: { [k: string]: string | number }) {
->>>>>>> feature/forgot-and-change-password
     return Object.keys(replacements).reduce((s, key) => {
         const re = new RegExp(`\\{${key}\\}`, 'g');
         return s.replace(re, String(replacements[key]));
@@ -126,26 +122,18 @@ export function validateCareerStartDate({
     required = true,
     requiredError = '{label} is required',
     invalidDateError = '{label} must be a valid date',
-<<<<<<< HEAD
     minDate,
     minDateError = '{label} cannot be before {minDate}',
     referenceDate = new Date()
-=======
-    futureDateError = '{label} cannot be in the future'
->>>>>>> feature/forgot-and-change-password
 }: {
     value: string;
     label?: string;
     required?: boolean;
     requiredError?: string;
     invalidDateError?: string;
-<<<<<<< HEAD
     minDate?: Date;
     minDateError?: string;
     referenceDate?: Date;
-=======
-    futureDateError?: string;
->>>>>>> feature/forgot-and-change-password
 }): string | null {
     const trimmed = value.trim();
 
@@ -155,7 +143,6 @@ export function validateCareerStartDate({
     const date = new Date(trimmed);
     if (isNaN(date.getTime())) return formatTemplate(invalidDateError, { label });
 
-<<<<<<< HEAD
     // Default minimum date is 70 years ago from the reference date
     const defaultMinDate = new Date(referenceDate);
     defaultMinDate.setFullYear(defaultMinDate.getFullYear() - 70);
@@ -172,16 +159,6 @@ export function validateCareerStartDate({
 
     return null;
 }export function validateGender({
-=======
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (date > today) return formatTemplate(futureDateError, { label });
-
-    return null;
-}
-
-export function validateGender({
->>>>>>> feature/forgot-and-change-password
     value,
     label = "Gender",
     required = true,

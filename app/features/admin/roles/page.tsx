@@ -17,13 +17,10 @@ export default function AdminRolesListPage() {
     const storeRef = useRef<AdminRolesListStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new AdminRolesListStore();
-        storeRef.current = new AdminRolesListStore();
     }
     return (
         <AdminRolesListContext.Provider value={storeRef.current}>
-        <AdminRolesListContext.Provider value={storeRef.current}>
             <PageInner />
-        </AdminRolesListContext.Provider>
         </AdminRolesListContext.Provider>
     );
 }

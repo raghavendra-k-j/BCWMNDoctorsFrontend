@@ -17,17 +17,11 @@ import { TwoColCell } from "../../shared/components/table-cells/two-col-cell";
 import { AdminUsersListContext, useAdminUsersListStore } from "./context";
 import { Header } from "./header";
 import { AdminUsersListStore } from "./store";
-import { Header } from "./header";
-import { useNavigate } from "react-router";
 
 export default function AdminUsersListPage() {
     const storeRef = useRef<AdminUsersListStore | null>(null);
     const navigate = useNavigate();
-    const navigate = useNavigate();
     if (!storeRef.current) {
-        storeRef.current = new AdminUsersListStore({
-            navigate: navigate,
-        });
         storeRef.current = new AdminUsersListStore({
             navigate: navigate,
         });
@@ -45,12 +39,7 @@ function PageInner() {
     }, [store.role, store.status, store.currentPage, store.searchQuery]);
 
     return (<AdminFixedMain>
-    return (<AdminFixedMain>
         <Header />
-        <AdminDataTableContainer>
-            <UsersTable />
-        </AdminDataTableContainer>
-    </AdminFixedMain>);
         <AdminDataTableContainer>
             <UsersTable />
         </AdminDataTableContainer>
@@ -58,7 +47,6 @@ function PageInner() {
 }
 
 
-function UsersTable() {
 function UsersTable() {
     const store = useAdminUsersListStore();
     const columns = useMemo<ColumnDef<UserListItem>[]>(() => [

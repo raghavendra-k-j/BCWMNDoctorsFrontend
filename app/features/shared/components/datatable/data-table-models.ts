@@ -7,11 +7,8 @@ export type AutoColumnWidth = { kind: "auto"; min?: number; max?: number };
 
 export type ColumnWidth = FixedColumnWidth | FlexColumnWidth | AutoColumnWidth;
 
-<<<<<<< HEAD
 export type RowClickCallback<T = any> = (row: T, index: number) => void;
 
-=======
->>>>>>> feature/forgot-and-change-password
 
 export interface ColumnDef<T = any> {
     id: ColumnId;

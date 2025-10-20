@@ -23,9 +23,6 @@ import { AdminNewUserStore } from "./store";
 export default function AdminNewUserPage() {
     const navigate = useNavigate();
     const storeRef = useRef<AdminNewUserStore | null>(null);
-export default function AdminNewUserPage() {
-    const navigate = useNavigate();
-    const storeRef = useRef<AdminNewUserStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new AdminNewUserStore({
             navigate: navigate,

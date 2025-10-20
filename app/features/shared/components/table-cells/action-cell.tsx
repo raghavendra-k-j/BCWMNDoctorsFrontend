@@ -9,11 +9,7 @@ export interface ActionCellItem {
     label?: string;
     children?: ReactNode;
     icon?: React.ComponentType<{ className?: string }>;
-<<<<<<< HEAD
     onClick?: (e: React.MouseEvent) => void | Promise<void>;
-=======
-    onClick?: () => void | Promise<void>;
->>>>>>> feature/forgot-and-change-password
     disabled?: boolean;
     variant?: "default" | "destructive";
 }
@@ -38,10 +34,7 @@ export function ActionCell({
             variant={triggerVariant}
             size={triggerSize}
             className="shadow-none rounded-full hover:shadow-sm"
-<<<<<<< HEAD
             onClick={(e) => e.stopPropagation()}
-=======
->>>>>>> feature/forgot-and-change-password
         >
             <TriggerIcon className="size-4" />
         </Button>

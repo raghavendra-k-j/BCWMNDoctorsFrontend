@@ -1,8 +1,5 @@
 import { cn } from "@/ui/utils/cn";
-<<<<<<< HEAD
 import type { ReactNode } from "react";
-=======
->>>>>>> feature/forgot-and-change-password
 
 export function AdminHeaderContainer({ children, className }: { children: React.ReactNode; className?: string }) {
     return (
@@ -10,7 +7,6 @@ export function AdminHeaderContainer({ children, className }: { children: React.
             {children}
         </div>
     );
-<<<<<<< HEAD
 }
 
 export function AdminFlexHeaderContainer({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -61,6 +57,3 @@ export function AdminTitleGroup({ children, className }: { children: ReactNode; 
         {children}
     </div>);
 }
-=======
-}
->>>>>>> feature/forgot-and-change-password

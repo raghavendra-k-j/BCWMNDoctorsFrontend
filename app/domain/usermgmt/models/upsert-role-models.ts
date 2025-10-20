@@ -17,8 +17,6 @@ export class UpsertRoleReq {
             id: this.id,
             name: this.name,
             permissionIds: this.permissionIds
-            name: this.name,
-            permissionIds: this.permissionIds
         };
     }
 }
