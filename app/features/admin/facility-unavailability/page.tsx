@@ -84,7 +84,7 @@ function FacilityUnavailabilityTable() {
         {
             id: "notes",
             headerRenderFn: () => "Notes",
-            cellRenderFn: (item: FacilityUnavailability) => item.notes || '-',
+            cellRenderFn: (item: FacilityUnavailability) => item.notes,
             width: { kind: "flex" },
         },
         {

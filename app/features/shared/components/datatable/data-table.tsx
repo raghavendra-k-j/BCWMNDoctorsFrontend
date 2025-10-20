@@ -12,6 +12,7 @@ import {
     TableCell,
 } from "../../../../ui/components/table/table";
 import { getColumnWidthStyles } from "./data-table-utils";
+import { cn } from "../../../../ui/utils/cn";
 
 export interface DataTableProps<T> {
     columns: ColumnDef<T>[];
@@ -25,6 +26,7 @@ export interface DataTableProps<T> {
     loadingRenderFn?: () => React.ReactNode;
     emptyRenderFn: () => React.ReactNode;
     onRowClick?: RowClickCallback<T>;
+    striped?: boolean;
 }
 
 export function DataTable<T = any>(props: DataTableProps<T>) {
@@ -87,8 +89,8 @@ function DataTableInner<T = any>() {
                                     <DataTableSpanRow colSpan={store.visibleColCount}>
                                         {store.loadingRenderFn()}
                                     </DataTableSpanRow>
-                            </TableBody>
-                        );
+                                </TableBody>
+                            );
                         } else if (store.isError()) {
                             return (
                                 <TableBody>
@@ -124,7 +126,10 @@ function MainTableBody<T = any>() {
                 <TableRow
                     key={rowIndex}
                     onClick={() => store.onRowClick?.(row, rowIndex)}
-                    className={store.onRowClick ? "cursor-pointer hover:bg-muted/50" : ""}
+                    className={cn(
+                        store.onRowClick ? "cursor-pointer hover:bg-neutral-50/50" : "",
+                        store.striped ? "even:bg-neutral-100/50" : ""
+                    )}
                 >
                     {store.visibleColumns.map((col) => (
                         <TableCell
