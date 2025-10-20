@@ -1,25 +1,30 @@
-import { useRef } from "react";
+// domain/patients/visits/pages/VisitsPage.tsx
+import { useRef, useEffect } from "react";
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { VisitsHeader } from "./header";
+import { VisitsTable } from "./visitspage";
 import { PatientVisitsContext } from "./context";
-import { PatientVisitsStore } from "./store";
+import { VisitStore } from "./store";
 
-export default function PatientVisitsPage() {
-    const storeRef = useRef<PatientVisitsStore | null>(null);
+export function VisitsPage() {
+  const storeRef = useRef<VisitStore | null>(null);
+  if (!storeRef.current) storeRef.current = new VisitStore();
 
-    if (!storeRef.current) {
-        storeRef.current = new PatientVisitsStore();
-    }
+  useEffect(() => {
+    storeRef.current!.loadVisits();
+  }, []);
 
-    return (
-        <PatientVisitsContext.Provider value={storeRef.current}>
-            <PageInner />
-        </PatientVisitsContext.Provider>
-    );
+  return (
+    <PatientVisitsContext.Provider value={storeRef.current}>
+      <AdminFixedMain>
+        <VisitsHeader />
+        <AdminDataTableContainer>
+          <VisitsTable />
+        </AdminDataTableContainer>
+      </AdminFixedMain>
+    </PatientVisitsContext.Provider>
+  );
 }
 
-function PageInner() {
-    return (
-        <div>
-            Patient Visits Page
-        </div>
-    );
-}
+export default VisitsPage;

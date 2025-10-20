@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
-import { PatientVisitsStore } from "./store";
+import { VisitStore } from "./store";
 
-export const PatientVisitsContext = createContext<PatientVisitsStore | null>(null);
+export const PatientVisitsContext = createContext<VisitStore | null>(null);
 
-export const usePatientVisitsStore = () => {
+export const useVisitStore = (): VisitStore => {
     const store = useContext(PatientVisitsContext);
     if (!store) {
-        throw new Error("usePatientVisitsStore must be used within a PatientVisitsContext.Provider");
+        throw new Error("useVisitStore must be used within a PatientVisitsContext.Provider");
     }
     return store;
 };
