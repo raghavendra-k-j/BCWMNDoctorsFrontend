@@ -1,25 +1,23 @@
+import { UserRoleType } from "@/domain/common/models/user-role-type";
+import { useSessionStore } from "@/features/session/context";
+import {
+    adminAppointmentsListRoute,
+    adminHomeRoute,
+    adminMyAppointmentsRoute,
+    adminNewAppointmentRoute,
+    adminNewPatientRoute,
+    adminPatientsListRoute,
+    adminRolesListRoute,
+    adminSettingsConsultationHoursRoute,
+    adminSettingsGeneralRoute,
+    adminSettingsNotificationSettingsRoute,
+    adminUsersListRoute
+} from "@/features/shared/routes/admin-routes";
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
-import { Home, Plus, Calendar, User, Users, Shield, Settings, UserRoundCog, ChevronDown } from "lucide-react";
+import { Calendar, ChevronDown, Home, Plus, Settings, Shield, User, UserRoundCog, Users } from "lucide-react";
 import { NavLink } from "react-router";
 import styles from "./styles.module.css";
-import { useSessionStore } from "@/features/session/context";
-import { UserRoleType } from "@/domain/common/models/user-role-type";
-import {
-    adminHomeRoute,
-    adminAppointmentsListRoute,
-    adminNewAppointmentRoute,
-    adminPatientsListRoute,
-    adminNewPatientRoute,
-    adminUsersListRoute,
-    adminRolesListRoute,
-    adminSettingsRoute,
-    adminSettingsGeneralRoute,
-    adminSettingsConsultationHoursRoute,
-    adminSettingsNotificationTemplatesRoute,
-    adminMyAppointmentsRoute,
-    adminSettingsNotificationSettingsRoute
-} from "@/features/shared/routes/admin-routes";
 
 export function AdminMenuList() {
     const store = useSessionStore();
@@ -43,7 +41,7 @@ function DoctorMenuList() {
         <MenuContainer>
             <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
-            <NavSection label="Appointments">
+            <NavSection label="Online Appointments">
                 <NavLinkItem to={adminMyAppointmentsRoute} label="My Appointments" icon={Calendar} />
             </NavSection>
             <NavSeparator />
@@ -60,7 +58,7 @@ function FrontDeskMenuList() {
         <MenuContainer>
             <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
-            <NavSection label="Appointments">
+            <NavSection label="Online Appointments">
                 <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} />
                 <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
             </NavSection>
@@ -89,7 +87,7 @@ function FullAdminMenuList() {
         <MenuContainer>
             <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
-            <NavSection label="Appointments">
+            <NavSection label="Online Appointments">
                 <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} />
                 <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
             </NavSection>
