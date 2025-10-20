@@ -17,7 +17,7 @@ export default function OverviewStep() {
   ];
 
   return (
-    <div className="bg-white rounded-2xl shadow-md p-4 overflow-auto max-h-[calc(100vh-100px)] scrollbar-thin scrollbar-thumb-gray-400">
+    <div className="bg-white rounded-2xl shadow-md p-4 overflow-auto max-h-[calc(100vh-210px)] scrollbar-thin scrollbar-thumb-gray-400">
       <div className="grid grid-cols-1 lg:grid-cols-8 gap-4 p-4">
         {/* LEFT */}
         <div className="lg:col-span-6 flex flex-col gap-4">
@@ -35,7 +35,7 @@ export default function OverviewStep() {
                 </thead>
                 <tbody>
                   {ancVisitRisks.map((r, idx) => (
-                    <tr key={idx} className="border-t">
+                    <tr key={idx} className="">
                       <td className="p-2 align-top text-gray-800">{r.date}</td>
                       <td className="p-2 align-top text-gray-700">
                         {r.risk}

@@ -49,6 +49,7 @@ export const appEnv = {
     get defaultContactEmail() { return ensureEnv().defaultContactEmail; },
     get legalLinks() { return ensureEnv().legalLinks; },
     get address() { return ensureEnv().address; },
+    get facilityId() { return 1},
     get toProps() { return { ...ensureEnv() }; },
 };
 
