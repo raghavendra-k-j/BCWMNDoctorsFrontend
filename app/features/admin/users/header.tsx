@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+=======
+import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+>>>>>>> feature/forgot-and-change-password
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { FilterButton } from "@/features/shared/components/button/filter-button";
 import { SearchInput } from "@/ui/components/search-input";
@@ -12,6 +17,7 @@ import { useAdminUsersListStore } from "./context";
 import { useNavigate } from "react-router";
 import { adminCreateUserRoute } from "@/features/shared/const/admin-user-mgmt-routes";
 
+<<<<<<< HEAD
 
 /* 
 
@@ -47,10 +53,13 @@ function Header() {
 
 */
 
+=======
+>>>>>>> feature/forgot-and-change-password
 export function Header() {
     const store = useAdminUsersListStore();
     const navigate = useNavigate();
     return (
+<<<<<<< HEAD
         <AdminPageHeaderBar>
             <AdminTitleGroup>
                 <AdminPageCrumb
@@ -58,6 +67,10 @@ export function Header() {
                     icon={Users}
                 />
             </AdminTitleGroup>
+=======
+        <AdminHeaderContainer>
+            <AdminPageTitle title="Users" icon={Users} />
+>>>>>>> feature/forgot-and-change-password
             <div className="flex items-center gap-3">
                 <SearchInput
                     onTextChanged={(text) => {
@@ -71,7 +84,11 @@ export function Header() {
                     text="Create User"
                 />
             </div>
+<<<<<<< HEAD
         </AdminPageHeaderBar>
+=======
+        </AdminHeaderContainer>
+>>>>>>> feature/forgot-and-change-password
     );
 }
 

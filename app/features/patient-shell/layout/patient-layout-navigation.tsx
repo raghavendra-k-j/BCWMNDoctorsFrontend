@@ -54,6 +54,7 @@ function PatientProfileMenuItems() {
                 label="Change Password"
                 icon={Lock}
                 onClick={store.onChangePassword}
+               
             />
             <ActionPopoverItem
                 label="Logout"

@@ -9,7 +9,11 @@ function formatTemplate(template: string, replacements: { [k: string]: string | 
 
 export function validateRoleName({
     value,
+<<<<<<< HEAD
     label = "Role name",
+=======
+    label = "Role Name",
+>>>>>>> feature/forgot-and-change-password
     required = true,
     minLength = ROLE_NAME_MIN_LENGTH,
     maxLength = ROLE_NAME_MAX_LENGTH,

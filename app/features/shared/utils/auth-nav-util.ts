@@ -35,3 +35,6 @@ export function getPatientHomePath() {
 export function navigateToPatientHome(navigate: NavigateFunction) {
     navigate(getPatientHomePath());
 }
+export function navigateToChangePassword(navigate: NavigateFunction) {
+    navigate("/change-password");
+}

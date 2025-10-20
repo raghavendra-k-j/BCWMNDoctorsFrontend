@@ -1,8 +1,11 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { AppointmentsContext } from "./context";
 import { AppointmentsStore } from "./store";
 import { Button } from "@/ui/components/button";
+import { Calendar, Search, Plus, Filter } from "lucide-react";
+import { useState } from "react";
 import { Calendar, Search, Plus, Filter } from "lucide-react";
 import { useState } from "react";
 
@@ -10,6 +13,9 @@ type ViewType = 'list' | 'slots';
 
 export default function AppointmentsPage() {
     const navigate = useNavigate();
+    const location = useLocation(); // ✅ Correct location usage
+    const appointment = location.state?.appointment;
+
     const location = useLocation(); // ✅ Correct location usage
     const appointment = location.state?.appointment;
 
@@ -123,7 +129,7 @@ const getStatusStyle = (status?: string) => {
 
     const renderListView = () => ( 
         <>
-            {/* Search Bar */}
+            {/* ✅ Search Bar */}
             <div className="relative mb-6">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary w-4 h-4" />
                 <input
@@ -314,3 +320,4 @@ const getStatusStyle = (status?: string) => {
         </AppointmentsContext.Provider>
     );
 }
+

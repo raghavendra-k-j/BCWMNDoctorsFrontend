@@ -56,8 +56,20 @@ export class AdminRolesListStore {
         this.searchQuery = query;
         this.currentPage = 1;
         this.debouncedLoadRoles();
+    get rolesList() {
+        return this.rolesListState.value.items;
     }
 
+    changeSearchQuery(query: string) {
+        this.searchQuery = query;
+        this.currentPage = 1;
+        this.debouncedLoadRoles();
+    }
+
+    changePageSize(pageSize: number) {
+        this.pageSize = pageSize;
+        this.currentPage = 1;
+        this.loadRolesList();
     changePageSize(pageSize: number) {
         this.pageSize = pageSize;
         this.currentPage = 1;
@@ -67,13 +79,20 @@ export class AdminRolesListStore {
     changePage(page: number) {
         this.currentPage = page;
         this.loadRolesList();
+    changePage(page: number) {
+        this.currentPage = page;
+        this.loadRolesList();
     }
 
+    async loadRolesList() {
     async loadRolesList() {
         try {
             runInAction(() => {
                 this.rolesListState = DataState.loading();
+                this.rolesListState = DataState.loading();
             });
+            const req: QueryRolesReq = new QueryRolesReq({
+                page: this.currentPage,
             const req: QueryRolesReq = new QueryRolesReq({
                 page: this.currentPage,
                 pageSize: this.pageSize,
@@ -82,11 +101,13 @@ export class AdminRolesListStore {
             const res = (await queryRoles(req)).getOrThrow();
             runInAction(() => {
                 this.rolesListState = DataState.data(res);
+                this.rolesListState = DataState.data(res);
             });
         }
         catch (error) {
             const appError = AppError.fromAny(error);
             runInAction(() => {
+                this.rolesListState = DataState.error(appError);
                 this.rolesListState = DataState.error(appError);
             });
         }

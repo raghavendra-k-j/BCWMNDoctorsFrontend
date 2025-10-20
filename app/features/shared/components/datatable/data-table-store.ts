@@ -1,5 +1,9 @@
 import React from "react";
+<<<<<<< HEAD
 import type { ColumnDef, RowClickCallback } from "./data-table-models";
+=======
+import type { ColumnDef } from "./data-table-models";
+>>>>>>> feature/forgot-and-change-password
 import { DataTableLoader } from "./data-table-state-views";
 import { action, computed, makeObservable, observable } from "mobx";
 
@@ -14,7 +18,10 @@ export class DataTableStore<T = any> {
     errorRenderFn: (error: Error) => React.ReactNode;
     loadingRenderFn: () => React.ReactNode;
     emptyRenderFn: () => React.ReactNode;
+<<<<<<< HEAD
     onRowClick?: RowClickCallback<T>;
+=======
+>>>>>>> feature/forgot-and-change-password
     hiddenColumnsIds: Set<string>;
 
     constructor(params: {
@@ -28,7 +35,10 @@ export class DataTableStore<T = any> {
         errorRenderFn: (error: Error) => React.ReactNode;
         loadingRenderFn?: () => React.ReactNode;
         emptyRenderFn: () => React.ReactNode;
+<<<<<<< HEAD
         onRowClick?: RowClickCallback<T>;
+=======
+>>>>>>> feature/forgot-and-change-password
     }) {
         this.columns = params.columns;
         this.isInit = params.isInit;
@@ -40,7 +50,10 @@ export class DataTableStore<T = any> {
         this.errorRenderFn = params.errorRenderFn;
         this.loadingRenderFn = params.loadingRenderFn || (() => React.createElement(DataTableLoader));
         this.emptyRenderFn = params.emptyRenderFn;
+<<<<<<< HEAD
         this.onRowClick = params.onRowClick;
+=======
+>>>>>>> feature/forgot-and-change-password
         const hiddenColumns = new Set<string>();
         this.columns.forEach(col => {
             if (col.hidden === true) {
