@@ -25,10 +25,10 @@ export function ProfileView() {
             </Button>
           </div>
           <div className="flex flex-col lg:flex-row gap-6">
-            <ProfilePhotoDisplay
+            {/* <ProfilePhotoDisplay
               profileUrl={user?.profileUrl}
               fullName={user?.fullName}
-            />
+            /> */}
             <div className="flex-1 space-y-6 min-w-0">
               <PersonalDetailsCard user={user} />
               {/* {user.role.type.isDoctor && <MedicalDetailsCard user={user} />} */}

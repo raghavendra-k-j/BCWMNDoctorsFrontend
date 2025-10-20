@@ -8,6 +8,7 @@ import {
 import {
     QueryNonWorkingDaysReq,
     QueryNonWorkingDaysRes,
+    type NonWorkingDayId,
 } from "@/domain/usermgmt/models/non-working-day-models";
 import {
     queryAvailability,
@@ -32,6 +33,10 @@ export class UserAvailabilityStore {
     nonWorkingDaysCurrentPage: number = 1;
     nonWorkingDaysPageSize: number = 10;
 
+    // Unavailability drawer state
+    isUnavailabilityDrawerOpen: boolean = false;
+    unavailabilityId: NonWorkingDayId | null = null;
+
     constructor({ parentStore }: { parentStore: AdminUserDetailStore }) {
         this.parentStore = parentStore;
         makeObservable(this, {
@@ -43,6 +48,7 @@ export class UserAvailabilityStore {
             nonWorkingDaysState: observable.ref,
             nonWorkingDaysCurrentPage: observable,
             nonWorkingDaysPageSize: observable,
+            isUnavailabilityDrawerOpen: observable,
             userId: computed,
             availabilityItems: computed,
             availabilityPageInfo: computed,
@@ -56,6 +62,8 @@ export class UserAvailabilityStore {
             changeNonWorkingDaysPageSize: action,
             loadAvailability: action,
             loadNonWorkingDays: action,
+            openUnavailabilityDrawer: action,
+            closeUnavailabilityDrawer: action,
         });
 
         // Load data initially
@@ -176,5 +184,23 @@ export class UserAvailabilityStore {
                 this.nonWorkingDaysState = DataState.error(appError);
             });
         }
+    }
+
+    onClickEdit(id: NonWorkingDayId) {
+        this.openUnavailabilityDrawer(id);
+    }
+
+    onClickDelete(id: NonWorkingDayId) {
+        console.log("Delete user unavailability clicked for id:", id);
+    }
+
+    openUnavailabilityDrawer(id: NonWorkingDayId | null = null) {
+        this.unavailabilityId = id;
+        this.isUnavailabilityDrawerOpen = true;
+    }
+
+    closeUnavailabilityDrawer() {
+        this.isUnavailabilityDrawerOpen = false;
+        this.unavailabilityId = null;
     }
 }

@@ -1,187 +1,200 @@
-import * as React from "react";
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { Plus } from "lucide-react";
-import type { NonWorkingDayItem } from "@/domain/usermgmt/models/non-working-day-models";
-
+import { AppError } from "@/core/error/app-error";
+import { QuickDrawerBody, QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Button } from "@/ui/components/button";
-import { DatePicker } from "@/ui/components/date-picker";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/ui/components/drawer";
-import { Field, FieldLabel, FieldError } from "@/ui/components/field";
-import { Textarea } from "@/ui/components/textarea";
+import { DateField } from "@/ui/components/date-field";
+import { Drawer, DrawerContent } from "@/ui/components/drawer";
+import { TextField } from "@/ui/components/text-field";
+import { TextAreaField } from "@/ui/components/textarea-field";
+import { Observer } from "mobx-react-lite";
+import { useEffect, useRef } from "react";
+import { useUserAvailabilityStore } from "../context";
+import { UpsertUserUnavailabilityContext, useUpsertUserUnavailabilityStore } from "./upsert-unavailability-context";
+import { UpsertUserUnavailabilityStore } from "./upsert-unavailability-store";
+import { NonWorkingDayType, NON_WORKING_DAY_TYPE_LABELS, RecurrenceType, RECURRENCE_TYPE_LABELS, type NonWorkingDayId } from "@/domain/usermgmt/models/non-working-day-models";
 import { Combobox } from "@/ui/components/combobox";
+import type { UserId } from "@/domain/common/types/user-id";
 
-const nonWorkingDayTypes = [
-  { value: "holiday", label: "Public Holiday" },
-  { value: "vacation", label: "Personal Vacation" },
-  { value: "sick-leave", label: "Sick Leave" },
-  { value: "training", label: "Training/Conference" },
-  { value: "other", label: "Other" },
-];
-
-const recurrenceOptions = [
-  { value: "none", label: "One-time only" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly" },
-  { value: "yearly", label: "Yearly (Anniversary)" },
-];
-
-const formSchema = z.object({
-  date: z.date(),
-  type: z.string().min(1, "Select a type"),
-  description: z.string().min(3, "Enter a brief description (at least 3 characters)").max(200, "Maximum 200 characters"),
-  recurrence: z.string(),
-});
-
-type FormData = z.infer<typeof formSchema>;
-
-interface NonWorkingDayDrawerProps {
-  item?: NonWorkingDayItem | null;
-  trigger?: React.ReactNode;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  onSave?: (data: FormData) => void | Promise<void>;
+export type UpsertUserUnavailabilityViewProps = {
+    id: NonWorkingDayId | null;
+    userId: UserId;
+    onClose: () => void;
+    onSave: (id: NonWorkingDayId) => void;
 }
 
-export function NonWorkingDayDrawer({
-  item,
-  trigger,
-  open: controlledOpen,
-  onOpenChange: controlledOnOpenChange,
-  onSave
-}: NonWorkingDayDrawerProps) {
-  const [internalOpen, setInternalOpen] = React.useState(false);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : internalOpen;
-  const setOpen = isControlled ? controlledOnOpenChange! : setInternalOpen;
-
-  const isEditMode = !!item;
-
-  const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-    defaultValues: item ? {
-      date: new Date(item.formattedDate),
-      type: item.typeLabel.toLowerCase().replace(' ', '-'),
-      description: item.description,
-      recurrence: item.recurrenceLabel.toLowerCase(),
-    } : {
-      date: new Date(),
-      type: '',
-      description: '',
-      recurrence: 'none',
-    },
-  });
-
-  React.useEffect(() => {
-    if (open && item) {
-      form.reset({
-        date: new Date(item.formattedDate),
-        type: item.typeLabel.toLowerCase().replace(' ', '-'),
-        description: item.description,
-        recurrence: item.recurrenceLabel.toLowerCase(),
-      });
+export function UpsertUserUnavailabilityView(props: UpsertUserUnavailabilityViewProps) {
+    const store = useRef<UpsertUserUnavailabilityStore | null>(null);
+    if (!store.current) {
+        store.current = new UpsertUserUnavailabilityStore({
+            id: props.id,
+            userId: props.userId,
+            onClose: props.onClose,
+            onSave: props.onSave
+        });
     }
-  }, [open, item, form]);
+    return (<UpsertUserUnavailabilityContext.Provider value={store.current}>
+        <ViewInner />
+    </UpsertUserUnavailabilityContext.Provider>);
+}
 
-  const onSubmit = async (data: FormData) => {
-    console.log(isEditMode ? 'Updating non-working day:' : 'Creating non-working day:', data);
-    if (onSave) {
-      await onSave(data);
-    }
-    setOpen(false);
-    form.reset();
-  };
 
-  const handleCancel = () => {
-    setOpen(false);
-    form.reset();
-  };
+function ViewInner() {
+    const store = useUpsertUserUnavailabilityStore();
 
-  const defaultTrigger = (
-    <Button size="sm">
-      <Plus className="size-4 mr-2" />
-      {isEditMode ? "Edit Closure" : "Add Closure"}
-    </Button>
-  );
+    useEffect(() => {
+        if (store.initialLoadState.isInit) {
+            store.loadInitialData();
+        }
+    }, []);
 
-  return (
-    <Drawer open={open} onOpenChange={setOpen} direction="right">
-      {trigger !== undefined ? (
-        <DrawerTrigger asChild>{trigger}</DrawerTrigger>
-      ) : (
-        <DrawerTrigger asChild>{defaultTrigger}</DrawerTrigger>
-      )}
-      <DrawerContent className="!w-[600px] !max-w-[600px] flex flex-col h-screen !bg-surface">
-        <DrawerHeader className="flex-shrink-0">
-          <DrawerTitle>{isEditMode ? "Edit Unavailable Date" : "Add Unavailable Date"}</DrawerTitle>
-        </DrawerHeader>
+    return (<>
+        <QuickDrawerHeader
+            title={store.id ? "Edit Unavailability" : "Add Unavailability"}
+            description="Block time when you're not available for appointments."
+        />
+        <Main />
+        <QuickDrawerFooter>
+            <Button variant="outline" onClick={() => store.onClose()}>Cancel</Button>
+            <Observer>
+                {() => (<Button
+                    disabled={store.submissionState.isLoading}
+                    loading={store.submissionState.isLoading}
+                    onClick={() => store.submitForm()}>
+                    Save
+                </Button>)}
+            </Observer>
+        </QuickDrawerFooter>
+    </>);
+}
 
-        <div className="flex-1 overflow-y-auto p-4">
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Date */}
-            <Field>
-              <FieldLabel>Date</FieldLabel>
-              <DatePicker
-                date={form.watch('date')}
-                onDateChange={(date) => form.setValue('date', date || new Date())}
-              />
-              <p className="text-xs text-secondary mt-1">When you won't be available for appointments</p>
-              <FieldError errors={form.formState.errors.date ? [form.formState.errors.date] : undefined} />
-            </Field>
 
-            {/* Type */}
-            <Field>
-              <FieldLabel>Reason</FieldLabel>
-              <Combobox
-                options={nonWorkingDayTypes}
-                value={form.watch('type')}
-                onValueChange={(value) => form.setValue('type', value as string)}
-                placeholder="Select reason for unavailability"
-              />
-              <FieldError errors={form.formState.errors.type ? [form.formState.errors.type] : undefined} />
-            </Field>
+export function UserUnavailabilityUpsertDrawer() {
+    const store = useUserAvailabilityStore();
+    return (
+        <Observer>
+            {() => (
+                <Drawer
+                    direction="right"
+                    open={store.isUnavailabilityDrawerOpen}
+                    onOpenChange={(isOpen) => {
+                        if (!isOpen) {
+                            store.closeUnavailabilityDrawer();
+                        }
+                    }}
+                >
+                    <DrawerContent className="!max-w-lg">
+                        <UpsertUserUnavailabilityView
+                            id={store.unavailabilityId}
+                            userId={store.userId}
+                            onClose={() => store.closeUnavailabilityDrawer()}
+                            onSave={(id: NonWorkingDayId) => {
+                                store.closeUnavailabilityDrawer();
+                                store.loadNonWorkingDays();
+                            }}
+                        />
+                    </DrawerContent>
+                </Drawer>
+            )}
+        </Observer>
+    );
+}
 
-            {/* Description */}
-            <Field>
-              <FieldLabel>Details</FieldLabel>
-              <Textarea
-                {...form.register('description')}
-                placeholder="e.g., Annual conference in New York, Christmas holiday, etc."
-                rows={4}
-              />
-              <p className="text-xs text-secondary mt-1">
-                {form.watch('description')?.length || 0}/200 characters
-              </p>
-              <FieldError errors={form.formState.errors.description ? [form.formState.errors.description] : undefined} />
-            </Field>
+function Main() {
+    const store = useUpsertUserUnavailabilityStore();
+    return (
+        <QuickDrawerBody>
+            <Observer>
+                {() => {
+                    if (store.initialLoadState.isLoaded) {
+                        return <UpsertForm />;
+                    }
+                    else if (store.initialLoadState.isError) {
+                        const appError = AppError.fromAny(store.initialLoadState.error);
+                        return (
+                            <AdminPageError
+                                appError={appError}
+                                onRetry={() => store.loadInitialData()}
+                            />
+                        );
+                    }
+                    return (<AdminPageLoader />);
+                }}
+            </Observer>
+        </QuickDrawerBody>
+    );
+}
 
-            {/* Recurrence */}
-            <Field>
-              <FieldLabel>Recurrence</FieldLabel>
-              <Combobox
-                options={recurrenceOptions}
-                value={form.watch('recurrence')}
-                onValueChange={(value) => form.setValue('recurrence', value as string)}
-                placeholder="Select recurrence"
-              />
-              <p className="text-xs text-secondary mt-1">
-                Choose if this date repeats (e.g., annual holidays)
-              </p>
-              <FieldError errors={form.formState.errors.recurrence ? [form.formState.errors.recurrence] : undefined} />
-            </Field>
-          </form>
+function UpsertForm() {
+    const store = useUpsertUserUnavailabilityStore();
+    
+    const typeOptions = Object.entries(NON_WORKING_DAY_TYPE_LABELS).map(([value, label]) => ({
+        value,
+        label
+    }));
+
+    const recurrenceOptions = Object.entries(RECURRENCE_TYPE_LABELS).map(([value, label]) => ({
+        value,
+        label
+    }));
+
+    return (
+        <div className="space-y-6">
+            <DateField
+                label="Date"
+                field={store.date}
+                placeholder="Select date"
+                required
+            />
+            
+            <Observer>
+                {() => (
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-strong">
+                            Type <span className="text-destructive">*</span>
+                        </label>
+                        <Combobox
+                            options={typeOptions}
+                            value={store.type.value || ""}
+                            onValueChange={(value) => store.type.set(value as NonWorkingDayType)}
+                            placeholder="Select type"
+                        />
+                        {store.type.error && (
+                            <p className="text-sm text-destructive">{store.type.error}</p>
+                        )}
+                    </div>
+                )}
+            </Observer>
+
+            <Observer>
+                {() => (
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-strong">
+                            Recurrence <span className="text-destructive">*</span>
+                        </label>
+                        <Combobox
+                            options={recurrenceOptions}
+                            value={store.recurrenceType.value || ""}
+                            onValueChange={(value) => store.recurrenceType.set(value as RecurrenceType)}
+                            placeholder="Select recurrence"
+                        />
+                        {store.recurrenceType.error && (
+                            <p className="text-sm text-destructive">{store.recurrenceType.error}</p>
+                        )}
+                        <p className="text-xs text-secondary mt-1">
+                            Choose if this date repeats (e.g., annual holidays)
+                        </p>
+                    </div>
+                )}
+            </Observer>
+
+            <TextAreaField
+                label="Description"
+                field={store.description}
+                placeholder="Enter reason for unavailability"
+                rows={3}
+                required
+            />
         </div>
-
-        <div className="flex-shrink-0 border-t border-default p-4 flex flex-row gap-2 justify-end">
-          <Button type="button" variant="outline" onClick={handleCancel}>
-            Cancel
-          </Button>
-          <Button type="submit" onClick={form.handleSubmit(onSubmit)}>
-            {isEditMode ? "Update Date" : "Add Date"}
-          </Button>
-        </div>
-      </DrawerContent>
-    </Drawer>
-  );
+    );
 }

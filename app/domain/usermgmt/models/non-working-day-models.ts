@@ -1,6 +1,7 @@
 import type { JsonObject } from "@/core/types/json";
 import type { UserId } from "@/domain/common/types/user-id";
 import { PageInfo } from "@/domain/common/models/page-info";
+import { formatDate } from "@/core/utils/date-fmt";
 
 export type NonWorkingDayId = number & { readonly __brand: unique symbol };
 
@@ -90,11 +91,7 @@ export class NonWorkingDayItem {
     }
 
     get formattedDate(): string {
-        return this.date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        });
+        return formatDate(this.date);
     }
 }
 

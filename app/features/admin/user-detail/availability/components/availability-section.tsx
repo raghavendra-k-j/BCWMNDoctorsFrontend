@@ -1,10 +1,11 @@
 import { AppError } from "@/core/error/app-error";
+import { formatDate } from "@/core/utils/date-fmt";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { Badge } from "@/ui/components/badge";
-import { Clock, Edit, Trash2, RefreshCcw, Coffee, CheckCircle2, XCircle } from "lucide-react";
+import { Edit, Trash2, CheckCircle2, XCircle } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo, useState } from "react";
 import type { AvailabilityItem } from "@/domain/usermgmt/models/availability-models";
@@ -67,12 +68,11 @@ export function AvailabilitySection() {
         },
         {
             id: "slotDuration",
-            headerRenderFn: () => "Appointment Length",
+            headerRenderFn: () => "Duration",
             cellRenderFn: (item) => (
-                <div className="flex items-center gap-1.5 text-sm text-default">
-                    <Clock className="size-3.5 text-secondary" />
+                <span className="text-sm text-default">
                     {item.slotDuration} min
-                </div>
+                </span>
             ),
             width: { kind: "fixed", value: 140, min: 140 },
         },
@@ -80,10 +80,9 @@ export function AvailabilitySection() {
             id: "recurring",
             headerRenderFn: () => "Repeats",
             cellRenderFn: (item) => (
-                <div className="flex items-center gap-1.5 text-sm text-default">
-                    <RefreshCcw className="size-3.5 text-secondary" />
+                <span className="text-sm text-default">
                     {item.isRecurring ? "Weekly" : "One-time"}
-                </div>
+                </span>
             ),
             width: { kind: "fixed", value: 110, min: 110 },
         },
@@ -96,7 +95,6 @@ export function AvailabilitySection() {
                 }
                 return (
                     <div className="flex items-center gap-1 text-xs text-default">
-                        <Coffee className="size-3.5 text-secondary" />
                         {item.breakSlots.map((slot, index) => (
                             <span key={index}>
                                 {slot.start}-{slot.end}
@@ -112,8 +110,8 @@ export function AvailabilitySection() {
             headerRenderFn: () => "Period",
             cellRenderFn: (item) => (
                 <TwoColCell
-                    primaryText={item.effectiveFrom.toLocaleDateString()}
-                    secondaryText={item.effectiveTo?.toLocaleDateString() || "Ongoing"}
+                    primaryText={formatDate(item.effectiveFrom)}
+                    secondaryText={item.effectiveTo ? formatDate(item.effectiveTo) : "Ongoing"}
                 />
             ),
             width: { kind: "fixed", value: 140, min: 140 },
@@ -150,11 +148,6 @@ export function AvailabilitySection() {
 
                 return (
                     <div>
-                        {/* Action Button */}
-                        <div className="flex justify-end mb-4">
-                            <AvailabilityDrawer onSave={handleSave} />
-                        </div>
-
                         {/* Data Table */}
                         <div className="border border-default rounded-lg overflow-hidden">
                             <DataTable

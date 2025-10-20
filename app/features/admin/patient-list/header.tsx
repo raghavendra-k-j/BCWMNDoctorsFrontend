@@ -26,7 +26,7 @@ export function Header() {
                 />
                 <CreateButton
                     onClick={() => navigate(adminNewPatientRoute)}
-                    text="Create Patient"
+                    text="New Patient"
                 />
             </div>
         </AdminPageHeaderBar>

@@ -1,5 +1,6 @@
 import type { JsonObject } from "@/core/types/json";
 import type { UserId } from "@/domain/common/types/user-id";
+import { formatDate } from "@/core/utils/date-fmt";
 
 export type AvailabilityId = number & { readonly __brand: unique symbol };
 

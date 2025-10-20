@@ -15,7 +15,7 @@ export function AvailabilityContent() {
                                 Availability
                             </TabsTrigger>
                             <TabsTrigger value="closures">
-                                Closures
+                                Unavailability
                             </TabsTrigger>
                         </TabsList>
                         <TabsContent value="availability" className="mt-0">

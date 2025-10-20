@@ -11,7 +11,7 @@ export function ProfilePhotoDisplay({
 }: ProfilePhotoDisplayProps) {
   return (
     <div className="flex-shrink-0 w-[200px]">
-      <div className="bg-surface rounded-lg shadow-sm border border-default p-6">
+      <div className={`bg-surface rounded-lg shadow-sm border border-default p-3}`}>
         <div className="relative block w-full max-w-[300px] aspect-square mx-auto">
           <div className="w-full h-full rounded-lg bg-background border border-default overflow-hidden">
             {profileUrl ? (
