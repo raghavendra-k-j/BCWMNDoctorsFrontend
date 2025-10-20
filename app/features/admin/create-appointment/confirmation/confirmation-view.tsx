@@ -1,5 +1,6 @@
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { Footer } from "../components/footer";
+import { PageHeading } from "../components/page-heading";
 import { Button } from "@/ui/components/button";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
@@ -43,7 +44,7 @@ function ConfirmationViewInner() {
         <AdminFixedMain>
             <div className="grid grid-cols-12 px-4 pt-4 gap-4 h-full overflow-y-hidden">
                 <div className="col-span-12 px-6 py-6 space-y-6 bg-surface shadow-sm border border-default overflow-y-auto min-h-0">
-                    <ConfirmationHeader />
+                    <PageHeading title="Review and Confirm" subtitle="Please review all the details before confirming" />
                     <MainGrid />
                 </div>
             </div>
@@ -64,15 +65,6 @@ function ConfirmationViewInner() {
                 </Observer>
             </Footer>
         </AdminFixedMain>
-    );
-}
-
-function ConfirmationHeader() {
-    return (
-        <div className="space-y-2">
-            <h2 className="text-lg font-bold text-default">Review and Confirm</h2>
-            <p className="text-sm text-secondary">Please review all the details before confirming</p>
-        </div>
     );
 }
 

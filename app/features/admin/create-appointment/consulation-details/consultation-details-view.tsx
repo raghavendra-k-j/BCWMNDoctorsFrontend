@@ -1,5 +1,6 @@
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { Footer } from "../components/footer";
+import { PageHeading } from "../components/page-heading";
 import { Button } from "@/ui/components/button";
 import { Field, FieldLabel } from "@/ui/components/field";
 import { RadioGroup, RadioGroupItem } from "@/ui/components/radio";
@@ -25,10 +26,7 @@ function ConsultationDetailsViewInner() {
             <div className="grid grid-cols-12 px-4 pt-4 gap-4 h-full overflow-y-hidden">
                 {/* Basic layout placeholder */}
                 <div className="col-span-12 px-6 py-6 space-y-6 bg-surface shadow-sm border border-default rounded-t-sm overflow-y-auto min-h-0">
-                    <div className="space-y-.5">
-                        <h2 className="text-lg font-bold text-default">Consultation Details</h2>
-                        <p className="text-sm text-secondary">Enter consultation details here</p>
-                    </div>
+                    <PageHeading title="Consultation Details" subtitle="Enter consultation details here" />
 
                     {/* Consultation Type */}
                     <Field>

@@ -4,13 +4,12 @@ import { AdminScrollableContainer } from "@/features/shared/components/admin-con
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { Header } from "./components/header";
+import { ConfirmationView } from "./confirmation/confirmation-view";
+import { ConsultationDetailsView } from "./consulation-details/consultation-details-view";
 import { AdminNewAppointmentContext, useAdminNewAppointmentStore } from "./context";
 import { CurrentView } from "./models/current-view";
 import { SlotSelectionView } from "./slot-selection/slot-selection-view";
 import { AdminNewAppointmentStore } from "./store";
-import { VisitDetailsView } from "./visit-details/visit-details-view";
-import { ConsultationDetailsView } from "./consulation-details/consultation-details-view";
-import { ConfirmationView } from "./confirmation/confirmation-view";
 
 export default function AdminNewAppointment() {
     const storeRef = useRef<AdminNewAppointmentStore | null>(null);
