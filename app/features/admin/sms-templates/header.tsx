@@ -8,9 +8,12 @@ import { MessageSquare } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useSmsTemplateStore } from "./context";
 import { SmsUseCases, SmsStatuses } from "./store";
+import { useNavigate } from "react-router-dom";
+
 
 export function Header() {
   const store = useSmsTemplateStore();
+  const navigate = useNavigate();
 
   return (
     <AdminHeaderContainer>
@@ -20,8 +23,8 @@ export function Header() {
         <FilterByUseCasePopover />
         <FilterByStatusPopover />
         <CreateButton
-          onClick={() => store.navigateToCreateTemplate()}
-          text="Create Template"
+          onClick={() => navigate("/admin/sms-templates-create")}
+          text="Add Template"
         />
       </div>
     </AdminHeaderContainer>

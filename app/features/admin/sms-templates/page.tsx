@@ -13,6 +13,11 @@ import { Edit, Trash2, Eye } from "lucide-react";
 import { SmsTemplateContext, useSmsTemplateStore } from "./context";
 import { SmsTemplateStore } from "./store";
 import { Header } from "./header";
+import { useNavigate } from "react-router-dom";
+
+export async function loader() {
+  return {};
+}
 
 export default function SmsTemplatesPage() {
   const storeRef = useRef<SmsTemplateStore | null>(null);
@@ -45,6 +50,7 @@ function PageInner() {
 function TemplatesTable() {
   const store = useSmsTemplateStore();
   const [preview, setPreview] = useState<{ message: string } | null>(null);
+  const navigate = useNavigate();
 
   const columns = useMemo(
     () => [
@@ -78,7 +84,7 @@ function TemplatesTable() {
           <ActionCell
             actions={[
               { label: "Preview", icon: Eye, onClick: () => setPreview(t) },
-              { label: "Edit", icon: Edit, onClick: () => store.navigateToEditTemplate(t.id) },
+              { label: "Edit", icon: Edit, onClick: () => store.navigateToEditTemplate(t.id, navigate) },
               {
                 label: "Delete",
                 icon: Trash2,

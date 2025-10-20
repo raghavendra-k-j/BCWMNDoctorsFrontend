@@ -1,11 +1,7 @@
 import { makeAutoObservable } from "mobx";
 import { AppError } from "@/core/error/app-error";
 import type { SmsTemplate } from "@/domain/sms/models/sms-template";
-import {
-  SmsTemplateService,
-  SmsUseCases,
-  SmsStatuses,
-} from "@/domain/sms/services/sms-template-service";
+import { SmsTemplateService, SmsUseCases, SmsStatuses } from "@/domain/sms/services/sms-template-service";
 
 export class SmsTemplateStore {
   private service = new SmsTemplateService();
@@ -39,19 +35,10 @@ export class SmsTemplateStore {
 
       let data = result.getData() || [];
 
-      if (this.useCase?.value) {
-        data = data.filter((t) => t.useCase?.value === this.useCase?.value);
-      }
-
-      if (this.status?.value) {
-        data = data.filter((t) => t.status?.value === this.status?.value);
-      }
-
-      if (this.searchQuery) {
-        data = data.filter((t) =>
-          t.message.toLowerCase().includes(this.searchQuery.toLowerCase())
-        );
-      }
+      if (this.useCase?.value) data = data.filter((t) => t.useCase?.value === this.useCase?.value);
+      if (this.status?.value) data = data.filter((t) => t.status?.value === this.status?.value);
+      if (this.searchQuery)
+        data = data.filter((t) => t.message.toLowerCase().includes(this.searchQuery.toLowerCase()));
 
       this.templatesList = data;
       this.templateListState.isLoaded = true;
@@ -86,14 +73,15 @@ export class SmsTemplateStore {
     this.pageSize = size;
   }
 
-  navigateToCreateTemplate() {
-    console.log("Navigate to Create SMS Template");
+  // ✅ Use React Router navigate function
+  navigateToCreateTemplate(navigate: (path: string) => void) {
+    navigate("/admin/sms-templates-create");
   }
 
-  navigateToEditTemplate(id: number) {
-    console.log("Navigate to Edit SMS Template:", id);
+  navigateToEditTemplate(id: number, navigate: (path: string) => void) {
+    navigate(`/admin/sms-templates-edit/${id}`);
   }
 }
 
-// ✅ Re-export for Header imports
+// Re-export for UI
 export { SmsUseCases, SmsStatuses };
