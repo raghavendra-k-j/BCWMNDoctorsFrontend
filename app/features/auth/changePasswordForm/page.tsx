@@ -55,11 +55,7 @@ function ChangePasswordForm() {
 
   const handleBack = () => store.navigate(-1);
 
-  // Helper to conditionally apply red border
-  const inputClass = (error?: any) =>
-    `ps-10 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary ${
-      error ? "border-red-600" : "border-gray-300"
-    }`;
+
 
   return (
     <AuthLayout>
