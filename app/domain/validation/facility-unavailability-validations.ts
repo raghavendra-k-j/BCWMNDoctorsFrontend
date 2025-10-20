@@ -1,132 +1,130 @@
-import { UNAVAILABILITY_REASON_MAX_LENGTH, UNAVAILABILITY_REASON_MIN_LENGTH, UNAVAILABILITY_NOTES_MAX_LENGTH } from "../common/const/availability-const";
-import { formatTemplate } from "./format-template";
+import { UNAVAILABILITY_MIN_DURATION_MINUTES, UNAVAILABILITY_NOTES_MAX_LENGTH, UNAVAILABILITY_REASON_MAX_LENGTH, UNAVAILABILITY_REASON_MIN_LENGTH } from "../common/const/availability-const";
 import type { TimeValue } from "../common/models/time-value";
 
-export function validateReason(value: string, {
-    label = "Reason",
-    required = true,
-    minLength = UNAVAILABILITY_REASON_MIN_LENGTH,
-    maxLength = UNAVAILABILITY_REASON_MAX_LENGTH,
-    requiredError = '{label} is required',
-    minLengthError = '{label} must be at least {minLength} characters',
-    maxLengthError = '{label} must be at most {maxLength} characters'
-}: {
-    label?: string;
-    required?: boolean;
-    minLength?: number;
-    maxLength?: number;
-    requiredError?: string;
-    minLengthError?: string;
-    maxLengthError?: string;
-} = {}): string | null {
+export function validateReason(value: string): string | null {
     const trimmed = value.trim();
-    if (required && trimmed.length === 0) {
-        return formatTemplate(requiredError, { label });
+    if (!trimmed) {
+        return "Please enter a reason.";
     }
-    if (!required && trimmed.length === 0) return null;
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
-    return null;
-}
-
-export function validateStartDate(startDate: Date | null, endDate: Date | null, {
-    label = "Start date",
-    required = true,
-    requiredError = '{label} is required',
-    beforeEndError = '{label} must be before or on end date'
-}: {
-    label?: string;
-    required?: boolean;
-    requiredError?: string;
-    beforeEndError?: string;
-} = {}): string | null {
-    if (required && startDate === null) {
-        return formatTemplate(requiredError, { label });
+    if (trimmed.length < UNAVAILABILITY_REASON_MIN_LENGTH) {
+        return `The reason should be at least ${UNAVAILABILITY_REASON_MIN_LENGTH} characters long.`;
     }
-    if (startDate && endDate && startDate > endDate) {
-        return formatTemplate(beforeEndError, { label });
+    if (trimmed.length > UNAVAILABILITY_REASON_MAX_LENGTH) {
+        return `The reason can’t exceed ${UNAVAILABILITY_REASON_MAX_LENGTH} characters.`;
     }
     return null;
 }
 
-export function validateEndDate(endDate: Date | null, startDate: Date | null, {
-    label = "End date",
-    required = true,
-    requiredError = '{label} is required',
-    afterStartError = '{label} must be after or on start date'
-}: {
-    label?: string;
-    required?: boolean;
-    requiredError?: string;
-    afterStartError?: string;
-} = {}): string | null {
-    if (required && endDate === null) {
-        return formatTemplate(requiredError, { label });
+
+export function validateStartDate(startDate: Date | null, endDate: Date | null): string | null {
+    if (startDate === null) {
+        return "Please select a start date.";
     }
-    if (endDate && startDate && endDate < startDate) {
-        return formatTemplate(afterStartError, { label });
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const startDateOnly = new Date(startDate);
+    startDateOnly.setHours(0, 0, 0, 0);
+
+    if (startDateOnly < today) {
+        return "The start date can’t be in the past.";
     }
+
+    if (endDate && startDate > endDate) {
+        return "The start date should be before or the same as the end date.";
+    }
+
     return null;
 }
 
-export function validateStartTime(startTime: TimeValue | null, endTime: TimeValue | null, {
-    label = "Start time",
-    required = true,
-    requiredError = '{label} is required',
-    beforeEndError = '{label} must be before end time'
-}: {
-    label?: string;
-    required?: boolean;
-    requiredError?: string;
-    beforeEndError?: string;
-} = {}): string | null {
-    if (required && startTime === null) {
-        return formatTemplate(requiredError, { label });
+export function validateEndDate(endDate: Date | null, startDate: Date | null): string | null {
+    if (endDate === null) {
+        return "Please select an end date.";
     }
-    if (startTime && endTime && startTime.hours * 60 + startTime.minutes >= endTime.hours * 60 + endTime.minutes) {
-        return formatTemplate(beforeEndError, { label });
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const endDateOnly = new Date(endDate);
+    endDateOnly.setHours(0, 0, 0, 0);
+
+    if (endDateOnly < today) {
+        return "The end date can’t be in the past.";
     }
+
+    if (startDate && endDate < startDate) {
+        return "The end date should be after or the same as the start date.";
+    }
+
     return null;
 }
 
-export function validateEndTime(endTime: TimeValue | null, startTime: TimeValue | null, {
-    label = "End time",
-    required = true,
-    requiredError = '{label} is required',
-    afterStartError = '{label} must be after start time'
-}: {
-    label?: string;
-    required?: boolean;
-    requiredError?: string;
-    afterStartError?: string;
-} = {}): string | null {
-    if (required && endTime === null) {
-        return formatTemplate(requiredError, { label });
+
+export function validateStartTime(
+    startTime: TimeValue | null,
+    endTime: TimeValue | null,
+    isSameDay: boolean
+): string | null {
+    if (!startTime) {
+        return "Please select a start time.";
     }
-    if (endTime && startTime && endTime.hours * 60 + endTime.minutes <= startTime.hours * 60 + startTime.minutes) {
-        return formatTemplate(afterStartError, { label });
+
+    if (endTime) {
+        const startMinutes = startTime.hours * 60 + startTime.minutes;
+        const endMinutes = endTime.hours * 60 + endTime.minutes;
+
+        if (isSameDay) {
+            if (startMinutes >= endMinutes) {
+                return "The start time should be before the end time.";
+            }
+            if (endMinutes - startMinutes < UNAVAILABILITY_MIN_DURATION_MINUTES) {
+                return `The duration must be at least ${UNAVAILABILITY_MIN_DURATION_MINUTES} minutes.`;
+            }
+        } else {
+            if (startMinutes < 0 || startMinutes >= 24 * 60) {
+                return "Invalid start time.";
+            }
+        }
     }
+
     return null;
 }
 
-export function validateNotes(value: string, {
-    label = "Notes",
-    required = false,
-    maxLength = UNAVAILABILITY_NOTES_MAX_LENGTH,
-    requiredError = '{label} is required',
-    maxLengthError = '{label} must be at most {maxLength} characters'
-}: {
-    label?: string;
-    required?: boolean;
-    maxLength?: number;
-    requiredError?: string;
-    maxLengthError?: string;
-} = {}): string | null {
+
+export function validateEndTime(
+    endTime: TimeValue | null,
+    startTime: TimeValue | null,
+    isSameDay: boolean
+): string | null {
+    if (!endTime) {
+        return "Please select an end time.";
+    }
+
+    if (startTime) {
+        const startMinutes = startTime.hours * 60 + startTime.minutes;
+        const endMinutes = endTime.hours * 60 + endTime.minutes;
+
+        if (isSameDay) {
+            if (endMinutes <= startMinutes) {
+                return "The end time should be after the start time.";
+            }
+            if (endMinutes - startMinutes < UNAVAILABILITY_MIN_DURATION_MINUTES) {
+                return `The duration must be at least ${UNAVAILABILITY_MIN_DURATION_MINUTES} minutes.`;
+            }
+        } else {
+            if (endMinutes < 0 || endMinutes >= 24 * 60) {
+                return "Invalid end time.";
+            }
+        }
+    }
+
+    return null;
+}
+
+export function validateNotes(value: string): string | null {
     const trimmed = value.trim();
-    if (required && trimmed.length === 0) {
-        return formatTemplate(requiredError, { label });
+    if (!trimmed) return null;
+    if (trimmed.length > UNAVAILABILITY_NOTES_MAX_LENGTH) {
+        return `Notes can’t exceed ${UNAVAILABILITY_NOTES_MAX_LENGTH} characters.`;
     }
-    if (!required && trimmed.length === 0) return null;
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
     return null;
 }

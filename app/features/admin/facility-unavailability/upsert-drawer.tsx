@@ -1,22 +1,20 @@
 import { AppError } from "@/core/error/app-error";
-import { formatDate } from "@/core/utils/date-fmt";
-import { QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
-import { EasyRetriableErrorState } from "@/features/shared/components/states/easy-retriable-error-state";
+import { QuickDrawerBody, QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Button } from "@/ui/components/button";
-import { Center } from "@/ui/components/center";
-import { Checkbox } from "@/ui/components/checkbox";
-import { DateSelector } from "@/ui/components/date-selector";
+import { RadioGroup } from "@/ui/components/radio/radio-group";
+import { RadioField } from "@/ui/components/radio-field";
+import { DateField } from "@/ui/components/date-field";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
-import { Label } from "@/ui/components/label";
-import { Spinner } from "@/ui/components/spinner";
 import { TextField } from "@/ui/components/text-field";
 import { TextAreaField } from "@/ui/components/textarea-field";
+import { TimeField } from "@/ui/components/time-field";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useFacilityUnavailabilityStore } from "./context";
 import { UpsertFacilityUnavailabilityContext, useUpsertFacilityUnavailabilityStore } from "./upsert-context";
 import { UpsertFacilityUnavailabilityStore } from "./upsert-store";
-import { TimeSelector } from "@/ui/components/time-selector";
 
 export type UpsertFacilityUnavailabilityViewProps = {
     id: number | null;
@@ -41,19 +39,25 @@ export function UpsertFacilityUnavailabilityView(props: UpsertFacilityUnavailabi
 
 function ViewInner() {
     const store = useUpsertFacilityUnavailabilityStore();
+
     useEffect(() => {
-        store.loadInitData();
-    }, [store.id]);
+        if (store.initialLoadState.isInit) {
+            store.loadInitialData();
+        }
+    }, []);
+
     return (<>
         <QuickDrawerHeader
-            title={store.id ? "Edit Unavailability" : "Add Unavailability"}
+            title={store.id ? "Edit Facility Unavailability" : "Add Facility Unavailability"}
+            description="Patients can’t book teleconsultations during this time."
         />
-        <UpsertFacilityUnavailabilityViewMain />
+        <Main />
         <QuickDrawerFooter>
             <Button variant="outline" onClick={() => store.onClose()}>Cancel</Button>
             <Observer>
                 {() => (<Button
-                    loading={store.submitState.isLoading}
+                    disabled={store.submissionState.isLoading}
+                    loading={store.submissionState.isLoading}
                     onClick={() => store.submitForm()}>
                     Save
                 </Button>)}
@@ -93,38 +97,32 @@ export function FacilityUnavailabilityUpsertDrawer() {
     );
 }
 
-function UpsertFacilityUnavailabilityViewMain() {
+function Main() {
     const store = useUpsertFacilityUnavailabilityStore();
     return (
-        <div className="p-6 flex-1 overflow-y-auto">
+        <QuickDrawerBody>
             <Observer>
                 {() => {
-                    if (store.initLoadState.isLoaded) {
-                        return <FacilityUnavailabilityForm />;
+                    if (store.initialLoadState.isLoaded) {
+                        return <UpsertForm />;
                     }
-                    else if (store.initLoadState.isError) {
-                        const appError = AppError.fromAny(store.initLoadState.error);
+                    else if (store.initialLoadState.isError) {
+                        const appError = AppError.fromAny(store.initialLoadState.error);
                         return (
-                            <Center className="h-full">
-                                <EasyRetriableErrorState
-                                    error={appError}
-                                    onClickRetry={() => store.loadInitData()}
-                                />
-                            </Center>
+                            <AdminPageError
+                                appError={appError}
+                                onRetry={() => store.loadInitialData()}
+                            />
                         );
                     }
-                    return (
-                        <Center className="h-full">
-                            <Spinner />
-                        </Center>
-                    );
+                    return (<AdminPageLoader />);
                 }}
             </Observer>
-        </div>
+        </QuickDrawerBody>
     );
 }
 
-function FacilityUnavailabilityForm() {
+function UpsertForm() {
     const store = useUpsertFacilityUnavailabilityStore();
     return (
         <div className="space-y-6">
@@ -132,119 +130,64 @@ function FacilityUnavailabilityForm() {
                 label="Reason"
                 required
                 field={store.reason}
-                placeholder="Enter reason for unavailability"
+                placeholder="Enter reason"
             />
-
             <div className="grid grid-cols-2 gap-4">
-                <div>
-                    <Label className="text-sm font-medium">Start Date</Label>
-                    <Observer>
-                        {() => (
-                            <DateSelector
-                                value={store.startDate.value}
-                                onDateChange={(date) => store.startDate.set(date)}
-                                placeholder="Select start date"
-                            />
-                        )}
-                    </Observer>
-                    {store.startDate.error && (
-                        <p className="text-sm text-red-500 mt-1">{store.startDate.error}</p>
-                    )}
-                </div>
-
-                <div>
-                    <Label className="text-sm font-medium">End Date</Label>
-                    <Observer>
-                        {() => (
-                            <DateSelector
-                                value={store.endDate.value}
-                                onDateChange={(date) => store.endDate.set(date)}
-                                placeholder="Select end date"
-                            />
-                        )}
-                    </Observer>
-                    {store.endDate.error && (
-                        <p className="text-sm text-red-500 mt-1">{store.endDate.error}</p>
-                    )}
-                </div>
+                <DateField
+                    label="Start Date"
+                    field={store.startDate}
+                    placeholder="Select start date"
+                />
+                <DateField
+                    label="End Date"
+                    field={store.endDate}
+                    placeholder="Select end date"
+                />
             </div>
 
             <Observer>
-                {() => (
-                    <div className="space-y-4">
+                {() => {
+                    if (!store.startDate.value || !store.endDate.value) {
+                        return null;
+                    }
+                    return (<>
                         <div className="space-y-3">
-                            <Label className="text-sm font-medium">
-                                {store.isSameLocalDay ? "Duration" : "Availability Type"}
-                            </Label>
-                            <div className="space-y-2">
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id="full"
-                                        checked={store.isFullDate}
-                                        onCheckedChange={(checked) => {
-                                            if (checked) store.setFullDate(true);
-                                        }}
-                                    />
-                                    <Label htmlFor="full" className="text-sm">
-                                        {store.isSameLocalDay ? "Full day" : "Full days"}
-                                    </Label>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id="custom"
-                                        checked={!store.isFullDate}
-                                        onCheckedChange={(checked) => {
-                                            if (checked) store.setFullDate(false);
-                                        }}
-                                    />
-                                    <Label htmlFor="custom" className="text-sm">
-                                        Custom
-                                    </Label>
-                                </div>
-                            </div>
+                            <RadioGroup
+                                value={store.isFullDate ? 'full' : 'custom'}
+                                onValueChange={(value) => store.setFullDate(value === 'full')}
+                                className="space-y-2"
+                            >
+                                <RadioField
+                                    id="radio-full"
+                                    value="full"
+                                    label={store.isSameLocalDay ? "All day" : "Entire days"}
+                                />
+                                <RadioField
+                                    id="radio-custom"
+                                    value="custom"
+                                    label="Specific hours"
+                                />
+                            </RadioGroup>
+                            {store.startDate.value && store.endDate.value && !store.isFullDate && (<div className="grid grid-cols-2 gap-4">
+                                <TimeField
+                                    label="Start Time"
+                                    field={store.startTime}
+                                />
+                                <TimeField
+                                    label="End Time"
+                                    field={store.endTime}
+                                />
+                            </div>)}
                         </div>
-
-                        {!store.isFullDate && (
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <Label className="text-sm font-medium">
-                                        Start Time {store.startDate.value && `(${formatDate(store.startDate.value)})`}
-                                    </Label>
-                                    <Observer>
-                                        {() => (
-                                            <TimeSelector
-                                                value={store.startTime.value ? `${store.startTime.value.hours.toString().padStart(2, '0')}:${store.startTime.value.minutes.toString().padStart(2, '0')}` : ''}
-                                                onTimeChange={(time) => store.startTime.set(time)}
-                                            />
-                                        )}
-                                    </Observer>
-                                </div>
-
-                                <div>
-                                    <Label className="text-sm font-medium">
-                                        End Time {store.endDate.value && `(${formatDate(store.endDate.value)})`}
-                                    </Label>
-                                    <Observer>
-                                        {() => (
-                                            <TimeSelector
-                                                value={store.endTime.value ? `${store.endTime.value.hours.toString().padStart(2, '0')}:${store.endTime.value.minutes.toString().padStart(2, '0')}` : ''}
-                                                onTimeChange={(time) => store.endTime.set(time)}
-                                            />
-                                        )}
-                                    </Observer>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                )}
+                        <TextAreaField
+                            label="Notes"
+                            field={store.notes}
+                            placeholder="Enter additional notes"
+                            rows={2}
+                        />
+                    </>);
+                }}
             </Observer>
-
-            <TextAreaField
-                label="Notes (Optional)"
-                field={store.notes}
-                placeholder="Additional notes"
-                rows={3}
-            />
         </div>
     );
 }

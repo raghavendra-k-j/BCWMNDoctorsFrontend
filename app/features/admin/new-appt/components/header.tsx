@@ -3,7 +3,7 @@ import { useAdminNewAppointmentStore } from "../context";
 import { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
 import { PatientLookupDrawer, PatientLookupStore } from "@/features/admin/patient-lookup";
 import { Button } from "@/ui/components/button";
-import { DateSelector } from "@/ui/components/date-selector";
+import { DateInput } from "@/ui/components/date-input";
 import { Input } from "@/ui/components/input";
 import { Combobox } from "@/ui/components/combobox";
 import { Separator } from "@/ui/components/separator";
@@ -79,7 +79,7 @@ export function AppointmentHeader({ patientLookupStore }: AppointmentHeaderProps
                         </label>
                         <Observer>
                             {() => (
-                                <DateSelector
+                                <DateInput
                                     placeholder="Select Date"
                                     date={appointmentDate}
                                     onDateChange={handleDateChange}

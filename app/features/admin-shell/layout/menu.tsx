@@ -76,7 +76,7 @@ function FrontDeskMenuList() {
             <NavSeparator />
             <NavSection label="Settings">
                 <NavLinkItem to={adminSettingsGeneralRoute} label="General Settings" icon={Settings} />
-                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Unavailability" icon={Calendar} />
+                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Facility Unavailability" icon={Calendar} />
                 <NavLinkItem to={adminSettingsNotificationTemplatesRoute} label="Notification Templates" icon={UserRoundCog} />
             </NavSection>
         </MenuContainer>
@@ -105,7 +105,7 @@ function FullAdminMenuList() {
             <NavSeparator />
             <NavSection label="Settings">
                 <NavLinkItem to={adminSettingsGeneralRoute} label="General Settings" icon={Settings} />
-                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Unavailability" icon={Calendar} />
+                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Facility Unavailability" icon={Calendar} />
                 <NavLinkItem to={adminSettingsNotificationTemplatesRoute} label="Notification Templates" icon={UserRoundCog} />
                 <NavLinkItem to="/admin/facilities" label="Facility" icon={UserRoundCog} />
             </NavSection>

@@ -1,7 +1,7 @@
 import { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
 import { PatientLookupDrawer, PatientLookupStore } from "@/features/admin/patient-lookup";
 import { Button } from "@/ui/components/button";
-import { DateSelector } from "@/ui/components/date-selector";
+import { DateInput } from "@/ui/components/date-input";
 import { Input } from "@/ui/components/input";
 import { Combobox } from "@/ui/components/combobox";
 import { Separator } from "@/ui/components/separator";
@@ -54,7 +54,7 @@ export function AppointmentSetup({ patientLookupStore }: AppointmentSetupProps) 
                         <label className="block text-xs font-semibold text-secondary uppercase tracking-wide mb-2">
                             Date
                         </label>
-                        <DateSelector
+                        <DateInput
                             placeholder="Select Date"
                             date={selectedDate}
                             onDateChange={handleDateChange}

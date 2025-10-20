@@ -8,6 +8,7 @@ import { validateReason, validateStartDate, validateEndDate, validateStartTime, 
 import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
 import { validateInputValues } from "@/ui/utils/input-value-utils";
+import { isSameLocalDay } from "@/ui/utils/date-compare";
 import { makeObservable, observable, runInAction } from "mobx";
 import { toast } from "sonner";
 
@@ -23,7 +24,7 @@ export class UpsertFacilityUnavailabilityStore {
     onClose: () => void;
     onSave: (id: number) => void;
 
-    unavailability: FacilityUnavailability | null = null;
+    facilityUnavailability: FacilityUnavailability | null = null;
 
     reason = new InputValue<string>("");
     startDate = new InputValue<Date | null>(null);
@@ -33,8 +34,8 @@ export class UpsertFacilityUnavailabilityStore {
     endTime = new InputValue<TimeValue | null>(null);
     notes = new InputValue<string>("");
 
-    initLoadState: DataState<undefined> = DataState.init();
-    submitState: DataState<number> = DataState.init();
+    initialLoadState: DataState<undefined> = DataState.init();
+    submissionState: DataState<number> = DataState.init();
 
     constructor({ id, onClose, onSave }: UpsertFacilityUnavailabilityStoreParams) {
         this.id = id;
@@ -42,10 +43,10 @@ export class UpsertFacilityUnavailabilityStore {
         this.onSave = onSave;
         makeObservable(this, {
             isFullDate: observable,
-            initLoadState: observable.ref,
-            submitState: observable.ref,
+            initialLoadState: observable.ref,
+            submissionState: observable.ref,
         });
-        this.initFormSchema();
+        this.initializeFormValidators();
     }
 
     get isEditMode(): boolean {
@@ -57,36 +58,35 @@ export class UpsertFacilityUnavailabilityStore {
         return isSameLocalDay(this.startDate.value, this.endDate.value);
     }
 
-    async loadInitData() {
-        if (this.id === null) return;
+    async loadInitialData() {
+        if (this.id === null) {
+            runInAction(() => {
+                this.initialLoadState = DataState.data(undefined);
+            });
+            return;
+        }
         try {
             runInAction(() => {
-                this.initLoadState = DataState.loading();
+                this.initialLoadState = DataState.loading();
             });
-            const res = (await getFacilityUnavailabilityById(this.id!)).getOrThrow();
+            const facilityUnavailabilityData = (await getFacilityUnavailabilityById(this.id!)).getOrThrow();
             runInAction(() => {
-                this.unavailability = res;
-                this.initLoadState = DataState.data(undefined);
+                this.facilityUnavailability = facilityUnavailabilityData;
+                this.initialLoadState = DataState.data(undefined);
             });
         }
         catch (error) {
             const appError = AppError.fromAny(error);
-            this.initLoadState = DataState.error(appError);
+            this.initialLoadState = DataState.error(appError);
         }
     }
 
-    initFormSchema() {
+    initializeFormValidators() {
         this.reason.validator = (value) => validateReason(value);
         this.startDate.validator = (value) => validateStartDate(value, this.endDate.value);
         this.endDate.validator = (value) => validateEndDate(value, this.startDate.value);
-        this.startTime.validator = (value) => {
-            if (this.isFullDate) return null;
-            return validateStartTime(value, this.endTime.value);
-        };
-        this.endTime.validator = (value) => {
-            if (this.isFullDate) return null;
-            return validateEndTime(value, this.startTime.value);
-        };
+        this.startTime.validator = (value) => validateStartTime(value, this.endTime.value, this.isSameLocalDay);
+        this.endTime.validator = (value) => validateEndTime(value, this.startTime.value, this.isSameLocalDay);
         this.notes.validator = (value) => validateNotes(value);
     }
 
@@ -114,8 +114,8 @@ export class UpsertFacilityUnavailabilityStore {
             return;
         }
         try {
-            this.submitState = DataState.loading();
-            const upsertReq = new UpsertFacilityUnavailabilityReq({
+            this.submissionState = DataState.loading();
+            const upsertRequest = new UpsertFacilityUnavailabilityReq({
                 id: this.id,
                 reason: this.reason.value,
                 startDate: this.startDate.value!,
@@ -125,14 +125,14 @@ export class UpsertFacilityUnavailabilityStore {
                 endTime: this.isFullDate ? null : this.endTime.value,
                 notes: this.notes.value || null
             });
-            const upsertResult = (await upsertFacilityUnavailability(upsertReq)).getOrThrow();
-            this.submitState = DataState.data(upsertResult);
+            const savedId = (await upsertFacilityUnavailability(upsertRequest)).getOrThrow();
+            this.submissionState = DataState.data(savedId);
             toast.success(`Saved successfully`);
-            this.onSave(upsertResult);
+            this.onSave(savedId);
         }
         catch (error) {
             const appError = AppError.fromAny(error);
-            this.submitState = DataState.error(appError);
+            this.submissionState = DataState.error(appError);
             toast.error(appError.message, {
                 description: appError.description
             });

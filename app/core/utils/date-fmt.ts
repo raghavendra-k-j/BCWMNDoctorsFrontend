@@ -26,12 +26,4 @@ export function formatTimeRange(startTime: Time, endTime: Time): string {
     return `${startFormatted} - ${endFormatted}`;
 }
 
-export function parseInputDateString(dateString: string): Date {
-    return new Date(dateString);
-}
-
-export function formatInputDateString(date: Date): string {
-    return date.toISOString().split('T')[0];
-}
-
 

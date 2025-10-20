@@ -1,4 +1,3 @@
-import { formatDate, formatInputDateString } from "@/core/utils/date-fmt";
 import type { DoctorWithSlots } from "@/domain/appointment/models/doctor-slot";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
@@ -27,6 +26,7 @@ import { useAdminNewAppointmentStore } from "../context";
 import { AdminOnPageFooter } from "@/features/shared/components/navigation/admin-on-page-footer";
 import clsx from "clsx";
 import { SelectedPatientView } from "../components/selected-patient-view";
+import { formatInputDateString } from "@/core/utils/date-input-format";
 
 
 export function SlotSelectionView() {

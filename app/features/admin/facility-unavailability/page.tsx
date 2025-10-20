@@ -14,6 +14,7 @@ import { FacilityUnavailabilityContext, useFacilityUnavailabilityStore } from ".
 import { FacilityUnavailabilityHeader } from "./header";
 import { FacilityUnavailabilityStore } from "./store";
 import { FacilityUnavailabilityUpsertDrawer } from "./upsert-drawer";
+import { isSameLocalDay } from "@/ui/utils/date-compare";
 
 export default function FacilityUnavailabilityPage() {
     const storeRef = useRef<FacilityUnavailabilityStore | null>(null);
@@ -45,38 +46,46 @@ function PageInner() {
     );
 }
 
+function DateCell({ item }: { item: FacilityUnavailability }) {
+    const isSameDay = isSameLocalDay(item.startDate, item.endDate);
+    const primaryText = isSameDay
+        ? formatDate(item.startDate)
+        : `${formatDate(item.startDate)} - ${formatDate(item.endDate)}`;
+
+    let secondaryText = null;
+    if (item.isFullDate) {
+        secondaryText = isSameDay ? "Full day" : "Full days";
+    } else if (item.startTime && item.endTime) {
+        secondaryText = formatTimeRange(item.startTime, item.endTime);
+    }
+    return (
+        <TwoColCell
+            primaryText={primaryText}
+            secondaryText={secondaryText}
+        />
+    );
+}
+
 function FacilityUnavailabilityTable() {
     const store = useFacilityUnavailabilityStore();
     const columns = useMemo<ColumnDef<FacilityUnavailability>[]>(() => [
         {
-            id: "id",
-            headerRenderFn: () => "ID",
-            cellRenderFn: (item: FacilityUnavailability) => item.id.toString(),
-        },
-        {
-            id: "startDate",
-            headerRenderFn: () => "Start Date",
-            cellRenderFn: (item: FacilityUnavailability) => (
-                <TwoColCell
-                    primaryText={formatDate(item.startDate)}
-                    secondaryText={!item.isFullDate && item.startTime && item.endTime ? formatTimeRange(item.startTime, item.endTime) : null}
-                />
-            ),
-        },
-        {
-            id: "endDate",
-            headerRenderFn: () => "End Date",
-            cellRenderFn: (item: FacilityUnavailability) => (
-                <TwoColCell
-                    primaryText={formatDate(item.endDate)}
-                    secondaryText={!item.isFullDate && item.startTime && item.endTime ? formatTimeRange(item.startTime, item.endTime) : null}
-                />
-            ),
+            id: "unavailabilityDates",
+            headerRenderFn: () => "Unavailability date(s)",
+            cellRenderFn: (item: FacilityUnavailability) => <DateCell item={item} />,
+            width: { kind: "fixed", value: 250, min: 250 },
         },
         {
             id: "reason",
             headerRenderFn: () => "Reason",
             cellRenderFn: (item: FacilityUnavailability) => item.reason,
+            width: { kind: "fixed", value: 250, min: 250 },
+        },
+        {
+            id: "notes",
+            headerRenderFn: () => "Notes",
+            cellRenderFn: (item: FacilityUnavailability) => item.notes || '-',
+            width: { kind: "flex" },
         },
         {
             id: "actions",
