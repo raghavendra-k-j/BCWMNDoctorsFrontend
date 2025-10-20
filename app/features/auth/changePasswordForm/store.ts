@@ -64,7 +64,7 @@ export class ChangePasswordStore {
       });
 
       toast.success("Password changed successfully!");
-      this.navigate("/profile"); // redirect after success
+      this.navigate("/admin-login"); // redirect after success
     } catch (error) {
       const appError = AppError.fromAny(error);
       runInAction(() => {
