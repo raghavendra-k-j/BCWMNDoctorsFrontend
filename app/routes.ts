@@ -125,5 +125,9 @@ export default [
         layout("./features/site-shell/shell.tsx", siteRoutes),
         layout("./features/webapp-shell/shell.tsx", webappRoutes)
     ]),
+
+    
     route("*", "./features/site/not-found/page.tsx")
 ] satisfies RouteConfig;
+
+

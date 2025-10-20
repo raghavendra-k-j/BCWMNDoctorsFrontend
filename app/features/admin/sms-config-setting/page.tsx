@@ -1,0 +1,76 @@
+import React from 'react';
+import { observer } from 'mobx-react-lite';
+import { Button } from '@/ui/components/button';
+import { Input } from '@/ui/components/input';
+import { Label } from '@/ui/components/label';
+import { Card, CardContent } from '@/ui/components/card';
+import { AdminHeaderContainer } from '@/features/shared/components/admin-containers/admin-page-header-container';
+import { AdminPageTitle } from '@/features/shared/components/admin-containers/admin-page-title';
+import { AdminScrollableContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container';
+import { Smartphone } from 'lucide-react';
+import { useSMSConfigurationStore } from './context';
+
+const SMSConfigurationForm: React.FC = observer(() => {
+  const store = useSMSConfigurationStore();
+
+  const handleChange = (field: keyof typeof store.config, value: string) => {
+    store.setConfig(field, value);
+  };
+
+  const formFields = [
+    { id: 'provider' as const, label: 'Provider', placeholder: 'e.g., Twilio' },
+    { id: 'apiKey' as const, label: 'API Key', placeholder: 'Your API key' },
+    { id: 'senderId' as const, label: 'Sender ID', placeholder: 'e.g., MYAPP' },
+    { id: 'phoneNumber' as const, label: 'Test Phone Number', placeholder: '+1234567890' },
+  ];
+
+  return (
+    <div className="w-full">
+      <AdminHeaderContainer>
+        <AdminPageTitle title="SMS Configuration" icon={Smartphone} />
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            onClick={store.testConfiguration}
+            disabled={store.isTesting}
+          >
+            {store.isTesting ? 'Testing...' : 'Test Configuration'}
+          </Button>
+          <Button
+            onClick={store.saveSettings}
+            disabled={!store.isTested || store.isSaving}
+            title={!store.isTested ? 'Test configuration before saving' : ''}
+          >
+            {store.isSaving ? 'Saving...' : 'Save Configuration'}
+          </Button>
+        </div>
+      </AdminHeaderContainer>
+
+      <AdminScrollableContainer className="p-6">
+        <Card className="shadow-sm border border-gray-200 rounded-xl w-full max-w-3xl mx-auto">
+          <CardContent className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {formFields.map(({ id, label, placeholder }) => (
+                <div key={id}>
+                  <Label htmlFor={id}>{label}</Label>
+                  <Input
+                    id={id}
+                    value={store.config[id]}
+                    onChange={(e) => handleChange(id, e.target.value)}
+                    placeholder={placeholder}
+                    className="mt-1"
+                  />
+                  {store.errors[id] && (
+                    <p className="text-destructive text-sm mt-1">{store.errors[id]}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </AdminScrollableContainer>
+    </div>
+  );
+});
+
+export default SMSConfigurationForm;
