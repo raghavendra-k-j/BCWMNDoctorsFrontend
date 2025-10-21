@@ -127,10 +127,25 @@ function NotificationSubMenu() {
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
+            <ChannelsSubMenu />
             <SMSSubMenu />
             <EmailSubMenu />
             <WhatsAppSubMenu />
-            <NavLinkItem to={adminSettingsNotificationTemplatesRoute} label="Templates" icon={UserRoundCog} />
+        </NavSubMenu>
+    );
+}
+
+function ChannelsSubMenu() {
+    const [isExpanded, setIsExpanded] = useState(false);
+
+    return (
+        <NavSubMenu
+            label="Channels"
+            icon={UserRoundCog}
+            isExpanded={isExpanded}
+            onToggle={() => setIsExpanded((s) => !s)}
+        >
+            <NavLinkItem to="notifications-list" label="Use Cases" icon={UserRoundCog} />
         </NavSubMenu>
     );
 }
