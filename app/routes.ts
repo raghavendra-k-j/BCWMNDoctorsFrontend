@@ -91,6 +91,7 @@ const adminNotificationRoutes = [
     route("notification-settings/sms/templates", "./features/admin/sms-templates/page.tsx"),
     route("notification-settings/sms/templates/new", "./features/admin/sms-templates/SmsTemplateCreate.tsx"),
     route("notification-settings/sms/templates/:templateId", "./features/admin/sms-templates/SmsTemplateEdit.tsx"),
+    route("notifications-settings/usecase-list","./features/admin/notifications_list/page.tsx")
 ];
 
 

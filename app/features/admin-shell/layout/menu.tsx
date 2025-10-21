@@ -21,7 +21,8 @@ import {
     adminNotificationswhattsappConfigRoute,
     adminNotificationswhattsappTemplatesRoute,
     adminNotificationsmsConfigRoute,
-    adminNotificationSmsTemplatesRoute
+    adminNotificationSmsTemplatesRoute,
+    adminInventoryListRoute
 } from "@/features/shared/routes/admin-routes";
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
@@ -151,7 +152,7 @@ function ChannelsSubMenu() {
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to="notifications-list" label="Use Cases" icon={UserRoundCog} />
+            <NavLinkItem to={adminInventoryListRoute} label="Use Cases" icon={UserRoundCog} />
         </NavSubMenu>
     );
 }

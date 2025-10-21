@@ -36,3 +36,5 @@ export const adminNotificationsmsConfigRoute = "/admin/notification-settings/sms
 export const adminNotificationSmsTemplatesRoute = "/admin/notification-settings/sms/templates";
 export const adminNotificationSmsTemplatesNewRoute = "/admin/notification-settings/sms/templates/new";
 export const adminNotificationsSmsTemplatesEditRoute = "/admin/notification-settings/sms/templates/:templateId";
+
+export const adminInventoryListRoute = "/admin/notifications-settings/usecase-list";
