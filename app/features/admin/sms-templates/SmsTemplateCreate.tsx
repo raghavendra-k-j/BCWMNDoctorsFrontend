@@ -1,90 +1,179 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSmsTemplateStore } from "./context";
-import { SmsUseCases, SmsStatuses } from "./store";
+import { Input } from "@/ui/components/input";
 import { Button } from "@/ui/components/button";
-import { Label } from "@/ui/components/label";
-import { SelectList, SelectListItem } from "@/ui/components/select-list";
+import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { SaveButton } from "@/features/shared/components/button/save-button";
+import { Eye } from "lucide-react";
+import { toast } from "sonner";
+import { WhatsappUseCases, WhatsappStatuses } from "@/domain/whatsapp/services/whatsapp-message-service";
 
-export default function SmsTemplateCreate() {
-  const store = useSmsTemplateStore();
+interface FormErrors {
+  useCase?: string;
+  status?: string;
+  message?: string;
+}
+
+export default function WhatsappMessageCreate() {
   const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    useCase: "",
+    status: "",
+    message: "",
+  });
 
-  const [useCase, setUseCase] = useState<typeof SmsUseCases[number] | null>(null);
-  const [message, setMessage] = useState("");
-  const [status, setStatus] = useState(SmsStatuses[0]);
-  const [preview, setPreview] = useState(false);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [touched, setTouched] = useState({ useCase: false, status: false, message: false });
 
-  const handleSave = () => {
-    console.log("Create SMS Template", { useCase, message, status });
-    navigate("/sms-templates"); // go back to list
+  const validateField = (name: string, value: string): string => {
+    switch (name) {
+      case "useCase":
+        if (!value) return "Use case is required";
+        return "";
+      case "status":
+        if (!value) return "Status is required";
+        return "";
+      case "message":
+        if (!value.trim()) return "Message is required";
+        if (value.trim().length < 5) return "Message must be at least 5 characters";
+        return "";
+      default:
+        return "";
+    }
   };
 
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {
+      useCase: validateField("useCase", formData.useCase),
+      status: validateField("status", formData.status),
+      message: validateField("message", formData.message),
+    };
+    setErrors(newErrors);
+    return !Object.values(newErrors).some((e) => e);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData((p) => ({ ...p, [name]: value }));
+
+    if ((touched as any)[name]) {
+      setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+    }
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target as any;
+    setTouched((p) => ({ ...p, [name]: true }));
+    setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    setTouched({ useCase: true, status: true, message: true });
+    if (!validateForm()) {
+      toast.error("Please fix validation errors before submitting");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/whatsapp-templates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      if (res.ok) {
+        toast.success("WhatsApp message template created");
+        navigate("/notification-settings/whatsapp/templates");
+      } else {
+        const err = await res.json();
+        toast.error(err.message || "Failed to create template");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("An unexpected error occurred");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const previewTemplate = () => {
+    setTouched({ useCase: true, status: true, message: true });
+    if (!validateForm()) {
+      toast.error("Please fix validation errors before previewing");
+      return;
+    }
+    setIsPreviewOpen(true);
+  };
+
+  const closePreview = () => setIsPreviewOpen(false);
+
   return (
-    <div className="p-6 bg-white rounded-xl shadow-md w-full max-w-lg mx-auto mt-6">
-      <h2 className="text-xl font-semibold mb-4">Add SMS Template</h2>
+    <>
+      <form onSubmit={handleSubmit} className="h-full flex flex-col">
+        <AdminHeaderContainer>
+          <AdminPageTitle title="New WhatsApp Template" />
+          <div className="flex items-center gap-3">
+            <Button type="button" variant="outline" onClick={previewTemplate} disabled={isLoading}>
+              <Eye className="w-4 h-4 mr-2" />
+              Preview
+            </Button>
+            <SaveButton text={isLoading ? "Saving..." : "Save"} type="submit" loading={isLoading} disabled={isLoading} />
+          </div>
+        </AdminHeaderContainer>
 
-      <Label>Use Case</Label>
-      <SelectList<typeof SmsUseCases[number]>
-        dataSource={{ type: "sync", options: SmsUseCases }}
-        selectedOptionKeys={useCase ? new Set([useCase.value]) : new Set()}
-        onOptionsConfirmed={(keys) => {
-          const selected =
-            keys.size === 0
-              ? null
-              : SmsUseCases.find((u) => u.value === Array.from(keys)[0]);
-          setUseCase(selected || null);
-        }}
-        multiple={false}
-        keyExtractor={(u) => u.value}
-        itemRenderer={(u, selectStore) => (
-          <SelectListItem key={u.value} label={u.label} item={u} store={selectStore} />
-        )}
-        heading="Select Use Case"
-        nullableOption={{ label: "Select Use Case", key: "null" }}
-        trigger={<Button>{useCase ? useCase.label : "Select Use Case"}</Button>}
-      />
+        <AdminScrollableContainer className="flex-1 p-6">
+          <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-medium mb-2">Use Case <span className="text-destructive">*</span></label>
+                <select name="useCase" value={formData.useCase} onChange={handleChange} onBlur={handleBlur} className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm">
+                  <option value="">Select use case</option>
+                  {WhatsappUseCases.map((uc) => (
+                    <option key={uc.value} value={uc.value}>{uc.label}</option>
+                  ))}
+                </select>
+                {errors.useCase && <p className="text-sm text-destructive mt-1">{errors.useCase}</p>}
+              </div>
 
-      <Label className="mt-4">Message</Label>
-      <textarea
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        className="w-full border rounded-md p-2 mt-1"
-        rows={5}
-      />
+              <div>
+                <label className="block text-sm font-medium mb-2">Status <span className="text-destructive">*</span></label>
+                <select name="status" value={formData.status} onChange={handleChange} onBlur={handleBlur} className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm">
+                  <option value="">Select status</option>
+                  {WhatsappStatuses.map((s) => (
+                    <option key={s.value} value={s.value}>{s.label}</option>
+                  ))}
+                </select>
+                {errors.status && <p className="text-sm text-destructive mt-1">{errors.status}</p>}
+              </div>
+            </div>
 
-      <Label className="mt-4">Status</Label>
-      <SelectList<typeof SmsStatuses[number]>
-        dataSource={{ type: "sync", options: SmsStatuses }}
-        selectedOptionKeys={new Set([status.value])}
-        onOptionsConfirmed={(keys) => {
-          const selected = SmsStatuses.find((s) => s.value === Array.from(keys)[0]);
-          if (selected) setStatus(selected);
-        }}
-        multiple={false}
-        keyExtractor={(s) => s.value}
-        itemRenderer={(s, store) => <SelectListItem key={s.value} label={s.label} item={s} store={store} />}
-        heading="Select Status"
-        nullableOption={{ label: "Select Status", key: "null" }}
-        trigger={<Button>{status.label}</Button>}
-      />
+            <div>
+              <label className="block text-sm font-medium mb-2">Message <span className="text-destructive">*</span></label>
+              <textarea name="message" value={formData.message} onChange={handleChange} onBlur={handleBlur} placeholder="Enter WhatsApp message" className="w-full h-40 border border-input rounded-md px-3 py-2 text-sm resize-vertical" />
+              {errors.message && <p className="text-sm text-destructive mt-1">{errors.message}</p>}
+            </div>
+          </div>
+        </AdminScrollableContainer>
+      </form>
 
-      <div className="mt-6 flex gap-3">
-        <Button onClick={() => setPreview(true)}>Preview SMS</Button>
-        <Button onClick={handleSave}>Save Template</Button>
-      </div>
-
-      {preview && (
+      {isPreviewOpen && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-lg p-6 w-[400px]">
-            <h2 className="text-lg font-semibold mb-3">SMS Preview</h2>
-            <p className="text-gray-700 mb-6">{message.replace("{{user_name}}", "John Doe")}</p>
-            <button onClick={() => setPreview(false)} className="bg-gray-200 px-4 py-2 rounded-md">
-              Close
-            </button>
+          <div className="bg-white rounded-xl shadow-lg p-6 w-[500px]">
+            <h2 className="text-lg font-semibold mb-3">WhatsApp Preview</h2>
+            <p className="text-gray-700 whitespace-pre-wrap">{formData.message}</p>
+            <div className="mt-6 flex justify-end">
+              <Button onClick={closePreview} variant="outline">Close</Button>
+            </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

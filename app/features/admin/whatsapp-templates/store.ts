@@ -1,4 +1,7 @@
 import { makeAutoObservable } from "mobx";
+import { adminNotificationswhattsappTemplatesRoute, adminNotificationswhattsappTemplatesRoute as adminNotificationsWhatsappTemplatesRoute, adminNotificationswhattsappConfigRoute } from "@/features/shared/routes/admin-routes";
+import { adminNotificationswhattsappTemplatesRoute as adminWhatsappTemplatesRoute, adminNotificationswhattsappTemplatesRoute as adminWhatsappTemplatesNewRoute } from "@/features/shared/routes/admin-routes";
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { AppError } from "@/core/error/app-error";
 import type { WhatsappMessage } from "@/domain/whatsapp/models/whatsapp-message";
 import {
@@ -9,6 +12,7 @@ import {
 
 export class WhatsappMessageStore {
   private service = new WhatsappMessageService();
+  private navigate: (path: string) => void;
 
   messagesList: WhatsappMessage[] = [];
   useCase: { label: string; value: string } | null = null;
@@ -25,8 +29,10 @@ export class WhatsappMessageStore {
     error: null as AppError | null,
   };
 
-  constructor() {
+  constructor(navigate?: (path: string) => void) {
     makeAutoObservable(this);
+    // store may be created without navigate in tests; provide a noop fallback
+    this.navigate = navigate || (() => {});
   }
 
   async loadMessagesList() {
@@ -87,11 +93,13 @@ export class WhatsappMessageStore {
   }
 
   navigateToCreateMessage() {
-    console.log("Navigate to Create WhatsApp Message");
+    // route constant for new templates follows the pattern in admin-routes
+    this.navigate("/notification-settings/whatsapp/templates/new");
   }
 
   navigateToEditMessage(id: number) {
-    console.log("Navigate to Edit WhatsApp Message:", id);
+    // use template edit route pattern
+    this.navigate(`/notification-settings/whatsapp/templates/${id}`);
   }
 }
 
