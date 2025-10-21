@@ -53,10 +53,10 @@ const adminUserManagementRoutes = [
     route("users", "./features/admin/users/shell.tsx", [
         index("./features/admin/users/page.tsx"),
         route("new", "./features/admin/new-user/page.tsx"),
-        route(":userId", "./features/admin/user-detail/layout.tsx", [
-            index("./features/admin/user-detail/redirect.tsx"),
-            route("profile", "./features/admin/user-detail/profile/page.tsx"),
-            route("availability", "./features/admin/user-detail/availability/page.tsx"),
+        route(":userId", "./features/admin/user-details/layout.tsx", [
+            index("./features/admin/user-details/redirect.tsx"),
+            route("profile", "./features/admin/user-details/profile/page.tsx"),
+            route("availability", "./features/admin/user-details/consulation-time/page.tsx"),
         ]),
     ]),
 ];
@@ -99,7 +99,12 @@ const adminSettingsRoutes = [
 
 const adminOtherRoutes = [
     route("template", "./features/admin/template/page.tsx"),
-    route("notification-settings", "./features/admin/notification-settings/page.tsx")
+    route("notification-settings", "./features/admin/notification-settings/shell.tsx", [
+        index("./features/admin/notification-settings/general/page.tsx"),
+        route("email", "./features/admin/notification-settings/email/page.tsx"),
+        route("sms", "./features/admin/notification-settings/sms/page.tsx"),
+        route("whatsapp", "./features/admin/notification-settings/whatsapp/page.tsx")
+    ])
 ];
 
 // Combined admin routes

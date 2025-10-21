@@ -62,7 +62,7 @@ function FormContent() {
                     <InputGroupInput
                         id="inputEmail"
                         autoComplete="username"
-                        placeholder="you@company.com"
+                        placeholder="Enter your email"
                         type="email"
                         className="ps-10"
                         aria-invalid={!!errors.identifier || undefined}
