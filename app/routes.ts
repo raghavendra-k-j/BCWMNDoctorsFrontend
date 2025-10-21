@@ -99,7 +99,14 @@ const adminSettingsRoutes = [
 
 const adminOtherRoutes = [
     route("template", "./features/admin/template/page.tsx"),
-    route("notification-settings", "./features/admin/notification-settings/page.tsx")
+    route("notification-settings", "./features/admin/notification-settings/page.tsx"),
+    route("email-templates", "./features/admin/email-templates/page.tsx"),
+    route("notifications-list", "./features/admin/notifications_list/page.tsx"),
+    route("sms-config-setting", "./features/admin/sms-config-setting/page.tsx"),
+    route("sms-templates", "./features/admin/sms-templates/page.tsx"),
+    route("whatsapp-templates", "./features/admin/whatsapp-templates/page.tsx"),
+    route("whatsapp-config-settings", "./features/admin/whatsapp-config-settings/page.tsx"),
+    route("email-config-settings", "./features/admin/email-config-settings/page.tsx")
 ];
 
 // Combined admin routes
