@@ -80,6 +80,14 @@ const adminPatientRoutes = [
     ])
 ];
 
+const adminNotificationRoutes = [
+    route("notification-settings/email/configuration", "./features/admin/email-config-settings/page.tsx"),
+    route("notification-settings/email/templates", "./features/admin/email-templates/page.tsx"),
+    route("notification-settings/email/templates/new", "./features/admin/email-templates/EmailTemplateCreate.tsx"),
+    route("notification-settings/email/templates/:templateId", "./features/admin/email-templates/EmailTemplateEdit.tsx"),
+];
+
+
 const adminFacilityRoutes = [
     route("facilities", "./features/admin/facilities/page.tsx"),
     route("facility-unavailability", "./features/admin/facility-unavailability/page.tsx"),
@@ -97,17 +105,6 @@ const adminSettingsRoutes = [
     ])
 ];
 
-const adminOtherRoutes = [
-    route("template", "./features/admin/template/page.tsx"),
-    route("notification-settings", "./features/admin/notification-settings/page.tsx"),
-    route("email-templates", "./features/admin/email-templates/page.tsx"),
-    route("notifications-list", "./features/admin/notifications_list/page.tsx"),
-    route("sms-config-setting", "./features/admin/sms-config-setting/page.tsx"),
-    route("sms-templates", "./features/admin/sms-templates/page.tsx"),
-    route("whatsapp-templates", "./features/admin/whatsapp-templates/page.tsx"),
-    route("whatsapp-config-settings", "./features/admin/whatsapp-config-settings/page.tsx"),
-    route("email-config-settings", "./features/admin/email-config-settings/page.tsx")
-];
 
 // Combined admin routes
 const adminRoutes = [
@@ -116,9 +113,9 @@ const adminRoutes = [
         ...adminUserManagementRoutes,
         ...adminAppointmentRoutes,
         ...adminPatientRoutes,
+        ...adminNotificationRoutes,
         ...adminFacilityRoutes,
         ...adminSettingsRoutes,
-        ...adminOtherRoutes
     ])
 ];
 
@@ -136,7 +133,7 @@ export default [
         layout("./features/webapp-shell/shell.tsx", webappRoutes)
     ]),
 
-    
+
     route("*", "./features/site/not-found/page.tsx")
 ] satisfies RouteConfig;
 
