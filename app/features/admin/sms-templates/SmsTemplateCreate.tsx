@@ -6,7 +6,7 @@ import { Button } from "@/ui/components/button";
 import { Label } from "@/ui/components/label";
 import { SelectList, SelectListItem } from "@/ui/components/select-list";
 
-export function SmsTemplateCreate() {
+export default function SmsTemplateCreate() {
   const store = useSmsTemplateStore();
   const navigate = useNavigate();
 
