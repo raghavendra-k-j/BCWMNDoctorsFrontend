@@ -4,7 +4,7 @@ import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { RolesLookupReq } from "@/domain/common/models/roles-lookup-models";
 import { UserRoleType } from "@/domain/common/models/user-role-type";
 import type { UserId } from "@/domain/common/types/user-id";
-import type { UserDetail } from "@/domain/usermgmt/models/user-detail";
+import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
 import { UpdateUserReq } from "@/domain/usermgmt/models/update-user-models";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
 import { updateUser, uploadProfilePhoto } from "@/domain/usermgmt/services/users-service";
@@ -67,7 +67,7 @@ export class AdminUserProfileEditStore {
         });
     }
 
-    get userDetail(): UserDetail {
+    get userDetail(): UserDetails {
         return this.parentStore.userDetail;
     }
 
@@ -129,7 +129,7 @@ export class AdminUserProfileEditStore {
         }
     }
 
-    private populateFormFromUserDetail(userDetail: UserDetail) {
+    private populateFormFromUserDetail(userDetail: UserDetails) {
         this.firstName.set(userDetail.firstName);
         this.lastName.set(userDetail.lastName || "");
         this.username.set(userDetail.username);
@@ -140,11 +140,11 @@ export class AdminUserProfileEditStore {
         const userRole = this.roles.find(r => r.id === userDetail.role.id);
         this.role.set(userRole || null);
 
-        if (userDetail.doctorDetail) {
-            this.qualification.set(userDetail.doctorDetail.qualification);
-            this.speciality.set(userDetail.doctorDetail.speciality);
-            this.registrationNo.set(userDetail.doctorDetail.registrationNo);
-            const formattedDate = userDetail.doctorDetail.careerStartDate.toISOString().split('T')[0];
+        if (userDetail.doctorDetails) {
+            this.qualification.set(userDetail.doctorDetails.qualification);
+            this.speciality.set(userDetail.doctorDetails.speciality);
+            this.registrationNo.set(userDetail.doctorDetails.registrationNo);
+            const formattedDate = userDetail.doctorDetails.careerStartDate.toISOString().split('T')[0];
             this.careerStartDate.set(formattedDate);
         } else {
             this.qualification.set("");

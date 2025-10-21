@@ -1,4 +1,4 @@
-import type { UserDetail } from "@/domain/usermgmt/models/user-detail";
+import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
 import { makeObservable, observable, runInAction } from "mobx";
 import type { AdminUserDetailStore } from "../../store";
 
@@ -13,7 +13,7 @@ export class AdminUserProfileStore {
         });
     }
 
-    get userDetail(): UserDetail {
+    get userDetail(): UserDetails {
         return this.parentStore.userDetail!;
     }
 

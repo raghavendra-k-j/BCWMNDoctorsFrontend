@@ -10,5 +10,8 @@ export class PhoneNumber {
         return this.number;
     }
 
-    
+    get value(): string {
+        return this.number;
+    }
+
 }

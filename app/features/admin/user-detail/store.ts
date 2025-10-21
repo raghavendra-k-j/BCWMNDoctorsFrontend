@@ -4,7 +4,7 @@ import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { RolesLookupReq } from "@/domain/common/models/roles-lookup-models";
 import { UserRoleType } from "@/domain/common/models/user-role-type";
 import type { UserId } from "@/domain/common/types/user-id";
-import type { UserDetail } from "@/domain/usermgmt/models/user-detail";
+import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
 import { UpdateUserReq } from "@/domain/usermgmt/models/update-user-models";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
 import { getUserDetailById, updateUser } from "@/domain/usermgmt/services/users-service";
@@ -30,7 +30,7 @@ import { toast } from "sonner";
 export class AdminUserDetailStore {
 
     userId: UserId;
-    userState: DataState<UserDetail> = DataState.init();
+    userState: DataState<UserDetails> = DataState.init();
     editMode: boolean = false;
 
     // Edit form fields
@@ -122,7 +122,7 @@ export class AdminUserDetailStore {
         }
     }
 
-    populateFromUserDetail(userDetail: UserDetail) {
+    populateFromUserDetail(userDetail: UserDetails) {
         this.firstName.set(userDetail.firstName);
         this.lastName.set(userDetail.lastName || "");
         this.username.set(userDetail.username);

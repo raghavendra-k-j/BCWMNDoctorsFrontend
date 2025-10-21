@@ -1,6 +1,6 @@
 import { UserActiveStatus } from "@/domain/common/models/user-active-status"
 import { formatUserId } from "@/domain/common/utils/format-user-id"
-import type { UserDetail } from "@/domain/usermgmt/models/user-detail"
+import type { UserDetails } from "@/domain/usermgmt/models/user-detail"
 import { UserStatusBadge } from "@/features/shared/components/badges/user-status-badge"
 import {
   Mail,
@@ -17,7 +17,7 @@ import { DataField } from "./data-field"
 import { ProfileCard } from "./profile-card"
 
 export interface PersonalDetailsCardProps {
-  user: UserDetail
+  user: UserDetails
 }
 
 export function PersonalDetailsCard({ user }: PersonalDetailsCardProps) {

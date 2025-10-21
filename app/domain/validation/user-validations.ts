@@ -12,246 +12,105 @@ import {
 import type { Gender } from '../common/models/gender';
 import type { RoleLookupItem } from '../common/models/role-lookup-item';
 
-export function formatTemplate(template: string, replacements: { [k: string]: string | number }) {
-    return Object.keys(replacements).reduce((s, key) => {
-        const re = new RegExp(`\\{${key}\\}`, 'g');
-        return s.replace(re, String(replacements[key]));
-    }, template);
-}
-
-export function validateDoctorSpeciality({
-    value,
-    label = "Speciality",
-    required = true,
-    minLength = DOCTOR_SPECIALITY_MIN_LENGTH,
-    maxLength = DOCTOR_SPECIALITY_MAX_LENGTH,
-    requiredError = '{label} is required',
-    minLengthError = '{label} must be at least {minLength} characters',
-    maxLengthError = '{label} must be at most {maxLength} characters'
-}: {
-    value: string;
-    label?: string;
-    required?: boolean;
-    minLength?: number;
-    maxLength?: number;
-    requiredError?: string;
-    minLengthError?: string;
-    maxLengthError?: string;
-}): string | null {
+export function validateDoctorSpeciality(value: string, required: boolean = true): string | null {
     const trimmed = value.trim();
 
     if (required && trimmed.length === 0) {
-        return formatTemplate(requiredError, { label });
+        return 'Speciality is required';
     }
 
     if (!required && trimmed.length === 0) return null;
 
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
+    if (trimmed.length < DOCTOR_SPECIALITY_MIN_LENGTH) return `Speciality must be at least ${DOCTOR_SPECIALITY_MIN_LENGTH} characters`;
+    if (trimmed.length > DOCTOR_SPECIALITY_MAX_LENGTH) return `Speciality must be at most ${DOCTOR_SPECIALITY_MAX_LENGTH} characters`;
 
     return null;
 }
 
-export function validateDoctorQualification({
-    value,
-    label = "Qualification",
-    required = true,
-    minLength = DOCTOR_QUALIFICATION_MIN_LENGTH,
-    maxLength = DOCTOR_QUALIFICATION_MAX_LENGTH,
-    requiredError = '{label} is required',
-    minLengthError = '{label} must be at least {minLength} characters',
-    maxLengthError = '{label} must be at most {maxLength} characters'
-}: {
-    value: string;
-    label?: string;
-    required?: boolean;
-    minLength?: number;
-    maxLength?: number;
-    requiredError?: string;
-    minLengthError?: string;
-    maxLengthError?: string;
-}): string | null {
+export function validateDoctorQualification(value: string, required: boolean = true): string | null {
     const trimmed = value.trim();
 
-    if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
+    if (required && trimmed.length === 0) return 'Qualification is required';
     if (!required && trimmed.length === 0) return null;
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
+    if (trimmed.length < DOCTOR_QUALIFICATION_MIN_LENGTH) return `Qualification must be at least ${DOCTOR_QUALIFICATION_MIN_LENGTH} characters`;
+    if (trimmed.length > DOCTOR_QUALIFICATION_MAX_LENGTH) return `Qualification must be at most ${DOCTOR_QUALIFICATION_MAX_LENGTH} characters`;
 
     return null;
 }
 
-export function validateDoctorRegistrationNo({
-    value,
-    label = "Registration Number",
-    required = true,
-    minLength = DOCTOR_REGISTRATION_NO_MIN_LENGTH,
-    maxLength = DOCTOR_REGISTRATION_NO_MAX_LENGTH,
-    requiredError = '{label} is required',
-    invalidFormatError = '{label} can only contain letters, numbers, spaces, and hyphens',
-    minLengthError = '{label} must be at least {minLength} characters',
-    maxLengthError = '{label} must be at most {maxLength} characters'
-}: {
-    value: string;
-    label?: string;
-    required?: boolean;
-    minLength?: number;
-    maxLength?: number;
-    requiredError?: string;
-    invalidFormatError?: string;
-    minLengthError?: string;
-    maxLengthError?: string;
-}): string | null {
+export function validateDoctorRegistrationNo(value: string, required: boolean = true): string | null {
     const trimmed = value.trim();
 
-    if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
+    if (required && trimmed.length === 0) return 'Registration Number is required';
     if (!required && trimmed.length === 0) return null;
 
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
+    if (trimmed.length < DOCTOR_REGISTRATION_NO_MIN_LENGTH) return `Registration Number must be at least ${DOCTOR_REGISTRATION_NO_MIN_LENGTH} characters`;
+    if (trimmed.length > DOCTOR_REGISTRATION_NO_MAX_LENGTH) return `Registration Number must be at most ${DOCTOR_REGISTRATION_NO_MAX_LENGTH} characters`;
 
     const regNoRegex = /^[A-Za-z0-9\s\-]+$/;
-    if (!regNoRegex.test(trimmed)) return formatTemplate(invalidFormatError, { label });
+    if (!regNoRegex.test(trimmed)) return 'Registration Number can only contain letters, numbers, spaces, and hyphens';
 
     return null;
 }
 
-export function validateCareerStartDate({
-    value,
-    label = "Career Start Date",
-    required = true,
-    requiredError = '{label} is required',
-    invalidDateError = '{label} must be a valid date',
-    minDate,
-    minDateError = '{label} cannot be before {minDate}',
-    referenceDate = new Date()
-}: {
-    value: string;
-    label?: string;
-    required?: boolean;
-    requiredError?: string;
-    invalidDateError?: string;
-    minDate?: Date;
-    minDateError?: string;
-    referenceDate?: Date;
-}): string | null {
+export function validateCareerStartDate(value: string, required: boolean = true): string | null {
     const trimmed = value.trim();
 
-    if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
+    if (required && trimmed.length === 0) return 'Career Start Date is required';
     if (!required && trimmed.length === 0) return null;
 
     const date = new Date(trimmed);
-    if (isNaN(date.getTime())) return formatTemplate(invalidDateError, { label });
+    if (isNaN(date.getTime())) return 'Career Start Date must be a valid date';
 
     // Default minimum date is 70 years ago from the reference date
+    const referenceDate = new Date();
     const defaultMinDate = new Date(referenceDate);
     defaultMinDate.setFullYear(defaultMinDate.getFullYear() - 70);
     defaultMinDate.setHours(0, 0, 0, 0);
-    
-    const effectiveMinDate = minDate || defaultMinDate;
-    
-    if (date < effectiveMinDate) {
-        return formatTemplate(minDateError, { 
-            label, 
-            minDate: effectiveMinDate.toLocaleDateString() 
-        });
+
+    if (date < defaultMinDate) {
+        return `Career Start Date cannot be before ${defaultMinDate.toLocaleDateString()}`;
     }
 
     return null;
-}export function validateGender({
-    value,
-    label = "Gender",
-    required = true,
-    requiredError = '{label} is required',
-}: {
-    value: Gender | null;
-    label?: string;
-    required?: boolean;
-    requiredError?: string;
-}): string | null {
-    if (required && (value === null || value === undefined)) return formatTemplate(requiredError, { label });
+}
+
+export function validateGender(value: Gender | null, required: boolean = true): string | null {
+    if (required && (value === null || value === undefined)) return 'Gender is required';
     return null;
 }
 
-export function validateRole({
-    value,
-    label = "Role",
-    required = true,
-    requiredError = '{label} is required',
-}: {
-    value: RoleLookupItem | null;
-    label?: string;
-    required?: boolean;
-    requiredError?: string;
-}): string | null {
-    if (required && (value === null || value === undefined)) return formatTemplate(requiredError, { label });
+export function validateRole(value: RoleLookupItem | null, required: boolean = true): string | null {
+    if (required && (value === null || value === undefined)) return 'Role is required';
     return null;
 }
 
-export function validateNamePart({
-    value,
-    label,
-    required = true,
-    minLength = NAME_PART_MIN_LENGTH,
-    maxLength = NAME_PART_MAX_LENGTH,
-    requiredError = '{label} is required',
-    minLengthError = '{label} must be at least {minLength} characters',
-    maxLengthError = '{label} must be at most {maxLength} characters'
-}: {
-    value: string;
-    label: string;
-    required?: boolean;
-    minLength?: number;
-    maxLength?: number;
-    requiredError?: string;
-    minLengthError?: string;
-    maxLengthError?: string;
-}): string | null {
+export function validateNamePart(value: string, required: boolean = true): string | null {
     const trimmed = value.trim();
 
-    if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
+    if (required && trimmed.length === 0) return 'Name is required';
     if (!required && trimmed.length === 0) return null;
 
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
-    if (/\s\s/.test(trimmed)) return formatTemplate('{label} cannot contain consecutive spaces', { label });
+    if (trimmed.length < NAME_PART_MIN_LENGTH) return `Name must be at least ${NAME_PART_MIN_LENGTH} characters`;
+    if (trimmed.length > NAME_PART_MAX_LENGTH) return `Name must be at most ${NAME_PART_MAX_LENGTH} characters`;
+    if (/\s\s/.test(trimmed)) return 'Name cannot contain consecutive spaces';
 
     const invalidCharsRegex = /[^\p{L}\p{M}\s'\-\.]/u;
-    if (invalidCharsRegex.test(trimmed)) return formatTemplate('{label} can only contain letters, spaces, hyphens, apostrophes, and periods', { label });
+    if (invalidCharsRegex.test(trimmed)) return 'Name can only contain letters, spaces, hyphens, apostrophes, and periods';
 
     return null;
 }
 
-export function validateUsername({
-    value,
-    label = "Username",
-    required = true,
-    minLength = USERNAME_MIN_LENGTH,
-    maxLength = USERNAME_MAX_LENGTH,
-    requiredError = '{label} is required',
-    invalidFormatError = '{label} can only contain letters, numbers, underscores, hyphens, and periods',
-    minLengthError = '{label} must be at least {minLength} characters',
-    maxLengthError = '{label} must be at most {maxLength} characters'
-}: {
-    value: string;
-    label?: string;
-    required?: boolean;
-    minLength?: number;
-    maxLength?: number;
-    requiredError?: string;
-    invalidFormatError?: string;
-    minLengthError?: string;
-    maxLengthError?: string;
-}): string | null {
+export function validateUsername(value: string, required: boolean = true): string | null {
     const trimmed = value.trim();
 
-    if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
+    if (required && trimmed.length === 0) return 'Username is required';
     if (!required && trimmed.length === 0) return null;
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
+    if (trimmed.length < USERNAME_MIN_LENGTH) return `Username must be at least ${USERNAME_MIN_LENGTH} characters`;
+    if (trimmed.length > USERNAME_MAX_LENGTH) return `Username must be at most ${USERNAME_MAX_LENGTH} characters`;
 
     const usernameRegex = /^[A-Za-z0-9._-]+$/;
-    if (!usernameRegex.test(trimmed)) return formatTemplate(invalidFormatError, { label });
+    if (!usernameRegex.test(trimmed)) return 'Username can only contain letters, numbers, underscores, hyphens, and periods';
 
     return null;
 }

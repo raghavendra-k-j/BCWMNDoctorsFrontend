@@ -1,4 +1,4 @@
-import type { UserDetail } from "@/domain/usermgmt/models/user-detail"
+import type { UserDetails } from "@/domain/usermgmt/models/user-detail"
 import {
   GraduationCap,
   Stethoscope,
@@ -11,11 +11,11 @@ import { ProfileCard } from "./profile-card"
 import { formatDate } from "@/core/utils/date-fmt"
 
 export interface MedicalDetailsCardProps {
-  user: UserDetail
+  user: UserDetails
 }
 
 export function MedicalDetailsCard({ user }: MedicalDetailsCardProps) {
-  if (!user.doctorDetail) {
+  if (!user.doctorDetails) {
     return null
   }
 
@@ -28,27 +28,27 @@ export function MedicalDetailsCard({ user }: MedicalDetailsCardProps) {
         <DataField
           icon={<GraduationCap className="size-4" />}
           label="Qualification"
-          value={user.doctorDetail.qualification}
+          value={user.doctorDetails.qualification}
         />
         <DataField
           icon={<Stethoscope className="size-4" />}
           label="Speciality"
-          value={user.doctorDetail.speciality}
+          value={user.doctorDetails.speciality}
         />
         <DataField
           icon={<IdCard className="size-4" />}
           label="Doctor Registration Number"
-          value={user.doctorDetail.registrationNo}
+          value={user.doctorDetails.registrationNo}
         />
         <DataField
           icon={<Calendar className="size-4" />}
           label="Career Start Date"
-          value={formatDate(user.doctorDetail.careerStartDate)}
+          value={formatDate(user.doctorDetails.careerStartDate)}
         />
         <DataField
           icon={<Award className="size-4" />}
           label="Years of Experience"
-          value={user.doctorDetail.yearsOfExperience}
+          value={user.doctorDetails.yearsOfExperience}
         />
       </div>
     </ProfileCard>
