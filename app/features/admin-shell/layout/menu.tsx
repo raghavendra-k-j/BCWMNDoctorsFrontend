@@ -20,7 +20,10 @@ import {
     adminSettingsNotificationSettingsEmailRoute,
     adminSettingsNotificationSettingsSMSRoute,
     adminSettingsNotificationSettingsWhatsappRoute,
-    adminMyAppointmentsRoute
+    adminMyAppointmentsRoute,
+    adminNotificationsEmailConfigRoute,
+    adminNotificationsEmailTemplatesEditRoute,
+    adminNotificationsEmailTemplatesRoute
 } from "@/features/shared/routes/admin-routes";
 import { useState } from "react";
 
@@ -176,8 +179,8 @@ function EmailSubMenu() {
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to="/admin/email-config-settings" label="Email Configuration" icon={UserRoundCog} />
-            <NavLinkItem to="/admin/email-templates" label="Email Templates" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationsEmailConfigRoute} label="Email Configuration" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationsEmailTemplatesRoute} label="Email Templates" icon={UserRoundCog} />
         </NavSubMenu>
     );
 }
