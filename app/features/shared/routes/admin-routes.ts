@@ -31,8 +31,8 @@ export const adminNotificationsEmailTemplatesEditRoute = "/admin/notification-se
 
 export const adminNotificationswhattsappConfigRoute = "/admin/notification-settings/whatsapp/configuration";
 export const adminNotificationswhattsappTemplatesRoute = "/admin/notification-settings/whatsapp/templates";
-export const adminNotificationsWhatsappTemplatesNewRoute = "/admin/notification-settings/sms/templates/new";
-export const adminNotificationsWhatsappTemplatesEditRoute = "/admin/notification-settings/sms/templates/:templateId";
+export const adminNotificationsWhatsappTemplatesNewRoute = "/admin/notification-settings/whatsapp/templates/new";
+export const adminNotificationsWhatsappTemplatesEditRoute = "/admin/notification-settings/whatsapp/templates/:templateId";
 
 export const adminNotificationsmsConfigRoute = "/admin/notification-settings/sms/configuration";
 export const adminNotificationSmsTemplatesRoute = "/admin/notification-settings/sms/templates";

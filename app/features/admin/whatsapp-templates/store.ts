@@ -1,7 +1,4 @@
 import { makeAutoObservable } from "mobx";
-import { adminNotificationswhattsappTemplatesRoute, adminNotificationswhattsappTemplatesRoute as adminNotificationsWhatsappTemplatesRoute, adminNotificationswhattsappConfigRoute } from "@/features/shared/routes/admin-routes";
-import { adminNotificationswhattsappTemplatesRoute as adminWhatsappTemplatesRoute, adminNotificationswhattsappTemplatesRoute as adminWhatsappTemplatesNewRoute } from "@/features/shared/routes/admin-routes";
-import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { AppError } from "@/core/error/app-error";
 import type { WhatsappMessage } from "@/domain/whatsapp/models/whatsapp-message";
 import {
@@ -9,6 +6,11 @@ import {
   WhatsappUseCases,
   WhatsappStatuses,
 } from "@/domain/whatsapp/services/whatsapp-message-service";
+import {
+  adminNotificationsWhatsappTemplatesNewRoute,
+  adminNotificationsWhatsappTemplatesEditRoute,
+} from "@/features/shared/routes/admin-routes";
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 
 export class WhatsappMessageStore {
   private service = new WhatsappMessageService();
@@ -31,7 +33,8 @@ export class WhatsappMessageStore {
 
   constructor(navigate?: (path: string) => void) {
     makeAutoObservable(this);
-    // store may be created without navigate in tests; provide a noop fallback
+    // Provide a safe default no-op navigate so the store can be constructed
+    // without a router in tests or other environments.
     this.navigate = navigate || (() => {});
   }
 
@@ -92,14 +95,17 @@ export class WhatsappMessageStore {
     this.pageSize = size;
   }
 
+  // ✅ Updated navigation methods using route constants and injected navigation
   navigateToCreateMessage() {
-    // route constant for new templates follows the pattern in admin-routes
-    this.navigate("/notification-settings/whatsapp/templates/new");
+    this.navigate(adminNotificationsWhatsappTemplatesNewRoute);
   }
 
   navigateToEditMessage(id: number) {
-    // use template edit route pattern
-    this.navigate(`/notification-settings/whatsapp/templates/${id}`);
+    this.navigate(
+      replaceRouteParams(adminNotificationsWhatsappTemplatesEditRoute, {
+        templateId: id.toString(),
+      })
+    );
   }
 }
 

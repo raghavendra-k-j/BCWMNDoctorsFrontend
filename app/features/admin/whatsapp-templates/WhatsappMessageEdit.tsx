@@ -47,11 +47,9 @@ export default function WhatsappMessageEdit() {
   const validateField = (name: string, value: string): string => {
     switch (name) {
       case "useCase":
-        if (!value) return "Use case is required";
-        return "";
+        return !value ? "Use case is required" : "";
       case "status":
-        if (!value) return "Status is required";
-        return "";
+        return !value ? "Status is required" : "";
       case "message":
         if (!value.trim()) return "Message is required";
         if (value.trim().length < 5) return "Message must be at least 5 characters";
@@ -80,8 +78,8 @@ export default function WhatsappMessageEdit() {
     }
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target as any;
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
     setTouched((p) => ({ ...p, [name]: true }));
     setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   };
@@ -132,7 +130,7 @@ export default function WhatsappMessageEdit() {
 
   return (
     <>
-      <form onSubmit={handleSubmit} className="h-full flex flex-col">
+      <form onSubmit={handleSubmit} className="h-full flex flex-col w-full">
         <AdminHeaderContainer>
           <AdminPageTitle title="Edit WhatsApp Template" />
           <div className="flex items-center gap-3">
@@ -147,39 +145,74 @@ export default function WhatsappMessageEdit() {
         <AdminScrollableContainer className="flex-1 p-6">
           <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Use Case */}
               <div>
-                <label className="block text-sm font-medium mb-2">Use Case <span className="text-destructive">*</span></label>
-                <select name="useCase" value={formData.useCase} onChange={handleChange} onBlur={handleBlur} className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm">
+                <label className="block text-sm font-medium mb-2">
+                  Use Case <span className="text-destructive">*</span>
+                </label>
+                <select
+                  name="useCase"
+                  value={formData.useCase}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm"
+                >
                   <option value="">Select use case</option>
-                  {WhatsappUseCases.map((uc) => (<option key={uc.value} value={uc.value}>{uc.label}</option>))}
+                  {WhatsappUseCases.map((uc) => (
+                    <option key={uc.value} value={uc.value}>{uc.label}</option>
+                  ))}
                 </select>
                 {errors.useCase && <p className="text-sm text-destructive mt-1">{errors.useCase}</p>}
               </div>
 
+              {/* Status */}
               <div>
-                <label className="block text-sm font-medium mb-2">Status <span className="text-destructive">*</span></label>
-                <select name="status" value={formData.status} onChange={handleChange} onBlur={handleBlur} className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm">
+                <label className="block text-sm font-medium mb-2">
+                  Status <span className="text-destructive">*</span>
+                </label>
+                <select
+                  name="status"
+                  value={formData.status}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm"
+                >
                   <option value="">Select status</option>
-                  {WhatsappStatuses.map((s) => (<option key={s.value} value={s.value}>{s.label}</option>))}
+                  {WhatsappStatuses.map((s) => (
+                    <option key={s.value} value={s.value}>{s.label}</option>
+                  ))}
                 </select>
                 {errors.status && <p className="text-sm text-destructive mt-1">{errors.status}</p>}
               </div>
             </div>
 
+            {/* Message */}
             <div>
-              <label className="block text-sm font-medium mb-2">Message <span className="text-destructive">*</span></label>
-              <textarea name="message" value={formData.message} onChange={handleChange} onBlur={handleBlur} placeholder="Enter WhatsApp message" className="w-full h-40 border border-input rounded-md px-3 py-2 text-sm resize-vertical" />
+              <label className="block text-sm font-medium mb-2">
+                Message <span className="text-destructive">*</span>
+              </label>
+              <textarea
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                placeholder="Enter WhatsApp message"
+                className="w-full h-40 border border-input rounded-md px-3 py-2 text-sm resize-vertical"
+              />
               {errors.message && <p className="text-sm text-destructive mt-1">{errors.message}</p>}
             </div>
           </div>
         </AdminScrollableContainer>
       </form>
 
+      {/* Full-width Preview Modal */}
       {isPreviewOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-lg p-6 w-[500px] max-w-full max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+          <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
             <h2 className="text-lg font-semibold mb-3">WhatsApp Preview</h2>
-            <p className="text-gray-700 whitespace-pre-wrap">{formData.message}</p>
+            <div className="text-gray-700 whitespace-pre-wrap border p-4 rounded-md bg-gray-50">
+              {formData.message}
+            </div>
             <div className="mt-6 flex justify-end">
               <Button onClick={closePreview} variant="outline">Close</Button>
             </div>
