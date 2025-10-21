@@ -16,6 +16,7 @@ import { UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { useNavigate } from "react-router";
+import { PanelCard } from "@/features/shared/components/card/panel-card";
 import { AdminNewUserContext, useAdminNewUserStore } from "./context";
 import { AdminNewUserStore } from "./store";
 
@@ -101,99 +102,127 @@ function Header() {
 function NewUserForm() {
     const store = useAdminNewUserStore();
     return (<>
-        <div className="bg-surface shadow-sm p-6 rounded grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-6">
-            <TextField
-                label="First Name"
-                required
-                field={store.firstName}
-                placeholder="Enter first name"
-            />
-            <TextField
-                label="Last Name"
-                required
-                field={store.lastName}
-                placeholder="Enter last name"
-            />
-            <TextField
-                label="Username"
-                required
-                field={store.username}
-                placeholder="Enter username"
-            />
-            <SelectField
-                label="Gender"
-                required
-                field={store.gender}
-                placeholder="Select gender"
-                options={[Gender.FEMALE, Gender.MALE, Gender.OTHER]}
-                valueGetter={(v: Gender | null) => v?.value || ""}
-                valueSetter={(value: string) => value === "" ? null : Gender.fromValue(value)}
-                optionValueGetter={(g: Gender) => g.value}
-                optionLabelGetter={(g: Gender) => g.label}
-                clearable={true}
-            />
-            <TextField
-                label="Email"
-                required
-                field={store.email}
-                placeholder="Enter email address"
-                type="email"
-            />
-            <TextField
-                label="Mobile Number"
-                required
-                field={store.mobile}
-                placeholder="Enter mobile number"
-            />
-            <SelectField
-                label="Role"
-                required
-                field={store.role}
-                placeholder="Select role"
-                options={store.roles}
-                valueGetter={(r: RoleLookupItem | null) => r?.id ?? ""}
-                valueSetter={(value: number) => {
-                    const role = store.roles.find(r => r.id === Number(value));
-                    return role || null;
-                }}
-                optionValueGetter={(r: RoleLookupItem) => r.id}
-                optionLabelGetter={(r: RoleLookupItem) => r.name}
-                clearable={true}
-            />
-            <Observer>
-                {() => {
-                    if (!store.isDoctorRoleSelected) {
-                        return null;
-                    }
-                    return (<>
-                        <TextField
-                            label="Qualification"
-                            required
-                            field={store.qualification}
-                            placeholder="Enter qualification"
-                        />
-                        <TextField
-                            label="Speciality"
-                            required
-                            field={store.speciality}
-                            placeholder="Enter speciality"
-                        />
-                        <TextField
-                            label="Registration Number"
-                            required
-                            field={store.registrationNo}
-                            placeholder="Enter registration number"
-                        />
-                        <TextField
-                            label="Career Start Date"
-                            required
-                            field={store.careerStartDate}
-                            placeholder="Enter career start date"
-                            type="date"
-                        />
-                    </>);
-                }}
-            </Observer>
+        <div className="grid grid-cols-12 gap-6">
+            <PanelCard className="col-span-4 p-6">
+                <h3 className="text-lg font-semibold mb-4">Profile Picture</h3>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+                    <p>Upload Profile Picture</p>
+                    <input
+                        type="file"
+                        accept="image/*"
+                        className="mt-2"
+                        onChange={(e) => store.profilePicture.value = e.target.files?.[0] || null}
+                    />
+                </div>
+            </PanelCard>
+            <PanelCard className="col-span-8 p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-6">
+                    <TextField
+                        label="First Name"
+                        required
+                        field={store.firstName}
+                        placeholder="Enter first name"
+                    />
+                    <TextField
+                        label="Last Name"
+                        required
+                        field={store.lastName}
+                        placeholder="Enter last name"
+                    />
+                    <TextField
+                        label="Username"
+                        required
+                        field={store.username}
+                        placeholder="Enter username"
+                    />
+                    <SelectField
+                        label="Gender"
+                        required
+                        field={store.gender}
+                        placeholder="Select gender"
+                        options={[Gender.FEMALE, Gender.MALE, Gender.OTHER]}
+                        valueGetter={(v: Gender | null) => v?.value || ""}
+                        valueSetter={(value: string) => value === "" ? null : Gender.fromValue(value)}
+                        optionValueGetter={(g: Gender) => g.value}
+                        optionLabelGetter={(g: Gender) => g.label}
+                        clearable={true}
+                    />
+                    <TextField
+                        label="Email"
+                        required
+                        field={store.email}
+                        placeholder="Enter email address"
+                        type="email"
+                    />
+                    <TextField
+                        label="Mobile Number"
+                        required
+                        field={store.mobile}
+                        placeholder="Enter mobile number"
+                    />
+                    <TextField
+                        label="Password"
+                        required
+                        field={store.password}
+                        placeholder="Enter password"
+                        type="password"
+                    />
+                    <SelectField
+                        label="Role"
+                        required
+                        field={store.role}
+                        placeholder="Select role"
+                        options={store.roles}
+                        valueGetter={(r: RoleLookupItem | null) => r?.id ?? ""}
+                        valueSetter={(value: number) => {
+                            const role = store.roles.find(r => r.id === Number(value));
+                            return role || null;
+                        }}
+                        optionValueGetter={(r: RoleLookupItem) => r.id}
+                        optionLabelGetter={(r: RoleLookupItem) => r.name}
+                        clearable={true}
+                    />
+                    <Observer>
+                        {() => {
+                            if (!store.isDoctorRoleSelected) {
+                                return null;
+                            }
+                            return (<>
+                                <TextField
+                                    label="Qualification"
+                                    required
+                                    field={store.qualification}
+                                    placeholder="Enter qualification"
+                                />
+                                <TextField
+                                    label="Speciality"
+                                    required
+                                    field={store.speciality}
+                                    placeholder="Enter speciality"
+                                />
+                                <TextField
+                                    label="Registration Number"
+                                    required
+                                    field={store.registrationNo}
+                                    placeholder="Enter registration number"
+                                />
+                                <TextField
+                                    label="Career Start Date"
+                                    required
+                                    field={store.careerStartDate}
+                                    placeholder="Enter career start date"
+                                    type="date"
+                                />
+                                <TextField
+                                    label="Experience"
+                                    field={store.experience}
+                                    disabled
+                                />
+                            </>);
+                        }}
+                    </Observer>
+                </div>
+            </PanelCard>
         </div>
     </>);
 }

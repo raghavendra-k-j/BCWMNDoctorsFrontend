@@ -21,7 +21,7 @@ import {
 import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
 import { validateInputValues } from "@/ui/utils/input-value-utils";
-import { computed, makeObservable, observable } from "mobx";
+import { computed, makeObservable, observable, reaction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { toast } from "sonner";
 
@@ -33,10 +33,13 @@ export class AdminNewUserStore {
     gender = new InputValue<Gender | null>(null);
     role = new InputValue<RoleLookupItem | null>(null);
     username = new InputValue<string>("");
+    password = new InputValue<string>("");
     speciality = new InputValue<string>("");
     qualification = new InputValue<string>("");
     registrationNo = new InputValue<string>("");
     careerStartDate = new InputValue<string>("");
+    experience = new InputValue<string>("");
+    profilePicture = new InputValue<File | null>(null);
 
     initLoadState: DataState<undefined> = DataState.init();
     submitState: DataState<number> = DataState.init();
@@ -52,6 +55,17 @@ export class AdminNewUserStore {
             isDoctorRoleSelected: computed,
             initLoadState: observable.ref,
             submitState: observable.ref,
+        });
+        reaction(() => this.careerStartDate.value, (date) => {
+            if (date) {
+                const start = new Date(date);
+                const now = new Date();
+                const diffMs = now.getTime() - start.getTime();
+                const years = Math.floor(diffMs / (1000 * 60 * 60 * 24 * 365.25));
+                this.experience.value = years > 0 ? `${years} years` : "Less than 1 year";
+            } else {
+                this.experience.value = "";
+            }
         });
     }
 
@@ -82,6 +96,7 @@ export class AdminNewUserStore {
         this.gender.validator = (value) => validateGender({ value: value });
         this.role.validator = (value) => validateRole({ value: value });
         this.username.validator = (value) => validateUsername({ value: value });
+        this.password.validator = (value) => { if (!value || value.length < 6) return "Password must be at least 6 characters"; return null; };
         this.speciality.validator = (value) => validateDoctorSpeciality({
             value: value, required: this.isDoctorRoleSelected
         });
@@ -99,7 +114,7 @@ export class AdminNewUserStore {
     async submitForm() {
         const fields = [
             this.firstName, this.lastName, this.email, this.mobile,
-            this.gender, this.role, this.username,
+            this.gender, this.role, this.username, this.password,
         ];
         if (this.isDoctorRoleSelected) {
             fields.push(this.speciality, this.qualification, this.registrationNo, this.careerStartDate);
@@ -117,6 +132,7 @@ export class AdminNewUserStore {
                 mobile: this.mobile.value,
                 gender: this.gender.value!,
                 roleId: this.role.value!.id,
+                password: this.password.value,
                 speciality: this.speciality.value || null,
                 qualification: this.qualification.value || null,
                 registrationNo: this.registrationNo.value || null,

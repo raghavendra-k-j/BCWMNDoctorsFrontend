@@ -16,7 +16,8 @@ const siteRoutes = [
         route("select-list", "./features/design/select-list/page.tsx"),
         route("radio-checkbox", "./features/design/radio-checkbox/page.tsx"),
         route("mobx-example", "./features/design/mobx-example/page.tsx")
-    ])
+    ]),
+    route("rkj-learning", "./features/rkj-learning/page.tsx")
 ];
 
 // Auth routes

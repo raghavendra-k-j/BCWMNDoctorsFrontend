@@ -161,7 +161,9 @@
 
 
   /* Overlays */
-  --dialog-backdrop: rgba(0, 0, 0, 0.5);
+  --dialog-backdrop: rgba(0, 0, 0, 0.2);
+  --dialog-border-radius: 8px;
+  --dialog-viewport-padding: 12px;
 
   /* Component Tokens */
   --dropdown-min-width: 200px;
