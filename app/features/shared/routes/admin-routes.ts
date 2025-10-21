@@ -23,3 +23,9 @@ export const adminNewPatientRoute = "/admin/new-patient";
 export const adminUpsertPatientRoute = "/admin/:patientId/profile";
 
 export const adminMyAppointmentsRoute = "/admin/my-appointments";
+
+export const adminNotificationsEmailConfigRoute = "/admin/notification-settings/email/configuration";
+export const adminNotificationsEmailTemplatesRoute = "/admin/notification-settings/email/templates";
+export const adminNotificationsEmailTemplatesNewRoute = "/admin/notification-settings/email/templates/new";
+export const adminNotificationsEmailTemplatesEditRoute = "/admin/notification-settings/email/templates/:templateId";
+

@@ -1,11 +1,13 @@
-import { makeAutoObservable } from "mobx";
 import { AppError } from "@/core/error/app-error";
 import type { EmailTemplate } from "@/domain/email/models/model";
 import {
+  EmailStatuses,
   EmailTemplateService,
   EmailUseCases,
-  EmailStatuses,
 } from "@/domain/email/services/service";
+import { adminNotificationsEmailTemplatesEditRoute, adminNotificationsEmailTemplatesNewRoute } from "@/features/shared/routes/admin-routes";
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
+import { makeAutoObservable } from "mobx";
 
 export class EmailTemplateStore {
   private service = new EmailTemplateService();
@@ -90,11 +92,11 @@ export class EmailTemplateStore {
 
   // ✅ Navigation methods
   navigateToCreateTemplate() {
-    this.navigate("/admin/email-templates/create");
+    this.navigate(adminNotificationsEmailTemplatesNewRoute);
   }
 
   navigateToEditTemplate(id: number) {
-    this.navigate(`/admin/email-templates/edit/${id}`);
+    this.navigate(replaceRouteParams(adminNotificationsEmailTemplatesEditRoute, { templateId: id.toString() }));
   }
 
   previewTemplate(template: EmailTemplate) {
@@ -102,4 +104,5 @@ export class EmailTemplateStore {
   }
 }
 
-export { EmailUseCases, EmailStatuses };
+export { EmailStatuses, EmailUseCases };
+

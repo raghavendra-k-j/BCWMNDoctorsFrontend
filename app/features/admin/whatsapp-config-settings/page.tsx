@@ -8,7 +8,8 @@ import { AdminHeaderContainer } from '@/features/shared/components/admin-contain
 import { AdminPageTitle } from '@/features/shared/components/admin-containers/admin-page-title';
 import { AdminScrollableContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container';
 import { MessageCircle } from 'lucide-react';
-import { useWhatsAppConfigurationStore } from './context';
+import { useWhatsAppConfigurationStore, WhatsAppConfigurationContext } from './context';
+import { WhatsAppConfigurationStore } from './store';
 
 const WhatsAppConfigurationForm: React.FC = observer(() => {
   const store = useWhatsAppConfigurationStore();
@@ -75,4 +76,14 @@ const WhatsAppConfigurationForm: React.FC = observer(() => {
   );
 });
 
-export default WhatsAppConfigurationForm;
+const WhatsAppConfigurationPage: React.FC = () => {
+  const store = React.useMemo(() => new WhatsAppConfigurationStore(), []);
+
+  return (
+    <WhatsAppConfigurationContext.Provider value={store}>
+      <WhatsAppConfigurationForm />
+    </WhatsAppConfigurationContext.Provider>
+  );
+};
+
+export default WhatsAppConfigurationPage;

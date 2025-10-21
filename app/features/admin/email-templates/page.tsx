@@ -123,6 +123,9 @@ function TemplatesTable() {
         isLoaded={() => store.listState.isLoaded}
         getError={() => store.listState.error as any}
         getData={() => store.templatesList}
+        onRowClick={(item) => {
+          store.navigateToEditTemplate(item.id);
+        }}
         errorRenderFn={(error) => {
           const appError = AppError.fromAny(error);
           return (

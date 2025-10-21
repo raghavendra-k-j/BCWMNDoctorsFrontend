@@ -8,7 +8,8 @@ import { AdminHeaderContainer } from '@/features/shared/components/admin-contain
 import { AdminPageTitle } from '@/features/shared/components/admin-containers/admin-page-title';
 import { AdminScrollableContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container';
 import { Smartphone } from 'lucide-react';
-import { useSMSConfigurationStore } from './context';
+import { useSMSConfigurationStore, SMSConfigurationContext } from './context';
+import { SMSConfigurationStore } from './store';
 
 const SMSConfigurationForm: React.FC = observer(() => {
   const store = useSMSConfigurationStore();
@@ -73,4 +74,14 @@ const SMSConfigurationForm: React.FC = observer(() => {
   );
 });
 
-export default SMSConfigurationForm;
+const SMSConfigurationPage: React.FC = () => {
+  const store = React.useMemo(() => new SMSConfigurationStore(), []);
+
+  return (
+    <SMSConfigurationContext.Provider value={store}>
+      <SMSConfigurationForm />
+    </SMSConfigurationContext.Provider>
+  );
+};
+
+export default SMSConfigurationPage;

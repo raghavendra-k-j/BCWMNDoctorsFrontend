@@ -80,6 +80,14 @@ const adminPatientRoutes = [
     ])
 ];
 
+const adminNotificationRoutes = [
+    route("notification-settings/email/configuration", "./features/admin/email-config-settings/page.tsx"),
+    route("notification-settings/email/templates", "./features/admin/email-templates/page.tsx"),
+    route("notification-settings/email/templates/new", "./features/admin/email-templates/EmailTemplateCreate.tsx"),
+    route("notification-settings/email/templates/:templateId", "./features/admin/email-templates/EmailTemplateEdit.tsx"),
+];
+
+
 const adminFacilityRoutes = [
     route("facilities", "./features/admin/facilities/page.tsx"),
     route("facility-unavailability", "./features/admin/facility-unavailability/page.tsx"),
@@ -97,15 +105,6 @@ const adminSettingsRoutes = [
     ])
 ];
 
-const adminOtherRoutes = [
-    route("template", "./features/admin/template/page.tsx"),
-    route("notification-settings", "./features/admin/notification-settings/shell.tsx", [
-        index("./features/admin/notification-settings/general/page.tsx"),
-        route("email", "./features/admin/notification-settings/email/page.tsx"),
-        route("sms", "./features/admin/notification-settings/sms/page.tsx"),
-        route("whatsapp", "./features/admin/notification-settings/whatsapp/page.tsx")
-    ])
-];
 
 // Combined admin routes
 const adminRoutes = [
@@ -114,9 +113,9 @@ const adminRoutes = [
         ...adminUserManagementRoutes,
         ...adminAppointmentRoutes,
         ...adminPatientRoutes,
+        ...adminNotificationRoutes,
         ...adminFacilityRoutes,
         ...adminSettingsRoutes,
-        ...adminOtherRoutes
     ])
 ];
 
@@ -134,7 +133,7 @@ export default [
         layout("./features/webapp-shell/shell.tsx", webappRoutes)
     ]),
 
-    
+
     route("*", "./features/site/not-found/page.tsx")
 ] satisfies RouteConfig;
 

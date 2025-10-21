@@ -3,14 +3,20 @@ import { useSessionStore } from "@/features/session/context";
 import {
     adminAppointmentsListRoute,
     adminHomeRoute,
-    adminMyAppointmentsRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
     adminSettingsConsultationHoursRoute,
+    adminSettingsNotificationTemplatesRoute,
+    adminSettingsNotificationSettingsEmailRoute,
+    adminSettingsNotificationSettingsSMSRoute,
+    adminSettingsNotificationSettingsWhatsappRoute,
+    adminMyAppointmentsRoute,
+    adminNotificationsEmailConfigRoute,
+    adminNotificationsEmailTemplatesEditRoute,
+    adminNotificationsEmailTemplatesRoute,
     adminSettingsGeneralRoute,
-    adminSettingsNotificationSettingsRoute,
     adminUsersListRoute
 } from "@/features/shared/routes/admin-routes";
 import { Separator } from "@/ui/components/separator";
@@ -18,6 +24,7 @@ import clsx from "clsx";
 import { Calendar, ChevronDown, Home, Plus, Settings, Shield, User, UserRoundCog, Users } from "lucide-react";
 import { NavLink } from "react-router";
 import styles from "./styles.module.css";
+import { useState } from "react";
 
 export function AdminMenuList() {
     const store = useSessionStore();
@@ -76,7 +83,7 @@ function FrontDeskMenuList() {
             <NavSection label="Settings">
                 <NavLinkItem to={adminSettingsGeneralRoute} label="General Settings" icon={Settings} />
                 <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Facility Unavailability" icon={Calendar} />
-                <NavLinkItem to={adminSettingsNotificationSettingsRoute} label="Notifications" icon={UserRoundCog} />
+                <NotificationSubMenu />
             </NavSection>
         </MenuContainer>
     );
@@ -105,10 +112,91 @@ function FullAdminMenuList() {
             <NavSection label="Settings">
                 <NavLinkItem to={adminSettingsGeneralRoute} label="General Settings" icon={Settings} />
                 <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Facility Unavailability" icon={Calendar} />
-                <NavLinkItem to={adminSettingsNotificationSettingsRoute} label="Notifications" icon={UserRoundCog} />
+                <NotificationSubMenu />
                 <NavLinkItem to="/admin/facilities" label="Facility" icon={UserRoundCog} />
             </NavSection>
         </MenuContainer>
+    );
+}
+
+function NotificationSubMenu() {
+    const [isExpanded, setIsExpanded] = useState(false);
+
+    return (
+        <NavSubMenu
+            label="Notifications"
+            icon={UserRoundCog}
+            isExpanded={isExpanded}
+            onToggle={() => setIsExpanded((s) => !s)}
+        >
+            <ChannelsSubMenu />
+            <SMSSubMenu />
+            <EmailSubMenu />
+            <WhatsAppSubMenu />
+        </NavSubMenu>
+    );
+}
+
+function ChannelsSubMenu() {
+    const [isExpanded, setIsExpanded] = useState(false);
+
+    return (
+        <NavSubMenu
+            label="Channels"
+            icon={UserRoundCog}
+            isExpanded={isExpanded}
+            onToggle={() => setIsExpanded((s) => !s)}
+        >
+            <NavLinkItem to="notifications-list" label="Use Cases" icon={UserRoundCog} />
+        </NavSubMenu>
+    );
+}
+
+function SMSSubMenu() {
+    const [isExpanded, setIsExpanded] = useState(false);
+
+    return (
+        <NavSubMenu
+            label="SMS"
+            icon={UserRoundCog}
+            isExpanded={isExpanded}
+            onToggle={() => setIsExpanded((s) => !s)}
+        >
+            <NavLinkItem to="/admin/sms-config-setting" label="SMS Configuration" icon={UserRoundCog} />
+            <NavLinkItem to="/admin/sms-templates" label="SMS Templates" icon={UserRoundCog} />
+        </NavSubMenu>
+    );
+}
+
+function EmailSubMenu() {
+    const [isExpanded, setIsExpanded] = useState(false);
+
+    return (
+        <NavSubMenu
+            label="Email"
+            icon={UserRoundCog}
+            isExpanded={isExpanded}
+            onToggle={() => setIsExpanded((s) => !s)}
+        >
+            <NavLinkItem to={adminNotificationsEmailConfigRoute} label="Email Configuration" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationsEmailTemplatesRoute} label="Email Templates" icon={UserRoundCog} />
+        </NavSubMenu>
+    );
+}
+
+function WhatsAppSubMenu() {
+    const [isExpanded, setIsExpanded] = useState(false);
+
+    return (
+        <NavSubMenu
+            label="WhatsApp"
+            icon={UserRoundCog}
+            isExpanded={isExpanded}
+            onToggle={() => setIsExpanded((s) => !s)}
+        >
+            <NavLinkItem to="/admin/whatsapp-config-settings" label="WhatsApp Configuration" icon={UserRoundCog} />
+            <NavLinkItem to="/admin/whatsapp-templates" label="WhatsApp Templates" icon={UserRoundCog} />
+        </NavSubMenu>
     );
 }
 
