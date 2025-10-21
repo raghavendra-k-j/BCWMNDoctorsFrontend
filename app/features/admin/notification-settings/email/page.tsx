@@ -194,17 +194,15 @@ function EmailTemplates() {
     return (
         <div className="space-y-4">
             <div className="flex items-end justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                    <h3 className="text-xl font-semibold mb-2">Email Templates</h3>
-                    <Field className="max-w-md">
-                        <FieldLabel>Search Templates</FieldLabel>
-                        <Input
-                            placeholder="Search templates by name or subject..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                    </Field>
-                </div>
+                <h3 className="text-xl font-semibold shrink-0">Email Templates</h3>
+                <Field className="flex-1 max-w-md">
+                    <FieldLabel>Search Templates</FieldLabel>
+                    <Input
+                        placeholder="Search templates by name or subject..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </Field>
                 <Button variant="success" className="shrink-0">
                     Add New Template
                 </Button>
