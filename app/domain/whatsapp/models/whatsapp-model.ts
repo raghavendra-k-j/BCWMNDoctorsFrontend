@@ -5,6 +5,7 @@ export interface WhatsappTemplate {
   useCase: string;
   status: string;
   message: string;
+  customVariables?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -13,9 +14,9 @@ export interface WhatsappTemplate {
 export const WhatsappUseCases = [
   { value: "appointment_reminder", label: "Appointment Reminder" },
   { value: "follow_up", label: "Follow Up" },
-  { value: "payment_confirmation", label: "Payment Confirmation" },
-  { value: "welcome_message", label: "Welcome Message" },
-  { value: "custom", label: "Custom" },
+  { value: "payment_reminder", label: "Payment Reminder" },
+  { value: "thank_you", label: "Thank You Message" },
+  { value: "feedback_request", label: "Feedback Request" },
 ];
 
 export const WhatsappStatuses = [

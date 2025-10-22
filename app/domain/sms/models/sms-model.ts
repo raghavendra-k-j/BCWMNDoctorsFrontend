@@ -1,15 +1,13 @@
-// domain/sms/models/sms-model.ts
-
 export interface SmsTemplate {
   id?: string;
   useCase: string;
   status: string;
   message: string;
+  variables?: string; // Added new field
   createdAt?: string;
   updatedAt?: string;
 }
 
-// Dropdown enums
 export const SmsUseCases = [
   { value: "appointment_reminder", label: "Appointment Reminder" },
   { value: "payment_confirmation", label: "Payment Confirmation" },

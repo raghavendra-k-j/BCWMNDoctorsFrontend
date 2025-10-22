@@ -1,3 +1,5 @@
+// features/admin/whatsapp-templates/WhatsappMessageCreate.tsx
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/ui/components/button";
@@ -27,6 +29,7 @@ export default function WhatsappMessageCreate() {
     useCase: "",
     status: "",
     message: "",
+    customVariables: "",
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [isLoading, setIsLoading] = useState(false);
@@ -194,6 +197,21 @@ export default function WhatsappMessageCreate() {
                   </p>
                 )}
               </div>
+            </div>
+
+            {/* Variables */}
+            <div>
+              <label className="block text-sm font-medium mb-2">Variables</label>
+              <Input
+                name="customVariables"
+                value={formData.customVariables || ""}
+                onChange={handleChange}
+                placeholder="Enter variables like {{name}}, {{date}} separated by commas"
+                className="w-full"
+              />
+              <p className="text-sm text-muted-foreground mt-1">
+                Example: {"{{patient_name}}, {{appointment_date}}"}
+              </p>
             </div>
 
             {/* Message */}

@@ -1,5 +1,3 @@
-// features/admin/sms-templates/SmsMessageCreate.tsx
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/ui/components/button";
@@ -24,12 +22,17 @@ export default function SmsMessageCreate() {
     useCase: "",
     status: "",
     message: "",
+    variables: "",
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isLoading, setIsLoading] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [touched, setTouched] = useState({ useCase: false, status: false, message: false });
+  const [touched, setTouched] = useState({
+    useCase: false,
+    status: false,
+    message: false,
+  });
 
   const validateField = (name: string, value: string): string => {
     switch (name) {
@@ -56,7 +59,9 @@ export default function SmsMessageCreate() {
     return !Object.values(newErrors).some((e) => e);
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
 
@@ -65,7 +70,9 @@ export default function SmsMessageCreate() {
     }
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleBlur = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
     setTouched((prev) => ({ ...prev, [name]: true }));
     setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
@@ -163,6 +170,22 @@ export default function SmsMessageCreate() {
                 </select>
                 {errors.status && <p className="text-sm text-destructive mt-1">{errors.status}</p>}
               </div>
+            </div>
+
+            {/* Variables */}
+            <div>
+              <label className="block text-sm font-medium mb-2">Variables</label>
+              <input
+                type="text"
+                name="variables"
+                value={formData.variables}
+                onChange={handleChange}
+                placeholder="Enter variables like {{name}}, {{date}} separated by commas"
+                className="w-full border border-input rounded-md px-3 py-2 text-sm"
+              />
+              <p className="text-sm text-muted-foreground mt-1">
+                Example: {"{{name}}"}, {"{{appointment_date}}"}
+              </p>
             </div>
 
             {/* Message */}
