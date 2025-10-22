@@ -1,13 +1,21 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/ui/components/button";
+import { SaveButton } from "@/features/shared/components/button/save-button";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Eye } from "lucide-react";
 import { toast } from "sonner";
-import { WhatsappUseCases, WhatsappStatuses } from "@/domain/whatsapp/services/whatsapp-message-service";
+import {
+  WhatsappUseCases,
+  WhatsappStatuses,
+  type WhatsappTemplate,
+} from "@/domain/whatsapp/models/whatsapp-model";
+import {
+  getWhatsappTemplate,
+  updateWhatsappTemplate,
+} from "@/domain/whatsapp/services/whatsapp-create-edit-service";
 
 interface FormErrors {
   useCase?: string;
@@ -19,20 +27,31 @@ export default function WhatsappMessageEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({ useCase: "", status: "", message: "" });
+  const [formData, setFormData] = useState<WhatsappTemplate>({
+    useCase: "",
+    status: "",
+    message: "",
+  });
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [touched, setTouched] = useState({ useCase: false, status: false, message: false });
+  const [touched, setTouched] = useState({
+    useCase: false,
+    status: false,
+    message: false,
+  });
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   useEffect(() => {
     async function fetchTemplate() {
       try {
-        const res = await fetch(`/api/whatsapp-templates/${id}`);
-        if (!res.ok) throw new Error("Failed to load template");
-        const data = await res.json();
-        setFormData({ useCase: data.useCase || "", status: data.status || "", message: data.message || "" });
+        if (!id) return;
+        const data = await getWhatsappTemplate(id);
+        setFormData({
+          useCase: data.useCase || "",
+          status: data.status || "",
+          message: data.message || "",
+        });
       } catch (err) {
         console.error(err);
         toast.error("Failed to load template");
@@ -40,7 +59,6 @@ export default function WhatsappMessageEdit() {
         setLoading(false);
       }
     }
-
     fetchTemplate();
   }, [id]);
 
@@ -52,7 +70,8 @@ export default function WhatsappMessageEdit() {
         return !value ? "Status is required" : "";
       case "message":
         if (!value.trim()) return "Message is required";
-        if (value.trim().length < 5) return "Message must be at least 5 characters";
+        if (value.trim().length < 5)
+          return "Message must be at least 5 characters";
         return "";
       default:
         return "";
@@ -69,16 +88,23 @@ export default function WhatsappMessageEdit() {
     return !Object.values(newErrors).some((e) => e);
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
     const { name, value } = e.target;
     setFormData((p) => ({ ...p, [name]: value }));
-
     if ((touched as any)[name]) {
       setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
     }
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleBlur = (
+    e: React.FocusEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
     const { name, value } = e.target;
     setTouched((p) => ({ ...p, [name]: true }));
     setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
@@ -94,22 +120,12 @@ export default function WhatsappMessageEdit() {
 
     setIsSaving(true);
     try {
-      const res = await fetch(`/api/whatsapp-templates/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      if (res.ok) {
-        toast.success("Template updated successfully");
-        navigate("/notification-settings/whatsapp/templates");
-      } else {
-        const err = await res.json();
-        toast.error(err.message || "Failed to update template");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("An unexpected error occurred");
+      if (!id) throw new Error("Missing template ID");
+      await updateWhatsappTemplate(id, formData);
+      toast.success("Template updated successfully");
+      navigate("/notification-settings/whatsapp/templates");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update template");
     } finally {
       setIsSaving(false);
     }
@@ -126,7 +142,12 @@ export default function WhatsappMessageEdit() {
 
   const closePreview = () => setIsPreviewOpen(false);
 
-  if (loading) return <div className="flex justify-center items-center h-96"><p>Loading...</p></div>;
+  if (loading)
+    return (
+      <div className="flex justify-center items-center h-96">
+        <p>Loading...</p>
+      </div>
+    );
 
   return (
     <>
@@ -134,11 +155,21 @@ export default function WhatsappMessageEdit() {
         <AdminHeaderContainer>
           <AdminPageTitle title="Edit WhatsApp Template" />
           <div className="flex items-center gap-3">
-            <Button type="button" variant="outline" onClick={previewTemplate} disabled={isSaving}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={previewTemplate}
+              disabled={isSaving}
+            >
               <Eye className="w-4 h-4 mr-2" />
               Preview
             </Button>
-            <SaveButton text={isSaving ? "Saving..." : "Save"} type="submit" loading={isSaving} disabled={isSaving} />
+            <SaveButton
+              text={isSaving ? "Saving..." : "Save"}
+              type="submit"
+              loading={isSaving}
+              disabled={isSaving}
+            />
           </div>
         </AdminHeaderContainer>
 
@@ -159,10 +190,16 @@ export default function WhatsappMessageEdit() {
                 >
                   <option value="">Select use case</option>
                   {WhatsappUseCases.map((uc) => (
-                    <option key={uc.value} value={uc.value}>{uc.label}</option>
+                    <option key={uc.value} value={uc.value}>
+                      {uc.label}
+                    </option>
                   ))}
                 </select>
-                {errors.useCase && <p className="text-sm text-destructive mt-1">{errors.useCase}</p>}
+                {errors.useCase && (
+                  <p className="text-sm text-destructive mt-1">
+                    {errors.useCase}
+                  </p>
+                )}
               </div>
 
               {/* Status */}
@@ -179,10 +216,16 @@ export default function WhatsappMessageEdit() {
                 >
                   <option value="">Select status</option>
                   {WhatsappStatuses.map((s) => (
-                    <option key={s.value} value={s.value}>{s.label}</option>
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
                   ))}
                 </select>
-                {errors.status && <p className="text-sm text-destructive mt-1">{errors.status}</p>}
+                {errors.status && (
+                  <p className="text-sm text-destructive mt-1">
+                    {errors.status}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -199,13 +242,17 @@ export default function WhatsappMessageEdit() {
                 placeholder="Enter WhatsApp message"
                 className="w-full h-40 border border-input rounded-md px-3 py-2 text-sm resize-vertical"
               />
-              {errors.message && <p className="text-sm text-destructive mt-1">{errors.message}</p>}
+              {errors.message && (
+                <p className="text-sm text-destructive mt-1">
+                  {errors.message}
+                </p>
+              )}
             </div>
           </div>
         </AdminScrollableContainer>
       </form>
 
-      {/* Full-width Preview Modal */}
+      {/* Preview Modal */}
       {isPreviewOpen && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
           <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
@@ -214,7 +261,9 @@ export default function WhatsappMessageEdit() {
               {formData.message}
             </div>
             <div className="mt-6 flex justify-end">
-              <Button onClick={closePreview} variant="outline">Close</Button>
+              <Button onClick={closePreview} variant="outline">
+                Close
+              </Button>
             </div>
           </div>
         </div>

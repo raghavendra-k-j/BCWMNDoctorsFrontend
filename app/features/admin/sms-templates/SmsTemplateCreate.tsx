@@ -1,6 +1,7 @@
+// features/admin/sms-templates/SmsMessageCreate.tsx
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Input } from "@/ui/components/input";
 import { Button } from "@/ui/components/button";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
@@ -8,7 +9,8 @@ import { AdminScrollableContainer } from "@/features/shared/components/admin-con
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Eye } from "lucide-react";
 import { toast } from "sonner";
-import { WhatsappUseCases, WhatsappStatuses } from "@/domain/whatsapp/services/whatsapp-message-service";
+import { SmsUseCases, SmsStatuses } from "@/domain/sms/models/sms-model";
+import { createSmsTemplate } from "@/domain/sms/services/sms-create-edit-service";
 
 interface FormErrors {
   useCase?: string;
@@ -16,7 +18,7 @@ interface FormErrors {
   message?: string;
 }
 
-export default function WhatsappMessageCreate() {
+export default function SmsMessageCreate() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     useCase: "",
@@ -37,7 +39,7 @@ export default function WhatsappMessageCreate() {
         return !value ? "Status is required" : "";
       case "message":
         if (!value.trim()) return "Message is required";
-        if (value.trim().length < 5) return "Message must be at least 5 characters";
+        if (value.trim().length < 3) return "Message must be at least 3 characters";
         return "";
       default:
         return "";
@@ -71,8 +73,8 @@ export default function WhatsappMessageCreate() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     setTouched({ useCase: true, status: true, message: true });
+
     if (!validateForm()) {
       toast.error("Please fix validation errors before submitting");
       return;
@@ -80,22 +82,11 @@ export default function WhatsappMessageCreate() {
 
     setIsLoading(true);
     try {
-      const res = await fetch("/api/whatsapp-templates", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      if (res.ok) {
-        toast.success("WhatsApp message template created");
-        navigate("/notification-settings/whatsapp/templates");
-      } else {
-        const err = await res.json();
-        toast.error(err.message || "Failed to create template");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("An unexpected error occurred");
+      await createSmsTemplate(formData);
+      toast.success("SMS message template created");
+      navigate("/notification-settings/sms/templates");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to create template");
     } finally {
       setIsLoading(false);
     }
@@ -116,7 +107,7 @@ export default function WhatsappMessageCreate() {
     <>
       <form onSubmit={handleSubmit} className="h-full flex flex-col w-full">
         <AdminHeaderContainer>
-          <AdminPageTitle title="New WhatsApp Template" />
+          <AdminPageTitle title="New SMS Template" />
           <div className="flex items-center gap-3">
             <Button type="button" variant="outline" onClick={previewTemplate} disabled={isLoading}>
               <Eye className="w-4 h-4 mr-2" />
@@ -142,8 +133,10 @@ export default function WhatsappMessageCreate() {
                   className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm"
                 >
                   <option value="">Select use case</option>
-                  {WhatsappUseCases.map((uc) => (
-                    <option key={uc.value} value={uc.value}>{uc.label}</option>
+                  {SmsUseCases.map((uc) => (
+                    <option key={uc.value} value={uc.value}>
+                      {uc.label}
+                    </option>
                   ))}
                 </select>
                 {errors.useCase && <p className="text-sm text-destructive mt-1">{errors.useCase}</p>}
@@ -162,8 +155,10 @@ export default function WhatsappMessageCreate() {
                   className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm"
                 >
                   <option value="">Select status</option>
-                  {WhatsappStatuses.map((s) => (
-                    <option key={s.value} value={s.value}>{s.label}</option>
+                  {SmsStatuses.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
                   ))}
                 </select>
                 {errors.status && <p className="text-sm text-destructive mt-1">{errors.status}</p>}
@@ -180,7 +175,7 @@ export default function WhatsappMessageCreate() {
                 value={formData.message}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                placeholder="Enter WhatsApp message"
+                placeholder="Enter SMS message"
                 className="w-full h-40 border border-input rounded-md px-3 py-2 text-sm resize-vertical"
               />
               {errors.message && <p className="text-sm text-destructive mt-1">{errors.message}</p>}
@@ -189,16 +184,18 @@ export default function WhatsappMessageCreate() {
         </AdminScrollableContainer>
       </form>
 
-      {/* Full-width Preview Modal */}
+      {/* Preview Modal */}
       {isPreviewOpen && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
           <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
-            <h2 className="text-lg font-semibold mb-3">WhatsApp Preview</h2>
+            <h2 className="text-lg font-semibold mb-3">SMS Preview</h2>
             <div className="text-gray-700 whitespace-pre-wrap border p-4 rounded-md bg-gray-50">
               {formData.message}
             </div>
             <div className="mt-6 flex justify-end">
-              <Button onClick={closePreview} variant="outline">Close</Button>
+              <Button onClick={closePreview} variant="outline">
+                Close
+              </Button>
             </div>
           </div>
         </div>
