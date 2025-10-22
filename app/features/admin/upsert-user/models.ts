@@ -23,5 +23,6 @@ export type UpsertUserData = {
 };
 
 export type UpsertFormCallbacks = {
-    onSave: (data: UpsertUserData) => Promise<void>;
+    onSave: (data: UpsertUserData) => void;
+    onLoadFreshUserDetails: (userDetails: UserDetails) => void;
 };

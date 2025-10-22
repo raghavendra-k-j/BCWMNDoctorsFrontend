@@ -66,10 +66,10 @@ export async function updateUser(req: UpdateUserReq): Promise<ResEither<AppError
     return ResEither.data(undefined);
 }
 
-export async function getUserDetailById(req: { userId: UserId }): Promise<ResEither<AppError, UserDetails>> {
+export async function getUserDetailById(userId: UserId): Promise<ResEither<AppError, UserDetails>> {
     try {
         await new Promise(resolve => setTimeout(resolve, 500));
-        const userJson = usersListJson.find(u => u.id === req.userId);
+        const userJson = usersListJson.find(u => u.id === userId);
         if (!userJson) {
             return ResEither.error(AppError.fromAny(new Error("User not found")));
         }

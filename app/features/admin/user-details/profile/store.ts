@@ -1,9 +1,20 @@
-import { makeObservable } from "mobx";
+import { makeObservable, observable } from "mobx";
 
-export class ProfileStore {
+export class UserDetailsProfileStore {
+
+    isEditMode: boolean = false;
+
     constructor() {
         makeObservable(this, {
-            // Add observable properties here
+            isEditMode: observable,
         });
+    }
+
+    enterEditMode() {
+        this.isEditMode = true;
+    }
+
+    exitEditMode() {
+        this.isEditMode = false;
     }
 }

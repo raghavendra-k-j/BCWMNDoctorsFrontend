@@ -57,7 +57,7 @@ const adminUserManagementRoutes = [
         route(":userId", "./features/admin/user-details/layout.tsx", [
             index("./features/admin/user-details/redirect.tsx"),
             route("profile", "./features/admin/user-details/profile/page.tsx"),
-            route("availability", "./features/admin/user-details/consulation-time/page.tsx"),
+            route("availability", "./features/admin/user-details/consultation-time/page.tsx"),
         ]),
     ]),
 ];

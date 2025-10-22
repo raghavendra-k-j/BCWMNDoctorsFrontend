@@ -18,6 +18,8 @@ export type UserDetailsProps = {
     gender: Gender;
     profileUrl: string | null;
     doctorDetails: DoctorDetails | null;
+    statusReason: string | null;
+    statusUpdatedAt: Date | null;
     createdAt: Date;
     updatedBy: UserId;
     updatedAt: Date;
@@ -70,6 +72,8 @@ export class UserDetails {
     public readonly gender: Gender;
     public readonly profileUrl: string | null;
     public readonly doctorDetails: DoctorDetails | null = null;
+    public readonly statusReason: string | null;
+    public readonly statusUpdatedAt: Date | null;
     public readonly createdAt: Date;
     public readonly updatedBy: UserId;
     public readonly updatedAt: Date;
@@ -86,6 +90,8 @@ export class UserDetails {
         this.gender = props.gender;
         this.profileUrl = props.profileUrl;
         this.doctorDetails = props.doctorDetails;
+        this.statusReason = props.statusReason;
+        this.statusUpdatedAt = props.statusUpdatedAt;
         this.createdAt = props.createdAt;
         this.updatedBy = props.updatedBy;
         this.updatedAt = props.updatedAt;
@@ -104,6 +110,8 @@ export class UserDetails {
             gender: Gender.fromValue(json.gender),
             profileUrl: json.profileUrl,
             doctorDetails: json.doctorDetail ? DoctorDetails.fromJson(json.doctorDetail) : null,
+            statusReason: json.statusReason,
+            statusUpdatedAt: json.statusUpdatedAt ? new Date(json.statusUpdatedAt) : null,
             createdAt: new Date(json.createdAt),
             updatedBy: (json.updatedBy as UserId) || 1 as UserId,
             updatedAt: json.updatedAt ? new Date(json.updatedAt) : new Date(),

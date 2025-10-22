@@ -15,26 +15,22 @@ export default function RkjLearning() {
 }
 
 function PageInner() {
-    const [selectedImage, setSelectedImage] = useState<string>("");
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [croppedImage, setCroppedImage] = useState<string>("");
     const [dialogOpen, setDialogOpen] = useState(false);
 
     const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                setSelectedImage(e.target?.result as string);
-                setDialogOpen(true); // Open dialog when image is selected
-            };
-            reader.readAsDataURL(file);
+            setSelectedFile(file);
+            setDialogOpen(true); // Open dialog when image is selected
         }
     };
 
     const handleCropComplete = (blob: Blob) => {
         const croppedUrl = URL.createObjectURL(blob);
         setCroppedImage(croppedUrl);
-        setSelectedImage(""); // Reset selected image
+        setSelectedFile(null); // Reset selected file
     };
 
     return (
@@ -56,11 +52,9 @@ function PageInner() {
             <ImageCropperDialog
                 open={dialogOpen}
                 onOpenChange={setDialogOpen}
-                image={selectedImage}
+                image={selectedFile!}
                 aspectRatio={1}
                 onCropComplete={handleCropComplete}
-                title="Crop Your Image"
-                description="Adjust the cropping area and click the checkmark when satisfied."
             />
 
             {/* Cropped Result */}

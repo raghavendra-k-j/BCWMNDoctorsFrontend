@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
-import { ProfileStore } from "./store";
+import { UserDetailsProfileStore } from "./store";
 
-export const ProfileContext = createContext<ProfileStore | null>(null);
+export const UserDetailsProfileContext = createContext<UserDetailsProfileStore | null>(null);
 
-export const useProfileStore = () => {
-    const store = useContext(ProfileContext);
+export const useUserDetailsProfileStore = () => {
+    const store = useContext(UserDetailsProfileContext);
     if (!store) {
-        throw new Error("useProfileStore must be used within a ProfileContext.Provider");
+        throw new Error("useUserDetailsProfileStore must be used within a UserDetailsProfileContext.Provider");
     }
     return store;
 };

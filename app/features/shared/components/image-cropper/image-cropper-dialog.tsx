@@ -8,20 +8,17 @@ import {
     DialogTitle
 } from "@/ui/components/dialog"
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden"
-import { max } from "date-fns"
 import { Check, RotateCcw, RotateCw, ZoomIn, ZoomOut } from "lucide-react"
-import { useRef } from "react"
-import { Cropper, ImageRestriction, type CropperRef } from "react-advanced-cropper"
+import { useEffect, useRef, useState } from "react"
+import { Cropper, type CropperRef } from "react-advanced-cropper"
 import "react-advanced-cropper/dist/style.css"
 
 export interface ImageCropperDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
-    image: string
+    image: File | string
     aspectRatio?: number
     onCropComplete: (blob: Blob) => void
-    title?: string
-    description?: string
 }
 
 export function ImageCropperDialog({
@@ -31,10 +28,35 @@ export function ImageCropperDialog({
     aspectRatio = 1,
     onCropComplete,
 }: ImageCropperDialogProps) {
-    const cropperRef = useRef<CropperRef>(null)
+    const cropperRef = useRef<CropperRef>(null);
+    const [isCropping, setIsCropping] = useState(false);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (open) {
+            setErrorMessage(null)
+        }
+    }, [open]);
+
+    useEffect(() => {
+        if (image) {
+            if (image instanceof File) {
+                const url = URL.createObjectURL(image)
+                setImageUrl(url)
+                return () => {
+                    URL.revokeObjectURL(url)
+                }
+            } else {
+                setImageUrl(image)
+            }
+        }
+    }, [image]);
 
     const handleDone = async () => {
         if (cropperRef.current) {
+            setErrorMessage(null)
+            setIsCropping(true)
             try {
                 const canvas = cropperRef.current.getCanvas()
                 if (canvas) {
@@ -44,13 +66,18 @@ export function ImageCropperDialog({
                                 onCropComplete(blob)
                                 onOpenChange(false)
                             }
+                            setIsCropping(false)
                         },
                         "image/jpeg",
                         0.9
                     )
+                } else {
+                    setIsCropping(false)
                 }
             } catch (error) {
                 console.error("Failed to crop image:", error)
+                setErrorMessage("Oops! Something went wrong while cropping your image. Please try again.")
+                setIsCropping(false)
             }
         }
     }
@@ -88,7 +115,7 @@ export function ImageCropperDialog({
                 <div className="flex-1 border border-default rounded overflow-hidden">
                     <Cropper
                         ref={cropperRef}
-                        src={image}
+                        src={imageUrl || ""}
                         className="w-full h-full"
                         style={{ maxHeight: "100%" }}
                         stencilProps={{
@@ -102,27 +129,32 @@ export function ImageCropperDialog({
                         }}
                     />
                 </div>
+                {errorMessage && (
+                    <div className="border border-destructive text-destructive text-sm p-2 rounded line-clamp-2">
+                        {errorMessage}
+                    </div>
+                )}
 
                 <div className="flex flex-row justify-between items-center">
                     <ButtonGroup>
-                        <Button onClick={handleZoomOut} variant="outline" size="icon" title="Zoom Out">
+                        <Button onClick={handleZoomOut} variant="outline" size="icon" title="Zoom Out" disabled={isCropping}>
                             <ZoomOut className="size-4" />
                         </Button>
-                        <Button onClick={handleZoomIn} variant="outline" size="icon" title="Zoom In">
+                        <Button onClick={handleZoomIn} variant="outline" size="icon" title="Zoom In" disabled={isCropping}>
                             <ZoomIn className="size-4" />
                         </Button>
-                        <Button onClick={handleRotateLeft} variant="outline" size="icon" title="Rotate Left">
+                        <Button onClick={handleRotateLeft} variant="outline" size="icon" title="Rotate Left" disabled={isCropping}>
                             <RotateCcw className="size-4" />
                         </Button>
-                        <Button onClick={handleRotateRight} variant="outline" size="icon" title="Rotate Right">
+                        <Button onClick={handleRotateRight} variant="outline" size="icon" title="Rotate Right" disabled={isCropping}>
                             <RotateCw className="size-4" />
                         </Button>
                     </ButtonGroup>
                     <div className="flex flex-row gap-2">
-                        <Button variant="outline" onClick={handleCancel}>
+                        <Button variant="outline" onClick={handleCancel} disabled={isCropping}>
                             Cancel
                         </Button>
-                        <Button onClick={handleDone}>
+                        <Button onClick={handleDone} loading={isCropping}>
                             Done
                             <Check className="size-4" />
                         </Button>

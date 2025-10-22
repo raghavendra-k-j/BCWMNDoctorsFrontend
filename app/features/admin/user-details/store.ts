@@ -7,53 +7,36 @@ import { makeObservable, observable, runInAction } from "mobx";
 
 export class AdminUserDetailsStore {
     userId: UserId;
-    userState: DataState<UserDetails> = DataState.init();
-    editMode: boolean = false;
+    userDetailState: DataState<UserDetails> = DataState.init();
 
     constructor({ userId }: { userId: UserId }) {
         this.userId = userId;
-
         makeObservable(this, {
-            userState: observable.ref,
-            editMode: observable,
+            userDetailState: observable.ref,
         });
-
-        this.loadUserDetail();
     }
 
-    get userDetail(): UserDetails | null {
-        return this.userState.value || null;
+    get userDetails(): UserDetails {
+        return this.userDetailState.value!;
     }
 
     async loadUserDetail() {
         try {
             runInAction(() => {
-                this.userState = DataState.loading();
+                this.userDetailState = DataState.loading();
             });
 
             const result = (await getUserDetailById({ userId: this.userId })).getOrThrow();
 
             runInAction(() => {
-                this.userState = DataState.data(result);
+                this.userDetailState = DataState.data(result);
             });
         }
         catch (error) {
             const appError = AppError.fromAny(error);
             runInAction(() => {
-                this.userState = DataState.error(appError);
+                this.userDetailState = DataState.error(appError);
             });
         }
-    }
-
-    enterEditMode() {
-        runInAction(() => {
-            this.editMode = true;
-        });
-    }
-
-    exitEditMode() {
-        runInAction(() => {
-            this.editMode = false;
-        });
     }
 }

@@ -1,251 +1,232 @@
-import { AppError } from "@/core/error/app-error";
-import { UpdateUserReq } from "@/domain/usermgmt/models/update-user-models";
-import { updateUser } from "@/domain/usermgmt/services/users-service";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { UpsertUserForm } from "@/features/admin/upsert-user/form";
-import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
-import { toast } from "sonner";
-import { useAdminUserDetailsStore } from "../context";
-import { ProfileContext } from "./context";
-import { ProfileStore } from "./store";
-import { Center } from "@/ui/components/center";
-import { Spinner } from "@/ui/components/spinner";
-import { EasyRetriableErrorState } from "@/features/shared/components/states/easy-retriable-error-state";
-import { Button } from "@/ui/components/button";
-import { Edit, X } from "lucide-react";
-import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
-import { PanelCard } from "@/features/shared/components/card/panel-card";
+import { formatDate } from "@/core/utils/date-fmt";
+import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
+import { UserStatusBadge } from "@/features/shared/components/badges/user-status-badge";
+import {
+    DetailPanelCard,
+    DetailPanelContent,
+    DetailPanelHeader,
+    DetailPanelTitle,
+} from "@/features/shared/components/card/detail-panel-card";
 import { Avatar } from "@/ui/components/avatar/avatar";
+import { Button } from "@/ui/components/button/button";
+import {
+    ActionPopover,
+    ActionPopoverGroup,
+    ActionPopoverItem,
+} from "@/ui/components/popover/action-popover";
+import { clsx } from "clsx";
+import { ChevronDownIcon } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useRef, type ReactNode } from "react";
+import { UpsertUserForm } from "../../upsert-user/form";
+import type { UpsertFormCallbacks, UpsertFormData, UpsertUserData } from "../../upsert-user/models";
+import { useAdminUserDetailsStore } from "../context";
+import { UserDetailsProfileContext, useUserDetailsProfileStore } from "./context";
+import { UserDetailsProfileStore } from "./store";
 
 export default function ProfilePage() {
-    const storeRef = useRef<ProfileStore | null>(null);
+    const storeRef = useRef<UserDetailsProfileStore | null>(null);
 
     if (!storeRef.current) {
-        storeRef.current = new ProfileStore();
+        storeRef.current = new UserDetailsProfileStore();
     }
+    const store = storeRef.current;
 
     return (
-        <ProfileContext.Provider value={storeRef.current}>
-            <PageInner />
-        </ProfileContext.Provider>
+        <UserDetailsProfileContext.Provider value={store}>
+            <Observer>
+                {() => {
+                    if (store.isEditMode) {
+                        return <EditModePageInner />;
+                    }
+                    return <ViewModePageInner />;
+                }}
+            </Observer>
+        </UserDetailsProfileContext.Provider>
     );
 }
 
-function PageInner() {
-    const parentStore = useAdminUserDetailsStore();
-    const formStoreRef = useRef<any>(null);
+function EditModePageInner() {
+    const store = useAdminUserDetailsStore();
+    const profileStore = useUserDetailsProfileStore();
 
-    const handleEdit = () => {
-        parentStore.enterEditMode();
-    };
+    const data: UpsertFormData = { userDetails: store.userDetails };
 
-    const handleCancel = () => {
-        parentStore.exitEditMode();
-    };
-
-    const handleSave = async () => {
-        if (formStoreRef.current) {
-            await formStoreRef.current.submitForm();
-        }
-    };
-
-    const handleFormSave = async (data: any) => {
-        try {
-            const req = new UpdateUserReq({
-                userId: parentStore.userId,
-                firstName: data.firstName,
-                lastName: data.lastName,
-                username: data.username,
-                email: data.email,
-                mobile: data.phone,
-                gender: data.gender,
-                roleId: data.role.id,
-                speciality: data.speciality || null,
-                qualification: data.qualification || null,
-                registrationNo: data.registrationNo || null,
-                careerStartDate: data.careerStartDate || null,
-            });
-
-            (await updateUser(req)).getOrThrow();
-            toast.success("User profile updated successfully!");
-
-            // Reload user details and exit edit mode
-            await parentStore.loadUserDetail();
-            parentStore.exitEditMode();
-        }
-        catch (error) {
-            const appError = AppError.fromAny(error);
-            toast.error(appError.message);
-            throw error;
+    const callbacks: UpsertFormCallbacks = {
+        onSave: async (data: UpsertUserData) => {
+            profileStore.exitEditMode();
         }
     };
 
     return (
-        <Observer>
-            {() => {
-                if (parentStore.userState.isLoading) {
-                    return (
-                        <Center className="h-full">
-                            <Spinner />
-                        </Center>
-                    );
-                }
+        <AdminFixedContainer>
+            <AdminSubAppBar>
+                <AdminSubAppBarTitle>Edit Profile</AdminSubAppBarTitle>
+                <AdminSubAppBarActions>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => profileStore.exitEditMode()}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        size="sm"
+                        onClick={() => profileStore.exitEditMode()}
+                    >
+                        Save
+                    </Button>
+                </AdminSubAppBarActions>
+            </AdminSubAppBar>
+            <AdminScrollableContainer>
+                <UpsertUserForm
+                    data={data}
+                    callbacks={callbacks}
+                />
+            </AdminScrollableContainer>
+        </AdminFixedContainer>
+    );
+}
 
-                if (parentStore.userState.isError) {
-                    return (
-                        <Center className="h-full">
-                            <EasyRetriableErrorState
-                                error={AppError.fromAny(parentStore.userState.error)}
-                                onClickRetry={() => parentStore.loadUserDetail()}
-                            />
-                        </Center>
-                    );
-                }
 
-                if (!parentStore.userDetail) {
-                    return <div>No user data available</div>;
-                }
+function ViewModePageInner() {
+    const store = useAdminUserDetailsStore();
+    const userDetails = store.userDetails;
 
-                return (
-                    <div className="flex flex-col h-full">
-                        {/* Action Bar */}
-                        <div className="flex justify-end items-center px-6 py-4 border-b bg-surface border-default">
-                            {parentStore.editMode ? (
-                                <div className="flex gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={handleCancel}
-                                    >
-                                        <X className="w-4 h-4 mr-2" />
-                                        Cancel
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        onClick={handleSave}
-                                    >
-                                        Save Changes
-                                    </Button>
-                                </div>
-                            ) : (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={handleEdit}
-                                >
-                                    <Edit className="w-4 h-4 mr-2" />
-                                    Edit Profile
-                                </Button>
-                            )}
+    return (
+        <AdminScrollableContainer>
+            <div className="space-y-4 p-4">
+                <ProfileHeaderView />
+                {userDetails.doctorDetails && <ProfessionalInformationView />}
+            </div>
+        </AdminScrollableContainer>
+    );
+}
+
+function ProfileHeaderView() {
+    const store = useAdminUserDetailsStore();
+    const profileStore = useUserDetailsProfileStore();
+    const userDetails = store.userDetails;
+
+    return (
+        <DetailPanelCard>
+            <DetailPanelContent className="p-6 flex flex-col md:flex-row gap-6">
+                <div className="flex-shrink-0 flex justify-center md:justify-start">
+                    <Avatar
+                        id={userDetails.id.toString()}
+                        name={userDetails.fullName}
+                        imageUrl={userDetails.profileUrl || undefined}
+                        className="size-64 rounded-lg border-2 border-default object-cover"
+                        textSizeClass="text-7xl"
+                    />
+                </div>
+                <div className="flex-1 min-w-0 flex flex-col gap-6">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                        <div className="flex flex-col">
+                            <h1 className="text-xl font-semibold text-default truncate">
+                                {userDetails.fullName}
+                            </h1>
+                            <div className="flex flex-wrap items-center gap-2 text-sm text-secondary mt-1 md:mt-0">
+                                <span>{userDetails.role.name}</span>
+                            </div>
                         </div>
-
-                        {/* Content */}
-                        <AdminScrollableContainer>
-                            {parentStore.editMode ? (
-                                <UpsertUserForm
-                                    data={{
-                                        userDetails: parentStore.userDetail,
-                                    }}
-                                    callbacks={{
-                                        onSave: handleFormSave
-                                    }}
-                                    onStoreReady={(store) => {
-                                        formStoreRef.current = store;
-                                    }}
-                                />
-                            ) : (
-                                <ProfileViewMode userDetail={parentStore.userDetail} />
-                            )}
-                        </AdminScrollableContainer>
+                        <div className="flex flex-wrap gap-2 mt-2 md:mt-0">
+                            <Button variant="outline" size="sm" onClick={() => profileStore.enterEditMode()}>
+                                Edit Profile
+                            </Button>
+                            <ActionPopover
+                                trigger={
+                                    <Button variant="outline" size="sm">
+                                        More Actions
+                                        <ChevronDownIcon className="size-4" />
+                                    </Button>
+                                }
+                            >
+                                <ActionPopoverGroup>
+                                    <ActionPopoverItem
+                                        label={
+                                            userDetails.status.isActive
+                                                ? "Deactivate Account"
+                                                : "Activate Account"
+                                        }
+                                    />
+                                    <ActionPopoverItem
+                                        label="Delete Account"
+                                        variant="destructive"
+                                    />
+                                </ActionPopoverGroup>
+                            </ActionPopover>
+                        </div>
                     </div>
-                );
-            }}
-        </Observer>
-    );
-}
-
-function ProfileViewMode({ userDetail }: { userDetail: UserDetails }) {
-    return (
-        <div className="grid grid-cols-12 gap-6 p-6">
-            {/* Profile Picture */}
-            <div className="col-span-3">
-                <PanelCard className="px-6 py-4">
-                    <h3 className="text-lg font-semibold mb-4">Profile Picture</h3>
-                    <div className="flex flex-col items-center">
-                        <Avatar
-                            id={userDetail.id.toString()}
-                            name={userDetail.fullName}
-                            imageUrl={userDetail.profileUrl}
-                            sizeClass="w-32 h-32"
-                            textSizeClass="text-4xl"
-                            className="rounded border-2 border-default"
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <DataItem label="First Name" value={userDetails.firstName} />
+                        <DataItem label="Last Name" value={userDetails.lastName} />
+                        <DataItem label="Username" value={userDetails.username} />
+                        <DataItem label="Gender" value={userDetails.gender.label} />
+                        <DataItem label="Phone" value={userDetails.phone?.formatted} />
+                        <DataItem label="Email" value={userDetails.email} />
+                        <DataItem label="Role" value={userDetails.role.name} />
+                        <DataItem
+                            label="Status"
+                            value={<UserStatusBadge status={userDetails.status} />}
                         />
+                        {userDetails.statusReason && (
+                            <DataItem label="Status Reason" value={userDetails.statusReason} />
+                        )}
                     </div>
-                </PanelCard>
-            </div>
-
-            {/* User Information */}
-            <div className="col-span-9 space-y-6">
-                {/* Basic Information */}
-                <PanelCard className="px-6 py-6">
-                    <h3 className="text-lg font-semibold mb-4">Basic Information</h3>
-                    <div className="grid grid-cols-12 gap-6">
-                        <DataField label="Full Name" value={userDetail.fullName} className="col-span-4" />
-                        <DataField label="Username" value={userDetail.username} className="col-span-4" />
-                        <DataField label="Gender" value={userDetail.gender.label} className="col-span-4" />
-                        <DataField label="Email" value={userDetail.email} className="col-span-4" />
-                        <DataField label="Phone" value={userDetail.phone?.number || "N/A"} className="col-span-4" />
-                        <DataField label="Role" value={userDetail.role.name} className="col-span-4" />
-                    </div>
-                </PanelCard>
-
-                {/* Professional Information - Only for Doctors */}
-                {userDetail.doctorDetails && (
-                    <PanelCard className="px-6 py-6">
-                        <h3 className="text-lg font-semibold mb-4">Professional Information</h3>
-                        <div className="grid grid-cols-12 gap-6">
-                            <DataField
-                                label="Qualification"
-                                value={userDetail.doctorDetails.qualification}
-                                className="col-span-4"
-                            />
-                            <DataField
-                                label="Speciality"
-                                value={userDetail.doctorDetails.speciality}
-                                className="col-span-4"
-                            />
-                            <DataField
-                                label="Registration Number"
-                                value={userDetail.doctorDetails.registrationNo}
-                                className="col-span-4"
-                            />
-                            <DataField
-                                label="Career Start Date"
-                                value={userDetail.doctorDetails.careerStartDate.toLocaleDateString()}
-                                className="col-span-4"
-                            />
-                            <DataField
-                                label="Experience"
-                                value={`${userDetail.doctorDetails.yearsOfExperience} years`}
-                                className="col-span-4"
-                            />
-                        </div>
-                    </PanelCard>
-                )}
-            </div>
-        </div>
+                </div>
+            </DetailPanelContent>
+        </DetailPanelCard>
     );
 }
 
-function DataField({ label, value, className }: { label: string; value: string; className?: string }) {
+function ProfessionalInformationView({ className }: { className?: string }) {
+    const store = useAdminUserDetailsStore();
+    const userDetail = store.userDetails;
+    const doctorDetails = userDetail.doctorDetails!;
+
     return (
-        <div className={className}>
-            <label className="text-sm font-medium block mb-1 text-secondary">
+        <DetailPanelCard className={className}>
+            <DetailPanelHeader>
+                <DetailPanelTitle>Professional Information</DetailPanelTitle>
+            </DetailPanelHeader>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 p-4">
+                <DataItem label="Qualifications" value={doctorDetails.qualification} />
+                <DataItem label="Specialities" value={doctorDetails.speciality} />
+                <DataItem
+                    label="Registration Number"
+                    value={doctorDetails.registrationNo}
+                />
+                <DataItem
+                    label="Career Start Date"
+                    value={formatDate(doctorDetails.careerStartDate)}
+                />
+                <DataItem
+                    label="Experience"
+                    value={`${doctorDetails.yearsOfExperience} years`}
+                />
+            </div>
+        </DetailPanelCard>
+    );
+}
+
+function DataItem({
+    label,
+    value,
+    valueClassName,
+}: {
+    label: ReactNode;
+    value: ReactNode;
+    valueClassName?: string;
+}) {
+    return (
+        <div>
+            <label className="text-sm font-medium block text-secondary">
                 {label}
             </label>
-            <p className="text-base text-default">
-                {value}
+            <p className={clsx("text-base text-default break-words", valueClassName)}>
+                {value == null || value === "" ? "-" : value}
             </p>
         </div>
     );

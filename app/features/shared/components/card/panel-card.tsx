@@ -22,6 +22,58 @@ const PanelCard = React.forwardRef<HTMLDivElement, PanelCardProps>(
     }
 )
 
-PanelCard.displayName = "PanelCard"
+const PanelHeader = React.forwardRef<HTMLDivElement, PanelCardProps>(
+    ({ className, asChild = false, ...props }, ref) => {
+        const Comp = asChild ? Slot : "div"
+        return (
+            <Comp
+                ref={ref}
+                className={cn(
+                    "flex flex-col",
+                    className
+                )}
+                {...props}
+            />
+        )
+    }
+)
 
-export { PanelCard }
+PanelHeader.displayName = "PanelHeader"
+
+const PanelTitle = React.forwardRef<HTMLHeadingElement, PanelCardProps>(
+    ({ className, asChild = false, ...props }, ref) => {
+        const Comp = asChild ? Slot : "h3"
+        return (
+            <Comp
+                ref={ref}
+                className={cn(
+                    "text-base-p font-semibold leading-none tracking-tight text-default",
+                    className
+                )}
+                {...props}
+            />
+        )
+    }
+)
+
+PanelTitle.displayName = "PanelTitle"
+
+const PanelDescription = React.forwardRef<HTMLParagraphElement, PanelCardProps>(
+    ({ className, asChild = false, ...props }, ref) => {
+        const Comp = asChild ? Slot : "p"
+        return (
+            <Comp
+                ref={ref}
+                className={cn(
+                    "text-sm text-secondary",
+                    className
+                )}
+                {...props}
+            />
+        )
+    }
+)
+
+PanelDescription.displayName = "PanelDescription"
+
+export { PanelCard, PanelHeader, PanelTitle, PanelDescription }
