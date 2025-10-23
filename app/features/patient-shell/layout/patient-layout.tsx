@@ -8,8 +8,7 @@ export function PatientLayout() {
     if (!sessionStore.isLoggedIn) {
         return (<Navigate to={getPatientLoginPath()} replace />);
     }
-    return (<div>
+    return (
         <PatientLayoutAppbar />
-        <Outlet />
-    </div>);
+    );
 }

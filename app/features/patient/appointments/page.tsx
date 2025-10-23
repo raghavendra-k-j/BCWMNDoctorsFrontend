@@ -17,13 +17,10 @@ export default function PatientAppointmentsPage() {
   return (
     <AppointmentContext.Provider value={storeRef.current}>
       <AdminFixedMain>
-        <div>
-          This is header
-        </div>
-        {/* <AppointmentHeader />  */}
-        {/* <AdminDataTableContainer>
+        <AppointmentHeader />
+        <AdminDataTableContainer>
           <AppointmentsTable />
-        </AdminDataTableContainer> */}
+        </AdminDataTableContainer>
       </AdminFixedMain>
     </AppointmentContext.Provider>
   );
