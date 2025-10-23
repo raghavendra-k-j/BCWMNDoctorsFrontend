@@ -1,20 +1,21 @@
-import { AppointmentSlot } from "./appointment-slot";
-import { AppointmentPaymentStatus } from "./appointment-payment-status";
-import { AppointmentStatus } from "./appointment-status";
-import { PatientBase } from "@/domain/common/models/patient-base";
-import { DoctorBase } from "@/domain/common/models/doctor-base";
-import { ConsultationType } from "./consultation-type";
-import { AdminActor } from "@/domain/common/models/actor";
 import type { JsonObject } from "@/core/types/json";
+import { AdminActor } from "@/domain/common/models/actor";
+import { DoctorBase } from "@/domain/common/models/doctor-base";
+import { PatientBase } from "@/domain/common/models/patient-base";
+import { PaymentStatus } from "@/domain/payments/models/payment-status";
+import { AppointmentSlot } from "./appointment-slot";
+import { AppointmentStatus } from "./appointment-status";
+import { ConsultationSpecialty } from "./consultation-specialty";
 
 export type AppointmentDetailsProps = {
     id: number;
+    code: string;
     patient: PatientBase;
     doctor: DoctorBase;
     appointmentSlot: AppointmentSlot;
-    paymentStatus: AppointmentPaymentStatus;
+    paymentStatus: PaymentStatus;
     status: AppointmentStatus;
-    consultationType: ConsultationType;
+    consultationSpecialty: ConsultationSpecialty;
     reason: string;
     symptoms: string | null;
     creator: AdminActor;
@@ -25,12 +26,13 @@ export type AppointmentDetailsProps = {
 
 export class AppointmentDetails {
     public readonly id: number;
+    public readonly code: string;
     public readonly patient: PatientBase;
     public readonly doctor: DoctorBase;
     public readonly appointmentSlot: AppointmentSlot;
-    public readonly paymentStatus: AppointmentPaymentStatus;
+    public readonly paymentStatus: PaymentStatus;
     public readonly status: AppointmentStatus;
-    public readonly consultationType: ConsultationType;
+    public readonly consultationSpecialty: ConsultationSpecialty;
     public readonly reason: string;
     public readonly symptoms: string | null;
     public readonly creator: AdminActor;
@@ -40,12 +42,13 @@ export class AppointmentDetails {
 
     constructor(props: AppointmentDetailsProps) {
         this.id = props.id;
+        this.code = props.code;
         this.patient = props.patient;
         this.doctor = props.doctor;
         this.appointmentSlot = props.appointmentSlot;
         this.paymentStatus = props.paymentStatus;
         this.status = props.status;
-        this.consultationType = props.consultationType;
+        this.consultationSpecialty = props.consultationSpecialty;
         this.reason = props.reason;
         this.symptoms = props.symptoms;
         this.creator = props.creator;
@@ -57,12 +60,13 @@ export class AppointmentDetails {
     static fromJson(json: JsonObject): AppointmentDetails {
         return new AppointmentDetails({
             id: json.id,
+            code: json.code,
             patient: PatientBase.fromJson(json.patient),
             doctor: DoctorBase.fromJson(json.doctor),
             appointmentSlot: AppointmentSlot.fromJson(json.appointmentSlot),
-            paymentStatus: AppointmentPaymentStatus.fromValue(json.paymentStatus),
+            paymentStatus: PaymentStatus.fromValue(json.paymentStatus),
             status: AppointmentStatus.fromValue(json.status),
-            consultationType: ConsultationType.fromJSON(json.consultationType),
+            consultationSpecialty: ConsultationSpecialty.fromJson(json.consultationSpecialty),
             reason: json.reason,
             symptoms: json.symptoms,
             creator: AdminActor.fromJson(json.creator as JsonObject),

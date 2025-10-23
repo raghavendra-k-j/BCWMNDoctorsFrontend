@@ -1,6 +1,10 @@
 import type { JsonObject } from "@/core/types/json";
 import { Slot } from "./slot";
 
+/* 
+Class to hold the data and slot of the appointment.
+*/
+
 export class AppointmentSlot {
     date: Date;
     slot: Slot;
@@ -12,8 +16,8 @@ export class AppointmentSlot {
 
     static fromJson(json: JsonObject): AppointmentSlot {
         return new AppointmentSlot({
-            date: new Date(json.date as string),
-            slot: Slot.fromJson(json.slot as JsonObject)
+            date: new Date(json.date),
+            slot: Slot.fromJson(json.slot)
         });
     }
 }

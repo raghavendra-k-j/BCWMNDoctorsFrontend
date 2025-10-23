@@ -1,13 +1,13 @@
 import { AppError } from "@/core/error/app-error";
+import { AppointmentStatus } from "@/domain/appointment/models/appointment-status";
 import { QueryAppointmentsReq, QueryAppointmentsRes } from "@/domain/appointment/models/query-appointments-models";
 import { queryAppointments } from "@/domain/appointment/services/appointment-service";
-import { AppointmentPaymentStatus } from "@/domain/appointment/models/appointment-payment-status";
-import { AppointmentStatus } from "@/domain/appointment/models/appointment-status";
-import { DataState } from "@/ui/utils/data-state";
+import type { PaymentStatus } from "@/domain/payments/models/payment-status";
+import { routeAppointmentDetailById } from "@/features/shared/utils/appointment-routes";
 import { debounce } from "@/features/shared/utils/debounce";
+import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
-import { routeAppointmentDetailById } from "@/features/shared/utils/appointment-routes";
 
 type AppointmentsListStoreProps = {
     navigate: NavigateFunction;
@@ -15,7 +15,7 @@ type AppointmentsListStoreProps = {
 
 export class AppointmentsListStore {
     navigate: NavigateFunction;
-    paymentStatus: AppointmentPaymentStatus | null = null;
+    paymentStatus: PaymentStatus | null = null;
     status: AppointmentStatus | null = null;
     searchQuery: string = '';
     currentPage: number = 1;
@@ -50,7 +50,7 @@ export class AppointmentsListStore {
         return this.appointmentsState.value.items;
     }
 
-    changePaymentStatus(paymentStatus: AppointmentPaymentStatus | null) {
+    changePaymentStatus(paymentStatus: PaymentStatus | null) {
         this.paymentStatus = paymentStatus;
         this.currentPage = 1;
         this.loadAppointments();

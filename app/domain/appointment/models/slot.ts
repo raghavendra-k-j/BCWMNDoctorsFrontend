@@ -1,24 +1,28 @@
 import type { JsonObject } from "@/core/types/json";
-import type { Time } from "@/domain/common/types/time";
+import { TimeValue } from "@/domain/common/models/time-value";
+
+type SlotProps = {
+    id: number;
+    startTime: TimeValue;
+    endTime: TimeValue;
+}
 
 export class Slot {
-    id: number;
-    startTime: Time;
-    endTime: Time;
+    public readonly id: number;
+    public readonly startTime: TimeValue;
+    public readonly endTime: TimeValue;
 
-    constructor({ id, startTime, endTime }: { id: number; startTime: Time; endTime: Time }) {
-        this.id = id;
-        this.startTime = startTime;
-        this.endTime = endTime;
+    constructor(props: SlotProps) {
+        this.id = props.id;
+        this.startTime = props.startTime;
+        this.endTime = props.endTime;
     }
 
     static fromJson(json: JsonObject): Slot {
-        return new Slot(
-            { 
-                id: json.id as number,
-                startTime: { hours: json.startTime.hours, minutes: json.startTime.minutes },
-                endTime: { hours: json.endTime.hours, minutes: json.endTime.minutes }
-            }
-        );
+        return new Slot({
+            id: json.id,
+            startTime: TimeValue.from24Format(json.startTime),
+            endTime: TimeValue.from24Format(json.endTime),
+        });
     }
 }

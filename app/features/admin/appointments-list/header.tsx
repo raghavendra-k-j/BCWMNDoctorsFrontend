@@ -7,10 +7,10 @@ import { SelectList, SelectListItem } from "@/ui/components/select-list";
 import { Calendar } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useNavigate } from "react-router";
-import { AppointmentPaymentStatus } from "@/domain/appointment/models/appointment-payment-status";
 import { AppointmentStatus } from "@/domain/appointment/models/appointment-status";
 import { useAppointmentsListStore } from "./context";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
+import { PaymentStatus } from "@/domain/payments/models/payment-status";
 
 export function Header() {
     const store = useAppointmentsListStore();
@@ -44,10 +44,10 @@ function FilterByPaymentStatusPopover() {
     const store = useAppointmentsListStore();
 
     return (
-        <SelectList<AppointmentPaymentStatus>
+        <SelectList<PaymentStatus>
             dataSource={{
                 type: "sync",
-                options: AppointmentPaymentStatus.list
+                options: PaymentStatus.list
             }}
             selectedOptionKeys={store.paymentStatus ? new Set([store.paymentStatus.value]) : new Set()}
             onOptionsConfirmed={(keys) => {
@@ -55,7 +55,7 @@ function FilterByPaymentStatusPopover() {
                 if (keyArray.length === 0 || keyArray[0] === "null-payment-status") {
                     store.changePaymentStatus(null);
                 } else {
-                    const paymentStatus = AppointmentPaymentStatus.fromValue(keyArray[0] as string);
+                    const paymentStatus = PaymentStatus.fromValue(keyArray[0] as string);
                     store.changePaymentStatus(paymentStatus);
                 }
             }}
