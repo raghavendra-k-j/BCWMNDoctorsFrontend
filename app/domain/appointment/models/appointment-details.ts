@@ -7,7 +7,7 @@ import { ConsultationType } from "./consultation-type";
 import { AdminActor } from "@/domain/common/models/actor";
 import type { JsonObject } from "@/core/types/json";
 
-export type AppointmentDetailProps = {
+export type AppointmentDetailsProps = {
     id: number;
     patient: PatientBase;
     doctor: DoctorBase;
@@ -23,7 +23,7 @@ export type AppointmentDetailProps = {
     updatedAt: Date;
 }
 
-export class AppointmentDetail {
+export class AppointmentDetails {
     public readonly id: number;
     public readonly patient: PatientBase;
     public readonly doctor: DoctorBase;
@@ -38,7 +38,7 @@ export class AppointmentDetail {
     public readonly updater: AdminActor;
     public readonly updatedAt: Date;
 
-    constructor(props: AppointmentDetailProps) {
+    constructor(props: AppointmentDetailsProps) {
         this.id = props.id;
         this.patient = props.patient;
         this.doctor = props.doctor;
@@ -54,8 +54,8 @@ export class AppointmentDetail {
         this.updatedAt = props.updatedAt;
     }
 
-    static fromJson(json: JsonObject): AppointmentDetail {
-        return new AppointmentDetail({
+    static fromJson(json: JsonObject): AppointmentDetails {
+        return new AppointmentDetails({
             id: json.id,
             patient: PatientBase.fromJson(json.patient),
             doctor: DoctorBase.fromJson(json.doctor),

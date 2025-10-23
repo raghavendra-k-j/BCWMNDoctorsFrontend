@@ -13,7 +13,7 @@ import { DoctorBase } from "@/domain/common/models/doctor-base";
 import { AppointmentPaymentStatus } from "../models/appointment-payment-status";
 import { AppointmentStatus } from "../models/appointment-status";
 import { Slot } from "../models/slot";
-import { AppointmentDetail } from "../models/appointment-detail";
+import { AppointmentDetails } from "../models/appointment-details";
 import { AdminActor } from "@/domain/common/models/actor";
 
 function getDummyDoctorSlots(): DoctorSlot[] {
@@ -516,12 +516,12 @@ export async function queryAppointments(req: QueryAppointmentsReq): Promise<ResE
     }
 }
 
-export async function getAppointmentDetailById(req: { appointmentId: number }): Promise<ResEither<AppError, AppointmentDetail>> {
+export async function getAppointmentDetailById(req: { appointmentId: number }): Promise<ResEither<AppError, AppointmentDetails>> {
     try {
         await new Promise(resolve => setTimeout(resolve, 1000));
 
         // Dummy data for demonstration
-        const dummyAppointment = new AppointmentDetail({
+        const dummyAppointment = new AppointmentDetails({
             id: req.appointmentId,
             patient: new PatientBase({
                 id: 1 as any,
