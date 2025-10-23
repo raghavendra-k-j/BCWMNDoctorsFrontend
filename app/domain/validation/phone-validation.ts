@@ -1,6 +1,6 @@
 import { MOBILE_IND_FIXED_LENGTH } from '../common/const/common-entity-const';
 
-export function validateMobile({
+export function validatePhone({
     value,
     label = "Mobile",
     required = true,

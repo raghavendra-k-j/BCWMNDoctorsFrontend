@@ -1,15 +1,16 @@
 import { AppError } from "@/core/error/app-error";
 import { Gender } from "@/domain/common/models/gender";
+import { PhoneNumber } from "@/domain/common/models/phone-number";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { RolesLookupReq } from "@/domain/common/models/roles-lookup-models";
 import { UserRoleType } from "@/domain/common/models/user-role-type";
 import type { UserId } from "@/domain/common/types/user-id";
 import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
-import { UpdateUserReq } from "@/domain/usermgmt/models/update-user-models";
+import { UpsertUserReq } from "@/domain/usermgmt/models/upsert-user-models";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import { getUserDetailById, updateUser } from "@/domain/usermgmt/services/users-service";
+import { getUserDetailById, upsertUser } from "@/domain/usermgmt/services/users-service";
 import { validateEmail } from "@/domain/validation/email-validation";
-import { validateMobile } from "@/domain/validation/mobile-validation";
+import { validatePhone } from "@/domain/validation/phone-validation";
 import {
     validateCareerStartDate,
     validateDoctorQualification,
@@ -79,7 +80,7 @@ export class AdminUserDetailStore {
             runInAction(() => {
                 this.userState = DataState.loading();
             });
-            const res = (await getUserDetailById({ userId: this.userId })).getOrThrow();
+            const res = (await getUserDetailById(this.userId)).getOrThrow();
             runInAction(() => {
                 this.userState = DataState.data(res);
             });
@@ -145,7 +146,7 @@ export class AdminUserDetailStore {
         this.firstName.validator = (value) => validateNamePart({ value: value, label: "First Name" });
         this.lastName.validator = (value) => validateNamePart({ value: value, label: "Last Name" });
         this.email.validator = (value) => validateEmail({ value: value });
-        this.mobile.validator = (value) => validateMobile({ value: value });
+        this.mobile.validator = (value) => validatePhone({ value: value });
         this.gender.validator = (value) => validateGender({ value: value });
         this.role.validator = (value) => validateRole({ value: value });
         this.username.validator = (value) => validateUsername({ value: value });
@@ -178,21 +179,22 @@ export class AdminUserDetailStore {
             runInAction(() => {
                 this.submitState = DataState.loading();
             });
-            const req = new UpdateUserReq({
+            const req = new UpsertUserReq({
                 userId: this.userId,
                 firstName: this.firstName.value,
                 lastName: this.lastName.value,
                 username: this.username.value,
                 email: this.email.value,
-                mobile: this.mobile.value,
+                phone: this.mobile.value ? new PhoneNumber({ number: this.mobile.value }) : null,
                 gender: this.gender.value!,
                 roleId: this.role.value!.id,
+                password: null,
                 speciality: this.speciality.value || null,
                 qualification: this.qualification.value || null,
                 registrationNo: this.registrationNo.value || null,
                 careerStartDate: this.careerStartDate.value || null,
             });
-            (await updateUser(req)).getOrThrow();
+            (await upsertUser(req)).getOrThrow();
             runInAction(() => {
                 this.submitState = DataState.data(undefined);
             });

@@ -7,6 +7,8 @@ export class UserDetailsProfileStore {
     constructor() {
         makeObservable(this, {
             isEditMode: observable,
+            enterEditMode: observable,
+            exitEditMode: observable,
         });
     }
 

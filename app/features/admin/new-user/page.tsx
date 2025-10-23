@@ -1,28 +1,31 @@
-import { AppError } from "@/core/error/app-error";
-import { CreateUserReq } from "@/domain/usermgmt/models/create-user-models";
-import { createUser } from "@/domain/usermgmt/services/users-service";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { SaveButton } from "@/features/shared/components/button/save-button";
 import { adminUsersListRoute } from "@/features/shared/routes/admin-routes";
+import { Button } from "@/ui/components/button";
 import { UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
-import { toast } from "sonner";
 import { UpsertUserForm } from "../upsert-user/form";
-import { AdminNewUserContext } from "./context";
+import { UpsertUserStore } from "../upsert-user/store";
+import { AdminNewUserContext, useAdminNewUserStore } from "./context";
 import { AdminNewUserStore } from "./store";
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 
 
 export default function AdminNewUserPage() {
     const navigate = useNavigate();
     const storeRef = useRef<AdminNewUserStore | null>(null);
     if (!storeRef.current) {
+        const upsertFormStore = new UpsertUserStore({
+            userDetails: null,
+        });
         storeRef.current = new AdminNewUserStore({
             navigate: navigate,
+            upsertFormStore: upsertFormStore,
         });
     }
     return (<AdminNewUserContext.Provider value={storeRef.current}>
@@ -32,42 +35,13 @@ export default function AdminNewUserPage() {
 
 
 function PageInner() {
-    const navigate = useNavigate();
-    const formStoreRef = useRef<any>(null);
+    const store = useAdminNewUserStore();
+    const upsertFormStore = store.upsertFormStore;
 
-    const handleSave = async () => {
-        if (formStoreRef.current) {
-            await formStoreRef.current.submitForm();
-        }
-    };
+    useEffect(() => {
+        upsertFormStore.loadInitData();
+    }, [upsertFormStore]);
 
-    const handleFormSave = async (data: any) => {
-        try {
-            const req = new CreateUserReq({
-                firstName: data.firstName,
-                lastName: data.lastName,
-                username: data.username,
-                email: data.email,
-                mobile: data.phone,
-                gender: data.gender,
-                roleId: data.role.id,
-                password: data.password!,
-                speciality: data.speciality || null,
-                qualification: data.qualification || null,
-                registrationNo: data.registrationNo || null,
-                careerStartDate: data.careerStartDate || null,
-            });
-
-            const userId = (await createUser(req)).getOrThrow();
-            toast.success("User created successfully!");
-            navigate(`/admin/users/${userId}`);
-        }
-        catch (error) {
-            const appError = AppError.fromAny(error);
-            toast.error(appError.message);
-            throw error;
-        }
-    };
 
     return (<AdminFixedMain>
 
@@ -93,11 +67,13 @@ function PageInner() {
             {/* Action Buttons */}
             <Observer>
                 {() => (
-                    <SaveButton
-                        text="Save"
+                    <Button
+                        loading={store.upsertFormStore.saveState.isLoading}
                         type="button"
-                        onClick={handleSave}
-                    />
+                        onClick={() => store.save()}
+                    >
+                        Save
+                    </Button>
                 )}
             </Observer>
 
@@ -105,64 +81,27 @@ function PageInner() {
 
         {/* Main Content */}
         <AdminScrollableContainer>
-
-            <UpsertUserForm
-                data={{
-                    userDetails: null,
+            <Observer>
+                {() => {
+                    if (upsertFormStore.initDataLoadState.isLoaded) {
+                        return (<UpsertUserForm
+                            userDetails={null}
+                            store={store.upsertFormStore}
+                        />);
+                    }
+                    else if (upsertFormStore.initDataLoadState.isError) {
+                        return (<AdminPageError
+                            appError={upsertFormStore.initDataLoadState.error}
+                            onRetry={() => upsertFormStore.loadInitData()}
+                        />);
+                    }
+                    else if (upsertFormStore.initDataLoadState.isLoading) {
+                        return (<AdminPageLoader />);
+                    }
+                    return null;
                 }}
-                callbacks={{
-                    onSave: handleFormSave
-                }}
-                onStoreReady={(store) => {
-                    formStoreRef.current = store;
-                }}
-            />
-
+            </Observer>
         </AdminScrollableContainer>
 
     </AdminFixedMain>);
 }
-
-
-
-
-// function PageInner() {
-//     const store = useAdminNewUserStore();
-
-//     const handleSave = async (data: UpsertUserData): Promise<boolean> => {
-//         try {
-//             const req = new CreateUserReq({
-//                 firstName: data.firstName,
-//                 lastName: data.lastName,
-//                 username: data.username,
-//                 email: data.email,
-//                 mobile: data.mobile,
-//                 gender: data.gender!,
-//                 roleId: data.role!.id,
-//                 password: data.password!,
-//                 speciality: data.speciality || null,
-//                 qualification: data.qualification || null,
-//                 registrationNo: data.registrationNo || null,
-//                 careerStartDate: data.careerStartDate || null,
-//             });
-//             const userId = (await createUser(req)).getOrThrow();
-//             toast.success("User created successfully!");
-//             store.navigate(`/admin/users/${userId}`);
-//             return true;
-//         }
-//         catch (error) {
-//             const appError = AppError.fromAny(error);
-//             toast.error(appError.message);
-//             return false;
-//         }
-//     };
-
-//     return (
-//         <UpsertUserForm
-//             callbacks={{ onSave: handleSave }}
-//             isEditMode={false}
-//             title="New User"
-//             showHeader={true}
-//         />
-//     );
-// }

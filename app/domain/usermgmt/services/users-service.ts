@@ -3,10 +3,9 @@ import { ResEither } from "@/core/utils/res-either";
 import { usersListJson } from "@/fakedb/users-list";
 import { PageInfo } from "../../common/models/page-info";
 import type { UserId } from "../../common/types/user-id";
-import { CreateUserReq } from "../models/create-user-models";
 import type { QueryUsersReq } from "../models/query-users-models";
 import { QueryUsersRes } from "../models/query-users-models";
-import { UpdateUserReq } from "../models/update-user-models";
+import { UpsertUserReq } from "../models/upsert-user-models";
 import { UpdateProfilePhotoReq, UpdateProfilePhotoRes } from "../models/update-profile-photo-models";
 import { UserDetails } from "../models/user-detail";
 import { UserListItem } from "../models/user-list-item";
@@ -56,14 +55,23 @@ export async function queryUsers(req: QueryUsersReq): Promise<ResEither<AppError
     }
 }
 
-export async function createUser(req: CreateUserReq): Promise<ResEither<AppError, UserId>> {
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    return ResEither.data(999 as UserId);
-}
-
-export async function updateUser(req: UpdateUserReq): Promise<ResEither<AppError, void>> {
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    return ResEither.data(undefined);
+export async function upsertUser(req: UpsertUserReq): Promise<ResEither<AppError, UserId>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        if (req.userId === null) {
+            // Create new user - return a random existing ID for simulation
+            const existingIds = SAMPLE_USERS_LIST.map(u => u.id);
+            const randomId = existingIds[Math.floor(Math.random() * existingIds.length)];
+            return ResEither.data(randomId);
+        } else {
+            // Update existing user
+            return ResEither.data(req.userId);
+        }
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
 }
 
 export async function getUserDetailById(userId: UserId): Promise<ResEither<AppError, UserDetails>> {

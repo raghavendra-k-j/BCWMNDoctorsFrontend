@@ -48,6 +48,7 @@ const adminHomeRoutes = [
     route("home", "./features/admin/home/page.tsx")
 ];
 
+
 const adminUserManagementRoutes = [
     route("roles", "./features/admin/roles/page.tsx"),
     route("create-user", "./features/admin/create-user/page.tsx"),
@@ -57,7 +58,8 @@ const adminUserManagementRoutes = [
         route(":userId", "./features/admin/user-details/layout.tsx", [
             index("./features/admin/user-details/redirect.tsx"),
             route("profile", "./features/admin/user-details/profile/page.tsx"),
-            route("availability", "./features/admin/user-details/consultation-time/page.tsx"),
+            route("consultation-time", "./features/admin/user-details/consultation-time/page.tsx"),
+            // route("availability", "./features/admin/user-details/consultation-time/page.tsx"),
         ]),
     ]),
 ];

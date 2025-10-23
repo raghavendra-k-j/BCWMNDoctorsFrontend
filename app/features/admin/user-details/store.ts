@@ -6,6 +6,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 
 export class AdminUserDetailsStore {
+
     userId: UserId;
     userDetailState: DataState<UserDetails> = DataState.init();
 
@@ -26,7 +27,7 @@ export class AdminUserDetailsStore {
                 this.userDetailState = DataState.loading();
             });
 
-            const result = (await getUserDetailById({ userId: this.userId })).getOrThrow();
+            const result = (await getUserDetailById(this.userId)).getOrThrow();
 
             runInAction(() => {
                 this.userDetailState = DataState.data(result);
@@ -38,5 +39,11 @@ export class AdminUserDetailsStore {
                 this.userDetailState = DataState.error(appError);
             });
         }
+    }
+
+    updateUserDetails(userDetails: UserDetails) {
+        runInAction(() => {
+            this.userDetailState = DataState.data(userDetails);
+        });
     }
 }
