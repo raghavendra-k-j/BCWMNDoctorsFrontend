@@ -2,15 +2,23 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
+import { Eye } from "lucide-react";
 import { WhatsappCreateStore } from "./whatsapptemplatecreate_store";
 import { WhatsappCreateContext } from "./whatsapptemplatecreate_context";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
+import { Textarea } from "@/ui/components/textarea";
+import { Label } from "@/ui/components/label";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { Eye } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/ui/components/dropdown-menu";
 import {
   WhatsappUseCases,
   WhatsappStatuses,
@@ -18,140 +26,158 @@ import {
 
 export default function WhatsappMessageCreate() {
   const navigate = useNavigate();
-  const store = new WhatsappCreateStore();
+  const store = React.useMemo(() => new WhatsappCreateStore(), []);
 
   return (
     <WhatsappCreateContext.Provider value={store}>
       <Observer>
         {() => (
-          <>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const success = await store.save();
-                if (success)
-                  navigate("/notification-settings/whatsapp/templates");
-              }}
-              className="h-full flex flex-col w-full"
-            >
-              <AdminHeaderContainer>
-                <AdminPageTitle title="New WhatsApp Template" />
-                <div className="flex items-center gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => store.previewTemplate()}
-                    disabled={store.isLoading}
-                  >
-                    <Eye className="w-4 h-4 mr-2" />
-                    Preview
-                  </Button>
-                  <SaveButton
-                    text={store.isLoading ? "Saving..." : "Save"}
-                    type="submit"
-                    loading={store.isLoading}
-                    disabled={store.isLoading}
-                  />
-                </div>
-              </AdminHeaderContainer>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const success = await store.save();
+              if (success)
+                navigate("/notification-settings/whatsapp/templates");
+            }}
+            className="h-full flex flex-col w-full"
+          >
+            <AdminHeaderContainer>
+              <AdminPageTitle title="New WhatsApp Template" />
+              <div className="flex items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    if (store.validateForm?.()) store.previewTemplate();
+                  }}
+                  disabled={store.isLoading}
+                >
+                  <Eye className="w-4 h-4 mr-2" />
+                  Preview
+                </Button>
+                <SaveButton
+                  text={store.isLoading ? "Saving..." : "Save"}
+                  type="submit"
+                  loading={store.isLoading}
+                  disabled={store.isLoading}
+                />
+              </div>
+            </AdminHeaderContainer>
 
-              <AdminScrollableContainer className="flex-1 p-6">
-                <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Use Case */}
-                    <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Use Case <span className="text-destructive">*</span>
-                      </label>
-                      <select
-                        name="useCase"
-                        value={store.useCase}
-                        onChange={(e) => store.setField("useCase", e.target.value)}
-                        onBlur={(e) => store.blurField("useCase", e.target.value)}
-                        className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm"
-                      >
-                        <option value="">Select use case</option>
+            <AdminScrollableContainer className="flex-1 p-6">
+              <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Use Case */}
+                  <div>
+                    <Label>
+                      Use Case <span className="text-destructive">*</span>
+                    </Label>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full justify-between"
+                        >
+                          {store.useCase
+                            ? WhatsappUseCases.find(
+                                (uc) => uc.value === store.useCase
+                              )?.label
+                            : "Select use case"}
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
                         {WhatsappUseCases.map((uc) => (
-                          <option key={uc.value} value={uc.value}>
+                          <DropdownMenuItem
+                            key={uc.value}
+                            onClick={() => store.setField("useCase", uc.value)}
+                          >
                             {uc.label}
-                          </option>
+                          </DropdownMenuItem>
                         ))}
-                      </select>
-                      {store.errors.useCase && (
-                        <p className="text-sm text-destructive mt-1">
-                          {store.errors.useCase}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Status */}
-                    <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Status <span className="text-destructive">*</span>
-                      </label>
-                      <select
-                        name="status"
-                        value={store.status}
-                        onChange={(e) => store.setField("status", e.target.value)}
-                        onBlur={(e) => store.blurField("status", e.target.value)}
-                        className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm"
-                      >
-                        <option value="">Select status</option>
-                        {WhatsappStatuses.map((s) => (
-                          <option key={s.value} value={s.value}>
-                            {s.label}
-                          </option>
-                        ))}
-                      </select>
-                      {store.errors.status && (
-                        <p className="text-sm text-destructive mt-1">
-                          {store.errors.status}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Variables */}
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Variables
-                    </label>
-                    <Input
-                      name="customVariables"
-                      value={store.customVariables}
-                      onChange={(e) =>
-                        store.setField("customVariables", e.target.value)
-                      }
-                      placeholder="Enter variables like {{name}}, {{date}} separated by commas"
-                      className="w-full"
-                    />
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Example: {"{{patient_name}}, {{appointment_date}}"}
-                    </p>
-                  </div>
-
-                  {/* Message */}
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Message <span className="text-destructive">*</span>
-                    </label>
-                    <textarea
-                      name="message"
-                      value={store.message}
-                      onChange={(e) => store.setField("message", e.target.value)}
-                      onBlur={(e) => store.blurField("message", e.target.value)}
-                      placeholder="Enter WhatsApp message"
-                      className="w-full h-40 border border-input rounded-md px-3 py-2 text-sm resize-vertical"
-                    />
-                    {store.errors.message && (
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    {store.errors.useCase && (
                       <p className="text-sm text-destructive mt-1">
-                        {store.errors.message}
+                        {store.errors.useCase}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Status */}
+                  <div>
+                    <Label>
+                      Status <span className="text-destructive">*</span>
+                    </Label>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full justify-between"
+                        >
+                          {store.status
+                            ? WhatsappStatuses.find(
+                                (s) => s.value === store.status
+                              )?.label
+                            : "Select status"}
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        {WhatsappStatuses.map((s) => (
+                          <DropdownMenuItem
+                            key={s.value}
+                            onClick={() => store.setField("status", s.value)}
+                          >
+                            {s.label}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    {store.errors.status && (
+                      <p className="text-sm text-destructive mt-1">
+                        {store.errors.status}
                       </p>
                     )}
                   </div>
                 </div>
-              </AdminScrollableContainer>
-            </form>
+
+                {/* Variables */}
+                <div>
+                  <Label>Variables</Label>
+                  <Input
+                    name="customVariables"
+                    value={store.customVariables}
+                    onChange={(e) =>
+                      store.setField("customVariables", e.target.value)
+                    }
+                    placeholder="Enter variables like {{name}}, {{date}} separated by commas"
+                  />
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Example: {"{{patient_name}}, {{appointment_date}}"}
+                  </p>
+                </div>
+
+                {/* Message */}
+                <div>
+                  <Label>
+                    Message <span className="text-destructive">*</span>
+                  </Label>
+                  <Textarea
+                    name="message"
+                    value={store.message}
+                    onChange={(e) => store.setField("message", e.target.value)}
+                    onBlur={(e) => store.blurField("message", e.target.value)}
+                    placeholder="Enter WhatsApp message"
+                  />
+                  {store.errors.message && (
+                    <p className="text-sm text-destructive mt-1">
+                      {store.errors.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </AdminScrollableContainer>
 
             {/* Preview Modal */}
             {store.isPreviewOpen && (
@@ -169,7 +195,7 @@ export default function WhatsappMessageCreate() {
                 </div>
               </div>
             )}
-          </>
+          </form>
         )}
       </Observer>
     </WhatsappCreateContext.Provider>

@@ -22,6 +22,7 @@ export class WhatsappEditStore {
     this.id = id;
   }
 
+  /** Load existing WhatsApp template data */
   async loadTemplate() {
     if (!this.id) return;
     this.isLoading = true;
@@ -40,10 +41,12 @@ export class WhatsappEditStore {
     }
   }
 
+  /** Set field value directly */
   setField(name: string, value: string) {
     (this as any)[name] = value;
   }
 
+  /** Validate an individual field */
   validateField(name: string, value: string): string {
     switch (name) {
       case "useCase":
@@ -52,13 +55,15 @@ export class WhatsappEditStore {
         return !value ? "Status is required" : "";
       case "message":
         if (!value.trim()) return "Message is required";
-        if (value.trim().length < 5) return "Message must be at least 5 characters";
+        if (value.trim().length < 5)
+          return "Message must be at least 5 characters";
         return "";
       default:
         return "";
     }
   }
 
+  /** Validate all fields before submission */
   validateForm(): boolean {
     const newErrors: Record<string, string> = {
       useCase: this.validateField("useCase", this.useCase),
@@ -69,12 +74,26 @@ export class WhatsappEditStore {
     return !Object.values(newErrors).some((e) => e);
   }
 
+  /** Field blur handler: revalidates a single field */
+  blurField(name: string, value: string) {
+    const error = this.validateField(name, value);
+    runInAction(() => {
+      if (error) {
+        this.errors[name] = error;
+      } else {
+        delete this.errors[name];
+      }
+    });
+  }
+
+  /** Save template changes */
   async save(): Promise<boolean> {
     if (!this.id) return false;
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before submitting");
       return false;
     }
+
     this.isLoading = true;
     try {
       const payload: WhatsappTemplate = {
@@ -94,6 +113,7 @@ export class WhatsappEditStore {
     }
   }
 
+  /** Open preview modal (after validating form) */
   previewTemplate(): boolean {
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before previewing");
@@ -103,6 +123,7 @@ export class WhatsappEditStore {
     return true;
   }
 
+  /** Close preview modal */
   closePreview() {
     this.isPreviewOpen = false;
   }

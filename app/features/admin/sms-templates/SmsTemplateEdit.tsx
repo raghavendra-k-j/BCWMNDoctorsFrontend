@@ -2,14 +2,23 @@
 import React, { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
+import { Eye } from "lucide-react";
 import { SmsTemplateEditStore } from "./smstemplate_edit_store";
 import { SmsTemplateEditContext } from "./smstemplateedit_context";
 import { Button } from "@/ui/components/button";
+import { Input } from "@/ui/components/input";
+import { Textarea } from "@/ui/components/textarea";
+import { Label } from "@/ui/components/label";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { Eye } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/ui/components/dropdown-menu";
 import { SmsUseCases, SmsStatuses } from "@/domain/sms/models/sms-model";
 
 export default function SmsMessageEdit() {
@@ -33,7 +42,8 @@ export default function SmsMessageEdit() {
                 onSubmit={async (e) => {
                   e.preventDefault();
                   const success = await store.save();
-                  if (success) navigate("/notification-settings/sms/templates");
+                  if (success)
+                    navigate("/notification-settings/sms/templates");
                 }}
                 className="h-full flex flex-col w-full"
               >
@@ -63,51 +73,80 @@ export default function SmsMessageEdit() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                       {/* Use Case */}
                       <div>
-                        <label className="block text-sm font-medium mb-2">Use Case</label>
-                        <select
-                          name="useCase"
-                          value={store.useCase}
-                          onChange={(e) => store.setField("useCase", e.target.value)}
-                          className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm"
-                        >
-                          <option value="">Select use case</option>
-                          {SmsUseCases.map((uc) => (
-                            <option key={uc.value} value={uc.value}>
-                              {uc.label}
-                            </option>
-                          ))}
-                        </select>
+                        <Label>Use Case</Label>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="w-full justify-between"
+                            >
+                              {store.useCase
+                                ? SmsUseCases.find(
+                                    (uc) => uc.value === store.useCase
+                                  )?.label
+                                : "Select use case"}
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            {SmsUseCases.map((uc) => (
+                              <DropdownMenuItem
+                                key={uc.value}
+                                onClick={() =>
+                                  store.setField("useCase", uc.value)
+                                }
+                              >
+                                {uc.label}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
 
                       {/* Status */}
                       <div>
-                        <label className="block text-sm font-medium mb-2">Status</label>
-                        <select
-                          name="status"
-                          value={store.status}
-                          onChange={(e) => store.setField("status", e.target.value)}
-                          className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm"
-                        >
-                          <option value="">Select status</option>
-                          {SmsStatuses.map((s) => (
-                            <option key={s.value} value={s.value}>
-                              {s.label}
-                            </option>
-                          ))}
-                        </select>
+                        <Label>Status</Label>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="w-full justify-between"
+                            >
+                              {store.status
+                                ? SmsStatuses.find(
+                                    (s) => s.value === store.status
+                                  )?.label
+                                : "Select status"}
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            {SmsStatuses.map((s) => (
+                              <DropdownMenuItem
+                                key={s.value}
+                                onClick={() =>
+                                  store.setField("status", s.value)
+                                }
+                              >
+                                {s.label}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </div>
 
                     {/* Variables */}
                     <div>
-                      <label className="block text-sm font-medium mb-2">Variables</label>
-                      <input
+                      <Label>Variables</Label>
+                      <Input
                         type="text"
                         name="variables"
                         value={store.variables}
-                        onChange={(e) => store.setField("variables", e.target.value)}
+                        onChange={(e) =>
+                          store.setField("variables", e.target.value)
+                        }
                         placeholder="Enter variables like {{name}}, {{date}} separated by commas"
-                        className="w-full border border-input rounded-md px-3 py-2 text-sm"
                       />
                       <p className="text-sm text-muted-foreground mt-1">
                         Example: {"{{name}}"}, {"{{appointment_date}}"}
@@ -116,13 +155,14 @@ export default function SmsMessageEdit() {
 
                     {/* Message */}
                     <div>
-                      <label className="block text-sm font-medium mb-2">Message</label>
-                      <textarea
+                      <Label>Message</Label>
+                      <Textarea
                         name="message"
                         value={store.message}
-                        onChange={(e) => store.setField("message", e.target.value)}
+                        onChange={(e) =>
+                          store.setField("message", e.target.value)
+                        }
                         placeholder="Enter SMS message"
-                        className="w-full h-40 border border-input rounded-md px-3 py-2 text-sm resize-vertical"
                       />
                     </div>
                   </div>
@@ -138,7 +178,10 @@ export default function SmsMessageEdit() {
                       {store.message}
                     </div>
                     <div className="mt-6 flex justify-end">
-                      <Button onClick={() => store.togglePreview(false)} variant="outline">
+                      <Button
+                        onClick={() => store.togglePreview(false)}
+                        variant="outline"
+                      >
                         Close
                       </Button>
                     </div>
