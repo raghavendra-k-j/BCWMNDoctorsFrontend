@@ -70,7 +70,7 @@ const adminAppointmentRoutes = [
     route("myappointments", "./features/admin/my-appointments/page.tsx"),
     route("appointments", "./features/admin/appointments-list/page.tsx"),
     route("appointments/:appointmentId", "./features/admin/appointment-detail/page.tsx"),
-    route("new-appointment", "./features/admin/create-appointment/page.tsx")
+    route("new-appointment", "./features/admin/appointment-details/create/layout.tsx")
 ];
 
 const adminPatientRoutes = [

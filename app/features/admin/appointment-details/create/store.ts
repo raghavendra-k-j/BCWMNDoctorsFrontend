@@ -3,28 +3,32 @@ import { CreateAppointmentView } from "../models/create-appointment-view";
 import type { CreateAppointmentStep } from "../models/create-appointment-step";
 import type { SelectedSlot } from "../models/selected-slot";
 import type { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
+import { SlotSelectStore } from "../slot-select/store";
+import { ConsultationStore } from "../consulation/store";
+import { ReviewStore } from "../review/store";
+import { PaymentStore } from "../payment/store";
 
 export class CreateAppointmentStore {
 
     currentView: CreateAppointmentView = CreateAppointmentView.SLOT_AND_PATIENT;
 
-    // Sub-stores would be added here as needed
-    // slotSelectionStore: SlotSelectionStore;
-    // consultationDetailsStore: ConsultationDetailsStore;
-    // confirmationStore: ConfirmationStore;
-    // paymentStore: PaymentStore;
+    // Sub-stores
+    slotSelectionStore: SlotSelectStore;
+    consultationDetailsStore: ConsultationStore;
+    confirmationStore: ReviewStore;
+    paymentStore: PaymentStore;
 
     // Placeholder computed properties - implement when sub-stores are added
     get selectedSlot(): SelectedSlot | null {
-        return null; // this.slotSelectionStore.selectedSlot;
+        return this.slotSelectionStore?.selectedSlot || null;
     }
 
     get selectedPatient(): PatientLookupItem | null {
-        return null; // this.slotSelectionStore.selectedPatient;
+        return this.slotSelectionStore?.selectedPatient || null;
     }
 
     get appointmentDate(): Date {
-        return new Date(); // this.slotSelectionStore.appointmentDate;
+        return this.slotSelectionStore?.appointmentDate || new Date();
     }
 
     steps: CreateAppointmentStep[] = [
@@ -35,11 +39,11 @@ export class CreateAppointmentStore {
     ];
 
     constructor() {
-        // Initialize sub-stores here when implemented
-        // this.slotSelectionStore = new SlotSelectionStore({ parentStore: this });
-        // this.consultationDetailsStore = new ConsultationDetailsStore({ parentStore: this });
-        // this.confirmationStore = new ConfirmationStore({ parentStore: this });
-        // this.paymentStore = new PaymentStore({ parentStore: this });
+        // Initialize sub-stores
+        this.slotSelectionStore = new SlotSelectStore({ parentStore: this });
+        this.consultationDetailsStore = new ConsultationStore({ parentStore: this });
+        this.confirmationStore = new ReviewStore({ parentStore: this });
+        this.paymentStore = new PaymentStore({ parentStore: this });
 
         makeObservable(this, {
             currentView: observable.ref,

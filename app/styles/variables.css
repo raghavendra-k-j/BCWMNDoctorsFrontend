@@ -17,19 +17,32 @@
   --color-royal-blue-900: #273781;
   --color-royal-blue-950: #1c244f;
 
+  /* Gigas Colors */
+  --color-gigas-50: #f0f2fd;
+  --color-gigas-100: #e4e7fb;
+  --color-gigas-200: #ced2f7;
+  --color-gigas-300: #b0b5f1;
+  --color-gigas-400: #9091e9;
+  --color-gigas-500: #7b75df;
+  --color-gigas-600: #6b5bd0;
+  --color-gigas-700: #5746af;
+  --color-gigas-800: #4b3f94;
+  --color-gigas-900: #403976;
+  --color-gigas-950: #262145;
+
   /* Primary Colors */
-  --color-primary-50: var(--color-royal-blue-50);
-  --color-primary-100: var(--color-royal-blue-100);
-  --color-primary-200: var(--color-royal-blue-200);
-  --color-primary-300: var(--color-royal-blue-300);
-  --color-primary-400: var(--color-royal-blue-400);
-  --color-primary-500: var(--color-royal-blue-500);
-  --color-primary-600: var(--color-royal-blue-600);
-  --color-primary-700: var(--color-royal-blue-700);
-  --color-primary-800: var(--color-royal-blue-800);
-  --color-primary-900: var(--color-royal-blue-900);
-  --color-primary-950: var(--color-royal-blue-950);
-  --color-primary: var(--color-royal-blue-600);
+  --color-primary-50: var(--color-gigas-50);
+  --color-primary-100: var(--color-gigas-100);
+  --color-primary-200: var(--color-gigas-200);
+  --color-primary-300: var(--color-gigas-300);
+  --color-primary-400: var(--color-gigas-400);
+  --color-primary-500: var(--color-gigas-500);
+  --color-primary-600: var(--color-gigas-600);
+  --color-primary-700: var(--color-gigas-700);
+  --color-primary-800: var(--color-gigas-800);
+  --color-primary-900: var(--color-gigas-900);
+  --color-primary-950: var(--color-gigas-950);
+  --color-primary: var(--color-gigas-600);
 
 
 
@@ -86,8 +99,8 @@
   --color-neutral-950: var(--color-gray-950);
   --color-neutral: var(--color-gray-500);
 
-  --color-background: #f9f9f9;
-  --color-surface: #ffffff;
+  --color-background: #f9fafb;
+  --color-surface: #fafbfc;
 
   /* Font Sizes */
   --text-sm-m: 13px;
@@ -108,8 +121,8 @@
 
   /* Text Colors */
   --color-text-strong: var(--color-gray-900);
-  --color-text-default: #202020;
-  --color-text-secondary: #646464;
+  --color-text-default: #0F1824;
+  --color-text-secondary: #5E6978;
   --color-text-tertiary: var(--color-gray-400);
 
   /* Border Colors */
