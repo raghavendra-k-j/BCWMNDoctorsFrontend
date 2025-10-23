@@ -1,3 +1,4 @@
+// PatientLayoutAppbar.tsx
 import { useAppStore } from "@/features/app-shell/context";
 import {
     getPatientAppointmentsPath,
@@ -22,9 +23,8 @@ import { Calendar, FlaskConical, LayoutDashboard, Menu, Stethoscope, User } from
 import { action, makeObservable, observable } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { createContext, useContext, useEffect, useRef } from "react";
-import { Link, NavLink, useLocation, useNavigate, type NavigateFunction } from "react-router";
+import { Link, NavLink, useLocation, useNavigate, type NavigateFunction, Outlet } from "react-router";
 import { useMediaQuery } from "react-responsive";
-
 
 type NavItemDef = {
     to: string;
@@ -63,17 +63,14 @@ class AppBarStore {
     setOpen(open: boolean) {
         this.isOpen = open;
     }
-
 }
-
-
 
 const AppBarContext = createContext<AppBarStore | null>(null);
 
 const useAppBarStore = () => {
     const context = useContext(AppBarContext);
     if (!context) {
-        throw new Error("useAppBarContext must be used within a AppBarContext.Provider");
+        throw new Error("useAppBarStore must be used within a AppBarContext.Provider");
     }
     return context;
 }
@@ -101,6 +98,7 @@ export function PatientLayoutAppbar() {
 
 function AppBarInner() {
     const appbarStore = useAppBarStore();
+    const appStore = useAppStore();
 
     // Close drawer on navigation
     const location = useLocation();
@@ -122,34 +120,57 @@ function AppBarInner() {
     }, [isLgUp, appbarStore]);
 
 
-    return <div className="bg-surface/90 shadow-sm backdrop-blur sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-2 min-h-14 flex flex-row items-center justify-between">
-            <div className="flex flex-row items-center gap-3">
-                <Button
-                    variant="ghost"
-                    className="shadow-none block lg:hidden"
-                    onClick={() => appbarStore.toggleDrawer()}
-                >
-                    <Menu className="size-5" />
-                </Button>
-                <Link to={getPatientHomePath()}>
-                    <BrandLogo />
-                </Link>
-            </div>
-            <DesktopNavBar />
-            <AppBarUserProfile />
-        </div>
-        <MobileNavDrawer />
-    </div>;
-}
+    return (
+        <div className="flex min-h-screen">
+            {/* Desktop Slider Bar */}
+            {isLgUp && (
+                <div className="flex flex-col w-64 bg-surface/90 shadow-md min-h-screen sticky top-0">
+                    <div className="flex flex-col items-center p-4 gap-2">
+                        <BrandLogo imageClassName="size-16" textClassName="text-2xl" />
+                        <div className="text-sm text-center">{appStore.slogan}</div>
+                    </div>
+                    <div className="flex flex-col p-2 gap-1">
+                        {appbarStore.navItems.map(item => (
+                            <DesktopNavItem key={item.to} item={item} />
+                        ))}
+                    </div>
+                </div>
+            )}
 
-function DesktopNavBar({ className }: { className?: string }) {
-    const appbarStore = useAppBarStore();
-    return (<div className={cn("hidden lg:flex flex-row items-center gap-2", className)}>
-        {appbarStore.navItems.map(item => {
-            return (<DesktopNavItem key={item.to} item={item} />);
-        })}
-    </div>);
+            {/* Main Content Area */}
+            <div className="flex-1 flex flex-col">
+                {/* Top AppBar */}
+                <div className="bg-surface/90 shadow-sm backdrop-blur sticky top-0 z-50">
+                    <div className="container mx-auto px-4 py-2 min-h-14 flex flex-row items-center justify-between">
+                        <div className="flex flex-row items-center gap-3">
+                            {/* Hamburger for mobile */}
+                            {!isLgUp && (
+                                <Button
+                                    variant="ghost"
+                                    className="shadow-none"
+                                    onClick={() => appbarStore.toggleDrawer()}
+                                >
+                                    <Menu className="size-5" />
+                                </Button>
+                            )}
+                            <Link to={getPatientHomePath()}>
+                                <BrandLogo />
+                            </Link>
+                        </div>
+                        <AppBarUserProfile />
+                    </div>
+                </div>
+
+                {/* Mobile drawer */}
+                {!isLgUp && <MobileNavDrawer />}
+
+                {/* Main content */}
+                <div className="flex-1 p-4">
+                    <Outlet /> {/* Important: renders routed page content */}
+                </div>
+            </div>
+        </div>
+    );
 }
 
 function DesktopNavItem({ item }: { item: NavItemDef }) {
@@ -164,8 +185,6 @@ function DesktopNavItem({ item }: { item: NavItemDef }) {
     </NavLink>;
 }
 
-
-
 function MobileNavItem({ item }: { item: NavItemDef }) {
     return <NavLink
         to={item.to}
@@ -177,7 +196,6 @@ function MobileNavItem({ item }: { item: NavItemDef }) {
         {item.label}
     </NavLink>;
 }
-
 
 function MobileNavDrawer() {
     const appbarStore = useAppBarStore();

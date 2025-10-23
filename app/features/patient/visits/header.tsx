@@ -27,17 +27,9 @@ export function VisitsHeader() {
       <AdminPageTitle title="Visits" icon={Calendar} />
       <div className="flex items-center gap-3">
         <SearchInput
-          placeholder="Search Patient"
+          placeholder="Search Patient or Doctor"
           onTextChanged={(text) => {
-            store.patientFilter = text;
-            store.applyFilters();
-          }}
-        />
-
-        <SearchInput
-          placeholder="Search Doctor"
-          onTextChanged={(text) => {
-            store.doctorFilter = text;
+            store.searchFilter = text;
             store.applyFilters();
           }}
         />
@@ -49,21 +41,19 @@ export function VisitsHeader() {
   );
 }
 
-function FilterByStatus({
-  options,
-}: {
-  options: { label: string; value: string }[];
-}) {
+function FilterByStatus({ options }: { options: { label: string; value: string }[] }) {
   const store = useVisitStore();
 
   return (
     <SelectList<typeof options[number]>
       dataSource={{ type: "sync", options }}
-      selectedOptionKeys={
-        store.statusFilter ? new Set([store.statusFilter]) : new Set()
-      }
+      selectedOptionKeys={store.statusFilter ? new Set([store.statusFilter]) : new Set()}
       onOptionsConfirmed={(keys) => {
-        const k = Array.from(keys)[0];
+        let k = Array.from(keys)[0];
+
+        // Fix: Convert nullable key to empty string so all statuses are included
+        if (k === "null-status") k = "";
+
         store.statusFilter = k ? String(k) : "";
         store.applyFilters();
       }}
@@ -83,21 +73,19 @@ function FilterByStatus({
   );
 }
 
-function FilterByPaymentStatus({
-  options,
-}: {
-  options: { label: string; value: string }[];
-}) {
+function FilterByPaymentStatus({ options }: { options: { label: string; value: string }[] }) {
   const store = useVisitStore();
 
   return (
     <SelectList<typeof options[number]>
       dataSource={{ type: "sync", options }}
-      selectedOptionKeys={
-        store.paymentFilter ? new Set([store.paymentFilter]) : new Set()
-      }
+      selectedOptionKeys={store.paymentFilter ? new Set([store.paymentFilter]) : new Set()}
       onOptionsConfirmed={(keys) => {
-        const k = Array.from(keys)[0];
+        let k = Array.from(keys)[0];
+
+        // Fix: Convert nullable key to empty string so all payments are included
+        if (k === "null-payment") k = "";
+
         store.paymentFilter = k ? String(k) : "";
         store.applyFilters();
       }}

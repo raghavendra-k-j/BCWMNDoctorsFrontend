@@ -44,8 +44,7 @@ export const getAllVisits = async (): Promise<Visit[]> => {
 export const filterVisits = (
   records: Visit[],
   filters: {
-    patient?: string;
-    doctor?: string;
+    search?: string;
     department?: string;
     status?: string;
     paymentStatus?: string;
@@ -53,16 +52,18 @@ export const filterVisits = (
     toDate?: Date | null;
   }
 ): Visit[] => {
-  const { patient, doctor, department, status, paymentStatus, fromDate, toDate } = filters;
+  const { search, department, status, paymentStatus, fromDate, toDate } = filters;
 
   return records.filter((v) => {
     const visitDate = new Date(v.date);
-    const matchesPatient = !patient || v.patient.toLowerCase().includes(patient.toLowerCase());
-    const matchesDoctor = !doctor || v.doctor.toLowerCase().includes(doctor.toLowerCase());
+    const matchesSearch =
+      !search ||
+      v.patient.toLowerCase().includes(search.toLowerCase()) ||
+      v.doctor.toLowerCase().includes(search.toLowerCase());
     const matchesDept = !department || v.department.toLowerCase().includes(department.toLowerCase());
     const matchesStatus = !status || v.status === status;
     const matchesPayment = !paymentStatus || v.paymentStatus === paymentStatus;
     const matchesDate = (!fromDate || visitDate >= fromDate) && (!toDate || visitDate <= toDate);
-    return matchesPatient && matchesDoctor && matchesDept && matchesStatus && matchesPayment && matchesDate;
+    return matchesSearch && matchesDept && matchesStatus && matchesPayment && matchesDate;
   });
 };

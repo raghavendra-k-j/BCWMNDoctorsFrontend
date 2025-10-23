@@ -7,11 +7,9 @@ export class AppointmentStore {
   filteredAppointments: Appointment[] = [];
 
   // Filters
-  doctorFilter = "";
-  visitTypeFilter = "";
+  searchText = ""; // single text filter
   statusFilter = "";
   paymentFilter = "";
-  typeFilter = "";
   fromDate: Date | null = null;
   toDate: Date | null = null;
 
@@ -33,11 +31,9 @@ export class AppointmentStore {
 
   applyFilters() {
     this.filteredAppointments = filterAppointments(this.appointments, {
-      doctor: this.doctorFilter,
-      visitType: this.visitTypeFilter,
+      searchText: this.searchText,
       status: this.statusFilter,
       paymentStatus: this.paymentFilter,
-      type: this.typeFilter,
       fromDate: this.fromDate,
       toDate: this.toDate,
     });
@@ -45,11 +41,9 @@ export class AppointmentStore {
   }
 
   clearFilters() {
-    this.doctorFilter = "";
-    this.visitTypeFilter = "";
+    this.searchText = "";
     this.statusFilter = "";
     this.paymentFilter = "";
-    this.typeFilter = "";
     this.fromDate = null;
     this.toDate = null;
     this.applyFilters();

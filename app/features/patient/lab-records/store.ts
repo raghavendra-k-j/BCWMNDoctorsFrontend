@@ -7,10 +7,8 @@ export class PatientLabRecordsStore {
   filteredRecords: LabRecord[] = [];
 
   // Filters
-  testNameFilter = "";
-  conductedByFilter = "";
-  suggestedByFilter = "";
-  paymentFilter = "";
+  searchText = ""; // single text filter
+  paymentFilter = ""; // "" = All Status
   fromDate: Date | null = null;
   toDate: Date | null = null;
 
@@ -32,9 +30,7 @@ export class PatientLabRecordsStore {
 
   applyFilters() {
     this.filteredRecords = filterLabRecords(this.records, {
-      testName: this.testNameFilter,
-      conductedBy: this.conductedByFilter,
-      suggestedBy: this.suggestedByFilter,
+      searchText: this.searchText,
       paymentStatus: this.paymentFilter,
       fromDate: this.fromDate,
       toDate: this.toDate,
@@ -43,9 +39,7 @@ export class PatientLabRecordsStore {
   }
 
   clearFilters() {
-    this.testNameFilter = "";
-    this.conductedByFilter = "";
-    this.suggestedByFilter = "";
+    this.searchText = "";
     this.paymentFilter = "";
     this.fromDate = null;
     this.toDate = null;

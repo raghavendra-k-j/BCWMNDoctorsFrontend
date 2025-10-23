@@ -21,34 +21,16 @@ export function LabRecordsHeader() {
     <AdminHeaderContainer>
       <AdminPageTitle title="Lab Records" icon={FileText} />
       <div className="flex items-center gap-3">
-        {/* Search by Test Name */}
+        {/* Single Text Filter */}
         <SearchInput
-          placeholder="Search Test Name"
+          placeholder="Search Test, Technician or Doctor"
           onTextChanged={(text) => {
-            store.testNameFilter = text;
+            store.searchText = text;
             store.applyFilters();
           }}
         />
 
-        {/* Search by Technician Name */}
-        <SearchInput
-          placeholder="Search Technician"
-          onTextChanged={(text) => {
-            store.conductedByFilter = text;
-            store.applyFilters();
-          }}
-        />
-
-        {/* Search by Doctor Name */}
-        <SearchInput
-          placeholder="Search Doctor"
-          onTextChanged={(text) => {
-            store.suggestedByFilter = text;
-            store.applyFilters();
-          }}
-        />
-
-        {/* Payment Status Filter (dropdown) */}
+        {/* Payment Dropdown */}
         <FilterByPaymentStatus options={paymentOptions} />
       </div>
     </AdminHeaderContainer>
@@ -64,18 +46,24 @@ function FilterByPaymentStatus({ options }: { options: { label: string; value: s
       selectedOptionKeys={store.paymentFilter ? new Set([store.paymentFilter]) : new Set()}
       onOptionsConfirmed={(keys) => {
         const keyArray = Array.from(keys);
-        const k = keyArray[0];
+        let k = keyArray[0];
+
+        // Fix: Convert "null-payment" to empty string so all statuses are included
+        if (k === "null-payment") k = "";
+
         store.paymentFilter = k ? String(k) : "";
         store.applyFilters();
       }}
       multiple={false}
       keyExtractor={(o) => o.value}
-      itemRenderer={(o, selectStore) => <SelectListItem key={o.value} label={o.label} item={o} store={selectStore} />}
+      itemRenderer={(o, selectStore) => (
+        <SelectListItem key={o.value} label={o.label} item={o} store={selectStore} />
+      )}
       heading="Select Payment Status"
       nullableOption={{ label: "All Status", key: "null-payment" }}
       trigger={
         <FilterButton className="max-w-40 w-40">
-          <Observer>{() => <span>{store.paymentFilter || "All Status"}</span>}</Observer>
+          <Observer>{() => <span>{store.paymentFilter ? store.paymentFilter : "All Status"}</span>}</Observer>
         </FilterButton>
       }
     />

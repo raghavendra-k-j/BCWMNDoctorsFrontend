@@ -1,4 +1,3 @@
-// AppointmentHeader.tsx
 import { Observer } from "mobx-react-lite";
 import { Calendar } from "lucide-react";
 
@@ -28,20 +27,11 @@ export function AppointmentHeader() {
     <AdminHeaderContainer>
       <AdminPageTitle title="Appointments" icon={Calendar} />
       <div className="flex items-center gap-3">
-        {/* Search by Doctor */}
+        {/* Single Search Input */}
         <SearchInput
-          placeholder="Search Doctor"
+          placeholder="Search Doctor or Visit Type"
           onTextChanged={(text) => {
-            store.doctorFilter = text;
-            store.applyFilters();
-          }}
-        />
-
-        {/* Search by Visit Type */}
-        <SearchInput
-          placeholder="Search Visit Type"
-          onTextChanged={(text) => {
-            store.visitTypeFilter = text;
+            store.searchText = text;
             store.applyFilters();
           }}
         />
@@ -56,35 +46,21 @@ export function AppointmentHeader() {
   );
 }
 
-function FilterByStatus({
-  options,
-}: {
-  options: { label: string; value: string }[];
-}) {
+function FilterByStatus({ options }: { options: { label: string; value: string }[] }) {
   const store = useAppointmentStore();
 
   return (
     <SelectList<typeof options[number]>
       dataSource={{ type: "sync", options }}
-      selectedOptionKeys={
-        store.statusFilter ? new Set([store.statusFilter]) : new Set()
-      }
+      selectedOptionKeys={store.statusFilter ? new Set([store.statusFilter]) : new Set()}
       onOptionsConfirmed={(keys) => {
-        const keyArray = Array.from(keys);
-        const k = keyArray[0];
+        const k = Array.from(keys)[0];
         store.statusFilter = k ? String(k) : "";
         store.applyFilters();
       }}
       multiple={false}
       keyExtractor={(o) => o.value}
-      itemRenderer={(o, selectStore) => (
-        <SelectListItem
-          key={o.value}
-          label={o.label}
-          item={o}
-          store={selectStore}
-        />
-      )}
+      itemRenderer={(o, selectStore) => <SelectListItem key={o.value} label={o.label} item={o} store={selectStore} />}
       heading="Select Status"
       nullableOption={{ label: "All Status", key: "null-status" }}
       trigger={
@@ -96,35 +72,21 @@ function FilterByStatus({
   );
 }
 
-function FilterByPaymentStatus({
-  options,
-}: {
-  options: { label: string; value: string }[];
-}) {
+function FilterByPaymentStatus({ options }: { options: { label: string; value: string }[] }) {
   const store = useAppointmentStore();
 
   return (
     <SelectList<typeof options[number]>
       dataSource={{ type: "sync", options }}
-      selectedOptionKeys={
-        store.paymentFilter ? new Set([store.paymentFilter]) : new Set()
-      }
+      selectedOptionKeys={store.paymentFilter ? new Set([store.paymentFilter]) : new Set()}
       onOptionsConfirmed={(keys) => {
-        const keyArray = Array.from(keys);
-        const k = keyArray[0];
+        const k = Array.from(keys)[0];
         store.paymentFilter = k ? String(k) : "";
         store.applyFilters();
       }}
       multiple={false}
       keyExtractor={(o) => o.value}
-      itemRenderer={(o, selectStore) => (
-        <SelectListItem
-          key={o.value}
-          label={o.label}
-          item={o}
-          store={selectStore}
-        />
-      )}
+      itemRenderer={(o, selectStore) => <SelectListItem key={o.value} label={o.label} item={o} store={selectStore} />}
       heading="Select Payment Status"
       nullableOption={{ label: "All Payments", key: "null-payment" }}
       trigger={

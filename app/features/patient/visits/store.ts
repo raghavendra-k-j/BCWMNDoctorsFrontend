@@ -7,9 +7,10 @@ export class VisitStore {
   visits: Visit[] = [];
   filteredVisits: Visit[] = [];
 
-  // Filters
-  patientFilter = "";
-  doctorFilter = "";
+  // Single search filter
+  searchFilter = "";
+
+  // Other filters
   departmentFilter = "";
   statusFilter = "";
   paymentFilter = "";
@@ -34,8 +35,7 @@ export class VisitStore {
 
   applyFilters() {
     this.filteredVisits = filterVisits(this.visits, {
-      patient: this.patientFilter,
-      doctor: this.doctorFilter,
+      search: this.searchFilter,
       department: this.departmentFilter,
       status: this.statusFilter,
       paymentStatus: this.paymentFilter,
@@ -46,8 +46,7 @@ export class VisitStore {
   }
 
   clearFilters() {
-    this.patientFilter = "";
-    this.doctorFilter = "";
+    this.searchFilter = "";
     this.departmentFilter = "";
     this.statusFilter = "";
     this.paymentFilter = "";

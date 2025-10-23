@@ -37,33 +37,35 @@ export const getAllLabRecords = async (): Promise<LabRecord[]> => {
   return Promise.resolve(dummyLabRecords);
 };
 
-// Filter lab records
+// Filter lab records with single text search and payment filter
 export const filterLabRecords = (
   records: LabRecord[],
   filters: {
-    testName?: string;
-    conductedBy?: string;
-    suggestedBy?: string;
+    searchText?: string;
     paymentStatus?: string;
     fromDate?: Date | null;
     toDate?: Date | null;
   }
 ): LabRecord[] => {
-  const { testName, conductedBy, suggestedBy, paymentStatus, fromDate, toDate } = filters;
+  const { searchText, paymentStatus, fromDate, toDate } = filters;
 
   return records.filter((record) => {
     const recordDate = new Date(record.testDate);
-    const matchesTestName =
-      !testName || record.testName.toLowerCase().includes(testName.toLowerCase());
-    const matchesConductedBy =
-      !conductedBy || record.conductedBy.toLowerCase().includes(conductedBy.toLowerCase());
-    const matchesSuggestedBy =
-      !suggestedBy || record.suggestedBy.toLowerCase().includes(suggestedBy.toLowerCase());
+
+    // Single text search across testName, conductedBy, suggestedBy
+    const matchesSearch =
+      !searchText ||
+      record.testName.toLowerCase().includes(searchText.toLowerCase()) ||
+      record.conductedBy.toLowerCase().includes(searchText.toLowerCase()) ||
+      record.suggestedBy.toLowerCase().includes(searchText.toLowerCase());
+
+    // Payment filter (empty string or null => match all)
     const matchesPayment =
-      !paymentStatus || record.paymentStatus === paymentStatus;
+      !paymentStatus || (record.paymentStatus ? record.paymentStatus === paymentStatus : false);
+
     const matchesDate =
       (!fromDate || recordDate >= fromDate) && (!toDate || recordDate <= toDate);
 
-    return matchesTestName && matchesConductedBy && matchesSuggestedBy && matchesPayment && matchesDate;
+    return matchesSearch && matchesPayment && matchesDate;
   });
 };
