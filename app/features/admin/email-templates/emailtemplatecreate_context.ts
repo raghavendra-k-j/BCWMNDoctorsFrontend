@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
-import type { EmailTemplateEditStore } from "./emailtemplateedit_store";
+import type { EmailTemplateCreateStore } from "./emailtemplatecreate_store";
 
-export const EmailTemplateEditContext = createContext<EmailTemplateEditStore | null>(null);
+export const EmailTemplateCreateContext = createContext<EmailTemplateCreateStore | null>(null);
 
-export function useEmailTemplateEditContext(): EmailTemplateEditStore {
-  const context = useContext(EmailTemplateEditContext);
+export function useEmailTemplateCreateContext(): EmailTemplateCreateStore {
+  const context = useContext(EmailTemplateCreateContext);
   if (!context) {
-    throw new Error("useEmailTemplateEditContext must be used within EmailTemplateEditContext.Provider");
+    throw new Error("useEmailTemplateCreateContext must be used within EmailTemplateCreateContext.Provider");
   }
   return context;
 }
