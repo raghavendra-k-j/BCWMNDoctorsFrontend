@@ -2,7 +2,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Eye } from "lucide-react";
+import { Eye,ChevronDown } from "lucide-react";
 import { SmsTemplateContext } from "./smstemplatecreate_context";
 import { SmsTemplateStore } from "./smstemplatecreate_store";
 import { Button } from "@/ui/components/button";
@@ -81,6 +81,7 @@ export default function SmsTemplateCreate() {
                                 (uc) => uc.value === store.formData.useCase
                               )?.label
                             : "Select use case"}
+                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
@@ -90,6 +91,7 @@ export default function SmsTemplateCreate() {
                             onClick={() => store.setField("useCase", uc.value)}
                           >
                             {uc.label}
+                            
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuContent>
@@ -118,6 +120,7 @@ export default function SmsTemplateCreate() {
                                 (s) => s.value === store.formData.status
                               )?.label
                             : "Select status"}
+                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>

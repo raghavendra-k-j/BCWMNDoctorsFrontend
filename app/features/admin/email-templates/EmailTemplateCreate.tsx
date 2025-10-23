@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Mail, Eye } from "lucide-react";
+import { Mail, Eye, ChevronDown } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import { SaveButton } from "@/features/shared/components/button/save-button";
@@ -13,6 +13,13 @@ import { EmailTemplateStatus } from "@/domain/common/models/email-template-statu
 import { RichTextEditor } from "@/ui/components/html-editor/RichTextEditor";
 import { EmailTemplateCreateContext } from "./emailtemplatecreate_context";
 import { EmailTemplateCreateStore } from "./emailtemplatecreate_store";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/ui/components/dropdown-menu";
+import { Label } from "@/ui/components/label";
 
 export default function EmailTemplateCreate() {
   const navigate = useNavigate();
@@ -56,29 +63,36 @@ export default function EmailTemplateCreate() {
                 <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
                   {/* Use Case + Status */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Use Case */}
+                    {/* Use Case Dropdown */}
                     <div>
-                      <label className="block text-sm font-medium mb-2">
+                      <Label className="mb-2">
                         Use Case <span className="text-destructive">*</span>
-                      </label>
-                      <select
-                        name="useCase"
-                        value={store.useCase}
-                        onChange={(e) =>
-                          store.setField("useCase", e.target.value)
-                        }
-                        onBlur={(e) =>
-                          store.blurField("useCase", e.target.value)
-                        }
-                        className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm"
-                      >
-                        <option value="">Select use case</option>
-                        {EmailTemplateUseCase.list.map((uc) => (
-                          <option key={uc.value} value={uc.value}>
-                            {uc.label}
-                          </option>
-                        ))}
-                      </select>
+                      </Label>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className="w-full justify-between"
+                          >
+                            {store.useCase
+                              ? EmailTemplateUseCase.list.find(
+                                  (uc) => uc.value === store.useCase
+                                )?.label
+                              : "Select use case"}
+                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          {EmailTemplateUseCase.list.map((uc) => (
+                            <DropdownMenuItem
+                              key={uc.value}
+                              onClick={() => store.setField("useCase", uc.value)}
+                            >
+                              {uc.label}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                       {store.errors.useCase && (
                         <p className="text-sm text-destructive mt-1">
                           {store.errors.useCase}
@@ -86,29 +100,36 @@ export default function EmailTemplateCreate() {
                       )}
                     </div>
 
-                    {/* Status */}
+                    {/* Status Dropdown */}
                     <div>
-                      <label className="block text-sm font-medium mb-2">
+                      <Label className="mb-2">
                         Status <span className="text-destructive">*</span>
-                      </label>
-                      <select
-                        name="status"
-                        value={store.status}
-                        onChange={(e) =>
-                          store.setField("status", e.target.value)
-                        }
-                        onBlur={(e) =>
-                          store.blurField("status", e.target.value)
-                        }
-                        className="w-full border border-input bg-background rounded-md px-3 py-2 text-sm"
-                      >
-                        <option value="">Select status</option>
-                        {EmailTemplateStatus.list.map((s) => (
-                          <option key={s.value} value={s.value}>
-                            {s.label}
-                          </option>
-                        ))}
-                      </select>
+                      </Label>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className="w-full justify-between"
+                          >
+                            {store.status
+                              ? EmailTemplateStatus.list.find(
+                                  (s) => s.value === store.status
+                                )?.label
+                              : "Select status"}
+                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          {EmailTemplateStatus.list.map((s) => (
+                            <DropdownMenuItem
+                              key={s.value}
+                              onClick={() => store.setField("status", s.value)}
+                            >
+                              {s.label}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                       {store.errors.status && (
                         <p className="text-sm text-destructive mt-1">
                           {store.errors.status}
@@ -119,9 +140,9 @@ export default function EmailTemplateCreate() {
 
                   {/* Subject */}
                   <div>
-                    <label className="block text-sm font-medium mb-2">
+                    <Label className="mb-2">
                       Subject <span className="text-destructive">*</span>
-                    </label>
+                    </Label>
                     <Input
                       name="subject"
                       value={store.subject}
@@ -143,9 +164,7 @@ export default function EmailTemplateCreate() {
 
                   {/* Custom Variables */}
                   <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Variables
-                    </label>
+                    <Label className="mb-2">Variables</Label>
                     <Input
                       name="customVariables"
                       value={store.customVariables}
@@ -162,10 +181,13 @@ export default function EmailTemplateCreate() {
 
                   {/* Body (HTML Editor) */}
                   <div className="w-full">
-                    <label className="block text-sm font-medium mb-2">
+                    <Label className="mb-2">
                       Body (HTML) <span className="text-destructive">*</span>
-                    </label>
-                    <div className="w-full" onBlur={() => store.blurField("body", store.body)}>
+                    </Label>
+                    <div
+                      className="w-full"
+                      onBlur={() => store.blurField("body", store.body)}
+                    >
                       <RichTextEditor
                         content={store.body}
                         onChange={(html) => store.setField("body", html)}
@@ -192,7 +214,10 @@ export default function EmailTemplateCreate() {
                     dangerouslySetInnerHTML={{ __html: store.body }}
                   />
                   <div className="mt-6 flex justify-end">
-                    <Button onClick={() => store.closePreview()} variant="outline">
+                    <Button
+                      onClick={() => store.closePreview()}
+                      variant="outline"
+                    >
                       Close
                     </Button>
                   </div>

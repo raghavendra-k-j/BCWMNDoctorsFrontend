@@ -1,136 +1,134 @@
-import { makeAutoObservable, runInAction } from "mobx";
+import { makeAutoObservable } from "mobx";
 import { toast } from "sonner";
+import { EmailTemplateUseCase } from "@/domain/common/models/email-template-use-case";
+import { EmailTemplateStatus } from "@/domain/common/models/email-template-status";
 
 export class EmailTemplateEditStore {
-  id: string | null = null;
+  id: string;
   subject = "";
   body = "";
   useCase = "";
   status = "";
   customVariables = "";
   errors: Record<string, string> = {};
-  touched = {
-    subject: false,
-    useCase: false,
-    status: false,
-    body: false,
-  };
-  isLoading = true;
+  touched: Record<string, boolean> = {};
+  isLoading = false;
   isSaving = false;
   isPreviewOpen = false;
 
-  constructor(id: string | null) {
-    makeAutoObservable(this);
+  constructor(id: string) {
     this.id = id;
-    if (id) this.fetchTemplate();
+    makeAutoObservable(this);
+    this.fetchTemplate();
   }
 
   async fetchTemplate() {
+    this.isLoading = true;
     try {
       const res = await fetch(`/api/email-templates/${this.id}`);
       if (!res.ok) throw new Error("Failed to fetch template");
       const data = await res.json();
-      runInAction(() => {
-        this.subject = data.subject || "";
-        this.body = data.body || "";
-        this.useCase = data.useCase || "";
-        this.status = data.status || "";
-        this.customVariables = data.customVariables || "";
-        this.isLoading = false;
-      });
-    } catch (err: any) {
-      runInAction(() => (this.isLoading = false));
-      toast.error(err.message || "Failed to load template.");
+      this.subject = data.subject || "";
+      this.body = data.body || "";
+      this.useCase = data.useCase || "";
+      this.status = data.status || "";
+      this.customVariables = data.customVariables || "";
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to load template.");
+    } finally {
+      this.isLoading = false;
     }
   }
 
-  setField(name: string, value: string) {
-    (this as any)[name] = value;
-    if (this.touched[name as keyof typeof this.touched]) {
-      this.errors[name] = this.validateField(name, value);
-    }
+  setField(field: string, value: string) {
+    (this as any)[field] = value;
   }
 
-  blurField(name: string, value: string) {
-    this.touched[name as keyof typeof this.touched] = true;
-    this.errors[name] = this.validateField(name, value);
+  blurField(field: string, value?: string) {
+    this.touched[field] = true;
+    if (value !== undefined) this.setField(field, value);
+    this.validateField(field);
   }
 
-  validateField(name: string, value: string): string {
-    switch (name) {
+  validateField(field: string) {
+    const value = (this as any)[field];
+    switch (field) {
       case "subject":
-        if (!value.trim()) return "Subject is required";
-        if (value.trim().length < 5) return "Subject must be at least 5 characters";
-        if (value.trim().length > 200) return "Subject must be less than 200 characters";
-        return "";
+        this.errors.subject =
+          !value.trim()
+            ? "Subject is required"
+            : value.trim().length < 5
+            ? "Subject must be at least 5 characters"
+            : value.trim().length > 200
+            ? "Subject must be less than 200 characters"
+            : "";
+        break;
       case "useCase":
-        return !value ? "Use case is required" : "";
+        this.errors.useCase = !value ? "Use case is required" : "";
+        break;
       case "status":
-        return !value ? "Status is required" : "";
+        this.errors.status = !value ? "Status is required" : "";
+        break;
       case "body":
-        if (!value.trim()) return "Email body is required";
-        if (value.trim().length < 10) return "Email body must be at least 10 characters";
-        return "";
-      default:
-        return "";
+        this.errors.body =
+          !value.trim()
+            ? "Email body is required"
+            : value.trim().length < 10
+            ? "Email body must be at least 10 characters"
+            : "";
+        break;
     }
   }
 
   validateForm(): boolean {
-    const newErrors: Record<string, string> = {
-      subject: this.validateField("subject", this.subject),
-      useCase: this.validateField("useCase", this.useCase),
-      status: this.validateField("status", this.status),
-      body: this.validateField("body", this.body),
-    };
-    runInAction(() => (this.errors = newErrors));
-    return !Object.values(newErrors).some((e) => e);
+    ["subject", "useCase", "status", "body"].forEach((f) => this.validateField(f));
+    return !Object.values(this.errors).some((e) => e);
   }
 
-  async save(): Promise<boolean> {
-    this.touched = { subject: true, useCase: true, status: true, body: true };
-    if (!this.validateForm()) {
-      toast.error("Please fix validation errors before submitting");
-      return false;
-    }
-
+  async save() {
     this.isSaving = true;
     try {
-      const response = await fetch(`/api/email-templates/${this.id}`, {
+      if (!this.validateForm()) {
+        toast.error("Please fix validation errors before saving");
+        return false;
+      }
+
+      const res = await fetch(`/api/email-templates/${this.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           subject: this.subject.trim(),
+          body: this.body,
           useCase: this.useCase,
           status: this.status,
-          body: this.body,
           customVariables: this.customVariables.trim(),
         }),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to update template");
+      if (res.ok) {
+        toast.success("Template updated successfully");
+        return true;
+      } else {
+        const data = await res.json();
+        toast.error(data.message || "Failed to save template");
+        return false;
       }
-
-      toast.success("Email template updated successfully");
-      return true;
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update template");
+    } catch (err) {
+      console.error(err);
+      toast.error("Unexpected error occurred");
       return false;
     } finally {
-      runInAction(() => (this.isSaving = false));
+      this.isSaving = false;
     }
   }
 
-  previewTemplate(): boolean {
-    this.touched = { subject: true, useCase: true, status: true, body: true };
+  previewTemplate() {
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before previewing");
-      return false;
+      return;
     }
     this.isPreviewOpen = true;
-    return true;
   }
 
   closePreview() {

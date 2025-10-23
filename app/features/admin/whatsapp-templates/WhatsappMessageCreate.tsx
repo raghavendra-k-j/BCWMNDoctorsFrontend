@@ -2,7 +2,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Eye } from "lucide-react";
+import { Eye,ChevronDown } from "lucide-react";
 import { WhatsappCreateStore } from "./whatsapptemplatecreate_store";
 import { WhatsappCreateContext } from "./whatsapptemplatecreate_context";
 import { Button } from "@/ui/components/button";
@@ -84,6 +84,7 @@ export default function WhatsappMessageCreate() {
                                 (uc) => uc.value === store.useCase
                               )?.label
                             : "Select use case"}
+                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
@@ -121,6 +122,7 @@ export default function WhatsappMessageCreate() {
                                 (s) => s.value === store.status
                               )?.label
                             : "Select status"}
+                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
