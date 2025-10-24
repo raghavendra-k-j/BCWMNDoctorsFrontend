@@ -42,7 +42,11 @@ const patientRoutes = [
 // Admin routes - split into manageable sections
 const adminHomeRoutes = [
     index("./features/admin/home/redirect.tsx"),
-    route("home", "./features/admin/home/page.tsx")
+    route("home", "./features/admin/home/page.tsx"),
+    route("home1", "./features/admin/home1/page.tsx"),
+    route("home2", "./features/admin/home2/page.tsx"), // DoctorProfile page
+    route("home3", "./features/admin/home3/page.tsx"),
+    // route("home2/:id", "./features/admin/home2/doctordetail.tsx"), // DoctorProfile page
 ];
 
 const adminUserManagementRoutes = [

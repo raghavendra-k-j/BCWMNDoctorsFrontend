@@ -11,7 +11,6 @@ import { useNavigate } from "react-router";
 import { PatientProfileContext, usePatientProfileStore } from "./context";
 import { Header } from './header'
 import { PatientProfileListStore, type PatientProfileItem } from './store';
-// import { PatientProfileStore, type  PatientProfileItem} from './store'
 
 export default function AppointmentsListPage() {
     const storeRef = useRef<PatientProfileListStore | null>(null);

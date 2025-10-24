@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import OverviewStep from "./OverviewStep";
-import ProfileStep from "./ProfileStep";
-import MedicalHistoryStep from "./MedicalHistoryStep";
+// import ProfileStep from "./profilestep";
+import medicalhistorystep from "./MedicalHistoryStep";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { UserRoundCog } from "lucide-react";
+import MedicalHistoryStep from "./MedicalHistoryStep";
+import ProfileStep from "./ProfileStep";
 import AncStep from "./AncStep";
 
 const PatientTabs: React.FC = () => {
