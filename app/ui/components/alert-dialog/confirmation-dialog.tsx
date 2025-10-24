@@ -1,18 +1,16 @@
 "use client"
 
+import { Button } from "@/ui/components/button/button"
 import * as React from "react"
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle,
+  AlertDialogTitle
 } from "./alert-dialog"
-import { Button } from "@/ui/components/button/button"
-import { Loader } from "lucide-react"
 
 export interface ConfirmationDialogProps {
   open?: boolean
@@ -28,21 +26,6 @@ export interface ConfirmationDialogProps {
   showCancel?: boolean
   loading?: boolean
 }
-
-/**
- * A simple confirmation dialog wrapper around AlertDialog
- *
- * @example
- * ```tsx
- * <ConfirmationDialog
- *   open={isOpen}
- *   onOpenChange={setIsOpen}
- *   title="Confirm Action"
- *   description="Are you sure you want to proceed?"
- *   onConfirm={handleConfirm}
- * />
- * ```
- */
 export function ConfirmationDialog({
   open,
   onOpenChange,
@@ -92,7 +75,7 @@ export function ConfirmationDialog({
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       {children}
-      <AlertDialogContent>
+      <AlertDialogContent className="max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && (

@@ -2,14 +2,14 @@ import { Gender } from "@/domain/common/models/gender";
 import { PhoneNumber } from "@/domain/common/models/phone-number";
 import { UserActiveStatus } from "@/domain/common/models/user-active-status";
 import { UserRoleBase } from "@/domain/common/models/user-role-base";
-import type { FacilityId } from "@/domain/common/types/facility-id";
 import type { UserId } from "@/domain/common/types/user-id";
 import type { JsonObject } from "@/core/types/json";
+import { DoctorDetails } from "./user-detail";
 
 export type UserListItemProps = {
     id: UserId;
+    status: UserActiveStatus;
     role: UserRoleBase;
-    facilityId: FacilityId;
     firstName: string;
     lastName: string | null;
     username: string;
@@ -17,17 +17,14 @@ export type UserListItemProps = {
     phone: PhoneNumber | null;
     gender: Gender;
     profileUrl: string | null;
-    status: UserActiveStatus;
-    createdBy: UserId;
+    doctorDetails: DoctorDetails | null;
     createdAt: Date;
-    updatedBy: UserId;
-    updatedAt: Date;
 }
 
 export class UserListItem {
     public readonly id: UserId;
+    public readonly status: UserActiveStatus;
     public readonly role: UserRoleBase;
-    public readonly facilityId: FacilityId;
     public readonly firstName: string;
     public readonly lastName: string | null;
     public readonly username: string;
@@ -35,16 +32,13 @@ export class UserListItem {
     public readonly phone: PhoneNumber | null;
     public readonly gender: Gender;
     public readonly profileUrl: string | null;
-    public readonly status: UserActiveStatus;
-    public readonly createdBy: UserId;
+    public readonly doctorDetails: DoctorDetails | null = null;
     public readonly createdAt: Date;
-    public readonly updatedBy: UserId;
-    public readonly updatedAt: Date;
 
     constructor(props: UserListItemProps) {
         this.id = props.id;
+        this.status = props.status;
         this.role = props.role;
-        this.facilityId = props.facilityId;
         this.firstName = props.firstName;
         this.lastName = props.lastName;
         this.username = props.username;
@@ -52,11 +46,8 @@ export class UserListItem {
         this.phone = props.phone;
         this.gender = props.gender;
         this.profileUrl = props.profileUrl;
-        this.status = props.status;
-        this.createdBy = props.createdBy;
+        this.doctorDetails = props.doctorDetails;
         this.createdAt = props.createdAt;
-        this.updatedBy = props.updatedBy;
-        this.updatedAt = props.updatedAt;
     }
 
     get fullName(): string {
@@ -66,8 +57,8 @@ export class UserListItem {
     static fromJson(json: JsonObject): UserListItem {
         return new UserListItem({
             id: json.id as UserId,
+            status: UserActiveStatus.fromValue(json.status),
             role: UserRoleBase.fromJson(json.role),
-            facilityId: json.facilityId as FacilityId,
             firstName: json.firstName,
             lastName: json.lastName,
             username: json.username,
@@ -75,11 +66,8 @@ export class UserListItem {
             phone: json.phone ? new PhoneNumber({ number: json.phone }) : null,
             gender: Gender.fromValue(json.gender),
             profileUrl: json.profileUrl,
-            status: UserActiveStatus.fromValue(json.status),
-            createdBy: json.createdBy as UserId,
+            doctorDetails: json.doctorDetail ? DoctorDetails.fromJson(json.doctorDetail) : null,
             createdAt: new Date(json.createdAt),
-            updatedBy: json.updatedBy as UserId,
-            updatedAt: new Date(json.updatedAt)
         });
     }
 }

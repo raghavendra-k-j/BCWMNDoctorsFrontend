@@ -57,3 +57,11 @@ export function AdminTitleGroup({ children, className }: { children: ReactNode; 
         {children}
     </div>);
 }
+
+
+// The Page Actions Group - A Container for Action Buttons
+export function AdminActionsGroup({ children, className }: { children: ReactNode; className?: string }) {
+    return (<div className={cn("flex flex-row items-center space-x-2", className)}>
+        {children}
+    </div>);
+}

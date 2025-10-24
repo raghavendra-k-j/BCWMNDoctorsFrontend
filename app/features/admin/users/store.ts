@@ -12,6 +12,9 @@ import type { NavigateFunction } from "react-router";
 import type { UserId } from "@/domain/common/types/user-id";
 import { getUserDetailPath } from "../utils/user-navigation-utils";
 import { routeUserDetailById } from "@/features/shared/utils/user-mgmnt-routes";
+import { logger } from "@/core/utils/logger";
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
+import { adminUserDetailsRoute, adminUsersListRoute } from "@/features/shared/routes/admin-routes";
 
 type AdminUsersListStoreProps = {
     navigate: NavigateFunction;
@@ -134,6 +137,7 @@ export class AdminUsersListStore {
             });
         }
         catch (error) {
+            logger.error("Error loading users list:", error);
             const appError = AppError.fromAny(error);
             runInAction(() => {
                 this.userListState = DataState.error(appError);
@@ -142,7 +146,7 @@ export class AdminUsersListStore {
     }
 
     navigateToUserDetail(id: UserId): void {
-        this.navigate(routeUserDetailById(id));
+        this.navigate(replaceRouteParams(adminUserDetailsRoute, { userId: id.toString() }));
     }
 
 }

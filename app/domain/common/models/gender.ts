@@ -12,6 +12,10 @@ export class Gender {
     static FEMALE = new Gender({ value: "female", label: "Female" });
     static OTHER = new Gender({ value: "other", label: "Other" });
 
+    public static readonly values: Gender[] = [
+        Gender.MALE, Gender.FEMALE, Gender.OTHER
+    ];
+
     static fromValue(value: string): Gender {
         const gender = Object.values(this).find(g => g.value === value);
         if (!gender) {

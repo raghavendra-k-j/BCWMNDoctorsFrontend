@@ -8,6 +8,8 @@ import { type RouteConfig, index, layout, route } from "@react-router/dev/routes
 // Site routes
 const siteRoutes = [
     index("./features/site/home/page.tsx"),
+    route("doctors", "./features/site/doctors/page.tsx"),
+    route("doctors-list-2", "./features/site/doctorslist/page.tsx"),
     route("design", "./features/design/shell/shell.tsx", [
         route("button", "./features/design/button/page.tsx"),
         route("input", "./features/design/input/page.tsx"),
@@ -16,7 +18,8 @@ const siteRoutes = [
         route("select-list", "./features/design/select-list/page.tsx"),
         route("radio-checkbox", "./features/design/radio-checkbox/page.tsx"),
         route("mobx-example", "./features/design/mobx-example/page.tsx")
-    ])
+    ]),
+    route("rkj-learning", "./features/rkj-learning/page.tsx")
 ];
 
 // Auth routes
@@ -47,6 +50,7 @@ const adminHomeRoutes = [
     route("home", "./features/admin/home/page.tsx")
 ];
 
+
 const adminUserManagementRoutes = [
     route("roles", "./features/admin/roles/page.tsx"),
     route("create-user", "./features/admin/create-user/page.tsx"),
@@ -56,7 +60,8 @@ const adminUserManagementRoutes = [
         route(":userId", "./features/admin/user-details/layout.tsx", [
             index("./features/admin/user-details/redirect.tsx"),
             route("profile", "./features/admin/user-details/profile/page.tsx"),
-            route("availability", "./features/admin/user-details/consulation-time/page.tsx"),
+            route("consultation-time", "./features/admin/user-details/consultation-time/page.tsx"),
+            // route("availability", "./features/admin/user-details/consultation-time/page.tsx"),
         ]),
     ]),
 ];
@@ -67,7 +72,7 @@ const adminAppointmentRoutes = [
     route("myappointments", "./features/admin/my-appointments/page.tsx"),
     route("appointments", "./features/admin/appointments-list/page.tsx"),
     route("appointments/:appointmentId", "./features/admin/appointment-detail/page.tsx"),
-    route("new-appointment", "./features/admin/create-appointment/page.tsx")
+    route("new-appointment", "./features/admin/appointment-details/create/layout.tsx")
 ];
 
 const adminPatientRoutes = [
