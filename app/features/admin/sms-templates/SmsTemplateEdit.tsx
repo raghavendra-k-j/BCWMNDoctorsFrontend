@@ -20,6 +20,9 @@ import {
   DropdownMenuItem,
 } from "@/ui/components/dropdown-menu";
 import { SmsUseCases, SmsStatuses } from "@/domain/sms/models/sms-model";
+import {
+  adminNotificationSmsTemplatesRoute
+} from "@/features/shared/routes/admin-routes";
 
 export default function SmsMessageEdit() {
   const { templateId } = useParams<{ templateId: string }>();
@@ -42,7 +45,7 @@ export default function SmsMessageEdit() {
               e.preventDefault();
               const success = await store.save();
               if (success)
-                navigate("/notification-settings/sms/templates");
+                navigate(adminNotificationSmsTemplatesRoute);
             }}
             className="h-full flex flex-col w-full"
           >

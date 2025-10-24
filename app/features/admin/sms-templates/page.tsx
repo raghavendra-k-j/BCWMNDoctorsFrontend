@@ -15,6 +15,7 @@ import { SmsTemplateStore } from "./store";
 import { Header } from "./header";
 import { useNavigate } from "react-router-dom";
 
+
 export async function loader() {
   return {};
 }
