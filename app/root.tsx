@@ -43,7 +43,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body className="h-full overflow-hidden">
         {children}
         <script dangerouslySetInnerHTML={{ __html: inlineEnv }} />
-        <Toaster richColors />
+        <Toaster richColors closeButton  />
         <ScrollRestoration />
         <Scripts />
       </body>

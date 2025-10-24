@@ -13,48 +13,42 @@ import { QueryAppointmentsReq, QueryAppointmentsRes } from "../models/query-appo
 
 const SAMPLE_APPOINTMENTS: AppointmentListItem[] = appointmentListJson.map(AppointmentListItem.fromJson);
 
-function getDummyDoctorSlots(): DoctorSlot[] {
-    const doctors = doctorsList;
-    const timeSlots: { id: number; startTime: Time; endTime: Time }[] = timeSlotsList;
-
-    const slots: DoctorSlot[] = [];
-
-    doctors.forEach((doctor, doctorIndex) => {
-        const numSlots = 3 + (doctorIndex % 4);
-        const doctorSlots = timeSlots.slice(0, numSlots);
-
-        doctorSlots.forEach((timeSlot) => {
-            const doctorInfo = new DoctorInfo({
-                id: doctor.id,
-                name: doctor.name,
-                specialization: doctor.specialization,
-                experience: doctor.experience,
-                profilePhoto: doctor.profilePhoto,
-                consultationFee: doctor.consultationFee
-            });
-
-            const slotItem = new SlotItem({
-                id: timeSlot.id,
-                startTime: timeSlot.startTime,
-                endTime: timeSlot.endTime
-            });
-
-            slots.push(new DoctorSlot({
-                doctor: doctorInfo,
-                slot: slotItem
-            }));
-        });
-    });
-
-    return slots;
-}
-
-
 export async function getDoctorSlots(req: GetDoctorSlotsReq): Promise<ResEither<AppError, GetDoctorSlotsRes>> {
     try {
         await new Promise(resolve => setTimeout(resolve, 1000));
 
-        const allSlots = getDummyDoctorSlots();
+        const doctors = doctorsList;
+        const timeSlots: { id: number; startTime: Time; endTime: Time }[] = timeSlotsList;
+
+        const allSlots: DoctorSlot[] = [];
+
+        doctors.forEach((doctor, doctorIndex) => {
+            const numSlots = 3 + (doctorIndex % 4);
+            const doctorSlots = timeSlots.slice(0, numSlots);
+
+            doctorSlots.forEach((timeSlot) => {
+                const doctorInfo = new DoctorInfo({
+                    id: doctor.id,
+                    name: doctor.name,
+                    specialization: doctor.specialization,
+                    experience: doctor.experience,
+                    profilePhoto: doctor.profilePhoto,
+                    consultationFee: doctor.consultationFee
+                });
+
+                const slotItem = new SlotItem({
+                    id: timeSlot.id,
+                    startTime: timeSlot.startTime,
+                    endTime: timeSlot.endTime
+                });
+
+                allSlots.push(new DoctorSlot({
+                    doctor: doctorInfo,
+                    slot: slotItem
+                }));
+            });
+        });
+
         let filteredSlots = allSlots;
 
         if (req.searchQuery) {
@@ -146,7 +140,18 @@ export async function queryAppointments(req: QueryAppointmentsReq): Promise<ResE
     }
 }
 
-export async function getAppointmentDetailById(req: { appointmentId: number }): Promise<ResEither<AppError, AppointmentDetails>> {
+export async function getAppointmentDetailById(id: number): Promise<ResEither<AppError, AppointmentDetails>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        return ResEither.data(AppointmentDetails.fromJson(appointmentDetailsJson));
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function createAppointment(): Promise<ResEither<AppError, AppointmentDetails>> {
     try {
         await new Promise(resolve => setTimeout(resolve, 1000));
         return ResEither.data(AppointmentDetails.fromJson(appointmentDetailsJson));

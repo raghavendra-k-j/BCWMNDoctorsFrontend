@@ -1,25 +1,33 @@
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminFlexHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
+import { Calendar, CalendarPlus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
-import { CreateAppointmentContext, useCreateAppointmentStore } from "./context";
-import { CreateAppointmentView } from "../models/create-appointment-view";
-import { CreateAppointmentStore } from "./store";
-import { CreateAppointmentHeader } from "./header";
-import { CreateAppointmentFooter } from "../components/create-appointment-footer";
-import { Button } from "@/ui/components/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import SlotSelectLayout from "../slot-select/layout";
+import { useContext, useRef } from "react";
+import { useNavigate } from "react-router";
+import { CreateAppointmentStepper } from "../components/create-stepper";
 import ConsultationLayout from "../consulation/layout";
+import { AppointmentDetailsContext } from "../context";
+import { CurrentAppointmentStepView } from "../models/create-appointment-view";
+import PaymentsPage from "../payment/layout";
 import ReviewLayout from "../review/layout";
-import PaymentLayout from "../payment/layout";
+import SlotSelectView from "../slot-select/view";
+import { CreateAppointmentContext, useCreateAppointmentStore } from "./context";
+import { CreateAppointmentStore } from "./store";
+
 
 export default function CreateAppointmentPage() {
+    const detailsStore = useContext(AppointmentDetailsContext);
     const storeRef = useRef<CreateAppointmentStore | null>(null);
+    const navigate = useNavigate();
 
     if (!storeRef.current) {
-        storeRef.current = new CreateAppointmentStore();
+        storeRef.current = new CreateAppointmentStore({
+            detailsStore: detailsStore,
+            navigate: navigate
+        });
     }
 
     return (
@@ -29,80 +37,53 @@ export default function CreateAppointmentPage() {
     );
 }
 
+
+function Header() {
+    return (
+        <AdminPageHeaderBar>
+            <AdminTitleGroup>
+                <AdminPageCrumb
+                    title="Appointments"
+                    variant="inactive"
+                    to={adminAppointmentsListRoute}
+                    icon={Calendar}
+                />
+                <AdminPageCrumbSeparator />
+                <AdminPageCrumb
+                    title="Create Appointment"
+                    variant="active"
+                    icon={CalendarPlus}
+                />
+            </AdminTitleGroup>
+            <CreateAppointmentStepper />
+        </AdminPageHeaderBar>
+    );
+}
+
 function PageInner() {
     const store = useCreateAppointmentStore();
-
-    const handleNext = () => {
-        const currentIndex = store.getCurrentStepIndex();
-        if (currentIndex < store.steps.length - 1) {
-            const nextView = store.steps[currentIndex + 1].id;
-            store.changeView(nextView);
-        }
-    };
-
-    const handleBack = () => {
-        const currentIndex = store.getCurrentStepIndex();
-        if (currentIndex > 0) {
-            const prevView = store.steps[currentIndex - 1].id;
-            store.changeView(prevView);
-        }
-    };
-
-    const isFirstStep = store.getCurrentStepIndex() === 0;
-    const isLastStep = store.getCurrentStepIndex() === store.steps.length - 1;
-
     return (
         <AdminFixedMain>
-            <AdminFlexHeaderContainer>
-                <CreateAppointmentHeader />
-            </AdminFlexHeaderContainer>
+            <Header />
             <AdminScrollableContainer>
                 <Observer>
                     {() => {
-                        switch (store.currentView) {
-                            case CreateAppointmentView.SLOT_AND_PATIENT:
-                                return <SlotSelectLayout />;
-                            case CreateAppointmentView.CONSULATION_DETAILS:
+                        switch (store.currentStepView) {
+                            case CurrentAppointmentStepView.SLOT_AND_PATIENT:
+                                return <SlotSelectView />;
+                            case CurrentAppointmentStepView.CONSULATION_DETAILS:
                                 return <ConsultationLayout />;
-                            case CreateAppointmentView.REVIEW_AND_CONFIRM:
+                            case CurrentAppointmentStepView.REVIEW_AND_CONFIRM:
                                 return <ReviewLayout />;
-                            case CreateAppointmentView.PAYMENT:
-                                return <PaymentLayout />;
+                            case CurrentAppointmentStepView.PAYMENT:
+                                return <PaymentsPage />;
                             default:
-                                const _never: never = store.currentView;
+                                const _never: never = store.currentStepView;
                                 throw new Error(`Unknown view: ${_never}`);
                         }
                     }}
                 </Observer>
             </AdminScrollableContainer>
-            <CreateAppointmentFooter>
-                <Observer>
-                    {() => (
-                        <>
-                            {!isFirstStep && (
-                                <Button
-                                    variant="outline"
-                                    onClick={handleBack}
-                                >
-                                    <ChevronLeft className="size-4 mr-2" />
-                                    Back
-                                </Button>
-                            )}
-                            {!isLastStep && (
-                                <Button onClick={handleNext}>
-                                    Next
-                                    <ChevronRight className="size-4 ml-2" />
-                                </Button>
-                            )}
-                            {isLastStep && (
-                                <Button>
-                                    Create Appointment
-                                </Button>
-                            )}
-                        </>
-                    )}
-                </Observer>
-            </CreateAppointmentFooter>
         </AdminFixedMain>
     );
 }

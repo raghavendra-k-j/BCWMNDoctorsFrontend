@@ -1,6 +1,6 @@
-import { CreateAppointmentView } from "./create-appointment-view";
+import { CurrentAppointmentStepView } from "./create-appointment-view";
 
 export interface CreateAppointmentStep {
-    id: CreateAppointmentView;
+    id: CurrentAppointmentStepView;
     label: string;
 }

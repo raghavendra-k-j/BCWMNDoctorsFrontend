@@ -4,12 +4,8 @@ export const appointmentListJson = [
         "code": "APT001",
         "patient": {
             "id": 1,
-            "firstName": "John",
-            "lastName": "Doe",
-            "email": "john.doe@example.com",
-            "phone": "1234567890",
-            "gender": "male",
-            "dateOfBirth": "1980-01-01"
+            "name": "John Doe",
+            "photoUrl": null
         },
         "doctor": {
             "id": 1,
@@ -37,12 +33,8 @@ export const appointmentListJson = [
         "code": "APT002",
         "patient": {
             "id": 2,
-            "firstName": "Jane",
-            "lastName": "Smith",
-            "email": "jane.smith@example.com",
-            "phone": "1234567891",
-            "gender": "female",
-            "dateOfBirth": "1985-05-15"
+            "name": "Jane Smith",
+            "photoUrl": null
         },
         "doctor": {
             "id": 2,
@@ -70,12 +62,8 @@ export const appointmentListJson = [
         "code": "APT003",
         "patient": {
             "id": 3,
-            "firstName": "Alice",
-            "lastName": "Johnson",
-            "email": "alice.johnson@example.com",
-            "phone": "1234567892",
-            "gender": "female",
-            "dateOfBirth": "1990-03-20"
+            "name": "Alice Johnson",
+            "photoUrl": null
         },
         "doctor": {
             "id": 3,
@@ -103,12 +91,8 @@ export const appointmentListJson = [
         "code": "APT004",
         "patient": {
             "id": 4,
-            "firstName": "Bob",
-            "lastName": "Brown",
-            "email": "bob.brown@example.com",
-            "phone": "1234567893",
-            "gender": "male",
-            "dateOfBirth": "1975-12-10"
+            "name": "Bob Brown",
+            "photoUrl": null
         },
         "doctor": {
             "id": 4,
@@ -136,12 +120,8 @@ export const appointmentListJson = [
         "code": "APT005",
         "patient": {
             "id": 5,
-            "firstName": "Charlie",
-            "lastName": "Davis",
-            "email": "charlie.davis@example.com",
-            "phone": "1234567894",
-            "gender": "male",
-            "dateOfBirth": "1982-07-25"
+            "name": "Charlie Davis",
+            "photoUrl": null
         },
         "doctor": {
             "id": 5,
@@ -171,12 +151,8 @@ export const appointmentDetailsJson = {
     "code": "APT001",
     "patient": {
         "id": 1,
-        "firstName": "John",
-        "lastName": "Doe",
-        "email": "john.doe@example.com",
-        "phone": "1234567890",
-        "gender": "male",
-        "dateOfBirth": "1980-01-01"
+        "name": "John Doe",
+        "photoUrl": null
     },
     "doctor": {
         "id": 1,

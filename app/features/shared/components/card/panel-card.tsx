@@ -29,7 +29,7 @@ const PanelHeader = React.forwardRef<HTMLDivElement, PanelCardProps>(
             <Comp
                 ref={ref}
                 className={cn(
-                    "flex flex-col",
+                    "flex flex-col gap-1",
                     className
                 )}
                 {...props}
@@ -47,7 +47,7 @@ const PanelTitle = React.forwardRef<HTMLHeadingElement, PanelCardProps>(
             <Comp
                 ref={ref}
                 className={cn(
-                    "text-base-p font-semibold leading-none tracking-tight text-default",
+                    "text-lg font-semibold leading-none tracking-tight text-default",
                     className
                 )}
                 {...props}

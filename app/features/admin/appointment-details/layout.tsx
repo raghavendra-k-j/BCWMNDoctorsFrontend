@@ -1,25 +1,74 @@
-import { useRef } from "react";
-import { AppointmentDetailsContext } from "./context";
+import { AdminFixedContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { Observer } from "mobx-react-lite";
+import { useEffect, useRef } from "react";
+import { Outlet, useParams } from "react-router";
+import { AppointmentDetailsContext, useAppointmentDetailsStore } from "./context";
+import CreateAppointmentPage from "./create/page";
 import { AppointmentDetailsStore } from "./store";
 
+/* 
+Appointment Details Layout component
+*/
+
 export default function AppointmentDetailsLayout() {
-    const storeRef = useRef<AppointmentDetailsStore | null>(null);
-
-    if (!storeRef.current) {
-        storeRef.current = new AppointmentDetailsStore();
+    const params = useParams<{ appointmentId: string }>();
+    const appointmentId = params.appointmentId;
+    if (!appointmentId) {
+        throw new Error("Appointment ID is required in the URL parameters.");
     }
-
+    const storeRef = useRef<AppointmentDetailsStore | null>(null);
+    if (!storeRef.current || storeRef.current.id !== Number(appointmentId)) {
+        storeRef.current = new AppointmentDetailsStore({
+            id: Number(appointmentId)
+        });
+    }
     return (
         <AppointmentDetailsContext.Provider value={storeRef.current}>
-            <PageInner />
+            <LayoutInner />
         </AppointmentDetailsContext.Provider>
     );
 }
 
-function PageInner() {
+function LayoutInner() {
+    const store = useAppointmentDetailsStore();
+
+    useEffect(() => {
+        store.loadAppointmentDetails();
+    }, [store]);
+
+    return (<AdminFixedContainer>
+        <Observer>
+            {() => {
+                if (store.detailsState.isLoaded) {
+                    return <LoadedView />;
+                }
+                else if (store.detailsState.isLoading) {
+                    return (<AdminPageLoader />);
+                }
+                else if (store.detailsState.isError) {
+                    return (<AdminPageError
+                        appError={store.detailsState.error}
+                        onRetry={() => store.loadAppointmentDetails()}
+                    />);
+                }
+                return null;
+            }}
+        </Observer>
+    </AdminFixedContainer>);
+}
+
+function LoadedView() {
+    const { details } = useAppointmentDetailsStore();
     return (
-        <div>
-            Main Content of the page
-        </div>
+        <Observer>
+            {() => {
+                if (details.status.isTenative) {
+                    return <CreateAppointmentPage />;
+                }
+                return <Outlet />;
+            }}
+        </Observer>
     );
 }

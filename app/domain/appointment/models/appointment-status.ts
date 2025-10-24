@@ -26,4 +26,24 @@ export class AppointmentStatus {
         }
         return status;
     }
+
+    get isTenative(): boolean {
+        return this.value === AppointmentStatus.TENTATIVE.value;
+    }
+
+    get isConfirmed(): boolean {
+        return this.value === AppointmentStatus.CONFIRMED.value;
+    }
+
+    get isCancelled(): boolean {
+        return this.value === AppointmentStatus.CANCELLED.value;
+    }
+
+    get isCompleted(): boolean {
+        return this.value === AppointmentStatus.COMPLETED.value;
+    }
+
+
+
+
 }

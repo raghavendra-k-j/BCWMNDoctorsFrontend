@@ -1,9 +1,9 @@
-import { Avatar } from "@/ui/components/avatar";
-import { Button } from "@/ui/components/button";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatPatientId } from "@/domain/common/utils/format-user-id";
-import { X } from "lucide-react";
 import type { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
+import { Avatar } from "@/ui/components/avatar";
+import { Button } from "@/ui/components/button";
+import { X } from "lucide-react";
 
 function PatientDetailItem({ label, value }: { label: string; value: string | null | undefined }) {
     return (
@@ -14,31 +14,26 @@ function PatientDetailItem({ label, value }: { label: string; value: string | nu
     );
 }
 
-export function SelectedPatientView({
-    patient,
-    onRemove
-}: {
-    patient: PatientLookupItem;
-    onRemove?: () => void;
-}) {
+export function SelectedPatientView({ patient, onRemove }: { patient: PatientLookupItem; onRemove?: () => void; }) {
     return (
-        <div className="border border-default shadow-sm rounded-md">
-            <div className="flex flex-row gap-2 items-center border-b border-default px-3 py-2">
+        <div className="border border-default shadow-xs rounded">
+            <div className="flex flex-row gap-2 items-center border-b border-default px-3 py-2 bg-neutral-50">
                 <Avatar
                     id={patient.id.toString()}
                     name={patient.fullName}
                     sizeClass="size-10"
                     textSizeClass="text-base"
-                    className="rounded-md"
+                    className="rounded"
                 />
                 <div className="space-y-.5 flex-1">
-                    <div className="text-base-m font-semibold text-default">{patient.fullName}</div>
-                    <div className="text-sm font-semibold text-secondary">#{formatPatientId(patient.id)}</div>
+                    <div className="text-base-m font-semibold line-clamp-2">{patient.fullName}</div>
+                    <div className="text-sm text-secondary">{formatPatientId(patient.id)}</div>
                 </div>
                 {onRemove && (
                     <Button
                         variant="outline"
-                        size="icon"
+                        size="icon-sm"
+                        className="shadow-none"
                         onClick={onRemove}
                     >
                         <X className="size-4" />

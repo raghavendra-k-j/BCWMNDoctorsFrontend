@@ -59,10 +59,8 @@ function AppointmentsTable() {
             id: "patient",
             headerRenderFn: () => "Patient",
             cellRenderFn: (appointment) => (
-                <AdminUserTableCell
-                    id={appointment.patient.id}
-                    name={appointment.patient.name}
-                    profileUrl={appointment.patient.photoUrl}
+                <TwoColCell
+                    primaryText={appointment.patient.name}
                 />
             )
         },
@@ -70,10 +68,10 @@ function AppointmentsTable() {
             id: "doctor",
             headerRenderFn: () => "Doctor",
             cellRenderFn: (appointment) => (
-                <div className="font-medium">
-                    {appointment.doctor.fullName}
-                </div>
-            ),
+                <TwoColCell
+                    primaryText={appointment.doctor.fullName}
+                />
+            )
         },
         {
             id: "appointmentDate",

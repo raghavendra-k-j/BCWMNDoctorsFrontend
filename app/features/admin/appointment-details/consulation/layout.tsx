@@ -1,6 +1,6 @@
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { CreateAppointmentFooter } from "../components/create-appointment-footer";
-import { PageHeading } from "../create/components/page-heading";
+import { PageHeading } from "../create/page-heading";
 import { Button } from "@/ui/components/button";
 import { Field, FieldLabel } from "@/ui/components/field";
 import { RadioGroup, RadioGroupItem } from "@/ui/components/radio";
@@ -9,7 +9,7 @@ import { ChevronRight, ChevronLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { ConsultationContext, useConsultationStore } from "./context";
 import { useCreateAppointmentStore } from "../create/context";
-import { CreateAppointmentView } from "../models/create-appointment-view";
+import { CurrentAppointmentStepView } from "../models/create-appointment-view";
 import { getConsultationTypes } from "@/domain/appointment/services/appointment-service";
 
 export default function ConsultationLayout() {

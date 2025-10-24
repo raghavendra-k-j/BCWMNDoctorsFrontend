@@ -1,15 +1,18 @@
-import { PaymentContext, usePaymentStore } from "./context";
-import { useCreateAppointmentStore } from "../create/context";
-import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
-import { Button } from "@/ui/components/button";
-import { Badge } from "@/ui/components/badge";
-import { Separator } from "@/ui/components/separator";
-import { Observer } from "mobx-react-lite";
-import { CheckCircle, RefreshCw, Clock, CreditCard, AlertCircle, Copy, MessageSquare, Phone, Mail, Send, Smartphone, Building2 } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatPatientId } from "@/domain/common/utils/format-user-id";
+import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
+import { Badge } from "@/ui/components/badge";
+import { Button } from "@/ui/components/button";
+import { Separator } from "@/ui/components/separator";
+import { AlertCircle, CheckCircle, Clock, Copy, CreditCard, Mail, MessageSquare, Phone, RefreshCw, Send, Smartphone } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useCreateAppointmentStore } from "../create/context";
+import { PaymentContext, usePaymentStore } from "./context";
 
-export default function PaymentLayout() {
+export default function PaymentsPage() {
+    if (true) {
+        return (<div>Payments Page</div>);
+    }
     const parentStore = useCreateAppointmentStore();
     return (<PaymentContext.Provider value={parentStore.paymentStore}>
         <PaymentLayoutInner />
@@ -18,6 +21,7 @@ export default function PaymentLayout() {
 
 function PaymentLayoutInner() {
     const store = usePaymentStore();
+
     return (
         <div className="space-y-3 px-6 py-6 h-full overflow-y-auto">
             {/* Three Column Layout */}
@@ -53,7 +57,6 @@ function AppointmentDetailsCard() {
                 const selectedSlot = parentStore.selectedSlot;
                 const selectedPatient = parentStore.selectedPatient;
                 const appointmentDate = parentStore.appointmentDate;
-
                 return (
                     <PanelCard className="rounded-none border border-default">
                         {/* Header - Appointment Success */}

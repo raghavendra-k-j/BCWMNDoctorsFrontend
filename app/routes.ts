@@ -68,9 +68,9 @@ const adminUserManagementRoutes = [
 
 const adminAppointmentRoutes = [
     route("myappointments", "./features/admin/my-appointments/page.tsx"),
+    route("new-appointment", "./features/admin/appointment-details/create/page.tsx"),
     route("appointments", "./features/admin/appointments-shell/shell.tsx", [
         index("./features/admin/appointments-list/page.tsx"),
-        route("new", "./features/admin/appointment-details/create/page.tsx"),
         route(":appointmentId", "./features/admin/appointment-details/layout.tsx", [
             index("./features/admin/appointment-details/index/page.tsx"),
         ]),

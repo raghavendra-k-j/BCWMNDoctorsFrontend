@@ -1,4 +1,6 @@
 import { AppError } from "@/core/error/app-error";
+import { formatDate } from "@/core/utils/date-fmt";
+import { toUTCDate } from "@/core/utils/utc-date";
 import { DoctorWithSlots, SlotItem } from "@/domain/appointment/models/doctor-slot";
 import { GetDoctorSlotsReq, GetDoctorSlotsRes } from "@/domain/appointment/models/get-doctor-slots-models";
 import { getDoctorSlots } from "@/domain/appointment/services/appointment-service";
@@ -7,93 +9,97 @@ import { debounce } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { toast } from "sonner";
-import type { SelectedSlot } from "../models/selected-slot";
 import type { CreateAppointmentStore } from "../create/store";
-import { CreateAppointmentView } from "../models/create-appointment-view";
-
+import { CurrentAppointmentStepView } from "../models/create-appointment-view";
+import type { SelectedSlot } from "../models/selected-slot";
 
 export class SlotSelectStore {
 
+
     parentStore: CreateAppointmentStore;
+
+    appointmentDate: Date = new Date();
+    selectedPatient: PatientLookupItem | null = null;
+    selectedSlot: SelectedSlot | null = null;
 
     searchQuery: string = '';
     currentPage: number = 1;
     pageSize: number = 10;
-    appointmentDate: Date = new Date();
 
     slotsListState: DataState<GetDoctorSlotsRes> = DataState.init();
-    selectedPatient: PatientLookupItem | null = null;
     isPatientDrawerOpen: boolean = false;
-
-    selectedSlot: SelectedSlot | null = null;
 
     private debouncedLoadSlots: () => void;
 
     constructor({ parentStore }: { parentStore: CreateAppointmentStore }) {
         this.parentStore = parentStore;
         makeObservable(this, {
+            // Search and pagination
             searchQuery: observable,
             currentPage: observable,
             pageSize: observable,
-            appointmentDate: observable,
+            changeSearchQuery: action,
+            changePageSize: action,
+            changePage: action,
+
+            // Appointment date
+            appointmentDate: observable.ref,
+
+            // State
             slotsListState: observable.ref,
             selectedPatient: observable.ref,
             isPatientDrawerOpen: observable,
             selectedSlot: observable.ref,
-            changeSearchQuery: action,
-            changePageSize: action,
-            changePage: action,
-            setAppointmentDate: action,
-            selectPatient: action,
+
+            // Patient actions
             openPatientDrawer: action,
             closePatientDrawer: action,
-            selectSlot: action,
             handlePatientDrawerOpenChange: action,
+
+            // Slot action
+            selectSlot: action,
         });
         this.debouncedLoadSlots = debounce({ callback: () => this.loadDoctors() });
     }
 
-    selectValidAppointmentDate(selectedDate: Date | null): Date {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const picked = selectedDate ? new Date(selectedDate) : today;
-        picked.setHours(0, 0, 0, 0);
-        if (picked < today) {
-            toast.error("Appointment date cannot be in the past");
-            return today;
-        }
-        return picked;
+    maxFutureDate(): Date {
+        const base = new Date();
+        base.setDate(base.getDate() + 7);
+        return toUTCDate(base);
     }
 
-    get slotsQueryRes(): GetDoctorSlotsRes | null {
-        return this.slotsListState.value ?? null;
+    setDate(date: Date | null) {
+        const today = toUTCDate(new Date());
+        const picked = date ? toUTCDate(date) : today;
+
+        if (picked < today) {
+            toast.error("Appointment date cannot be in the past. Please select today or a future date.");
+            return;
+        }
+
+        const maxDate = this.maxFutureDate();
+        if (picked > maxDate) {
+            toast.error(`Appointment date cannot be after ${formatDate(maxDate)}. Please select an available date.`);
+            return;
+        }
+
+        runInAction(() => {
+            this.appointmentDate = picked;
+        });
+    }
+
+    gotoNextPage(): void {
+        if(!this.selectedPatient) return;
+        if(!this.selectedSlot) return;
+        this.parentStore.changeView(CurrentAppointmentStepView.CONSULATION_DETAILS);
+    }
+
+    get slotsQueryRes(): GetDoctorSlotsRes {
+        return this.slotsListState.value!;
     }
 
     get doctorList(): DoctorWithSlots[] {
-        return this.slotsQueryRes?.items ?? [];
-    }
-
-    changeSearchQuery(query: string) {
-        this.searchQuery = query;
-        this.currentPage = 1;
-        this.debouncedLoadSlots();
-    }
-
-    changePageSize(pageSize: number) {
-        this.pageSize = pageSize;
-        this.currentPage = 1;
-        this.loadDoctors();
-    }
-
-    changePage(page: number) {
-        this.currentPage = page;
-        this.loadDoctors();
-    }
-
-    setAppointmentDate(date: Date) {
-        this.appointmentDate = date;
-        this.currentPage = 1;
-        this.loadDoctors();
+        return this.slotsQueryRes.items;
     }
 
     selectPatient(patient: PatientLookupItem | null) {
@@ -106,6 +112,10 @@ export class SlotSelectStore {
 
     closePatientDrawer() {
         this.isPatientDrawerOpen = false;
+    }
+
+    handlePatientDrawerOpenChange(open: boolean): void {
+        this.isPatientDrawerOpen = open;
     }
 
     selectSlot(item: DoctorWithSlots, slot: SlotItem) {
@@ -130,9 +140,21 @@ export class SlotSelectStore {
         return this.selectedSlot.item.doctor.id === item.doctor.id;
     }
 
+    changeSearchQuery(query: string) {
+        this.searchQuery = query;
+        this.currentPage = 1;
+        this.debouncedLoadSlots();
+    }
 
-    handlePatientDrawerOpenChange(open: boolean): void {
-        this.isPatientDrawerOpen = open;
+    changePageSize(pageSize: number) {
+        this.pageSize = pageSize;
+        this.currentPage = 1;
+        this.loadDoctors();
+    }
+
+    changePage(page: number) {
+        this.currentPage = page;
+        this.loadDoctors();
     }
 
     async loadDoctors() {
@@ -163,7 +185,7 @@ export class SlotSelectStore {
     }
 
     gotoNextStep(): void {
-        this.parentStore.changeView(CreateAppointmentView.CONSULATION_DETAILS);
+        this.parentStore.changeView(CurrentAppointmentStepView.CONSULATION_DETAILS);
     }
 
 }
