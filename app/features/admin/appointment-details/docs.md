@@ -1,0 +1,1 @@
+All the code related to create, view and payment of appointments for admin users.

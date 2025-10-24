@@ -8,7 +8,7 @@ import { ChevronLeft, Calendar, User, Stethoscope, FileText, CheckCircle } from 
 import { Observer } from "mobx-react-lite";
 import { ReviewContext, useReviewStore } from "./context";
 import { useCreateAppointmentStore } from "../create/context";
-import { CreateAppointmentView } from "../models/create-appointment-view";
+import { CurrentAppointmentStepView } from "../models/create-appointment-view";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatPatientId } from "@/domain/common/utils/format-user-id";
 import { formatSlotTime } from "@/domain/appointment/utils/time-utils";
@@ -34,7 +34,7 @@ function ReviewViewInner() {
     const handleCreateAppointment = async () => {
         // TODO: Implement appointment creation API call
         // For now, proceed to payment screen
-        store.parentStore.changeView(CreateAppointmentView.PAYMENT);
+        store.parentStore.changeView(CurrentAppointmentStepView.PAYMENT);
     };
     
     return (
@@ -50,7 +50,7 @@ function ReviewViewInner() {
                     {() => (<div className="flex gap-2">
                         <Button
                             variant="outline"
-                            onClick={() => store.parentStore.changeView(CreateAppointmentView.CONSULATION_DETAILS)}
+                            onClick={() => store.parentStore.changeView(CurrentAppointmentStepView.CONSULATION_DETAILS)}
                         >
                             <ChevronLeft className="size-4" />
                             Back

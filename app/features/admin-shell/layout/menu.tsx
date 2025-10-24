@@ -3,19 +3,14 @@ import { useSessionStore } from "@/features/session/context";
 import {
     adminAppointmentsListRoute,
     adminHomeRoute,
+    adminMyAppointmentsRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
+    adminNotificationsEmailConfigRoute,
+    adminNotificationsEmailTemplatesRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
     adminSettingsConsultationHoursRoute,
-    adminSettingsNotificationTemplatesRoute,
-    adminSettingsNotificationSettingsEmailRoute,
-    adminSettingsNotificationSettingsSMSRoute,
-    adminSettingsNotificationSettingsWhatsappRoute,
-    adminMyAppointmentsRoute,
-    adminNotificationsEmailConfigRoute,
-    adminNotificationsEmailTemplatesEditRoute,
-    adminNotificationsEmailTemplatesRoute,
     adminSettingsGeneralRoute,
     adminUsersListRoute,
     adminNotificationswhattsappConfigRoute,
@@ -27,9 +22,9 @@ import {
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
 import { Calendar, ChevronDown, Home, Plus, Settings, Shield, User, UserRoundCog, Users } from "lucide-react";
+import { useState } from "react";
 import { NavLink } from "react-router";
 import styles from "./styles.module.css";
-import { useState } from "react";
 
 export function AdminMenuList() {
     const store = useSessionStore();
@@ -71,7 +66,7 @@ function FrontDeskMenuList() {
             <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
             <NavSection label="Online Appointments">
-                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} />
+                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} end />
                 <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
             </NavSection>
             <NavSeparator />
@@ -100,7 +95,7 @@ function FullAdminMenuList() {
             <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
             <NavSection label="Online Appointments">
-                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} />
+                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} end={true} />
                 <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
             </NavSection>
             <NavSeparator />
@@ -210,11 +205,12 @@ type NavLinkItemProps = {
     label: string;
     icon: React.ComponentType<{ size?: number; className?: string }>;
     className?: string;
+    end?: boolean;
 }
 
-function NavLinkItem({ to, label, icon: Icon, className }: NavLinkItemProps) {
+function NavLinkItem({ to, label, icon: Icon, className, end = false }: NavLinkItemProps) {
     return (
-        <NavLink to={to} className={({ isActive }) => clsx(styles.navItem, className, { [styles.active]: isActive })}>
+        <NavLink end={end} to={to} className={({ isActive }) => clsx(styles.navItem, className, { [styles.active]: isActive })}>
             <Icon className={clsx("shrink-0")} size={18} />
             <span className={styles.navItemLabel}>{label}</span>
         </NavLink>

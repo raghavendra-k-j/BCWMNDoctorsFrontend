@@ -10,7 +10,7 @@ interface AdminUserTableCellProps {
     className?: string;
     asChild?: boolean;
     secondaryText?: ReactNode;
-    profileUrl?: string;
+    profileUrl?: string | null;
     onClick?: () => void;
 }
 

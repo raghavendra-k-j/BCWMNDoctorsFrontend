@@ -1,16 +1,26 @@
-import { action, computed, makeObservable, observable } from "mobx";
-import { CreateAppointmentView } from "../models/create-appointment-view";
-import type { CreateAppointmentStep } from "../models/create-appointment-step";
-import type { SelectedSlot } from "../models/selected-slot";
 import type { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
-import { SlotSelectStore } from "../slot-select/store";
+import { makeObservable, observable, runInAction } from "mobx";
+import type { NavigateFunction } from "react-router";
 import { ConsultationStore } from "../consulation/store";
-import { ReviewStore } from "../review/store";
+import type { CreateAppointmentStep } from "../models/create-appointment-step";
+import { CurrentAppointmentStepView } from "../models/create-appointment-view";
+import type { SelectedSlot } from "../models/selected-slot";
 import { PaymentStore } from "../payment/store";
+import { ReviewStore } from "../review/store";
+import { SlotSelectStore } from "../slot-select/store";
+import type { AppointmentDetailsStore } from "../store";
+
+export type CreateAppointmentStoreProps = {
+    navigate: NavigateFunction;
+    detailsStore: AppointmentDetailsStore | null;
+}
 
 export class CreateAppointmentStore {
 
-    currentView: CreateAppointmentView = CreateAppointmentView.SLOT_AND_PATIENT;
+    // Details Store and Current Step
+    navigate: NavigateFunction;
+    detailsStore: AppointmentDetailsStore | null = null;
+    currentStepView: CurrentAppointmentStepView = CurrentAppointmentStepView.SLOT_AND_PATIENT;
 
     // Sub-stores
     slotSelectionStore: SlotSelectStore;
@@ -18,27 +28,18 @@ export class CreateAppointmentStore {
     confirmationStore: ReviewStore;
     paymentStore: PaymentStore;
 
-    // Placeholder computed properties - implement when sub-stores are added
-    get selectedSlot(): SelectedSlot | null {
-        return this.slotSelectionStore?.selectedSlot || null;
-    }
-
-    get selectedPatient(): PatientLookupItem | null {
-        return this.slotSelectionStore?.selectedPatient || null;
-    }
-
-    get appointmentDate(): Date {
-        return this.slotSelectionStore?.appointmentDate || new Date();
-    }
-
+    // Initialize the steps
     steps: CreateAppointmentStep[] = [
-        { id: CreateAppointmentView.SLOT_AND_PATIENT, label: "Slot & Patient" },
-        { id: CreateAppointmentView.CONSULATION_DETAILS, label: "Consulation Details" },
-        { id: CreateAppointmentView.REVIEW_AND_CONFIRM, label: "Review" },
-        { id: CreateAppointmentView.PAYMENT, label: "Payment" },
+        { id: CurrentAppointmentStepView.SLOT_AND_PATIENT, label: "Slot & Patient" },
+        { id: CurrentAppointmentStepView.CONSULATION_DETAILS, label: "Consulation Details" },
+        { id: CurrentAppointmentStepView.REVIEW_AND_CONFIRM, label: "Review" },
+        { id: CurrentAppointmentStepView.PAYMENT, label: "Payment" },
     ];
 
-    constructor() {
+    constructor(props: CreateAppointmentStoreProps) {
+        this.navigate = props.navigate;
+        this.detailsStore = props.detailsStore;
+
         // Initialize sub-stores
         this.slotSelectionStore = new SlotSelectStore({ parentStore: this });
         this.consultationDetailsStore = new ConsultationStore({ parentStore: this });
@@ -46,20 +47,55 @@ export class CreateAppointmentStore {
         this.paymentStore = new PaymentStore({ parentStore: this });
 
         makeObservable(this, {
-            currentView: observable.ref,
-            selectedSlot: computed,
-            selectedPatient: computed,
-            appointmentDate: computed,
-            changeView: action,
+            currentStepView: observable.ref,
         });
+
+        this.doInitSetup();
     }
 
-    changeView(view: CreateAppointmentView) {
-        this.currentView = view;
+    private doInitSetup() {
+        if (this.detailsStore) {
+            runInAction(() => {
+                this.currentStepView = CurrentAppointmentStepView.PAYMENT;
+            });
+        }
+    }
+
+    get isAppointmentExists(): boolean {
+        return this.detailsStore !== null;
+    }
+
+    get details() {
+        return this.detailsStore!.details;
+    }
+
+    get selectedSlot(): SelectedSlot | null {
+        if (this.isAppointmentExists) {
+            throw new Error("Appointment is already created. Selected slot is not applicable. use details.appointmentSlot instead.");
+        }
+        return this.slotSelectionStore.selectedSlot;
+    }
+
+    get selectedPatient(): PatientLookupItem | null {
+        if (this.isAppointmentExists) {
+            throw new Error("Appointment is already created. Selected patient is not applicable. use details.patient instead.");
+        }
+        return this.slotSelectionStore.selectedPatient;
+    }
+
+    get appointmentDate(): Date {
+        if (this.isAppointmentExists) {
+            return this.details.appointmentSlot.date;
+        }
+        return this.slotSelectionStore.appointmentDate;
+    }
+
+    changeView(view: CurrentAppointmentStepView) {
+        this.currentStepView = view;
     }
 
     getCurrentStepIndex(): number {
-        return this.steps.findIndex(step => step.id === this.currentView);
+        return this.steps.findIndex(step => step.id === this.currentStepView);
     }
 
     isStepCompleted(stepIndex: number): boolean {
@@ -73,4 +109,5 @@ export class CreateAppointmentStore {
     isStepUpcoming(stepIndex: number): boolean {
         return stepIndex > this.getCurrentStepIndex();
     }
+
 }

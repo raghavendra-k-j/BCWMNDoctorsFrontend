@@ -100,7 +100,8 @@
   --color-neutral: var(--color-gray-500);
 
   --color-background: #f9fafb;
-  --color-surface: #fafbfc;
+  --color-surface: #ffffff;
+  /* --color-surface: #fafbfc; */
 
   /* Font Sizes */
   --text-sm-m: 13px;

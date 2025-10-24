@@ -6,5 +6,5 @@ export function formatUserId(userId: UserId): string {
 }
 
 export function formatPatientId(patientId: PatientId): string {
-    return patientId.toString().padStart(5, '0');
+    return `#${patientId.toString().padStart(5, '0')}`;
 }
