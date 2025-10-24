@@ -2,7 +2,7 @@
 import React, { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Eye,ChevronDown } from "lucide-react";
+import { Eye, ChevronDown } from "lucide-react";
 import { WhatsappEditStore } from "./whatsapptemplateedit_store";
 import { WhatsappEditContext } from "./whatsapptemplateedit_context";
 import { Button } from "@/ui/components/button";
@@ -25,13 +25,13 @@ import {
 } from "@/domain/whatsapp/models/whatsapp-model";
 
 export default function WhatsappMessageEdit() {
-  const { id } = useParams();
+  const { templateId } = useParams<{ templateId: string }>();
   const navigate = useNavigate();
-  const store = React.useMemo(() => new WhatsappEditStore(id || null), [id]);
+  const store = React.useMemo(() => new WhatsappEditStore(templateId || null), [templateId]);
 
   useEffect(() => {
     store.loadTemplate();
-  }, [id]);
+  }, [templateId]);
 
   return (
     <WhatsappEditContext.Provider value={store}>
@@ -41,8 +41,7 @@ export default function WhatsappMessageEdit() {
             onSubmit={async (e) => {
               e.preventDefault();
               const success = await store.save();
-              if (success)
-                navigate("/notification-settings/whatsapp/templates");
+              if (success) navigate("/notification-settings/whatsapp/templates");
             }}
             className="h-full flex flex-col w-full"
           >
@@ -71,118 +70,124 @@ export default function WhatsappMessageEdit() {
 
             <AdminScrollableContainer className="flex-1 p-6">
               <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* Use Case */}
-                  <div>
-                    <Label>
-                      Use Case <span className="text-destructive">*</span>
-                    </Label>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="w-full justify-between"
-                        >
-                          {store.useCase
-                            ? WhatsappUseCases.find(
-                                (uc) => uc.value === store.useCase
-                              )?.label
-                            : "Select use case"}
-                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        {WhatsappUseCases.map((uc) => (
-                          <DropdownMenuItem
-                            key={uc.value}
-                            onClick={() => store.setField("useCase", uc.value)}
-                          >
-                            {uc.label}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    {store.errors.useCase && (
-                      <p className="text-sm text-destructive mt-1">
-                        {store.errors.useCase}
+                {store.isLoading ? (
+                  <p className="text-center text-gray-500">Loading template...</p>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      {/* Use Case */}
+                      <div>
+                        <Label>
+                          Use Case <span className="text-destructive">*</span>
+                        </Label>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="w-full justify-between"
+                            >
+                              {store.useCase
+                                ? WhatsappUseCases.find(
+                                    (uc) => uc.value === store.useCase
+                                  )?.label
+                                : "Select use case"}
+                              <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            {WhatsappUseCases.map((uc) => (
+                              <DropdownMenuItem
+                                key={uc.value}
+                                onClick={() => store.setField("useCase", uc.value)}
+                              >
+                                {uc.label}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        {store.errors.useCase && (
+                          <p className="text-sm text-destructive mt-1">
+                            {store.errors.useCase}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Status */}
+                      <div>
+                        <Label>
+                          Status <span className="text-destructive">*</span>
+                        </Label>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="w-full justify-between"
+                            >
+                              {store.status
+                                ? WhatsappStatuses.find(
+                                    (s) => s.value === store.status
+                                  )?.label
+                                : "Select status"}
+                              <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            {WhatsappStatuses.map((s) => (
+                              <DropdownMenuItem
+                                key={s.value}
+                                onClick={() => store.setField("status", s.value)}
+                              >
+                                {s.label}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        {store.errors.status && (
+                          <p className="text-sm text-destructive mt-1">
+                            {store.errors.status}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Variables */}
+                    <div>
+                      <Label>Variables</Label>
+                      <Input
+                        name="customVariables"
+                        value={store.customVariables}
+                        onChange={(e) =>
+                          store.setField("customVariables", e.target.value)
+                        }
+                        placeholder="Enter variables like {{name}}, {{date}} separated by commas"
+                      />
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Example: {"{{patient_name}}, {{appointment_date}}"}
                       </p>
-                    )}
-                  </div>
+                    </div>
 
-                  {/* Status */}
-                  <div>
-                    <Label>
-                      Status <span className="text-destructive">*</span>
-                    </Label>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="w-full justify-between"
-                        >
-                          {store.status
-                            ? WhatsappStatuses.find(
-                                (s) => s.value === store.status
-                              )?.label
-                            : "Select status"}
-                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        {WhatsappStatuses.map((s) => (
-                          <DropdownMenuItem
-                            key={s.value}
-                            onClick={() => store.setField("status", s.value)}
-                          >
-                            {s.label}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    {store.errors.status && (
-                      <p className="text-sm text-destructive mt-1">
-                        {store.errors.status}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Variables */}
-                <div>
-                  <Label>Variables</Label>
-                  <Input
-                    name="customVariables"
-                    value={store.customVariables}
-                    onChange={(e) =>
-                      store.setField("customVariables", e.target.value)
-                    }
-                    placeholder="Enter variables like {{name}}, {{date}} separated by commas"
-                  />
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Example: {"{{patient_name}}, {{appointment_date}}"}
-                  </p>
-                </div>
-
-                {/* Message */}
-                <div>
-                  <Label>
-                    Message <span className="text-destructive">*</span>
-                  </Label>
-                  <Textarea
-                    name="message"
-                    value={store.message}
-                    onChange={(e) => store.setField("message", e.target.value)}
-                    onBlur={(e) => store.blurField("message", e.target.value)}
-                    placeholder="Enter WhatsApp message"
-                  />
-                  {store.errors.message && (
-                    <p className="text-sm text-destructive mt-1">
-                      {store.errors.message}
-                    </p>
-                  )}
-                </div>
+                    {/* Message */}
+                    <div>
+                      <Label>
+                        Message <span className="text-destructive">*</span>
+                      </Label>
+                      <Textarea
+                        name="message"
+                        value={store.message}
+                        onChange={(e) => store.setField("message", e.target.value)}
+                        onBlur={(e) => store.blurField("message", e.target.value)}
+                        placeholder="Enter WhatsApp message"
+                      />
+                      {store.errors.message && (
+                        <p className="text-sm text-destructive mt-1">
+                          {store.errors.message}
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             </AdminScrollableContainer>
 

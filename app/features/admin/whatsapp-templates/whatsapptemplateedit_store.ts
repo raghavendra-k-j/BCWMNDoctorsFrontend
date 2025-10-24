@@ -1,4 +1,4 @@
-// features/admin/whatsapp-templates/whatsappedit_store.ts
+// features/admin/whatsapp-templates/whatsapptemplateedit_store.ts
 import { makeAutoObservable, runInAction } from "mobx";
 import { toast } from "sonner";
 import {
@@ -46,7 +46,7 @@ export class WhatsappEditStore {
     (this as any)[name] = value;
   }
 
-  /** Validate an individual field */
+  /** Validate individual fields */
   validateField(name: string, value: string): string {
     switch (name) {
       case "useCase":
@@ -74,15 +74,12 @@ export class WhatsappEditStore {
     return !Object.values(newErrors).some((e) => e);
   }
 
-  /** Field blur handler: revalidates a single field */
+  /** Field blur handler */
   blurField(name: string, value: string) {
     const error = this.validateField(name, value);
     runInAction(() => {
-      if (error) {
-        this.errors[name] = error;
-      } else {
-        delete this.errors[name];
-      }
+      if (error) this.errors[name] = error;
+      else delete this.errors[name];
     });
   }
 
@@ -113,7 +110,6 @@ export class WhatsappEditStore {
     }
   }
 
-  /** Open preview modal (after validating form) */
   previewTemplate(): boolean {
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before previewing");
@@ -123,7 +119,6 @@ export class WhatsappEditStore {
     return true;
   }
 
-  /** Close preview modal */
   closePreview() {
     this.isPreviewOpen = false;
   }

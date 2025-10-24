@@ -1,10 +1,11 @@
-import { makeAutoObservable } from "mobx";
+// features/admin/email-templates/emailtemplateedit_store.ts
+import { makeAutoObservable, runInAction } from "mobx";
 import { toast } from "sonner";
-import { EmailTemplateUseCase } from "@/domain/common/models/email-template-use-case";
-import { EmailTemplateStatus } from "@/domain/common/models/email-template-status";
+import { EmailTemplateService } from "@/domain/email/services/createservice";
+import type { EmailTemplate } from "@/domain/email/models/createmodel";
 
 export class EmailTemplateEditStore {
-  id: string;
+  id: string | null = null;
   subject = "";
   body = "";
   useCase = "";
@@ -16,43 +17,46 @@ export class EmailTemplateEditStore {
   isSaving = false;
   isPreviewOpen = false;
 
-  constructor(id: string) {
-    this.id = id;
+  constructor(id: string | null) {
     makeAutoObservable(this);
-    this.fetchTemplate();
+    this.id = id;
   }
 
-  async fetchTemplate() {
+  /** load template from service (mocked) */
+  async loadTemplate() {
+    if (!this.id) return;
     this.isLoading = true;
     try {
-      const res = await fetch(`/api/email-templates/${this.id}`);
-      if (!res.ok) throw new Error("Failed to fetch template");
-      const data = await res.json();
-      this.subject = data.subject || "";
-      this.body = data.body || "";
-      this.useCase = data.useCase || "";
-      this.status = data.status || "";
-      this.customVariables = data.customVariables || "";
-    } catch (err) {
+      const data = await EmailTemplateService.getById(this.id);
+      runInAction(() => {
+        this.subject = data.subject || "";
+        this.body = data.body || "";
+        this.useCase = data.useCase || "";
+        this.status = data.status || "";
+        this.customVariables = data.customVariables || "";
+      });
+    } catch (err: any) {
       console.error(err);
       toast.error("Failed to load template.");
     } finally {
-      this.isLoading = false;
+      runInAction(() => {
+        this.isLoading = false;
+      });
     }
   }
 
   setField(field: string, value: string) {
     (this as any)[field] = value;
+    if (this.touched[field]) this.validateField(field);
   }
 
-  blurField(field: string, value?: string) {
+  blurField(field: string) {
     this.touched[field] = true;
-    if (value !== undefined) this.setField(field, value);
     this.validateField(field);
   }
 
   validateField(field: string) {
-    const value = (this as any)[field];
+    const value = ((this as any)[field] ?? "").toString();
     switch (field) {
       case "subject":
         this.errors.subject =
@@ -60,8 +64,6 @@ export class EmailTemplateEditStore {
             ? "Subject is required"
             : value.trim().length < 5
             ? "Subject must be at least 5 characters"
-            : value.trim().length > 200
-            ? "Subject must be less than 200 characters"
             : "";
         break;
       case "useCase":
@@ -73,53 +75,52 @@ export class EmailTemplateEditStore {
       case "body":
         this.errors.body =
           !value.trim()
-            ? "Email body is required"
+            ? "Body is required"
             : value.trim().length < 10
-            ? "Email body must be at least 10 characters"
+            ? "Body must be at least 10 characters"
             : "";
+        break;
+      default:
         break;
     }
   }
 
   validateForm(): boolean {
-    ["subject", "useCase", "status", "body"].forEach((f) => this.validateField(f));
-    return !Object.values(this.errors).some((e) => e);
+    ["subject", "useCase", "status", "body"].forEach((f) =>
+      this.validateField(f)
+    );
+    return !Object.values(this.errors).some(Boolean);
   }
 
-  async save() {
+  async save(): Promise<boolean> {
+    if (!this.validateForm()) {
+      toast.error("Please fix validation errors before saving");
+      return false;
+    }
+    if (!this.id) {
+      toast.error("Invalid template id");
+      return false;
+    }
+
     this.isSaving = true;
     try {
-      if (!this.validateForm()) {
-        toast.error("Please fix validation errors before saving");
-        return false;
-      }
-
-      const res = await fetch(`/api/email-templates/${this.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subject: this.subject.trim(),
-          body: this.body,
-          useCase: this.useCase,
-          status: this.status,
-          customVariables: this.customVariables.trim(),
-        }),
-      });
-
-      if (res.ok) {
-        toast.success("Template updated successfully");
-        return true;
-      } else {
-        const data = await res.json();
-        toast.error(data.message || "Failed to save template");
-        return false;
-      }
+      await EmailTemplateService.update(this.id, {
+        subject: this.subject,
+        body: this.body,
+        useCase: this.useCase,
+        status: this.status,
+        customVariables: this.customVariables,
+      } as EmailTemplate);
+      toast.success("Template updated successfully");
+      return true;
     } catch (err) {
       console.error(err);
-      toast.error("Unexpected error occurred");
+      toast.error("Failed to save template");
       return false;
     } finally {
-      this.isSaving = false;
+      runInAction(() => {
+        this.isSaving = false;
+      });
     }
   }
 

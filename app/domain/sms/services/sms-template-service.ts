@@ -4,10 +4,10 @@ import type { SmsTemplate } from "@/domain/sms/models/sms-template";
 
 // ✅ Centralized use cases and statuses inside the service
 export const SmsUseCases = [
-  { label: "User Registration", value: "user_registration" },
-  { label: "Password Reset", value: "password_reset" },
-  { label: "Event Reminder", value: "event_reminder" },
-  { label: "Donation Acknowledgment", value: "donation_ack" },
+  { value: "appointment_reminder", label: "Appointment Reminder" },
+  { value: "payment_confirmation", label: "Payment Confirmation" },
+  { value: "welcome_message", label: "Welcome Message" },
+  { value: "custom", label: "Custom" },
 ];
 
 export const SmsStatuses = [

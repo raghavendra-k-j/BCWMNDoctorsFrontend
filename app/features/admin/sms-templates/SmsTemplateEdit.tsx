@@ -2,7 +2,7 @@
 import React, { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Eye ,ChevronDown} from "lucide-react";
+import { Eye, ChevronDown } from "lucide-react";
 import { SmsTemplateEditStore } from "./smstemplate_edit_store";
 import { SmsTemplateEditContext } from "./smstemplateedit_context";
 import { Button } from "@/ui/components/button";
@@ -22,58 +22,67 @@ import {
 import { SmsUseCases, SmsStatuses } from "@/domain/sms/models/sms-model";
 
 export default function SmsMessageEdit() {
-  const { id } = useParams();
+  const { templateId } = useParams<{ templateId: string }>();
   const navigate = useNavigate();
-  const store = new SmsTemplateEditStore(id!);
+  const store = React.useMemo(
+    () => new SmsTemplateEditStore(templateId || null),
+    [templateId]
+  );
 
   useEffect(() => {
-    store.fetchTemplate();
-  }, [id]);
+    store.loadTemplate();
+  }, [templateId]);
 
   return (
     <SmsTemplateEditContext.Provider value={store}>
       <Observer>
-        {() => {
-          if (store.loading) return <div className="p-6">Loading...</div>;
+        {() => (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const success = await store.save();
+              if (success)
+                navigate("/notification-settings/sms/templates");
+            }}
+            className="h-full flex flex-col w-full"
+          >
+            <AdminHeaderContainer>
+              <AdminPageTitle title="Edit SMS Template" />
+              <div className="flex items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    if (store.validateForm()) store.togglePreview(true);
+                  }}
+                  disabled={store.isSaving}
+                >
+                  <Eye className="w-4 h-4 mr-2" />
+                  Preview
+                </Button>
+                <SaveButton
+                  text={store.isSaving ? "Saving..." : "Save"}
+                  type="submit"
+                  loading={store.isSaving}
+                  disabled={store.isSaving}
+                />
+              </div>
+            </AdminHeaderContainer>
 
-          return (
-            <>
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const success = await store.save();
-                  if (success)
-                    navigate("/notification-settings/sms/templates");
-                }}
-                className="h-full flex flex-col w-full"
-              >
-                <AdminHeaderContainer>
-                  <AdminPageTitle title="Edit SMS Template" />
-                  <div className="flex items-center gap-3">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => store.togglePreview(true)}
-                      disabled={store.isSaving}
-                    >
-                      <Eye className="w-4 h-4 mr-2" />
-                      Preview
-                    </Button>
-                    <SaveButton
-                      text={store.isSaving ? "Saving..." : "Save"}
-                      type="submit"
-                      loading={store.isSaving}
-                      disabled={store.isSaving}
-                    />
-                  </div>
-                </AdminHeaderContainer>
-
-                <AdminScrollableContainer className="flex-1 p-6">
-                  <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
+            <AdminScrollableContainer className="flex-1 p-6">
+              <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
+                {store.isLoading ? (
+                  <p className="text-center text-gray-500">
+                    Loading template...
+                  </p>
+                ) : (
+                  <>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                       {/* Use Case */}
                       <div>
-                        <Label>Use Case</Label>
+                        <Label>
+                          Use Case <span className="text-destructive">*</span>
+                        </Label>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
@@ -86,7 +95,7 @@ export default function SmsMessageEdit() {
                                     (uc) => uc.value === store.useCase
                                   )?.label
                                 : "Select use case"}
-                                <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
+                              <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
@@ -102,11 +111,18 @@ export default function SmsMessageEdit() {
                             ))}
                           </DropdownMenuContent>
                         </DropdownMenu>
+                        {store.errors.useCase && (
+                          <p className="text-sm text-destructive mt-1">
+                            {store.errors.useCase}
+                          </p>
+                        )}
                       </div>
 
                       {/* Status */}
                       <div>
-                        <Label>Status</Label>
+                        <Label>
+                          Status <span className="text-destructive">*</span>
+                        </Label>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
@@ -119,7 +135,7 @@ export default function SmsMessageEdit() {
                                     (s) => s.value === store.status
                                   )?.label
                                 : "Select status"}
-                                <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
+                              <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
@@ -135,6 +151,11 @@ export default function SmsMessageEdit() {
                             ))}
                           </DropdownMenuContent>
                         </DropdownMenu>
+                        {store.errors.status && (
+                          <p className="text-sm text-destructive mt-1">
+                            {store.errors.status}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -142,7 +163,6 @@ export default function SmsMessageEdit() {
                     <div>
                       <Label>Variables</Label>
                       <Input
-                        type="text"
                         name="variables"
                         value={store.variables}
                         onChange={(e) =>
@@ -151,13 +171,15 @@ export default function SmsMessageEdit() {
                         placeholder="Enter variables like {{name}}, {{date}} separated by commas"
                       />
                       <p className="text-sm text-muted-foreground mt-1">
-                        Example: {"{{name}}"}, {"{{appointment_date}}"}
+                        Example: {"{{name}}, {{appointment_date}}"}
                       </p>
                     </div>
 
                     {/* Message */}
                     <div>
-                      <Label>Message</Label>
+                      <Label>
+                        Message <span className="text-destructive">*</span>
+                      </Label>
                       <Textarea
                         name="message"
                         value={store.message}
@@ -166,33 +188,38 @@ export default function SmsMessageEdit() {
                         }
                         placeholder="Enter SMS message"
                       />
+                      {store.errors.message && (
+                        <p className="text-sm text-destructive mt-1">
+                          {store.errors.message}
+                        </p>
+                      )}
                     </div>
-                  </div>
-                </AdminScrollableContainer>
-              </form>
+                  </>
+                )}
+              </div>
+            </AdminScrollableContainer>
 
-              {/* Preview Modal */}
-              {store.isPreviewOpen && (
-                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-                  <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
-                    <h2 className="text-lg font-semibold mb-3">SMS Preview</h2>
-                    <div className="text-gray-700 whitespace-pre-wrap border p-4 rounded-md bg-gray-50">
-                      {store.message}
-                    </div>
-                    <div className="mt-6 flex justify-end">
-                      <Button
-                        onClick={() => store.togglePreview(false)}
-                        variant="outline"
-                      >
-                        Close
-                      </Button>
-                    </div>
+            {/* Preview Modal */}
+            {store.isPreviewOpen && (
+              <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+                <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
+                  <h2 className="text-lg font-semibold mb-3">SMS Preview</h2>
+                  <div className="text-gray-700 whitespace-pre-wrap border p-4 rounded-md bg-gray-50">
+                    {store.message}
+                  </div>
+                  <div className="mt-6 flex justify-end">
+                    <Button
+                      onClick={() => store.togglePreview(false)}
+                      variant="outline"
+                    >
+                      Close
+                    </Button>
                   </div>
                 </div>
-              )}
-            </>
-          );
-        }}
+              </div>
+            )}
+          </form>
+        )}
       </Observer>
     </SmsTemplateEditContext.Provider>
   );
