@@ -1,20 +1,17 @@
-import { makeAutoObservable } from "mobx";
+import { makeAutoObservable, runInAction } from "mobx";
 import { AppError } from "@/core/error/app-error";
 import type { SmsTemplate } from "@/domain/sms/models/sms-template";
-import {
-  SmsTemplateService,
-  SmsUseCases,
-  SmsStatuses
-} from "@/domain/sms/services/sms-template-service";
+import { SmsTemplateService, SmsUseCases, SmsStatuses } from "@/domain/sms/services/sms-template-service";
+import { DataState } from "@/ui/utils/data-state";
 import {
   adminNotificationsSmsTemplatesEditRoute,
-  adminNotificationSmsTemplatesNewRoute
+  adminNotificationSmsTemplatesNewRoute,
 } from "@/features/shared/routes/admin-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 
 export class SmsTemplateStore {
   private service = new SmsTemplateService();
-  private navigate: (path: string) => void; // ✅ Navigation injected
+  private navigate: (path: string) => void;
 
   templatesList: SmsTemplate[] = [];
   useCase: { label: string; value: string } | null = null;
@@ -23,13 +20,8 @@ export class SmsTemplateStore {
   currentPage = 1;
   pageSize = 10;
 
-  templateListState = {
-    isInit: false,
-    isLoading: false,
-    isLoaded: false,
-    isError: false,
-    error: null as AppError | null,
-  };
+  // Use DataState
+  templateListState = DataState.init<SmsTemplate[]>();
 
   constructor(navigate: (path: string) => void) {
     makeAutoObservable(this);
@@ -37,36 +29,37 @@ export class SmsTemplateStore {
   }
 
   async loadTemplatesList() {
+    runInAction(() => {
+      this.templateListState = DataState.loading();
+    });
+
     try {
-      this.templateListState.isLoading = true;
-      this.templateListState.isError = false;
+      const templates = await this.service.fetchTemplates();
 
-      const result = await this.service.fetchTemplates();
-      if (result.isError()) throw result.getError();
+      let data = templates;
 
-      let data = result.getData() || [];
-
+      // Apply filters
       if (this.useCase?.value) {
         data = data.filter((t) => t.useCase?.value === this.useCase?.value);
       }
-
       if (this.status?.value) {
         data = data.filter((t) => t.status?.value === this.status?.value);
       }
-
       if (this.searchQuery) {
         data = data.filter((t) =>
           t.message.toLowerCase().includes(this.searchQuery.toLowerCase())
         );
       }
 
-      this.templatesList = data;
-      this.templateListState.isLoaded = true;
-    } catch (e) {
-      this.templateListState.isError = true;
-      this.templateListState.error = AppError.fromAny(e);
-    } finally {
-      this.templateListState.isLoading = false;
+      runInAction(() => {
+        this.templatesList = data;
+        this.templateListState = DataState.data(data);
+      });
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      runInAction(() => {
+        this.templateListState = DataState.error(appError);
+      });
     }
   }
 
@@ -93,19 +86,15 @@ export class SmsTemplateStore {
     this.pageSize = size;
   }
 
-  // ✅ Navigation methods using injected navigate function and route constants
-  navigateToCreateTemplate() {
+  navigateToCreateTemplate() {8
     this.navigate(adminNotificationSmsTemplatesNewRoute);
   }
 
   navigateToEditTemplate(id: number) {
     this.navigate(
-      replaceRouteParams(adminNotificationsSmsTemplatesEditRoute, {
-        templateId: id.toString()
-      })
+      replaceRouteParams(adminNotificationsSmsTemplatesEditRoute, { templateId: id.toString() })
     );
   }
 }
 
-// ✅ Re-export for UI layer
 export { SmsUseCases, SmsStatuses };
