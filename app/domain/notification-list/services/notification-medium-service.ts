@@ -8,7 +8,7 @@ import type {
 
 const MOCK_USE_CASES: NotificationUseCaseItem[] = [
   {
-    label: "Order Created",
+    label: "Appointment Created",
     email: true,
     sms: false,
     whatsapp: false,
@@ -22,7 +22,7 @@ const MOCK_USE_CASES: NotificationUseCaseItem[] = [
     push: false,
   },
   {
-    label: "Shipment Delivered",
+    label: "Appointment Remainder",
     email: true,
     sms: true,
     whatsapp: true,

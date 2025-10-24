@@ -1,185 +1,194 @@
 // features/admin/email-templates/EmailTemplateEdit.tsx
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Card, CardContent } from "@/ui/components/card";
-import { Input } from "@/ui/components/input";
-import { Label } from "@/ui/components/label";
+import { Observer } from "mobx-react-lite";
+import { Mail, Eye, ChevronDown } from "lucide-react";
 import { Button } from "@/ui/components/button";
+import { Input } from "@/ui/components/input";
+import { SaveButton } from "@/features/shared/components/button/save-button";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { EmailTemplateStatus } from "@/domain/common/models/email-template-status";
-import { EmailTemplateUseCase } from "@/domain/common/models/email-template-use-case";
 import { RichTextEditor } from "@/ui/components/html-editor/RichTextEditor";
+import { Label } from "@/ui/components/label";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/ui/components/dropdown-menu";
+import { EmailTemplateUseCase } from "@/domain/common/models/email-template-use-case";
+import { EmailTemplateStatus } from "@/domain/common/models/email-template-status";
+import { EmailTemplateEditStore } from "./emailtemplateedit_store";
+import { EmailTemplateEditContext } from "./emailtemplateedit_context";
 
 export default function EmailTemplateEdit() {
-  const { id } = useParams();
+  const params = useParams();
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    name: "",
-    subject: "",
-    body: "",
-    useCase: "",
-    status: "",
-  });
+  // Accept either `id` or `templateId` route param (works with both styles)
+  const idParam = (params as any).id || (params as any).templateId || null;
 
-  const [loading, setLoading] = useState(true);
+  const store = useMemo(() => new EmailTemplateEditStore(idParam), [idParam]);
 
   useEffect(() => {
-    async function fetchTemplate() {
-      try {
-        const res = await fetch(`/api/email-templates/${id}`);
-        if (!res.ok) throw new Error("Failed to fetch template");
-        const data = await res.json();
-        setFormData({
-          name: data.name || "",
-          subject: data.subject || "",
-          body: data.body || "",
-          useCase: data.useCase || "",
-          status: data.status || "",
-        });
-      } catch (err) {
-        console.error("Error loading template:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchTemplate();
-  }, [id]);
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleBodyChange = (html: string) => {
-    setFormData((prev) => ({ ...prev, body: html }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const response = await fetch(`/api/email-templates/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      if (response.ok) {
-        navigate("/admin/email-templates");
-      } else {
-        alert("Failed to update template");
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-96">
-        <p>Loading...</p>
-      </div>
-    );
-  }
+    // trigger load when component mounts or id changes
+    store.loadTemplate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idParam]);
 
   return (
-    <AdminScrollableContainer>
+    <EmailTemplateEditContext.Provider value={store}>
+      <Observer>
+        {() => {
+          if (store.isLoading) return <div className="p-6">Loading...</div>;
 
-
-      <Card className="max-w-3xl mx-auto mt-4">
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Template Name */}
-            <div>
-              <Label htmlFor="name">Template Name</Label>
-              <Input
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            {/* Subject */}
-            <div>
-              <Label htmlFor="subject">Subject</Label>
-              <Input
-                id="subject"
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            {/* Use Case */}
-            <div>
-              <Label htmlFor="useCase">Use Case</Label>
-              <select
-                id="useCase"
-                name="useCase"
-                value={formData.useCase}
-                onChange={handleChange}
-                className="border rounded-md p-2 w-full"
-                required
+          return (
+            <>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const success = await store.save();
+                  if (success) navigate("/admin/email-templates");
+                }}
+                className="h-full flex flex-col w-full"
               >
-                <option value="">Select Use Case</option>
-                {EmailTemplateUseCase.list.map((uc) => (
-                  <option key={uc.value} value={uc.value}>
-                    {uc.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <AdminHeaderContainer>
+                  <AdminPageTitle title="Edit Email Template" icon={Mail} />
+                  <div className="flex items-center gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => store.previewTemplate()}
+                      disabled={store.isSaving}
+                    >
+                      <Eye className="w-4 h-4 mr-2" />
+                      Preview
+                    </Button>
+                    <SaveButton
+                      text={store.isSaving ? "Saving..." : "Save"}
+                      type="submit"
+                      loading={store.isSaving}
+                      disabled={store.isSaving}
+                    />
+                  </div>
+                </AdminHeaderContainer>
 
-            {/* Status */}
-            <div>
-              <Label htmlFor="status">Status</Label>
-              <select
-                id="status"
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-                className="border rounded-md p-2 w-full"
-                required
-              >
-                <option value="">Select Status</option>
-                {EmailTemplateStatus.list.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <AdminScrollableContainer className="flex-1 p-6">
+                  <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
+                    {/* Use Case & Status */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      {/* Use Case */}
+                      <div>
+                        <Label className="mb-2">
+                          Use Case <span className="text-destructive">*</span>
+                        </Label>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="w-full justify-between">
+                              {store.useCase
+                                ? EmailTemplateUseCase.list.find((uc) => uc.value === store.useCase)?.label
+                                : "Select use case"}
+                              <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="w-full">
+                            {EmailTemplateUseCase.list.map((uc) => (
+                              <DropdownMenuItem key={uc.value} onClick={() => store.setField("useCase", uc.value)}>
+                                {uc.label}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        {store.errors.useCase && <p className="text-sm text-destructive mt-1">{store.errors.useCase}</p>}
+                      </div>
 
-            {/* Body (Rich Text Editor) */}
-            <div>
-              <Label>Body (HTML)</Label>
-              <RichTextEditor
-                content={formData.body}
-                onChange={handleBodyChange}
-              />
-            </div>
+                      {/* Status */}
+                      <div>
+                        <Label className="mb-2">
+                          Status <span className="text-destructive">*</span>
+                        </Label>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="w-full justify-between">
+                              {store.status
+                                ? EmailTemplateStatus.list.find((s) => s.value === store.status)?.label
+                                : "Select status"}
+                              <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="w-full">
+                            {EmailTemplateStatus.list.map((s) => (
+                              <DropdownMenuItem key={s.value} onClick={() => store.setField("status", s.value)}>
+                                {s.label}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        {store.errors.status && <p className="text-sm text-destructive mt-1">{store.errors.status}</p>}
+                      </div>
+                    </div>
 
-            {/* Buttons */}
-            <div className="flex justify-end space-x-3">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate("/admin/email-templates")}
-              >
-                Cancel
-              </Button>
-              <Button type="submit">Update Template</Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </AdminScrollableContainer>
+                    {/* Subject */}
+                    <div>
+                      <Label className="mb-2">
+                        Subject <span className="text-destructive">*</span>
+                      </Label>
+                      <Input
+                        name="subject"
+                        value={store.subject}
+                        onChange={(e) => store.setField("subject", e.target.value)}
+                        onBlur={() => store.blurField("subject")}
+                        className="w-full"
+                      />
+                      {store.errors.subject && <p className="text-sm text-destructive mt-1">{store.errors.subject}</p>}
+                    </div>
+
+                    {/* Variables */}
+                    <div>
+                      <Label className="mb-2">Variables</Label>
+                      <Input
+                        name="customVariables"
+                        value={store.customVariables}
+                        onChange={(e) => store.setField("customVariables", e.target.value)}
+                        className="w-full"
+                        placeholder="Example: {{name}}, {{date}}"
+                      />
+                    </div>
+
+                    {/* Body */}
+                    <div className="w-full">
+                      <Label className="mb-2">
+                        Body (HTML) <span className="text-destructive">*</span>
+                      </Label>
+                      <div className="w-full" onBlur={() => store.blurField("body")}>
+                        <RichTextEditor content={store.body} onChange={(html) => store.setField("body", html)} />
+                      </div>
+                      {store.errors.body && <p className="text-sm text-destructive mt-1">{store.errors.body}</p>}
+                    </div>
+                  </div>
+                </AdminScrollableContainer>
+              </form>
+
+              {/* Preview Modal */}
+              {store.isPreviewOpen && (
+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+                  <div className="bg-white rounded-xl shadow-lg p-6 w-[600px] max-w-full max-h-[90vh] overflow-auto">
+                    <h2 className="text-lg font-semibold mb-3">Email Preview</h2>
+                    <h3 className="font-medium mb-2">{store.subject}</h3>
+                    <div className="border p-4 rounded-md bg-gray-50 text-gray-700" dangerouslySetInnerHTML={{ __html: store.body }} />
+                    <div className="mt-6 flex justify-end">
+                      <Button onClick={() => store.closePreview()} variant="outline">
+                        Close
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          );
+        }}
+      </Observer>
+    </EmailTemplateEditContext.Provider>
   );
 }

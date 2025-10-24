@@ -34,3 +34,14 @@ export const adminNotificationsEmailTemplatesRoute = "/admin/notification-settin
 export const adminNotificationsEmailTemplatesNewRoute = "/admin/notification-settings/email/templates/new";
 export const adminNotificationsEmailTemplatesEditRoute = "/admin/notification-settings/email/templates/:templateId";
 
+export const adminNotificationswhattsappConfigRoute = "/admin/notification-settings/whatsapp/configuration";
+export const adminNotificationswhattsappTemplatesRoute = "/admin/notification-settings/whatsapp/templates";
+export const adminNotificationsWhatsappTemplatesNewRoute = "/admin/notification-settings/whatsapp/templates/new";
+export const adminNotificationsWhatsappTemplatesEditRoute = "/admin/notification-settings/whatsapp/templates/:templateId";
+
+export const adminNotificationsmsConfigRoute = "/admin/notification-settings/sms/configuration";
+export const adminNotificationSmsTemplatesRoute = "/admin/notification-settings/sms/templates";
+export const adminNotificationSmsTemplatesNewRoute = "/admin/notification-settings/sms/templates/new";
+export const adminNotificationsSmsTemplatesEditRoute = "/admin/notification-settings/sms/templates/:templateId";
+
+export const adminInventoryListRoute = "/admin/notifications-settings/usecase-list";

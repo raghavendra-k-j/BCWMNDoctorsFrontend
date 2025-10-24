@@ -3,10 +3,9 @@ import { ResEither } from "@/core/utils/res-either";
 import type { EmailTemplate } from "../models/model";
 
 export const EmailUseCases = [
-  { label: "User Registration", value: "registration" },
-  { label: "Appointment Confirmation", value: "appointment" },
-  { label: "Password Reset", value: "password_reset" },
-  { label: "Donation Thank You", value: "donation_thanks" },
+  { value: "Registration Confirmation – Patient", label: "User Signup" },
+    { value: "password_reset", label: "Password Reset" },
+    { value: "newsletter", label: "Newsletter" },
 ];
 
 export const EmailStatuses = [
@@ -38,7 +37,7 @@ export class EmailTemplateService {
           placeholders: ["{{user_name}}", "{{date}}"],
           status: EmailStatuses[1],
           updatedAt: "2025-10-18",
-          updatedBy: "Pastor John",
+          updatedBy: "John",
         },
       ];
 

@@ -1,4 +1,5 @@
 import { useRef, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
 import { AppError } from "@/core/error/app-error";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -14,8 +15,9 @@ import { WhatsappMessageStore } from "./store";
 import { Header } from "./header";
 
 export default function WhatsappMessagePage() {
+  const navigate = useNavigate();
   const storeRef = useRef<WhatsappMessageStore | null>(null);
-  if (!storeRef.current) storeRef.current = new WhatsappMessageStore();
+  if (!storeRef.current) storeRef.current = new WhatsappMessageStore(navigate);
 
   return (
     <WhatsappMessageContext.Provider value={storeRef.current}>

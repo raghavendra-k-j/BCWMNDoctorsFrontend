@@ -17,7 +17,12 @@ import {
     adminNotificationsEmailTemplatesEditRoute,
     adminNotificationsEmailTemplatesRoute,
     adminSettingsGeneralRoute,
-    adminUsersListRoute
+    adminUsersListRoute,
+    adminNotificationswhattsappConfigRoute,
+    adminNotificationswhattsappTemplatesRoute,
+    adminNotificationsmsConfigRoute,
+    adminNotificationSmsTemplatesRoute,
+    adminInventoryListRoute
 } from "@/features/shared/routes/admin-routes";
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
@@ -147,7 +152,7 @@ function ChannelsSubMenu() {
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to="notifications-list" label="Use Cases" icon={UserRoundCog} />
+            <NavLinkItem to={adminInventoryListRoute} label="Use Cases" icon={UserRoundCog} />
         </NavSubMenu>
     );
 }
@@ -162,8 +167,8 @@ function SMSSubMenu() {
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to="/admin/sms-config-setting" label="SMS Configuration" icon={UserRoundCog} />
-            <NavLinkItem to="/admin/sms-templates" label="SMS Templates" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationsmsConfigRoute} label="SMS Configuration" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationSmsTemplatesRoute} label="SMS Templates" icon={UserRoundCog} />
         </NavSubMenu>
     );
 }
@@ -194,8 +199,8 @@ function WhatsAppSubMenu() {
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to="/admin/whatsapp-config-settings" label="WhatsApp Configuration" icon={UserRoundCog} />
-            <NavLinkItem to="/admin/whatsapp-templates" label="WhatsApp Templates" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationswhattsappConfigRoute} label="WhatsApp Configuration" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationswhattsappTemplatesRoute} label="WhatsApp Templates" icon={UserRoundCog} />
         </NavSubMenu>
     );
 }
