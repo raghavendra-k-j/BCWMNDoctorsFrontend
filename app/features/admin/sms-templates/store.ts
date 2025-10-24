@@ -1,5 +1,6 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 import type { SmsTemplate } from "@/domain/sms/models/sms-template";
 import { SmsTemplateService, SmsUseCases, SmsStatuses } from "@/domain/sms/services/sms-template-service";
 import { DataState } from "@/ui/utils/data-state";
@@ -20,7 +21,6 @@ export class SmsTemplateStore {
   currentPage = 1;
   pageSize = 10;
 
-  // Use DataState
   templateListState = DataState.init<SmsTemplate[]>();
 
   constructor(navigate: (path: string) => void) {
@@ -35,7 +35,6 @@ export class SmsTemplateStore {
 
     try {
       const templates = await this.service.fetchTemplates();
-
       let data = templates;
 
       // Apply filters
@@ -55,8 +54,10 @@ export class SmsTemplateStore {
         this.templatesList = data;
         this.templateListState = DataState.data(data);
       });
+      logger.info("SMS templates loaded successfully", { count: data.length });
     } catch (error) {
       const appError = AppError.fromAny(error);
+      logger.error("Failed to load SMS templates", error);
       runInAction(() => {
         this.templateListState = DataState.error(appError);
       });
@@ -86,11 +87,13 @@ export class SmsTemplateStore {
     this.pageSize = size;
   }
 
-  navigateToCreateTemplate() {8
+  navigateToCreateTemplate() {
+    logger.info("Navigating to create new SMS template");
     this.navigate(adminNotificationSmsTemplatesNewRoute);
   }
 
   navigateToEditTemplate(id: number) {
+    logger.info(`Navigating to edit SMS template with id: ${id}`);
     this.navigate(
       replaceRouteParams(adminNotificationsSmsTemplatesEditRoute, { templateId: id.toString() })
     );

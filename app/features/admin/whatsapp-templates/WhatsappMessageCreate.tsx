@@ -23,6 +23,9 @@ import {
   WhatsappUseCases,
   WhatsappStatuses,
 } from "@/domain/whatsapp/models/whatsapp-model";
+import {
+  adminNotificationswhattsappTemplatesRoute
+} from "@/features/shared/routes/admin-routes";
 
 export default function WhatsappMessageCreate() {
   const navigate = useNavigate();
@@ -37,7 +40,7 @@ export default function WhatsappMessageCreate() {
               e.preventDefault();
               const success = await store.save();
               if (success)
-                navigate("/notification-settings/whatsapp/templates");
+                navigate(adminNotificationswhattsappTemplatesRoute);
             }}
             className="h-full flex flex-col w-full"
           >

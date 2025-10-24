@@ -23,6 +23,9 @@ import {
   WhatsappUseCases,
   WhatsappStatuses,
 } from "@/domain/whatsapp/models/whatsapp-model";
+import {
+  adminNotificationswhattsappTemplatesRoute
+} from "@/features/shared/routes/admin-routes";
 
 export default function WhatsappMessageEdit() {
   const { templateId } = useParams<{ templateId: string }>();
@@ -41,7 +44,7 @@ export default function WhatsappMessageEdit() {
             onSubmit={async (e) => {
               e.preventDefault();
               const success = await store.save();
-              if (success) navigate("/notification-settings/whatsapp/templates");
+              if (success) navigate(adminNotificationswhattsappTemplatesRoute);
             }}
             className="h-full flex flex-col w-full"
           >
