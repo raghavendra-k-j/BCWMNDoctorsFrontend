@@ -1,4 +1,9 @@
+// src/app/features/admin/email-config-settings/store.ts
+
 import { makeAutoObservable, runInAction } from "mobx";
+import { toast } from "sonner";
+import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 import type { EmailConfig } from "@/domain/email-config-setting/models/email-config-model";
 import { EmailConfigService } from "@/domain/email-config-setting/services/email-config-service";
 
@@ -18,6 +23,7 @@ export class EmailConfigStore {
   isSaving = false;
   loading = false;
   lastError: string | null = null;
+  hasLoadedInitialConfig = false; // Track if we've attempted to load config
 
   constructor() {
     makeAutoObservable(this);
@@ -25,11 +31,14 @@ export class EmailConfigStore {
 
   setField(field: keyof EmailConfig, value: string) {
     this.config = { ...this.config, [field]: value } as EmailConfig;
+
     if (this.errors[field]) {
       const updated = { ...this.errors };
       delete updated[field];
       this.errors = updated;
     }
+
+    // Reset "tested" flag when a field changes
     if (field !== "password") this.isTested = false;
   }
 
@@ -74,65 +83,124 @@ export class EmailConfigStore {
   }
 
   async loadConfig() {
-    this.loading = true;
-    this.lastError = null;
+    // Only load if we haven't attempted to load before
+    if (this.hasLoadedInitialConfig) {
+      return;
+    }
+
+    runInAction(() => {
+      this.loading = true;
+      this.lastError = null;
+    });
+
     try {
       const cfg = await EmailConfigService.getConfig();
       runInAction(() => {
         this.config = cfg;
+        this.hasLoadedInitialConfig = true;
       });
-    } catch (err: any) {
+      logger.info("Email configuration loaded successfully", { config: cfg });
+    } catch (error) {
+      const appError = AppError.fromAny(error);
       runInAction(() => {
-        this.lastError = err?.message || String(err);
+        this.lastError = appError.message;
+        this.hasLoadedInitialConfig = true; // Still mark as attempted even if failed
       });
+      logger.error("Failed to load email configuration", appError);
+      // Don't show toast error - it's normal if no config exists yet
     } finally {
-      runInAction(() => (this.loading = false));
+      runInAction(() => {
+        this.loading = false;
+      });
     }
   }
 
   async testConfig(): Promise<boolean> {
     if (!this.validate()) return false;
 
-    this.isTesting = true;
-    this.lastError = null;
+    runInAction(() => {
+      this.isTesting = true;
+      this.lastError = null;
+    });
+
     try {
       await EmailConfigService.testConfig(this.config);
       runInAction(() => {
         this.isTested = true;
       });
+      toast.success("Test email sent successfully!");
+      logger.info("Email configuration tested successfully", { config: this.config });
       return true;
-    } catch (err: any) {
+    } catch (error) {
+      const appError = AppError.fromAny(error);
       runInAction(() => {
-        this.lastError = err?.message || String(err);
+        this.lastError = appError.message;
         this.isTested = false;
       });
+      toast.error("Failed to test email configuration.");
+      logger.error("Error testing email configuration", appError);
       return false;
     } finally {
-      runInAction(() => (this.isTesting = false));
+      runInAction(() => {
+        this.isTesting = false;
+      });
     }
   }
 
   async saveConfig(): Promise<boolean> {
     if (!this.isTested) {
-      this.lastError = "Please test the configuration before saving.";
+      const msg = "Please test the configuration before saving.";
+      this.lastError = msg;
+      toast.error(msg);
       return false;
     }
 
     if (!this.validate()) return false;
 
-    this.isSaving = true;
-    this.lastError = null;
+    runInAction(() => {
+      this.isSaving = true;
+      this.lastError = null;
+    });
+
     try {
       await EmailConfigService.saveConfig(this.config);
+      toast.success("Email configuration saved!");
+      logger.info("Email configuration saved successfully", { config: this.config });
       return true;
-    } catch (err: any) {
+    } catch (error) {
+      const appError = AppError.fromAny(error);
       runInAction(() => {
-        this.lastError = err?.message || String(err);
+        this.lastError = appError.message;
       });
+      toast.error("Failed to save email configuration.");
+      logger.error("Error saving email configuration", appError);
       return false;
     } finally {
-      runInAction(() => (this.isSaving = false));
+      runInAction(() => {
+        this.isSaving = false;
+      });
     }
+  }
+
+  reset() {
+    runInAction(() => {
+      this.config = {
+        host: "",
+        port: "587",
+        email: "",
+        username: "",
+        password: "",
+        encryption: "TLS",
+      };
+      this.errors = {};
+      this.isTested = false;
+      this.isTesting = false;
+      this.isSaving = false;
+      this.loading = false;
+      this.lastError = null;
+      this.hasLoadedInitialConfig = false; // Reset this too
+    });
+    logger.info("Email configuration store reset to initial state");
   }
 }
 
