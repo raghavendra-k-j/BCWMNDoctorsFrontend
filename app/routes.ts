@@ -90,8 +90,17 @@ const adminPatientRoutes = [
 const adminNotificationRoutes = [
     route("notification-settings/email/configuration", "./features/admin/email-config-settings/page.tsx"),
     route("notification-settings/email/templates", "./features/admin/email-templates/page.tsx"),
-    route("notification-settings/email/templates/new", "./features/admin/email-templates/EmailTemplateCreate.tsx"),
-    route("notification-settings/email/templates/:templateId", "./features/admin/email-templates/EmailTemplateEdit.tsx"),
+    route("notification-settings/email/templates/new", "./features/admin/email-templates/emailtemplatecreate.tsx"),
+    route("notification-settings/email/templates/:templateId", "./features/admin/email-templates/emailtemplateedit.tsx"),
+    route("notification-settings/whatsapp/configuration", "./features/admin/whatsapp-config-settings/page.tsx"),
+    route("notification-settings/whatsapp/templates", "./features/admin/whatsapp-templates/page.tsx"),
+    route("notification-settings/whatsapp/templates/new", "./features/admin/whatsapp-templates/whatsappmessagecreate.tsx"),
+    route("notification-settings/whatsapp/templates/:templateId", "./features/admin/whatsapp-templates/whatsappmessageedit.tsx"),
+    route("notification-settings/sms/configuration", "./features/admin/sms-config-setting/page.tsx"),
+    route("notification-settings/sms/templates", "./features/admin/sms-templates/page.tsx"),
+    route("notification-settings/sms/templates/new", "./features/admin/sms-templates/smstemplatecreate.tsx"),
+    route("notification-settings/sms/templates/:templateId", "./features/admin/sms-templates/smstemplateedit.tsx"),
+    route("notifications-settings/usecase-list","./features/admin/notifications_list/page.tsx")
 ];
 
 
