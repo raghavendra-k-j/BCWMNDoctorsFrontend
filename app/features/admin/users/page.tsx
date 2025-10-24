@@ -26,7 +26,8 @@ export default function AdminUsersListPage() {
             navigate: navigate,
         });
     }
-    return (<AdminUsersListContext.Provider value={storeRef.current}>
+    return (
+    <AdminUsersListContext.Provider value={storeRef.current}>
         <PageInner />
     </AdminUsersListContext.Provider>);
 }
@@ -38,14 +39,14 @@ function PageInner() {
         store.loadUsersList();
     }, [store.role, store.status, store.currentPage, store.searchQuery]);
 
-    return (<AdminFixedMain>
+    return (
+    <AdminFixedMain>
         <Header />
         <AdminDataTableContainer>
             <UsersTable />
         </AdminDataTableContainer>
     </AdminFixedMain>);
 }
-
 
 function UsersTable() {
     const store = useAdminUsersListStore();

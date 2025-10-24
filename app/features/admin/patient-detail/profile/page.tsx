@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import OverviewStep from "./OverviewStep";
-// import ProfileStep from "./profilestep";
 import medicalhistorystep from "./MedicalHistoryStep";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";

@@ -4,207 +4,115 @@ import {
   ClipboardList,
   IndianRupee,
   Users,
-  Clock,
+  Info,
 } from "lucide-react";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+} from "recharts";
+import { useNavigate } from "react-router-dom";
 
-
-const doctorInfo = {
-  name: "Dr. Priya Sharma",
-  specialization: "Gynecologist",
-  education: "MBBS, MD (Obstetrics & Gynecology)",
-  contact: "+91 98765 43210",
-  email: "drpriya@hospital.com",
-  profilePic:
-    "https://cdn-icons-png.flaticon.com/512/4140/4140048.png", // you can replace this
-};
-
-// ====== TOP STATS ======
+// ------------------ Dashboard Top Stats ------------------
 const stats = [
   {
-    title: "Today's Appointments",
+    title: "Today's Online Appointments",
     value: 12,
     icon: <CalendarDays className="h-6 w-6 text-blue-500" />,
     bg: "bg-blue-50",
   },
   {
-    title: "Total Appointments",
-    value: 356,
-    icon: <ClipboardList className="h-6 w-6 text-green-500" />,
-    bg: "bg-green-50",
-  },
-  {
-    title: "Total Revenue",
+    title: "Today's Revenue",
     value: "₹1,25,000",
     icon: <IndianRupee className="h-6 w-6 text-yellow-500" />,
     bg: "bg-yellow-50",
   },
   {
-    title: "Active Patients",
+    title: "Total Appointments Completed",
+    value: 356,
+    icon: <ClipboardList className="h-6 w-6 text-green-500" />,
+    bg: "bg-green-50",
+  },
+  {
+    title: "Total Patients",
     value: 48,
     icon: <Users className="h-6 w-6 text-purple-500" />,
     bg: "bg-purple-50",
   },
 ];
 
-// ====== APPOINTMENT DATA ======
+// ------------------ Appointment Data ------------------
 const todayAppointments = [
-  { name: "Anita Sharma", time: "09:30 AM", type: "New Patient" },
-  { name: "Ravi Mehta", time: "10:15 AM", type: "Follow Up" },
-  { name: "Pooja Patel", time: "11:00 AM", type: "Consultation" },
-  { name: "Drashti Joshi", time: "11:45 AM", type: "Urgent" },
-  { name: "Anita Sharma", time: "09:30 AM", type: "New Patient" },
-  { name: "Ravi Mehta", time: "10:15 AM", type: "Follow Up" },
-  { name: "Pooja Patel", time: "11:00 AM", type: "Consultation" },
-  { name: "Drashti Joshi", time: "11:45 AM", type: "Urgent" },
+  { name: "Anita Sharma", reason: "Consultation", time: "09:30 AM", status: "Ongoing" },
+  { name: "Ravi Mehta", reason: "Follow-up", time: "10:15 AM", status: "Scheduled" },
+  { name: "Pooja Patel", reason: "Check-up", time: "11:00 AM", status: "Scheduled" },
+  { name: "Drashti Joshi", reason: "Fever", time: "11:45 AM", status: "Ongoing" },
+  { name: "Rohit Jain", reason: "General", time: "12:00 PM", status: "Completed" },
 ];
 
-const weekAppointments = [
-  {
-    day: "Mon",
-    date: "21",
-    appointments: [
-      { name: "Anita Sharma", time: "09:30 AM" },
-      { name: "Ravi Mehta", time: "10:15 AM" },
-      { name: "Rajesh", time: "11:45 AM" },
-    ],
-  },
-  {
-    day: "Tue",
-    date: "22",
-    appointments: [{ name: "Pooja Patel", time: "11:00 AM" }],
-  },
-  {
-    day: "Wed",
-    date: "23",
-    appointments: [{ name: "Drashti Joshi", time: "11:45 AM" }],
-  },
-  {
-    day: "Thu",
-    date: "24",
-    appointments: [
-      { name: "Lorem ipsum", time: "2:45 AM" },
-      { name: "Lorem ipsum", time: "3:15 AM" },
-    ],
-  },
-  {
-    day: "Fri",
-    date: "25",
-    appointments: [{ name: "Lorem ipsum", time: "2:45 AM" }],
-  },
-  {
-    day: "Sat",
-    date: "26",
-    appointments: [
-      { name: "Lorem ipsum", time: "2:45 AM" },
-      { name: "Lorem ipsum", time: "3:15 AM" },
-    ],
-  },
-  {
-    day: "Sun",
-    date: "27",
-    appointments: [
-      { name: "Lorem ipsum", time: "2:45 AM" },
-      { name: "Lorem ipsum", time: "2:45 AM" },
-      { name: "Lorem ipsum", time: "2:45 AM" },
-    ],
-  },
+const nextPatients = [
+  { patient_name: "Anita Sharma", reason: "Consultation", join_call: "09:30 AM", reports: "Ongoing" },
+  { patient_name: "Ravi Mehta", reason: "Follow-up", join_call: "10:15 AM", reports: "Pending" },
+  { patient_name: "Pooja Patel", reason: "Check-up", join_call: "11:00 AM", reports: "Completed" },
+  { patient_name: "Drashti Joshi", reason: "Fever", join_call: "11:45 AM", reports: "Ongoing" },
+  { patient_name: "Rohit Jain", reason: "General", join_call: "12:00 PM", reports: "Ongoing" },
 ];
 
-const monthAppointments: Record<
-  string,
-  { name: string; time: string; type: string }[]
-> = {
-  "2025-10-02": [
-    { name: "Anita Sharma", time: "09:30 AM", type: "New Patient" },
-  ],
-  "2025-10-05": [{ name: "Ravi Mehta", time: "10:15 AM", type: "Follow Up" }],
-  "2025-10-10": [
-    { name: "Pooja Patel", time: "11:00 AM", type: "Consultation" },
-  ],
-  "2025-10-15": [{ name: "Drashti Joshi", time: "11:45 AM", type: "Urgent" }],
-  "2025-10-23": [{ name: "Rohit Jain", time: "10:00 AM", type: "New Patient" }],
-};
-
-const tomorrowAppointments = todayAppointments.slice(0, 2);
-
-// ====== HELPERS ======
-const getBadgeColor = (type: string) => {
-  switch (type) {
-    case "New Patient":
-      return "bg-blue-100 text-blue-700";
-    case "Follow Up":
-      return "bg-green-100 text-green-700";
-    case "Consultation":
-      return "bg-yellow-100 text-yellow-700";
-    case "Urgent":
-      return "bg-red-100 text-red-700";
-    default:
-      return "bg-gray-100 text-gray-700";
-  }
-};
-
-const tabOptions = [
-  { name: "Today’s Appointments", count: todayAppointments.length },
-  { name: "Tomorrow’s Appointments", count: tomorrowAppointments.length },
-  { name: "This Week’s Appointments" },
-  { name: "This Month’s Appointments" },
+// ------------------ Chart Data ------------------
+const chartData = [
+  { name: "Scheduled", value: 10 },
+  { name: "Completed", value: 5 },
+  { name: "Cancelled", value: 2 },
+  { name: "Rescheduled", value: 3 },
 ];
 
-// ====== CALENDAR UTILS ======
-const generateMonthDays = (year: number, month: number) => {
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
-  const daysInMonth = lastDay.getDate();
-  const startDayOfWeek = firstDay.getDay(); // 0 (Sun) - 6 (Sat)
+const COLORS = ["#3b82f6", "#22c55e", "#f97316", "#14b8a6"];
 
-  const days: (number | null)[] = [];
-  // Fill previous empty slots
-  for (let i = 0; i < startDayOfWeek; i++) days.push(null);
-  // Fill actual days
-  for (let i = 1; i <= daysInMonth; i++) days.push(i);
-  return days;
+// ------------------ Upcoming Appointment Table ------------------
+type AppointmentSummary = {
+  date: string;
+  patients: number;
 };
 
-// ====== MAIN COMPONENT ======
+const appointmentData: AppointmentSummary[] = [
+  { date: "2025-10-24", patients: 5 },
+  { date: "2025-10-25", patients: 2 },
+  { date: "2025-10-26", patients: 3 },
+];
+
+// ------------------ Main Component ------------------
 const DoctorDashboard: React.FC = () => {
-  const [activeTab, setActiveTab] = useState(tabOptions[0].name);
-  const today = new Date();
-  const year = 2025;
-  const month = 9; // October (0-based)
-  const days = generateMonthDays(year, month);
+  const [selectedDate, setSelectedDate] = useState<string>("");
+  const [filteredData, setFilteredData] = useState<AppointmentSummary[]>(appointmentData);
+  const navigate = useNavigate();
+
+  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSelectedDate(value);
+
+    if (value) {
+      const filtered = appointmentData.filter((item) => item.date === value);
+      setFilteredData(filtered.length ? filtered : []);
+    } else {
+      setFilteredData(appointmentData);
+    }
+  };
+
+  const handleSeeList = (date: string) => {
+    navigate(`/appointments/${date}`);
+  };
 
   return (
-
-    <>
-    {/* === Doctor Profile Section === */}
-      <div className="mb-10 bg-white rounded-2xl shadow-sm p-6 flex flex-col sm:flex-row items-center sm:items-start gap-6 border border-gray-100">
-        <img
-          src={doctorInfo.profilePic}
-          alt={doctorInfo.name}
-          className="w-28 h-28 rounded-full border-4 border-blue-100 object-cover"
-        />
-        <div className="flex-1">
-          <h2 className="text-2xl font-bold text-gray-900">Welcome {doctorInfo.name}</h2>
-          <p className="text-gray-600 text-sm">{doctorInfo.specialization}</p>
-          <p className="text-gray-500 text-sm mt-1">{doctorInfo.education}</p>
-
-          <div className="flex flex-wrap gap-4 mt-4 text-sm text-gray-700">
-            <div className="flex items-center gap-2">
-              <span>{doctorInfo.contact}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span>{doctorInfo.email}</span>
-            </div>
-          </div>
-        </div>
-        <button className="px-5 py-2 bg-blue-600 text-white text-sm rounded-lg shadow hover:bg-blue-700 transition">
-          View Profile
-        </button>
-      </div>
-
-
-    <div className="space-y-6">
-      {/* === Top Stat Cards === */}
+    <div className="space-y-6 bg-gray-50 min-h-screen mb-10">
+      {/* === Top Stats === */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((item, index) => (
           <div
@@ -220,218 +128,190 @@ const DoctorDashboard: React.FC = () => {
         ))}
       </div>
 
-
-      {/* === Tabs === */}
-      <div className="">
-        <div className="w-full bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 text-center border-b border-gray-200">
-            {tabOptions.map((tab) => (
-              <button
-                key={tab.name}
-                onClick={() => setActiveTab(tab.name)}
-                className={`relative py-3 px-4 text-sm font-semibold transition-all duration-300
-                  ${
-                    activeTab === tab.name
-                      ? "text-blue-700 bg-blue-50 border-b-2 border-blue-600"
-                      : "text-gray-600 hover:bg-gray-50"
-                  }`}
-              >
-                {/* Tab Label */}
-                <div className="flex flex-col items-center justify-center">
-                  <span>{tab.name}</span>
-
-                  {/* Badge count */}
-                  {tab.count !== undefined && (
-                    <span
-                      className={`mt-1 text-xs font-semibold px-2 py-0.5 rounded-full ${
-                        activeTab === tab.name
-                          ? "bg-blue-100 text-blue-700"
-                          : "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  )}
-                </div>
-
-                {/* Animated underline indicator */}
-                {activeTab === tab.name && (
-                  <span className="absolute bottom-0 left-0 w-full h-[2px] bg-blue-600 transition-all duration-300" />
-                )}
-              </button>
-            ))}
+      {/* === Appointment Overview Section === */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* ---- Today's Online Appointments ---- */}
+        <div className="bg-white border rounded-xl shadow p-4">
+          <div className="flex justify-between items-center mb-3">
+            <h2 className="font-semibold text-gray-800">
+              Today's Online Appointments
+            </h2>
+            <button className="text-sm text-blue-600 font-medium hover:underline">
+              See All
+            </button>
           </div>
-        </div>
-      </div>
 
-      {/* === Tab Content === */}
-      <div className="p-6 bg-white rounded-2xl shadow-sm mb-10">
-        {/* === TODAY === */}
-        {activeTab === "Today’s Appointments" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {todayAppointments.map((apt, index) => (
-              <div
-                key={index}
-                className="p-4 rounded-xl shadow-md hover:shadow-lg bg-white border border-gray-100 transition-all duration-200 flex flex-col justify-between"
-              >
-                <div>
-                  <p className="text-gray-900 font-semibold text-base">
-                    {apt.name}
-                  </p>
-                  <div className="flex items-center gap-2 text-sm text-gray-600 mt-2">
-                    <Clock className="w-4 h-4 text-gray-500" />
-                    <span>{apt.time}</span>
+          <div className="divide-y">
+            {todayAppointments.map((apt, idx) => (
+              <div key={idx} className="py-3">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2">
+                    <p className="font-medium text-gray-900">{apt.name}</p>
+                    <Info className="w-4 h-4 text-blue-500 cursor-pointer" />
                   </div>
+                  <span className="text-xs text-gray-600">{apt.time}</span>
                 </div>
-
-                <div className="mt-3">
-                  <span
-                    className={`inline-block text-xs font-semibold px-3 py-1 rounded-full ${getBadgeColor(
-                      apt.type
-                    )}`}
-                  >
-                    {apt.type}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* === TOMORROW === */}
-        {activeTab === "Tomorrow’s Appointments" && (
-          <div className="space-y-4">
-            {tomorrowAppointments.map((apt, index) => (
-              <div
-                key={index}
-                className="flex items-center justify-between p-4 rounded-xl shadow-md hover:shadow-lg bg-white border-gray-100 transition-all duration-200"
-              >
-                <div>
-                  <p className="text-gray-900 font-medium">{apt.name}</p>
-                  <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
-                    <Clock className="w-4 h-4 text-gray-500" />
-                    <span>{apt.time}</span>
-                  </div>
-                </div>
+                <p className="text-sm text-gray-600">{apt.reason}</p>
                 <span
-                  className={`text-xs font-semibold px-3 py-1 rounded-full ${getBadgeColor(
-                    apt.type
-                  )}`}
+                  className={`inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded-full ${
+                    apt.status === "Ongoing"
+                      ? "bg-green-100 text-green-700"
+                      : apt.status === "Completed"
+                      ? "bg-blue-100 text-blue-700"
+                      : "bg-gray-100 text-gray-700"
+                  }`}
                 >
-                  {apt.type}
+                  {apt.status}
                 </span>
               </div>
             ))}
           </div>
-        )}
+        </div>
 
-        {/* === THIS WEEK === */}
-        {activeTab === "This Week’s Appointments" && (
-          <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
-            {weekAppointments.map((day) => (
-              <div
-                key={day.date}
-                className="p-3 bg-gray-50 rounded-xl shadow-sm flex flex-col"
-              >
-                <div className="text-center mb-2">
-                  <p className="text-xs font-semibold text-gray-500">
-                    {day.day}
-                  </p>
-                  <p className="text-sm font-bold text-gray-900">{day.date}</p>
+        {/* ---- Next Patient Details ---- */}
+        <div className="bg-white border rounded-xl shadow p-4">
+          <h2 className="font-semibold text-gray-800 mb-2">Next Patient Details</h2>
+          <div className="divide-y">
+            {nextPatients.map((apt, idx) => (
+              <div key={idx} className="py-3">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2">
+                    <p className="font-semibold text-gray-900">{apt.patient_name}</p>
+                    <Info className="w-4 h-4 text-blue-500 cursor-pointer" />
+                  </div>
+                  <span className="text-xs text-gray-600">{apt.reason}</span>
                 </div>
-
-                <div className="flex flex-col gap-2 mt-1">
-                  {day.appointments.length > 0 ? (
-                    day.appointments.map((apt, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center justify-between p-2 bg-white rounded-lg shadow-sm text-xs"
-                      >
-                        <div className="flex flex-col">
-                          <span className="font-medium text-gray-800">
-                            {apt.name}
-                          </span>
-                          <span className="flex items-center gap-1 text-gray-500">
-                            <Clock className="w-3 h-3 text-gray-400" />
-                            {apt.time}
-                          </span>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-gray-400 text-xs mt-2 text-center">
-                      No appointments
-                    </p>
-                  )}
-                </div>
+                <p>
+                  <span className="font-medium">Join Meeting:</span>{" "}
+                  <button className="text-blue-600 hover:underline">Click to Join</button>
+                </p>
+                <p>
+                  <span className="font-medium">Reports:</span>{" "}
+                  <a href="#" className="text-blue-600 hover:underline">
+                    {apt.reports}
+                  </a>
+                </p>
               </div>
             ))}
           </div>
-        )}
+        </div>
 
-        {/* === THIS MONTH === */}
-        {activeTab === "This Month’s Appointments" && (
-          <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">
-              October 2025 Calendar
-            </h3>
+        {/* ---- Today's Appointment Summary ---- */}
+        <div className="bg-white border rounded-xl shadow p-4">
+          <h2 className="font-semibold text-gray-800 mb-3">Today's Appointment Summary</h2>
 
-            {/* Weekday header */}
-            <div className="grid grid-cols-7 gap-2 text-center font-medium text-gray-600 mb-2">
-              <span>Sun</span>
-              <span>Mon</span>
-              <span>Tue</span>
-              <span>Wed</span>
-              <span>Thu</span>
-              <span>Fri</span>
-              <span>Sat</span>
-            </div>
-
-            {/* Calendar days */}
-            <div className="grid grid-cols-7 gap-3">
-              {days.map((day, i) => {
-                const dateKey =
-                  day !== null
-                    ? `2025-10-${String(day).padStart(2, "0")}`
-                    : null;
-                const appointments = dateKey
-                  ? monthAppointments[dateKey]
-                  : null;
-
-                return (
-                  <div
-                    key={i}
-                    className={`min-h-[100px] rounded-lg flex flex-col p-2 text-sm transition-all duration-200 ${
-                      day ? "bg-white shadow-sm hover:shadow-md" : "bg-gray-50"
-                    }`}
-                  >
-                    <span className="text-gray-700 font-semibold mb-1">
-                      {day || ""}
-                    </span>
-
-                    {appointments ? (
-                      <div className="mt-1 space-y-1">
-                        {appointments.map((apt, idx) => (
-                          <div
-                            key={idx}
-                            className={`text-xs p-1 rounded ${getBadgeColor(apt.type)}`}
-                          >
-                            {apt.name} – {apt.time}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="flex-1"></div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+          {/* --- Appointment Summary Pie Chart --- */}
+          <div className="w-full h-56">
+            <ResponsiveContainer>
+              <PieChart>
+                <Pie
+                  data={chartData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={50}
+                  outerRadius={80}
+                  paddingAngle={4}
+                  dataKey="value"
+                >
+                  {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
-        )}
+
+          {/* --- Revenue Chart Section --- */}
+          <h2 className="font-semibold text-gray-800 mt-6 mb-3">Revenue Overview</h2>
+          <div className="w-full h-56">
+            <ResponsiveContainer>
+              <LineChart
+                data={[
+                  { name: "Mon", revenue: 20000 },
+                  { name: "Tue", revenue: 32000 },
+                  { name: "Wed", revenue: 28000 },
+                  { name: "Thu", revenue: 35000 },
+                  { name: "Fri", revenue: 40000 },
+                  { name: "Sat", revenue: 30000 },
+                  { name: "Sun", revenue: 37000 },
+                ]}
+                margin={{ top: 10, right: 20, left: 0, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Line
+                  type="monotone"
+                  dataKey="revenue"
+                  stroke="#3b82f6"
+                  strokeWidth={2}
+                  dot={{ r: 5 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* ---- Upcoming Online Appointments ---- */}
+      <div className="bg-white border rounded-xl shadow p-5">
+        <h2 className="font-semibold text-gray-800 mb-4">
+          Upcoming Online Appointments (This week / Month / Date Range)
+        </h2>
+
+        {/* --- Date Filter --- */}
+        <div className="flex items-center gap-3 mb-4">
+          <label className="text-gray-700 font-medium text-sm">Select Date:</label>
+          <input
+            type="date"
+            value={selectedDate}
+            onChange={handleDateChange}
+            className="border rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          />
+        </div>
+
+        {/* --- Table --- */}
+        <div className="overflow-x-auto">
+          <table className="min-w-full border border-gray-300 rounded-lg text-sm">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="border px-4 py-2 text-left">Date</th>
+                <th className="border px-4 py-2 text-center"># of Patients</th>
+                <th className="border px-4 py-2 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredData.length > 0 ? (
+                filteredData.map((item, index) => (
+                  <tr key={index} className="hover:bg-gray-50">
+                    <td className="border px-4 py-2">{item.date}</td>
+                    <td className="border px-4 py-2 text-center">{item.patients}</td>
+                    <td className="border px-4 py-2 text-center">
+                      <button
+                        onClick={() => handleSeeList(item.date)}
+                        className="text-blue-600 hover:underline font-medium"
+                      >
+                        See list
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={3} className="border px-4 py-4 text-center text-gray-500">
+                    No appointments for selected date
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
-    </>
   );
 };
 
