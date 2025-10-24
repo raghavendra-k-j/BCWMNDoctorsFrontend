@@ -1,15 +1,34 @@
 import type { JsonObject } from "@/core/types/json";
 import type { UserId } from "@/domain/common/types/user-id";
 
+
+/* 
+Class to hold the basic information of a doctor.
+Usually used in screens where minimal doctor info is required.
+*/
+
+
+type DoctorBaseProps = {
+    id: UserId;
+    firstName: string;
+    lastName: string | null;
+    photoUrl: string | null;
+    email: string;
+}
+
 export class DoctorBase {
     public readonly id: UserId;
     public readonly firstName: string;
-    public readonly lastName: string;
+    public readonly lastName: string | null;
+    public readonly photoUrl: string | null;
+    public readonly email: string;
 
-    constructor({ id, firstName, lastName }: { id: UserId; firstName: string; lastName: string }) {
+    constructor({ id, firstName, lastName, photoUrl, email }: DoctorBaseProps) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.photoUrl = photoUrl;
+        this.email = email;
     }
 
     get fullName(): string {
@@ -19,8 +38,10 @@ export class DoctorBase {
     static fromJson(json: JsonObject): DoctorBase {
         return new DoctorBase({
             id: json.id as UserId,
-            firstName: json.firstName as string,
-            lastName: json.lastName as string
+            firstName: json.firstName,
+            lastName: json.lastName,
+            photoUrl: json.photoUrl,
+            email: json.email,
         });
     }
 }

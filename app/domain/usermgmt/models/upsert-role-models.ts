@@ -9,6 +9,7 @@ export class UpsertRoleReq {
         this.id = id;
         this.name = name;
         this.permissionIds = permissionIds;
+        this.permissionIds = permissionIds;
     }
 
     toJson(): JsonObject {

@@ -6,6 +6,7 @@ import type { PatientLookupItem } from "@/domain/patientmgmt/models/patient-look
 import { SlotSelectionStore } from "./slot-selection/slot-selection-store";
 import { ConsultationDetailsStore } from "./consulation-details/consultation-details-store";
 import { ConfirmationStore } from "./confirmation/confirmation-store";
+import { PaymentStore } from "./payment/payment-store";
 
 export class AdminNewAppointmentStore {
 
@@ -14,6 +15,7 @@ export class AdminNewAppointmentStore {
     slotSelectionStore: SlotSelectionStore;
     consultationDetailsStore: ConsultationDetailsStore;
     confirmationStore: ConfirmationStore;
+    paymentStore: PaymentStore;
 
     get selectedSlot(): SelectedSlot | null {
         return this.slotSelectionStore.selectedSlot;
@@ -31,13 +33,15 @@ export class AdminNewAppointmentStore {
     steps: Step[] = [
         { id: CurrentView.SLOT_AND_PATIENT, label: "Slot & Patient" },
         { id: CurrentView.CONSULATION_DETAILS, label: "Consulation Details" },
-        { id: CurrentView.REVIEW_AND_CONFIRM, label: "Review and Confirm" },
+        { id: CurrentView.REVIEW_AND_CONFIRM, label: "Review" },
+        { id: CurrentView.PAYMENT, label: "Payment" },
     ];
 
     constructor() {
         this.slotSelectionStore = new SlotSelectionStore({ parentStore: this });
         this.consultationDetailsStore = new ConsultationDetailsStore({ parentStore: this });
         this.confirmationStore = new ConfirmationStore({ parentStore: this });
+        this.paymentStore = new PaymentStore({ parentStore: this });
         makeObservable(this, {
             currentView: observable.ref,
             selectedSlot: computed,

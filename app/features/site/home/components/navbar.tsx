@@ -17,7 +17,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { label: "Services", href: `#${SECTION_ID_SERVICES}`, type: "href" },
   { label: "Our Doctors", href: `#${SECTION_ID_DOCTORS}`, type: "href" },
   { label: "Patient Login", href: patientLoginRoute, type: "route" },
-  { label: "Admin Login", href: adminLoginRoute, type: "route" },
+  { label: "Login", href: adminLoginRoute, type: "route" },
 ];
 
 export function Navbar() {

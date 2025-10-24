@@ -1,46 +1,52 @@
-import { AppointmentSlot } from "./appointment-slot";
-import { AppointmentPaymentStatus } from "./appointment-payment-status";
-import { AppointmentStatus } from "./appointment-status";
-import { PatientBase } from "@/domain/common/models/patient-base";
-import { DoctorBase } from "@/domain/common/models/doctor-base";
 import type { JsonObject } from "@/core/types/json";
+import { DoctorBase } from "@/domain/common/models/doctor-base";
+import { PatientBase } from "@/domain/common/models/patient-base";
+import { PaymentStatus } from "@/domain/payments/models/payment-status";
+import { AppointmentSlot } from "./appointment-slot";
+import { AppointmentStatus } from "./appointment-status";
 
-export class AppointmentListItem {
+export type AppointmentListItemProps = {
     id: number;
+    code: string;
     patient: PatientBase;
     doctor: DoctorBase;
     appointmentSlot: AppointmentSlot;
-    paymentStatus: AppointmentPaymentStatus;
+    paymentStatus: PaymentStatus;
     status: AppointmentStatus;
     createdAt: Date;
+}
 
-    constructor(
-        id: number,
-        patient: PatientBase,
-        doctor: DoctorBase,
-        appointmentSlot: AppointmentSlot,
-        paymentStatus: AppointmentPaymentStatus,
-        status: AppointmentStatus,
-        createdAt: Date
-    ) {
-        this.id = id;
-        this.patient = patient;
-        this.doctor = doctor;
-        this.appointmentSlot = appointmentSlot;
-        this.paymentStatus = paymentStatus;
-        this.status = status;
-        this.createdAt = createdAt;
+export class AppointmentListItem {
+    public readonly id: number;
+    public readonly code: string;
+    public readonly patient: PatientBase;
+    public readonly doctor: DoctorBase;
+    public readonly appointmentSlot: AppointmentSlot;
+    public readonly paymentStatus: PaymentStatus;
+    public readonly status: AppointmentStatus;
+    public readonly createdAt: Date;
+
+    constructor(props: AppointmentListItemProps) {
+        this.id = props.id;
+        this.code = props.code;
+        this.patient = props.patient;
+        this.doctor = props.doctor;
+        this.appointmentSlot = props.appointmentSlot;
+        this.paymentStatus = props.paymentStatus;
+        this.status = props.status;
+        this.createdAt = props.createdAt;
     }
 
     static fromJson(json: JsonObject): AppointmentListItem {
-        return new AppointmentListItem(
-            json.id,
-            PatientBase.fromJson(json.patient),
-            DoctorBase.fromJson(json.doctor),
-            AppointmentSlot.fromJson(json.appointmentSlot),
-            AppointmentPaymentStatus.fromValue(json.paymentStatus),
-            AppointmentStatus.fromValue(json.status),
-            new Date(json.createdAt)
-        );
+        return new AppointmentListItem({
+            id: json.id,
+            code: json.code,
+            patient: PatientBase.fromJson(json.patient),
+            doctor: DoctorBase.fromJson(json.doctor),
+            appointmentSlot: AppointmentSlot.fromJson(json.appointmentSlot),
+            paymentStatus: PaymentStatus.fromValue(json.paymentStatus),
+            status: AppointmentStatus.fromValue(json.status),
+            createdAt: new Date(json.createdAt),
+        });
     }
 }

@@ -7,12 +7,16 @@ export class AppointmentStatus {
         this.label = label;
     }
 
-    static INITIATED = new AppointmentStatus({ value: "INITIATED", label: "Initiated" });
+    static TENTATIVE = new AppointmentStatus({ value: "TENTATIVE", label: "Tentative" });
     static CONFIRMED = new AppointmentStatus({ value: "CONFIRMED", label: "Confirmed" });
+    static CANCELLED = new AppointmentStatus({ value: "CANCELLED", label: "Cancelled" });
+    static COMPLETED = new AppointmentStatus({ value: "COMPLETED", label: "Completed" });
 
     public static readonly list: AppointmentStatus[] = [
-        AppointmentStatus.INITIATED,
-        AppointmentStatus.CONFIRMED
+        AppointmentStatus.TENTATIVE,
+        AppointmentStatus.CONFIRMED,
+        AppointmentStatus.CANCELLED,
+        AppointmentStatus.COMPLETED
     ];
 
     static fromValue(value: string): AppointmentStatus {

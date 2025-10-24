@@ -1,9 +1,9 @@
-import { AppointmentPaymentStatus } from "@/domain/appointment/models/appointment-payment-status";
+import type { PaymentStatus } from "@/domain/payments/models/payment-status";
 import { Badge } from "@/ui/components/badge";
 import { cn } from "@/ui/utils/cn";
 
 interface AppointmentPaymentStatusBadgeProps {
-    status: AppointmentPaymentStatus;
+    status: PaymentStatus;
     className?: string;
     asChild?: boolean;
 }

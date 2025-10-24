@@ -65,6 +65,7 @@ function UsersTable() {
                 name={user.fullName}
                 onClick={() => store.navigateToUserDetail(user.id)}
                 secondaryText={`@${user.username}`}
+                profileUrl={user.profileUrl || undefined}
             />),
         },
         {

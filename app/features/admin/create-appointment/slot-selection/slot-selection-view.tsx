@@ -1,8 +1,8 @@
-import { formatDate, formatInputDateString } from "@/core/utils/date-fmt";
 import type { DoctorWithSlots } from "@/domain/appointment/models/doctor-slot";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { EasyRetriableErrorState } from "@/features/shared/components/states/easy-retriable-error-state";
+import { PageHeading } from "../components/page-heading";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
@@ -27,6 +27,7 @@ import { useAdminNewAppointmentStore } from "../context";
 import { AdminOnPageFooter } from "@/features/shared/components/navigation/admin-on-page-footer";
 import clsx from "clsx";
 import { SelectedPatientView } from "../components/selected-patient-view";
+import { formatInputDateString } from "@/core/utils/date-input-format";
 
 
 export function SlotSelectionView() {
@@ -91,10 +92,7 @@ function DateAndPatientView({ className }: { className?: string }) {
         <div className={cn(className, "px-6 py-6 space-y-6 bg-surface shadow-sm border border-default rounded-t-sm overflow-y-auto min-h-0")}>
 
             {/* Section Header */}
-            <div className="space-y-.5">
-                <h2 className="text-lg font-bold text-default">Appointment Details</h2>
-                <p className="text-sm text-secondary">Select appointment date and patient information</p>
-            </div>
+            <PageHeading title="Appointment Details" subtitle="Select appointment date and patient information" />
 
             {/* Appointment Date Field */}
             <Field>
@@ -299,8 +297,8 @@ function DoctorItemView({ item, store }: { item: DoctorWithSlots, store: SlotSel
                             sizeClass="size-12"
                             textSizeClass="text-base"
                             className="rounded-lg" />
-                        <div className="space-y-1">
-                            <div className="font-semibold text-base-m">{doctorInfo.name}</div>
+                        <div className="space-y-1 text-secondary">
+                            <div className="font-semibold  text-base-m">{doctorInfo.name}</div>
                             <div className="space-x-2">
                                 <Badge variant="secondary">{doctorInfo.specialization}</Badge>
                                 <Badge variant="secondary">{doctorInfo.experience}y experience</Badge>

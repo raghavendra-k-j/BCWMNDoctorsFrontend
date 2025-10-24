@@ -1,6 +1,7 @@
-export function QuickDrawerHeader({ title }: { title: string }) {
+export function QuickDrawerHeader({ title, description }: { title: string; description?: string }) {
     return (<div className="px-4 py-2 border-b border-default">
         <h1 className="text-lg font-bold">{title}</h1>
+        {description && <p className="text-sm text-secondary">{description}</p>}
     </div>);
 }
 

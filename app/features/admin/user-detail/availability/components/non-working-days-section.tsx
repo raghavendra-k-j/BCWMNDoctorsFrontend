@@ -3,18 +3,18 @@ import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/co
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { Badge } from "@/ui/components/badge";
-import { Edit, Trash2, RefreshCcw } from "lucide-react";
+import { Button } from "@/ui/components/button";
+import { Edit, Trash2, Plus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo, useState } from "react";
 import type { NonWorkingDayItem } from "@/domain/usermgmt/models/non-working-day-models";
 import { useUserAvailabilityStore } from "../context";
-import { NonWorkingDayDrawer } from "./non-working-day-drawer";
+import { UserUnavailabilityUpsertDrawer } from "./non-working-day-drawer";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog";
 
 export function NonWorkingDaysSection() {
     const store = useUserAvailabilityStore();
     const [deleteItem, setDeleteItem] = useState<NonWorkingDayItem | null>(null);
-    const [editItem, setEditItem] = useState<NonWorkingDayItem | null>(null);
 
     const handleDelete = async () => {
         if (deleteItem) {
@@ -22,16 +22,6 @@ export function NonWorkingDaysSection() {
             // TODO: Implement actual delete logic via store
             setDeleteItem(null);
         }
-    };
-
-    const handleEdit = (item: NonWorkingDayItem) => {
-        setEditItem(item);
-    };
-
-    const handleSave = async (data: any) => {
-        console.log("Saving non-working day:", data);
-        // TODO: Implement save logic via store
-        setEditItem(null);
     };
 
     const columns = useMemo<ColumnDef<NonWorkingDayItem>[]>(() => [
@@ -69,7 +59,6 @@ export function NonWorkingDaysSection() {
                 }
                 return (
                     <Badge variant="outline" className="text-xs">
-                        <RefreshCcw className="size-3 mr-1" />
                         {item.recurrenceLabel}
                     </Badge>
                 );
@@ -83,12 +72,12 @@ export function NonWorkingDaysSection() {
                 <ActionCell
                     actions={[
                         {
-                            label: "Edit closure",
+                            label: "Edit unavailability",
                             icon: Edit,
-                            onClick: () => handleEdit(item)
+                            onClick: () => store.onClickEdit(item.id)
                         },
                         {
-                            label: "Delete closure",
+                            label: "Delete unavailability",
                             icon: Trash2,
                             onClick: () => setDeleteItem(item),
                             variant: "destructive"
@@ -108,9 +97,12 @@ export function NonWorkingDaysSection() {
 
                 return (
                     <div>
-                        {/* Action Button */}
+                        {/* Header with Add Button */}
                         <div className="flex justify-end mb-4">
-                            <NonWorkingDayDrawer onSave={handleSave} />
+                            <Button size="sm" onClick={() => store.openUnavailabilityDrawer()}>
+                                <Plus className="size-4 mr-2" />
+                                Add Unavailability
+                            </Button>
                         </div>
 
                         {/* Data Table */}
@@ -137,7 +129,7 @@ export function NonWorkingDaysSection() {
                                 }}
                                 emptyRenderFn={() => (
                                     <DataTableEmpty
-                                        description="No unavailable dates set. Add holidays, vacations, or other closures to block appointments on specific dates."
+                                        description="No unavailability dates set. Add holidays, vacations, or other unavailability to block appointments on specific dates."
                                     />
                                 )}
                             />
@@ -152,13 +144,8 @@ export function NonWorkingDaysSection() {
                             )}
                         </div>
 
-                        {/* Edit Drawer */}
-                        <NonWorkingDayDrawer
-                            item={editItem}
-                            open={editItem !== null}
-                            onOpenChange={(open) => !open && setEditItem(null)}
-                            onSave={handleSave}
-                        />
+                        {/* Upsert Drawer */}
+                        <UserUnavailabilityUpsertDrawer />
 
                         {/* Delete Confirmation Dialog */}
                         <DeleteConfirmationDialog

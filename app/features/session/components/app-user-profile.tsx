@@ -121,3 +121,5 @@ export function AppBarUserProfile({ isDarkBg = false }: { isDarkBg?: boolean }) 
     }
     return <AppbarUserProfileAvatar isDarkBg={isDarkBg} />;
 }
+export { navigateToChangePassword };
+

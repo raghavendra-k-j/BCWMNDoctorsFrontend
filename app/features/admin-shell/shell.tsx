@@ -15,5 +15,8 @@ export default function AdminShell() {
             replace={true}
         />);
     }
-    return <AdminLayout />;
+    return <>
+        <title>Admin Portal</title>
+        <AdminLayout />
+    </>;
 }
