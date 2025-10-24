@@ -8,6 +8,8 @@ import { type RouteConfig, index, layout, route } from "@react-router/dev/routes
 // Site routes
 const siteRoutes = [
     index("./features/site/home/page.tsx"),
+    route("doctors", "./features/site/doctors/page.tsx"),
+    route("doctors-list-2", "./features/site/doctorslist/page.tsx"),
     route("design", "./features/design/shell/shell.tsx", [
         route("button", "./features/design/button/page.tsx"),
         route("input", "./features/design/input/page.tsx"),

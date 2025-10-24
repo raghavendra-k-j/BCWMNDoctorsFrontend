@@ -9,6 +9,7 @@ import { UpsertUserReq } from "../models/upsert-user-models";
 import { UpdateProfilePhotoReq, UpdateProfilePhotoRes } from "../models/update-profile-photo-models";
 import { UserDetails } from "../models/user-detail";
 import { UserListItem } from "../models/user-list-item";
+import { logger } from "@/core/utils/logger";
 
 const SAMPLE_USERS_LIST: UserListItem[] = usersListJson.map(UserListItem.fromJson);
 

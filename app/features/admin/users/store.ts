@@ -12,6 +12,7 @@ import type { NavigateFunction } from "react-router";
 import type { UserId } from "@/domain/common/types/user-id";
 import { getUserDetailPath } from "../utils/user-navigation-utils";
 import { routeUserDetailById } from "@/features/shared/utils/user-mgmnt-routes";
+import { logger } from "@/core/utils/logger";
 
 type AdminUsersListStoreProps = {
     navigate: NavigateFunction;
@@ -134,6 +135,7 @@ export class AdminUsersListStore {
             });
         }
         catch (error) {
+            logger.error("Error loading users list:", error);
             const appError = AppError.fromAny(error);
             runInAction(() => {
                 this.userListState = DataState.error(appError);
