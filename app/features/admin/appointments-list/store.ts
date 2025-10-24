@@ -3,8 +3,10 @@ import { AppointmentStatus } from "@/domain/appointment/models/appointment-statu
 import { QueryAppointmentsReq, QueryAppointmentsRes } from "@/domain/appointment/models/query-appointments-models";
 import { queryAppointments } from "@/domain/appointment/services/appointment-service";
 import type { PaymentStatus } from "@/domain/payments/models/payment-status";
+import { adminAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
 import { routeAppointmentDetailById } from "@/features/shared/utils/appointment-routes";
 import { debounce } from "@/features/shared/utils/debounce";
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
@@ -105,6 +107,6 @@ export class AppointmentsListStore {
     }
 
     navigateToAppointmentDetail(id: number): void {
-        this.navigate(routeAppointmentDetailById(id));
+        this.navigate(replaceRouteParams(adminAppointmentDetailsRoute, { appointmentId: id.toString() }));
     }
 }

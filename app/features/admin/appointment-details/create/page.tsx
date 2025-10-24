@@ -15,7 +15,7 @@ import ConsultationLayout from "../consulation/layout";
 import ReviewLayout from "../review/layout";
 import PaymentLayout from "../payment/layout";
 
-export default function CreateAppointmentLayout() {
+export default function CreateAppointmentPage() {
     const storeRef = useRef<CreateAppointmentStore | null>(null);
 
     if (!storeRef.current) {

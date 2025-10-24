@@ -16,6 +16,7 @@ import { useNavigate } from "react-router";
 import { AppointmentsListContext, useAppointmentsListStore } from "./context";
 import { Header } from "./header";
 import { AppointmentsListStore } from "./store";
+import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
 
 export default function AppointmentsListPage() {
     const storeRef = useRef<AppointmentsListStore | null>(null);
@@ -50,19 +51,20 @@ function AppointmentsTable() {
     const store = useAppointmentsListStore();
     const columns = useMemo<ColumnDef<AppointmentListItem>[]>(() => [
         {
-            id: "id",
-            headerRenderFn: () => "ID",
-            cellRenderFn: (appointment) => appointment.id.toString(),
-            hidden: true,
+            id: "code",
+            headerRenderFn: () => "Code",
+            cellRenderFn: (appointment) => appointment.code,
         },
         {
             id: "patient",
             headerRenderFn: () => "Patient",
             cellRenderFn: (appointment) => (
-                <div className="font-medium">
-                    {appointment.patient.name}
-                </div>
-            ),
+                <AdminUserTableCell
+                    id={appointment.patient.id}
+                    name={appointment.patient.name}
+                    profileUrl={appointment.patient.photoUrl}
+                />
+            )
         },
         {
             id: "doctor",
