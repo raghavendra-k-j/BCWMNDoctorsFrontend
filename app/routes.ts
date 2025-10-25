@@ -72,7 +72,10 @@ const adminAppointmentRoutes = [
     route("appointments", "./features/admin/appointments-shell/shell.tsx", [
         index("./features/admin/appointments-list/page.tsx"),
         route(":appointmentId", "./features/admin/appointment-details/layout.tsx", [
-            index("./features/admin/appointment-details/index/page.tsx"),
+            index("./features/admin/appointment-details/redirect.tsx"),
+            route("overview", "./features/admin/appointment-details/overview/view.tsx"),
+            route("payments", "./features/admin/appointment-details/payments/view.tsx"),
+            route("notifications", "./features/admin/appointment-details/notifications/view.tsx"),
         ]),
     ]),
 ];
@@ -100,7 +103,7 @@ const adminNotificationRoutes = [
     route("notification-settings/sms/templates", "./features/admin/sms-templates/page.tsx"),
     route("notification-settings/sms/templates/new", "./features/admin/sms-templates/smstemplatecreate.tsx"),
     route("notification-settings/sms/templates/:templateId", "./features/admin/sms-templates/smstemplateedit.tsx"),
-    route("notifications-settings/usecase-list","./features/admin/notifications_list/page.tsx")
+    route("notifications-settings/usecase-list", "./features/admin/notifications_list/page.tsx")
 ];
 
 

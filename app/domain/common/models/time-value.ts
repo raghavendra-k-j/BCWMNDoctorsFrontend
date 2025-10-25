@@ -24,5 +24,4 @@ export class TimeValue {
         const minutes = parseInt(minutesStr, 10);
         return new TimeValue(hours, minutes);
     }
-
 }

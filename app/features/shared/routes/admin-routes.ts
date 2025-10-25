@@ -21,6 +21,9 @@ export const adminSettingsNotificationSettingsWhatsappRoute = "/admin/notificati
 
 export const adminAppointmentsListRoute = "/admin/appointments";
 export const adminAppointmentDetailsRoute = "/admin/appointments/:appointmentId";
+export const adminAppointmentDetailsOverviewRoute = "/admin/appointments/:appointmentId/overview";
+export const adminAppointmentDetailsPaymentsRoute = "/admin/appointments/:appointmentId/payments";
+export const adminAppointmentDetailsNotificationsRoute = "/admin/appointments/:appointmentId/notifications";
 export const adminNewAppointmentRoute = "/admin/new-appointment";
 
 export const adminPatientsListRoute = "/admin/patients";

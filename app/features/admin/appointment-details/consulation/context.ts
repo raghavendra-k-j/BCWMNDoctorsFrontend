@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
-import { ConsultationStore } from "./store";
+import { ConsultationDetailsStore } from "./store";
 
-export const ConsultationContext = createContext<ConsultationStore | null>(null);
+export const ConsultationDetailsContext = createContext<ConsultationDetailsStore | null>(null);
 
-export const useConsultationStore = () => {
-    const store = useContext(ConsultationContext);
+export const useConsultationDetailsStore = () => {
+    const store = useContext(ConsultationDetailsContext);
     if (!store) {
-        throw new Error("useConsultationStore must be used within a ConsultationContext.Provider");
+        throw new Error("useConsultationDetailsStore must be used within a ConsultationDetailsContext.Provider");
     }
     return store;
 };

@@ -1,11 +1,10 @@
 import type { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
-import { makeObservable, observable, runInAction } from "mobx";
+import { makeObservable, observable } from "mobx";
 import type { NavigateFunction } from "react-router";
-import { ConsultationStore } from "../consulation/store";
+import { ConsultationDetailsStore } from "../consulation/store";
 import type { CreateAppointmentStep } from "../models/create-appointment-step";
 import { CurrentAppointmentStepView } from "../models/create-appointment-view";
 import type { SelectedSlot } from "../models/selected-slot";
-import { PaymentStore } from "../payment/store";
 import { ReviewStore } from "../review/store";
 import { SlotSelectStore } from "../slot-select/store";
 import type { AppointmentDetailsStore } from "../store";
@@ -24,16 +23,14 @@ export class CreateAppointmentStore {
 
     // Sub-stores
     slotSelectionStore: SlotSelectStore;
-    consultationDetailsStore: ConsultationStore;
+    consultationDetailsStore: ConsultationDetailsStore;
     confirmationStore: ReviewStore;
-    paymentStore: PaymentStore;
 
     // Initialize the steps
     steps: CreateAppointmentStep[] = [
         { id: CurrentAppointmentStepView.SLOT_AND_PATIENT, label: "Slot & Patient" },
         { id: CurrentAppointmentStepView.CONSULATION_DETAILS, label: "Consulation Details" },
         { id: CurrentAppointmentStepView.REVIEW_AND_CONFIRM, label: "Review" },
-        { id: CurrentAppointmentStepView.PAYMENT, label: "Payment" },
     ];
 
     constructor(props: CreateAppointmentStoreProps) {
@@ -42,23 +39,12 @@ export class CreateAppointmentStore {
 
         // Initialize sub-stores
         this.slotSelectionStore = new SlotSelectStore({ parentStore: this });
-        this.consultationDetailsStore = new ConsultationStore({ parentStore: this });
+        this.consultationDetailsStore = new ConsultationDetailsStore({ parentStore: this });
         this.confirmationStore = new ReviewStore({ parentStore: this });
-        this.paymentStore = new PaymentStore({ parentStore: this });
 
         makeObservable(this, {
             currentStepView: observable.ref,
         });
-
-        this.doInitSetup();
-    }
-
-    private doInitSetup() {
-        if (this.detailsStore) {
-            runInAction(() => {
-                this.currentStepView = CurrentAppointmentStepView.PAYMENT;
-            });
-        }
     }
 
     get isAppointmentExists(): boolean {

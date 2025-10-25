@@ -8,12 +8,11 @@ import { Observer } from "mobx-react-lite";
 import { useContext, useRef } from "react";
 import { useNavigate } from "react-router";
 import { CreateAppointmentStepper } from "../components/create-stepper";
-import ConsultationLayout from "../consulation/layout";
+import { ConsultationDetailsView } from "../consulation/view";
 import { AppointmentDetailsContext } from "../context";
 import { CurrentAppointmentStepView } from "../models/create-appointment-view";
-import PaymentsPage from "../payment/layout";
-import ReviewLayout from "../review/layout";
-import SlotSelectView from "../slot-select/view";
+import { ReviewView } from "../review/view";
+import { SlotSelectView } from "../slot-select/view";
 import { CreateAppointmentContext, useCreateAppointmentStore } from "./context";
 import { CreateAppointmentStore } from "./store";
 
@@ -72,11 +71,9 @@ function PageInner() {
                             case CurrentAppointmentStepView.SLOT_AND_PATIENT:
                                 return <SlotSelectView />;
                             case CurrentAppointmentStepView.CONSULATION_DETAILS:
-                                return <ConsultationLayout />;
+                                return <ConsultationDetailsView />;
                             case CurrentAppointmentStepView.REVIEW_AND_CONFIRM:
-                                return <ReviewLayout />;
-                            case CurrentAppointmentStepView.PAYMENT:
-                                return <PaymentsPage />;
+                                return <ReviewView />;
                             default:
                                 const _never: never = store.currentStepView;
                                 throw new Error(`Unknown view: ${_never}`);

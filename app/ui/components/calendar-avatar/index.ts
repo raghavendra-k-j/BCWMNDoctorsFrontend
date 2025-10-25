@@ -1,0 +1,1 @@
+export { CalendarAvatar } from "./calendar-avatar";

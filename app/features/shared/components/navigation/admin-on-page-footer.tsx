@@ -61,6 +61,7 @@ function Pagination({
                     disabled={currentPage <= 1}
                     onClick={() => onPageChange(1)}
                     aria-label="Go to first page"
+                    title="Go to first page"
                 >
                     <ChevronsLeft className="size-4" />
                 </Button>
@@ -70,6 +71,7 @@ function Pagination({
                     disabled={currentPage <= 1}
                     onClick={() => onPageChange(currentPage - 1)}
                     aria-label="Go to previous page"
+                    title="Go to previous page"
                 >
                     <ChevronLeft className="size-4" />
                 </Button>
@@ -79,6 +81,7 @@ function Pagination({
                     disabled={currentPage >= totalPages}
                     onClick={() => onPageChange(currentPage + 1)}
                     aria-label="Go to next page"
+                    title="Go to next page"
                 >
                     <ChevronRight className="size-4" />
                 </Button>
@@ -88,6 +91,7 @@ function Pagination({
                     disabled={currentPage >= totalPages}
                     onClick={() => onPageChange(totalPages)}
                     aria-label="Go to last page"
+                    title="Go to last page"
                 >
                     <ChevronsRight className="size-4" />
                 </Button>

@@ -2,10 +2,14 @@ import { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
 import { PageInfo } from "@/domain/common/models/page-info";
 import type { Time } from "@/domain/common/types/time";
+import { Amount } from "@/domain/payments/models/amount";
+import { TaxDetails } from "@/domain/payments/models/tax-details";
+import { TaxItem } from "@/domain/payments/models/tax-item";
 import { doctorsList, timeSlotsList } from "@/fakedb/appointment-doctor-slots-list";
 import { appointmentDetailsJson, appointmentListJson } from "@/fakedb/appointment-list";
 import { AppointmentDetails } from "../models/appointment-details";
 import { AppointmentListItem } from "../models/appointment-list-item";
+import { AppointmentPayment } from "../models/appointment-payment";
 import { ConsultationSpecialty } from "../models/consultation-specialty";
 import { DoctorInfo, DoctorSlot, DoctorWithSlots, SlotItem } from "../models/doctor-slot";
 import { GetDoctorSlotsReq, GetDoctorSlotsRes } from "../models/get-doctor-slots-models";
@@ -27,14 +31,7 @@ export async function getDoctorSlots(req: GetDoctorSlotsReq): Promise<ResEither<
             const doctorSlots = timeSlots.slice(0, numSlots);
 
             doctorSlots.forEach((timeSlot) => {
-                const doctorInfo = new DoctorInfo({
-                    id: doctor.id,
-                    name: doctor.name,
-                    specialization: doctor.specialization,
-                    experience: doctor.experience,
-                    profilePhoto: doctor.profilePhoto,
-                    consultationFee: doctor.consultationFee
-                });
+                const doctorInfo = DoctorInfo.fromJson(doctor);
 
                 const slotItem = new SlotItem({
                     id: timeSlot.id,
@@ -54,7 +51,7 @@ export async function getDoctorSlots(req: GetDoctorSlotsReq): Promise<ResEither<
         if (req.searchQuery) {
             const searchLower = req.searchQuery.toLowerCase();
             filteredSlots = allSlots.filter(slot =>
-                slot.doctor.name.toLowerCase().includes(searchLower) ||
+                slot.doctor.fullName.toLowerCase().includes(searchLower) ||
                 slot.doctor.specialization.toLowerCase().includes(searchLower)
             );
         }
@@ -85,11 +82,19 @@ export async function getDoctorSlots(req: GetDoctorSlotsReq): Promise<ResEither<
     }
 }
 
-export function getConsultationTypes(): ConsultationSpecialty[] {
-    return [
-        new ConsultationSpecialty({ value: 'gynecology', label: 'Gynecology' }),
-        new ConsultationSpecialty({ value: 'obstetric', label: 'Obstetric' }),
-    ];
+export async function getConsultationTypes(): Promise<ResEither<AppError, ConsultationSpecialty[]>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API delay
+        const types = [
+            new ConsultationSpecialty({ value: 'gynecology', label: 'Gynecology' }),
+            new ConsultationSpecialty({ value: 'obstetric', label: 'Obstetric' }),
+        ];
+        return ResEither.data(types);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
 }
 
 export async function queryAppointments(req: QueryAppointmentsReq): Promise<ResEither<AppError, QueryAppointmentsRes>> {
@@ -155,6 +160,37 @@ export async function createAppointment(): Promise<ResEither<AppError, Appointme
     try {
         await new Promise(resolve => setTimeout(resolve, 1000));
         return ResEither.data(AppointmentDetails.fromJson(appointmentDetailsJson));
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function getAppointmentPaymentPreview(): Promise<ResEither<AppError, AppointmentPayment>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const subtotal = Amount.fromValue(500);
+        const gstAmount = Amount.fromValue(500 * 0.18); // 18% GST
+        const totalAmount = Amount.fromValue(500 + 90);
+        // Mock payment data
+        const payment = new AppointmentPayment({
+            subtotal,
+            taxDetails: new TaxDetails({
+                label: 'GST',
+                percentage: 18,
+                taxItems: [
+                    new TaxItem({
+                        code: 'GST',
+                        label: 'GST 18%',
+                        amount: gstAmount,
+                        percentage: 18
+                    })
+                ]
+            }),
+            totalAmount
+        });
+        return ResEither.data(payment);
     }
     catch (error) {
         const appError = AppError.fromAny(error);

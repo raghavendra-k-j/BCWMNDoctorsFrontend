@@ -5,6 +5,7 @@ export type AmountProps = {
 };
 
 export class Amount {
+
     public readonly value: number;
 
     constructor(props: AmountProps) {
@@ -26,4 +27,9 @@ export class Amount {
     toString(): string {
         return this.value.toString();
     }
+
+    static fromValue(value: number): Amount {
+        return new Amount({ value });
+    }
+
 }

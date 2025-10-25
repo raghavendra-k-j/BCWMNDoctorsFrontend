@@ -18,7 +18,7 @@ import { SelectedPatientView } from "../create/selected-patient-view";
 import { SlotSelectContext, useSlotSelectStore } from "./context";
 
 
-export default function SlotSelectView() {
+export function SlotSelectView() {
     const parentStore = useCreateAppointmentStore();
     return (<SlotSelectContext.Provider value={parentStore.slotSelectionStore}>
         <ViewInner />
@@ -43,13 +43,13 @@ function ViewInner() {
             </div>
             <Footer>
                 <Observer>
-                    {() => {
-                        if (!store.selectedPatient) {
-                            return <Button onClick={() => store.openPatientDrawer()}>Select Patient</Button>;
-                        } else {
-                            return <Button onClick={() => store.gotoNextPage()}>Next</Button>;
-                        }
-                    }}
+                    {() => (
+                        <Button
+                            onClick={() => store.gotoNextPage()}
+                            disabled={!store.canGoToNextPage}>
+                            Next
+                        </Button>
+                    )}
                 </Observer>
             </Footer>
         </>
@@ -138,7 +138,7 @@ function SlotListMain({ className }: { className?: string }) {
         onSearchChange={(query) => store.changeSearchQuery(query)}
         currentPage={() => store.currentPage}
         totalItems={() => {
-            if(store.slotsListState.isLoaded) {
+            if (store.slotsListState.isLoaded) {
                 return store.slotsQueryRes.pageInfo.totalItems;
             }
             return 0;

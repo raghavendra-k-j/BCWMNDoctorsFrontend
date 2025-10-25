@@ -3,6 +3,7 @@ import type { DoctorWithSlots, SlotItem } from "@/domain/appointment/models/doct
 import { formatSlotTime } from "@/domain/appointment/utils/time-utils";
 import { PanelCard } from "@/features/shared/components/card/panel-card";
 import { AdminOnPageFooter } from "@/features/shared/components/navigation/admin-on-page-footer";
+import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-empty";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
@@ -37,16 +38,20 @@ export function DoctorSlotList(props: DoctorSlotListProps) {
     return (
         <PanelCard className={cn("rounded-t overflow-y-hidden flex flex-col flex-1", props.className)}>
             <SlotListHeader
-                searchQuery={props.searchQuery()}
+                searchQuery={props.searchQuery}
                 onSearchChange={props.onSearchChange}
             />
             <SlotListContent {...props} />
-            <SlotListFooter
-                currentPage={props.currentPage()}
-                totalItems={props.totalItems()}
-                onPageChange={props.onPageChange}
-                pageSize={props.pageSize()}
-            />
+            <Observer>
+                {() => (
+                    <AdminOnPageFooter
+                        currentPage={props.currentPage()}
+                        totalItems={props.totalItems()}
+                        onPageChange={props.onPageChange}
+                        pageSize={props.pageSize()}
+                    />
+                )}
+            </Observer>
         </PanelCard>
     );
 }
@@ -55,7 +60,7 @@ function SlotListHeader({
     searchQuery,
     onSearchChange,
 }: {
-    searchQuery: string;
+    searchQuery: () => string;
     onSearchChange: (query: string) => void;
 }) {
     return (
@@ -66,7 +71,7 @@ function SlotListHeader({
                     <Observer>
                         {() => (
                             <SearchInput
-                                value={searchQuery}
+                                value={searchQuery()}
                                 onTextChanged={onSearchChange}
                                 placeholder="Search doctors by name, email or phone number"
                             />
@@ -86,12 +91,33 @@ function SlotListContent(props: DoctorSlotListProps) {
                     if (props.isLoaded()) {
                         const data = props.getData();
                         if (data.length === 0) {
-                            return <div className="p-6 text-center text-muted-foreground">No doctors available.</div>;
+                            return <AdminPageEmpty
+                                message="We couldn't find available slots"
+                                description="Try a different date or update your search to see more options."
+                            />;
                         }
-                        return <DoctorList {...props} />;
-                    } else if (props.isInit() || props.isLoading()) {
-                        return <DoctorListSkeleton />;
-                    } else if (props.isError()) {
+                        return (
+                            <div className="divide-y divide-neutral-200">
+                                {props.getData().map((doctor) => (
+                                    <DoctorItemView
+                                        key={doctor.doctor.id}
+                                        item={doctor}
+                                        {...props}
+                                    />
+                                ))}
+                            </div>
+                        );
+                    }
+                    else if (props.isInit() || props.isLoading()) {
+                        return (
+                            <div className="divide-y divide-neutral-200">
+                                {Array.from({ length: 5 }, (_, index) => (
+                                    <DoctorItemSkeleton key={index} />
+                                ))}
+                            </div>
+                        );
+                    }
+                    else if (props.isError()) {
                         return (
                             <AdminPageError
                                 appError={props.getError()}
@@ -102,61 +128,6 @@ function SlotListContent(props: DoctorSlotListProps) {
                     return null;
                 }}
             </Observer>
-        </div>
-    );
-}
-
-function SlotListFooter({
-    currentPage,
-    totalItems,
-    onPageChange,
-    pageSize,
-}: {
-    currentPage: number;
-    totalItems: number;
-    onPageChange: (page: number) => void;
-    pageSize: number;
-}) {
-    return (
-        <Observer>
-            {() => {
-                if (totalItems === 0) {
-                    return null;
-                }
-                return (
-                    <AdminOnPageFooter
-                        currentPage={currentPage}
-                        totalItems={totalItems}
-                        onPageChange={onPageChange}
-                        pageSize={pageSize}
-                    />
-                );
-            }}
-        </Observer>
-    );
-}
-
-function DoctorList(props: DoctorSlotListProps) {
-    const doctorList = props.getData();
-    return (
-        <div className="divide-y divide-neutral-200">
-            {doctorList.map((doctor) => (
-                <DoctorItemView
-                    key={doctor.doctor.id}
-                    item={doctor}
-                    {...props}
-                />
-            ))}
-        </div>
-    );
-}
-
-function DoctorListSkeleton() {
-    return (
-        <div className="divide-y divide-neutral-200">
-            {Array.from({ length: 5 }, (_, index) => (
-                <DoctorItemSkeleton key={index} />
-            ))}
         </div>
     );
 }
@@ -218,15 +189,15 @@ function DoctorItemView({
                         <div className="flex flex-row justify-between">
                             <div className="flex flex-row gap-3 items-center">
                                 <Avatar
-                                    id={doctorInfo.id}
-                                    name={doctorInfo.name}
-                                    imageUrl={doctorInfo.profilePhoto}
+                                    id={doctorInfo.id.toString()}
+                                    name={doctorInfo.fullName}
+                                    imageUrl={doctorInfo.photoUrl}
                                     sizeClass="size-12"
                                     textSizeClass="text-base"
-                                    className="rounded-lg"
+                                    className="rounded"
                                 />
                                 <div className="space-y-1">
-                                    <div className="font-semibold text-base-m">{doctorInfo.name}</div>
+                                    <div className="font-semibold text-base-m">{doctorInfo.fullName}</div>
                                     <div className="space-x-2">
                                         <Badge variant="secondary">{doctorInfo.specialization}</Badge>
                                         <Badge variant="secondary">{doctorInfo.experience}y experience</Badge>
@@ -235,7 +206,7 @@ function DoctorItemView({
                             </div>
                             <div>
                                 <div className="text-base-p font-semibold text-emerald-700 bg-emerald-50 px-2 py-1">
-                                    ₹{doctorInfo.consultationFee}
+                                    ₹{doctorInfo.consultationFee.value}
                                 </div>
                             </div>
                         </div>

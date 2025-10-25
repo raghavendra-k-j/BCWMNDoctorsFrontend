@@ -1,5 +1,6 @@
 import type { JsonObject } from "@/core/types/json";
 import { TaxItem } from "./tax-item";
+import { Amount } from "./amount";
 
 export type TaxDetailsProps = {
     label: string;
@@ -34,7 +35,8 @@ export class TaxDetails {
         };
     }
 
-    getTotalTax(): number {
-        return this.taxItems.reduce((sum, item) => sum + item.amount.value, 0);
+    getTotalTax(): Amount {
+        const totalValue = this.taxItems.reduce((sum, item) => sum + item.amount.value, 0);
+        return Amount.fromValue(totalValue);
     }
 }

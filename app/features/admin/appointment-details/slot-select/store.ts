@@ -7,7 +7,7 @@ import { getDoctorSlots } from "@/domain/appointment/services/appointment-servic
 import { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
 import { debounce } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { toast } from "sonner";
 import type { CreateAppointmentStore } from "../create/store";
 import { CurrentAppointmentStepView } from "../models/create-appointment-view";
@@ -51,6 +51,9 @@ export class SlotSelectStore {
             isPatientDrawerOpen: observable,
             selectedSlot: observable.ref,
 
+            // Computed
+            canGoToNextPage: computed,
+
             // Patient actions
             openPatientDrawer: action,
             closePatientDrawer: action,
@@ -86,6 +89,10 @@ export class SlotSelectStore {
         runInAction(() => {
             this.appointmentDate = picked;
         });
+    }
+
+    get canGoToNextPage(): boolean {
+        return this.selectedPatient !== null && this.selectedSlot !== null;
     }
 
     gotoNextPage(): void {
