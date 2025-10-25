@@ -26,7 +26,7 @@ import {
 } from "@/features/shared/routes/admin-routes";
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
-import { Calendar, ChevronDown, Home, Plus, Settings, Shield, User, UserRoundCog, Users } from "lucide-react";
+import { Calendar, ChevronDown, Smartphone,Home, Plus, Settings, Shield, User, UserRoundCog, Users, Bell, Edit, MessageCircle,Mail } from "lucide-react";
 import { NavLink } from "react-router";
 import styles from "./styles.module.css";
 import { useState } from "react";
@@ -130,7 +130,7 @@ function NotificationSubMenu() {
     return (
         <NavSubMenu
             label="Notifications"
-            icon={UserRoundCog}
+            icon={Bell}
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
@@ -148,11 +148,11 @@ function ChannelsSubMenu() {
     return (
         <NavSubMenu
             label="Channels"
-            icon={UserRoundCog}
+            icon={Bell}
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to={adminInventoryListRoute} label="Use Cases" icon={UserRoundCog} />
+            <NavLinkItem to={adminInventoryListRoute} label="Use Cases" icon={Edit} />
         </NavSubMenu>
     );
 }
@@ -163,12 +163,12 @@ function SMSSubMenu() {
     return (
         <NavSubMenu
             label="SMS"
-            icon={UserRoundCog}
+            icon={Smartphone}
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to={adminNotificationsmsConfigRoute} label="SMS Configuration" icon={UserRoundCog} />
-            <NavLinkItem to={adminNotificationSmsTemplatesRoute} label="SMS Templates" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationsmsConfigRoute} label="SMS Configuration" icon={Edit} />
+            <NavLinkItem to={adminNotificationSmsTemplatesRoute} label="SMS Templates" icon={Edit} />
         </NavSubMenu>
     );
 }
@@ -179,12 +179,12 @@ function EmailSubMenu() {
     return (
         <NavSubMenu
             label="Email"
-            icon={UserRoundCog}
+            icon={Mail}
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to={adminNotificationsEmailConfigRoute} label="Email Configuration" icon={UserRoundCog} />
-            <NavLinkItem to={adminNotificationsEmailTemplatesRoute} label="Email Templates" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationsEmailConfigRoute} label="Email Configuration" icon={Edit} />
+            <NavLinkItem to={adminNotificationsEmailTemplatesRoute} label="Email Templates" icon={Edit} />
         </NavSubMenu>
     );
 }
@@ -195,12 +195,12 @@ function WhatsAppSubMenu() {
     return (
         <NavSubMenu
             label="WhatsApp"
-            icon={UserRoundCog}
+            icon={MessageCircle}
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to={adminNotificationswhattsappConfigRoute} label="WhatsApp Configuration" icon={UserRoundCog} />
-            <NavLinkItem to={adminNotificationswhattsappTemplatesRoute} label="WhatsApp Templates" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationswhattsappConfigRoute} label="WhatsApp Configuration" icon={Edit} />
+            <NavLinkItem to={adminNotificationswhattsappTemplatesRoute} label="WhatsApp Templates" icon={Edit} />
         </NavSubMenu>
     );
 }

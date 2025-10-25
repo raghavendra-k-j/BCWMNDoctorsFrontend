@@ -1,6 +1,8 @@
 // features/admin/sms-templates/smstemplateedit_store.ts
 import { makeAutoObservable, runInAction } from "mobx";
 import { toast } from "sonner";
+import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 import {
   getSmsTemplate,
   updateSmsTemplate,
@@ -25,7 +27,11 @@ export class SmsTemplateEditStore {
 
   async loadTemplate() {
     if (!this.id) return;
-    this.isLoading = true;
+
+    runInAction(() => {
+      this.isLoading = true;
+    });
+
     try {
       const data = await getSmsTemplate(this.id);
       runInAction(() => {
@@ -34,8 +40,11 @@ export class SmsTemplateEditStore {
         this.message = data.message || "";
         this.variables = data.variables || "";
       });
-    } catch {
+      logger.info("Loaded SMS template successfully", { id: this.id, data });
+    } catch (error) {
+      const appError = AppError.fromAny(error);
       toast.error("Failed to load SMS template");
+      logger.error("Error loading SMS template", appError);
     } finally {
       runInAction(() => {
         this.isLoading = false;
@@ -45,6 +54,7 @@ export class SmsTemplateEditStore {
 
   setField(name: string, value: string) {
     (this as any)[name] = value;
+    logger.info("Field updated", { field: name, value });
   }
 
   validateField(name: string, value: string): string {
@@ -55,8 +65,7 @@ export class SmsTemplateEditStore {
         return !value ? "Status is required" : "";
       case "message":
         if (!value.trim()) return "Message is required";
-        if (value.trim().length < 5)
-          return "Message must be at least 5 characters";
+        if (value.trim().length < 5) return "Message must be at least 5 characters";
         return "";
       default:
         return "";
@@ -69,18 +78,32 @@ export class SmsTemplateEditStore {
       status: this.validateField("status", this.status),
       message: this.validateField("message", this.message),
     };
-    runInAction(() => (this.errors = newErrors));
-    return !Object.values(newErrors).some((e) => e);
+
+    runInAction(() => {
+      this.errors = newErrors;
+    });
+
+    const isValid = !Object.values(newErrors).some((e) => e);
+
+    if (!isValid) {
+      logger.warn("SMS template form validation failed", { errors: newErrors });
+    }
+
+    return isValid;
   }
 
   async save(): Promise<boolean> {
     if (!this.id) return false;
+
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before submitting");
       return false;
     }
 
-    this.isSaving = true;
+    runInAction(() => {
+      this.isSaving = true;
+    });
+
     try {
       const payload: SmsTemplate = {
         useCase: this.useCase,
@@ -88,11 +111,17 @@ export class SmsTemplateEditStore {
         message: this.message,
         variables: this.variables,
       };
+
       await updateSmsTemplate(this.id, payload);
+
       toast.success("SMS template updated successfully");
+      logger.info("SMS template updated successfully", { id: this.id, payload });
+
       return true;
-    } catch {
-      toast.error("Failed to update SMS template");
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      toast.error(appError.message || "Failed to update SMS template");
+      logger.error("Failed to update SMS template", appError);
       return false;
     } finally {
       runInAction(() => {
@@ -101,7 +130,26 @@ export class SmsTemplateEditStore {
     }
   }
 
-  togglePreview(open: boolean) {
-    this.isPreviewOpen = open;
+  togglePreview(open?: boolean) {
+    const newState = open !== undefined ? open : !this.isPreviewOpen;
+    runInAction(() => {
+      this.isPreviewOpen = newState;
+    });
+    logger.info("SMS template preview toggled", { isPreviewOpen: newState });
+  }
+
+  reset() {
+    runInAction(() => {
+      this.useCase = "";
+      this.status = "";
+      this.message = "";
+      this.variables = "";
+      this.errors = {};
+      this.isPreviewOpen = false;
+      this.isLoading = false;
+      this.isSaving = false;
+    });
+
+    logger.info("SMS template edit store reset to initial state");
   }
 }
