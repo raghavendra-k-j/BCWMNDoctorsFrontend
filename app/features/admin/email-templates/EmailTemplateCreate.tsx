@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Mail, Eye, ChevronDown } from "lucide-react";
+import { Mail, Eye } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import { SaveButton } from "@/features/shared/components/button/save-button";
@@ -14,11 +14,12 @@ import { RichTextEditor } from "@/ui/components/html-editor/RichTextEditor";
 import { EmailTemplateCreateContext } from "./emailtemplatecreate_context";
 import { EmailTemplateCreateStore } from "./emailtemplatecreate_store";
 import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/ui/components/dropdown-menu";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/components/select/select";
 import { Label } from "@/ui/components/label";
 
 export default function EmailTemplateCreate() {
@@ -63,36 +64,30 @@ export default function EmailTemplateCreate() {
                 <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
                   {/* Use Case + Status */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Use Case Dropdown */}
-                    <div>
-                      <Label className="mb-2">
+                    {/* Use Case Select */}
+                    <div className="space-y-2">
+                      <Label>
                         Use Case <span className="text-destructive">*</span>
                       </Label>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="outline"
-                            className="w-full justify-between"
+                      <Observer>
+                        {() => (
+                          <Select
+                            value={store.useCase}
+                            onValueChange={(value) => store.setField("useCase", value)}
                           >
-                            {store.useCase
-                              ? EmailTemplateUseCase.list.find(
-                                  (uc) => uc.value === store.useCase
-                                )?.label
-                              : "Select use case"}
-                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          {EmailTemplateUseCase.list.map((uc) => (
-                            <DropdownMenuItem
-                              key={uc.value}
-                              onClick={() => store.setField("useCase", uc.value)}
-                            >
-                              {uc.label}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select use case" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {EmailTemplateUseCase.list.map((uc) => (
+                                <SelectItem key={uc.value} value={uc.value}>
+                                  {uc.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </Observer>
                       {store.errors.useCase && (
                         <p className="text-sm text-destructive mt-1">
                           {store.errors.useCase}
@@ -100,36 +95,30 @@ export default function EmailTemplateCreate() {
                       )}
                     </div>
 
-                    {/* Status Dropdown */}
-                    <div>
-                      <Label className="mb-2">
+                    {/* Status Select */}
+                    <div className="space-y-2">
+                      <Label>
                         Status <span className="text-destructive">*</span>
                       </Label>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="outline"
-                            className="w-full justify-between"
+                      <Observer>
+                        {() => (
+                          <Select
+                            value={store.status}
+                            onValueChange={(value) => store.setField("status", value)}
                           >
-                            {store.status
-                              ? EmailTemplateStatus.list.find(
-                                  (s) => s.value === store.status
-                                )?.label
-                              : "Select status"}
-                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          {EmailTemplateStatus.list.map((s) => (
-                            <DropdownMenuItem
-                              key={s.value}
-                              onClick={() => store.setField("status", s.value)}
-                            >
-                              {s.label}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {EmailTemplateStatus.list.map((s) => (
+                                <SelectItem key={s.value} value={s.value}>
+                                  {s.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </Observer>
                       {store.errors.status && (
                         <p className="text-sm text-destructive mt-1">
                           {store.errors.status}
@@ -139,8 +128,8 @@ export default function EmailTemplateCreate() {
                   </div>
 
                   {/* Subject */}
-                  <div>
-                    <Label className="mb-2">
+                  <div className="space-y-2">
+                    <Label>
                       Subject <span className="text-destructive">*</span>
                     </Label>
                     <Input
@@ -163,8 +152,8 @@ export default function EmailTemplateCreate() {
                   </div>
 
                   {/* Custom Variables */}
-                  <div>
-                    <Label className="mb-2">Variables</Label>
+                  <div className="space-y-2">
+                    <Label>Variables</Label>
                     <Input
                       name="customVariables"
                       value={store.customVariables}
@@ -174,14 +163,12 @@ export default function EmailTemplateCreate() {
                       placeholder="Enter custom variables (comma-separated)"
                       className="w-full"
                     />
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Example: {"{{name}}, {{email}}"}
-                    </p>
+                    
                   </div>
 
                   {/* Body (HTML Editor) */}
-                  <div className="w-full">
-                    <Label className="mb-2">
+                  <div className="space-y-2 w-full">
+                    <Label>
                       Body (HTML) <span className="text-destructive">*</span>
                     </Label>
                     <div
