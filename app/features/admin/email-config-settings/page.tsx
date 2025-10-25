@@ -69,11 +69,11 @@ const EmailConfigurationForm: React.FC = observer(() => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {(
                 [
-                  { label: "SMTP Host", id: "host" as const, placeholder: "smtp.example.com" },
+                  { label: "SMTP Host", id: "host" as const, placeholder: "Enter your SMTP host" },
                   { label: "Port", id: "port" as const, placeholder: "587", type: "number" },
-                  { label: "Email Address", id: "email" as const, placeholder: "noreply@example.com" },
-                  { label: "Username", id: "username" as const, placeholder: "SMTP username" },
-                  { label: "Password", id: "password" as const, placeholder: "SMTP password", type: "password" },
+                  { label: "Email Address", id: "email" as const, placeholder: "Enter your email address" },
+                  { label: "Username", id: "username" as const, placeholder: "Enter your SMTP username" },
+                  { label: "Password", id: "password" as const, placeholder: "Enter your SMTP password", type: "password" },
                 ] as Array<{
                   label: string;
                   id: keyof EmailConfig;
