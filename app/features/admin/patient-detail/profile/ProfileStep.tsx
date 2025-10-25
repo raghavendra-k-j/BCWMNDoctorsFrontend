@@ -172,11 +172,6 @@ export default function ProfileStep() {
         </Field>
       </div>
 
-      {/* Pregnancy Details Row */}
-      {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4"></div> */}
-
-      {/* Other Details Row */}
-      {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4"></div> */}
 
       {/* Allergies, Risks, Comments */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

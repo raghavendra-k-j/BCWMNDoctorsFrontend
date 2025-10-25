@@ -26,13 +26,3 @@ export function Header() {
         </AdminHeaderContainer>
     );
 }
-
-                // {
-                //     followup: "Lorem",
-                //     risks: "Lorem",
-                //     complaints: "Lorem",
-                //     pulse: "Normal",
-                //     bp: 120,
-                //     weight: 50,
-                //     visit_date: "20-05-2025"
-                // },

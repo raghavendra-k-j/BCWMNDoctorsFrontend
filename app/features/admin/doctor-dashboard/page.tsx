@@ -37,7 +37,7 @@ export default function AdminPanel() {
       </div> */}
 
       {/* Right-side Content */}
-      <div className="flex-1 p-6 overflow-y-auto">
+      <div className="flex-1 p-4 overflow-y-auto">
         {activeTab === "doctor" && <DoctorSection></DoctorSection>}
         {activeTab === "patient" && <Patientsection></Patientsection>}
         {activeTab === "frontdesk" && <Frontdesksection></Frontdesksection>}
