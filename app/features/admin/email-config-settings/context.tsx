@@ -1,15 +1,12 @@
-import React, { createContext, useContext, useMemo } from "react";
-import EmailConfigStore from "./store";
+import React, { createContext, useContext } from "react";
+import type { EmailConfigurationStore } from "./store";
 
-const StoreContext = createContext<EmailConfigStore | null>(null);
+export const EmailConfigurationContext = createContext<EmailConfigurationStore | null>(null);
 
-export const EmailConfigProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const store = useMemo(() => new EmailConfigStore(), []);
-  return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
+export const useEmailConfigurationStore = (): EmailConfigurationStore => {
+  const store = useContext(EmailConfigurationContext);
+  if (!store) {
+    throw new Error("useEmailConfigurationStore must be used within EmailConfigurationContext.Provider");
+  }
+  return store;
 };
-
-export function useEmailConfigStore(): EmailConfigStore {
-  const ctx = useContext(StoreContext);
-  if (!ctx) throw new Error("useEmailConfigStore must be used within EmailConfigProvider");
-  return ctx;
-}

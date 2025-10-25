@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import React from "react";
+import { observer } from "mobx-react-lite";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import { Label } from "@/ui/components/label";
@@ -6,55 +7,39 @@ import { Card, CardContent } from "@/ui/components/card";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { toast } from "sonner";
 import { Mail } from "lucide-react";
-import { observer } from "mobx-react-lite";
-import { useEmailConfigStore, EmailConfigProvider } from "./context";
-import type { EmailConfig } from "@/domain/email-config-setting/models/email-config-model";
+import { EmailConfigurationContext, useEmailConfigurationStore } from "./context";
+import { EmailConfigurationStore } from "./store";
 
 const EmailConfigurationForm: React.FC = observer(() => {
-  const store = useEmailConfigStore();
+  const store = useEmailConfigurationStore();
 
-  useEffect(() => {
-    store.loadConfig();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const portWarning = (() => {
-    if (store.config.encryption === "SSL" && store.config.port !== "465") {
-      return "SSL typically uses port 465.";
-    }
-    if (store.config.encryption === "TLS" && store.config.port !== "587") {
-      return "TLS typically uses port 587.";
-    }
-    if (store.config.encryption === "None" && store.config.port === "465") {
-      return "Port 465 usually requires SSL encryption.";
-    }
-    return null;
-  })();
-
-  const handleTestConfiguration = async () => {
-    const ok = await store.testConfig();
-    if (ok) toast.success("Test email sent successfully!");
-    else toast.error(store.lastError || "Failed to test configuration.");
+  const handleChange = (field: keyof typeof store.config, value: string) => {
+    store.setConfig(field, value);
   };
 
-  const handleSaveSettings = async () => {
-    const ok = await store.saveConfig();
-    if (ok) toast.success("Configuration saved successfully!");
-    else toast.error(store.lastError || "Failed to save configuration.");
-  };
+  const formFields = [
+    { id: "host" as const, label: "SMTP Host", placeholder: "Enter your SMTP host" },
+    { id: "port" as const, label: "Port", placeholder: "587" },
+    { id: "email" as const, label: "Email Address", placeholder: "Enter your email address" },
+    { id: "username" as const, label: "Username", placeholder: "Enter your SMTP username" },
+    { id: "password" as const, label: "Password", placeholder: "Enter your SMTP password", type: "password" },
+  ];
 
   return (
     <div className="w-full">
       <AdminHeaderContainer>
         <AdminPageTitle title="Email Configuration" icon={Mail} />
         <div className="flex items-center gap-3">
-          <Button variant="outline" onClick={handleTestConfiguration} disabled={store.isTesting}>
+          <Button
+            variant="outline"
+            onClick={store.testConfiguration}
+            disabled={store.isTesting}
+          >
             {store.isTesting ? "Testing..." : "Test Configuration"}
           </Button>
           <Button
-            onClick={handleSaveSettings}
+            onClick={store.saveSettings}
             disabled={!store.isTested || store.isSaving}
             title={!store.isTested ? "Test configuration before saving" : ""}
           >
@@ -67,35 +52,19 @@ const EmailConfigurationForm: React.FC = observer(() => {
         <Card className="shadow-sm border border-gray-200 rounded-xl w-full max-w-4xl mx-auto">
           <CardContent className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {(
-                [
-                  { label: "SMTP Host", id: "host" as const, placeholder: "Enter your SMTP host" },
-                  { label: "Port", id: "port" as const, placeholder: "587", type: "number" },
-                  { label: "Email Address", id: "email" as const, placeholder: "Enter your email address" },
-                  { label: "Username", id: "username" as const, placeholder: "Enter your SMTP username" },
-                  { label: "Password", id: "password" as const, placeholder: "Enter your SMTP password", type: "password" },
-                ] as Array<{
-                  label: string;
-                  id: keyof EmailConfig;
-                  placeholder: string;
-                  type?: string;
-                }>
-              ).map(({ label, id, placeholder, type = "text" }) => (
-                <div key={String(id)}>
-                  <Label htmlFor={String(id)}>{label}</Label>
+              {formFields.map(({ id, label, placeholder, type = "text" }) => (
+                <div key={id}>
+                  <Label htmlFor={id}>{label}</Label>
                   <Input
-                    id={String(id)}
+                    id={id}
                     type={type}
-                    value={store.config[id] as any}
-                    onChange={(e) => store.setField(id, e.target.value)}
+                    value={store.config[id]}
+                    onChange={(e) => handleChange(id, e.target.value)}
                     placeholder={placeholder}
                     className="mt-1"
                   />
                   {store.errors[id] && (
                     <p className="text-destructive text-sm mt-1">{store.errors[id]}</p>
-                  )}
-                  {id === "port" && portWarning && (
-                    <p className="text-sm text-yellow-600 mt-1">{portWarning}</p>
                   )}
                 </div>
               ))}
@@ -105,9 +74,11 @@ const EmailConfigurationForm: React.FC = observer(() => {
                 <Label htmlFor="encryption">Encryption</Label>
                 <select
                   id="encryption"
-                  className="w-full mt-1 px-3 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
+                  className="w-full mt-1 px-3 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400"
                   value={store.config.encryption}
-                  onChange={(e) => store.setField("encryption", e.target.value as EmailConfig["encryption"])}
+                  onChange={(e) =>
+                    handleChange("encryption", e.target.value)
+                  }
                 >
                   <option value="SSL">SSL (Port 465)</option>
                   <option value="TLS">TLS (Port 587)</option>
@@ -122,10 +93,13 @@ const EmailConfigurationForm: React.FC = observer(() => {
   );
 });
 
-const Wrapped: React.FC = () => (
-  <EmailConfigProvider>
-    <EmailConfigurationForm />
-  </EmailConfigProvider>
-);
+const EmailConfigurationPage: React.FC = () => {
+  const store = React.useMemo(() => new EmailConfigurationStore(), []);
+  return (
+    <EmailConfigurationContext.Provider value={store}>
+      <EmailConfigurationForm />
+    </EmailConfigurationContext.Provider>
+  );
+};
 
-export default Wrapped;
+export default EmailConfigurationPage;
