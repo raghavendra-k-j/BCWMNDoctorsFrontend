@@ -8,9 +8,10 @@ interface PatientInfoCompactProps {
     name: string;
     phone?: PhoneNumber | null;
     email?: string | null;
+    trailing?: React.ReactNode;
 }
 
-export function PatientInfoCompact({ id, name: name, phone, email }: PatientInfoCompactProps) {
+export function PatientInfoCompact({ id, name: name, phone, email, trailing }: PatientInfoCompactProps) {
     return (
         <div className="flex items-start gap-4 px-4 py-3">
             <Avatar
@@ -29,6 +30,7 @@ export function PatientInfoCompact({ id, name: name, phone, email }: PatientInfo
                     {email && <span>{email}</span>}
                 </div>
             </div>
+            {trailing && <div className="flex-shrink-0">{trailing}</div>}
         </div>
     );
 }

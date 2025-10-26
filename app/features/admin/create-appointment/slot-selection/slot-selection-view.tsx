@@ -24,7 +24,7 @@ import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
 import { formatSlotTime } from "@/domain/appointment/utils/time-utils";
 import { Footer } from "../components/footer";
 import { useAdminNewAppointmentStore } from "../context";
-import { AdminOnPageFooter } from "@/features/shared/components/navigation/admin-on-page-footer";
+import { AdminDataListFooter } from "@/features/shared/components/navigation/admin-on-page-footer";
 import clsx from "clsx";
 import { SelectedPatientView } from "../components/selected-patient-view";
 import { formatInputDateString } from "@/core/utils/date-input-format";
@@ -212,7 +212,7 @@ function SlotListFooter() {
                 return null;
             }
             return (
-                <AdminOnPageFooter
+                <AdminDataListFooter
                     currentPage={store.currentPage}
                     totalItems={pageInfo.totalItems}
                     onPageChange={(page) => store.changePage(page)}

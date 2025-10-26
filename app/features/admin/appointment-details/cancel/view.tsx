@@ -105,7 +105,7 @@ function MainForm() {
                 placeholder="Add a brief reason"
                 field={store.reason}
             />
-            <TextField
+            {store.appointmentDetails.status.isConfirmed && (<TextField
                 disabled={!store.metadata.canEditRefundAmount}
                 id="input-refund-amount"
                 label="Refund Amount (INR)"
@@ -113,7 +113,7 @@ function MainForm() {
                 field={store.refundAmount}
                 type="number"
                 description
-            />
+            />)}
         </div>
     );
 }

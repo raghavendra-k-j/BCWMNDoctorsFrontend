@@ -1,17 +1,16 @@
 import type { UserId } from "@/domain/common/types/user-id";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
-import React from "react";
 
 interface DoctorInfoCompactProps {
     id: UserId;
     fullName: string;
     photoUrl?: string | null;
     specialization: string;
-    consultationFee: number;
+    trailing?: React.ReactNode;
 }
 
-export function DoctorInfoCompact({ id, fullName, photoUrl, specialization, consultationFee }: DoctorInfoCompactProps) {
+export function DoctorInfoCompact({ id, fullName, photoUrl, specialization, trailing }: DoctorInfoCompactProps) {
     return (
         <div className="flex items-start gap-4 px-4 py-3">
             <Avatar
@@ -26,10 +25,17 @@ export function DoctorInfoCompact({ id, fullName, photoUrl, specialization, cons
                 <div className="font-medium text-base-m">{fullName}</div>
                 <Badge variant="secondary">{specialization}</Badge>
             </div>
-            <div className="text-right">
-                <div className="text-xs text-secondary">Consultation Fee</div>
-                <div className="font-semibold">₹{consultationFee}</div>
-            </div>
+            {trailing && <div className="flex-shrink-0">{trailing}</div>}
+        </div>
+    );
+}
+
+
+function ConsulationFeeTrailing({ amount }: { amount: number }) {
+    return (
+        <div className="text-right">
+            <div className="text-xs text-secondary">Consultation Fee</div>
+            <div className="font-semibold">₹{amount}</div>
         </div>
     );
 }

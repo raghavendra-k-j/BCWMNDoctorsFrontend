@@ -5,6 +5,7 @@ import { Button } from "@/ui/components/button";
 import { DateInput } from "@/ui/components/date-input";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
 import { Field, FieldLabel, FieldReqMark } from "@/ui/components/field";
+import { SearchInput } from "@/ui/components/search-input";
 import { cn } from "@/ui/utils/cn";
 import clsx from "clsx";
 import { ChevronRight } from "lucide-react";
@@ -123,30 +124,57 @@ function DateAndPatientView({ className }: { className?: string }) {
 
 function SlotListMain({ className }: { className?: string }) {
     const store = useSlotSelectStore();
-    return <DoctorSlotList
-        className={className}
-        isInit={() => store.slotsListState.isInit}
-        isLoading={() => store.slotsListState.isLoading}
-        isError={() => store.slotsListState.isError}
-        isLoaded={() => store.slotsListState.isLoaded}
-        getError={() => store.slotsListState.error}
-        getData={() => store.doctorList}
-        onSlotSelect={(item, slot) => store.selectSlot(item, slot)}
-        isSelectedSlot={(item, slot) => store.isSelectedSlot(item, slot)}
-        isSelectedDoctor={(item) => store.isSelectedDoctor(item)}
-        searchQuery={() => store.searchQuery}
-        onSearchChange={(query) => store.changeSearchQuery(query)}
-        currentPage={() => store.currentPage}
-        totalItems={() => {
-            if (store.slotsListState.isLoaded) {
-                return store.slotsQueryRes.pageInfo.totalItems;
-            }
-            return 0;
-        }}
-        onPageChange={(page) => store.changePage(page)}
-        pageSize={() => store.pageSize}
-        onRetry={() => store.loadDoctors()}
-    />;
+    return (
+        <PanelCard className={cn("rounded-t overflow-y-hidden flex flex-col flex-1", className)}>
+
+            {/* Header with Search */}
+            <SlotListHeader />
+
+            {/* Doctor Slot List */}
+            <DoctorSlotList
+                isInit={() => store.slotsListState.isInit}
+                isLoading={() => store.slotsListState.isLoading}
+                isError={() => store.slotsListState.isError}
+                isLoaded={() => store.slotsListState.isLoaded}
+                getError={() => store.slotsListState.error}
+                getItems={() => store.doctorList}
+                onSlotSelect={(item, slot) => store.selectSlot(item, slot)}
+                isSelectedSlot={(item, slot) => store.isSelectedSlot(item, slot)}
+                isSelectedDoctor={(item) => store.isSelectedDoctor(item)}
+                currentPage={() => store.currentPage}
+                totalItems={() => {
+                    if (store.slotsListState.isLoaded) {
+                        return store.slotsQueryRes.pageInfo.totalItems;
+                    }
+                    return 0;
+                }}
+                onPageChange={(page) => store.changePage(page)}
+                pageSize={() => store.pageSize}
+                onRetry={() => store.loadDoctors()}
+            />
+        </PanelCard>
+    );
+}
+
+
+function SlotListHeader() {
+    const store = useSlotSelectStore();
+    return (<div className="px-6 py-2 border-b border-default">
+        <div className="flex flex-row items-center justify-between gap-4">
+            <h2 className="text-lg font-semibold">Available Doctors</h2>
+            <div className="flex-1 max-w-md">
+                <Observer>
+                    {() => (
+                        <SearchInput
+                            value={store.searchQuery}
+                            onTextChanged={(query) => store.changeSearchQuery(query)}
+                            placeholder="Search doctors by name, email or phone number"
+                        />
+                    )}
+                </Observer>
+            </div>
+        </div>
+    </div>);
 }
 
 

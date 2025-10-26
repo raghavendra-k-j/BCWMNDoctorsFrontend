@@ -33,8 +33,15 @@ export class AppointmentOverviewStore {
     }
 
     get showJoinMeeting() {
+        if(true) return true;
+        if (!this.details.status.isConfirmed) {
+            return false;
+        }
         const adminUser = this.sessionStore.adminUser;
-        return adminUser.role.type.isDoctor;
+        if (this.details.doctor.id === adminUser.id) {
+            return true;
+        }
+        return false;
     }
 
 }

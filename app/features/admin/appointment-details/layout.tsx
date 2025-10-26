@@ -5,6 +5,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { Outlet, useParams } from "react-router";
 import { CancelAppointmentModel } from "./cancel/view";
+import { RescheduleAppointmentModel } from "./reschedule/view";
 import { AppointmentDetailsHeader } from "./components/details-header";
 import { AppointmentDetailsContext, useAppointmentDetailsStore } from "./context";
 import { AppointmentDetailsStore } from "./store";
@@ -73,6 +74,16 @@ function LoadedView() {
                         appointmentId={details.id}
                         onAppointmentCancelled={() => { store.onAppointmentCancelled(); }}
                         onClose={() => store.setCancelDialogOpen(false)}
+                    />
+                ) : null}
+            </Observer>
+            <Observer>
+                {() => store.resheduleDialogOpen ? (
+                    <RescheduleAppointmentModel
+                        isOpen={() => store.resheduleDialogOpen}
+                        appointmentId={details.id}
+                        onAppointmentRescheduled={() => { store.onAppointmentRescheduled(); }}
+                        onClose={() => store.setRescheduleDialogOpen(false)}
                     />
                 ) : null}
             </Observer>

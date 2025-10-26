@@ -71,5 +71,10 @@ export class AppointmentDetailsStore {
         this.loadAppointmentDetails();
     }
 
+    onAppointmentRescheduled() {
+        this.setRescheduleDialogOpen(false);
+        this.loadAppointmentDetails();
+    }
+
 
 }

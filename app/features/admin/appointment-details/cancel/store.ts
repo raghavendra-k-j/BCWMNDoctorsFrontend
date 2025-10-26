@@ -90,7 +90,10 @@ export class CancelAppointmentStore {
     }
 
     validateFields(): boolean {
-        const fields = [this.reason, this.refundAmount];
+        const fields = [this.reason];
+        if (this.appointmentDetails.status.isConfirmed) {
+            fields.push(this.refundAmount);
+        }
         const isValid = validateInputValues(fields);
         if (!isValid) {
             toast.error("Please correct the errors in the form before proceeding.");
