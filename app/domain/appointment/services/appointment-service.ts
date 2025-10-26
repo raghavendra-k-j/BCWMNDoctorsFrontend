@@ -5,18 +5,21 @@ import type { Time } from "@/domain/common/types/time";
 import { Amount } from "@/domain/payments/models/amount";
 import { TaxDetails } from "@/domain/payments/models/tax-details";
 import { TaxItem } from "@/domain/payments/models/tax-item";
+import { PaymentStatus } from "@/domain/payments/models/payment-status";
 import { doctorsList, timeSlotsList } from "@/fakedb/appointment-doctor-slots-list";
 import { appointmentDetailsJson, appointmentListJson } from "@/fakedb/appointment-list";
 import { AppointmentDetails } from "../models/appointment-details";
 import { AppointmentListItem } from "../models/appointment-list-item";
 import { AppointmentPayment } from "../models/appointment-payment";
+import { AppointmentPaymentAttempt } from "../models/appointment-payment-attempt";
+import { AppointmentPaymentDetails } from "../models/appointment-payment-details";
+import { CancellationMetadata } from "../models/cancellation-metadata";
+import { CancellationReq } from "../models/cancellation-req";
+import { CancellationRes } from "../models/cancellation-res";
 import { ConsultationSpecialty } from "../models/consultation-specialty";
 import { DoctorInfo, DoctorSlot, DoctorWithSlots, SlotItem } from "../models/doctor-slot";
 import { GetDoctorSlotsReq, GetDoctorSlotsRes } from "../models/get-doctor-slots-models";
 import { QueryAppointmentsReq, QueryAppointmentsRes } from "../models/query-appointments-models";
-import { CancellationMetadata } from "../models/cancellation-metadata";
-import { CancellationReq } from "../models/cancellation-req";
-import { CancellationRes } from "../models/cancellation-res";
 import { RescheduleReq } from "../models/reschedule-req";
 import { RescheduleRes } from "../models/reschedule-res";
 
@@ -244,6 +247,53 @@ export async function rescheduleAppointment(req: RescheduleReq): Promise<ResEith
             success: true,
         });
         return ResEither.data(response);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+
+export async function getAppointmentPaymentDetails(appointmentId: number): Promise<ResEither<AppError, AppointmentPaymentDetails>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        // Mock payment details data
+        const subtotal = Amount.fromValue(500);
+        const gstAmount = Amount.fromValue(500 * 0.18); // 18% GST
+        const totalAmount = Amount.fromValue(590);
+
+        const appointmentPayment = new AppointmentPayment({
+            subtotal,
+            taxDetails: new TaxDetails({
+                label: 'GST',
+                percentage: 18,
+                taxItems: [
+                    new TaxItem({
+                        code: 'GST',
+                        label: 'GST 18%',
+                        amount: gstAmount,
+                        percentage: 18
+                    })
+                ]
+            }),
+            totalAmount
+        });
+
+        // Mock payment attempts
+        const paymentAttempts: AppointmentPaymentAttempt[] = [
+            // Add mock payment attempts here if needed
+        ];
+
+        const paymentDetails = new AppointmentPaymentDetails({
+            appointmentPayment,
+            paymentAttempts,
+            paymentStatus: PaymentStatus.PENDING,
+            successfulPaymentItem: null
+        });
+
+        return ResEither.data(paymentDetails);
     }
     catch (error) {
         const appError = AppError.fromAny(error);

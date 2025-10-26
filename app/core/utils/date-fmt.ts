@@ -53,4 +53,6 @@ export function formatDateRange(startDate: Date, endDate: Date): string {
     return `${start.format(appEnv.dateRangeFormats.differentYear)} - ${end.format(appEnv.dateRangeFormats.differentYear)}`;
 }
 
-
+export function formatFullDateTime(date: Date): string {
+    return dayjs(date).format('YYYY-MM-DD hh:mm:ss a');
+}

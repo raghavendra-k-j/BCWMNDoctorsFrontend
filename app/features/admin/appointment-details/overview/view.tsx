@@ -3,8 +3,6 @@ import { AdminScrollableContainer } from "@/features/shared/components/admin-con
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
 import { PanelCard } from "@/features/shared/components/card/panel-card";
 import { Button } from "@/ui/components/button";
-import { copyPatientLinkFromAppointment } from "../utils/copy-patient-link";
-import { joinMeeting } from "../utils/join-meeting";
 import { cn } from "@/ui/utils/cn";
 import { Copy, Video } from "lucide-react";
 import { useRef } from "react";
@@ -12,8 +10,10 @@ import { AppointmentSlotInfoCompact } from "../components/appointment-slot-info-
 import { ConsultationDetailsPanel } from "../components/consultation-details-panel";
 import { DoctorInfoCompact } from "../components/doctor-info-compact";
 import { PatientInfoCompact } from "../components/patient-info-compact";
-import { PaymentInfoItem } from "../components/payment-info-item";
+import { PaymentsInformation } from "../components/payment-info-card";
 import { useAppointmentDetailsStore } from "../context";
+import { copyPatientLinkFromAppointment } from "../utils/copy-patient-link";
+import { joinMeeting } from "../utils/join-meeting";
 import { AppointmentOverviewContext, useAppointmentOverviewStore } from "./context";
 import { AppointmentOverviewStore } from "./store";
 
@@ -147,33 +147,5 @@ function DoctorInfoTrailing() {
             <Video className="size-4" />
             Join Meeting
         </Button>
-    );
-}
-
-
-function PaymentsInformation({ className }: { className?: string }) {
-    const store = useAppointmentOverviewStore();
-    return (
-        <DetailPanelCard className={cn("", className)}>
-            <DetailPanelHeader>
-                <DetailPanelTitle>Payments Information</DetailPanelTitle>
-            </DetailPanelHeader>
-            <DetailPanelContent>
-                <PaymentInfoItem
-                    label="Consultation Fee"
-                    value="₹100.00"
-                />
-                <PaymentInfoItem
-                    label="Taxes"
-                    value="₹0.00"
-                />
-                <PaymentInfoItem
-                    label="Grand Total"
-                    value="₹100.00"
-                    labelClassName="text-sm font-semibold"
-                    valueClassName="text-lg font-bold"
-                />
-            </DetailPanelContent>
-        </DetailPanelCard>
     );
 }

@@ -1,6 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import type { AppointmentDetails } from "@/domain/appointment/models/appointment-details";
-import { getAppointmentDetailById } from "@/domain/appointment/services/appointment-service";
+import type { AppointmentPaymentDetails } from "@/domain/appointment/models/appointment-payment-details";
+import { getAppointmentDetailById, getAppointmentPaymentDetails } from "@/domain/appointment/services/appointment-service";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 
@@ -16,12 +17,20 @@ export class AppointmentDetailsStore {
     isCancelDialogOpen: boolean = false;
     resheduleDialogOpen: boolean = false;
 
+
+    paymentDetailsState: DataState<AppointmentPaymentDetails> = DataState.init();
+    paymentLastUpdated: Date | null = null;
+    isRefreshingPaymentDetails: boolean = false;
+
     constructor(props: AppointmentDetailsStoreProps) {
         this.id = props.id;
         makeObservable(this, {
             detailsState: observable.ref,
             isCancelDialogOpen: observable,
             resheduleDialogOpen: observable,
+            paymentDetailsState: observable.ref,
+            paymentLastUpdated: observable.ref,
+            isRefreshingPaymentDetails: observable,
         });
     }
 
@@ -40,6 +49,10 @@ export class AppointmentDetailsStore {
 
     get details() {
         return this.detailsState.value!;
+    }
+
+    get paymentDetails() {
+        return this.paymentDetailsState.value!;
     }
 
     updateAppointmentDetails(details: AppointmentDetails) {
@@ -75,6 +88,51 @@ export class AppointmentDetailsStore {
         this.setRescheduleDialogOpen(false);
         this.loadAppointmentDetails();
     }
+
+
+    async loadPaymentDetails() {
+        try {
+            runInAction(() => {
+                this.paymentDetailsState = DataState.loading();
+            });
+            const paymentDetails = (await getAppointmentPaymentDetails(this.id)).getOrThrow();
+            runInAction(() => {
+                this.paymentLastUpdated = new Date();
+                this.paymentDetailsState = DataState.data(paymentDetails);
+            });
+        }
+        catch (error) {
+            const appError = AppError.fromAny(error);
+            runInAction(() => {
+                this.paymentDetailsState = DataState.error(appError);
+            });
+        }
+    }
+
+    async refreshPaymentDetails() {
+        try {
+            runInAction(() => {
+                this.isRefreshingPaymentDetails = true;
+            });
+            const paymentDetails = (await getAppointmentPaymentDetails(this.id)).getOrThrow();
+            runInAction(() => {
+                this.paymentLastUpdated = new Date();
+                this.paymentDetailsState = DataState.data(paymentDetails);
+            });
+        }
+        catch (error) {
+            const appError = AppError.fromAny(error);
+            runInAction(() => {
+                this.paymentDetailsState = DataState.error(appError);
+            });
+        }
+        finally {
+            runInAction(() => {
+                this.isRefreshingPaymentDetails = false;
+            });
+        }
+    }
+
 
 
 }
