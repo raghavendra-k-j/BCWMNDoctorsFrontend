@@ -10,15 +10,33 @@ type AppointmentDetailsStoreProps = {
 
 export class AppointmentDetailsStore {
 
+
     id: number;
     detailsState: DataState<AppointmentDetails> = DataState.init();
+    isCancelDialogOpen: boolean = false;
+    resheduleDialogOpen: boolean = false;
 
     constructor(props: AppointmentDetailsStoreProps) {
         this.id = props.id;
         makeObservable(this, {
             detailsState: observable.ref,
+            isCancelDialogOpen: observable,
+            resheduleDialogOpen: observable,
         });
     }
+
+    setCancelDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isCancelDialogOpen = isOpen;
+        });
+    }
+
+    setRescheduleDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.resheduleDialogOpen = isOpen;
+        });
+    }
+
 
     get details() {
         return this.detailsState.value!;
@@ -47,5 +65,11 @@ export class AppointmentDetailsStore {
             });
         }
     }
+
+    onAppointmentCancelled() {
+        this.setCancelDialogOpen(false);
+        this.loadAppointmentDetails();
+    }
+
 
 }

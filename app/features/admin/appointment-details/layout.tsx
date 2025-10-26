@@ -1,10 +1,11 @@
 import { AdminFixedContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { AppointmentDetailsHeader } from "./components/details-header";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { Outlet, useParams } from "react-router";
+import { CancelAppointmentModel } from "./cancel/view";
+import { AppointmentDetailsHeader } from "./components/details-header";
 import { AppointmentDetailsContext, useAppointmentDetailsStore } from "./context";
 import { AppointmentDetailsStore } from "./store";
 
@@ -60,10 +61,21 @@ function LayoutInner() {
 }
 
 function LoadedView() {
-    const { details } = useAppointmentDetailsStore();
+    const store = useAppointmentDetailsStore();
+    const details = store.details;
     return (
         <>
             <AppointmentDetailsHeader />
+            <Observer>
+                {() => store.isCancelDialogOpen ? (
+                    <CancelAppointmentModel
+                        isOpen={() => store.isCancelDialogOpen}
+                        appointmentId={details.id}
+                        onAppointmentCancelled={() => { store.onAppointmentCancelled(); }}
+                        onClose={() => store.setCancelDialogOpen(false)}
+                    />
+                ) : null}
+            </Observer>
             <Outlet />
         </>
     );

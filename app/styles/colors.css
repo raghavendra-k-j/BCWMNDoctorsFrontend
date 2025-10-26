@@ -89,18 +89,26 @@
 }
 
 /* Dividers */
-.divide-strong> :not([hidden]) {
-  border-color: var(--color-border-strong);
+.divide-strong {
+  :where(& > :not(:last-child)) {
+    border-color: var(--color-border-strong);
+  }
 }
 
-.divide-default> :not([hidden]) {
-  border-color: var(--color-border-default);
+.divide-default {
+  :where(& > :not(:last-child)) {
+    border-color: var(--color-border-default);
+  }
 }
 
-.divide-secondary> :not([hidden]) {
-  border-color: var(--color-border-secondary);
+.divide-secondary {
+  :where(& > :not(:last-child)) {
+    border-color: var(--color-border-secondary);
+  }
 }
 
-.divide-tertiary> :not([hidden]) {
-  border-color: var(--color-border-tertiary);
+.divide-tertiary {
+  :where(& > :not(:last-child)) {
+    border-color: var(--color-border-tertiary);
+  }
 }

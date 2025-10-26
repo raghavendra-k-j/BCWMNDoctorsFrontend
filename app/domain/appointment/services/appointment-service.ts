@@ -14,6 +14,11 @@ import { ConsultationSpecialty } from "../models/consultation-specialty";
 import { DoctorInfo, DoctorSlot, DoctorWithSlots, SlotItem } from "../models/doctor-slot";
 import { GetDoctorSlotsReq, GetDoctorSlotsRes } from "../models/get-doctor-slots-models";
 import { QueryAppointmentsReq, QueryAppointmentsRes } from "../models/query-appointments-models";
+import { CancellationMetadata } from "../models/cancellation-metadata";
+import { CancellationReq } from "../models/cancellation-req";
+import { CancellationRes } from "../models/cancellation-res";
+import { RescheduleReq } from "../models/reschedule-req";
+import { RescheduleRes } from "../models/reschedule-res";
 
 const SAMPLE_APPOINTMENTS: AppointmentListItem[] = appointmentListJson.map(AppointmentListItem.fromJson);
 
@@ -191,6 +196,54 @@ export async function getAppointmentPaymentPreview(): Promise<ResEither<AppError
             totalAmount
         });
         return ResEither.data(payment);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function getCancellationMetadata(appointmentId: number): Promise<ResEither<AppError, CancellationMetadata>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        // Mock cancellation metadata
+        const metadata = new CancellationMetadata({
+            maxRefundAmount: Amount.fromValue(500),
+            defaultRefundAmount: Amount.fromValue(400),
+            minRefundAmount: Amount.fromValue(50),
+            canEditRefundAmount: false,
+        });
+        return ResEither.data(metadata);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function cancelAppointment(req: CancellationReq): Promise<ResEither<AppError, CancellationRes>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        // Mock cancellation response
+        const response = new CancellationRes({
+            success: true,
+        });
+        return ResEither.data(response);
+    }
+    catch (error) {
+        const appError = AppError.fromAny(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function rescheduleAppointment(req: RescheduleReq): Promise<ResEither<AppError, RescheduleRes>> {
+    try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        // Mock reschedule response
+        const response = new RescheduleRes({
+            success: true,
+        });
+        return ResEither.data(response);
     }
     catch (error) {
         const appError = AppError.fromAny(error);
