@@ -64,7 +64,7 @@ function ActionHeader({ className }: { className?: string }) {
     const store = useAppointmentOverviewStore();
     return (<PanelCard className={cn("p-6", className)}>
         <div className="flex gap-3">
-            {!store.showJoinMeeting && (<Button>
+            {store.showJoinMeeting && (<Button>
                 <Video className="size-4" />
                 Join Meeting
             </Button>)}

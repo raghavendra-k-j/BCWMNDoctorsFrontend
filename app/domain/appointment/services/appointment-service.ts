@@ -1,12 +1,11 @@
 import { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
 import { PageInfo } from "@/domain/common/models/page-info";
-import type { Time } from "@/domain/common/types/time";
 import { Amount } from "@/domain/payments/models/amount";
+import { PaymentStatus } from "@/domain/payments/models/payment-status";
 import { TaxDetails } from "@/domain/payments/models/tax-details";
 import { TaxItem } from "@/domain/payments/models/tax-item";
-import { PaymentStatus } from "@/domain/payments/models/payment-status";
-import { doctorsList, timeSlotsList } from "@/fakedb/appointment-doctor-slots-list";
+import { doctorWithSlotsJson } from "@/fakedb/appointment-doctor-slots-list";
 import { appointmentDetailsJson, appointmentListJson } from "@/fakedb/appointment-list";
 import { AppointmentDetails } from "../models/appointment-details";
 import { AppointmentListItem } from "../models/appointment-list-item";
@@ -17,59 +16,35 @@ import { CancellationMetadata } from "../models/cancellation-metadata";
 import { CancellationReq } from "../models/cancellation-req";
 import { CancellationRes } from "../models/cancellation-res";
 import { ConsultationSpecialty } from "../models/consultation-specialty";
-import { DoctorInfo, DoctorSlot, DoctorWithSlots, SlotItem } from "../models/doctor-slot";
+import { DoctorWithSlots } from "../models/doctor-slot";
 import { GetDoctorSlotsReq, GetDoctorSlotsRes } from "../models/get-doctor-slots-models";
 import { QueryAppointmentsReq, QueryAppointmentsRes } from "../models/query-appointments-models";
 import { RescheduleReq } from "../models/reschedule-req";
 import { RescheduleRes } from "../models/reschedule-res";
 
 const SAMPLE_APPOINTMENTS: AppointmentListItem[] = appointmentListJson.map(AppointmentListItem.fromJson);
+const SAMPLE_APPOINTMENT_DETAILS: AppointmentDetails[] = appointmentListJson.map(AppointmentDetails.fromJson);
 
 export async function getDoctorSlots(req: GetDoctorSlotsReq): Promise<ResEither<AppError, GetDoctorSlotsRes>> {
     try {
         await new Promise(resolve => setTimeout(resolve, 1000));
 
-        const doctors = doctorsList;
-        const timeSlots: { id: number; startTime: Time; endTime: Time }[] = timeSlotsList;
+        const allDoctorsWithSlots: DoctorWithSlots[] = doctorWithSlotsJson.map(DoctorWithSlots.fromJson);
 
-        const allSlots: DoctorSlot[] = [];
-
-        doctors.forEach((doctor, doctorIndex) => {
-            const numSlots = 3 + (doctorIndex % 4);
-            const doctorSlots = timeSlots.slice(0, numSlots);
-
-            doctorSlots.forEach((timeSlot) => {
-                const doctorInfo = DoctorInfo.fromJson(doctor);
-
-                const slotItem = new SlotItem({
-                    id: timeSlot.id,
-                    startTime: timeSlot.startTime,
-                    endTime: timeSlot.endTime
-                });
-
-                allSlots.push(new DoctorSlot({
-                    doctor: doctorInfo,
-                    slot: slotItem
-                }));
-            });
-        });
-
-        let filteredSlots = allSlots;
+        let filteredDoctorsWithSlots = allDoctorsWithSlots;
 
         if (req.searchQuery) {
             const searchLower = req.searchQuery.toLowerCase();
-            filteredSlots = allSlots.filter(slot =>
-                slot.doctor.fullName.toLowerCase().includes(searchLower) ||
-                slot.doctor.specialization.toLowerCase().includes(searchLower)
+            filteredDoctorsWithSlots = allDoctorsWithSlots.filter(doctorWithSlots =>
+                doctorWithSlots.doctor.fullName.toLowerCase().includes(searchLower) ||
+                doctorWithSlots.doctor.specialization.toLowerCase().includes(searchLower)
             );
         }
 
-        const doctorsWithSlots = DoctorWithSlots.fromDoctorSlots(filteredSlots);
-
-        const totalItems = doctorsWithSlots.length;
+        const totalItems = filteredDoctorsWithSlots.length;
         const startIndex = (req.page - 1) * req.pageSize;
         const endIndex = startIndex + req.pageSize;
-        const paginatedDoctorsWithSlots = doctorsWithSlots.slice(startIndex, endIndex);
+        const paginatedDoctorsWithSlots = filteredDoctorsWithSlots.slice(startIndex, endIndex);
 
         const pageInfo = new PageInfo({
             totalItems,
@@ -156,7 +131,11 @@ export async function queryAppointments(req: QueryAppointmentsReq): Promise<ResE
 export async function getAppointmentDetailById(id: number): Promise<ResEither<AppError, AppointmentDetails>> {
     try {
         await new Promise(resolve => setTimeout(resolve, 1000));
-        return ResEither.data(AppointmentDetails.fromJson(appointmentDetailsJson));
+        const appointment = SAMPLE_APPOINTMENT_DETAILS.find(apt => apt.id === id);
+        if (!appointment) {
+            return ResEither.error(AppError.fromAny(new Error('Appointment not found')));
+        }
+        return ResEither.data(appointment);
     }
     catch (error) {
         const appError = AppError.fromAny(error);
@@ -257,40 +236,81 @@ export async function rescheduleAppointment(req: RescheduleReq): Promise<ResEith
 
 export async function getAppointmentPaymentDetails(appointmentId: number): Promise<ResEither<AppError, AppointmentPaymentDetails>> {
     try {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise(resolve => setTimeout(resolve, 500));
 
-        // Mock payment details data
-        const subtotal = Amount.fromValue(500);
-        const gstAmount = Amount.fromValue(500 * 0.18); // 18% GST
-        const totalAmount = Amount.fromValue(590);
+        // Find the appointment by ID
+        const appointmentJson = appointmentListJson.find(apt => apt.id === appointmentId);
+        if (!appointmentJson) {
+            return ResEither.error(AppError.fromAny(new Error('Appointment not found')));
+        }
+
+        // Extract payment data from the appointment
+        const paymentData = appointmentJson.payment;
+
+        // Create domain objects from the payment data
+        const subtotal = Amount.fromValue(paymentData.subtotal);
+        const taxDetails = new TaxDetails({
+            label: paymentData.taxDetails.label,
+            percentage: paymentData.taxDetails.percentage,
+            taxItems: paymentData.taxDetails.taxItems.map(taxItem => new TaxItem({
+                code: taxItem.code,
+                label: taxItem.label,
+                amount: Amount.fromValue(taxItem.amount),
+                percentage: taxItem.percentage
+            }))
+        });
+        const totalAmount = Amount.fromValue(paymentData.totalAmount);
 
         const appointmentPayment = new AppointmentPayment({
             subtotal,
-            taxDetails: new TaxDetails({
-                label: 'GST',
-                percentage: 18,
-                taxItems: [
-                    new TaxItem({
-                        code: 'GST',
-                        label: 'GST 18%',
-                        amount: gstAmount,
-                        percentage: 18
-                    })
-                ]
-            }),
+            taxDetails,
             totalAmount
         });
 
-        // Mock payment attempts
-        const paymentAttempts: AppointmentPaymentAttempt[] = [
-            // Add mock payment attempts here if needed
-        ];
+        // Create payment attempts from the data
+        const paymentAttempts: AppointmentPaymentAttempt[] = paymentData.paymentAttempts.map(attempt => new AppointmentPaymentAttempt({
+            id: attempt.id,
+            paymentMethod: attempt.paymentMethod,
+            amount: Amount.fromValue(attempt.amount),
+            status: attempt.status,
+            transactionId: attempt.transactionId,
+            attemptedAt: new Date(attempt.attemptedAt),
+            completedAt: attempt.completedAt ? new Date(attempt.completedAt) : null,
+            failureReason: attempt.failureReason
+        }));
+
+        // Determine payment status from the appointment
+        let paymentStatus: PaymentStatus;
+        switch (appointmentJson.paymentStatus) {
+            case 'COMPLETED':
+                paymentStatus = PaymentStatus.COMPLETED;
+                break;
+            case 'PENDING':
+                paymentStatus = PaymentStatus.PENDING;
+                break;
+            case 'REFUNDED':
+                paymentStatus = PaymentStatus.REFUNDED;
+                break;
+            default:
+                paymentStatus = PaymentStatus.PENDING;
+        }
+
+        // Find successful payment item
+        const successfulPaymentItem = paymentData.successfulPaymentItem ? new AppointmentPaymentAttempt({
+            id: paymentData.successfulPaymentItem.id,
+            paymentMethod: paymentData.successfulPaymentItem.paymentMethod,
+            amount: Amount.fromValue(paymentData.successfulPaymentItem.amount),
+            status: paymentData.successfulPaymentItem.status,
+            transactionId: paymentData.successfulPaymentItem.transactionId,
+            attemptedAt: new Date(paymentData.successfulPaymentItem.attemptedAt),
+            completedAt: paymentData.successfulPaymentItem.completedAt ? new Date(paymentData.successfulPaymentItem.completedAt) : null
+        }) : null;
 
         const paymentDetails = new AppointmentPaymentDetails({
             appointmentPayment,
             paymentAttempts,
-            paymentStatus: PaymentStatus.PENDING,
-            successfulPaymentItem: null
+            paymentStatus,
+            successfulPaymentItem
         });
 
         return ResEither.data(paymentDetails);

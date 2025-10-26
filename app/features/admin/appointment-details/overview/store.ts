@@ -33,7 +33,6 @@ export class AppointmentOverviewStore {
     }
 
     get showJoinMeeting() {
-        if(true) return true;
         if (!this.details.status.isConfirmed) {
             return false;
         }

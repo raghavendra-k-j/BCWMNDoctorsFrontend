@@ -4,6 +4,7 @@ import type { AppointmentPaymentDetails } from "@/domain/appointment/models/appo
 import { getAppointmentDetailById, getAppointmentPaymentDetails } from "@/domain/appointment/services/appointment-service";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
+import { PAYMENT_AUTO_REFRESH_INTERVAL_MS } from "./const";
 
 type AppointmentDetailsStoreProps = {
     id: number;
@@ -21,6 +22,7 @@ export class AppointmentDetailsStore {
     paymentDetailsState: DataState<AppointmentPaymentDetails> = DataState.init();
     paymentLastUpdated: Date | null = null;
     isRefreshingPaymentDetails: boolean = false;
+    autoRefreshIntervalId: number | null = null;
 
     constructor(props: AppointmentDetailsStoreProps) {
         this.id = props.id;
@@ -31,6 +33,7 @@ export class AppointmentDetailsStore {
             paymentDetailsState: observable.ref,
             paymentLastUpdated: observable.ref,
             isRefreshingPaymentDetails: observable,
+            autoRefreshIntervalId: observable.ref,
         });
     }
 
@@ -129,6 +132,26 @@ export class AppointmentDetailsStore {
         finally {
             runInAction(() => {
                 this.isRefreshingPaymentDetails = false;
+            });
+        }
+    }
+
+    startAutoRefreshPaymentDetails() {
+        this.stopAutoRefreshPaymentDetails();
+        this.autoRefreshIntervalId = window.setInterval(() => {
+            runInAction(() => {
+                if (!this.isRefreshingPaymentDetails) {
+                    this.refreshPaymentDetails();
+                }
+            });
+        }, PAYMENT_AUTO_REFRESH_INTERVAL_MS);
+    }
+
+    stopAutoRefreshPaymentDetails() {
+        if (this.autoRefreshIntervalId !== null) {
+            clearInterval(this.autoRefreshIntervalId);
+            runInAction(() => {
+                this.autoRefreshIntervalId = null;
             });
         }
     }
