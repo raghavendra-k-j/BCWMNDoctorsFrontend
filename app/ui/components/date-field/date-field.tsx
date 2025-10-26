@@ -1,9 +1,9 @@
 "use client"
 
-import { forwardRef } from "react"
+import React, { forwardRef } from "react"
 import { Observer } from "mobx-react-lite"
 import { DateInput, type DateInputProps } from "@/ui/components/date-input/date-input"
-import { Field, FieldLabel, FieldError, FieldReqMark } from "@/ui/components/field/field"
+import { Field, FieldLabel, FieldError, FieldDescription, FieldReqMark } from "@/ui/components/field/field"
 import { cn } from "@/ui/utils/cn"
 import { InputValue } from "@/ui/utils/input-value"
 
@@ -14,6 +14,7 @@ export interface DateFieldProps extends Omit<DateInputProps, 'onDateChange' | 'v
     name?: string
     id?: string
     placeholder?: string
+    description?: React.ReactNode
 }
 
 const DateField = forwardRef<HTMLInputElement, DateFieldProps>(({
@@ -23,6 +24,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps>(({
     name,
     id,
     placeholder,
+    description,
     className,
     ...props
 }, ref) => {
@@ -45,6 +47,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps>(({
                     />
                 )}
             </Observer>
+            {description && <FieldDescription>{description}</FieldDescription>}
             <Observer>
                 {() => field.error ? <FieldError errors={[{ message: field.error }]} /> : null}
             </Observer>

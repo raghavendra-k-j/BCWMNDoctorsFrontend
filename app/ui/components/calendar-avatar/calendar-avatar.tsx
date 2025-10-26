@@ -5,6 +5,7 @@ interface CalendarAvatarProps {
     sizeClass?: string;
     textSizeClass?: string;
     className?: string;
+    monthClassName?: string;
 }
 
 const colorOptions = [
@@ -35,7 +36,7 @@ function hashString(str: string): number {
     return Math.abs(hash);
 }
 
-export function CalendarAvatar({ date, sizeClass = "w-8 h-8", textSizeClass = "text-sm", className }: CalendarAvatarProps) {
+export function CalendarAvatar({ date, sizeClass = "size-10", textSizeClass = "text-sm", className, monthClassName }: CalendarAvatarProps) {
     const day = date.getDate();
     const month = date.toLocaleString('default', { month: 'short' });
 
@@ -46,7 +47,7 @@ export function CalendarAvatar({ date, sizeClass = "w-8 h-8", textSizeClass = "t
     return (
         <div
             className={cn(
-                "flex flex-col items-center justify-center rounded-lg font-semibold relative",
+                "flex flex-col items-center justify-center rounded-lg font-semibold p-4",
                 sizeClass,
                 bg,
                 text,
@@ -55,7 +56,7 @@ export function CalendarAvatar({ date, sizeClass = "w-8 h-8", textSizeClass = "t
             )}
         >
             <span>{day}</span>
-            <span className="text-xs">{month}</span>
+            <span className={cn("text-[10px] font-medium uppercase", monthClassName)}>{month}</span>
         </div>
     );
 }

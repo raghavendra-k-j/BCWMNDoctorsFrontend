@@ -1,44 +1,36 @@
 import type { JsonObject } from "@/core/types/json";
-import type { Time } from "@/domain/common/types/time";
+import type { UserId } from "@/domain/common/types/user-id";
+
+export type UpsertDrUnavailabilityReqProps = {
+    id: number | null;
+    userId: UserId;
+    date: Date;
+    reason: string | null;
+};
 
 export class UpsertDoctorUnavailabilityReq {
-    id: number | null;
-    doctorId: number;
-    startDateTime: Date;
-    endDateTime: Date;
-    isAvailable: boolean;
-    reason: string | null;
+    public readonly id: number | null;
+    public readonly userId: UserId;
+    public readonly date: Date;
+    public readonly reason: string | null;
 
     constructor({
         id,
-        doctorId,
-        startDateTime,
-        endDateTime,
-        isAvailable,
+        userId,
+        date,
         reason
-    }: {
-        id: number | null;
-        doctorId: number;
-        startDateTime: Date;
-        endDateTime: Date;
-        isAvailable: boolean;
-        reason: string | null;
-    }) {
+    }: UpsertDrUnavailabilityReqProps) {
         this.id = id;
-        this.doctorId = doctorId;
-        this.startDateTime = startDateTime;
-        this.endDateTime = endDateTime;
-        this.isAvailable = isAvailable;
+        this.userId = userId;
+        this.date = date;
         this.reason = reason;
     }
 
     toJson(): JsonObject {
         return {
             id: this.id,
-            doctorId: this.doctorId,
-            startDateTime: this.startDateTime.toISOString(),
-            endDateTime: this.endDateTime.toISOString(),
-            isAvailable: this.isAvailable,
+            userId: this.userId,
+            date: this.date.toISOString(),
             reason: this.reason
         };
     }
