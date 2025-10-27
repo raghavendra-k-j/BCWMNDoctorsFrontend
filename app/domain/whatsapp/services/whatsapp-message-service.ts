@@ -21,15 +21,15 @@ export class WhatsappMessageService {
       {
         id: 1,
         useCase: WhatsappUseCases[0],
-        message: "Don't forget our Sunday service tomorrow at 9 AM!",
+        message: "Your appointment is scheduled for tomorrow at 3 PM.",
         status: WhatsappStatuses[0],
         updatedAt: "2025-10-12",
         updatedBy: "Pastor David",
       },
       {
         id: 2,
-        useCase: WhatsappUseCases[3],
-        message: "Weekly Verse: 'The Lord is my Shepherd.' - Psalm 23:1",
+        useCase: WhatsappUseCases[1],
+        message: "Follow-up remainder",
         status: WhatsappStatuses[1],
         updatedAt: "2025-10-15",
         updatedBy: "Admin",

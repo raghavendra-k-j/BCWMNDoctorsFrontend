@@ -13,6 +13,7 @@ import { Edit, Trash2, Eye } from "lucide-react";
 import { EmailTemplateContext, useEmailTemplateStore } from "./context";
 import { EmailTemplateStore } from "./store";
 import { Header } from "./header";
+import { formatDate } from "@/core/utils/date-fmt";
 
 export default function EmailTemplatePage() {
   const navigate = useNavigate();
@@ -80,7 +81,7 @@ function TemplatesTable() {
         id: "updatedAt",
         headerRenderFn: () => "Last Modified",
         cellRenderFn: (t: any) => (
-          <TwoColCell primaryText={t.updatedAt} secondaryText={`by ${t.updatedBy}`} />
+          <TwoColCell primaryText={formatDate(t.updatedAt)} />
         ),
       },
       {

@@ -14,6 +14,7 @@ import { SmsTemplateContext, useSmsTemplateStore } from "./context";
 import { SmsTemplateStore } from "./store";
 import { Header } from "./header";
 import { useNavigate } from "react-router-dom";
+import { formatDate } from "@/core/utils/date-fmt";
 
 
 export async function loader() {
@@ -76,7 +77,7 @@ function TemplatesTable() {
         id: "updatedAt",
         headerRenderFn: () => "Last Modified",
         cellRenderFn: (t: any) => (
-          <TwoColCell primaryText={t.updatedAt} secondaryText={`by ${t.updatedBy}`} />
+          <TwoColCell primaryText={formatDate(t.updatedAt)}  />
         ),
       },
       {
