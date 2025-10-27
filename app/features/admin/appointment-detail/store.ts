@@ -1,7 +1,7 @@
 import { makeObservable, observable, runInAction, action } from "mobx";
 import { AppError } from "@/core/error/app-error";
 import { DataState } from "@/ui/utils/data-state";
-import { AppointmentDetail } from "@/domain/appointment/models/appointment-detail";
+import { AppointmentDetails } from "@/domain/appointment/models/appointment-details";
 import { getAppointmentDetailById } from "@/domain/appointment/services/appointment-service";
 
 type AdminAppointmentDetailStoreProps = {
@@ -10,7 +10,7 @@ type AdminAppointmentDetailStoreProps = {
 
 export class AdminAppointmentDetailStore {
     appointmentId: number;
-    appointmentDetailState: DataState<AppointmentDetail> = DataState.init();
+    appointmentDetailState: DataState<AppointmentDetails> = DataState.init();
 
     constructor({ appointmentId }: AdminAppointmentDetailStoreProps) {
         this.appointmentId = appointmentId;

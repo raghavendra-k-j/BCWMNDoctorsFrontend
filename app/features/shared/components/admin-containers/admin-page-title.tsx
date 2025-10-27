@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Link } from "react-router";
 
 type AdminPageTitleProps = {
-    title: string;
+    title: React.ReactNode;
     icon?: React.ComponentType<{ className?: string }>;
 };
 
@@ -36,7 +36,7 @@ const adminPageCrumbItemVariants = cva(
 );
 
 type AdminPageCrumbItemProps = VariantProps<typeof adminPageCrumbItemVariants> & {
-    title: string;
+    title: React.ReactNode;
     icon?: React.ComponentType<{ className?: string }>;
     onClick?: () => void;
     to?: string;

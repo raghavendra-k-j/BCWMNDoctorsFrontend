@@ -8,6 +8,8 @@ import { type RouteConfig, index, layout, route } from "@react-router/dev/routes
 // Site routes
 const siteRoutes = [
     index("./features/site/home/page.tsx"),
+    route("doctors", "./features/site/doctors/page.tsx"),
+    route("doctors-list-2", "./features/site/doctorslist/page.tsx"),
     route("design", "./features/design/shell/shell.tsx", [
         route("button", "./features/design/button/page.tsx"),
         route("input", "./features/design/input/page.tsx"),
@@ -16,7 +18,8 @@ const siteRoutes = [
         route("select-list", "./features/design/select-list/page.tsx"),
         route("radio-checkbox", "./features/design/radio-checkbox/page.tsx"),
         route("mobx-example", "./features/design/mobx-example/page.tsx")
-    ])
+    ]),
+    route("rkj-learning", "./features/rkj-learning/page.tsx")
 ];
 
 // Auth routes
@@ -47,6 +50,7 @@ const adminHomeRoutes = [
     route("home", "./features/admin/home/page.tsx")
 ];
 
+
 const adminUserManagementRoutes = [
     route("roles", "./features/admin/roles/page.tsx"),
     route("create-user", "./features/admin/create-user/page.tsx"),
@@ -56,18 +60,24 @@ const adminUserManagementRoutes = [
         route(":userId", "./features/admin/user-details/layout.tsx", [
             index("./features/admin/user-details/redirect.tsx"),
             route("profile", "./features/admin/user-details/profile/page.tsx"),
-            route("availability", "./features/admin/user-details/consulation-time/page.tsx"),
+            route("consultation-time", "./features/admin/user-details/consultation-time/page.tsx"),
+            // route("availability", "./features/admin/user-details/consultation-time/page.tsx"),
         ]),
     ]),
 ];
 
-
 const adminAppointmentRoutes = [
-    route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
     route("myappointments", "./features/admin/my-appointments/page.tsx"),
-    route("appointments", "./features/admin/appointments-list/page.tsx"),
-    route("appointments/:appointmentId", "./features/admin/appointment-detail/page.tsx"),
-    route("new-appointment", "./features/admin/create-appointment/page.tsx")
+    route("new-appointment", "./features/admin/appointment-details/create/page.tsx"),
+    route("appointments", "./features/admin/appointments-shell/shell.tsx", [
+        index("./features/admin/appointments-list/page.tsx"),
+        route(":appointmentId", "./features/admin/appointment-details/layout.tsx", [
+            index("./features/admin/appointment-details/redirect.tsx"),
+            route("overview", "./features/admin/appointment-details/overview/view.tsx"),
+            route("payments", "./features/admin/appointment-details/payments/view.tsx"),
+            route("notifications", "./features/admin/appointment-details/notifications/view.tsx"),
+        ]),
+    ]),
 ];
 
 const adminPatientRoutes = [
@@ -83,8 +93,17 @@ const adminPatientRoutes = [
 const adminNotificationRoutes = [
     route("notification-settings/email/configuration", "./features/admin/email-config-settings/page.tsx"),
     route("notification-settings/email/templates", "./features/admin/email-templates/page.tsx"),
-    route("notification-settings/email/templates/new", "./features/admin/email-templates/EmailTemplateCreate.tsx"),
-    route("notification-settings/email/templates/:templateId", "./features/admin/email-templates/EmailTemplateEdit.tsx"),
+    route("notification-settings/email/templates/new", "./features/admin/email-templates/emailtemplatecreate.tsx"),
+    route("notification-settings/email/templates/:templateId", "./features/admin/email-templates/emailtemplateedit.tsx"),
+    route("notification-settings/whatsapp/configuration", "./features/admin/whatsapp-config-settings/page.tsx"),
+    route("notification-settings/whatsapp/templates", "./features/admin/whatsapp-templates/page.tsx"),
+    route("notification-settings/whatsapp/templates/new", "./features/admin/whatsapp-templates/whatsappmessagecreate.tsx"),
+    route("notification-settings/whatsapp/templates/:templateId", "./features/admin/whatsapp-templates/whatsappmessageedit.tsx"),
+    route("notification-settings/sms/configuration", "./features/admin/sms-config-setting/page.tsx"),
+    route("notification-settings/sms/templates", "./features/admin/sms-templates/page.tsx"),
+    route("notification-settings/sms/templates/new", "./features/admin/sms-templates/smstemplatecreate.tsx"),
+    route("notification-settings/sms/templates/:templateId", "./features/admin/sms-templates/smstemplateedit.tsx"),
+    route("notifications-settings/usecase-list", "./features/admin/notifications_list/page.tsx")
 ];
 
 

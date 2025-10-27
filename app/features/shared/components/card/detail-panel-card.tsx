@@ -1,0 +1,99 @@
+import * as React from "react"
+import { Slot } from "@radix-ui/react-slot"
+import { cn } from "@/ui/utils/cn"
+
+interface PanelCardProps extends React.ComponentProps<"div"> {
+    asChild?: boolean
+}
+
+const DetailPanelCard = React.forwardRef<HTMLDivElement, PanelCardProps>(
+    ({ className, asChild = false, ...props }, ref) => {
+        const Comp = asChild ? Slot : "div"
+        return (
+            <Comp
+                ref={ref}
+                className={cn(
+                    "bg-surface rounded shadow-sm border border-default",
+                    className
+                )}
+                {...props}
+            />
+        )
+    }
+)
+
+DetailPanelCard.displayName = "DetailPanelCard"
+
+const DetailPanelHeader = React.forwardRef<HTMLDivElement, PanelCardProps>(
+    ({ className, asChild = false, ...props }, ref) => {
+        const Comp = asChild ? Slot : "div"
+        return (
+            <Comp
+                ref={ref}
+                className={cn(
+                    "flex flex-col rounded-t border-b border-default px-4 py-3 bg-neutral-50",
+                    className
+                )}
+                {...props}
+            />
+        )
+    }
+)
+
+DetailPanelHeader.displayName = "DetailPanelHeader"
+
+const DetailPanelTitle = React.forwardRef<HTMLHeadingElement, PanelCardProps>(
+    ({ className, asChild = false, ...props }, ref) => {
+        const Comp = asChild ? Slot : "h3"
+        return (
+            <Comp
+                ref={ref}
+                className={cn(
+                    "text-base-p font-semibold leading-none tracking-tight text-strong",
+                    className
+                )}
+                {...props}
+            />
+        )
+    }
+)
+
+DetailPanelTitle.displayName = "DetailPanelTitle"
+
+const DetailPanelDescription = React.forwardRef<HTMLParagraphElement, PanelCardProps>(
+    ({ className, asChild = false, ...props }, ref) => {
+        const Comp = asChild ? Slot : "p"
+        return (
+            <Comp
+                ref={ref}
+                className={cn(
+                    "text-sm text-secondary",
+                    className
+                )}
+                {...props}
+            />
+        )
+    }
+)
+
+DetailPanelDescription.displayName = "DetailPanelDescription"
+
+const DetailPanelContent = React.forwardRef<HTMLDivElement, PanelCardProps>(
+    ({ className, asChild = false, ...props }, ref) => {
+        const Comp = asChild ? Slot : "div"
+        return (
+            <Comp
+                ref={ref}
+                className={cn(
+                    "",
+                    className
+                )}
+                {...props}
+            />
+        )
+    }
+)
+
+DetailPanelContent.displayName = "DetailPanelContent"
+
+export { DetailPanelCard, DetailPanelHeader, DetailPanelTitle, DetailPanelDescription, DetailPanelContent }

@@ -6,9 +6,15 @@ import {
   WhatsappUseCases,
   WhatsappStatuses,
 } from "@/domain/whatsapp/services/whatsapp-message-service";
+import {
+  adminNotificationsWhatsappTemplatesNewRoute,
+  adminNotificationsWhatsappTemplatesEditRoute,
+} from "@/features/shared/routes/admin-routes";
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 
 export class WhatsappMessageStore {
   private service = new WhatsappMessageService();
+  private navigate: (path: string) => void;
 
   messagesList: WhatsappMessage[] = [];
   useCase: { label: string; value: string } | null = null;
@@ -25,8 +31,11 @@ export class WhatsappMessageStore {
     error: null as AppError | null,
   };
 
-  constructor() {
+  constructor(navigate?: (path: string) => void) {
     makeAutoObservable(this);
+    // Provide a safe default no-op navigate so the store can be constructed
+    // without a router in tests or other environments.
+    this.navigate = navigate || (() => {});
   }
 
   async loadMessagesList() {
@@ -86,12 +95,17 @@ export class WhatsappMessageStore {
     this.pageSize = size;
   }
 
+  // ✅ Updated navigation methods using route constants and injected navigation
   navigateToCreateMessage() {
-    console.log("Navigate to Create WhatsApp Message");
+    this.navigate(adminNotificationsWhatsappTemplatesNewRoute);
   }
 
   navigateToEditMessage(id: number) {
-    console.log("Navigate to Edit WhatsApp Message:", id);
+    this.navigate(
+      replaceRouteParams(adminNotificationsWhatsappTemplatesEditRoute, {
+        templateId: id.toString(),
+      })
+    );
   }
 }
 

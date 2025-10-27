@@ -13,6 +13,7 @@ import type { Route } from "./+types/root";
 import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
 import { createApi } from "./infra/api/api";
 import "./styles/globals.css";
+import { logger } from "./core/utils/logger";
 
 export async function loader({ request }: { request: Request }) {
   return { appEnv: appEnv.toProps };
@@ -42,7 +43,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body className="h-full overflow-hidden">
         {children}
         <script dangerouslySetInnerHTML={{ __html: inlineEnv }} />
-        <Toaster richColors />
+        <Toaster richColors closeButton  />
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -72,6 +73,7 @@ function bootApp() {
 bootApp();
 
 export default function App() {
+  logger.info("App started with env:", appEnv);
   return <Outlet />;
 }
 

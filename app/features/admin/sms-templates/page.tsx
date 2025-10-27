@@ -20,8 +20,9 @@ export async function loader() {
 }
 
 export default function SmsTemplatesPage() {
+  const navigate = useNavigate();
   const storeRef = useRef<SmsTemplateStore | null>(null);
-  if (!storeRef.current) storeRef.current = new SmsTemplateStore();
+  if (!storeRef.current) storeRef.current = new SmsTemplateStore((path: string) => navigate(path));
 
   return (
     <SmsTemplateContext.Provider value={storeRef.current}>
@@ -84,7 +85,7 @@ function TemplatesTable() {
           <ActionCell
             actions={[
               { label: "Preview", icon: Eye, onClick: () => setPreview(t) },
-              { label: "Edit", icon: Edit, onClick: () => store.navigateToEditTemplate(t.id, navigate) },
+              { label: "Edit", icon: Edit, onClick: () => store.navigateToEditTemplate(t.id) },
               {
                 label: "Delete",
                 icon: Trash2,

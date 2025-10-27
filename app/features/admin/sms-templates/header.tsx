@@ -9,6 +9,7 @@ import { Observer } from "mobx-react-lite";
 import { useSmsTemplateStore } from "./context";
 import { SmsUseCases, SmsStatuses } from "./store";
 import { useNavigate } from "react-router-dom";
+import { adminNotificationSmsTemplatesNewRoute } from "@/features/shared/routes/admin-routes";
 
 
 export function Header() {
@@ -23,7 +24,7 @@ export function Header() {
         <FilterByUseCasePopover />
         <FilterByStatusPopover />
         <CreateButton
-          onClick={() => navigate("/admin/sms-templates-create")}
+          onClick={() => navigate(adminNotificationSmsTemplatesNewRoute)}
           text="Add Template"
         />
       </div>

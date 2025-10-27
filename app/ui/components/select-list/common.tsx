@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { cn } from "../../utils/cn"
 import { Button } from "../button"
 
+// Key type for select list items
 export type SelectListItemKey = string | number
 
 export interface BaseSearchOptions<T = any> {

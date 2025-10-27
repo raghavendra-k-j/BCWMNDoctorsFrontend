@@ -1,13 +1,10 @@
 import { useState } from "react";
-import { Bell } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Input } from "@/ui/components/input";
-import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { useNotificationMediumSettingStore } from "./context";
 import { QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
+import { useNotificationMediumSettingStore } from "./context";
 import type {
   NotificationUseCaseItem,
   NotificationMediumType,
@@ -94,59 +91,61 @@ export default function AddNotificationUseCase({
 
   return (
     <AdminFixedMain>
-
-              <QuickDrawerHeader
-            title={isEditMode ? "Edit Use Case" : "Create Use Case"}
+      <div className="flex flex-col h-full">
+        {/* Header */}
+        <QuickDrawerHeader
+          title={isEditMode ? "Edit Use Case" : "Create Use Case"}
         />
 
-      <div className="p-6">
-        <div className="bg-white dark:bg-gray-900 rounded-lg space-y-6">
-          {/* Label Input */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Use Case Label</label>
-            <Input
-              placeholder="e.g. Order Shipped"
-              value={label}
-              onChange={(e) => {
-                setLabel(e.target.value);
-                if (errors.label) setErrors((prev) => ({ ...prev, label: undefined }));
-              }}
-            />
-            {errors.label && (
-              <p className="text-destructive text-sm mt-1">{errors.label}</p>
-            )}
-          </div>
-
-          {/* Mediums */}
-          <div>
-            <label className="block text-sm font-medium mb-2">Select Mediums</label>
-            <div className="flex flex-col gap-3">
-              {ALL_MEDIUMS.map((medium) => (
-                <label key={medium} className="flex items-center gap-3 w-full">
-                  <Checkbox
-                    checked={selectedMediums.has(medium)}
-                    onCheckedChange={(checked) => toggleMedium(medium, Boolean(checked))}
-                  />
-                  <span className="capitalize">{medium}</span>
-                </label>
-              ))}
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-6">
+          <div className="bg-white dark:bg-gray-900 rounded-lg space-y-6">
+            {/* Label Input */}
+            <div>
+              <label className="block text-sm font-medium mb-1">Use Case Label</label>
+              <Input
+                placeholder="enter use case label"
+                value={label}
+                onChange={(e) => {
+                  setLabel(e.target.value);
+                  if (errors.label) setErrors((prev) => ({ ...prev, label: undefined }));
+                }}
+              />
+              {errors.label && (
+                <p className="text-destructive text-sm mt-1">{errors.label}</p>
+              )}
             </div>
-            {errors.mediums && (
-              <p className="text-destructive text-sm mt-1">{errors.mediums}</p>
-            )}
-          </div>
 
-          {/* Buttons */}
-           
-          
-            <QuickDrawerFooter>
-               <Button onClick={handleSave}>Save</Button>
-            <Button variant="outline" onClick={onCancel}>Cancel</Button>
-            </QuickDrawerFooter>
-            
-          
-          
+            {/* Mediums */}
+            <div>
+              <label className="block text-sm font-medium mb-2">Select Mediums</label>
+              <div className="flex flex-col gap-3">
+                {ALL_MEDIUMS.map((medium) => (
+                  <label key={medium} className="flex items-center gap-3 w-full">
+                    <Checkbox
+                      checked={selectedMediums.has(medium)}
+                      onCheckedChange={(checked) => toggleMedium(medium, Boolean(checked))}
+                    />
+                    <span className="capitalize">{medium}</span>
+                  </label>
+                ))}
+              </div>
+              {errors.mediums && (
+                <p className="text-destructive text-sm mt-1">{errors.mediums}</p>
+              )}
+            </div>
+          </div>
         </div>
+
+        {/* Footer Buttons */}
+         <QuickDrawerFooter>
+  <div className="flex justify-end gap-3 w-full">
+     <Button variant="outline" onClick={onCancel}>Cancel</Button>
+    <Button onClick={handleSave}>Save</Button>
+    
+  </div>
+</QuickDrawerFooter>
+
       </div>
     </AdminFixedMain>
   );

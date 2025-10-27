@@ -9,6 +9,7 @@ export class CreateUserReq {
     public readonly mobile: string;
     public readonly gender: Gender;
     public readonly roleId: number;
+    public readonly password: string;
     public readonly speciality: string | null;
     public readonly qualification: string | null;
     public readonly registrationNo: string | null;
@@ -22,6 +23,7 @@ export class CreateUserReq {
         mobile,
         gender,
         roleId,
+        password,
         speciality,
         qualification,
         registrationNo,
@@ -34,6 +36,7 @@ export class CreateUserReq {
         mobile: string;
         gender: Gender;
         roleId: number;
+        password: string;
         speciality: string | null;
         qualification: string | null;
         registrationNo: string | null;
@@ -46,6 +49,7 @@ export class CreateUserReq {
         this.mobile = mobile;
         this.gender = gender;
         this.roleId = roleId;
+        this.password = password;
         this.speciality = speciality;
         this.qualification = qualification;
         this.registrationNo = registrationNo;
@@ -61,6 +65,7 @@ export class CreateUserReq {
             mobile: this.mobile,
             gender: this.gender.value,
             roleId: this.roleId,
+            password: this.password,
             speciality: this.speciality,
             qualification: this.qualification,
             registrationNo: this.registrationNo,

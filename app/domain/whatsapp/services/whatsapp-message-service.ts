@@ -4,10 +4,11 @@ import type { WhatsappMessage } from "../models/whatsapp-message";
 
 // Centralized constants
 export const WhatsappUseCases = [
-  { label: "Event Reminder", value: "event_reminder" },
-  { label: "Donation Thanks", value: "donation_thanks" },
-  { label: "Welcome Message", value: "welcome" },
-  { label: "Weekly Verse", value: "weekly_verse" },
+  { value: "appointment_reminder", label: "Appointment Reminder" },
+  { value: "follow_up", label: "Follow Up" },
+  { value: "payment_reminder", label: "Payment Reminder" },
+  { value: "thank_you", label: "Thank You Message" },
+  { value: "feedback_request", label: "Feedback Request" },
 ];
 
 export const WhatsappStatuses = [

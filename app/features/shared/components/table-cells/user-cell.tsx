@@ -10,6 +10,7 @@ interface AdminUserTableCellProps {
     className?: string;
     asChild?: boolean;
     secondaryText?: ReactNode;
+    profileUrl?: string | null;
     onClick?: () => void;
 }
 
@@ -19,6 +20,7 @@ export function AdminUserTableCell({
     className,
     asChild,
     secondaryText,
+    profileUrl,
     onClick,
     ...props
 }: AdminUserTableCellProps) {
@@ -32,6 +34,7 @@ export function AdminUserTableCell({
         >
             <Avatar
                 id={id.toString()}
+                imageUrl={profileUrl}
                 name={name}
                 sizeClass="size-7 shrink-0"
             />

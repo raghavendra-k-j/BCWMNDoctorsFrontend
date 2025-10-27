@@ -3,28 +3,28 @@ import { useSessionStore } from "@/features/session/context";
 import {
     adminAppointmentsListRoute,
     adminHomeRoute,
+    adminMyAppointmentsRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
+    adminNotificationsEmailConfigRoute,
+    adminNotificationsEmailTemplatesRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
     adminSettingsConsultationHoursRoute,
-    adminSettingsNotificationTemplatesRoute,
-    adminSettingsNotificationSettingsEmailRoute,
-    adminSettingsNotificationSettingsSMSRoute,
-    adminSettingsNotificationSettingsWhatsappRoute,
-    adminMyAppointmentsRoute,
-    adminNotificationsEmailConfigRoute,
-    adminNotificationsEmailTemplatesEditRoute,
-    adminNotificationsEmailTemplatesRoute,
     adminSettingsGeneralRoute,
-    adminUsersListRoute
+    adminUsersListRoute,
+    adminNotificationswhattsappConfigRoute,
+    adminNotificationswhattsappTemplatesRoute,
+    adminNotificationsmsConfigRoute,
+    adminNotificationSmsTemplatesRoute,
+    adminInventoryListRoute
 } from "@/features/shared/routes/admin-routes";
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
 import { Calendar, ChevronDown, Home, Plus, Settings, Shield, User, UserRoundCog, Users } from "lucide-react";
+import { useState } from "react";
 import { NavLink } from "react-router";
 import styles from "./styles.module.css";
-import { useState } from "react";
 
 export function AdminMenuList() {
     const store = useSessionStore();
@@ -66,7 +66,7 @@ function FrontDeskMenuList() {
             <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
             <NavSection label="Online Appointments">
-                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} />
+                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} end />
                 <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
             </NavSection>
             <NavSeparator />
@@ -95,7 +95,7 @@ function FullAdminMenuList() {
             <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
             <NavSection label="Online Appointments">
-                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} />
+                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} end={true} />
                 <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
             </NavSection>
             <NavSeparator />
@@ -147,7 +147,7 @@ function ChannelsSubMenu() {
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to="notifications-list" label="Use Cases" icon={UserRoundCog} />
+            <NavLinkItem to={adminInventoryListRoute} label="Use Cases" icon={UserRoundCog} />
         </NavSubMenu>
     );
 }
@@ -162,8 +162,8 @@ function SMSSubMenu() {
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to="/admin/sms-config-setting" label="SMS Configuration" icon={UserRoundCog} />
-            <NavLinkItem to="/admin/sms-templates" label="SMS Templates" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationsmsConfigRoute} label="SMS Configuration" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationSmsTemplatesRoute} label="SMS Templates" icon={UserRoundCog} />
         </NavSubMenu>
     );
 }
@@ -194,8 +194,8 @@ function WhatsAppSubMenu() {
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to="/admin/whatsapp-config-settings" label="WhatsApp Configuration" icon={UserRoundCog} />
-            <NavLinkItem to="/admin/whatsapp-templates" label="WhatsApp Templates" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationswhattsappConfigRoute} label="WhatsApp Configuration" icon={UserRoundCog} />
+            <NavLinkItem to={adminNotificationswhattsappTemplatesRoute} label="WhatsApp Templates" icon={UserRoundCog} />
         </NavSubMenu>
     );
 }
@@ -205,11 +205,12 @@ type NavLinkItemProps = {
     label: string;
     icon: React.ComponentType<{ size?: number; className?: string }>;
     className?: string;
+    end?: boolean;
 }
 
-function NavLinkItem({ to, label, icon: Icon, className }: NavLinkItemProps) {
+function NavLinkItem({ to, label, icon: Icon, className, end = false }: NavLinkItemProps) {
     return (
-        <NavLink to={to} className={({ isActive }) => clsx(styles.navItem, className, { [styles.active]: isActive })}>
+        <NavLink end={end} to={to} className={({ isActive }) => clsx(styles.navItem, className, { [styles.active]: isActive })}>
             <Icon className={clsx("shrink-0")} size={18} />
             <span className={styles.navItemLabel}>{label}</span>
         </NavLink>

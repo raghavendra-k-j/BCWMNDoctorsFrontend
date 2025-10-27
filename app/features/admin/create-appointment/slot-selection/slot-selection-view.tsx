@@ -292,13 +292,13 @@ function DoctorItemView({ item, store }: { item: DoctorWithSlots, store: SlotSel
                     <div className="flex flex-row gap-3 items-center">
                         <Avatar
                             id={doctorInfo.id}
-                            name={doctorInfo.name}
-                            imageUrl={doctorInfo.profilePhoto}
+                            name={doctorInfo.fullName}
+                            imageUrl={doctorInfo.photoUrl}
                             sizeClass="size-12"
                             textSizeClass="text-base"
                             className="rounded-lg" />
-                        <div className="space-y-1">
-                            <div className="font-semibold text-base-m">{doctorInfo.name}</div>
+                        <div className="space-y-1 text-secondary">
+                            <div className="font-semibold  text-base-m">{doctorInfo.fullName}</div>
                             <div className="space-x-2">
                                 <Badge variant="secondary">{doctorInfo.specialization}</Badge>
                                 <Badge variant="secondary">{doctorInfo.experience}y experience</Badge>

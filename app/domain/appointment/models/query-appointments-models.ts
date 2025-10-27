@@ -1,14 +1,14 @@
 import type { JsonObject } from "@/core/types/json";
 import { PageInfo } from "@/domain/common/models/page-info";
 import { AppointmentListItem } from "./appointment-list-item";
-import { AppointmentPaymentStatus } from "./appointment-payment-status";
+import { PaymentStatus } from "@/domain/payments/models/payment-status";
 import { AppointmentStatus } from "./appointment-status";
 
 export class QueryAppointmentsReq {
     public readonly page: number;
     public readonly pageSize: number;
     public readonly searchQuery: string | null;
-    public readonly paymentStatus: AppointmentPaymentStatus | null;
+    public readonly paymentStatus: PaymentStatus | null;
     public readonly status: AppointmentStatus | null;
 
     constructor({
@@ -21,7 +21,7 @@ export class QueryAppointmentsReq {
         page: number;
         pageSize: number;
         searchQuery: string | null;
-        paymentStatus: AppointmentPaymentStatus | null;
+        paymentStatus: PaymentStatus | null;
         status: AppointmentStatus | null;
     }) {
         this.page = page;
