@@ -3,7 +3,7 @@
 import { forwardRef } from "react"
 import { Observer } from "mobx-react-lite"
 import { Input, type InputProps } from "@/ui/components/input/input"
-import { Field, FieldLabel, FieldError, FieldReqMark } from "@/ui/components/field/field"
+import { Field, FieldLabel, FieldError, FieldReqMark, FieldDescription } from "@/ui/components/field/field"
 import { cn } from "@/ui/utils/cn"
 import { InputValue } from "@/ui/utils/input-value"
 
@@ -14,6 +14,7 @@ export interface TextFieldProps extends Omit<InputProps, 'onChange' | 'value'> {
   name?: string
   id?: string
   placeholder?: string
+  description?: React.ReactNode
 }
 
 const TextField = forwardRef<HTMLInputElement, TextFieldProps>(({
@@ -23,6 +24,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(({
   name,
   id,
   placeholder,
+  description,
   className,
   ...props
 }, ref) => {
@@ -45,6 +47,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(({
           />
         )}
       </Observer>
+      {description && <FieldDescription>{description}</FieldDescription>}
       <Observer>
         {() => field.error ? <FieldError errors={[{ message: field.error }]} /> : null}
       </Observer>

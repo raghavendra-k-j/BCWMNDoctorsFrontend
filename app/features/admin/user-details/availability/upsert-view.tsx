@@ -1,0 +1,570 @@
+import { QuickDrawerBody, QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { Button } from "@/ui/components/button";
+import { DateField } from "@/ui/components/date-field";
+import { CheckField } from "@/ui/components/check-field";
+import { TimeValue } from "@/domain/common/models/time-value";
+import { BreakSlot, BreakSlotItem } from "@/domain/availability/models/doctor-availability";
+import { Observer } from "mobx-react-lite";
+import { useEffect, useRef, useState } from "react";
+import { UpsertDoctorAvailabilityContext, useUpsertDoctorAvailabilityStore } from "./upsert-context";
+import { UpsertDoctorAvailabilityStore } from "./upsert-store";
+import { Label } from "@/ui/components/label";
+import { TimeInput } from "@/ui/components/time-input";
+import { DayOfWeek } from "@/domain/common/models/day-of-week";
+import { Input } from "@/ui/components/input";
+import { Plus, Trash2, X } from "lucide-react";
+import { Separator } from "@/ui/components/separator";
+import { SelectList, SelectListItem } from "@/ui/components/select-list/select-list";
+import type { SelectListItemKey } from "@/ui/components/select-list/common";
+import { Badge } from "@/ui/components/badge";
+import { SelectField } from "@/ui/components/select-field";
+import { InputValue } from "@/ui/utils/input-value";
+
+export type UpsertDoctorAvailabilityViewProps = {
+    userId: number;
+    id: number | null;
+    onClose: () => void;
+    onSave: (id: number) => void;
+}
+
+export function UpsertDoctorAvailabilityView(props: UpsertDoctorAvailabilityViewProps) {
+    const storeRef = useRef<UpsertDoctorAvailabilityStore | null>(null);
+
+    if (!storeRef.current) {
+        storeRef.current = new UpsertDoctorAvailabilityStore({
+            userId: props.userId,
+            id: props.id,
+            onClose: props.onClose,
+            onSave: props.onSave
+        });
+    }
+    const store = storeRef.current;
+
+    useEffect(() => {
+        if (store.initialLoadState.isInit) {
+            store.loadInitialData();
+        }
+    }, [store]);
+
+    return (
+        <UpsertDoctorAvailabilityContext.Provider value={store}>
+            <ViewInner />
+        </UpsertDoctorAvailabilityContext.Provider>
+    );
+}
+
+function ViewInner() {
+    const store = useUpsertDoctorAvailabilityStore();
+
+    return (
+        <>
+            <QuickDrawerHeader
+                title={store.isEditMode ? "Edit Availability" : "Add Availability"}
+            />
+            <Observer>
+                {() => {
+                    if (store.initialLoadState.isLoaded) {
+                        return (<LoadedView />);
+                    }
+                    else if (store.initialLoadState.isError) {
+                        return (<AdminPageError
+                            appError={store.initialLoadState.error}
+                            onRetry={() => store.loadInitialData()}
+                        />);
+                    }
+                    else if (store.initialLoadState.isLoading) {
+                        return (<AdminPageLoader />);
+                    }
+                    return null;
+                }}
+            </Observer>
+        </>
+    );
+}
+
+function LoadedView() {
+    const store = useUpsertDoctorAvailabilityStore();
+    return (<>
+        <Main />
+        <QuickDrawerFooter>
+            <Button variant="outline" onClick={() => store.onClose()}>Cancel</Button>
+            <Observer>
+                {() => (
+                    <Button
+                        disabled={store.saveState.isLoading}
+                        loading={store.saveState.isLoading}
+                        onClick={() => store.submitForm()}>
+                        Save
+                    </Button>
+                )}
+            </Observer>
+        </QuickDrawerFooter>
+    </>);
+}
+
+function Main() {
+    const store = useUpsertDoctorAvailabilityStore();
+    return (
+        <QuickDrawerBody className="gap-6 flex flex-col">
+            {/* Days of Week Section */}
+            <Observer>
+                {() => (
+                    <div className="flex flex-col gap-2">
+                        <Label className="text-sm font-medium">
+                            Days of Week (Multi-select) <span className="text-destructive">*</span>
+                        </Label>
+                        <SelectList
+                            dataSource={{
+                                type: "sync",
+                                options: DayOfWeek.values
+                            }}
+                            selectedOptionKeys={new Set(store.daysOfWeek.value.map((d: DayOfWeek) => d.value))}
+                            onOptionsConfirmed={(keys) => {
+                                const selectedDays = Array.from(keys).map(key => DayOfWeek.fromValue(key as string));
+                                store.daysOfWeek.value = selectedDays;
+                                store.daysOfWeek.validate();
+                            }}
+                            multiple={true}
+                            keyExtractor={(day) => day.value}
+                            itemRenderer={(day, listStore) => (
+                                <SelectListItem
+                                    label={day.label}
+                                    store={listStore}
+                                    item={day}
+                                />
+                            )}
+                            trigger={
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full justify-start text-left font-normal"
+                                >
+                                    {store.daysOfWeek.value.length === 0 ? (
+                                        <span className="text-muted-foreground">Select days of week</span>
+                                    ) : (
+                                        <span className="text-secondary">
+                                            {store.daysOfWeek.value.length} day{store.daysOfWeek.value.length !== 1 ? 's' : ''} selected
+                                        </span>
+                                    )}
+                                </Button>
+                            }
+                        />
+                        {store.daysOfWeek.value.length > 0 && (
+                            <div className="flex gap-1.5 flex-wrap">
+                                {store.daysOfWeek.value.map((day: DayOfWeek) => (
+                                    <Badge key={day.value} variant="secondary">
+                                        {day.label}
+                                    </Badge>
+                                ))}
+                            </div>
+                        )}
+                        {store.daysOfWeek.error && (
+                            <p className="text-sm text-destructive">{store.daysOfWeek.error}</p>
+                        )}
+                    </div>
+                )}
+            </Observer>
+
+            <Separator />
+
+            {/* Time and Duration Section */}
+            <div className="grid grid-cols-2 gap-4">
+                <Observer>
+                    {() => (
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="start-time" className="text-sm font-medium">
+                                Start Time <span className="text-destructive">*</span>
+                            </Label>
+                            <TimeInput
+                                id="start-time"
+                                value={store.startTime.value ? `${String(store.startTime.value.hours).padStart(2, '0')}:${String(store.startTime.value.minutes).padStart(2, '0')}` : ''}
+                                onTimeChange={(time) => {
+                                    store.startTime.value = time ? new TimeValue(time.hours, time.minutes) : null;
+                                    store.startTime.validate();
+                                }}
+                            />
+                            {store.startTime.error && (
+                                <p className="text-sm text-destructive">{store.startTime.error}</p>
+                            )}
+                        </div>
+                    )}
+                </Observer>
+
+                <Observer>
+                    {() => (
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="end-time" className="text-sm font-medium">
+                                End Time <span className="text-destructive">*</span>
+                            </Label>
+                            <TimeInput
+                                id="end-time"
+                                value={store.endTime.value ? `${String(store.endTime.value.hours).padStart(2, '0')}:${String(store.endTime.value.minutes).padStart(2, '0')}` : ''}
+                                onTimeChange={(time) => {
+                                    store.endTime.value = time ? new TimeValue(time.hours, time.minutes) : null;
+                                    store.endTime.validate();
+                                }}
+                            />
+                            {store.endTime.error && (
+                                <p className="text-sm text-destructive">{store.endTime.error}</p>
+                            )}
+                        </div>
+                    )}
+                </Observer>
+            </div>
+
+            <Observer>
+                {() => (
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor="input-slot-duration" className="text-sm font-medium">
+                            Slot Duration (minutes) <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                            id="input-slot-duration"
+                            type="number"
+                            value={store.slotDuration.value ?? ''}
+                            onChange={(e) => {
+                                store.slotDuration.value = e.target.value ? parseInt(e.target.value) : null;
+                                store.slotDuration.validate();
+                            }}
+                            placeholder="Enter slot duration"
+                        />
+                        {store.slotDuration.error && (
+                            <p className="text-sm text-destructive">{store.slotDuration.error}</p>
+                        )}
+                    </div>
+                )}
+            </Observer>
+
+            <Separator />
+
+            {/* Break Slots Section */}
+            <BreakSlotsSection />
+
+            <Separator />
+
+            {/* Effective Dates Section */}
+            <div className="grid grid-cols-2 gap-4">
+                <DateField
+                    id="input-effective-from"
+                    label="Effective From"
+                    required
+                    field={store.effectiveFrom}
+                    placeholder="Select start date"
+                />
+
+                <DateField
+                    id="input-effective-to"
+                    label="Effective To"
+                    required
+                    field={store.effectiveTo}
+                    placeholder="Select end date"
+                />
+            </div>
+
+            {/* Status Checkboxes */}
+            <div className="flex gap-4">
+                <Observer>
+                    {() => (
+                        <CheckField
+                            id="input-is-recurring"
+                            label="Is Recurring"
+                            field={store.isRecurring}
+                        />
+                    )}
+                </Observer>
+
+                <Observer>
+                    {() => (
+                        <CheckField
+                            id="input-is-active"
+                            label="Is Active"
+                            field={store.isActive}
+                        />
+                    )}
+                </Observer>
+            </div>
+        </QuickDrawerBody>
+    );
+}
+
+function BreakSlotsSection() {
+    const store = useUpsertDoctorAvailabilityStore();
+    const [isAdding, setIsAdding] = useState(false);
+    const [selectedDay, setSelectedDay] = useState<InputValue<string | null>>(new InputValue<string | null>(null));
+    const [breakStartTime, setBreakStartTime] = useState<TimeValue | null>(null);
+    const [breakEndTime, setBreakEndTime] = useState<TimeValue | null>(null);
+    const [breakLabel, setBreakLabel] = useState("");
+    const [editingSlotIndex, setEditingSlotIndex] = useState<{ breakSlotIndex: number; slotIndex: number } | null>(null);
+
+    const resetForm = () => {
+        setIsAdding(false);
+        setSelectedDay(new InputValue<string | null>(null));
+        setBreakStartTime(null);
+        setBreakEndTime(null);
+        setBreakLabel("");
+        setEditingSlotIndex(null);
+    };
+
+    const handleAddBreakSlot = () => {
+        if (!selectedDay.value || !breakStartTime || !breakEndTime || !breakLabel.trim()) {
+            return;
+        }
+
+        const day = DayOfWeek.fromValue(selectedDay.value);
+        const newSlotItem = new BreakSlotItem({
+            startTime: breakStartTime,
+            endTime: breakEndTime,
+            label: breakLabel.trim()
+        });
+
+        const updatedBreakSlots = [...store.breakSlots.value];
+        const existingBreakSlotIndex = updatedBreakSlots.findIndex(
+            bs => bs.dayOfWeek.value === selectedDay.value
+        );
+
+        if (existingBreakSlotIndex >= 0) {
+            // Add to existing break slot
+            const existingBreakSlot = updatedBreakSlots[existingBreakSlotIndex];
+            updatedBreakSlots[existingBreakSlotIndex] = new BreakSlot({
+                dayOfWeek: existingBreakSlot.dayOfWeek,
+                slots: [...existingBreakSlot.slots, newSlotItem]
+            });
+        } else {
+            // Create new break slot
+            const newBreakSlot = new BreakSlot({
+                dayOfWeek: day,
+                slots: [newSlotItem]
+            });
+            updatedBreakSlots.push(newBreakSlot);
+        }
+
+        store.breakSlots.value = updatedBreakSlots;
+        resetForm();
+    };
+
+    const handleUpdateBreakSlot = () => {
+        if (!editingSlotIndex || !breakStartTime || !breakEndTime || !breakLabel.trim()) {
+            return;
+        }
+
+        const updatedBreakSlots = [...store.breakSlots.value];
+        const breakSlot = updatedBreakSlots[editingSlotIndex.breakSlotIndex];
+        const updatedSlots = [...breakSlot.slots];
+        
+        updatedSlots[editingSlotIndex.slotIndex] = new BreakSlotItem({
+            startTime: breakStartTime,
+            endTime: breakEndTime,
+            label: breakLabel.trim()
+        });
+
+        updatedBreakSlots[editingSlotIndex.breakSlotIndex] = new BreakSlot({
+            dayOfWeek: breakSlot.dayOfWeek,
+            slots: updatedSlots
+        });
+
+        store.breakSlots.value = updatedBreakSlots;
+
+        resetForm();
+    };
+
+    const handleEditBreakSlot = (breakSlotIndex: number, slotIndex: number) => {
+        const breakSlot = store.breakSlots.value[breakSlotIndex];
+        const slot = breakSlot.slots[slotIndex];
+        
+        setSelectedDay(new InputValue<string | null>(breakSlot.dayOfWeek.value));
+        setBreakStartTime(slot.startTime);
+        setBreakEndTime(slot.endTime);
+        setBreakLabel(slot.label);
+        setEditingSlotIndex({ breakSlotIndex, slotIndex });
+        setIsAdding(true);
+    };
+
+    const handleDeleteBreakSlot = (breakSlotIndex: number, slotIndex: number) => {
+        const updatedBreakSlots = [...store.breakSlots.value];
+        const breakSlot = updatedBreakSlots[breakSlotIndex];
+        const updatedSlots = breakSlot.slots.filter((_, idx) => idx !== slotIndex);
+
+        if (updatedSlots.length === 0) {
+            // Remove the entire break slot if no slots left
+            updatedBreakSlots.splice(breakSlotIndex, 1);
+        } else {
+            updatedBreakSlots[breakSlotIndex] = new BreakSlot({
+                dayOfWeek: breakSlot.dayOfWeek,
+                slots: updatedSlots
+            });
+        }
+
+        store.breakSlots.value = updatedBreakSlots;
+    };
+
+    return (
+        <Observer>
+            {() => (
+                <div className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                        <Label className="text-sm font-medium">Break Slots</Label>
+                        {!isAdding && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsAdding(true)}
+                            >
+                                <Plus className="h-4 w-4 mr-1.5" />
+                                Add Break Slot
+                            </Button>
+                        )}
+                    </div>
+
+                    {isAdding && (
+                        <div className="border border-default rounded-lg p-3 bg-surface space-y-3">
+                            <div className="flex items-center justify-between pb-2 border-b border-secondary">
+                                <span className="text-sm font-medium text-default">
+                                    {editingSlotIndex ? "Edit Break Slot" : "New Break Slot"}
+                                </span>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={resetForm}
+                                    className="h-7 w-7 p-0"
+                                >
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <SelectField
+                                    id="break-day"
+                                    label="Day of Week"
+                                    field={selectedDay}
+                                    options={DayOfWeek.values}
+                                    placeholder="Select day"
+                                    optionValueGetter={(day) => day.value}
+                                    optionLabelGetter={(day) => day.label}
+                                    disabled={!!editingSlotIndex}
+                                    className="flex-col gap-1.5"
+                                />
+
+                                <div className="flex flex-col gap-1.5">
+                                    <Label htmlFor="break-label" className="text-xs text-secondary">Label</Label>
+                                    <Input
+                                        id="break-label"
+                                        value={breakLabel}
+                                        onChange={(e) => setBreakLabel(e.target.value)}
+                                        placeholder="e.g., Lunch Break"
+                                        className="h-9 text-sm"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="flex flex-col gap-1.5">
+                                    <Label htmlFor="break-start" className="text-xs text-secondary">Start Time</Label>
+                                    <TimeInput
+                                        id="break-start"
+                                        value={breakStartTime ? `${String(breakStartTime.hours).padStart(2, '0')}:${String(breakStartTime.minutes).padStart(2, '0')}` : ''}
+                                        onTimeChange={(time) => {
+                                            setBreakStartTime(time ? new TimeValue(time.hours, time.minutes) : null);
+                                        }}
+                                    />
+                                </div>
+
+                                <div className="flex flex-col gap-1.5">
+                                    <Label htmlFor="break-end" className="text-xs text-secondary">End Time</Label>
+                                    <TimeInput
+                                        id="break-end"
+                                        value={breakEndTime ? `${String(breakEndTime.hours).padStart(2, '0')}:${String(breakEndTime.minutes).padStart(2, '0')}` : ''}
+                                        onTimeChange={(time) => {
+                                            setBreakEndTime(time ? new TimeValue(time.hours, time.minutes) : null);
+                                        }}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex gap-2 pt-1">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={resetForm}
+                                    className="flex-1"
+                                >
+                                    Cancel
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    onClick={editingSlotIndex ? handleUpdateBreakSlot : handleAddBreakSlot}
+                                    disabled={!selectedDay.value || !breakStartTime || !breakEndTime || !breakLabel.trim()}
+                                    className="flex-1"
+                                >
+                                    {editingSlotIndex ? "Update" : "Add"}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+
+                    {store.breakSlots.value.length > 0 && (
+                        <div className="space-y-2">
+                            {store.breakSlots.value.map((breakSlot, breakSlotIndex) => (
+                                <div key={breakSlot.dayOfWeek.value} className="border border-default rounded-lg overflow-hidden">
+                                    <div className="px-3 py-2 bg-neutral-50 border-b border-secondary">
+                                        <div className="text-sm font-medium text-default">
+                                            {breakSlot.dayOfWeek.label}
+                                        </div>
+                                    </div>
+                                    <div className="p-2 space-y-1.5 bg-surface">
+                                        {breakSlot.slots.map((slot, slotIndex) => (
+                                            <div
+                                                key={slotIndex}
+                                                className="flex items-center justify-between px-3 py-2 border border-secondary rounded-md bg-background hover:border-default transition-colors"
+                                            >
+                                                <div className="flex-1">
+                                                    <div className="text-sm font-medium text-default">{slot.label}</div>
+                                                    <div className="text-xs text-secondary">
+                                                        {`${String(slot.startTime.hours).padStart(2, '0')}:${String(slot.startTime.minutes).padStart(2, '0')}`}
+                                                        {' - '}
+                                                        {`${String(slot.endTime.hours).padStart(2, '0')}:${String(slot.endTime.minutes).padStart(2, '0')}`}
+                                                    </div>
+                                                </div>
+                                                <div className="flex gap-1">
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => handleEditBreakSlot(breakSlotIndex, slotIndex)}
+                                                        className="h-8 px-2 text-xs"
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive-50"
+                                                        onClick={() => handleDeleteBreakSlot(breakSlotIndex, slotIndex)}
+                                                    >
+                                                        <Trash2 className="h-3.5 w-3.5" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {store.breakSlots.value.length === 0 && !isAdding && (
+                        <div className="text-sm text-secondary text-center py-6 border border-dashed border-default rounded-lg bg-background">
+                            No break slots added
+                        </div>
+                    )}
+                </div>
+            )}
+        </Observer>
+    );
+}

@@ -24,7 +24,7 @@ export class SlotSelectStore {
 
     searchQuery: string = '';
     currentPage: number = 1;
-    pageSize: number = 10;
+    pageSize: number = 5;
 
     slotsListState: DataState<GetDoctorSlotsRes> = DataState.init();
     isPatientDrawerOpen: boolean = false;
@@ -89,6 +89,7 @@ export class SlotSelectStore {
         runInAction(() => {
             this.appointmentDate = picked;
         });
+        this.loadDoctors();
     }
 
     get canGoToNextPage(): boolean {
@@ -96,8 +97,8 @@ export class SlotSelectStore {
     }
 
     gotoNextPage(): void {
-        if(!this.selectedPatient) return;
-        if(!this.selectedSlot) return;
+        if (!this.selectedPatient) return;
+        if (!this.selectedSlot) return;
         this.parentStore.changeView(CurrentAppointmentStepView.CONSULATION_DETAILS);
     }
 

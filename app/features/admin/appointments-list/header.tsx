@@ -29,8 +29,8 @@ export function Header() {
                         store.changeSearchQuery(text);
                     }}
                 />
-                <FilterByPaymentStatusPopover />
                 <FilterByStatusPopover />
+                <FilterByPaymentStatusPopover />
                 <CreateButton
                     onClick={() => navigate(adminNewAppointmentRoute)}
                     text="New Appointment"

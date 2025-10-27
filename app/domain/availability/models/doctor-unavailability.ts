@@ -1,52 +1,43 @@
 import type { JsonObject } from "@/core/types/json";
 import { AdminActor } from "@/domain/common/models/actor";
-import { TimeValue } from "@/domain/common/models/time-value";
 
 export type DoctorUnavailabilityProps = {
     id: number;
-    doctorId: number;
-    startDateTime: Date;
-    endDateTime: Date;
-    isAvailable: boolean;
-    reason: string | null;
+    date: Date;
+    reason: string;
     creator: AdminActor;
     createdAt: Date;
+    updater: AdminActor;
     updatedAt: Date;
 };
 
 export class DoctorUnavailability {
     public readonly id: number;
-    public readonly doctorId: number;
-    public readonly startDateTime: Date;
-    public readonly endDateTime: Date;
-    public readonly isAvailable: boolean;
-    public readonly reason: string | null;
+    public readonly date: Date;
+    public readonly reason: string;
     public readonly creator: AdminActor;
     public readonly createdAt: Date;
+    public readonly updater: AdminActor;
     public readonly updatedAt: Date;
 
     constructor(props: DoctorUnavailabilityProps) {
         this.id = props.id;
-        this.doctorId = props.doctorId;
-        this.startDateTime = props.startDateTime;
-        this.endDateTime = props.endDateTime;
-        this.isAvailable = props.isAvailable;
+        this.date = props.date;
         this.reason = props.reason;
         this.creator = props.creator;
         this.createdAt = props.createdAt;
+        this.updater = props.updater;
         this.updatedAt = props.updatedAt;
     }
 
     static fromJson(json: JsonObject): DoctorUnavailability {
         return new DoctorUnavailability({
             id: json.id,
-            doctorId: json.doctorId,
-            startDateTime: new Date(json.startDateTime),
-            endDateTime: new Date(json.endDateTime),
-            isAvailable: json.isAvailable,
+            date: new Date(json.date),
             reason: json.reason,
             creator: AdminActor.fromJson(json.creator),
             createdAt: new Date(json.createdAt),
+            updater: AdminActor.fromJson(json.updater),
             updatedAt: new Date(json.updatedAt),
         });
     }

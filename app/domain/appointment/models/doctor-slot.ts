@@ -107,4 +107,11 @@ export class DoctorWithSlots {
             new DoctorWithSlots({ doctor, slots })
         );
     }
+
+    static fromJson(json: JsonObject): DoctorWithSlots {
+        return new DoctorWithSlots({
+            doctor: DoctorInfo.fromJson(json.doctor),
+            slots: (json.slots as JsonObject[]).map(SlotItem.fromJson)
+        });
+    }
 }
