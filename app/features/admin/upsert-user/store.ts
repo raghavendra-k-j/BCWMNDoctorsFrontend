@@ -23,12 +23,11 @@ import {
     validateUserSpeciality,
     validateUserUsername
 } from "@/domain/validation/user-validations";
+import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { FormController } from "@/ui/utils/form-controller";
 import { InputValue } from "@/ui/utils/input-value";
-import { differenceInYears } from "date-fns";
-import { makeObservable, observable, runInAction, computed, reaction } from "mobx";
-import { toast } from "sonner";
+import { computed, makeObservable, observable, reaction, runInAction } from "mobx";
 
 export class UpsertUserStore {
 

@@ -194,7 +194,7 @@ export async function getRoleById(id: number): Promise<ResEither<AppError, RoleD
 
 export async function lookupRoles(req: RolesLookupReq): Promise<ResEither<AppError, RolesLookupRes>> {
     try {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise(resolve => setTimeout(resolve, 300));
         const allRoles = getDummyRoles();
         let filteredRoles = allRoles;
         if (req.searchQuery) {

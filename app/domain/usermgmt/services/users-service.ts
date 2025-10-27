@@ -77,7 +77,7 @@ export async function upsertUser(req: UpsertUserReq): Promise<ResEither<AppError
 
 export async function getUserDetailById(userId: UserId): Promise<ResEither<AppError, UserDetails>> {
     try {
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise(resolve => setTimeout(resolve, 300));
         const userJson = usersListJson.find(u => u.id === userId);
         if (!userJson) {
             return ResEither.error(AppError.fromAny(new Error("User not found")));
