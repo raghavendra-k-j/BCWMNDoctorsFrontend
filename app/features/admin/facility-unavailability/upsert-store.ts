@@ -6,11 +6,11 @@ import { getFacilityUnavailabilityById } from "@/domain/availability/services/av
 import type { TimeValue } from "@/domain/common/models/time-value";
 import { validateReason, validateStartDate, validateEndDate, validateStartTime, validateEndTime, validateNotes } from "@/domain/validation/facility-unavailability-validations";
 import { DataState } from "@/ui/utils/data-state";
+import { FormController } from "@/ui/utils/form-controller";
 import { InputValue } from "@/ui/utils/input-value";
-import { validateInputValues } from "@/ui/utils/input-value-utils";
 import { isSameLocalDay } from "@/ui/utils/date-compare";
-import { makeObservable, observable, runInAction } from "mobx";
-import { toast } from "sonner";
+import { makeObservable, observable, runInAction, reaction } from "mobx";
+import { toast } from "@/ui/components/toast";
 
 type UpsertFacilityUnavailabilityStoreParams = {
     id: number | null;
@@ -25,6 +25,9 @@ export class UpsertFacilityUnavailabilityStore {
     onSave: (id: number) => void;
 
     facilityUnavailability: FacilityUnavailability | null = null;
+
+    // Form controller for better validation
+    form = new FormController();
 
     reason = new InputValue<string>("");
     startDate = new InputValue<Date | null>(null);
@@ -46,7 +49,8 @@ export class UpsertFacilityUnavailabilityStore {
             initialLoadState: observable.ref,
             submissionState: observable.ref,
         });
-        this.initializeFormValidators();
+        this.initFormSchema();
+        this.setupFormReactions();
     }
 
     get isEditMode(): boolean {
@@ -63,6 +67,7 @@ export class UpsertFacilityUnavailabilityStore {
             runInAction(() => {
                 this.initialLoadState = DataState.data(undefined);
             });
+            this.populateInitData();
             return;
         }
         try {
@@ -74,6 +79,7 @@ export class UpsertFacilityUnavailabilityStore {
                 this.facilityUnavailability = facilityUnavailabilityData;
                 this.initialLoadState = DataState.data(undefined);
             });
+            this.populateInitData();
         }
         catch (error) {
             const appError = AppError.fromAny(error);
@@ -81,13 +87,58 @@ export class UpsertFacilityUnavailabilityStore {
         }
     }
 
-    initializeFormValidators() {
+    populateInitData() {
+        if (this.facilityUnavailability) {
+            this.reason.set(this.facilityUnavailability.reason);
+            this.startDate.set(this.facilityUnavailability.startDate);
+            this.endDate.set(this.facilityUnavailability.endDate);
+            this.isFullDate = this.facilityUnavailability.isFullDate;
+            this.startTime.set(this.facilityUnavailability.startTime);
+            this.endTime.set(this.facilityUnavailability.endTime);
+            this.notes.set(this.facilityUnavailability.notes || "");
+        }
+    }
+
+    initFormSchema() {
+        // Register basic fields (always visible)
+        this.form.register("reason", this.reason);
         this.reason.validator = (value) => validateReason(value);
+
+        this.form.register("startDate", this.startDate);
         this.startDate.validator = (value) => validateStartDate(value, this.endDate.value);
+
+        this.form.register("endDate", this.endDate);
         this.endDate.validator = (value) => validateEndDate(value, this.startDate.value);
-        this.startTime.validator = (value) => validateStartTime(value, this.endTime.value, this.isSameLocalDay);
-        this.endTime.validator = (value) => validateEndTime(value, this.startTime.value, this.isSameLocalDay);
+
+        this.form.register("notes", this.notes);
         this.notes.validator = (value) => validateNotes(value);
+
+        // Time fields (conditionally visible based on isFullDate)
+        this.form.register("startTime", this.startTime, {
+            isActive: () => !this.isFullDate
+        });
+        this.startTime.validator = (value) => validateStartTime(value, this.endTime.value, this.isSameLocalDay);
+
+        this.form.register("endTime", this.endTime, {
+            isActive: () => !this.isFullDate
+        });
+        this.endTime.validator = (value) => validateEndTime(value, this.startTime.value, this.isSameLocalDay);
+    }
+
+    setupFormReactions() {
+        // React to isFullDate changes to activate/deactivate time fields
+        reaction(
+            () => this.isFullDate,
+            (isFullDate) => {
+                this.form.setFieldActive("startTime", !isFullDate);
+                this.form.setFieldActive("endTime", !isFullDate);
+                if (isFullDate) {
+                    this.startTime.set(null);
+                    this.endTime.set(null);
+                }
+            },
+            { fireImmediately: true }
+        );
     }
 
     setFullDate(isFullDate: boolean) {
@@ -99,12 +150,7 @@ export class UpsertFacilityUnavailabilityStore {
     }
 
     validateForm(): boolean {
-        const fields: InputValue<any>[] = [this.reason, this.startDate, this.endDate];
-        if (!this.isFullDate) {
-            fields.push(this.startTime, this.endTime);
-        }
-        fields.push(this.notes);
-        return validateInputValues(fields);
+        return this.form.validateForm();
     }
 
     async submitForm() {

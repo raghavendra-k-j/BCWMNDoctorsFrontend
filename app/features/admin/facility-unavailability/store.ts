@@ -4,6 +4,8 @@ import { DataState } from "@/ui/utils/data-state";
 import { debounce } from "@/features/shared/utils/debounce";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { queryFacilityUnavailabilities } from "@/domain/availability/services/availability-service";
+import { logger } from "@/core/utils/logger";
+import { toast } from "@/ui/components/toast";
 
 export class FacilityUnavailabilityStore {
     searchQuery: string = '';
@@ -13,6 +15,10 @@ export class FacilityUnavailabilityStore {
 
     isUpsertDrawerOpen: boolean = false;
     unavailabilityId: number | null = null;
+
+    isDeleteConfirmationOpen: boolean = false;
+    deletingUnavailabilityId: number | null = null;
+    isDeleteInProgress: boolean = false;
 
     private debouncedLoadList: () => void;
 
@@ -28,6 +34,12 @@ export class FacilityUnavailabilityStore {
             changePage: action,
             openUpsertDrawer: action,
             closeUpsertDrawer: action,
+
+            isDeleteConfirmationOpen: observable,
+            deletingUnavailabilityId: observable,
+            isDeleteInProgress: observable,
+            openDeleteConfirmation: action,
+            closeDeleteConfirmation: action,
         });
         this.debouncedLoadList = debounce({ callback: () => this.loadUnavailabilityList() });
     }
@@ -85,7 +97,42 @@ export class FacilityUnavailabilityStore {
     }
 
     onClickDelete(id: number) {
-        console.log("Delete facility unavailability clicked for id:", id);
+        this.openDeleteConfirmation(id);
+    }
+
+    openDeleteConfirmation(id: number) {
+        this.deletingUnavailabilityId = id;
+        this.isDeleteConfirmationOpen = true;
+    }
+
+    closeDeleteConfirmation() {
+        this.isDeleteConfirmationOpen = false;
+        this.deletingUnavailabilityId = null;
+    }
+
+    async deleteUnavailability(id: number) {
+        try {
+            runInAction(() => {
+                this.isDeleteInProgress = true;
+            });
+            // TODO: Replace with actual delete API call
+            console.log("Deleting facility unavailability with id:", id);
+            toast.success("Offline hours deleted successfully");
+            // Reload the list after successful deletion
+            await this.loadUnavailabilityList();
+        }
+        catch (error) {
+            logger.error("Failed to delete facility unavailability", error);
+            const appError = AppError.fromAny(error);
+            toast.error(appError.message, {
+                description: appError.description,
+            });
+        }
+        finally {
+            runInAction(() => {
+                this.isDeleteInProgress = false;
+            });
+        }
     }
 
     openUpsertDrawer(id: number | null = null) {

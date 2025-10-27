@@ -11,7 +11,6 @@ import {
     adminPatientsListRoute,
     adminRolesListRoute,
     adminSettingsConsultationHoursRoute,
-    adminSettingsGeneralRoute,
     adminUsersListRoute,
     adminNotificationswhattsappConfigRoute,
     adminNotificationswhattsappTemplatesRoute,
@@ -21,7 +20,7 @@ import {
 } from "@/features/shared/routes/admin-routes";
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
-import { Calendar, ChevronDown, Smartphone,Home, Plus, Settings, Shield, User, UserRoundCog, Users, Bell, Edit, MessageCircle,Mail } from "lucide-react";
+import { Calendar, CalendarOff, ChevronDown, Smartphone,Home, Plus, Shield, User, UserRoundCog, Users, Bell, Edit, MessageCircle,Mail } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router";
 import styles from "./styles.module.css";
@@ -81,8 +80,7 @@ function FrontDeskMenuList() {
             </NavSection>
             <NavSeparator />
             <NavSection label="Settings">
-                <NavLinkItem to={adminSettingsGeneralRoute} label="General Settings" icon={Settings} />
-                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Facility Unavailability" icon={Calendar} />
+                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Offline Hours" icon={CalendarOff} />
                 <NotificationSubMenu />
             </NavSection>
         </MenuContainer>
@@ -110,8 +108,7 @@ function FullAdminMenuList() {
             </NavSection>
             <NavSeparator />
             <NavSection label="Settings">
-                <NavLinkItem to={adminSettingsGeneralRoute} label="General Settings" icon={Settings} />
-                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Facility Unavailability" icon={Calendar} />
+                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Offline Hours" icon={CalendarOff} />
                 <NotificationSubMenu />
                 <NavLinkItem to="/admin/facilities" label="Facility" icon={UserRoundCog} />
             </NavSection>
@@ -203,7 +200,7 @@ function WhatsAppSubMenu() {
 type NavLinkItemProps = {
     to: string;
     label: string;
-    icon: React.ComponentType<{ size?: number; className?: string }>;
+    icon?: React.ComponentType<{ size?: number; className?: string }>;
     className?: string;
     end?: boolean;
 }
@@ -211,7 +208,7 @@ type NavLinkItemProps = {
 function NavLinkItem({ to, label, icon: Icon, className, end = false }: NavLinkItemProps) {
     return (
         <NavLink end={end} to={to} className={({ isActive }) => clsx(styles.navItem, className, { [styles.active]: isActive })}>
-            <Icon className={clsx("shrink-0")} size={18} />
+            {Icon && <Icon className={clsx("shrink-0")} size={18} />}
             <span className={styles.navItemLabel}>{label}</span>
         </NavLink>
     );
@@ -237,7 +234,7 @@ function NavSection({ label, children }: NavSectionProps) {
 
 type NavSubMenuProps = {
     label: string;
-    icon: React.ComponentType<{ size?: number; className?: string }>;
+    icon?: React.ComponentType<{ size?: number; className?: string }>;
     isExpanded: boolean;
     onToggle: () => void;
     children: React.ReactNode;
@@ -247,7 +244,7 @@ function NavSubMenu({ label, icon: Icon, isExpanded, onToggle, children }: NavSu
     return (
         <div>
             <div className={styles.navSubMenu} onClick={onToggle}>
-                <Icon className="shrink-0" size={18} />
+                {Icon && <Icon className="shrink-0" size={18} />}
                 <span className={styles.navItemLabel}>{label}</span>
                 <ChevronDown className={clsx("ml-auto", { "rotate-180": isExpanded })} size={16} />
             </div>

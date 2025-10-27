@@ -36,22 +36,17 @@ export function formatDateRange(startDate: Date, endDate: Date): string {
     const sameDay = sameMonth && start.date() === end.date();
 
     if (sameDay) {
-        return start.format(appEnv.dateFormat);
-    }
-
-    if (sameMonth) {
-        // Example: Jan 1 - 5 2025
-        return `${start.format(appEnv.dateRangeFormats.sameMonth)} - ${end.format(appEnv.dateRangeFormats.sameMonthEnd)}`;
+        return start.format(appEnv.dateRangeFormat.singleDay);
     }
 
     if (sameYear) {
-        // Example: Jan 1 - Feb 2 2025
-        return `${start.format(appEnv.dateRangeFormats.sameYear)} - ${end.format(appEnv.dateRangeFormats.sameYear)}`;
+        return `${start.format(appEnv.dateRangeFormat.sameYearStart)} - ${end.format(appEnv.dateRangeFormat.sameYearEnd)}`;
     }
 
-    // Example: Dec 30 2024 - Jan 2 2025
-    return `${start.format(appEnv.dateRangeFormats.differentYear)} - ${end.format(appEnv.dateRangeFormats.differentYear)}`;
+    return `${start.format(appEnv.dateRangeFormat.differentYearStart)} - ${end.format(appEnv.dateRangeFormat.differentYearEnd)}`;
 }
+
+
 
 export function formatFullDateTime(date: Date): string {
     return dayjs(date).format('YYYY-MM-DD hh:mm:ss a');
