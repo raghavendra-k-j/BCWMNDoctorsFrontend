@@ -9,6 +9,7 @@ import {
 } from "@/features/shared/components/card/detail-panel-card";
 import { ImageCropperDialog } from "@/features/shared/components/image-cropper";
 import { Button } from "@/ui/components/button";
+import { DateField } from "@/ui/components/date-field/date-field";
 import { SelectField } from "@/ui/components/select-field";
 import { TextField } from "@/ui/components/text-field";
 import { cn } from "@/ui/utils/cn";
@@ -220,13 +221,12 @@ function ProfessionalInformationView() {
                                 label="Registration Number"
                                 field={store.registrationNo}
                             />
-                            <TextField
+                            <DateField
                                 id="input-career-start-date"
                                 placeholder="Select career start date"
                                 className="col-span-4"
                                 label="Career Start Date"
                                 field={store.careerStartDate}
-                                type="date"
                             />
                             <TextField
                                 id="input-experience"
