@@ -17,6 +17,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { DoctorUnavailabilityContext, useDoctorUnavailabilityStore } from "./context";
 import { DoctorUnavailabilityStore } from "./store";
 import { UpsertDoctorUnavailabilityView } from "./upsert-view";
+import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 
 export type DoctorUnavailabilityPageProps = {
     userId: UserId;
@@ -63,25 +64,27 @@ function PageInner() {
         store.loadUnavailabilityList();
     }, [store]);
 
-    return (<PanelCard>
-        <PanelHeader className="px-4 py-2 justify-between flex-row items-center gap-4">
-            <PanelTitle>Unavilability</PanelTitle>
-            <div className="flex flex-row items-center gap-2 flex-1 justify-end">
-                <Observer>
-                    {() => (
-                        <SearchInput
-                            className="flex-1 max-w-md"
-                            value={store.searchQuery}
-                            placeholder="Search unavailability by reason"
-                            onTextChanged={(text) => store.changeSearchQuery(text)}
-                        />
-                    )}
-                </Observer>
-                <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Unavailability" />
-            </div>
-        </PanelHeader>
-        <DoctorUnavailabilityTable />
-    </PanelCard>);
+    return (<AdminScrollableContainer>
+        <PanelCard>
+            <PanelHeader className="px-4 py-2 justify-between flex-row items-center gap-4">
+                <PanelTitle>Unavilability</PanelTitle>
+                <div className="flex flex-row items-center gap-2 flex-1 justify-end">
+                    <Observer>
+                        {() => (
+                            <SearchInput
+                                className="flex-1 max-w-md"
+                                value={store.searchQuery}
+                                placeholder="Search unavailability by reason"
+                                onTextChanged={(text) => store.changeSearchQuery(text)}
+                            />
+                        )}
+                    </Observer>
+                    <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Unavailability" />
+                </div>
+            </PanelHeader>
+            <DoctorUnavailabilityTable />
+        </PanelCard>
+    </AdminScrollableContainer>);
 }
 
 function DoctorUnavailabilityTable() {

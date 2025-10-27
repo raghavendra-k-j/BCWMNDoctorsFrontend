@@ -7,6 +7,7 @@ import DoctorUnavailabilityPage from "../unavailability/page";
 import { ConsultationTimeContext, useConsultationTimeStore } from "./context";
 import { ConsultationTimeStore } from "./store";
 import { ConsultationTimeTabs } from "./tabs";
+import DoctorAvailabilityPage from "../availability/page";
 
 export default function ConsultationTimePage() {
     const params = useParams<{ userId: string }>();
@@ -49,7 +50,7 @@ function PageInner() {
 
                 {/* Contents Part */}
                 <TabsContent value={ConsultationTimeTabs.AVAILABILITY.value}>
-                    {/* <AvailabilityTab /> */}
+                    <DoctorAvailabilityPage userId={store.userId} />
                 </TabsContent>
                 <TabsContent className="px-6" value={ConsultationTimeTabs.UNAVAILABILITY.value}>
                     {/* <UnavailabilityTab /> */}
