@@ -1,8 +1,7 @@
-// features/admin/sms-templates/SmsMessageEdit.tsx
 import React, { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Eye } from "lucide-react";
+import { Eye, MessageSquare, MessagesSquare } from "lucide-react";
 import { SmsTemplateEditStore } from "./smstemplate_edit_store";
 import { SmsTemplateEditContext } from "./smstemplateedit_context";
 import { Button } from "@/ui/components/button";
@@ -10,8 +9,14 @@ import { Input } from "@/ui/components/input";
 import { Textarea } from "@/ui/components/textarea";
 import { Label } from "@/ui/components/label";
 import { SaveButton } from "@/features/shared/components/button/save-button";
-import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import {
+  AdminPageHeaderBar,
+  AdminTitleGroup,
+} from "@/features/shared/components/admin-containers/admin-page-header-container";
+import {
+  AdminPageCrumb,
+  AdminPageCrumbSeparator,
+} from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import {
   Select,
@@ -22,7 +27,7 @@ import {
 } from "@/ui/components/select/select";
 import { SmsUseCases, SmsStatuses } from "@/domain/sms/models/sms-model";
 import {
-  adminNotificationSmsTemplatesRoute
+  adminNotificationSmsTemplatesRoute,
 } from "@/features/shared/routes/admin-routes";
 
 export default function SmsMessageEdit() {
@@ -45,13 +50,27 @@ export default function SmsMessageEdit() {
             onSubmit={async (e) => {
               e.preventDefault();
               const success = await store.save();
-              if (success)
-                navigate(adminNotificationSmsTemplatesRoute);
+              if (success) navigate(adminNotificationSmsTemplatesRoute);
             }}
             className="h-full flex flex-col w-full"
           >
-            <AdminHeaderContainer>
-              <AdminPageTitle title="Edit SMS Template" />
+            {/* ✅ Header with Breadcrumbs */}
+            <AdminPageHeaderBar>
+              <AdminTitleGroup>
+                <AdminPageCrumb
+                  title="SMS Templates"
+                  variant="inactive"
+                  to={adminNotificationSmsTemplatesRoute}
+                  icon={MessagesSquare}
+                />
+                <AdminPageCrumbSeparator />
+                <AdminPageCrumb
+                  title="Edit Template"
+                  variant="active"
+                  icon={MessageSquare}
+                />
+              </AdminTitleGroup>
+
               <div className="flex items-center gap-3">
                 <Button
                   type="button"
@@ -71,8 +90,9 @@ export default function SmsMessageEdit() {
                   disabled={store.isSaving}
                 />
               </div>
-            </AdminHeaderContainer>
+            </AdminPageHeaderBar>
 
+            {/* ✅ Scrollable Content */}
             <AdminScrollableContainer className="flex-1 p-6">
               <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
                 {store.isLoading ? (
@@ -82,7 +102,7 @@ export default function SmsMessageEdit() {
                 ) : (
                   <>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      {/* Use Case */}
+                      {/* Use Case (Disabled Select) */}
                       <div className="space-y-2">
                         <Label>
                           Use Case <span className="text-destructive">*</span>
@@ -91,9 +111,12 @@ export default function SmsMessageEdit() {
                           {() => (
                             <Select
                               value={store.useCase}
-                              onValueChange={(value) => store.setField("useCase", value)}
+                              onValueChange={(value) =>
+                                store.setField("useCase", value)
+                              }
+                              disabled
                             >
-                              <SelectTrigger>
+                              <SelectTrigger disabled>
                                 <SelectValue placeholder="Select use case" />
                               </SelectTrigger>
                               <SelectContent>
@@ -113,7 +136,7 @@ export default function SmsMessageEdit() {
                         )}
                       </div>
 
-                      {/* Status */}
+                      {/* Status (Disabled Select) */}
                       <div className="space-y-2">
                         <Label>
                           Status <span className="text-destructive">*</span>
@@ -122,9 +145,12 @@ export default function SmsMessageEdit() {
                           {() => (
                             <Select
                               value={store.status}
-                              onValueChange={(value) => store.setField("status", value)}
+                              onValueChange={(value) =>
+                                store.setField("status", value)
+                              }
+                              disabled
                             >
-                              <SelectTrigger>
+                              <SelectTrigger disabled>
                                 <SelectValue placeholder="Select status" />
                               </SelectTrigger>
                               <SelectContent>
@@ -156,8 +182,6 @@ export default function SmsMessageEdit() {
                         }
                         placeholder="Enter variables like {{name}}, {{date}} separated by commas"
                       />
-                      <p className="text-sm text-muted-foreground mt-1">
-                      </p>
                     </div>
 
                     {/* Message */}
@@ -185,7 +209,7 @@ export default function SmsMessageEdit() {
               </div>
             </AdminScrollableContainer>
 
-            {/* Preview Modal */}
+            {/* ✅ Preview Modal */}
             {store.isPreviewOpen && (
               <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
                 <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">

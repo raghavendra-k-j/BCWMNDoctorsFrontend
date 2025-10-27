@@ -1,8 +1,7 @@
-// features/admin/whatsapp-templates/WhatsappMessageCreate.tsx
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Eye } from "lucide-react";
+import { Eye, MessageCircle, MessagesSquare } from "lucide-react";
 import { WhatsappCreateStore } from "./whatsapptemplatecreate_store";
 import { WhatsappCreateContext } from "./whatsapptemplatecreate_context";
 import { Button } from "@/ui/components/button";
@@ -10,8 +9,14 @@ import { Input } from "@/ui/components/input";
 import { Textarea } from "@/ui/components/textarea";
 import { Label } from "@/ui/components/label";
 import { SaveButton } from "@/features/shared/components/button/save-button";
-import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import {
+  AdminPageHeaderBar,
+  AdminTitleGroup,
+} from "@/features/shared/components/admin-containers/admin-page-header-container";
+import {
+  AdminPageCrumb,
+  AdminPageCrumbSeparator,
+} from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import {
   Select,
@@ -25,7 +30,7 @@ import {
   WhatsappStatuses,
 } from "@/domain/whatsapp/models/whatsapp-model";
 import {
-  adminNotificationswhattsappTemplatesRoute
+  adminNotificationswhattsappTemplatesRoute,
 } from "@/features/shared/routes/admin-routes";
 
 export default function WhatsappMessageCreate() {
@@ -40,13 +45,27 @@ export default function WhatsappMessageCreate() {
             onSubmit={async (e) => {
               e.preventDefault();
               const success = await store.save();
-              if (success)
-                navigate(adminNotificationswhattsappTemplatesRoute);
+              if (success) navigate(adminNotificationswhattsappTemplatesRoute);
             }}
             className="h-full flex flex-col w-full"
           >
-            <AdminHeaderContainer>
-              <AdminPageTitle title="New WhatsApp Template" />
+            {/* ✅ Header with Breadcrumbs */}
+            <AdminPageHeaderBar>
+              <AdminTitleGroup>
+                <AdminPageCrumb
+                  title="WhatsApp Templates"
+                  variant="inactive"
+                  to={adminNotificationswhattsappTemplatesRoute}
+                  icon={MessagesSquare}
+                />
+                <AdminPageCrumbSeparator />
+                <AdminPageCrumb
+                  title="New Template"
+                  variant="active"
+                  icon={MessageCircle}
+                />
+              </AdminTitleGroup>
+
               <div className="flex items-center gap-3">
                 <Button
                   type="button"
@@ -66,8 +85,9 @@ export default function WhatsappMessageCreate() {
                   disabled={store.isLoading}
                 />
               </div>
-            </AdminHeaderContainer>
+            </AdminPageHeaderBar>
 
+            {/* ✅ Scrollable Content */}
             <AdminScrollableContainer className="flex-1 p-6">
               <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -80,7 +100,9 @@ export default function WhatsappMessageCreate() {
                       {() => (
                         <Select
                           value={store.useCase}
-                          onValueChange={(value) => store.setField("useCase", value)}
+                          onValueChange={(value) =>
+                            store.setField("useCase", value)
+                          }
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select use case" />
@@ -111,7 +133,9 @@ export default function WhatsappMessageCreate() {
                       {() => (
                         <Select
                           value={store.status}
-                          onValueChange={(value) => store.setField("status", value)}
+                          onValueChange={(value) =>
+                            store.setField("status", value)
+                          }
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select status" />
@@ -145,7 +169,6 @@ export default function WhatsappMessageCreate() {
                     }
                     placeholder="Enter variables like {{name}}, {{date}} separated by commas"
                   />
-
                 </div>
 
                 {/* Message */}
@@ -170,16 +193,21 @@ export default function WhatsappMessageCreate() {
               </div>
             </AdminScrollableContainer>
 
-            {/* Preview Modal */}
+            {/* ✅ Preview Modal */}
             {store.isPreviewOpen && (
               <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
                 <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
-                  <h2 className="text-lg font-semibold mb-3">WhatsApp Preview</h2>
+                  <h2 className="text-lg font-semibold mb-3">
+                    WhatsApp Preview
+                  </h2>
                   <div className="text-gray-700 whitespace-pre-wrap border p-4 rounded-md bg-gray-50">
                     {store.message}
                   </div>
                   <div className="mt-6 flex justify-end">
-                    <Button onClick={() => store.closePreview()} variant="outline">
+                    <Button
+                      onClick={() => store.closePreview()}
+                      variant="outline"
+                    >
                       Close
                     </Button>
                   </div>

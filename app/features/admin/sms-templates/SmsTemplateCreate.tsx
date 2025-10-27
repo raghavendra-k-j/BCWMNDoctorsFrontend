@@ -1,8 +1,7 @@
-// features/admin/sms-templates/SmsTemplateCreate.tsx
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Eye } from "lucide-react";
+import { Eye, MessageSquare, MessagesSquare } from "lucide-react";
 import { SmsTemplateContext } from "./smstemplatecreate_context";
 import { SmsTemplateStore } from "./smstemplatecreate_store";
 import { Button } from "@/ui/components/button";
@@ -10,8 +9,14 @@ import { Input } from "@/ui/components/input";
 import { Textarea } from "@/ui/components/textarea";
 import { Label } from "@/ui/components/label";
 import { SaveButton } from "@/features/shared/components/button/save-button";
-import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import {
+  AdminPageHeaderBar,
+  AdminTitleGroup,
+} from "@/features/shared/components/admin-containers/admin-page-header-container";
+import {
+  AdminPageCrumb,
+  AdminPageCrumbSeparator,
+} from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import {
   Select,
@@ -22,7 +27,7 @@ import {
 } from "@/ui/components/select/select";
 import { SmsUseCases, SmsStatuses } from "@/domain/sms/models/sms-model";
 import {
-  adminNotificationSmsTemplatesRoute
+  adminNotificationSmsTemplatesRoute,
 } from "@/features/shared/routes/admin-routes";
 
 export default function SmsTemplateCreate() {
@@ -42,8 +47,23 @@ export default function SmsTemplateCreate() {
             }}
             className="h-full flex flex-col w-full"
           >
-            <AdminHeaderContainer>
-              <AdminPageTitle title="New SMS Template" />
+            {/* ✅ Header with Breadcrumbs */}
+            <AdminPageHeaderBar>
+              <AdminTitleGroup>
+                <AdminPageCrumb
+                  title="SMS Templates"
+                  variant="inactive"
+                  to={adminNotificationSmsTemplatesRoute}
+                  icon={MessagesSquare}
+                />
+                <AdminPageCrumbSeparator />
+                <AdminPageCrumb
+                  title="New Template"
+                  variant="active"
+                  icon={MessageSquare}
+                />
+              </AdminTitleGroup>
+
               <div className="flex items-center gap-3">
                 <Button
                   type="button"
@@ -63,8 +83,9 @@ export default function SmsTemplateCreate() {
                   disabled={store.isLoading}
                 />
               </div>
-            </AdminHeaderContainer>
+            </AdminPageHeaderBar>
 
+            {/* ✅ Scrollable Content */}
             <AdminScrollableContainer className="flex-1 p-6">
               <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -77,7 +98,9 @@ export default function SmsTemplateCreate() {
                       {() => (
                         <Select
                           value={store.formData.useCase}
-                          onValueChange={(value) => store.setField("useCase", value)}
+                          onValueChange={(value) =>
+                            store.setField("useCase", value)
+                          }
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select use case" />
@@ -108,7 +131,9 @@ export default function SmsTemplateCreate() {
                       {() => (
                         <Select
                           value={store.formData.status}
-                          onValueChange={(value) => store.setField("status", value)}
+                          onValueChange={(value) =>
+                            store.setField("status", value)
+                          }
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select status" />
@@ -167,7 +192,7 @@ export default function SmsTemplateCreate() {
               </div>
             </AdminScrollableContainer>
 
-            {/* Preview Modal */}
+            {/* ✅ Preview Modal */}
             {store.isPreviewOpen && (
               <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
                 <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
