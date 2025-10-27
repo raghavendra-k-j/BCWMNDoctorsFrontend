@@ -1,12 +1,10 @@
 import { createContext, useContext } from "react";
-import { PatientAppointmentsStore } from "./store";
+import { AppointmentStore } from "./store";
 
-export const PatientAppointmentsContext = createContext<PatientAppointmentsStore | null>(null);
+export const AppointmentContext = createContext<AppointmentStore | null>(null);
 
-export const usePatientAppointmentsStore = () => {
-    const store = useContext(PatientAppointmentsContext);
-    if (!store) {
-        throw new Error("usePatientAppointmentsStore must be used within a PatientAppointmentsContext.Provider");
-    }
-    return store;
+export const useAppointmentStore = (): AppointmentStore => {
+  const store = useContext(AppointmentContext);
+  if (!store) throw new Error("AppointmentContext not found");
+  return store;
 };

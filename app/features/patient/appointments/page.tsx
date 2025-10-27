@@ -1,17 +1,27 @@
-import React from "react";
-import { PatientAppointmentsContext } from "./context";
-import { PatientAppointmentsStore } from "./store";
+import { useRef, useEffect } from "react";
+import { AppointmentContext } from "./context";
+import { AppointmentStore } from "./store";
+import { AppointmentHeader } from "./header";
+import { AppointmentsTable } from "./appointments-table";
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 
 export default function PatientAppointmentsPage() {
-    const storeRef = React.useRef<PatientAppointmentsStore | null>(null);
+  const storeRef = useRef<AppointmentStore | null>(null);
+  if (!storeRef.current) storeRef.current = new AppointmentStore();
 
-    if (!storeRef.current) {
-        storeRef.current = new PatientAppointmentsStore();
-    }
+  useEffect(() => {
+    storeRef.current!.loadAppointments();
+  }, []);
 
-    return (
-        <PatientAppointmentsContext.Provider value={storeRef.current}>
-            <div>Patient Appointments Page</div>
-        </PatientAppointmentsContext.Provider>
-    );
+  return (
+    <AppointmentContext.Provider value={storeRef.current}>
+      <AdminFixedMain>
+        <AppointmentHeader />
+        <AdminDataTableContainer>
+          <AppointmentsTable />
+        </AdminDataTableContainer>
+      </AdminFixedMain>
+    </AppointmentContext.Provider>
+  );
 }

@@ -1,25 +1,23 @@
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import { PatientLabRecordsContext } from "./context";
 import { PatientLabRecordsStore } from "./store";
+import LabRecords from "./labrecords";
 
 export default function PatientLabRecordsPage() {
-    const storeRef = useRef<PatientLabRecordsStore | null>(null);
+  const storeRef = useRef<PatientLabRecordsStore | null>(null);
 
-    if (!storeRef.current) {
-        storeRef.current = new PatientLabRecordsStore();
-    }
+  if (!storeRef.current) {
+    storeRef.current = new PatientLabRecordsStore();
+  }
 
-    return (
-        <PatientLabRecordsContext.Provider value={storeRef.current}>
-            <PageInner />
-        </PatientLabRecordsContext.Provider>
-    );
-}
+  // Load records once on mount
+  useEffect(() => {
+    storeRef.current!.loadRecords();
+  }, []);
 
-function PageInner() {
-    return (
-        <div>
-            Patient Lab Records Page
-        </div>
-    );
+  return (
+    <PatientLabRecordsContext.Provider value={storeRef.current}>
+      <LabRecords />
+    </PatientLabRecordsContext.Provider>
+  );
 }
