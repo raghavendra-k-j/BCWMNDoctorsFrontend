@@ -1,9 +1,9 @@
 import { useRef } from "react";
 import { Outlet } from "react-router";
 import { SessionProvider } from "../session/provider";
+import type { Route } from "./+types/shell";
 import { AppContext } from "./context";
 import { AppStore } from "./store";
-import type { Route } from "./+types/shell";
 
 export async function clientLoader(props: Route.LoaderArgs) {
     return null;

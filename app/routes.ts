@@ -8,18 +8,6 @@ import { type RouteConfig, index, layout, route } from "@react-router/dev/routes
 // Site routes
 const siteRoutes = [
     index("./features/site/home/page.tsx"),
-    route("doctors", "./features/site/doctors/page.tsx"),
-    route("doctors-list-2", "./features/site/doctorslist/page.tsx"),
-    route("design", "./features/design/shell/shell.tsx", [
-        route("button", "./features/design/button/page.tsx"),
-        route("input", "./features/design/input/page.tsx"),
-        route("button-group", "./features/design/button-group/page.tsx"),
-        route("input-group", "./features/design/input-group/page.tsx"),
-        route("select-list", "./features/design/select-list/page.tsx"),
-        route("radio-checkbox", "./features/design/radio-checkbox/page.tsx"),
-        route("mobx-example", "./features/design/mobx-example/page.tsx")
-    ]),
-    route("rkj-learning", "./features/rkj-learning/page.tsx")
 ];
 
 // Auth routes
@@ -115,14 +103,6 @@ const adminFacilityRoutes = [
     route("my-availability", "./features/admin/my-availability/page.tsx")
 ];
 
-const adminSettingsRoutes = [
-    route("settings", "./features/admin/settings/shell.tsx", [
-        index("./features/admin/settings/redirect.tsx"),
-        route("general", "./features/admin/general-settings/page.tsx"),
-        route("notification-templates", "./features/admin/notification-templates/page.tsx")
-    ])
-];
-
 
 // Combined admin routes
 const adminRoutes = [
@@ -133,7 +113,6 @@ const adminRoutes = [
         ...adminPatientRoutes,
         ...adminNotificationRoutes,
         ...adminFacilityRoutes,
-        ...adminSettingsRoutes,
     ])
 ];
 
