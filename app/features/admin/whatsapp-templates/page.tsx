@@ -13,6 +13,7 @@ import { Edit, Trash2, Eye } from "lucide-react";
 import { WhatsappMessageContext, useWhatsappMessageStore } from "./context";
 import { WhatsappMessageStore } from "./store";
 import { Header } from "./header";
+import { formatDate } from "@/core/utils/date-fmt";
 
 export default function WhatsappMessagePage() {
   const navigate = useNavigate();
@@ -77,7 +78,7 @@ function MessagesTable() {
         id: "updatedAt",
         headerRenderFn: () => "Last Modified",
         cellRenderFn: (m: any) => (
-          <TwoColCell primaryText={m.updatedAt} secondaryText={`by ${m.updatedBy}`} />
+          <TwoColCell primaryText={formatDate(m.updatedAt)}  />
         ),
       },
       {

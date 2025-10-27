@@ -19,10 +19,10 @@ const WhatsAppConfigurationForm: React.FC = observer(() => {
   };
 
   const formFields = [
-    { id: 'provider' as const, label: 'Provider', placeholder: 'e.g., Twilio' },
-    { id: 'apiToken' as const, label: 'API Token', placeholder: 'API token here' },
-    { id: 'senderNumber' as const, label: 'Sender Number', placeholder: '+1234567890' },
-    { id: 'testRecipientNumber' as const, label: 'Test Recipient Number', placeholder: '+0987654321' },
+    { id: 'provider' as const, label: 'Provider', placeholder: 'Enter your Whatssapp Provider name' },
+    { id: 'apiToken' as const, label: 'API Token', placeholder: 'Enter your API Key' },
+    { id: 'senderNumber' as const, label: 'Sender Number', placeholder: 'Enter your sender phone number' },
+    { id: 'testRecipientNumber' as const, label: 'Test Recipient Number', placeholder: 'Enter your recivers phoner number' },
   ];
 
   return (

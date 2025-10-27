@@ -1,5 +1,3 @@
-// src/domain/email-config-setting/models/email-config-model.ts
-
 export type EncryptionType = "SSL" | "TLS" | "None";
 
 export interface EmailConfig {
@@ -10,3 +8,12 @@ export interface EmailConfig {
   password: string;
   encryption: EncryptionType;
 }
+
+export const initialEmailConfig: EmailConfig = {
+  host: "",
+  port: "587",
+  email: "",
+  username: "",
+  password: "",
+  encryption: "TLS",
+};

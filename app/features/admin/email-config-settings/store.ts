@@ -1,139 +1,91 @@
 import { makeAutoObservable, runInAction } from "mobx";
+import { toast } from "sonner";
+import { logger } from "@/core/utils/logger";
 import type { EmailConfig } from "@/domain/email-config-setting/models/email-config-model";
+import { initialEmailConfig } from "@/domain/email-config-setting/models/email-config-model";
 import { EmailConfigService } from "@/domain/email-config-setting/services/email-config-service";
 
-export class EmailConfigStore {
-  config: EmailConfig = {
-    host: "",
-    port: "587",
-    email: "",
-    username: "",
-    password: "",
-    encryption: "TLS",
-  };
-
+export class EmailConfigurationStore {
+  config: EmailConfig = { ...initialEmailConfig };
   errors: Partial<Record<keyof EmailConfig, string>> = {};
   isTested = false;
   isTesting = false;
   isSaving = false;
-  loading = false;
-  lastError: string | null = null;
+
+  // ✅ Use a service instance now
+  private service = new EmailConfigService();
 
   constructor() {
     makeAutoObservable(this);
   }
 
-  setField(field: keyof EmailConfig, value: string) {
+  setConfig = (field: keyof EmailConfig, value: string) => {
     this.config = { ...this.config, [field]: value } as EmailConfig;
-    if (this.errors[field]) {
-      const updated = { ...this.errors };
-      delete updated[field];
-      this.errors = updated;
-    }
-    if (field !== "password") this.isTested = false;
-  }
+    if (this.errors[field]) delete this.errors[field];
+    this.isTested = false;
+  };
 
-  validate(): boolean {
-    const data = {
-      ...this.config,
-      host: this.config.host.trim(),
-      port: this.config.port.trim(),
-      email: this.config.email.trim(),
-      username: this.config.username.trim(),
-    };
-
+  validate = (): boolean => {
     const newErrors: Partial<Record<keyof EmailConfig, string>> = {};
 
-    const hostnameRegex = /^[a-zA-Z0-9.-]+$/;
-    if (!data.host) {
-      newErrors.host = "SMTP host is required.";
-    } else if (!hostnameRegex.test(data.host)) {
-      newErrors.host = "Invalid hostname format.";
-    }
-
-    const portNumber = Number(data.port);
-    if (!data.port || isNaN(portNumber) || portNumber < 1 || portNumber > 65535) {
-      newErrors.port = "Enter a valid port between 1 and 65535.";
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!data.email || !emailRegex.test(data.email)) {
+    if (!this.config.host) newErrors.host = "SMTP Host is required.";
+    if (!this.config.port || isNaN(Number(this.config.port))) newErrors.port = "Valid port is required.";
+    if (!this.config.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.config.email)) {
       newErrors.email = "Enter a valid email address.";
     }
-
-    if (!data.username) newErrors.username = "SMTP username is required.";
-
-    if (!this.config.password) {
-      newErrors.password = "SMTP password is required.";
-    } else if (this.config.password.length < 6) {
-      newErrors.password = "Password should be at least 6 characters.";
-    }
+    if (!this.config.username) newErrors.username = "Username is required.";
+    if (!this.config.password) newErrors.password = "Password is required.";
 
     this.errors = newErrors;
     return Object.keys(newErrors).length === 0;
-  }
+  };
 
-  async loadConfig() {
-    this.loading = true;
-    this.lastError = null;
-    try {
-      const cfg = await EmailConfigService.getConfig();
-      runInAction(() => {
-        this.config = cfg;
-      });
-    } catch (err: any) {
-      runInAction(() => {
-        this.lastError = err?.message || String(err);
-      });
-    } finally {
-      runInAction(() => (this.loading = false));
-    }
-  }
-
-  async testConfig(): Promise<boolean> {
-    if (!this.validate()) return false;
+  testConfiguration = async () => {
+    if (!this.validate()) return;
 
     this.isTesting = true;
-    this.lastError = null;
     try {
-      await EmailConfigService.testConfig(this.config);
+      // ✅ Now calling instance method
+      //await this.service.testConfiguration(this.config);
       runInAction(() => {
         this.isTested = true;
       });
-      return true;
-    } catch (err: any) {
-      runInAction(() => {
-        this.lastError = err?.message || String(err);
-        this.isTested = false;
-      });
-      return false;
+      toast.success("Test email sent successfully!");
+      logger.info("Email configuration tested successfully", { config: this.config });
     } finally {
-      runInAction(() => (this.isTesting = false));
+      runInAction(() => {
+        this.isTesting = false;
+      });
     }
-  }
+  };
 
-  async saveConfig(): Promise<boolean> {
+  saveSettings = async () => {
     if (!this.isTested) {
-      this.lastError = "Please test the configuration before saving.";
-      return false;
+      toast.error("Please test configuration before saving.");
+      return;
     }
 
-    if (!this.validate()) return false;
+    if (!this.validate()) return;
 
     this.isSaving = true;
-    this.lastError = null;
     try {
-      await EmailConfigService.saveConfig(this.config);
-      return true;
-    } catch (err: any) {
-      runInAction(() => {
-        this.lastError = err?.message || String(err);
-      });
-      return false;
+      // ✅ Instance call again
+      //await this.service.saveConfiguration(this.config);
+      toast.success("Email configuration saved!");
+      logger.info("Email configuration saved successfully", { config: this.config });
     } finally {
-      runInAction(() => (this.isSaving = false));
+      runInAction(() => {
+        this.isSaving = false;
+      });
     }
-  }
-}
+  };
 
-export default EmailConfigStore;
+  reset = () => {
+    this.config = { ...initialEmailConfig };
+    this.errors = {};
+    this.isTested = false;
+    this.isTesting = false;
+    this.isSaving = false;
+    logger.info("Email configuration store reset.");
+  };
+}

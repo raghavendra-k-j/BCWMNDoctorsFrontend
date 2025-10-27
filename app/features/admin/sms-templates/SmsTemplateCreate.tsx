@@ -1,8 +1,7 @@
-// features/admin/sms-templates/SmsTemplateCreate.tsx
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Eye,ChevronDown } from "lucide-react";
+import { Eye, MessageSquare, MessagesSquare } from "lucide-react";
 import { SmsTemplateContext } from "./smstemplatecreate_context";
 import { SmsTemplateStore } from "./smstemplatecreate_store";
 import { Button } from "@/ui/components/button";
@@ -10,16 +9,26 @@ import { Input } from "@/ui/components/input";
 import { Textarea } from "@/ui/components/textarea";
 import { Label } from "@/ui/components/label";
 import { SaveButton } from "@/features/shared/components/button/save-button";
-import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import {
+  AdminPageHeaderBar,
+  AdminTitleGroup,
+} from "@/features/shared/components/admin-containers/admin-page-header-container";
+import {
+  AdminPageCrumb,
+  AdminPageCrumbSeparator,
+} from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/ui/components/dropdown-menu";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/components/select/select";
 import { SmsUseCases, SmsStatuses } from "@/domain/sms/models/sms-model";
+import {
+  adminNotificationSmsTemplatesRoute,
+} from "@/features/shared/routes/admin-routes";
 
 export default function SmsTemplateCreate() {
   const navigate = useNavigate();
@@ -33,13 +42,28 @@ export default function SmsTemplateCreate() {
             onSubmit={(e) => {
               e.preventDefault();
               store.handleSubmit(() =>
-                navigate("/notification-settings/sms/templates")
+                navigate(adminNotificationSmsTemplatesRoute)
               );
             }}
             className="h-full flex flex-col w-full"
           >
-            <AdminHeaderContainer>
-              <AdminPageTitle title="New SMS Template" />
+            {/* ✅ Header with Breadcrumbs */}
+            <AdminPageHeaderBar>
+              <AdminTitleGroup>
+                <AdminPageCrumb
+                  title="SMS Templates"
+                  variant="inactive"
+                  to={adminNotificationSmsTemplatesRoute}
+                  icon={MessagesSquare}
+                />
+                <AdminPageCrumbSeparator />
+                <AdminPageCrumb
+                  title="New Template"
+                  variant="active"
+                  icon={MessageSquare}
+                />
+              </AdminTitleGroup>
+
               <div className="flex items-center gap-3">
                 <Button
                   type="button"
@@ -59,43 +83,38 @@ export default function SmsTemplateCreate() {
                   disabled={store.isLoading}
                 />
               </div>
-            </AdminHeaderContainer>
+            </AdminPageHeaderBar>
 
+            {/* ✅ Scrollable Content */}
             <AdminScrollableContainer className="flex-1 p-6">
               <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Use Case */}
-                  <div>
+                  <div className="space-y-2">
                     <Label>
                       Use Case <span className="text-destructive">*</span>
                     </Label>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="w-full justify-between"
+                    <Observer>
+                      {() => (
+                        <Select
+                          value={store.formData.useCase}
+                          onValueChange={(value) =>
+                            store.setField("useCase", value)
+                          }
                         >
-                          {store.formData.useCase
-                            ? SmsUseCases.find(
-                                (uc) => uc.value === store.formData.useCase
-                              )?.label
-                            : "Select use case"}
-                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        {SmsUseCases.map((uc) => (
-                          <DropdownMenuItem
-                            key={uc.value}
-                            onClick={() => store.setField("useCase", uc.value)}
-                          >
-                            {uc.label}
-                            
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select use case" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {SmsUseCases.map((uc) => (
+                              <SelectItem key={uc.value} value={uc.value}>
+                                {uc.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </Observer>
                     {store.errors.useCase && (
                       <p className="text-sm text-destructive mt-1">
                         {store.errors.useCase}
@@ -104,36 +123,31 @@ export default function SmsTemplateCreate() {
                   </div>
 
                   {/* Status */}
-                  <div>
+                  <div className="space-y-2">
                     <Label>
                       Status <span className="text-destructive">*</span>
                     </Label>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="w-full justify-between"
+                    <Observer>
+                      {() => (
+                        <Select
+                          value={store.formData.status}
+                          onValueChange={(value) =>
+                            store.setField("status", value)
+                          }
                         >
-                          {store.formData.status
-                            ? SmsStatuses.find(
-                                (s) => s.value === store.formData.status
-                              )?.label
-                            : "Select status"}
-                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        {SmsStatuses.map((s) => (
-                          <DropdownMenuItem
-                            key={s.value}
-                            onClick={() => store.setField("status", s.value)}
-                          >
-                            {s.label}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {SmsStatuses.map((s) => (
+                              <SelectItem key={s.value} value={s.value}>
+                                {s.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </Observer>
                     {store.errors.status && (
                       <p className="text-sm text-destructive mt-1">
                         {store.errors.status}
@@ -143,7 +157,7 @@ export default function SmsTemplateCreate() {
                 </div>
 
                 {/* Variables */}
-                <div>
+                <div className="space-y-2">
                   <Label>Variables</Label>
                   <Input
                     type="text"
@@ -154,13 +168,10 @@ export default function SmsTemplateCreate() {
                     }
                     placeholder="Enter variables like {{name}}, {{date}} separated by commas"
                   />
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Example: {"{{name}}"}, {"{{appointment_date}}"}
-                  </p>
                 </div>
 
                 {/* Message */}
-                <div>
+                <div className="space-y-2">
                   <Label>
                     Message <span className="text-destructive">*</span>
                   </Label>
@@ -170,6 +181,7 @@ export default function SmsTemplateCreate() {
                     onChange={(e) => store.setField("message", e.target.value)}
                     onBlur={() => store.setTouched("message")}
                     placeholder="Enter SMS message"
+                    className="min-h-32"
                   />
                   {store.errors.message && (
                     <p className="text-sm text-destructive mt-1">
@@ -180,7 +192,7 @@ export default function SmsTemplateCreate() {
               </div>
             </AdminScrollableContainer>
 
-            {/* Preview Modal */}
+            {/* ✅ Preview Modal */}
             {store.isPreviewOpen && (
               <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
                 <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">

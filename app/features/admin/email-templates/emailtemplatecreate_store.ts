@@ -1,5 +1,7 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import { toast } from "sonner";
+import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 
 export class EmailTemplateCreateStore {
   subject = "";
@@ -26,11 +28,13 @@ export class EmailTemplateCreateStore {
     if (this.touched[name as keyof typeof this.touched]) {
       this.errors[name] = this.validateField(name, value);
     }
+    logger.info("Field updated", { field: name, value });
   }
 
   blurField(name: string, value: string) {
     this.touched[name as keyof typeof this.touched] = true;
     this.errors[name] = this.validateField(name, value);
+    logger.info("Field blurred and validated", { field: name, value, error: this.errors[name] });
   }
 
   validateField(name: string, value: string): string {
@@ -61,17 +65,24 @@ export class EmailTemplateCreateStore {
       body: this.validateField("body", this.body),
     };
     runInAction(() => (this.errors = newErrors));
-    return !Object.values(newErrors).some((e) => e);
+
+    const isValid = !Object.values(newErrors).some((e) => e);
+    if (!isValid) {
+      logger.warn("Email template form validation failed", { errors: newErrors });
+    }
+    return isValid;
   }
 
   async save(): Promise<boolean> {
     this.touched = { subject: true, useCase: true, status: true, body: true };
+
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before submitting");
       return false;
     }
 
-    this.isLoading = true;
+    runInAction(() => (this.isLoading = true));
+
     try {
       const response = await fetch("/api/email-templates", {
         method: "POST",
@@ -91,9 +102,17 @@ export class EmailTemplateCreateStore {
       }
 
       toast.success("Email template created successfully");
+      logger.info("Email template created successfully", {
+        subject: this.subject,
+        useCase: this.useCase,
+        status: this.status,
+      });
+
       return true;
     } catch (err: any) {
-      toast.error(err.message || "Failed to create template");
+      const appError = AppError.fromAny(err);
+      toast.error(appError.message || "Failed to create template");
+      logger.error("Failed to create email template", appError);
       return false;
     } finally {
       runInAction(() => (this.isLoading = false));
@@ -102,15 +121,25 @@ export class EmailTemplateCreateStore {
 
   previewTemplate(): boolean {
     this.touched = { subject: true, useCase: true, status: true, body: true };
+
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before previewing");
+      logger.warn("Cannot preview email template: validation failed", { errors: this.errors });
       return false;
     }
-    this.isPreviewOpen = true;
+
+    runInAction(() => (this.isPreviewOpen = true));
+    logger.info("Email template preview opened", {
+      subject: this.subject,
+      useCase: this.useCase,
+      status: this.status,
+    });
+
     return true;
   }
 
   closePreview() {
-    this.isPreviewOpen = false;
+    runInAction(() => (this.isPreviewOpen = false));
+    logger.info("Email template preview closed");
   }
 }

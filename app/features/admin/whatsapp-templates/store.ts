@@ -1,5 +1,6 @@
-import { makeAutoObservable } from "mobx";
+import { makeAutoObservable, runInAction } from "mobx";
 import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 import type { WhatsappMessage } from "@/domain/whatsapp/models/whatsapp-message";
 import {
   WhatsappMessageService,
@@ -11,6 +12,7 @@ import {
   adminNotificationsWhatsappTemplatesEditRoute,
 } from "@/features/shared/routes/admin-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
+import { DataState } from "@/ui/utils/data-state";
 
 export class WhatsappMessageStore {
   private service = new WhatsappMessageService();
@@ -23,30 +25,21 @@ export class WhatsappMessageStore {
   currentPage = 1;
   pageSize = 10;
 
-  messageListState = {
-    isInit: false,
-    isLoading: false,
-    isLoaded: false,
-    isError: false,
-    error: null as AppError | null,
-  };
+  messageListState = DataState.init<WhatsappMessage[]>();
 
   constructor(navigate?: (path: string) => void) {
     makeAutoObservable(this);
-    // Provide a safe default no-op navigate so the store can be constructed
-    // without a router in tests or other environments.
     this.navigate = navigate || (() => {});
   }
 
   async loadMessagesList() {
+    runInAction(() => {
+      this.messageListState = DataState.loading();
+    });
+
     try {
-      this.messageListState.isLoading = true;
-      this.messageListState.isError = false;
-
-      const result = await this.service.fetchMessages();
-      if (result.isError()) throw result.getError();
-
-      let data = result.getData() || [];
+      const messages = await this.service.fetchMessages();
+      let data = messages;
 
       if (this.useCase?.value) {
         data = data.filter((m) => m.useCase?.value === this.useCase?.value);
@@ -62,13 +55,18 @@ export class WhatsappMessageStore {
         );
       }
 
-      this.messagesList = data;
-      this.messageListState.isLoaded = true;
-    } catch (e) {
-      this.messageListState.isError = true;
-      this.messageListState.error = AppError.fromAny(e);
-    } finally {
-      this.messageListState.isLoading = false;
+      runInAction(() => {
+        this.messagesList = data;
+        this.messageListState = DataState.data(data);
+      });
+
+      logger.info("Whatsapp messages loaded successfully", { count: data.length });
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      logger.error("Failed to load Whatsapp messages", error);
+      runInAction(() => {
+        this.messageListState = DataState.error(appError);
+      });
     }
   }
 
@@ -95,19 +93,17 @@ export class WhatsappMessageStore {
     this.pageSize = size;
   }
 
-  // ✅ Updated navigation methods using route constants and injected navigation
   navigateToCreateMessage() {
+    logger.info("Navigating to create new Whatsapp message");
     this.navigate(adminNotificationsWhatsappTemplatesNewRoute);
   }
 
   navigateToEditMessage(id: number) {
+    logger.info(`Navigating to edit Whatsapp message with id: ${id}`);
     this.navigate(
-      replaceRouteParams(adminNotificationsWhatsappTemplatesEditRoute, {
-        templateId: id.toString(),
-      })
+      replaceRouteParams(adminNotificationsWhatsappTemplatesEditRoute, { templateId: id.toString() })
     );
   }
 }
 
-// ✅ Re-export for Header & Filters
 export { WhatsappUseCases, WhatsappStatuses };

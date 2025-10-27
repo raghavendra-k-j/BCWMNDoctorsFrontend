@@ -1,6 +1,8 @@
 // features/admin/whatsapp-templates/whatsapptemplateedit_store.ts
 import { makeAutoObservable, runInAction } from "mobx";
 import { toast } from "sonner";
+import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 import {
   getWhatsappTemplate,
   updateWhatsappTemplate,
@@ -25,7 +27,8 @@ export class WhatsappEditStore {
   /** Load existing WhatsApp template data */
   async loadTemplate() {
     if (!this.id) return;
-    this.isLoading = true;
+
+    runInAction(() => (this.isLoading = true));
     try {
       const data = await getWhatsappTemplate(this.id);
       runInAction(() => {
@@ -34,8 +37,12 @@ export class WhatsappEditStore {
         this.message = data.message || "";
         this.customVariables = data.customVariables || "";
       });
-    } catch (err) {
-      toast.error("Failed to load template");
+
+      logger.info("WhatsApp template loaded successfully", { id: this.id });
+    } catch (error: any) {
+      const appError = AppError.fromAny(error);
+      toast.error(appError.message || "Failed to load template");
+      logger.error("Failed to load WhatsApp template", appError);
     } finally {
       runInAction(() => (this.isLoading = false));
     }
@@ -44,6 +51,7 @@ export class WhatsappEditStore {
   /** Set field value directly */
   setField(name: string, value: string) {
     (this as any)[name] = value;
+    logger.info("Field updated", { field: name, value });
   }
 
   /** Validate individual fields */
@@ -70,8 +78,16 @@ export class WhatsappEditStore {
       status: this.validateField("status", this.status),
       message: this.validateField("message", this.message),
     };
+
     runInAction(() => (this.errors = newErrors));
-    return !Object.values(newErrors).some((e) => e);
+
+    const isValid = !Object.values(newErrors).some((e) => e);
+
+    if (!isValid) {
+      logger.warn("WhatsApp template form validation failed", { errors: newErrors });
+    }
+
+    return isValid;
   }
 
   /** Field blur handler */
@@ -81,17 +97,20 @@ export class WhatsappEditStore {
       if (error) this.errors[name] = error;
       else delete this.errors[name];
     });
+    logger.info("Field blurred and validated", { field: name, value, error });
   }
 
   /** Save template changes */
   async save(): Promise<boolean> {
     if (!this.id) return false;
+
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before submitting");
       return false;
     }
 
-    this.isLoading = true;
+    runInAction(() => (this.isLoading = true));
+
     try {
       const payload: WhatsappTemplate = {
         useCase: this.useCase,
@@ -99,11 +118,16 @@ export class WhatsappEditStore {
         message: this.message,
         customVariables: this.customVariables,
       };
+
       await updateWhatsappTemplate(this.id, payload);
       toast.success("Template updated successfully");
+      logger.info("WhatsApp template updated successfully", { id: this.id, payload });
+
       return true;
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update template");
+    } catch (error: any) {
+      const appError = AppError.fromAny(error);
+      toast.error(appError.message || "Failed to update template");
+      logger.error("Failed to update WhatsApp template", appError);
       return false;
     } finally {
       runInAction(() => (this.isLoading = false));
@@ -113,13 +137,22 @@ export class WhatsappEditStore {
   previewTemplate(): boolean {
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before previewing");
+      logger.warn("Cannot preview WhatsApp template: validation failed", { errors: this.errors });
       return false;
     }
-    this.isPreviewOpen = true;
+
+    runInAction(() => (this.isPreviewOpen = true));
+    logger.info("WhatsApp template preview opened", {
+      useCase: this.useCase,
+      status: this.status,
+      message: this.message,
+    });
+
     return true;
   }
 
   closePreview() {
-    this.isPreviewOpen = false;
+    runInAction(() => (this.isPreviewOpen = false));
+    logger.info("WhatsApp template preview closed");
   }
 }

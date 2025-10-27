@@ -29,7 +29,7 @@ export class SmsTemplateService {
       {
         id: 2,
         useCase: SmsUseCases[2],
-        message: "Your Bible class starts at 10 AM tomorrow.",
+        message: "Thank you for registerating with us ",
         status: SmsStatuses[1],
         updatedAt: "2025-10-14",
         updatedBy: "John Doe",

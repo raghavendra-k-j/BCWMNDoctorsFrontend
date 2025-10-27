@@ -1,6 +1,8 @@
 // features/admin/whatsapp-templates/whatsappcreate_store.ts
 import { makeAutoObservable, runInAction } from "mobx";
 import { toast } from "sonner";
+import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 import { createWhatsappTemplate } from "@/domain/whatsapp/services/whatsapp-create-edit-service";
 import type { WhatsappTemplate } from "@/domain/whatsapp/models/whatsapp-model";
 
@@ -24,14 +26,19 @@ export class WhatsappCreateStore {
 
   setField(name: string, value: string) {
     (this as any)[name] = value;
+
     if (this.touched[name as keyof typeof this.touched]) {
       this.errors[name] = this.validateField(name, value);
     }
+
+    logger.info("Field updated", { field: name, value });
   }
 
   blurField(name: string, value: string) {
     this.touched[name as keyof typeof this.touched] = true;
     this.errors[name] = this.validateField(name, value);
+
+    logger.info("Field blurred and validated", { field: name, value, error: this.errors[name] });
   }
 
   validateField(name: string, value: string): string {
@@ -55,18 +62,32 @@ export class WhatsappCreateStore {
       status: this.validateField("status", this.status),
       message: this.validateField("message", this.message),
     };
-    runInAction(() => (this.errors = newErrors));
-    return !Object.values(newErrors).some((e) => e);
+
+    runInAction(() => {
+      this.errors = newErrors;
+    });
+
+    const isValid = !Object.values(newErrors).some((e) => e);
+
+    if (!isValid) {
+      logger.warn("WhatsApp template form validation failed", { errors: newErrors });
+    }
+
+    return isValid;
   }
 
   async save(): Promise<boolean> {
     this.touched = { useCase: true, status: true, message: true };
+
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before submitting");
       return false;
     }
 
-    this.isLoading = true;
+    runInAction(() => {
+      this.isLoading = true;
+    });
+
     try {
       const payload: WhatsappTemplate = {
         useCase: this.useCase,
@@ -74,28 +95,65 @@ export class WhatsappCreateStore {
         message: this.message,
         customVariables: this.customVariables,
       };
+
       await createWhatsappTemplate(payload);
       toast.success("WhatsApp message template created");
+      logger.info("WhatsApp template created successfully", { payload });
+
       return true;
-    } catch (err: any) {
-      toast.error(err.message || "Failed to create template");
+    } catch (error: any) {
+      const appError = AppError.fromAny(error);
+      toast.error(appError.message || "Failed to create template");
+      logger.error("Failed to create WhatsApp template", appError);
       return false;
     } finally {
-      runInAction(() => (this.isLoading = false));
+      runInAction(() => {
+        this.isLoading = false;
+      });
     }
   }
 
   previewTemplate(): boolean {
     this.touched = { useCase: true, status: true, message: true };
+
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before previewing");
       return false;
     }
-    this.isPreviewOpen = true;
+
+    runInAction(() => {
+      this.isPreviewOpen = true;
+    });
+
+    logger.info("WhatsApp template preview opened", {
+      useCase: this.useCase,
+      status: this.status,
+      message: this.message,
+    });
+
     return true;
   }
 
   closePreview() {
-    this.isPreviewOpen = false;
+    runInAction(() => {
+      this.isPreviewOpen = false;
+    });
+
+    logger.info("WhatsApp template preview closed");
+  }
+
+  reset() {
+    runInAction(() => {
+      this.useCase = "";
+      this.status = "";
+      this.message = "";
+      this.customVariables = "";
+      this.errors = {};
+      this.touched = { useCase: false, status: false, message: false };
+      this.isLoading = false;
+      this.isPreviewOpen = false;
+    });
+
+    logger.info("WhatsApp template store reset to initial state");
   }
 }
