@@ -1,5 +1,5 @@
 import { AppError } from "@/core/error/app-error";
-import { formatDate } from "@/core/utils/date-fmt";
+import { formatDate, formatTimeRange } from "@/core/utils/date-fmt";
 import type { AppointmentListItem } from "@/domain/appointment/models/appointment-list-item";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
@@ -53,6 +53,7 @@ function AppointmentsTable() {
             id: "code",
             headerRenderFn: () => "Code",
             cellRenderFn: (appointment) => appointment.code,
+            width: { kind: "fixed", value: 120, min: 120 },
         },
         {
             id: "patient",
@@ -61,7 +62,8 @@ function AppointmentsTable() {
                 <TwoColCell
                     primaryText={appointment.patient.name}
                 />
-            )
+            ),
+            width: { kind: "flex", value: 1, min: 150 },
         },
         {
             id: "doctor",
@@ -70,18 +72,20 @@ function AppointmentsTable() {
                 <TwoColCell
                     primaryText={appointment.doctor.fullName}
                 />
-            )
+            ),
+            width: { kind: "flex", value: 1, min: 150 },
         },
         {
             id: "appointmentDate",
-            headerRenderFn: () => "Date & Time",
-            cellRenderFn: (appointment) => (
-                <TwoColCell
-                    primaryText={formatDate(appointment.appointmentSlot.date)}
-                    secondaryText={`${appointment.appointmentSlot.slot.startTime.hours}:${appointment.appointmentSlot.slot.startTime.minutes.toString().padStart(2, '0')} - ${appointment.appointmentSlot.slot.endTime.hours}:${appointment.appointmentSlot.slot.endTime.minutes.toString().padStart(2, '0')}`}
-                />
-            ),
-            width: { kind: "fixed", value: 140, min: 140 },
+            headerRenderFn: () => "Date",
+            cellRenderFn: (appointment) => formatDate(appointment.appointmentSlot.date),
+            width: { kind: "fixed", value: 120, min: 110 },
+        },
+        {
+            id: "appointmentTime",
+            headerRenderFn: () => "Time",
+            cellRenderFn: (appointment) => formatTimeRange(appointment.appointmentSlot.slot.startTime, appointment.appointmentSlot.slot.endTime),
+            width: { kind: "fixed", value: 180, min: 180 },
         },
         {
             id: "status",

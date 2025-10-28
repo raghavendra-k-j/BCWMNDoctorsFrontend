@@ -1,10 +1,11 @@
 import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
-import { QueryDoctorAvailabilityReq, QueryDoctorAvailabilityRes } from "@/domain/availability/models/query-doctor-availability-models";
-import { UpsertDoctorAvailabilityReq } from "@/domain/availability/models/upsert-doctor-availability-models";
 import { DoctorUnavailability } from "@/domain/availability/models/doctor-unavailability";
+import { QueryDoctorAvailabilityReq, QueryDoctorAvailabilityRes } from "@/domain/availability/models/query-doctor-availability-models";
 import { QueryDoctorUnavailabilityReq, QueryDoctorUnavailabilityRes } from "@/domain/availability/models/query-doctor-unavailability-models";
+import { UpsertDoctorAvailabilityReq } from "@/domain/availability/models/upsert-doctor-availability-models";
 import { UpsertDoctorUnavailabilityReq } from "@/domain/availability/models/upsert-doctor-unavailability-models";
 import { PageInfo } from "@/domain/common/models/page-info";
 import { doctorAvailabilityJson } from "@/fakedb/doctor-availability";
@@ -23,7 +24,7 @@ export async function queryDoctorAvailabilities(req: QueryDoctorAvailabilityReq)
         const totalItems = data.length;
         const startIndex = (req.page - 1) * req.pageSize;
         const endIndex = Math.min(startIndex + req.pageSize, totalItems);
-        const items = data.slice(startIndex, endIndex).map(item => DoctorAvailability.fromJson(item));
+        const itemsJson = data.slice(startIndex, endIndex);
 
         const pageInfo = new PageInfo({
             totalItems,
@@ -32,39 +33,7 @@ export async function queryDoctorAvailabilities(req: QueryDoctorAvailabilityReq)
         });
 
         const jsonResponse = {
-            items: items.map(item => ({
-                id: item.id,
-                daysOfWeek: item.daysOfWeek.map(d => d.value),
-                startTime: { hours: item.startTime.hours, minutes: item.startTime.minutes },
-                endTime: { hours: item.endTime.hours, minutes: item.endTime.minutes },
-                slotDuration: item.slotDuration,
-                breakSlots: item.breakSlots.map(b => ({
-                    dayOfWeek: b.dayOfWeek.value,
-                    slots: b.slots.map(s => ({
-                        startTime: { hours: s.startTime.hours, minutes: s.startTime.minutes },
-                        endTime: { hours: s.endTime.hours, minutes: s.endTime.minutes },
-                        label: s.label
-                    }))
-                })),
-                isRecurring: item.isRecurring,
-                effectiveFrom: item.effectiveFrom.toISOString().split('T')[0],
-                effectiveTo: item.effectiveTo.toISOString().split('T')[0],
-                isActive: item.isActive,
-                createdAt: item.createdAt.toISOString(),
-                creator: {
-                    id: item.creator.id,
-                    email: item.creator.email,
-                    firstName: item.creator.firstName,
-                    lastName: item.creator.lastName
-                },
-                updatedAt: item.updatedAt.toISOString(),
-                updater: {
-                    id: item.updater.id,
-                    email: item.updater.email,
-                    firstName: item.updater.firstName,
-                    lastName: item.updater.lastName
-                }
-            })),
+            items: itemsJson,
             pageInfo: {
                 totalItems: pageInfo.totalItems,
                 pageSize: pageInfo.pageSize,
@@ -77,6 +46,7 @@ export async function queryDoctorAvailabilities(req: QueryDoctorAvailabilityReq)
         return ResEither.data(res);
     }
     catch (error) {
+        logger.error("Error querying doctor availabilities", error);
         const apiError = AppError.fromAny(error);
         return ResEither.error(apiError);
     }

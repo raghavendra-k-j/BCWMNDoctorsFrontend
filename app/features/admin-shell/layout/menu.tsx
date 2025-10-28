@@ -48,7 +48,7 @@ function DoctorMenuList() {
             <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
             <NavSeparator />
             <NavSection label="Online Appointments">
-                <NavLinkItem to={adminMyAppointmentsRoute} label="My Appointments" icon={Calendar} />
+                <NavLinkItem to={adminAppointmentsListRoute} label="My Appointments" icon={Calendar} />
             </NavSection>
             <NavSeparator />
             <NavSection label="Patients">

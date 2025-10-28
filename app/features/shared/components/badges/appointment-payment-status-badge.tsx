@@ -49,7 +49,7 @@ const STATUS_CONFIG = {
 function AppointmentPaymentStatusBadgeComponent({
     status,
     variant = 'outline',
-    showIcon = true,
+    showIcon = false,
     iconClassName,
     textClassName,
     containerClassName,

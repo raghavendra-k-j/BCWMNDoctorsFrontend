@@ -1,23 +1,24 @@
 import { AppError } from "@/core/error/app-error";
-import { formatDate } from "@/core/utils/date-fmt";
+import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import type { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
 import type { UserId } from "@/domain/common/types/user-id";
+import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
-import { Drawer, DrawerContent } from "@/ui/components/drawer";
-import { SearchInput } from "@/ui/components/search-input";
 import { Badge } from "@/ui/components/badge";
-import { Edit, Trash2, Check, X } from "lucide-react";
+import { Drawer, DrawerContent } from "@/ui/components/drawer";
+import { Check, Edit, Trash2, X } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { DoctorAvailabilityContext, useDoctorAvailabilityStore } from "./context";
 import { DoctorAvailabilityStore } from "./store";
 import { UpsertDoctorAvailabilityView } from "./upsert-view";
-import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { formatTimeValue12h } from "@/domain/common/utils/time-value-fmt";
 
 export type DoctorAvailabilityPageProps = {
     userId: UserId;
@@ -32,7 +33,11 @@ export default function DoctorAvailabilityPage({ userId }: DoctorAvailabilityPag
     return (
         <DoctorAvailabilityContext.Provider value={store}>
             <PageInner />
-            <DoctorAvailabilityUpsertDrawer userId={store.userId} />
+
+            {/* Upsert Modal */}
+            <UpsertModal />
+
+            {/* Delete Model */}
             <Observer>
                 {() => {
                     if (!store.isDeleteConfirmationOpen) {
@@ -48,7 +53,7 @@ export default function DoctorAvailabilityPage({ userId }: DoctorAvailabilityPag
                             if (!open) store.closeDeleteConfirmation();
                         }}
                         title="Confirm Deletion"
-                        description="Are you sure you want to delete this doctor availability? This action cannot be undone."
+                        description="Are you sure you want to delete these online hours? This action cannot be undone."
                         onConfirm={() => store.deleteAvailability(deleteId)}
                     />);
                 }}
@@ -61,43 +66,36 @@ function PageInner() {
     const store = useDoctorAvailabilityStore();
 
     useEffect(() => {
-        store.loadAvailabilityList();
+        if (store.availabilityListState.isInit) {
+            store.loadAvailabilityList();
+        }
     }, [store]);
 
-    return (<AdminFixedContainer className="px-6">
-        <PanelCard className="flex flex-col flex-1 h-full overflow-y-hidden">
+    return (<AdminScrollableContainer className="p-6">
+        <PanelCard>
             <PanelHeader className="px-4 py-2 justify-between flex-row items-center gap-4">
-                <PanelTitle>Availability</PanelTitle>
+                <PanelTitle>Online Hours</PanelTitle>
                 <div className="flex flex-row items-center gap-2 flex-1 justify-end">
-                    <Observer>
-                        {() => (
-                            <SearchInput
-                                className="flex-1 max-w-md"
-                                value={store.searchQuery}
-                                placeholder="Search availability"
-                                onTextChanged={(text) => store.changeSearchQuery(text)}
-                            />
-                        )}
-                    </Observer>
-                    <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Availability" />
+                    <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Online Hours" />
                 </div>
             </PanelHeader>
             <DoctorAvailabilityTable />
         </PanelCard>
-    </AdminFixedContainer>);
+    </AdminScrollableContainer>);
 }
+
 
 function DoctorAvailabilityTable() {
     const store = useDoctorAvailabilityStore();
     const columns = useMemo<ColumnDef<DoctorAvailability>[]>(() => [
         {
-            id: "daysOfWeek",
-            headerRenderFn: () => "Days of Week",
+            id: "days",
+            headerRenderFn: () => "Days",
             cellRenderFn: (item: DoctorAvailability) => (
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1 text-left">
                     {item.daysOfWeek.map((day) => (
                         <Badge key={day.value} variant="secondary" className="text-xs">
-                            {day.label}
+                            {day.shortLabel}
                         </Badge>
                     ))}
                 </div>
@@ -105,46 +103,65 @@ function DoctorAvailabilityTable() {
             width: { kind: "fixed", value: 200, min: 180 },
         },
         {
-            id: "time",
-            headerRenderFn: () => "Time",
-            cellRenderFn: (item: DoctorAvailability) => (
-                <div className="font-medium text-sm">
-                    {`${String(item.startTime.hours).padStart(2, '0')}:${String(item.startTime.minutes).padStart(2, '0')}`}
-                    {' - '}
-                    {`${String(item.endTime.hours).padStart(2, '0')}:${String(item.endTime.minutes).padStart(2, '0')}`}
-                </div>
-            ),
-            width: { kind: "fixed", value: 140, min: 120 },
+            id: "startTime",
+            headerRenderFn: () => "Start Time",
+            cellRenderFn: (item: DoctorAvailability) => {
+                return <div className="text-center">{formatTimeValue12h(item.startTime)}</div>;
+            },
+            width: { kind: "fixed", value: 100, min: 90 },
+        },
+        {
+            id: "endTime",
+            headerRenderFn: () => "End Time",
+            cellRenderFn: (item: DoctorAvailability) => {
+                return <div className="text-center">{formatTimeValue12h(item.endTime)}</div>;
+            },
+            width: { kind: "fixed", value: 100, min: 90 },
         },
         {
             id: "slotDuration",
             headerRenderFn: () => "Slot Duration",
             cellRenderFn: (item: DoctorAvailability) => (
-                <div className="text-sm">{item.slotDuration} min</div>
+                <div className="text-center text-sm">{item.slotDuration} min</div>
             ),
             width: { kind: "fixed", value: 120, min: 100 },
         },
         {
-            id: "effectiveDates",
-            headerRenderFn: () => "Effective Dates",
-            cellRenderFn: (item: DoctorAvailability) => (
-                <div className="flex flex-col text-sm">
-                    <span className="font-medium">{formatDate(item.effectiveFrom)}</span>
-                    <span className="text-secondary text-xs">to {formatDate(item.effectiveTo)}</span>
-                </div>
-            ),
-            width: { kind: "fixed", value: 160, min: 140 },
+            id: "breaks",
+            headerRenderFn: () => "Breaks",
+            cellRenderFn: (item: DoctorAvailability) => {
+                return (
+                    <div className="text-center">
+                        <TwoColCell
+                            primaryText={item.breakSlots.length > 0 ? `${item.breakSlots.length} breaks` : "No breaks"}
+                        />
+                    </div>
+                );
+            },
+            width: { kind: "fixed", value: 120, min: 100 },
         },
         {
-            id: "isRecurring",
+            id: "effectiveFrom",
+            headerRenderFn: () => "Effective From",
+            cellRenderFn: (item: DoctorAvailability) => (
+                <div className="text-center font-medium text-sm">{formatDate(item.effectiveFrom)}</div>
+            ),
+            width: { kind: "fixed", value: 120, min: 110 },
+        },
+        {
+            id: "effectiveTo",
+            headerRenderFn: () => "Effective To",
+            cellRenderFn: (item: DoctorAvailability) => (
+                <div className="text-center font-medium text-sm">{formatDate(item.effectiveTo)}</div>
+            ),
+            width: { kind: "fixed", value: 120, min: 110 },
+        },
+        {
+            id: "recurring",
             headerRenderFn: () => "Recurring",
             cellRenderFn: (item: DoctorAvailability) => (
-                <div className="flex items-center justify-center">
-                    {item.isRecurring ? (
-                        <Check className="h-4 w-4 text-success" />
-                    ) : (
-                        <X className="h-4 w-4 text-secondary" />
-                    )}
+                <div className="text-center flex items-center justify-center">
+                    {item.isRecurring ? "Yes" : "No"}
                 </div>
             ),
             width: { kind: "fixed", value: 100, min: 80 },
@@ -153,21 +170,23 @@ function DoctorAvailabilityTable() {
             id: "actions",
             headerRenderFn: () => "Actions",
             cellRenderFn: (item: DoctorAvailability) => (
-                <ActionCell
-                    actions={[
-                        {
-                            label: "Edit",
-                            icon: Edit,
-                            onClick: () => store.onClickEdit(item.id)
-                        },
-                        {
-                            label: "Delete",
-                            icon: Trash2,
-                            onClick: () => store.onClickDelete(item.id),
-                            variant: "destructive"
-                        }
-                    ]}
-                />
+                <div className="text-center">
+                    <ActionCell
+                        actions={[
+                            {
+                                label: "Edit",
+                                icon: Edit,
+                                onClick: () => store.openUpsertDrawer(item.id)
+                            },
+                            {
+                                label: "Delete",
+                                icon: Trash2,
+                                onClick: () => store.openDeleteConfirmation(item.id),
+                                variant: "destructive"
+                            }
+                        ]}
+                    />
+                </div>
             ),
             width: { kind: "fixed", value: 80, min: 80 },
         },
@@ -197,7 +216,7 @@ function DoctorAvailabilityTable() {
                 }}
                 emptyRenderFn={() => (
                     <DataTableEmpty
-                        description="No availability records found."
+                        description="No online hours records found."
                     />
                 )}
             />
@@ -216,33 +235,38 @@ function DoctorAvailabilityTable() {
     );
 }
 
-function DoctorAvailabilityUpsertDrawer({ userId }: { userId: number }) {
+function UpsertModal() {
     const store = useDoctorAvailabilityStore();
     return (
         <Observer>
-            {() => (
-                <Drawer
-                    direction="right"
-                    open={store.isUpsertDrawerOpen}
-                    onOpenChange={(isOpen) => {
-                        if (!isOpen) {
-                            store.closeUpsertDrawer();
-                        }
-                    }}
-                >
-                    <DrawerContent className="!max-w-lg">
-                        <UpsertDoctorAvailabilityView
-                            userId={userId}
-                            id={store.availabilityId}
-                            onClose={() => store.closeUpsertDrawer()}
-                            onSave={(id: number) => {
+            {() => {
+                if (!store.isUpsertDrawerOpen) {
+                    return null;
+                }
+                return (
+                    <Drawer
+                        direction="right"
+                        open={store.isUpsertDrawerOpen}
+                        onOpenChange={(isOpen) => {
+                            if (!isOpen) {
                                 store.closeUpsertDrawer();
-                                store.loadAvailabilityList();
-                            }}
-                        />
-                    </DrawerContent>
-                </Drawer>
-            )}
+                            }
+                        }}
+                    >
+                        <DrawerContent className="!max-w-lg">
+                            <UpsertDoctorAvailabilityView
+                                userId={store.userId}
+                                id={store.upsertAvailabilityId}
+                                onClose={() => store.closeUpsertDrawer()}
+                                onSave={(id: number) => {
+                                    store.closeUpsertDrawer();
+                                    store.loadAvailabilityList();
+                                }}
+                            />
+                        </DrawerContent>
+                    </Drawer>
+                );
+            }}
         </Observer>
     );
 }

@@ -20,7 +20,7 @@ export class DoctorAvailabilityStore {
     availabilityListState: DataState<QueryDoctorAvailabilityRes> = DataState.init();
 
     isUpsertDrawerOpen: boolean = false;
-    availabilityId: number | null = null;
+    upsertAvailabilityId: number | null = null;
 
     isDeleteConfirmationOpen: boolean = false;
     deletingAvailabilityId: number | null = null;
@@ -47,6 +47,7 @@ export class DoctorAvailabilityStore {
             isDeleteConfirmationOpen: observable,
             deletingAvailabilityId: observable,
             isDeleteInProgress: observable,
+
             openDeleteConfirmation: action,
             closeDeleteConfirmation: action,
         });
@@ -83,7 +84,7 @@ export class DoctorAvailabilityStore {
             runInAction(() => {
                 this.availabilityListState = DataState.loading();
             });
-            const req: QueryDoctorAvailabilityReq = new QueryDoctorAvailabilityReq({
+            const req = new QueryDoctorAvailabilityReq({
                 page: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
@@ -102,14 +103,6 @@ export class DoctorAvailabilityStore {
         }
     }
 
-    onClickEdit(id: number) {
-        this.openUpsertDrawer(id);
-    }
-
-    onClickDelete(id: number) {
-        this.openDeleteConfirmation(id);
-    }
-
     openDeleteConfirmation(id: number) {
         this.deletingAvailabilityId = id;
         this.isDeleteConfirmationOpen = true;
@@ -121,13 +114,13 @@ export class DoctorAvailabilityStore {
     }
 
     openUpsertDrawer(id: number | null = null) {
-        this.availabilityId = id;
+        this.upsertAvailabilityId = id;
         this.isUpsertDrawerOpen = true;
     }
 
     closeUpsertDrawer() {
         this.isUpsertDrawerOpen = false;
-        this.availabilityId = null;
+        this.upsertAvailabilityId = null;
     }
 
     async deleteAvailability(id: number) {
@@ -136,13 +129,13 @@ export class DoctorAvailabilityStore {
                 this.isDeleteInProgress = true;
             });
             await deleteDoctorAvailability(id).then(res => res.getOrThrow());
-            toast.success("Availability deleted successfully");
+            toast.success("Online hours deleted successfully");
             this.closeDeleteConfirmation();
             this.loadAvailabilityList();
         }
         catch (error) {
-            logger.error("Failed to delete doctor availability", error);
             const appError = AppError.fromAny(error);
+            logger.error("Failed to delete doctor availability", error);
             toast.error(appError.message, {
                 description: appError.description,
             });

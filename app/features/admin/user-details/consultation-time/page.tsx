@@ -49,10 +49,10 @@ function PageInner() {
                 </div>
 
                 {/* Contents Part */}
-                <TabsContent value={ConsultationTimeTabs.AVAILABILITY.value}>
+                <TabsContent asChild value={ConsultationTimeTabs.AVAILABILITY.value}>
                     <DoctorAvailabilityPage userId={store.userId} />
                 </TabsContent>
-                <TabsContent className="px-6" value={ConsultationTimeTabs.UNAVAILABILITY.value}>
+                <TabsContent asChild className="px-6" value={ConsultationTimeTabs.UNAVAILABILITY.value}>
                     {/* <UnavailabilityTab /> */}
                     <DoctorUnavailabilityPage userId={store.userId} />
                 </TabsContent>
