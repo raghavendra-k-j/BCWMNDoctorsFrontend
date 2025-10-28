@@ -1,6 +1,7 @@
 import { appEnv } from "../config/app-env";
 import dayjs from "dayjs";
 import type { Time } from "@/domain/common/types/time";
+import type { TimeValue } from "@/domain/common/models/time-value";
 
 export function formatDate(date: Date): string {
     return dayjs(date).format(appEnv.dateFormat);

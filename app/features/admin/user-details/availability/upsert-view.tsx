@@ -5,7 +5,8 @@ import { Button } from "@/ui/components/button";
 import { DateField } from "@/ui/components/date-field";
 import { CheckField } from "@/ui/components/check-field";
 import { TimeValue } from "@/domain/common/models/time-value";
-import { BreakSlot, BreakSlotItem } from "@/domain/availability/models/doctor-availability";
+import { BreakSlotItem } from "@/domain/availability/models/break-slot-item";
+import { BreakSlot } from "@/domain/availability/models/break-slot";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { UpsertDoctorAvailabilityContext, useUpsertDoctorAvailabilityStore } from "./upsert-context";
@@ -61,7 +62,8 @@ function ViewInner() {
     return (
         <>
             <QuickDrawerHeader
-                title={store.isEditMode ? "Edit Availability" : "Add Availability"}
+                title={store.isEditMode ? "Edit Online Hours" : "Add Online Hours"}
+                description="Online hours determine when teleconsultation slots are available."
             />
             <Observer>
                 {() => {
@@ -93,10 +95,10 @@ function LoadedView() {
             <Observer>
                 {() => (
                     <Button
-                        disabled={store.saveState.isLoading}
-                        loading={store.saveState.isLoading}
+                        disabled={store.submissionState.isLoading}
+                        loading={store.submissionState.isLoading}
                         onClick={() => store.submitForm()}>
-                        Save
+                        {store.isEditMode ? "Save Changes" : "Add Online Hours"}
                     </Button>
                 )}
             </Observer>
@@ -113,7 +115,7 @@ function Main() {
                 {() => (
                     <div className="flex flex-col gap-2">
                         <Label className="text-sm font-medium">
-                            Days of Week (Multi-select) <span className="text-destructive">*</span>
+                            Days Available <span className="text-destructive">*</span>
                         </Label>
                         <SelectList
                             dataSource={{
@@ -142,7 +144,7 @@ function Main() {
                                     className="w-full justify-start text-left font-normal"
                                 >
                                     {store.daysOfWeek.value.length === 0 ? (
-                                        <span className="text-muted-foreground">Select days of week</span>
+                                        <span className="text-muted-foreground">Select days available</span>
                                     ) : (
                                         <span className="text-secondary">
                                             {store.daysOfWeek.value.length} day{store.daysOfWeek.value.length !== 1 ? 's' : ''} selected
@@ -218,7 +220,7 @@ function Main() {
                 {() => (
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="input-slot-duration" className="text-sm font-medium">
-                            Slot Duration (minutes) <span className="text-destructive">*</span>
+                            Consultation Duration (minutes) <span className="text-destructive">*</span>
                         </Label>
                         <Input
                             id="input-slot-duration"
@@ -228,7 +230,7 @@ function Main() {
                                 store.slotDuration.value = e.target.value ? parseInt(e.target.value) : null;
                                 store.slotDuration.validate();
                             }}
-                            placeholder="Enter slot duration"
+                            placeholder="e.g., 30"
                         />
                         {store.slotDuration.error && (
                             <p className="text-sm text-destructive">{store.slotDuration.error}</p>
@@ -269,7 +271,7 @@ function Main() {
                     {() => (
                         <CheckField
                             id="input-is-recurring"
-                            label="Is Recurring"
+                            label="Recurring Schedule"
                             field={store.isRecurring}
                         />
                     )}
@@ -279,7 +281,7 @@ function Main() {
                     {() => (
                         <CheckField
                             id="input-is-active"
-                            label="Is Active"
+                            label="Active"
                             field={store.isActive}
                         />
                     )}
@@ -314,6 +316,7 @@ function BreakSlotsSection() {
 
         const day = DayOfWeek.fromValue(selectedDay.value);
         const newSlotItem = new BreakSlotItem({
+            id: Date.now(), // Temporary ID for new items
             startTime: breakStartTime,
             endTime: breakEndTime,
             label: breakLabel.trim()
@@ -328,12 +331,14 @@ function BreakSlotsSection() {
             // Add to existing break slot
             const existingBreakSlot = updatedBreakSlots[existingBreakSlotIndex];
             updatedBreakSlots[existingBreakSlotIndex] = new BreakSlot({
+                id: existingBreakSlot.id,
                 dayOfWeek: existingBreakSlot.dayOfWeek,
                 slots: [...existingBreakSlot.slots, newSlotItem]
             });
         } else {
             // Create new break slot
             const newBreakSlot = new BreakSlot({
+                id: Date.now(), // Temporary ID for new items
                 dayOfWeek: day,
                 slots: [newSlotItem]
             });
@@ -353,13 +358,16 @@ function BreakSlotsSection() {
         const breakSlot = updatedBreakSlots[editingSlotIndex.breakSlotIndex];
         const updatedSlots = [...breakSlot.slots];
         
+        const existingSlot = updatedSlots[editingSlotIndex.slotIndex];
         updatedSlots[editingSlotIndex.slotIndex] = new BreakSlotItem({
+            id: existingSlot.id,
             startTime: breakStartTime,
             endTime: breakEndTime,
             label: breakLabel.trim()
         });
 
         updatedBreakSlots[editingSlotIndex.breakSlotIndex] = new BreakSlot({
+            id: breakSlot.id,
             dayOfWeek: breakSlot.dayOfWeek,
             slots: updatedSlots
         });
@@ -391,6 +399,7 @@ function BreakSlotsSection() {
             updatedBreakSlots.splice(breakSlotIndex, 1);
         } else {
             updatedBreakSlots[breakSlotIndex] = new BreakSlot({
+                id: breakSlot.id,
                 dayOfWeek: breakSlot.dayOfWeek,
                 slots: updatedSlots
             });
@@ -404,7 +413,7 @@ function BreakSlotsSection() {
             {() => (
                 <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between">
-                        <Label className="text-sm font-medium">Break Slots</Label>
+                        <Label className="text-sm font-medium">Break Slots (Optional)</Label>
                         {!isAdding && (
                             <Button
                                 type="button"
@@ -413,7 +422,7 @@ function BreakSlotsSection() {
                                 onClick={() => setIsAdding(true)}
                             >
                                 <Plus className="h-4 w-4 mr-1.5" />
-                                Add Break Slot
+                                Add Break
                             </Button>
                         )}
                     </div>
@@ -422,7 +431,7 @@ function BreakSlotsSection() {
                         <div className="border border-default rounded-lg p-3 bg-surface space-y-3">
                             <div className="flex items-center justify-between pb-2 border-b border-secondary">
                                 <span className="text-sm font-medium text-default">
-                                    {editingSlotIndex ? "Edit Break Slot" : "New Break Slot"}
+                                    {editingSlotIndex ? "Edit Break" : "New Break"}
                                 </span>
                                 <Button
                                     type="button"
@@ -560,7 +569,7 @@ function BreakSlotsSection() {
 
                     {store.breakSlots.value.length === 0 && !isAdding && (
                         <div className="text-sm text-secondary text-center py-6 border border-dashed border-default rounded-lg bg-background">
-                            No break slots added
+                            No breaks added
                         </div>
                     )}
                 </div>

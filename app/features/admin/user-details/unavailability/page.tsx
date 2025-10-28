@@ -3,7 +3,7 @@ import { formatDate } from "@/core/utils/date-fmt";
 import type { DoctorUnavailability } from "@/domain/availability/models/doctor-unavailability";
 import type { UserId } from "@/domain/common/types/user-id";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
+import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
@@ -48,7 +48,7 @@ export default function DoctorUnavailabilityPage({ userId }: DoctorUnavailabilit
                             if (!open) store.closeDeleteConfirmation();
                         }}
                         title="Confirm Deletion"
-                        description="Are you sure you want to delete this doctor unavailability? This action cannot be undone."
+                        description="Are you sure you want to delete this offline hour? This action cannot be undone."
                         onConfirm={() => store.deleteUnavailability(deleteId)}
                     />);
                 }}
@@ -64,22 +64,22 @@ function PageInner() {
         store.loadUnavailabilityList();
     }, [store]);
 
-    return (<AdminScrollableContainer>
+    return (<AdminScrollableContainer className="p-6">
         <PanelCard>
             <PanelHeader className="px-4 py-2 justify-between flex-row items-center gap-4">
-                <PanelTitle>Unavilability</PanelTitle>
+                <PanelTitle>Offline Hours</PanelTitle>
                 <div className="flex flex-row items-center gap-2 flex-1 justify-end">
                     <Observer>
                         {() => (
                             <SearchInput
                                 className="flex-1 max-w-md"
                                 value={store.searchQuery}
-                                placeholder="Search unavailability by reason"
+                                placeholder="Search offline hours by reason"
                                 onTextChanged={(text) => store.changeSearchQuery(text)}
                             />
                         )}
                     </Observer>
-                    <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Unavailability" />
+                    <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Offline Hours" />
                 </div>
             </PanelHeader>
             <DoctorUnavailabilityTable />
@@ -158,7 +158,7 @@ function DoctorUnavailabilityTable() {
                 }}
                 emptyRenderFn={() => (
                     <DataTableEmpty
-                        description="No unavailability records found."
+                        description="No offline hours logged for this doctor."
                     />
                 )}
             />

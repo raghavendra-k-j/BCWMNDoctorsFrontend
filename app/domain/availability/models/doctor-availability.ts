@@ -2,44 +2,8 @@ import type { JsonObject } from "@/core/types/json";
 import { AdminActor } from "@/domain/common/models/actor";
 import { DayOfWeek } from "@/domain/common/models/day-of-week";
 import { TimeValue } from "@/domain/common/models/time-value";
+import { BreakSlot } from "./break-slot";
 
-
-export class BreakSlotItem {
-    public readonly startTime: TimeValue;
-    public readonly endTime: TimeValue;
-    public readonly label: string;
-
-    constructor({ startTime, endTime, label }: { startTime: TimeValue; endTime: TimeValue; label: string }) {
-        this.startTime = startTime;
-        this.endTime = endTime;
-        this.label = label;
-    }
-
-    static fromJson(json: JsonObject): BreakSlotItem {
-        return new BreakSlotItem({
-            startTime: TimeValue.fromJson(json.startTime),
-            endTime: TimeValue.fromJson(json.endTime),
-            label: json.label
-        });
-    }
-}
-
-export class BreakSlot {
-    public readonly dayOfWeek: DayOfWeek;
-    public readonly slots: BreakSlotItem[];
-
-    constructor({ dayOfWeek, slots }: { dayOfWeek: DayOfWeek; slots: BreakSlotItem[] }) {
-        this.dayOfWeek = dayOfWeek;
-        this.slots = slots;
-    }
-
-    static fromJson(json: JsonObject): BreakSlot {
-        return new BreakSlot({
-            dayOfWeek: DayOfWeek.fromValue(json.dayOfWeek),
-            slots: json.slots.map((slot: JsonObject) => BreakSlotItem.fromJson(slot))
-        });
-    }
-}
 
 export type DoctorAvailabilityProps = {
     id: number;
@@ -74,6 +38,10 @@ export class DoctorAvailability {
     public readonly updatedAt: Date;
     public readonly updater: AdminActor;
 
+    get totalBreakDurationInMinutes(): number {
+        return this.breakSlots.reduce((total, slot) => total + slot.totalDurationInMinutes, 0);
+    }
+
     constructor(props: DoctorAvailabilityProps) {
         this.id = props.id;
         this.daysOfWeek = props.daysOfWeek;
@@ -95,8 +63,8 @@ export class DoctorAvailability {
         return new DoctorAvailability({
             id: json.id,
             daysOfWeek: json.daysOfWeek.map((d: string) => DayOfWeek.fromValue(d)),
-            startTime: TimeValue.fromJson(json.startTime),
-            endTime: TimeValue.fromJson(json.endTime),
+            startTime: TimeValue.from24Format(json.startTime),
+            endTime: TimeValue.from24Format(json.endTime),
             slotDuration: json.slotDuration,
             breakSlots: json.breakSlots.map((b: JsonObject) => BreakSlot.fromJson(b)),
             isRecurring: json.isRecurring,

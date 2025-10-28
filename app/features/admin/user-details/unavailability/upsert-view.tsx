@@ -48,7 +48,7 @@ function ViewInner() {
     return (
         <>
             <QuickDrawerHeader
-                title={store.isEditMode ? "Edit Unavailability" : "Add Unavailability"}
+                title={store.isEditMode ? "Edit Offline Hours" : "Add Offline Hours"}
             />
             <Observer>
                 {() => {
@@ -102,16 +102,16 @@ function Main() {
                 required
                 field={store.date}
                 disabled={store.isEditMode}
-                placeholder="Select date"
+                placeholder="Select offline date"
                 description={store.isEditMode ? "Date cannot be edited" : undefined}
             />
             <TextAreaField
                 rows={2}
                 id="input-reason"
-                label="Reason"
+                label="Reason for Offline Hours"
                 required
                 field={store.reason}
-                placeholder="Enter reason for unavailability"
+                placeholder="Enter reason (e.g., personal leave, surgery duty)"
             />
         </QuickDrawerBody>
     );

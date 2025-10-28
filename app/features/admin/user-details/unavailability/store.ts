@@ -137,7 +137,7 @@ export class DoctorUnavailabilityStore {
                 this.isDeleteInProgress = true;
             });
             const res = (await deleteDoctorUnavailability(id)).getOrThrow();
-            toast.success("Unavailability deleted successfully");
+            toast.success("Offline hours deleted successfully");
         }
         catch (error) {
             logger.error("Failed to delete doctor unavailability", error);

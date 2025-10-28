@@ -49,6 +49,8 @@ const adminUserManagementRoutes = [
             index("./features/admin/user-details/redirect.tsx"),
             route("profile", "./features/admin/user-details/profile/page.tsx"),
             route("consultation-time", "./features/admin/user-details/consultation-time/page.tsx"),
+            route("online-hours", "./features/admin/user-details/availability/page.tsx"),
+            route("offline-hours", "./features/admin/user-details/unavailability/page.tsx"),
         ]),
     ]),
 ];

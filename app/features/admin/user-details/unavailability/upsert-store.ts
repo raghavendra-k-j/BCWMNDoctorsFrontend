@@ -95,7 +95,7 @@ export class UpsertDoctorUnavailabilityStore {
     async submitForm() {
         const isValid = this.validateForm();
         if (!isValid) {
-            toast.error("Please fix the errors in the form");
+            toast.error("Please fix the errors in the form before saving.");
             return;
         }
         try {
@@ -108,7 +108,7 @@ export class UpsertDoctorUnavailabilityStore {
             });
             const savedId = (await upsertDoctorUnavailability(upsertRequest)).getOrThrow();
             this.saveState = DataState.data(savedId);
-            toast.success(`Saved successfully`);
+            toast.success("Offline hours saved successfully.");
             this.onSave(savedId);
         }
         catch (error) {

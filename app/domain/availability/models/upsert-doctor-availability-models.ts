@@ -2,7 +2,7 @@ import type { JsonObject } from "@/core/types/json";
 import type { UserId } from "@/domain/common/types/user-id";
 import { DayOfWeek } from "@/domain/common/models/day-of-week";
 import { TimeValue } from "@/domain/common/models/time-value";
-import { BreakSlot } from "./doctor-availability";
+import { BreakSlot } from "./break-slot";
 
 export type UpsertDoctorAvailabilityReqProps = {
     id: number | null;
