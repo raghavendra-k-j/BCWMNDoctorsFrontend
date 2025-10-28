@@ -11,6 +11,7 @@ import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Outlet, useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { AdminUserDetailsContext, useAdminUserDetailsStore } from "./context";
 import { AdminUserDetailsStore } from "./store";
 
@@ -67,12 +68,13 @@ function LayoutInner() {
 
 export function UserDetailsHeader() {
     const store = useAdminUserDetailsStore();
+    const { t } = useTranslation('usermgmt');
     const userDetails = store.userDetails;
     return (
         <AdminTabbedPageHeaderBar>
             <AdminTitleGroup>
                 <AdminPageCrumb
-                    title="Users"
+                    title={t('users_layout_title')}
                     variant="inactive"
                     to={adminUsersListRoute}
                     icon={Users}
@@ -90,28 +92,29 @@ export function UserDetailsHeader() {
 
 function NavigationSection() {
     const store = useAdminUserDetailsStore();
+    const { t } = useTranslation('usermgmt');
     return (
         <AdminNavTabs>
             <AdminNavTabsList>
 
                 <AdminNavTabsTrigger
                     to={replaceRouteParams(adminUserDetailProfileRoute, { userId: store.userId.toString() })}>
-                    Profile
+                    {t('tab_profile')}
                 </AdminNavTabsTrigger>
 
                 <AdminNavTabsTrigger
                     to={replaceRouteParams(adminUserDetailConsulationOnlineRoute, { userId: store.userId.toString() })}>
-                    Online Hourse
+                    {t('tab_availability')}
                 </AdminNavTabsTrigger>
 
                 <AdminNavTabsTrigger
                     to={replaceRouteParams(adminUserDetailConsulationOfflineRoute, { userId: store.userId.toString() })}>
-                    Offline Hours
+                    {t('tab_unavailability')}
                 </AdminNavTabsTrigger>
 
                 <AdminNavTabsTrigger
                     to={replaceRouteParams(adminUserDetailCalenderRoute, { userId: store.userId.toString() })}>
-                    Calendar
+                    {t('tab_calendar')}
                 </AdminNavTabsTrigger>
 
             </AdminNavTabsList>

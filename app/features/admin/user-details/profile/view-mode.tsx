@@ -17,6 +17,7 @@ import {
 import { clsx } from "clsx";
 import { ChevronDownIcon } from "lucide-react";
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useAdminUserDetailsStore } from "../context";
 import { useUserDetailsProfileStore } from "./context";
 
@@ -38,6 +39,7 @@ function ProfileHeaderView() {
     const store = useAdminUserDetailsStore();
     const profileStore = useUserDetailsProfileStore();
     const userDetails = store.userDetails;
+    const { t } = useTranslation('admin');
 
     return (
         <DetailPanelCard>
