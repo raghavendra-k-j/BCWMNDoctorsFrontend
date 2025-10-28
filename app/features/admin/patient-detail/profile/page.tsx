@@ -1,16 +1,15 @@
 import React, { useState } from "react";
-import OverviewStep from "./OverviewStep";
-import medicalhistorystep from "./MedicalHistoryStep";
+
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { UserRoundCog } from "lucide-react";
-import MedicalHistoryStep from "./MedicalHistoryStep";
-import ProfileStep from "./ProfileStep";
-import AncStep from "./AncStep";
+import OverviewStep from "./overview/overviewstep";
+import ProfileStep from "./profile-step/profilestep";
+import { MedicalHistoryStep } from "./medical-history/medicalhistorystep";
+import AncStep from'./anc-step/ancstep';
 
-const PatientTabs: React.FC = () => {
+const PatientTabs = () => {
   const [activeTab, setActiveTab] = useState("Overview");
-
   const tabs = ["Overview", "Profile", "Medical History", "Visit"];
 
   return (
@@ -23,7 +22,7 @@ const PatientTabs: React.FC = () => {
             <AdminPageTitle title="Patient details" icon={UserRoundCog} />
 
             {/* Right Side - Patient Info */}
-            <div className="flex items-center gap-x-6 whitespace-nowrap overflow-x-auto text-sm">
+            {/* <div className="flex items-center gap-x-6 whitespace-nowrap overflow-x-auto text-sm">
               <div className="text-lg font-bold text-strong">Bhagyalakshmi</div>
 
               <div className="flex items-center gap-x-2 text-tertiary">
@@ -45,7 +44,7 @@ const PatientTabs: React.FC = () => {
                 <span className="font-semibold text-strong">Gest Age:</span>
                 <span className="text-secondary font-semibold">39w 6d</span>
               </div>
-            </div>
+            </div> */}
           </div>
         </AdminHeaderContainer>
 

@@ -22,9 +22,10 @@ import {
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
 import { Calendar, ChevronDown, Home, Plus, Settings, Shield, User, UserRoundCog, Users } from "lucide-react";
-import { NavLink } from "react-router";
+import { NavLink, Navigate } from "react-router";
 import styles from "./styles.module.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
 
 export function AdminMenuList() {
     const store = useSessionStore();
@@ -39,14 +40,28 @@ export function AdminMenuList() {
     }
 }
 
+// Add this new component for role-based redirect
+export function AdminRoleBasedRedirect() {
+    const store = useSessionStore();
+    const user = store.adminUser;
+
+    if (user.role.type === UserRoleType.DOCTOR) {
+        return <Navigate to="/admin/doctordashboard" replace />;
+    } else {
+        return <Navigate to="/admin/home" replace />;
+    }
+}
+
+
 function MenuContainer({ children }: { children: React.ReactNode }) {
     return <div className={clsx("flex flex-col", styles.menuList)}>{children}</div>;
 }
 
+
 function DoctorMenuList() {
     return (
         <MenuContainer>
-            <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
+            <NavLinkItem to="/admin/doctordashboard" label="Dashboard" icon={Home} />
             <NavSeparator />
             <NavSection label="Online Appointments">
                 <NavLinkItem to={adminMyAppointmentsRoute} label="My Appointments" icon={Calendar} />
@@ -59,6 +74,7 @@ function DoctorMenuList() {
         </MenuContainer>
     );
 }
+
 
 function FrontDeskMenuList() {
     return (
@@ -88,6 +104,7 @@ function FrontDeskMenuList() {
         </MenuContainer>
     );
 }
+
 
 function FullAdminMenuList() {
     return (
@@ -119,8 +136,10 @@ function FullAdminMenuList() {
     );
 }
 
+
 function NotificationSubMenu() {
     const [isExpanded, setIsExpanded] = useState(false);
+
 
     return (
         <NavSubMenu
@@ -137,8 +156,10 @@ function NotificationSubMenu() {
     );
 }
 
+
 function ChannelsSubMenu() {
     const [isExpanded, setIsExpanded] = useState(false);
+
 
     return (
         <NavSubMenu
@@ -152,8 +173,10 @@ function ChannelsSubMenu() {
     );
 }
 
+
 function SMSSubMenu() {
     const [isExpanded, setIsExpanded] = useState(false);
+
 
     return (
         <NavSubMenu
@@ -168,8 +191,10 @@ function SMSSubMenu() {
     );
 }
 
+
 function EmailSubMenu() {
     const [isExpanded, setIsExpanded] = useState(false);
+
 
     return (
         <NavSubMenu
@@ -184,8 +209,10 @@ function EmailSubMenu() {
     );
 }
 
+
 function WhatsAppSubMenu() {
     const [isExpanded, setIsExpanded] = useState(false);
+
 
     return (
         <NavSubMenu
@@ -200,12 +227,14 @@ function WhatsAppSubMenu() {
     );
 }
 
+
 type NavLinkItemProps = {
     to: string;
     label: string;
     icon: React.ComponentType<{ size?: number; className?: string }>;
     className?: string;
 }
+
 
 function NavLinkItem({ to, label, icon: Icon, className }: NavLinkItemProps) {
     return (
@@ -216,14 +245,17 @@ function NavLinkItem({ to, label, icon: Icon, className }: NavLinkItemProps) {
     );
 }
 
+
 function NavSeparator() {
     return <Separator className={styles.navDivider} />;
 }
+
 
 type NavSectionProps = {
     label: string;
     children: React.ReactNode;
 }
+
 
 function NavSection({ label, children }: NavSectionProps) {
     return (
@@ -234,6 +266,7 @@ function NavSection({ label, children }: NavSectionProps) {
     );
 }
 
+
 type NavSubMenuProps = {
     label: string;
     icon: React.ComponentType<{ size?: number; className?: string }>;
@@ -241,6 +274,7 @@ type NavSubMenuProps = {
     onToggle: () => void;
     children: React.ReactNode;
 }
+
 
 function NavSubMenu({ label, icon: Icon, isExpanded, onToggle, children }: NavSubMenuProps) {
     return (

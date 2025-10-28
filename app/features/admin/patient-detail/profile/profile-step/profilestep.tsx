@@ -1,10 +1,12 @@
 import React from "react";
 import { useForm } from "react-hook-form";
+import { observer } from "mobx-react-lite";
 import { Input } from "@/ui/components/input";
 import { Label } from "@/ui/components/label";
 import { Button } from "@/ui/components/button";
 import { Field } from "@/ui/components/field";
 import { Textarea } from "@/ui/components/textarea";
+import { ProfileProvider, useProfileStore } from "./context";
 
 type ProfileFormValues = {
   registrationNumber: string;
@@ -26,32 +28,18 @@ type ProfileFormValues = {
   comments: string;
 };
 
-export default function ProfileStep() {
-  const { register, handleSubmit } = useForm<ProfileFormValues>({
-    defaultValues: {
-      registrationNumber: "",
-      name: "",
-      age: "",
-      husbandName: "",
-      phone: "",
-      address: "",
-      lmp: "",
-      edd: "",
-      scanEdd: "",
-      gestationalAge: "",
-      bloodGroup: "",
-      menstrualCycle: "Regular",
-      gravida: "",
-      para: "",
-      allergies: "",
-      risks: "",
-      comments: "",
-    },
+function ProfileStepInner() {
+  const store = useProfileStore();
+
+  const { register, handleSubmit, reset } = useForm<ProfileFormValues>({
+    defaultValues: { ...store },
   });
 
   const onSubmit = (data: ProfileFormValues) => {
-    console.log("Form Data:", data);
-    alert("✅ Data saved successfully!");
+    Object.entries(data).forEach(([key, value]) => {
+      store.updateField(key, value as string);
+    });
+    alert("Data saved successfully!");
   };
 
   return (
@@ -63,44 +51,39 @@ export default function ProfileStep() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Field>
           <Label>Registration Number</Label>
-          <Input {...register("registrationNumber")} placeholder="56789" />
+          <Input {...register("registrationNumber")} placeholder="" />
         </Field>
 
         <Field>
           <Label>Name</Label>
-          <Input {...register("name")} placeholder="Bhagyalakshmi" />
+          <Input {...register("name")} placeholder="" />
         </Field>
 
         <Field>
           <Label>Age</Label>
-          <Input {...register("age")} placeholder="34" />
+          <Input {...register("age")} placeholder="" />
         </Field>
 
-          
         <Field>
           <Label>Address</Label>
-          {/* <Textarea
+          <Input
             {...register("address")}
-            placeholder="Post Kumuli Basur, Taluk Sindhnur, Rai Chor district, Karnataka"
-            rows={2}
-          /> */}
-          <Input {...register("address")} placeholder="Post Kumuli Basur, Taluk Sindhnur, Rai Chor district, Karnataka" />
+            placeholder=""
+          />
         </Field>
       </div>
 
-      {/* Row: Husband Name & Phone */}
+      {/* Row: Husband Name, Phone, Dates, Gestational Age */}
       <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-        
-          <Field>
-            <Label>Husband Name</Label>
-            <Input {...register("husbandName")} placeholder="Kashappa" />
-          </Field>
-
-          <Field>
-            <Label>Phone</Label>
-            <Input {...register("phone")} placeholder="67894523" />
+        <Field>
+          <Label>Husband Name</Label>
+          <Input {...register("husbandName")} placeholder="" />
         </Field>
-        
+
+        <Field>
+          <Label>Phone</Label>
+          <Input {...register("phone")} placeholder="" />
+        </Field>
 
         <Field>
           <Label>LMP</Label>
@@ -119,16 +102,20 @@ export default function ProfileStep() {
 
         <Field>
           <Label>Gestational Age</Label>
-          <Input {...register("gestationalAge")} placeholder="39w 6d" />
+          <Input {...register("gestationalAge")} placeholder="" />
         </Field>
       </div>
 
+      {/* Row: Blood Group, Menstrual Cycle, Gravida, Para */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Field>
           <Label>Blood Group</Label>
+          {/* Styled dropdown to match Input fields */}
           <select
             {...register("bloodGroup")}
-            className="border rounded-md px-3 py-2 w-full text-sm focus:outline-none focus:ring focus:ring-blue-200"
+            className="border border-gray-300 rounded-md px-3 py-2 w-full text-sm 
+                       focus:outline-none focus:ring-2 focus:ring-blue-200 
+                       focus:border-blue-400 bg-white transition"
           >
             <option value="">Select</option>
             <option value="AB+">AB+</option>
@@ -163,15 +150,14 @@ export default function ProfileStep() {
 
         <Field>
           <Label>Gravida</Label>
-          <Input {...register("gravida")} placeholder="Enter gravida" />
+          <Input {...register("gravida")} placeholder="" />
         </Field>
 
         <Field>
           <Label>Para</Label>
-          <Input {...register("para")} placeholder="Enter para" />
+          <Input {...register("para")} placeholder="" />
         </Field>
       </div>
-
 
       {/* Allergies, Risks, Comments */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -179,7 +165,7 @@ export default function ProfileStep() {
           <Label>Allergies</Label>
           <Textarea
             {...register("allergies")}
-            placeholder="List any known allergies"
+            placeholder=""
             rows={2}
           />
         </Field>
@@ -188,7 +174,7 @@ export default function ProfileStep() {
           <Label>Risks</Label>
           <Textarea
             {...register("risks")}
-            placeholder="List any known risks or concerns"
+            placeholder=""
             rows={2}
           />
         </Field>
@@ -197,15 +183,29 @@ export default function ProfileStep() {
           <Label>Comments</Label>
           <Textarea
             {...register("comments")}
-            placeholder="Any additional comments or notes"
+            placeholder=""
             rows={2}
           />
         </Field>
       </div>
 
-      <div className="flex justify-end pt-4">
+      {/* Buttons */}
+      <div className="flex justify-end pt-4 gap-3">
+        <Button type="button" variant="outline" onClick={() => reset()}>
+          Reset
+        </Button>
         <Button type="submit">Save Profile</Button>
       </div>
     </form>
   );
 }
+
+function ProfileStep() {
+  return (
+    <ProfileProvider>
+      <ProfileStepInner />
+    </ProfileProvider>
+  );
+}
+
+export default observer(ProfileStep);

@@ -1,8 +1,6 @@
 import type { JsonObject } from "@/core/types/json";
 
-// -----------------------------
-// Type Definitions
-// -----------------------------
+
 export type PatientOverviewTimeLineListProps = {
   date: string;
   ga: string;
@@ -40,9 +38,6 @@ export type PatientTimelineItemProps = {
   risksnoted: string;
 };
 
-// -----------------------------
-// 1️⃣ Timeline Model
-// -----------------------------
 export class PatientOverviewTimeLineListItem {
   public readonly date?: string;
   public readonly ga?: string;
@@ -67,9 +62,6 @@ export class PatientOverviewTimeLineListItem {
   }
 }
 
-// -----------------------------
-// 2️⃣ Visit & Risk Model
-// -----------------------------
 export class PatientOverviewVisitRiskListItem {
   public readonly date?: string;
   public readonly risk?: string;
@@ -90,9 +82,6 @@ export class PatientOverviewVisitRiskListItem {
   }
 }
 
-// -----------------------------
-// 3️⃣ ANC Summary Model
-// -----------------------------
 export class PatientAncSummaryListItem {
   public readonly date?: string;
   public readonly type?: string;
@@ -121,9 +110,6 @@ export class PatientAncSummaryListItem {
   }
 }
 
-// -----------------------------
-// 4️⃣ Timeline (ANC History)
-// -----------------------------
 export class PatientTimelineListItem {
   public readonly date?: string;
   public readonly age?: string;

@@ -43,17 +43,13 @@ const patientRoutes = [
         route("lab-records", "./features/patient/lab-records/page.tsx")
     ])
 ];
-
 // Admin routes - split into manageable sections
 const adminHomeRoutes = [
     index("./features/admin/home/redirect.tsx"),
     route("home", "./features/admin/home/page.tsx"),
     route("doctordashboard", "./features/admin/doctor-dashboard/page.tsx"),
-    route("home2", "./features/admin/home2/page.tsx"), // DoctorProfile page
-    route("home3", "./features/admin/home3/page.tsx"),
-    route("patient-list", "./features/admin/home3/PatientListPage.tsx")
-
-
+    route("admin-dashboard", "./features/admin/admin-dashboard/admin.tsx")
+    // route("patient-list", "./features/admin/home3/PatientListPage.tsx")
 ];
 
 
@@ -79,6 +75,7 @@ const adminAppointmentRoutes = [
     route("appointments", "./features/admin/appointments-list/page.tsx"),
     route("appointments/:appointmentId", "./features/admin/appointment-detail/page.tsx"),
     route("new-appointment", "./features/admin/appointment-details/create/layout.tsx")
+    
 ];
 
 const adminPatientRoutes = [
