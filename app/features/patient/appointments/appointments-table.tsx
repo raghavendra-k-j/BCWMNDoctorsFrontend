@@ -21,13 +21,11 @@ export function AppointmentsTable() {
         cellRenderFn: (a: Appointment) => formatDate(new Date(a.date)), // ✅ formatted date
       },
       {
-        id: "time",
-        headerRenderFn: () => "Time",
-        cellRenderFn: (a: Appointment) => {
-          const fullDateTime = new Date(`${a.date} ${a.time}`);
-          return formatTime(fullDateTime); // ✅ formatted time
-        },
-      },
+  id: "time",
+  headerRenderFn: () => "Time",
+  cellRenderFn: (a: Appointment) => a.time, // ✅ just display the string
+},
+
       {
         id: "status",
         headerRenderFn: () => "Status",
@@ -78,9 +76,7 @@ export function AppointmentsTable() {
                   <div className="font-semibold text-lg">{a.doctor}</div>
                   <div className="text-sm text-gray-600">Visit Type: {a.visitType}</div>
                   <div className="text-sm text-gray-600">Date: {formatDate(new Date(a.date))}</div>
-                  <div className="text-sm text-gray-600">
-                    Time: {formatTime(new Date(`${a.date} ${a.time}`))}
-                  </div>
+                  <div className="text-sm text-gray-600">Time: {a.time}</div>
                   <div className="flex gap-2 mt-2">
                     <Badge variant={a.status === "Confirmed" ? "default" : "secondary"}>{a.status}</Badge>
                     <Badge variant={a.paymentStatus === "Completed" ? "default" : "secondary"}>

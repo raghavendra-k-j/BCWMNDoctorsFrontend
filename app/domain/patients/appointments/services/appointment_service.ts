@@ -1,10 +1,35 @@
 import type { Appointment } from "../models/appointment_model";
 
 const dummyAppointments: Appointment[] = [
-  { id: 1, doctor: "Dr. Ramesh", visitType: "General Checkup", date: "2025-10-22", time: "10:30 AM", status: "Confirmed", paymentStatus: "Completed" },
-  { id: 2, doctor: "Dr. Anita", visitType: "Dermatology", date: "2025-10-18", time: "02:00 PM", status: "Cancelled", paymentStatus: "Pending" },
-  { id: 3, doctor: "Dr. Sunil", visitType: "Cardiology", date: "2025-10-15", time: "11:15 AM", status: "Rescheduled", paymentStatus: "Completed" },
+  {
+    id: 1,
+    doctor: "Dr. Ramesh",
+    visitType: "General Checkup",
+    date: "2025-10-22",
+    time: "10:30 AM - 11:00 AM",
+    status: "Confirmed",
+    paymentStatus: "Completed",
+  },
+  {
+    id: 2,
+    doctor: "Dr. Anita",
+    visitType: "Dermatology",
+    date: "2025-10-18",
+    time: "02:00 PM - 02:30 PM",
+    status: "Cancelled",
+    paymentStatus: "Pending",
+  },
+  {
+    id: 3,
+    doctor: "Dr. Sunil",
+    visitType: "Cardiology",
+    date: "2025-10-15",
+    time: "11:15 AM - 11:45 AM",
+    status: "Rescheduled",
+    paymentStatus: "Completed",
+  },
 ];
+
 
 export const getAllAppointments = async (): Promise<Appointment[]> => {
   return Promise.resolve(dummyAppointments);

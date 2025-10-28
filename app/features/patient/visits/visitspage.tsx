@@ -18,10 +18,11 @@ export function VisitsTable() {
       { id: "department", headerRenderFn: () => "Department", cellRenderFn: (v: Visit) => v.department },
       { id: "date", headerRenderFn: () => "Date", cellRenderFn: (v: Visit) => formatDate(new Date(v.date)) },
       {
-        id: "time",
-        headerRenderFn: () => "Time",
-        cellRenderFn: (v: Visit) => formatTime(new Date(`${v.date} ${v.time}`)),
-      },
+  id: "time",
+  headerRenderFn: () => "Time",
+  cellRenderFn: (v: Visit) => v.time, // ✅ simple string like "10:00 AM - 10:30 AM"
+},
+
       {
         id: "status",
         headerRenderFn: () => "Status",
@@ -73,9 +74,7 @@ export function VisitsTable() {
                   <div className="text-sm text-gray-600">Doctor: {v.doctor}</div>
                   <div className="text-sm text-gray-600">Department: {v.department}</div>
                   <div className="text-sm text-gray-600">Date: {formatDate(new Date(v.date))}</div>
-                  <div className="text-sm text-gray-600">
-                    Time: {formatTime(new Date(`${v.date} ${v.time}`))}
-                  </div>
+                  <div className="text-sm text-gray-600">Time: {v.time}</div>
                   <div className="flex gap-2 mt-2">
                     <Badge variant={v.status === "Completed" ? "default" : "secondary"}>{v.status}</Badge>
                     <Badge variant={v.paymentStatus === "Paid" ? "default" : "secondary"}>{v.paymentStatus}</Badge>
