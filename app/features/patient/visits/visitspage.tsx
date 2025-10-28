@@ -5,6 +5,7 @@ import { DataTableEmpty, DataTableLoader } from "@/features/shared/components/da
 import { Badge } from "@/ui/components/badge";
 import { useVisitStore } from "./context";
 import type { Visit } from "@/domain/patients/visits/models/visit_model";
+import { formatDate, formatTime } from "@/core/utils/date-fmt";
 
 export function VisitsTable() {
   const store = useVisitStore();
@@ -13,7 +14,7 @@ export function VisitsTable() {
   const columns = [
     { id: "patient", headerRenderFn: () => "Patient", cellRenderFn: (v: Visit) => v.patient },
     { id: "doctor", headerRenderFn: () => "Doctor", cellRenderFn: (v: Visit) => v.doctor },
-    { id: "date", headerRenderFn: () => "Date", cellRenderFn: (v: Visit) => v.date },
+    { id: "date", headerRenderFn: () => "Date", cellRenderFn: (v: Visit) => formatDate(new Date(v.date)) },
     { id: "time", headerRenderFn: () => "Time", cellRenderFn: (v: Visit) => v.time },
     { id: "status", headerRenderFn: () => "Status", cellRenderFn: (v: Visit) => <Badge variant={v.status === "Completed" ? "default" : "secondary"}>{v.status}</Badge> },
     { id: "payment", headerRenderFn: () => "Payment", cellRenderFn: (v: Visit) => <Badge variant={v.paymentStatus === "Paid" ? "default" : "secondary"}>{v.paymentStatus}</Badge> },
@@ -42,7 +43,7 @@ export function VisitsTable() {
           <div key={v.id} className="bg-white p-4 rounded-xl shadow-sm border">
             <div className="font-semibold text-lg">{v.patient}</div>
             <div className="text-sm text-gray-600">Doctor: {v.doctor}</div>
-            <div className="text-sm text-gray-600">Date: {v.date}</div>
+            <div className="text-sm text-gray-600">Date: {formatDate(new Date(v.date))}</div>
             <div className="text-sm text-gray-600">Time: {v.time}</div>
             <div className="flex gap-2 mt-2">
               <Badge variant={v.status === "Completed" ? "default" : "secondary"}>{v.status}</Badge>

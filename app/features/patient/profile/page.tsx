@@ -6,6 +6,7 @@ import { PatientProfileStore } from "./store";
 import { Icon } from "@iconify/react";
 import { calculateAge } from "../utils/dateutils";
 import "@/styles/globals.css";
+import { formatDate ,formatTime} from "@/core/utils/date-fmt";
 
 export default function PatientProfilePage() {
   const storeRef = useRef<PatientProfileStore | null>(null);

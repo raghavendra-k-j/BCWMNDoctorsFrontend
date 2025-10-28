@@ -10,6 +10,7 @@ import { ActionCell } from "@/features/shared/components/table-cells/action-cell
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { Badge } from "@/ui/components/badge";
 import { Eye, FileText } from "lucide-react";
+import { formatDate ,formatTime} from "@/core/utils/date-fmt";
 
 import { PatientLabRecordsContext, usePatientLabRecordsStore } from "./context";
 import { PatientLabRecordsStore } from "./store";
@@ -63,7 +64,7 @@ function LabRecordsTable() {
       {
         id: "testDate",
         headerRenderFn: () => "Test Date",
-        cellRenderFn: (r: LabRecord) => r.testDate,
+        cellRenderFn: (r: LabRecord) => formatDate(new Date(r.testDate)),
       },
       {
         id: "conductedBy",
@@ -134,7 +135,7 @@ function LabRecordsTable() {
             className="border rounded-lg p-4 shadow-sm bg-white flex flex-col gap-2"
           >
             <h3 className="font-semibold text-lg">{record.testName}</h3>
-            <p className="text-gray-600">Test Date: {record.testDate}</p>
+            <p className="text-gray-600">Test Date: {formatDate(new Date(record.testDate))}</p>
             <p className="text-gray-600">Conducted By: {record.conductedBy}</p>
             <p className="text-gray-600">Suggested By: {record.suggestedBy}</p>
             <p className="text-gray-600">
@@ -212,7 +213,7 @@ function LabRecordsTable() {
             <h2 className="text-lg font-semibold mb-3">{preview.testName} - Preview</h2>
             <p className="text-gray-700 mb-3">Conducted By: {preview.conductedBy}</p>
             <p className="text-gray-700 mb-3">Suggested By: {preview.suggestedBy}</p>
-            <p className="text-gray-700 mb-3">Test Date: {preview.testDate}</p>
+            <p className="text-gray-700 mb-3">Test Date: Test Date: {formatDate(new Date(preview.testDate))}</p>
             <p className="text-gray-700 mb-6">Report: {preview.reportUrl || "Not uploaded"}</p>
             <button
               onClick={() => setPreview(null)}

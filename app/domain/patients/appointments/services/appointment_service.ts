@@ -14,8 +14,8 @@ export const filterAppointments = (
   records: Appointment[],
   filters: {
     searchText?: string;
-    status?: string;
-    paymentStatus?: string;
+    status?: string | string[];        // <- accept string or array
+    paymentStatus?: string | string[]; // <- accept string or array
     fromDate?: Date | null;
     toDate?: Date | null;
   }
@@ -23,10 +23,21 @@ export const filterAppointments = (
   const { searchText, status, paymentStatus, fromDate, toDate } = filters;
   return records.filter((a) => {
     const date = new Date(a.date);
-    const matchesSearch = !searchText || a.doctor.toLowerCase().includes(searchText.toLowerCase()) || a.visitType.toLowerCase().includes(searchText.toLowerCase());
-    const matchesStatus = !status || a.status === status;
-    const matchesPayment = !paymentStatus || a.paymentStatus === paymentStatus;
+    const matchesSearch =
+      !searchText ||
+      a.doctor.toLowerCase().includes(searchText.toLowerCase()) ||
+      a.visitType.toLowerCase().includes(searchText.toLowerCase());
+
+    const matchesStatus =
+      !status ||
+      (Array.isArray(status) ? status.length === 0 ? true : status.includes(a.status) : a.status === status);
+
+    const matchesPayment =
+      !paymentStatus ||
+      (Array.isArray(paymentStatus) ? paymentStatus.length === 0 ? true : paymentStatus.includes(a.paymentStatus) : a.paymentStatus === paymentStatus);
+
     const matchesDate = (!fromDate || date >= fromDate) && (!toDate || date <= toDate);
+
     return matchesSearch && matchesStatus && matchesPayment && matchesDate;
   });
 };
