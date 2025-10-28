@@ -1,11 +1,13 @@
-// domain/patients/visits/components/VisitsHeader.tsx
+import { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
-import { Calendar } from "lucide-react";
+import { Calendar, Filter } from "lucide-react";
+
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { SearchInput } from "@/ui/components/search-input";
-import { FilterButton } from "@/features/shared/components/button/filter-button";
-import { SelectList, SelectListItem } from "@/ui/components/select-list";
+import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
+import { Checkbox } from "@/ui/components/checkbox";
+import { Button } from "@/ui/components/button";
 import { useVisitStore } from "./context";
 
 export function VisitsHeader() {
@@ -25,82 +27,154 @@ export function VisitsHeader() {
   return (
     <AdminHeaderContainer>
       <AdminPageTitle title="Visits" icon={Calendar} />
-      <div className="flex items-center gap-3">
+
+      {/* ✅ Desktop view */}
+      <div className="hidden sm:flex items-center gap-3">
         <SearchInput
-          placeholder="Search Patient or Doctor"
+          placeholder="Search Patient, Doctor, or Department"
           onTextChanged={(text) => {
-            store.searchFilter = text;
+            store.searchText = text;
             store.applyFilters();
           }}
         />
 
-        <FilterByStatus options={statusOptions} />
-        <FilterByPaymentStatus options={paymentOptions} />
+        <FilterPopover
+          statusOptions={statusOptions}
+          paymentOptions={paymentOptions}
+          includeSearch={false}
+        />
+      </div>
+
+      {/* ✅ Mobile view */}
+      <div className="flex sm:hidden items-center gap-2">
+        <FilterPopover
+          statusOptions={statusOptions}
+          paymentOptions={paymentOptions}
+          includeSearch={true}
+        />
       </div>
     </AdminHeaderContainer>
   );
 }
 
-function FilterByStatus({ options }: { options: { label: string; value: string }[] }) {
+/* ----------------------------- Filter Popover ----------------------------- */
+function FilterPopover({
+  statusOptions,
+  paymentOptions,
+  includeSearch,
+}: {
+  statusOptions: { label: string; value: string }[];
+  paymentOptions: { label: string; value: string }[];
+  includeSearch?: boolean;
+}) {
   const store = useVisitStore();
+  const [open, setOpen] = useState(false);
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedPayments, setSelectedPayments] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (open) {
+      setSelectedStatuses([...store.statusFilter]);
+      setSelectedPayments([...store.paymentFilter]);
+    }
+  }, [open, store.statusFilter, store.paymentFilter]);
+
+  const toggleStatus = (value: string) => {
+    setSelectedStatuses((prev) =>
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+    );
+  };
+
+  const togglePayment = (value: string) => {
+    setSelectedPayments((prev) =>
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+    );
+  };
+
+  const applyFilter = () => {
+    store.statusFilter = [...selectedStatuses];
+    store.paymentFilter = [...selectedPayments];
+    store.applyFilters();
+    setOpen(false);
+  };
+
+  const clearAll = () => {
+    setSelectedStatuses([]);
+    setSelectedPayments([]);
+    store.clearFilters();
+    setOpen(false);
+  };
 
   return (
-    <SelectList<typeof options[number]>
-      dataSource={{ type: "sync", options }}
-      selectedOptionKeys={store.statusFilter ? new Set([store.statusFilter]) : new Set()}
-      onOptionsConfirmed={(keys) => {
-        let k = Array.from(keys)[0];
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button variant="outline" className="flex items-center gap-2">
+          <Filter size={16} />
+          <Observer>
+            {() => {
+              const sCount = store.statusFilter.length;
+              const pCount = store.paymentFilter.length;
+              const parts = [];
+              if (sCount) parts.push(`${sCount} status`);
+              if (pCount) parts.push(`${pCount} payment`);
+              return <span>{parts.length ? parts.join(" · ") : "Filters"}</span>;
+            }}
+          </Observer>
+        </Button>
+      </PopoverTrigger>
 
-        // Fix: Convert nullable key to empty string so all statuses are included
-        if (k === "null-status") k = "";
+      <PopoverContent className="w-72 p-4 space-y-4">
+        {/* ✅ Search (for mobile view only) */}
+        {includeSearch && (
+          <div>
+            <SearchInput
+              placeholder="Search Patient, Doctor, or Department"
+              onTextChanged={(text) => {
+                store.searchText = text;
+                store.applyFilters();
+              }}
+            />
+          </div>
+        )}
 
-        store.statusFilter = k ? String(k) : "";
-        store.applyFilters();
-      }}
-      multiple={false}
-      keyExtractor={(o) => o.value}
-      itemRenderer={(o, selectStore) => (
-        <SelectListItem key={o.value} label={o.label} item={o} store={selectStore} />
-      )}
-      heading="Select Status"
-      nullableOption={{ label: "All Status", key: "null-status" }}
-      trigger={
-        <FilterButton className="max-w-40 w-40">
-          <Observer>{() => <span>{store.statusFilter || "All Status"}</span>}</Observer>
-        </FilterButton>
-      }
-    />
-  );
-}
+        {/* ✅ Status Filter */}
+        <div>
+          <h4 className="font-medium text-sm mb-1">Status</h4>
+          {statusOptions.map((opt) => (
+            <label key={opt.value} className="flex items-center space-x-2">
+              <Checkbox
+                checked={selectedStatuses.includes(opt.value)}
+                onCheckedChange={() => toggleStatus(opt.value)}
+              />
+              <span>{opt.label}</span>
+            </label>
+          ))}
+        </div>
 
-function FilterByPaymentStatus({ options }: { options: { label: string; value: string }[] }) {
-  const store = useVisitStore();
+        {/* ✅ Payment Filter */}
+        <div>
+          <h4 className="font-medium text-sm mb-1 mt-2">Payment Status</h4>
+          {paymentOptions.map((opt) => (
+            <label key={opt.value} className="flex items-center space-x-2">
+              <Checkbox
+                checked={selectedPayments.includes(opt.value)}
+                onCheckedChange={() => togglePayment(opt.value)}
+              />
+              <span>{opt.label}</span>
+            </label>
+          ))}
+        </div>
 
-  return (
-    <SelectList<typeof options[number]>
-      dataSource={{ type: "sync", options }}
-      selectedOptionKeys={store.paymentFilter ? new Set([store.paymentFilter]) : new Set()}
-      onOptionsConfirmed={(keys) => {
-        let k = Array.from(keys)[0];
-
-        // Fix: Convert nullable key to empty string so all payments are included
-        if (k === "null-payment") k = "";
-
-        store.paymentFilter = k ? String(k) : "";
-        store.applyFilters();
-      }}
-      multiple={false}
-      keyExtractor={(o) => o.value}
-      itemRenderer={(o, selectStore) => (
-        <SelectListItem key={o.value} label={o.label} item={o} store={selectStore} />
-      )}
-      heading="Select Payment Status"
-      nullableOption={{ label: "All Payments", key: "null-payment" }}
-      trigger={
-        <FilterButton className="max-w-40 w-40">
-          <Observer>{() => <span>{store.paymentFilter || "All Payments"}</span>}</Observer>
-        </FilterButton>
-      }
-    />
+        {/* ✅ Actions */}
+        <div className="flex justify-between pt-3 border-t mt-3">
+          <Button variant="ghost" size="sm" onClick={clearAll}>
+            Clear All
+          </Button>
+          <Button size="sm" onClick={applyFilter}>
+            Apply
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

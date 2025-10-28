@@ -1,4 +1,3 @@
-// domain/patients/visits/stores/visit_store.ts
 import { makeAutoObservable, runInAction } from "mobx";
 import type { Visit } from "@/domain/patients/visits/models/visit_model";
 import { getAllVisits, filterVisits } from "@/domain/patients/visits/services/visits_service";
@@ -7,13 +6,10 @@ export class VisitStore {
   visits: Visit[] = [];
   filteredVisits: Visit[] = [];
 
-  // Single search filter
-  searchFilter = "";
-
-  // Other filters
-  departmentFilter = "";
-  statusFilter = "";
-  paymentFilter = "";
+  // Filters
+  searchText = "";
+  statusFilter: string[] = [];
+  paymentFilter: string[] = [];
   fromDate: Date | null = null;
   toDate: Date | null = null;
 
@@ -35,8 +31,7 @@ export class VisitStore {
 
   applyFilters() {
     this.filteredVisits = filterVisits(this.visits, {
-      search: this.searchFilter,
-      department: this.departmentFilter,
+      searchText: this.searchText,
       status: this.statusFilter,
       paymentStatus: this.paymentFilter,
       fromDate: this.fromDate,
@@ -46,10 +41,9 @@ export class VisitStore {
   }
 
   clearFilters() {
-    this.searchFilter = "";
-    this.departmentFilter = "";
-    this.statusFilter = "";
-    this.paymentFilter = "";
+    this.searchText = "";
+    this.statusFilter = [];
+    this.paymentFilter = [];
     this.fromDate = null;
     this.toDate = null;
     this.applyFilters();

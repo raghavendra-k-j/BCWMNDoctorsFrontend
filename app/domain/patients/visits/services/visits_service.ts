@@ -44,26 +44,43 @@ export const getAllVisits = async (): Promise<Visit[]> => {
 export const filterVisits = (
   records: Visit[],
   filters: {
-    search?: string;
-    department?: string;
-    status?: string;
-    paymentStatus?: string;
+    searchText?: string;
+    status?: string | string[];
+    paymentStatus?: string | string[];
     fromDate?: Date | null;
     toDate?: Date | null;
   }
 ): Visit[] => {
-  const { search, department, status, paymentStatus, fromDate, toDate } = filters;
+  const { searchText, status, paymentStatus, fromDate, toDate } = filters;
 
   return records.filter((v) => {
     const visitDate = new Date(v.date);
+
+    // ✅ Updated to include Department in search
     const matchesSearch =
-      !search ||
-      v.patient.toLowerCase().includes(search.toLowerCase()) ||
-      v.doctor.toLowerCase().includes(search.toLowerCase());
-    const matchesDept = !department || v.department.toLowerCase().includes(department.toLowerCase());
-    const matchesStatus = !status || v.status === status;
-    const matchesPayment = !paymentStatus || v.paymentStatus === paymentStatus;
+      !searchText ||
+      v.patient.toLowerCase().includes(searchText.toLowerCase()) ||
+      v.doctor.toLowerCase().includes(searchText.toLowerCase()) ||
+      v.department.toLowerCase().includes(searchText.toLowerCase());
+
+    const matchesStatus =
+      !status ||
+      (Array.isArray(status)
+        ? status.length === 0
+          ? true
+          : status.includes(v.status)
+        : v.status === status);
+
+    const matchesPayment =
+      !paymentStatus ||
+      (Array.isArray(paymentStatus)
+        ? paymentStatus.length === 0
+          ? true
+          : paymentStatus.includes(v.paymentStatus)
+        : v.paymentStatus === paymentStatus);
+
     const matchesDate = (!fromDate || visitDate >= fromDate) && (!toDate || visitDate <= toDate);
-    return matchesSearch && matchesDept && matchesStatus && matchesPayment && matchesDate;
+
+    return matchesSearch && matchesStatus && matchesPayment && matchesDate;
   });
 };
