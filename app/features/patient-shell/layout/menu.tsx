@@ -1,6 +1,6 @@
 // features/patient/layout/menu.tsx
 import { NavLink } from "react-router";
-import { Calendar, Home, User } from "lucide-react";
+import { Calendar, Home, User, Stethoscope, FlaskConical } from "lucide-react";
 import clsx from "clsx";
 import styles from "./styles.module.css";
 
@@ -9,6 +9,8 @@ export function PatientMenuList() {
     <div className={clsx("flex flex-col", styles.menuList)}>
       <NavLinkItem to="/patient/home" label="Home" icon={Home} />
       <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
+      <NavLinkItem to="/patient/visits" label="Visits" icon={Stethoscope} />
+      <NavLinkItem to="/patient/lab-records" label="Lab Records" icon={FlaskConical} />
       <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
     </div>
   );

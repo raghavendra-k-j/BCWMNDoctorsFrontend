@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
-import { PatientStore } from "./store";
+import { AdminStore } from "./store";
 
-export const PatientContext = createContext<PatientStore | null>(null);
+export const AdminContext = createContext<AdminStore | null>(null);
 
-export const usePatientStore = () => {
-    const store = useContext(PatientContext);
+export const useAdminStore = () => {
+    const store = useContext(AdminContext);
     if (!store) {
-        throw new Error("usePatientStore must be used within a PatientContext.Provider");
+        throw new Error("useAdminStore must be used within a AdminContext.Provider");
     }
     return store;
 };
