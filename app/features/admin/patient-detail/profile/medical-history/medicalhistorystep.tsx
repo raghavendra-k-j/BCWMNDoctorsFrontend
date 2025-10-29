@@ -73,7 +73,8 @@ function MedicalHistoryStepComponent() {
         </section>
     </DetailPanelCard>
         {/* Obstetric History Table */}
-        <section>
+        <DetailPanelCard>
+        <section className="p-4">
           <h3 className="text-lg font-semibold mb-4">Previous Obstetric History</h3>
           <div className="overflow-x-auto">
             <table className="min-w-full border border-gray-300 divide-y divide-gray-300">
@@ -117,7 +118,7 @@ function MedicalHistoryStepComponent() {
             </button>
           </div>
         </section>
-
+      </DetailPanelCard>
         <div className="flex justify-end">
           <button
             type="submit"

@@ -206,10 +206,8 @@ function OverviewStepInner() {
                           Gestational Age: {item.ga}
                         </p>
                         <div className="text-xs space-y-0.5">
-                          <p>Weight: {item.weight}</p>
-                          {item.bp && <p>BP: {item.bp}</p>}
-                          {item.pulse && <p>Pulse: {item.pulse}</p>}
-                          {item.sfh && <p>SFH: {item.sfh}</p>}
+                          <p>Weight: {item.weight} | BP: {item.bp}</p>
+                          <p>Pulse: {item.pulse} | SFH: {item.sfh}</p>
                         </div>
                         <span className="inline-block mt-1 text-xs text-destructive bg-red-100 px-2 py-0.5 rounded">
                           Risk Noted

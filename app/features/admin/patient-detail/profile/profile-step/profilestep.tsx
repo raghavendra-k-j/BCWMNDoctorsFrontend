@@ -114,18 +114,17 @@ function ProfileStepInner() {
         <Field>
           <Label>Blood Group</Label>
           {/* Styled dropdown to match Input fields */}
-          <select
-            {...register("bloodGroup")}
-            className="border border-gray-300 rounded-md px-3 py-2 w-full text-sm 
-                       focus:outline-none focus:ring-2 focus:ring-blue-200 
-                       focus:border-blue-400 bg-white transition"
-          >
-            <option value="">Select</option>
-            <option value="AB+">AB+</option>
-            <option value="A+">A+</option>
-            <option value="B+">B+</option>
-            <option value="O+">O+</option>
-          </select>
+            <select
+              {...register("bloodGroup")}
+              className="border border-gray-300 rounded-md px-3 py-2 w-full text-sm 
+                        focus:outline-none focus:ring-2 focus:ring-blue-200 
+                        focus:border-blue-400 bg-[#fafbfc] transition">
+              <option value="">Select</option>
+              <option value="AB+">AB+</option>
+              <option value="A+">A+</option>
+              <option value="B+">B+</option>
+              <option value="O+">O+</option>
+            </select>
         </Field>
 
         <Field>

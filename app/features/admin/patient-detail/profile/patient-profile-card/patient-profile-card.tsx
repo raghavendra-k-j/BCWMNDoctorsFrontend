@@ -12,41 +12,43 @@ function PatientProfileCardInner() {
     <div>
       <DetailPanelCard>
         <DetailPanelContent>
-          <div className="grid grid-cols-1 lg:grid-cols-10 gap-4 p-4">
-            <div className="flex-shrink-0 flex justify-center md:justify-start p-4">
-              <User />
+          <div className="grid grid-cols-1 lg:grid-cols-10 p-4 items-center">
+            <div className="flex justify-center lg:justify-start">
+              <div className="bg-blue-100 p-4 rounded-full">
+                <User className="text-blue-600 w-8 h-8" />
+              </div>
             </div>
 
-            <div className="flex-1 min-w-0 flex flex-col gap-3">
-              {/* === First line: Name === */}
-              <div className="text-lg font-bold text-strong">{store.name}</div>
+            <div className="lg:col-span-9 flex flex-col gap-3">
+              <div className="text-xl font-bold">
+                {store.name}
+              </div>
 
-              {/* === Second line: Other details === */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-tertiary whitespace-nowrap">
-                <div className="flex items-center gap-x-2">
-                  <span className="font-semibold text-strong">Age:</span>
-                  <span className="text-secondary font-semibold">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 text-sm">
+                <div>
+                  <span className="text-sm font-medium text-secondary">Age:</span>{" "}
+                  <span className="text-base">
                     {store.age} yrs
                   </span>
                 </div>
 
-                <div className="flex items-center gap-x-2">
-                  <span className="font-semibold text-strong">Mobile:</span>
-                  <span className="text-secondary font-semibold">
+                <div>
+                  <span className="text-sm font-medium text-secondary">Mobile:</span>{" "}
+                  <span className="text-base">
                     {store.mobile}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-x-2">
-                  <span className="font-semibold text-strong">Scan EDD:</span>
-                  <span className="text-secondary font-semibold">
+                <div>
+                  <span className="text-sm font-medium text-secondary">Scan EDD:</span>{" "}
+                  <span className="text-base">
                     {store.scanEDD}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-x-2">
-                  <span className="font-semibold text-strong">Gest Age:</span>
-                  <span className="text-secondary font-semibold">
+                <div>
+                  <span className="text-sm font-medium text-secondary">Gest Age:</span>{" "}
+                  <span className="text-base">
                     {store.gestAge}
                   </span>
                 </div>
