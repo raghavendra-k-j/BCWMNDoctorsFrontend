@@ -1,6 +1,6 @@
 import { makeAutoObservable } from "mobx";
 
-export class Overview_Patient_Details_Store {
+export class OverviewPatientDetailsStore {
   name = "Bhagyalakshmi";
   age = 34;
   mobile = "8888888888";
@@ -26,4 +26,4 @@ export class Overview_Patient_Details_Store {
   }
 }
 
-export const overview_patient_Details_Store = new Overview_Patient_Details_Store();
+export const overviewPatientDetailsStore = new OverviewPatientDetailsStore();

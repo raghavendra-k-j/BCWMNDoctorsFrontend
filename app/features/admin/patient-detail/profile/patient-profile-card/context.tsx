@@ -1,14 +1,11 @@
 import React, { createContext, useContext } from "react";
-import {
-  Overview_Patient_Details_Store,
-  overview_patient_Details_Store,
-} from "./store";
+import { OverviewPatientDetailsStore, overviewPatientDetailsStore } from "./store";
 
-const PatientDetailsContext = createContext<Overview_Patient_Details_Store | null>(null);
+const PatientDetailsContext = createContext<OverviewPatientDetailsStore | null>(null);
 
 export function PatientDetailsProvider({ children }: { children: React.ReactNode }) {
   return (
-    <PatientDetailsContext.Provider value={overview_patient_Details_Store}>
+    <PatientDetailsContext.Provider value={overviewPatientDetailsStore}>
       {children}
     </PatientDetailsContext.Provider>
   );

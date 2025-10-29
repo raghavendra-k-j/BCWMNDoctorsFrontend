@@ -2,7 +2,7 @@
 import React, { useEffect, useRef } from "react";
 import { Observer, observer } from "mobx-react-lite";
 import { Calendar, FileText } from "lucide-react";
-import Patient_details_profile_card from "../patient-details-profile-card/page";
+// import Patient_details_profile_card from "../patient-details-profile-card/page";
 import {
   DetailPanelCard,
   DetailPanelHeader,
@@ -12,6 +12,7 @@ import { OverviewStore } from "./store";
 import { useParams } from "react-router";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { OverviewContext, useOverviewStore } from "./context";
+import PatientProfileCard from "../patient-profile-card/patient-profile-card";
 
 
 export function OverviewProvider({ children }: { children: React.ReactNode }) {
@@ -60,8 +61,8 @@ function OverviewStepInner() {
         <div className="grid grid-cols-1 lg:grid-cols-8 gap-4 p-4">
           {/* LEFT */}
           <div className="lg:col-span-6 flex flex-col gap-4">
-            <Patient_details_profile_card></Patient_details_profile_card>
-
+            {/* <Patient_details_profile_card></Patient_details_profile_card> */}
+            <PatientProfileCard></PatientProfileCard>
             {/* Risks Table */}
 
             <SomeCOmponent />
