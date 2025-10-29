@@ -3,6 +3,7 @@ import { type RouteConfig, index, layout, route } from "@react-router/dev/routes
 // Site routes
 const siteRoutes = [
     index("./features/site/home/page.tsx"),
+    route("webpage/:slug", "./features/site/webpage/page.tsx"),
 ];
 
 // Auth routes
