@@ -141,77 +141,78 @@ const CONTACT_INFO: ContactInfo = {
 const SERVICES: Service[] = [
   {
     title: "High-Risk Pregnancies",
-    description: "Expert care for diabetes, hypertension, multiple pregnancies, and complications. We monitor you closely for the safest delivery possible",
+    description: "Special care for diabetes, high BP, twins, and pregnancy complications. We watch you closely for a safe delivery.",
     iconName: "HeartPulse",
     iconColor: "text-red-500"
   },
   {
     title: "Fertility Clinic",
-    description: "Struggling to conceive? Get personalized fertility evaluations, treatment plans, and compassionate support on your journey to parenthood",
+    description: "Problems conceiving? Get tests, treatment, and support to help you become a parent.",
     iconName: "Heart",
     iconColor: "text-pink-500"
   },
   {
     title: "Fetal Medicine Clinic",
-    description: "Advanced scans and tests to check your baby's health. Early detection of concerns helps us plan the best care for you and your baby",
+    description: "Get scans and tests for your baby’s health. Early checks help us plan the best care.",
     iconName: "Baby",
     iconColor: "text-blue-500"
   },
   {
     title: "Obstetrics Clinic",
-    description: "From your first checkup to delivery and beyond. Regular monitoring, ultrasounds, and support throughout your entire pregnancy",
+    description: "Regular checkups from pregnancy to delivery. You get scans, support, and expert care throughout.",
     iconName: "Stethoscope",
     iconColor: "text-indigo-500"
   },
   {
-    title: "Gynaecological Clinic",
-    description: "Period problems, PCOS, fibroids, infections, or routine checkups—get expert diagnosis and treatment for all women's health issues",
+    title: "Gynaecology Clinic",
+    description: "Period issues, PCOS, fibroids, infections, or routine checkups—get diagnosis and treatment for all women’s problems.",
     iconName: "Activity",
     iconColor: "text-purple-500"
   },
   {
-    title: "Pre-pregnancy Clinic",
-    description: "Planning a baby? We'll help you prepare your body, review medications, check for health issues, and optimize your chances of a healthy pregnancy",
+    title: "Pre-Pregnancy Clinic",
+    description: "Planning for a baby? We help you get ready, review medicines, and boost your chances of a healthy pregnancy.",
     iconName: "Calendar",
     iconColor: "text-green-500"
   },
   {
     title: "Diabetes Clinic",
-    description: "Managing sugar levels during pregnancy? Get diet plans, insulin guidance, and regular monitoring to keep you and your baby healthy",
+    description: "Control sugar during pregnancy—get diet plans, insulin help, and checkups for you and your baby’s health.",
     iconName: "Droplets",
     iconColor: "text-orange-500"
   },
   {
     title: "Adolescent Clinic",
-    description: "Safe space for young women's health. Confidential advice on periods, puberty changes, contraception, and wellness—judgment-free care",
+    description: "Health care for young women. Get private advice on periods, puberty, contraception, and general wellness.",
     iconName: "UserRound",
     iconColor: "text-teal-500"
   },
   {
     title: "Menopause Clinic",
-    description: "Hot flashes, mood swings, sleep problems? Get hormone therapy options, lifestyle guidance, and support through this life transition",
+    description: "Dealing with hot flashes, mood swings, or sleep issues? Get hormone therapy and lifestyle tips for menopause.",
     iconName: "Flame",
     iconColor: "text-rose-500"
   },
   {
-    title: "Sexual Medicine Clinic",
-    description: "Confidential consultations for pain during intimacy, low libido, or sexual health concerns. Expert help in a comfortable, private setting",
+    title: "Sexual Health Clinic",
+    description: "Private help with intimacy pain, low desire, or sexual issues. Get expert care in a safe, friendly space.",
     iconName: "Heart",
     iconColor: "text-violet-500"
   },
   {
     title: "Obstetric Physiotherapy",
-    description: "Pelvic pain, back pain, or leaking after delivery? Specialized exercises and therapy to help you recover and feel stronger postpartum",
+    description: "Back pain, pelvic pain, or weakness after delivery? Get exercises and therapy to recover and feel strong.",
     iconName: "Dumbbell",
     iconColor: "text-cyan-500"
   },
   {
     title: "Cosmetic Gynaecology Clinic",
-    description: "Non-surgical treatments for intimate wellness concerns. Regain comfort and confidence with safe, effective aesthetic procedures",
+    description: "Non-surgical treatments for intimate wellness. Feel confident and comfortable with safe procedures.",
     iconName: "Sparkles",
     iconColor: "text-emerald-500"
   },
 ];
+
 
 const TESTIMONIALS: Testimonial[] = [
   {
