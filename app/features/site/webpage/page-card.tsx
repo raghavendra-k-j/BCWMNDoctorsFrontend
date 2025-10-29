@@ -19,11 +19,11 @@ export function PageCard({
         <div className="max-w-4xl mx-auto bg-surface border border-default rounded-lg shadow-sm">
             <article className="p-6 md:p-10">
                 <header className="mb-8 pb-6 border-b border-secondary">
-                    <h1 className="text-3xl md:text-4xl font-bold text-strong mb-3 leading-tight">
+                    <h1 className="text-2xl md:text-3xl font-bold text-strong leading-tight">
                         {title}
                     </h1>
                     {subtitle && subtitle.trim() && (
-                        <p className="text-lg-p text-secondary leading-relaxed mt-3">
+                        <p className="text-base text-secondary leading-relaxed">
                             {subtitle}
                         </p>
                     )}
