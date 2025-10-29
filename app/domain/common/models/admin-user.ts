@@ -28,7 +28,7 @@ export class AdminUser extends CurrentUser {
     static fromJson(json: JsonObject): AdminUser {
         return new AdminUser({
             id: json.id,
-            userType: UserType.ADMIN,
+            userType: UserType.STAFF,
             email: json.email,
             firstName: json.firstName,
             lastName: json.lastName,

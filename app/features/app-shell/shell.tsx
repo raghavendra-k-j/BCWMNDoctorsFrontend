@@ -1,3 +1,7 @@
+/* 
+A First most wrapper for the entire application
+*/
+
 import { useRef } from "react";
 import { Outlet } from "react-router";
 import { SessionProvider } from "../session/provider";

@@ -8,7 +8,6 @@ i18n
     .init({
         fallbackLng: 'en',
         debug: true,
-        ns: ['common', 'admin', 'patient', 'usermgmt'],
         defaultNS: 'common',
         interpolation: {
             escapeValue: false

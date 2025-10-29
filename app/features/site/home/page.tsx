@@ -9,7 +9,6 @@ import { SiteHomeContext, useSiteHomeStore } from "./context";
 import { SiteHomeStore } from "./store";
 
 export async function loader() {
-  console.info("SiteHomePage loader called");
   const [doctorsResult, contactInfoResult, servicesResult, testimonialsResult, homePageMetaResult] = await Promise.all([
     getDoctors(),
     getContactInfo(),

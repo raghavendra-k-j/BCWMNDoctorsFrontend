@@ -1,9 +1,9 @@
-import { UserActiveStatus } from "@/domain/common/models/user-active-status";
+import { AdminUserStatus } from "@/domain/common/models/admin-user-status";
 import { Badge } from "@/ui/components/badge";
 import { cn } from "@/ui/utils/cn";
 
 interface UserStatusBadgeProps {
-    status: UserActiveStatus;
+    status: AdminUserStatus;
     className?: string;
     asChild?: boolean;
 }

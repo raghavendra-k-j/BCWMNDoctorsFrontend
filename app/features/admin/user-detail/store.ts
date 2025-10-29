@@ -3,7 +3,7 @@ import { Gender } from "@/domain/common/models/gender";
 import { PhoneNumber } from "@/domain/common/models/phone-number";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { RolesLookupReq } from "@/domain/common/models/roles-lookup-models";
-import { UserRoleType } from "@/domain/common/models/user-role-type";
+import { AdminRoleType } from "@/domain/common/models/user-role-type";
 import type { UserId } from "@/domain/common/types/user-id";
 import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
 import { UpsertUserReq } from "@/domain/usermgmt/models/upsert-user-models";
@@ -72,7 +72,7 @@ export class AdminUserDetailStore {
 
     get isDoctorRoleSelected(): boolean {
         if (this.role.value === null) return false;
-        return this.role.value.type === UserRoleType.DOCTOR;
+        return this.role.value.type === AdminRoleType.DOCTOR;
     }
 
     async loadUserDetail() {

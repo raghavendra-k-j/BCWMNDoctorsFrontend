@@ -35,7 +35,7 @@ export function BrandLogo({
                     className={cn("h-8 w-auto", whiteLogo && "brightness-0 invert", imageClassName)}
                 />
             )}
-            <div className={cn("text-lg lg:text-lg font-bold", whiteLogo ? "text-white hover:text-white" : "text-default hover:text-strong", textClassName)}>
+            <div className={cn("text-lg lg:text-2xl font-bold", whiteLogo ? "text-white hover:text-white" : "text-default hover:text-strong", textClassName)}>
                 {appStore.appName}
             </div>
         </div>

@@ -1,12 +1,15 @@
 import type { JsonObject } from "@/core/types/json";
-import { UserRoleType } from "./user-role-type";
+import { AdminRoleType } from "./user-role-type";
 
+/**
+ * Base class to hold the minimal details about the role of the admin user.
+ */
 export class UserRoleBase {
     public readonly id: number;
-    public readonly type: UserRoleType;
+    public readonly type: AdminRoleType;
     public readonly name: string;
 
-    constructor({ id, type, name }: { id: number; type: UserRoleType; name: string }) {
+    constructor({ id, type, name }: { id: number; type: AdminRoleType; name: string }) {
         this.id = id;
         this.type = type;
         this.name = name;
@@ -15,7 +18,7 @@ export class UserRoleBase {
     static fromJson(json: JsonObject): UserRoleBase {
         return new UserRoleBase({
             id: json.id,
-            type: UserRoleType.fromValue(json.type),
+            type: AdminRoleType.fromValue(json.type),
             name: json.name
         });
     }

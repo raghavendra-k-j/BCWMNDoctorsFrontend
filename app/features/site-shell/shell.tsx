@@ -1,3 +1,7 @@
+/* 
+A Wrapper for website(Branding/Landing) related pages
+*/
+
 import { getContactInfo } from "@/domain/site/services/site-service";
 import { useRef } from "react";
 import { Outlet, useLoaderData } from "react-router";

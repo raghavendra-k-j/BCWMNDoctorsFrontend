@@ -1,4 +1,8 @@
-export class UserRoleType {
+/* 
+Represents the types of user roles in the system for admin users.
+*/
+
+export class AdminRoleType {
 
     public readonly value: string;
     public readonly label: string;
@@ -8,12 +12,18 @@ export class UserRoleType {
         this.label = label;
     }
 
-    static DOCTOR = new UserRoleType({ value: "DOCTOR", label: "Doctor" });
-    static FRONT_DESK = new UserRoleType({ value: "FRONT_DESK", label: "Front Desk" });
-    static ADMIN = new UserRoleType({ value: "ADMIN", label: "Admin" });
+    public static readonly DOCTOR = new AdminRoleType({ value: "DOCTOR", label: "Doctor" });
+    public static readonly FRONT_DESK = new AdminRoleType({ value: "FRONT_DESK", label: "Front Desk" });
+    public static readonly ADMIN = new AdminRoleType({ value: "ADMIN", label: "Admin" });
 
-    static fromValue(value: string): UserRoleType {
-        const role = Object.values(this).find(role => role.value === value);
+    private static readonly _roles = new Map<string, AdminRoleType>([
+        [AdminRoleType.DOCTOR.value, AdminRoleType.DOCTOR],
+        [AdminRoleType.FRONT_DESK.value, AdminRoleType.FRONT_DESK],
+        [AdminRoleType.ADMIN.value, AdminRoleType.ADMIN],
+    ]);
+
+    static fromValue(value: string): AdminRoleType {
+        const role = this._roles.get(value);
         if (!role) {
             throw new Error(`Invalid UserRoleType value: ${value}`);
         }
@@ -21,11 +31,15 @@ export class UserRoleType {
     }
 
     get isDoctor() {
-        return this.value === UserRoleType.DOCTOR.value;
+        return this.value === AdminRoleType.DOCTOR.value;
     }
 
     get isAdmin() {
-        return this.value === UserRoleType.ADMIN.value;
+        return this.value === AdminRoleType.ADMIN.value;
+    }
+
+    get isFrontDesk() {
+        return this.value === AdminRoleType.FRONT_DESK.value;
     }
 
 }

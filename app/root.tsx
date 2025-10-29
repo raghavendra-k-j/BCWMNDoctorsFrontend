@@ -6,14 +6,13 @@ import {
   ScrollRestoration,
   useLoaderData
 } from "react-router";
-import { Toaster } from "sonner";
 
 import type { Route } from "./+types/root";
 import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
-import { logger } from "./core/utils/logger";
+import { ErrorBoundary as AppErrorBoundary } from "./features/shared/components/error-boundary";
 import { createApi } from "./infra/api/api";
 import "./styles/globals.css";
-import { ErrorBoundary as AppErrorBoundary } from "./features/shared/components/error-boundary";
+import { Toaster } from "./ui/components/toast";
 
 export async function loader({ request }: { request: Request }) {
   return { appEnv: appEnv.toProps };
@@ -25,7 +24,7 @@ export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&display=swap"
+    href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap"
   }
 ];
 
@@ -51,7 +50,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </noscript>
         {children}
         <script dangerouslySetInnerHTML={{ __html: inlineEnv }} />
-        <Toaster richColors closeButton />
+        <Toaster />
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -81,7 +80,6 @@ function bootApp() {
 bootApp();
 
 export default function App() {
-  logger.info("App started with env:", appEnv);
   return <Outlet />;
 }
 

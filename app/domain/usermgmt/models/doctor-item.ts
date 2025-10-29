@@ -1,6 +1,6 @@
 import { Gender } from "@/domain/common/models/gender";
 import { PhoneNumber } from "@/domain/common/models/phone-number";
-import { UserActiveStatus } from "@/domain/common/models/user-active-status";
+import { AdminUserStatus } from "@/domain/common/models/admin-user-status";
 import { UserRoleBase } from "@/domain/common/models/user-role-base";
 import type { FacilityId } from "@/domain/common/types/facility-id";
 import type { UserId } from "@/domain/common/types/user-id";
@@ -31,7 +31,7 @@ export class DoctorItem {
     public readonly phone: PhoneNumber | null;
     public readonly gender: Gender;
     public readonly profileUrl: string | null;
-    public readonly status: UserActiveStatus;
+    public readonly status: AdminUserStatus;
     public readonly doctorId: UserId;
     public readonly doctorSpeciality: string;
     public readonly doctorQualification: string | null;
@@ -79,7 +79,7 @@ export class DoctorItem {
             phone: json.phone ? new PhoneNumber({ number: json.phone }) : null,
             gender: Gender.fromValue(json.gender),
             profileUrl: json.profileUrl,
-            status: UserActiveStatus.fromValue(json.status),
+            status: AdminUserStatus.fromValue(json.status),
             createdBy: json.createdBy as UserId,
             createdAt: new Date(json.createdAt),
             updatedBy: json.updatedBy as UserId,

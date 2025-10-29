@@ -7,7 +7,7 @@ import { SelectList, SelectListItem } from "@/ui/components/select-list";
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
-import { UserActiveStatus } from "@/domain/common/models/user-active-status";
+import { AdminUserStatus } from "@/domain/common/models/admin-user-status";
 import { useAdminUsersListStore } from "./context";
 import { useNavigate } from "react-router";
 import { adminCreateUserRoute } from "@/features/shared/const/admin-user-mgmt-routes";
@@ -135,10 +135,10 @@ function FilterByStatusPopover() {
     const { t } = useTranslation('usermgmt');
 
     return (
-        <SelectList<UserActiveStatus>
+        <SelectList<AdminUserStatus>
             dataSource={{
                 type: "sync",
-                options: UserActiveStatus.list
+                options: AdminUserStatus.list
             }}
             selectedOptionKeys={store.status ? new Set([store.status.value]) : new Set()}
             onOptionsConfirmed={(keys) => {
@@ -146,7 +146,7 @@ function FilterByStatusPopover() {
                 if (keyArray.length === 0 || keyArray[0] === "null-status") {
                     store.changeStatus(null);
                 } else {
-                    const status = UserActiveStatus.fromValue(keyArray[0] as string);
+                    const status = AdminUserStatus.fromValue(keyArray[0] as string);
                     store.changeStatus(status);
                 }
             }}
