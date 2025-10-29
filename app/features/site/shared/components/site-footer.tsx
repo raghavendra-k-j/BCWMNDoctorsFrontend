@@ -53,18 +53,24 @@ function FooterContact() {
     <div>
       <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer_contact_title')}</h3>
       <div className="space-y-2">
-        <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors">
+        <a
+          href={`mailto:${appEnv.defaultContactEmail}`}
+          className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors"
+        >
           <Mail size={16} className="text-primary-400 flex-shrink-0" />
-          <a href={`mailto:${appEnv.defaultContactEmail}`} className="hover:text-blue-200 transition-colors text-sm text-slate-300">
+          <span className="hover:text-blue-200 transition-colors text-sm text-slate-300">
             {appEnv.defaultContactEmail}
-          </a>
-        </div>
-        <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors">
+          </span>
+        </a>
+        <a
+          href={`tel:${contactInfo.contactPhone}`}
+          className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors"
+        >
           <Phone size={16} className="text-primary-400 flex-shrink-0" />
-          <a href={`tel:${contactInfo.contactPhone}`} className="hover:text-blue-200 transition-colors text-sm text-slate-300">
+          <span className="hover:text-blue-200 transition-colors text-sm text-slate-300">
             {contactInfo.contactPhone.slice(1)}
-          </a>
-        </div>
+          </span>
+        </a>
         <div className="flex items-start gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors">
           <MapPin size={16} className="text-primary-400 flex-shrink-0 mt-0.5" />
           <div className="text-sm text-slate-300">
@@ -152,7 +158,7 @@ export function SiteFooter() {
     <footer className="relative bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-700 text-slate-300 py-8 overflow-hidden">
       <FooterBackground />
       <div className="relative z-10 container mx-auto px-4">
-        <div className="grid md:grid-cols-4 gap-6 mb-6">
+        <div className="grid lg:grid-cols-4 gap-6 mb-6">
           <FooterAbout />
           <FooterContact />
           <FooterQuickLinks />
