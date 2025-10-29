@@ -9,7 +9,7 @@ export function buildCurrentUserFromJson(json: JsonObject) {
     if (userType.isPatient) {
         return PatientUser.fromJson(json);
     }
-    else if (userType.isAdmin) {
+    else if (userType.isStaff) {
         return AdminUser.fromJson(json);
     }
     else {
@@ -26,7 +26,7 @@ export function buildJsonFromCurrentUser(user: CurrentUser): JsonObject {
         const patient = user as PatientUser;
         json.fullName = patient.fullName;
     }
-    else if (user.userType.isAdmin) {
+    else if (user.userType.isStaff) {
         const admin = user as AdminUser;
         json.email = admin.email;
         json.firstName = admin.firstName;

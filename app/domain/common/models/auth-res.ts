@@ -4,8 +4,8 @@ import { AuthToken } from "./auth-token";
 import type { CurrentUser } from "./current-user";
 import { PatientUser } from "./patient-user";
 import { UserType } from "./user-type";
-import { UserRoleBase } from "./user-role-base";
-import { AdminRoleType } from "./user-role-type";
+import { StaffRoleBase } from "./staff-role-base";
+import { StaffRoleType } from "./staff-role-type";
 
 export class AuthRes {
     public readonly authToken: AuthToken;
@@ -42,10 +42,10 @@ export class AuthRes {
         const firstName = json.user.first_name;
         const lastName = "";
         const roleName = json.user.role_name;
-        const role = new UserRoleBase({
+        const role = new StaffRoleBase({
             id: 1,
             name: roleName,
-            type: AdminRoleType.fromValue(roleName)
+            type: StaffRoleType.fromValue(roleName)
         });
         const user = new AdminUser({
             id: userId,

@@ -1,4 +1,4 @@
-import { AdminRoleType } from "@/domain/common/models/user-role-type";
+import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import { useSessionStore } from "@/features/session/context";
 import {
     adminAppointmentsListRoute,
@@ -29,9 +29,9 @@ export function AdminMenuList() {
     const store = useSessionStore();
     const user = store.adminUser;
 
-    if (user.role.type === AdminRoleType.DOCTOR) {
+    if (user.role.type === StaffRoleType.DOCTOR) {
         return <DoctorMenuList />;
-    } else if (user.role.type === AdminRoleType.FRONT_DESK) {
+    } else if (user.role.type === StaffRoleType.FRONT_DESK) {
         return <FrontDeskMenuList />;
     } else {
         return <FullAdminMenuList />;

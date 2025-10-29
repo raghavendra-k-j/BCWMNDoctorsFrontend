@@ -8,7 +8,7 @@ import { buildCurrentUserFromJson, buildJsonFromCurrentUser } from "@/domain/com
 import { api } from "@/infra/api/api";
 import Cookies from "js-cookie";
 import { LoginReq } from "../models/login-models";
-import { AdminRoleType } from "@/domain/common/models/user-role-type";
+import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 
 function apiBaseUrl(path: string): string {
     return `/api/v1/users/auth/${path}`;
@@ -22,7 +22,7 @@ const MOCK_USERS = {
         firstName: "Dr. Raghavendra",
         lastName: "K J",
         roleName: "DOCTOR",
-        roleType: AdminRoleType.DOCTOR,
+        roleType: StaffRoleType.DOCTOR,
     },
     frontDesk: {
         id: 2,
@@ -30,7 +30,7 @@ const MOCK_USERS = {
         firstName: "Front",
         lastName: "Desk",
         roleName: "FRONT_DESK",
-        roleType: AdminRoleType.FRONT_DESK,
+        roleType: StaffRoleType.FRONT_DESK,
     },
     admin: {
         id: 3,
@@ -38,7 +38,7 @@ const MOCK_USERS = {
         firstName: "Admin",
         lastName: "User",
         roleName: "ADMIN",
-        roleType: AdminRoleType.ADMIN,
+        roleType: StaffRoleType.ADMIN,
     }
 };
 

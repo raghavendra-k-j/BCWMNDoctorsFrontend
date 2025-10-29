@@ -32,7 +32,7 @@ export class UserType {
         return type;
     }
 
-    get isAdmin(): boolean {
+    get isStaff(): boolean {
         return this.value === UserType.STAFF.value;
     }
 

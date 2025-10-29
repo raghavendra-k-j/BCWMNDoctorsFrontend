@@ -1,7 +1,7 @@
 import { Gender } from "@/domain/common/models/gender";
 import { PhoneNumber } from "@/domain/common/models/phone-number";
 import { AdminUserStatus } from "@/domain/common/models/admin-user-status";
-import { UserRoleBase } from "@/domain/common/models/user-role-base";
+import { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import type { UserId } from "@/domain/common/types/user-id";
 import type { JsonObject } from "@/core/types/json";
 import { DoctorDetails } from "./user-detail";
@@ -9,7 +9,7 @@ import { DoctorDetails } from "./user-detail";
 export type UserListItemProps = {
     id: UserId;
     status: AdminUserStatus;
-    role: UserRoleBase;
+    role: StaffRoleBase;
     firstName: string;
     lastName: string | null;
     username: string;
@@ -24,7 +24,7 @@ export type UserListItemProps = {
 export class UserListItem {
     public readonly id: UserId;
     public readonly status: AdminUserStatus;
-    public readonly role: UserRoleBase;
+    public readonly role: StaffRoleBase;
     public readonly firstName: string;
     public readonly lastName: string | null;
     public readonly username: string;
@@ -58,7 +58,7 @@ export class UserListItem {
         return new UserListItem({
             id: json.id as UserId,
             status: AdminUserStatus.fromValue(json.status),
-            role: UserRoleBase.fromJson(json.role),
+            role: StaffRoleBase.fromJson(json.role),
             firstName: json.firstName,
             lastName: json.lastName,
             username: json.username,
