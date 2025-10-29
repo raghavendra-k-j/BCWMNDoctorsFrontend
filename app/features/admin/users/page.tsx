@@ -18,6 +18,7 @@ import { AdminUsersListContext, useAdminUsersListStore } from "./context";
 import { Header } from "./header";
 import { AdminUsersListStore } from "./store";
 
+
 export default function AdminUsersListPage() {
     const storeRef = useRef<AdminUsersListStore | null>(null);
     const navigate = useNavigate();
@@ -30,6 +31,7 @@ export default function AdminUsersListPage() {
         <PageInner />
     </AdminUsersListContext.Provider>);
 }
+
 
 function PageInner() {
     const store = useAdminUsersListStore();
@@ -50,60 +52,66 @@ function PageInner() {
 function UsersTable() {
     const store = useAdminUsersListStore();
     const { t } = useTranslation('usermgmt');
+
     const columns = useMemo<ColumnDef<UserListItem>[]>(() => [
         {
             id: "id",
             headerRenderFn: () => t('users_list_column_id'),
             cellRenderFn: (user) => formatUserId(user.id),
-            hidden: true,
+            hidden: false,
+            sticky: "left",
+            width: { kind: "flex", min: 60 }, // Flexible for internal display
         },
         {
             id: "name",
             headerRenderFn: () => t('users_list_column_name'),
-            cellRenderFn: (user) => (<AdminUserTableCell
-                id={user.id}
-                name={user.fullName}
-                onClick={() => store.navigateToUserDetail(user.id)}
-                profileUrl={user.profileUrl || undefined}
-            />),
-            width: { kind: "flex", min: 200, },
+            cellRenderFn: (user) => (
+                <AdminUserTableCell
+                    id={user.id}
+                    name={user.fullName}
+                    onClick={() => store.navigateToUserDetail(user.id)}
+                    profileUrl={user.profileUrl || undefined}
+                />
+            ),
+            width: { kind: "flex", min: 220 },
             sticky: "left",
         },
         {
             id: "username",
             headerRenderFn: () => t('users_list_column_username'),
             cellRenderFn: (user) => user.username,
-            width: { kind: "flex", min: 140, },
+            width: { kind: "flex", min: 140 },
+            hidden: true,
         },
         {
             id: "email",
             headerRenderFn: () => t('users_list_column_email'),
             cellRenderFn: (user) => user.email,
-            width: { kind: "flex", min: 160, },
+            width: { kind: "flex", min: 200 },
         },
         {
             id: "phone",
             headerRenderFn: () => t('users_list_column_phone'),
             cellRenderFn: (user) => user.phone?.formatted,
-            width: { kind: "fixed", value: 120, min: 120 },
+            width: { kind: "flex", min: 120 }, // Flexible but enough for phone formatting
         },
         {
             id: "role",
             headerRenderFn: () => t('users_list_column_role'),
             cellRenderFn: (user) => user.role.name,
-            width: { kind: "fixed", value: 150, min: 150 },
+            width: { kind: "flex", min: 110 }, // Short, but keep flex for future role names
         },
         {
             id: "status",
             headerRenderFn: () => t('users_list_column_status'),
             cellRenderFn: (user) => (<UserStatusBadge status={user.status} />),
-            width: { kind: "fixed", value: 100, min: 100 },
+            width: { kind: "flex", min: 100 },
         },
         {
             id: "createdAt",
             headerRenderFn: () => t('users_list_column_created_date'),
             cellRenderFn: (user) => formatDate(user.createdAt),
-            width: { kind: "flex", min: 120,},
+            width: { kind: "flex", min: 120 }, // Flex for different date formats
         },
         {
             id: "actions",
@@ -129,10 +137,11 @@ function UsersTable() {
                     ]}
                 />
             ),
-            width: { kind: "fixed", value: 80, min: 80 },
+            width: { kind: "fixed", value: 80 },
             sticky: "right",
         },
-    ], [t]);
+    ], [t, store]);
+
     return (
         <>
             <DataTable

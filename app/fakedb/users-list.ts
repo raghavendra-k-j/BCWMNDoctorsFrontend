@@ -7,7 +7,7 @@ export const usersListJson = [
         "lastName": "Venkataram",
         "username": "lathavenkataram",
         "email": "latha.venkataram@hospital.com",
-        "phone": "9876543210",
+        "phone": "+919876543210",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-46.png",
         "doctorDetail": {
@@ -26,7 +26,7 @@ export const usersListJson = [
         "lastName": "G",
         "username": "shreelakshmig",
         "email": "shreelakshmi.g@hospital.com",
-        "phone": "9876543211",
+        "phone": "+919876543211",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-47.png",
         "doctorDetail": {
@@ -45,7 +45,7 @@ export const usersListJson = [
         "lastName": "G",
         "username": "vinuthag",
         "email": "vinutha.g@hospital.com",
-        "phone": "9876543212",
+        "phone": "+919876543212",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-48.png",
         "doctorDetail": {
@@ -64,7 +64,7 @@ export const usersListJson = [
         "lastName": "Raman",
         "username": "srimathyraman",
         "email": "srimathy.raman@hospital.com",
-        "phone": "9876543213",
+        "phone": "+919876543213",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-49.png",
         "doctorDetail": {
@@ -83,7 +83,7 @@ export const usersListJson = [
         "lastName": "Mudium",
         "username": "sarithamudium",
         "email": "saritha.mudium@hospital.com",
-        "phone": "9876543214",
+        "phone": "+919876543214",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-52.png",
         "doctorDetail": {
@@ -102,7 +102,7 @@ export const usersListJson = [
         "lastName": "K.P.",
         "username": "prakruthikp",
         "email": "prakruthi.kp@hospital.com",
-        "phone": "9876543215",
+        "phone": "+919876543215",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-53.png",
         "doctorDetail": {
@@ -121,7 +121,7 @@ export const usersListJson = [
         "lastName": "Lethicia",
         "username": "reenalethicia",
         "email": "reena.lethicia@hospital.com",
-        "phone": "9876543216",
+        "phone": "+919876543216",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-54.png",
         "doctorDetail": {
@@ -140,7 +140,7 @@ export const usersListJson = [
         "lastName": "Saraswat",
         "username": "neelamsaraswat",
         "email": "neelam.saraswat@hospital.com",
-        "phone": "9876543217",
+        "phone": "+919876543217",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-55.png",
         "doctorDetail": {
@@ -159,7 +159,7 @@ export const usersListJson = [
         "lastName": "Brahmakal",
         "username": "bhargavibrahmakal",
         "email": "bhargavi.brahmakal@hospital.com",
-        "phone": "9876543218",
+        "phone": "+919876543218",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-56.png",
         "doctorDetail": {
@@ -178,7 +178,7 @@ export const usersListJson = [
         "lastName": "T.J.",
         "username": "padmajatj",
         "email": "padmaja.tj@hospital.com",
-        "phone": "9876543219",
+        "phone": "+919876543219",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-57.png",
         "doctorDetail": {
@@ -197,7 +197,7 @@ export const usersListJson = [
         "lastName": "J A",
         "username": "ashwinija",
         "email": "ashwini.ja@hospital.com",
-        "phone": "9876543220",
+        "phone": "+919876543220",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-58.png",
         "doctorDetail": {
@@ -216,7 +216,7 @@ export const usersListJson = [
         "lastName": "Priya",
         "username": "ramyapriya",
         "email": "ramya.priya@hospital.com",
-        "phone": "9876543221",
+        "phone": "+919876543221",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-59.png",
         "doctorDetail": {
@@ -235,7 +235,7 @@ export const usersListJson = [
         "lastName": "Udupa",
         "username": "vinitaudupa",
         "email": "vinita.udupa@hospital.com",
-        "phone": "9876543222",
+        "phone": "+919876543222",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner.png",
         "doctorDetail": {
@@ -254,7 +254,7 @@ export const usersListJson = [
         "lastName": "Gundmi",
         "username": "ashwithagundmi",
         "email": "ashwitha.gundmi@hospital.com",
-        "phone": "9876543223",
+        "phone": "+919876543223",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-1.png",
         "doctorDetail": {
@@ -273,7 +273,7 @@ export const usersListJson = [
         "lastName": "Sadanandappa",
         "username": "sowmyasadanandappa",
         "email": "sowmya.sadanandappa@hospital.com",
-        "phone": "9876543224",
+        "phone": "+919876543224",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-2.png",
         "doctorDetail": {
@@ -292,7 +292,7 @@ export const usersListJson = [
         "lastName": "Setty",
         "username": "saikeerthanasetty",
         "email": "sai.keerthana.setty@hospital.com",
-        "phone": "9876543225",
+        "phone": "+919876543225",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-60.png",
         "doctorDetail": {
@@ -311,7 +311,7 @@ export const usersListJson = [
         "lastName": "V Kumar",
         "username": "varshavkumar",
         "email": "varsha.v.kumar@hospital.com",
-        "phone": "9876543226",
+        "phone": "+919876543226",
         "gender": "female",
         "profileUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-3.png",
         "doctorDetail": {
@@ -330,7 +330,7 @@ export const usersListJson = [
         "lastName": "User",
         "username": "adminuser",
         "email": "admin@hospital.com",
-        "phone": "9876543227",
+        "phone": "+919876543227",
         "gender": "male",
         "profileUrl": null,
         "doctorDetail": null,
@@ -344,7 +344,7 @@ export const usersListJson = [
         "lastName": "Desk",
         "username": "frontdesk",
         "email": "frontdesk@hospital.com",
-        "phone": "9876543228",
+        "phone": "+919876543228",
         "gender": "female",
         "profileUrl": null,
         "doctorDetail": null,
