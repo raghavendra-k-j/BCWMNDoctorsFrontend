@@ -11,7 +11,7 @@ import {
     TableRow,
     TableCell,
 } from "../../../../ui/components/table/table";
-import { getColumnWidthStyles } from "./data-table-utils";
+import { getColumnWidthStyles, getStickyColumnStyles, getStickyHeaderStyles } from "./data-table-utils";
 import { cn } from "../../../../ui/utils/cn";
 
 export interface DataTableProps<T> {
@@ -48,17 +48,21 @@ function DataTableInner<T = any>() {
     return (
         <div className="min-h-0 overflow-auto flex-1">
             <Table>
-                <TableHeader className="sticky top-0 bg-[var(--table-header-bg)] text-[var(--table-header-text-default)] z-10 shadow-xs">
+                <TableHeader className="sticky top-0 bg-[var(--table-header-bg)] text-[var(--table-header-text-default)] z-30 shadow-xs">
                     <TableRow>
-                        {store.visibleColumns.map((col) => (
-                            <TableHead
-                                key={col.id}
-                                className="text-[var(--table-header-text-default)]"
-                                style={getColumnWidthStyles(col.width)}
-                            >
-                                {col.headerRenderFn()}
-                            </TableHead>
-                        ))}
+                        {store.visibleColumns.map((col, index) => {
+                            const widthStyles = getColumnWidthStyles(col.width);
+                            const stickyStyles = getStickyHeaderStyles(col, store.visibleColumns, index);
+                            return (
+                                <TableHead
+                                    key={col.id}
+                                    className="text-[var(--table-header-text-default)]"
+                                    style={{ ...widthStyles, ...stickyStyles }}
+                                >
+                                    {col.headerRenderFn()}
+                                </TableHead>
+                            );
+                        })}
                     </TableRow>
                 </TableHeader>
                 <Observer>
@@ -122,25 +126,53 @@ function MainTableBody<T = any>() {
     const store = useDataTableContext<T>();
     return (
         <TableBody>
-            {store.getData().map((row, rowIndex) => (
-                <TableRow
-                    key={rowIndex}
-                    onClick={() => store.onRowClick?.(row, rowIndex)}
-                    className={cn(
-                        store.onRowClick ? "cursor-pointer hover:bg-neutral-50/50" : "",
-                        store.striped ? "even:bg-neutral-100/50" : ""
-                    )}
-                >
-                    {store.visibleColumns.map((col) => (
-                        <TableCell
-                            key={col.id}
-                            style={getColumnWidthStyles(col.width)}
-                        >
-                            {col.cellRenderFn(row)}
-                        </TableCell>
-                    ))}
-                </TableRow>
-            ))}
+            {store.getData().map((row, rowIndex) => {
+                const isEvenRow = rowIndex % 2 === 0;
+                
+                return (
+                    <TableRow
+                        key={rowIndex}
+                        onClick={() => store.onRowClick?.(row, rowIndex)}
+                        className={cn(
+                            store.onRowClick ? "cursor-pointer" : "",
+                            store.striped ? "even:bg-neutral-100/50" : ""
+                        )}
+                    >
+                        {store.visibleColumns.map((col, colIndex) => {
+                            const widthStyles = getColumnWidthStyles(col.width);
+                            const stickyStyles = getStickyColumnStyles(col, store.visibleColumns, colIndex);
+                            
+                            // Build combined styles with background for sticky cells
+                            const combinedStyles: React.CSSProperties = {
+                                ...widthStyles,
+                                ...stickyStyles,
+                            };
+                            
+                            // Add SOLID background for sticky cells to prevent text overlap
+                            if (col.sticky) {
+                                if (store.striped && !isEvenRow) {
+                                    // Even row - use slightly gray background with FULL OPACITY
+                                    combinedStyles.backgroundColor = '#f3f4f6'; // gray-100 with full opacity
+                                } else {
+                                    // Odd row - white background
+                                    combinedStyles.backgroundColor = '#ffffff';
+                                }
+                                // Ensure background is not transparent
+                                combinedStyles.backgroundClip = 'padding-box';
+                            }
+                            
+                            return (
+                                <TableCell
+                                    key={col.id}
+                                    style={combinedStyles}
+                                >
+                                    {col.cellRenderFn(row)}
+                                </TableCell>
+                            );
+                        })}
+                    </TableRow>
+                );
+            })}
         </TableBody>
     );
 }

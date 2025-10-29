@@ -1,6 +1,7 @@
 export const adminHomeRoute = "/admin/home";
 
 export const adminUsersListRoute = "/admin/users";
+export const adminDoctorsListRoute = "/admin/users?role_type=doctor";
 export const adminUserDetailsRoute = "/admin/users/:userId";
 export const adminUserDetailProfileRoute = "/admin/users/:userId/profile";
 export const adminUserDetailConsulationTimeRoute = "/admin/users/:userId/consultation-time";

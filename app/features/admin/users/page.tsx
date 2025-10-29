@@ -14,7 +14,6 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from 'react-i18next';
-import { TwoColCell } from "../../shared/components/table-cells/two-col-cell";
 import { AdminUsersListContext, useAdminUsersListStore } from "./context";
 import { Header } from "./header";
 import { AdminUsersListStore } from "./store";
@@ -65,19 +64,28 @@ function UsersTable() {
                 id={user.id}
                 name={user.fullName}
                 onClick={() => store.navigateToUserDetail(user.id)}
-                secondaryText={`@${user.username}`}
                 profileUrl={user.profileUrl || undefined}
             />),
+            width: { kind: "flex", min: 200, },
+            sticky: "left",
         },
         {
-            id: "contact",
-            headerRenderFn: () => t('users_list_column_contact'),
-            cellRenderFn: (user) => (
-                <TwoColCell
-                    primaryText={user.email}
-                    secondaryText={user.phone?.formatted}
-                />
-            ),
+            id: "username",
+            headerRenderFn: () => t('users_list_column_username'),
+            cellRenderFn: (user) => user.username,
+            width: { kind: "flex", min: 140, },
+        },
+        {
+            id: "email",
+            headerRenderFn: () => t('users_list_column_email'),
+            cellRenderFn: (user) => user.email,
+            width: { kind: "flex", min: 160, },
+        },
+        {
+            id: "phone",
+            headerRenderFn: () => t('users_list_column_phone'),
+            cellRenderFn: (user) => user.phone?.formatted,
+            width: { kind: "fixed", value: 120, min: 120 },
         },
         {
             id: "role",
@@ -95,7 +103,7 @@ function UsersTable() {
             id: "createdAt",
             headerRenderFn: () => t('users_list_column_created_date'),
             cellRenderFn: (user) => formatDate(user.createdAt),
-            width: { kind: "fixed", value: 110, min: 110 },
+            width: { kind: "flex", min: 120,},
         },
         {
             id: "actions",
@@ -122,6 +130,7 @@ function UsersTable() {
                 />
             ),
             width: { kind: "fixed", value: 80, min: 80 },
+            sticky: "right",
         },
     ], [t]);
     return (

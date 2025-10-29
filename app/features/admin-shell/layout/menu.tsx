@@ -2,25 +2,25 @@ import { UserRoleType } from "@/domain/common/models/user-role-type";
 import { useSessionStore } from "@/features/session/context";
 import {
     adminAppointmentsListRoute,
+    adminDoctorsListRoute,
     adminHomeRoute,
-    adminMyAppointmentsRoute,
+    adminInventoryListRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
     adminNotificationsEmailConfigRoute,
     adminNotificationsEmailTemplatesRoute,
+    adminNotificationsmsConfigRoute,
+    adminNotificationSmsTemplatesRoute,
+    adminNotificationswhattsappConfigRoute,
+    adminNotificationswhattsappTemplatesRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
     adminSettingsConsultationHoursRoute,
-    adminUsersListRoute,
-    adminNotificationswhattsappConfigRoute,
-    adminNotificationswhattsappTemplatesRoute,
-    adminNotificationsmsConfigRoute,
-    adminNotificationSmsTemplatesRoute,
-    adminInventoryListRoute
+    adminUsersListRoute
 } from "@/features/shared/routes/admin-routes";
 import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
-import { Calendar, CalendarOff, ChevronDown, Smartphone,Home, Plus, Shield, User, UserRoundCog, Users, Bell, Edit, MessageCircle,Mail } from "lucide-react";
+import { Bell, Calendar, CalendarOff, ChevronDown, Edit, Home, Mail, MessageCircle, Plus, Shield, Smartphone, User, UserRoundCog, Users } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router";
 import styles from "./styles.module.css";
@@ -74,10 +74,7 @@ function FrontDeskMenuList() {
                 <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
             </NavSection>
             <NavSeparator />
-            <NavSection label="User Management">
-                <NavLinkItem to={adminUsersListRoute} label="Users" icon={Users} />
-                <NavLinkItem to={adminRolesListRoute} label="Roles" icon={Shield} />
-            </NavSection>
+            <UserManagementSection />
             <NavSeparator />
             <NavSection label="Settings">
                 <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Offline Hours" icon={CalendarOff} />
@@ -102,10 +99,7 @@ function FullAdminMenuList() {
                 <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
             </NavSection>
             <NavSeparator />
-            <NavSection label="User Management">
-                <NavLinkItem to={adminUsersListRoute} label="Users" icon={Users} />
-                <NavLinkItem to={adminRolesListRoute} label="Roles" icon={Shield} />
-            </NavSection>
+            <UserManagementSection />
             <NavSeparator />
             <NavSection label="Settings">
                 <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Offline Hours" icon={CalendarOff} />
@@ -250,5 +244,17 @@ function NavSubMenu({ label, icon: Icon, isExpanded, onToggle, children }: NavSu
             </div>
             {isExpanded && <div className={styles.navSubItems}>{children}</div>}
         </div>
+    );
+}
+
+
+
+function UserManagementSection() {
+    return (
+        <NavSection label="User Management">
+            <NavLinkItem to={adminUsersListRoute} label="All Users" icon={Users} />
+            <NavLinkItem to={adminDoctorsListRoute} label="Doctors" icon={UserRoundCog} />
+            <NavLinkItem to={adminRolesListRoute} label="Roles" icon={Shield} />
+        </NavSection>
     );
 }
