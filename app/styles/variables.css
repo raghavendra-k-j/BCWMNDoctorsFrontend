@@ -4,19 +4,6 @@
 @theme {
   --font-sans: "DM Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
 
-  /* Royal Blue Colors */
-  --color-royal-blue-50: #f0f5fe;
-  --color-royal-blue-100: #dee8fb;
-  --color-royal-blue-200: #c4d8f9;
-  --color-royal-blue-300: #9bbef5;
-  --color-royal-blue-400: #6c9cee;
-  --color-royal-blue-500: #4a79e7;
-  --color-royal-blue-600: #3e63dd;
-  --color-royal-blue-700: #2c48c9;
-  --color-royal-blue-800: #293ca4;
-  --color-royal-blue-900: #273781;
-  --color-royal-blue-950: #1c244f;
-
   /* Gigas Colors */
   --color-gigas-50: #f0f2fd;
   --color-gigas-100: #e4e7fb;

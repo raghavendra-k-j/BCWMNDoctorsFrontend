@@ -1,8 +1,3 @@
-/*
-For adding more routes, please refer to the official documentation:
-https://reactrouter.com/start/framework/routing
-*/
-
 import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
 
 // Site routes
@@ -121,15 +116,11 @@ const webappRoutes = [
     ...adminRoutes
 ];
 
-// Main routes configuration
+// Final route configuration
 export default [
     layout("./features/app-shell/shell.tsx", [
         layout("./features/site-shell/shell.tsx", siteRoutes),
-        layout("./features/webapp-shell/shell.tsx", webappRoutes)
+        layout("./features/webapp-shell/shell.tsx", webappRoutes),
+        route("*", "./features/site/not-found/page.tsx")
     ]),
-
-
-    route("*", "./features/site/not-found/page.tsx")
 ] satisfies RouteConfig;
-
-

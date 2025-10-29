@@ -59,7 +59,6 @@ function UsersTable() {
             headerRenderFn: () => t('users_list_column_id'),
             cellRenderFn: (user) => formatUserId(user.id),
             hidden: false,
-            sticky: "left",
             width: { kind: "flex", min: 60 }, // Flexible for internal display
         },
         {
@@ -74,7 +73,6 @@ function UsersTable() {
                 />
             ),
             width: { kind: "flex", min: 220 },
-            sticky: "left",
         },
         {
             id: "username",

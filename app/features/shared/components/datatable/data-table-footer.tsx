@@ -1,9 +1,11 @@
 import { calculatePaginationRange, calculateTotalPages } from "@/core/utils/pagination";
 import { Button } from "@/ui/components/button";
 import { ButtonGroup } from "@/ui/components/button-group";
+import { Input } from "@/ui/components/input";
 import { cn } from "@/ui/utils/cn";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { DataTablePageSize } from "./data-table-page-size";
+import { useState, useRef, useEffect } from "react";
 
 interface DataTableFooterProps {
     currentPage: number;
@@ -56,7 +58,12 @@ function Pagination({
     onPageChange: (page: number) => void;
 }) {
     return (
-        <div className="flex flex-row">
+        <div className="flex flex-row items-center gap-2">
+            <PageJumpInput
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={onPageChange}
+            />
             <ButtonGroup>
                 <Button
                     variant="outline"
@@ -77,12 +84,20 @@ function Pagination({
                 </Button>
                 <Button
                     variant="outline"
+                    className="min-w-[80px] font-medium"
+                    disabled
+                    aria-label={`Page ${currentPage} of ${totalPages}`}
+                >
+                    {currentPage} of {totalPages}
+                </Button>
+                <Button
+                    variant="outline"
                     disabled={currentPage >= totalPages}
                     onClick={() => onPageChange(currentPage + 1)}
                     aria-label="Go to next page"
                 >
-                    <ChevronRight className="size-4" />
                     <span className="hidden md:block">Next</span>
+                    <ChevronRight className="size-4" />
                 </Button>
                 <Button
                     variant="outline"
@@ -93,6 +108,67 @@ function Pagination({
                     <ChevronsRight className="size-4" />
                 </Button>
             </ButtonGroup>
+        </div>
+    );
+}
+
+function PageJumpInput({
+    currentPage,
+    totalPages,
+    onPageChange,
+}: {
+    currentPage: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
+}) {
+    const [inputValue, setInputValue] = useState(currentPage.toString());
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    // Update input value when currentPage changes
+    useEffect(() => {
+        setInputValue(currentPage.toString());
+    }, [currentPage]);
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setInputValue(e.target.value);
+    };
+
+    const handleInputSubmit = () => {
+        const page = parseInt(inputValue, 10);
+        if (!isNaN(page) && page >= 1 && page <= totalPages && page !== currentPage) {
+            onPageChange(page);
+        } else {
+            // Reset to current page if invalid
+            setInputValue(currentPage.toString());
+        }
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            handleInputSubmit();
+            inputRef.current?.blur();
+        }
+    };
+
+    const handleBlur = () => {
+        handleInputSubmit();
+    };
+
+    return (
+        <div className="flex items-center gap-2 text-sm text-secondary">
+            <span>Go to page:</span>
+            <Input
+                ref={inputRef}
+                type="number"
+                min={1}
+                max={totalPages}
+                value={inputValue}
+                onChange={handleInputChange}
+                onKeyDown={handleKeyDown}
+                onBlur={handleBlur}
+                className="w-16 h-8 text-center"
+                aria-label={`Go to page, current page is ${currentPage}`}
+            />
         </div>
     );
 }
