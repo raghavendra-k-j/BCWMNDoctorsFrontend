@@ -1,8 +1,9 @@
+import { Activity, Baby, Calendar, Droplets, Dumbbell, Flame, Heart, HeartPulse, Sparkles, Stethoscope, UserRound } from "lucide-react";
 import React from "react";
-import { HeartPulse, Baby, Stethoscope, Calendar, Activity, Droplets, UserRound, Flame, Heart, Dumbbell, Sparkles } from "lucide-react";
-import { SectionHeader } from "./section-header";
-import { useSiteHomeStore } from "../context";
+import { useTranslation } from "react-i18next";
 import { SECTION_ID_SERVICES } from "../const";
+import { useSiteHomeStore } from "../context";
+import { SectionHeader } from "./section-header";
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   HeartPulse,
@@ -20,47 +21,60 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
 
 export function ServicesGrid() {
   const { services } = useSiteHomeStore();
+  const { t } = useTranslation('site');
   return (
     <section id={SECTION_ID_SERVICES} className="py-12 lg:py-16 bg-gradient-to-b from-white via-slate-50 to-white">
       <div className="container mx-auto px-4">
         <SectionHeader
-          badgeIcon={Sparkles}
-          badgeText="What We Treat"
+          badgeIcon={Stethoscope}
+          badgeText={t('services_badge_text')}
           badgeBgGradient="from-indigo-100 to-purple-100"
           badgeTextColor="text-indigo-800"
           badgeBorderColor="border-indigo-200"
           badgeIconColor="text-indigo-600"
-          title="Complete Women's Healthcare Services"
+          title={t('services_title')}
           titleGradient="from-slate-800 via-indigo-800 to-purple-800"
-          subtitle="Expert care for every health concern—from pregnancy and fertility to hormonal health and beyond"
+          subtitle={t('services_subtitle')}
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {services.map(({ title, description, iconName, iconColor }, index) => {
             const Icon = ICON_MAP[iconName] || Heart;
             const stickyColors = [
-              'bg-yellow-200',
-              'bg-pink-200',
-              'bg-blue-200',
-              'bg-green-200',
-              'bg-orange-200',
-              'bg-purple-200',
-              'bg-red-200',
-              'bg-indigo-200',
-              'bg-teal-200',
-              'bg-rose-200',
-              'bg-cyan-200',
-              'bg-emerald-200'
+              'bg-yellow-100',
+              'bg-pink-100',
+              'bg-blue-100',
+              'bg-green-100',
+              'bg-orange-100',
+              'bg-purple-100',
+              'bg-red-100',
+              'bg-indigo-100',
+              'bg-teal-100',
+              'bg-rose-100',
+              'bg-cyan-100',
+              'bg-emerald-100'
+            ];
+            const textColors = [
+              'text-yellow-900',
+              'text-pink-900',
+              'text-blue-900',
+              'text-green-900',
+              'text-orange-900',
+              'text-purple-900',
+              'text-red-900',
+              'text-indigo-900',
+              'text-teal-900',
+              'text-rose-900',
+              'text-cyan-900',
+              'text-emerald-900'
             ];
             const bgColor = stickyColors[index % stickyColors.length];
-
-            const rotations = ['rotate-1', '-rotate-1', 'rotate-2', '-rotate-2', 'rotate-1', '-rotate-1'];
-            const rotation = rotations[index % rotations.length];
+            const titleColor = textColors[index % textColors.length];
 
             return (
               <div
                 key={title}
-                className={`group ${bgColor} ${rotation} p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 transform-gpu relative`}
+                className={`group ${bgColor} p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 transform-gpu relative`}
                 style={{
                   boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
                 }}
@@ -75,7 +89,7 @@ export function ServicesGrid() {
                   </div>
 
                   <div className="space-y-2">
-                    <h3 className="text-lg font-bold text-slate-800 leading-tight">
+                    <h3 className={`text-lg font-bold leading-tight ${titleColor}`}>
                       {title}
                     </h3>
                     <p className="text-base text-slate-700 leading-relaxed">

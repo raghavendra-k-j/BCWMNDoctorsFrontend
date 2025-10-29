@@ -1,15 +1,15 @@
 import { getContactInfo, getDoctors, getHomePageMeta, getServices, getTestimonials } from "@/domain/site/services/site-service";
 import React from "react";
+import { SiteFooter } from "../shared/components/site-footer";
 import type { Route } from "./+types/page";
 import { DoctorsList } from "./components/doctors-list";
-import { Footer } from "./components/footer";
 import { HeroView } from "./components/hero-view";
-import { Navbar } from "./components/navbar";
 import { ServicesGrid } from "./components/services-grid";
 import { SiteHomeContext, useSiteHomeStore } from "./context";
 import { SiteHomeStore } from "./store";
 
 export async function loader() {
+  console.info("SiteHomePage loader called");
   const [doctorsResult, contactInfoResult, servicesResult, testimonialsResult, homePageMetaResult] = await Promise.all([
     getDoctors(),
     getContactInfo(),
@@ -50,12 +50,11 @@ function PageInner() {
   return (<>
     <title>{store.homePageMeta.pageTitle}</title>
     <meta name="description" content={store.homePageMeta.homePageDescription} />
-    <div className="h-screen overflow-y-auto" style={{ scrollBehavior: 'smooth' }}>
-      <Navbar />
+    <div className="h-full overflow-y-auto" style={{ scrollBehavior: 'smooth' }} data-scrollable="true">
       <HeroView />
       <ServicesGrid />
       <DoctorsList />
-      <Footer />
+      <SiteFooter />
     </div>
   </>);
 }

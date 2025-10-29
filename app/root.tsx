@@ -1,5 +1,4 @@
 import {
-  isRouteErrorResponse,
   Links,
   Meta,
   Outlet,
@@ -14,6 +13,7 @@ import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
 import { logger } from "./core/utils/logger";
 import { createApi } from "./infra/api/api";
 import "./styles/globals.css";
+import { ErrorBoundary as AppErrorBoundary } from "./features/shared/components/error-boundary";
 
 export async function loader({ request }: { request: Request }) {
   return { appEnv: appEnv.toProps };
@@ -41,6 +41,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body className="h-full overflow-hidden">
+        <noscript>
+          <div className="flex items-center justify-center min-h-screen p-4">
+            <div className="text-center">
+              <h1 className="text-2xl font-bold mb-4">JavaScript Required</h1>
+              <p className="text-lg">This site needs JavaScript to work. Please enable it in your browser settings and refresh the page.</p>
+            </div>
+          </div>
+        </noscript>
         {children}
         <script dangerouslySetInnerHTML={{ __html: inlineEnv }} />
         <Toaster richColors closeButton />
@@ -78,29 +86,5 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let title = "Oops!";
-  let message = "An unexpected error occurred.";
-  let stack: string | undefined;
-
-  if (isRouteErrorResponse(error)) {
-    title = error.status === 404 ? "404" : "Error";
-    message = error.status === 404 ? "The requested page could not be found." : error.statusText || message;
-  } else if (import.meta.env.DEV && error instanceof Error) {
-    message = error.message;
-    stack = error.stack;
-  }
-
-  return (
-    <main className="p-6">
-      <div className="container mx-auto bg-error-50 shadow-sm p-6 rounded">
-        <h1>{title}</h1>
-        <p>{message}</p>
-        {stack && (
-          <pre className="w-full p-4 overflow-x-auto font-mono">
-            <code>{stack}</code>
-          </pre>
-        )}
-      </div>
-    </main>
-  );
+  return <AppErrorBoundary error={error} />;
 }

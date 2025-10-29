@@ -3,7 +3,7 @@ import { type RouteConfig, index, layout, route } from "@react-router/dev/routes
 // Site routes
 const siteRoutes = [
     index("./features/site/home/page.tsx"),
-    route("webpage/:slug", "./features/site/webpage/page.tsx"),
+    route("pages/:slug", "./features/site/webpage/page.tsx"),
 ];
 
 // Auth routes
@@ -120,8 +120,10 @@ const webappRoutes = [
 // Final route configuration
 export default [
     layout("./features/app-shell/shell.tsx", [
-        layout("./features/site-shell/shell.tsx", siteRoutes),
+        layout("./features/site-shell/shell.tsx", [
+            ...siteRoutes,
+            route("*", "./features/site/not-found/page.tsx")
+        ]),
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
-        route("*", "./features/site/not-found/page.tsx")
     ]),
 ] satisfies RouteConfig;

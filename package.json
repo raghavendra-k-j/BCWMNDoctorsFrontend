@@ -74,6 +74,7 @@
   },
   "devDependencies": {
     "@react-router/dev": "^7.9.2",
+    "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.1.13",
     "@types/axios": "^0.9.36",
     "@types/node": "^22",

@@ -1,0 +1,10 @@
+{
+  "id": 6,
+  "slug": "refund-policy",
+  "createdAt": "2023-01-01T00:00:00Z",
+  "creator": { "id": 1, "email": "admin@example.com", "firstName": "Admin", "lastName": "User" },
+  "updatedAt": "2023-01-01T00:00:00Z",
+  "updater": { "id": 1, "email": "admin@example.com", "firstName": "Admin", "lastName": "User" },
+  "title": "Refund Policy",
+  "subtitle": "Our policy on refunds and cancellations"
+}

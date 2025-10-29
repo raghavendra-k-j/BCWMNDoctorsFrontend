@@ -5,122 +5,122 @@ import type { Doctor, ContactInfo, Service, Testimonial, HomePageMeta } from "..
 const DOCTORS: Doctor[] = [
   {
     "name": "Dr. Latha Venkataram",
-    "profile_url": "https://wmnhealthcareservices.com/dr-latha-venkataram/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-46.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-latha-venkataram/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-46.png",
     "qualification": "MBBS, MRCOG(UK), MRCP(I), FRCOG(UK)",
-    "category": "Doctor"
+    "specialization": "Obstetrician & Gynecologist"
   },
   {
     "name": "Dr. Shreelakshmi G",
-    "profile_url": "https://wmnhealthcareservices.com/dr-shreelakshmi-g/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-47.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-shreelakshmi-g/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-47.png",
     "qualification": "MBBS, MS(OBGYN), MRCOG(UK)",
-    "category": "Doctor"
+    "specialization": "Obstetrician & Gynecologist"
   },
   {
     "name": "Dr. Vinutha G",
-    "profile_url": "https://wmnhealthcareservices.com/dr-vinutha-g/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-48.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-vinutha-g/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-48.png",
     "qualification": "MBBS, DNB(OBG), Fellowship in Infertility (IMA-AMS), RGUHS",
-    "category": "Doctor"
+    "specialization": "Infertility Specialist"
   },
   {
     "name": "Dr. Srimathy Raman",
-    "profile_url": "https://wmnhealthcareservices.com/dr-srimathy-raman/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-49.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-srimathy-raman/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-49.png",
     "qualification": "MBBS, MD, FRCOG(UK), CCT(UK)",
-    "category": "Doctor"
+    "specialization": "Obstetrician & Gynecologist"
   },
   {
     "name": "Dr. Saritha Mudium",
-    "profile_url": "https://wmnhealthcareservices.com/dr-saritha-mudium/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-52.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-saritha-mudium/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-52.png",
     "qualification": "MBBS, DGO, MRCOG(UK), CIMP",
-    "category": "Doctor"
+    "specialization": "Obstetrician & Gynecologist"
   },
   {
     "name": "Dr. Prakruthi K.P.",
-    "profile_url": "https://wmnhealthcareservices.com/dr-prakruthi-k-p/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-53.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-prakruthi-k-p/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-53.png",
     "qualification": "MBBS, DGO, DNB, Fellowship in Feto-Maternal Medicine",
-    "category": "Doctor"
+    "specialization": "Feto-Maternal Medicine Specialist"
   },
   {
     "name": "Dr. Reena Lethicia",
-    "profile_url": "https://wmnhealthcareservices.com/dr-reena-lethicia/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-54.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-reena-lethicia/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-54.png",
     "qualification": "MBBS, DGO, Fellowship in Feto-Maternal Medicine",
-    "category": "Doctor"
+    "specialization": "Feto-Maternal Medicine Specialist"
   },
   {
     "name": "Dr. Neelam Saraswat",
-    "profile_url": "https://wmnhealthcareservices.com/dr-neelam-saraswat/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-55.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-neelam-saraswat/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-55.png",
     "qualification": "MBBS, DNB(OBG), MRCOG(UK)",
-    "category": "Doctor"
+    "specialization": "Obstetrician & Gynecologist"
   },
   {
     "name": "Dr. Bhargavi Brahmakal",
-    "profile_url": "https://wmnhealthcareservices.com/dr-bhargavi-brahmakal/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-56.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-bhargavi-brahmakal/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-56.png",
     "qualification": "MBBS, MRCOG (UK), FCGSM, DPH",
-    "category": "Doctor"
+    "specialization": "Obstetrician & Gynecologist"
   },
   {
     "name": "Dr. Padmaja T.J.",
-    "profile_url": "https://wmnhealthcareservices.com/dr-padmaja-t-j/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-57.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-padmaja-t-j/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-57.png",
     "qualification": "MBBS, DGO, DNB(OBG)",
-    "category": "Doctor"
+    "specialization": "Obstetrician & Gynecologist"
   },
   {
     "name": "Dr. Ashwini J A",
-    "profile_url": "https://wmnhealthcareservices.com/dr-ashwitha-gundmi/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-58.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-ashwitha-gundmi/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-58.png",
     "qualification": "MBBS, MS (OBG), MRCOG (UK) Fellowship in Fetal Medicine",
-    "category": "Doctor"
+    "specialization": "Fetal Medicine Specialist"
   },
   {
     "name": "Dr. Ramya Priya",
-    "profile_url": "https://wmnhealthcareservices.com/dr-ramya-priya/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-59.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-ramya-priya/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-59.png",
     "qualification": "MBBS, DNB, Fellowship in Feto-Maternal Medicine",
-    "category": "Doctor"
+    "specialization": "Feto-Maternal Medicine Specialist"
   },
   {
     "name": "Dr. Vinita Udupa",
-    "profile_url": "https://wmnhealthcareservices.com/dr-vinita-udupa/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-vinita-udupa/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner.png",
     "qualification": "MBBS, MS (JIPMER), DNB, FNB (Maternal and Fetal medicine), MRCOG (UK)",
-    "category": "Doctor"
+    "specialization": "Maternal & Fetal Medicine Specialist"
   },
   {
     "name": "Dr Ashwitha Gundmi",
-    "profile_url": "#",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-1.png",
+    "profileUrl": "#",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-1.png",
     "qualification": "MBBS. MS OBG. MRCOG(UK)",
-    "category": "Doctor"
+    "specialization": "Obstetrician & Gynecologist"
   },
   {
     "name": "Dr. Sowmya Sadanandappa",
-    "profile_url": "https://wmnhealthcareservices.com/dr-sowmya-sadanandappa/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-2.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-sowmya-sadanandappa/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-2.png",
     "qualification": "MBBS,MS,MRCOG, UK,CCT, UK",
-    "category": "Doctor"
+    "specialization": "Obstetrician & Gynecologist"
   },
   {
     "name": "Dr. Sai Keerthana Setty",
-    "profile_url": "https://wmnhealthcareservices.com/dr-sai-keerthana-setty/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-60.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-sai-keerthana-setty/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/06/WMN-Website-Banner-60.png",
     "qualification": "BPT., MPT",
-    "category": "Physiotherapist"
+    "specialization": "Physiotherapist"
   },
   {
     "name": "Dr. Varsha V Kumar",
-    "profile_url": "https://wmnhealthcareservices.com/dr-varsha-v-kumar/",
-    "image_url": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-3.png",
+    "profileUrl": "https://wmnhealthcareservices.com/dr-varsha-v-kumar/",
+    "imageUrl": "https://wmnhealthcareservices.com/wp-content/uploads/2025/08/WMN-Website-Banner-3.png",
     "qualification": "(MPT, OBG)",
-    "category": "Physiotherapist"
+    "specialization": "Obstetric Physiotherapist"
   }
 ];
 

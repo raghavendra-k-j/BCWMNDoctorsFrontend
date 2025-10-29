@@ -26,7 +26,10 @@ export type AppEnvProps = {
         privacyPolicy: string;
         termsOfService: string;
         refundPolicy: string;
+        aboutUs: string;
+        contactUs: string;
     };
+    cookieConsentMode?: "none";
 };
 
 let _appEnv: AppEnvProps | null = null;
@@ -57,6 +60,7 @@ export const appEnv = {
     get defaultContactEmail() { return ensureEnv().defaultContactEmail; },
     get legalLinks() { return ensureEnv().legalLinks; },
     get address() { return ensureEnv().address; },
+    get cookieConsentMode() { return ensureEnv().cookieConsentMode; },
     get toProps() { return { ...ensureEnv() }; },
 };
 
