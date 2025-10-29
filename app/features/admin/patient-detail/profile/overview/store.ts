@@ -1,14 +1,15 @@
 import { makeObservable, observable, computed, action } from "mobx";
 import type { AncTimeline } from "@/domain/patientmgmt/models/overview-anc-timeline";
 import type { AncVisitRisk } from "@/domain/patientmgmt/models/overview-anc-visit-risk";
-import type { last_anc_summary } from "@/domain/patientmgmt/models/overview-last-anc-summary";
+
+import type { LastAncSummary } from "@/domain/patientmgmt/models/overview-last-anc-summary";
 import type { PatientOverviewTimeLineListItem } from "@/domain/patientmgmt/models/patient-overview-model";
 import { DataState } from "@/ui/utils/data-state";
 
 export class OverviewStore {
   ancTimeline: AncTimeline[] = [];
   ancVisitRisks: AncVisitRisk[] = [];
-  last_anc_summary: last_anc_summary[] = [];
+  lastAncSummary: LastAncSummary[] = [];
 
   patientDetailState: DataState<PatientOverviewTimeLineListItem> = DataState.init();
 
@@ -17,12 +18,12 @@ export class OverviewStore {
     makeObservable(this, {
       ancTimeline: observable,
       ancVisitRisks: observable,
-      last_anc_summary: observable,
+      lastAncSummary: observable,
 
       loadMockData: action, 
       latestVisit: computed,
       latestRisk: computed,
-      last_Anc_summary: computed,
+      LastAncSummary: computed,
     });
 
     
@@ -47,7 +48,7 @@ export class OverviewStore {
       { date: "Jul 1, 2025", risk: "Frequent fevers", plan: "Bed rest for 2 weeks", details: "Weight: 38 kg, Pulse: 108, SFH: 308" },
     ];
 
-    this.last_anc_summary = [
+    this.lastAncSummary = [
       { date: "Jul 18, 2025", ga: "39w 5d", weight: "198 kg", bp: "125/90", pulse: "105", sfh: "105" },
     ];
   }
@@ -61,8 +62,8 @@ export class OverviewStore {
     return this.ancVisitRisks[0];
   }
 
-  get last_Anc_summary() {
-    return this.last_anc_summary[0];
+  get LastAncSummary() {
+    return this.lastAncSummary[0];
   }
 }
 

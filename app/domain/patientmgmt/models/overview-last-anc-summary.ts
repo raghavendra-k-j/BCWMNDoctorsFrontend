@@ -1,4 +1,4 @@
-export type last_anc_summary = {
+export type LastAncSummary = {
   date: string;
   ga: string;
   weight: string;

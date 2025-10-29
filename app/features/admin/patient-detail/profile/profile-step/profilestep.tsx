@@ -7,6 +7,7 @@ import { Button } from "@/ui/components/button";
 import { Field } from "@/ui/components/field";
 import { Textarea } from "@/ui/components/textarea";
 import { ProfileProvider, useProfileStore } from "./context";
+import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 
 type ProfileFormValues = {
   registrationNumber: string;
@@ -43,12 +44,14 @@ function ProfileStepInner() {
   };
 
   return (
+    <div className="p-4">
+    <DetailPanelCard>
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="bg-white rounded-2xl shadow-md p-6 space-y-6"
+      className=""
     >
       {/* Row: Registration Number, Name, Age, Address */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4">
         <Field>
           <Label>Registration Number</Label>
           <Input {...register("registrationNumber")} placeholder="" />
@@ -74,7 +77,7 @@ function ProfileStepInner() {
       </div>
 
       {/* Row: Husband Name, Phone, Dates, Gestational Age */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-4 p-4">
         <Field>
           <Label>Husband Name</Label>
           <Input {...register("husbandName")} placeholder="" />
@@ -107,7 +110,7 @@ function ProfileStepInner() {
       </div>
 
       {/* Row: Blood Group, Menstrual Cycle, Gravida, Para */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4">
         <Field>
           <Label>Blood Group</Label>
           {/* Styled dropdown to match Input fields */}
@@ -160,7 +163,7 @@ function ProfileStepInner() {
       </div>
 
       {/* Allergies, Risks, Comments */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
         <Field>
           <Label>Allergies</Label>
           <Textarea
@@ -190,13 +193,15 @@ function ProfileStepInner() {
       </div>
 
       {/* Buttons */}
-      <div className="flex justify-end pt-4 gap-3">
+      <div className="flex justify-end pt-4 gap-3 p-4">
         <Button type="button" variant="outline" onClick={() => reset()}>
           Reset
         </Button>
         <Button type="submit">Save Profile</Button>
       </div>
     </form>
+    </DetailPanelCard>
+    </div>
   );
 }
 

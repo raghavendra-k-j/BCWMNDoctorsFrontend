@@ -2,9 +2,11 @@ import React from "react";
 import { observer } from "mobx-react-lite";
 import { Field } from "@/ui/components/field";
 import { Textarea } from "@/ui/components/textarea";
-import { Label } from "@radix-ui/react-label";
+import { Label } from "@/ui/components/label";
+
 import { Input } from "@/ui/components/input";
 import { MedicalHistoryProvider, useMedicalHistoryStore } from "./context";
+import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 
 function MedicalHistoryStepComponent() {
   const store = useMedicalHistoryStore();
@@ -16,11 +18,13 @@ function MedicalHistoryStepComponent() {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-md p-6">
+    <div className="p-4">
+      
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Past / Personal History */}
+        <DetailPanelCard>
         <section>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
             <Field>
               <Label>Past History</Label>
               <Textarea
@@ -45,7 +49,7 @@ function MedicalHistoryStepComponent() {
 
         {/* Family / Medication */}
         <section>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
             <Field>
               <Label>Family History</Label>
               <Textarea
@@ -67,7 +71,7 @@ function MedicalHistoryStepComponent() {
             </Field>
           </div>
         </section>
-
+    </DetailPanelCard>
         {/* Obstetric History Table */}
         <section>
           <h3 className="text-lg font-semibold mb-4">Previous Obstetric History</h3>
