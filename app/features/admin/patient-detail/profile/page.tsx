@@ -1,100 +1,63 @@
-import React, { useState } from "react";
-
+import React from "react";
+import { NavLink, Outlet, useParams, useLocation } from "react-router-dom";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { UserRoundCog } from "lucide-react";
-import OverviewStep from "./overview/overviewstep";
-import ProfileStep from "./profile-step/profilestep";
-import { MedicalHistoryStep } from "./medical-history/medicalhistorystep";
-import AncStep from'./anc-step/ancstep';
 
-const PatientTabs = () => {
-  const [activeTab, setActiveTab] = useState("Overview");
-  const tabs = ["Overview", "Profile", "Medical History", "Visit"];
+const tabs = [
+  { name: "Overview", path: "overview" },
+  { name: "Profile", path: "profile" },
+  { name: "Medical History", path: "medical-history" },
+  { name: "Visit", path: "visit" },
+];
+
+export default function PatientDetailShell() {
+  const { patientId } = useParams();
+  const location = useLocation();
+
+  // ✅ Determine active path (handle base URL for index route)
+  const currentPath = location.pathname.split("/").pop();
 
   return (
-    
     <div className="w-full">
-
+      {/* Header */}
       <AdminHeaderContainer>
-          <div className="flex items-center justify-between w-full flex-wrap gap-y-2">
-            {/* Left Side - Title */}
-            <AdminPageTitle title="Patient details" icon={UserRoundCog} />
+        <div className="flex items-center justify-between w-full flex-wrap gap-y-2">
+          <AdminPageTitle title="Patient Details" icon={UserRoundCog} />
+        </div>
+      </AdminHeaderContainer>
 
-            {/* Right Side - Patient Info */}
-            {/* <div className="flex items-center gap-x-6 whitespace-nowrap overflow-x-auto text-sm">
-              <div className="text-lg font-bold text-strong">Bhagyalakshmi</div>
-
-              <div className="flex items-center gap-x-2 text-tertiary">
-                <span className="font-semibold text-strong">Age:</span>
-                <span className="text-secondary font-semibold">34 yrs</span>
-              </div>
-
-              <div className="flex items-center gap-x-2 text-tertiary">
-                <span className="font-semibold text-strong">Mobile:</span>
-                <span className="text-secondary font-semibold">8888888888</span>
-              </div>
-
-              <div className="flex items-center gap-x-2 text-tertiary">
-                <span className="font-semibold text-strong">Scan EDD:</span>
-                <span className="text-secondary font-semibold">Jul 20, 2025</span>
-              </div>
-
-              <div className="flex items-center gap-x-2 text-tertiary">
-                <span className="font-semibold text-strong">Gest Age:</span>
-                <span className="text-secondary font-semibold">39w 6d</span>
-              </div>
-            </div> */}
-          </div>
-        </AdminHeaderContainer>
-
-
-      {/* Tabs Header */}
+      {/* Tabs */}
       <div className="flex border-b border-gray-300">
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-6 py-3 text-sm font-medium transition-colors duration-200 ${
-              activeTab === tab
-                ? "border-b-2 border-blue-600 text-blue-600"
-                : "text-gray-600 hover:text-blue-600"
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
+        {tabs.map((tab) => {
+          // ✅ Mark "Overview" active if you're on base route `/patients/:id`
+          const isActive =
+            currentPath === tab.path ||
+            (tab.path === "overview" && (currentPath === "patients" || !currentPath));
+
+          return (
+            <NavLink
+              key={tab.path}
+              to={`/admin/patients/${patientId}/${tab.path}`}
+              className={({ isActive: routerIsActive }) =>
+                `px-6 py-3 text-sm font-medium transition-colors duration-200 ${
+                  routerIsActive || isActive
+                    ? "border-b-2 border-blue-600 text-blue-600"
+                    : "text-gray-600 hover:text-blue-600"
+                }`
+              }
+              end // ✅ ensures exact match (important)
+            >
+              {tab.name}
+            </NavLink>
+          );
+        })}
       </div>
 
-      
-      {/* Tabs Content */}
-      <div className="px-4">
-        {activeTab === "Overview" && (
-          <div>
-            <OverviewStep></OverviewStep>
-          </div>
-        )}
-
-        {activeTab === "Profile" && (
-          <div>
-            <ProfileStep></ProfileStep>
-          </div>
-        )}
-
-        {activeTab === "Medical History" && (
-          <div>
-            <MedicalHistoryStep></MedicalHistoryStep>
-          </div>
-        )}
-
-        {activeTab === "Visit" && (
-          <div>
-            <AncStep></AncStep>
-          </div>
-        )}
+      {/* Active tab content */}
+      <div className="px-4 py-4">
+        <Outlet />
       </div>
     </div>
   );
-};
-
-export default PatientTabs;
+}

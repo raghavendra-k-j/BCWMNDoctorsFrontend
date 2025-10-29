@@ -1,6 +1,9 @@
 import { makeAutoObservable } from "mobx";
 
 export class MedicalHistoryStore {
+  fetchMedicalHistory(patientId: string) {
+    throw new Error("Method not implemented.");
+  }
   pasthistory = "";
   personalhistory = "";
   familyhistory = "";

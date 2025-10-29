@@ -173,7 +173,7 @@ function OverviewStepInner() {
                   {/* <a href="#" className="text-sm text-blue-600 hover:underline">
                 View Report
               </a> */}
-                <div className="p-4 flex items-center gap-2 text-sm text-gray-700">
+                <div className="p-4 flex items-center gap-2 text-sm">
                   <FileText className="w-4 h-4 text-gray-500" />
                   <span className="text-base text-default break-words">Ultrasound - 1st Trimester</span>
                 </div>
@@ -198,7 +198,7 @@ function OverviewStepInner() {
                       <div className="pt-1">
                         <Calendar className="w-5 h-5 text-blue-600" />
                       </div>
-                      <div className="flex-1 border-l-2 border-gray-200 pl-3">
+                      <div className="text-secondary flex-1 border-l-2 border-gray-200 pl-3">
                         <p className="text-sm font-semibold ">
                           {item.date}
                         </p>

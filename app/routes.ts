@@ -68,6 +68,26 @@ const adminUserManagementRoutes = [
     ]),
 ];
 
+const adminPatientRoutes = [
+  route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
+  route("patients", "./features/admin/patient-list/page.tsx"),
+  route("new-patient", "./features/admin/new-patient/page.tsx"),
+
+  // ✅ patient detail route shell
+  route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
+    // ✅ index route: this is your default route (Overview)
+    index("./features/admin/patient-detail/profile/overview/overviewstep.tsx"),
+
+    // ✅ optional named routes for tabs
+    route("overview", "./features/admin/patient-detail/profile/overview/overviewstep.tsx"),
+    route("profile", "./features/admin/patient-detail/profile/profile-step/profilestep.tsx"),
+    route("medical-history", "./features/admin/patient-detail/profile/medical-history/medicalhistorystep.tsx"),
+    route("visit", "./features/admin/patient-detail/profile/anc-step/ancstep.tsx"),
+  ]),
+];
+
+
+
 
 const adminAppointmentRoutes = [
     route("upsertappointment", "./features/admin/upsert-appointment/page.tsx"),
@@ -76,16 +96,6 @@ const adminAppointmentRoutes = [
     route("appointments/:appointmentId", "./features/admin/appointment-detail/page.tsx"),
     route("new-appointment", "./features/admin/appointment-details/create/layout.tsx")
     
-];
-
-const adminPatientRoutes = [
-    route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
-    route("patients", "./features/admin/patient-list/page.tsx"),
-    route("new-patient", "./features/admin/new-patient/page.tsx"),
-    route("patients/:patientId", "./features/admin/patient-detail/shell.tsx", [
-        route("profile", "./features/admin/patient-detail/profile/page.tsx"),
-        route("new", "./features/admin/patient-detail/new/page.tsx")
-    ])
 ];
 
 const adminNotificationRoutes = [
