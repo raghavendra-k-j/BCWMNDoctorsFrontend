@@ -1,6 +1,12 @@
 import { makeAutoObservable, runInAction } from "mobx";
+import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 import type { Appointment } from "@/domain/patients/appointments/models/appointment_model";
-import { getAllAppointments, filterAppointments } from "@/domain/patients/appointments/services/appointment_service";
+import {
+  getAllAppointments,
+  filterAppointments,
+} from "@/domain/patients/appointments/services/appointment_service";
+import { DataState } from "@/ui/utils/data-state";
 
 export class AppointmentStore {
   appointments: Appointment[] = [];
@@ -8,45 +14,100 @@ export class AppointmentStore {
 
   // Filters
   searchText = "";
-  statusFilter: string[] = [];       // <- array now
-  paymentFilter: string[] = [];      // <- array now
+  statusFilter: string[] = [];
+  paymentFilter: string[] = [];
   fromDate: Date | null = null;
   toDate: Date | null = null;
 
   currentPage = 1;
   entriesPerPage = 5;
 
+  // Data state for loading / error / success
+  appointmentsState = DataState.init<Appointment[]>();
+
   constructor() {
     makeAutoObservable(this);
   }
 
   async loadAppointments() {
-    const data = await getAllAppointments();
     runInAction(() => {
-      this.appointments = data;
-      this.filteredAppointments = data;
-      this.currentPage = 1;
+      this.appointmentsState = DataState.loading();
     });
+
+    try {
+      const data = await getAllAppointments();
+
+      runInAction(() => {
+        this.appointments = data;
+        this.filteredAppointments = data;
+        this.currentPage = 1;
+        this.appointmentsState = DataState.data(data);
+      });
+
+      logger.info("Appointments loaded successfully", { count: data.length });
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      logger.error("Failed to load appointments", error);
+      runInAction(() => {
+        this.appointmentsState = DataState.error(appError);
+      });
+    }
   }
 
   applyFilters() {
-    this.filteredAppointments = filterAppointments(this.appointments, {
-      searchText: this.searchText,
-      status: this.statusFilter,        // pass array
-      paymentStatus: this.paymentFilter, // pass array
-      fromDate: this.fromDate,
-      toDate: this.toDate,
-    });
-    this.currentPage = 1;
+    try {
+      const filtered = filterAppointments(this.appointments, {
+        searchText: this.searchText,
+        status: this.statusFilter,
+        paymentStatus: this.paymentFilter,
+        fromDate: this.fromDate,
+        toDate: this.toDate,
+      });
+
+      runInAction(() => {
+        this.filteredAppointments = filtered;
+        this.currentPage = 1;
+      });
+
+      logger.info("Filters applied to appointments", {
+        searchText: this.searchText,
+        statusFilter: this.statusFilter,
+        paymentFilter: this.paymentFilter,
+        fromDate: this.fromDate,
+        toDate: this.toDate,
+        filteredCount: filtered.length,
+      });
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      logger.error("Failed to apply filters on appointments", error);
+      runInAction(() => {
+        this.appointmentsState = DataState.error(appError);
+      });
+    }
   }
 
   clearFilters() {
-    this.searchText = "";
-    this.statusFilter = [];
-    this.paymentFilter = [];
-    this.fromDate = null;
-    this.toDate = null;
+    runInAction(() => {
+      this.searchText = "";
+      this.statusFilter = [];
+      this.paymentFilter = [];
+      this.fromDate = null;
+      this.toDate = null;
+    });
+
+    logger.info("Appointment filters cleared");
     this.applyFilters();
+  }
+
+  changePage(page: number) {
+    this.currentPage = page;
+    logger.debug("Appointment page changed", { currentPage: page });
+  }
+
+  changeEntriesPerPage(size: number) {
+    this.entriesPerPage = size;
+    this.currentPage = 1;
+    logger.debug("Entries per page updated", { entriesPerPage: size });
   }
 
   get totalPages() {
