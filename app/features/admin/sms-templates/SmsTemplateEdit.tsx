@@ -25,20 +25,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/ui/components/select/select";
-import { SmsUseCases, SmsStatuses } from "@/domain/sms/models/sms-model";
-import {
-  adminNotificationSmsTemplatesRoute,
-} from "@/features/shared/routes/admin-routes";
+import { adminNotificationSmsTemplatesRoute } from "@/features/shared/routes/admin-routes";
 
-export default function SmsMessageEdit() {
+export default function SmsTemplateEdit() {
   const { templateId } = useParams<{ templateId: string }>();
   const navigate = useNavigate();
-  const store = React.useMemo(
-    () => new SmsTemplateEditStore(templateId || null),
-    [templateId]
-  );
+  const store = React.useMemo(() => new SmsTemplateEditStore(templateId || null), [templateId]);
+
+  const [useCases, setUseCases] = React.useState<{ label: string; value: string }[]>([]);
+  const [statuses, setStatuses] = React.useState<{ label: string; value: string }[]>([]);
 
   useEffect(() => {
+    store.fetchUseCases().then(setUseCases);
+    store.fetchStatuses().then(setStatuses);
     store.loadTemplate();
   }, [templateId]);
 
@@ -47,14 +46,13 @@ export default function SmsMessageEdit() {
       <Observer>
         {() => (
           <form
-            onSubmit={async (e) => {
+            onSubmit={(e) => {
               e.preventDefault();
-              const success = await store.save();
-              if (success) navigate(adminNotificationSmsTemplatesRoute);
+              store.handleSubmit(() => navigate(adminNotificationSmsTemplatesRoute));
             }}
             className="h-full flex flex-col w-full"
           >
-            {/* ✅ Header with Breadcrumbs */}
+            {/* Header */}
             <AdminPageHeaderBar>
               <AdminTitleGroup>
                 <AdminPageCrumb
@@ -64,11 +62,7 @@ export default function SmsMessageEdit() {
                   icon={MessagesSquare}
                 />
                 <AdminPageCrumbSeparator />
-                <AdminPageCrumb
-                  title="Edit Template"
-                  variant="active"
-                  icon={MessageSquare}
-                />
+                <AdminPageCrumb title="Edit Template" variant="active" icon={MessageSquare} />
               </AdminTitleGroup>
 
               <div className="flex items-center gap-3">
@@ -92,17 +86,15 @@ export default function SmsMessageEdit() {
               </div>
             </AdminPageHeaderBar>
 
-            {/* ✅ Scrollable Content */}
+            {/* Scrollable Content */}
             <AdminScrollableContainer className="flex-1 p-6">
               <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
                 {store.isLoading ? (
-                  <p className="text-center text-gray-500">
-                    Loading template...
-                  </p>
+                  <p className="text-center text-gray-500">Loading template...</p>
                 ) : (
                   <>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      {/* Use Case (Disabled Select) */}
+                      {/* Use Case */}
                       <div className="space-y-2">
                         <Label>
                           Use Case <span className="text-destructive">*</span>
@@ -110,17 +102,18 @@ export default function SmsMessageEdit() {
                         <Observer>
                           {() => (
                             <Select
-                              value={store.useCase}
-                              onValueChange={(value) =>
-                                store.setField("useCase", value)
-                              }
+                              value={store.formData.useCase?.value || ""}
+                              onValueChange={(value) => {
+                                const selected = useCases.find((uc) => uc.value === value);
+                                if (selected) store.setField("useCase", selected);
+                              }}
                               disabled
                             >
                               <SelectTrigger disabled>
                                 <SelectValue placeholder="Select use case" />
                               </SelectTrigger>
                               <SelectContent>
-                                {SmsUseCases.map((uc) => (
+                                {useCases.map((uc) => (
                                   <SelectItem key={uc.value} value={uc.value}>
                                     {uc.label}
                                   </SelectItem>
@@ -130,13 +123,11 @@ export default function SmsMessageEdit() {
                           )}
                         </Observer>
                         {store.errors.useCase && (
-                          <p className="text-sm text-destructive mt-1">
-                            {store.errors.useCase}
-                          </p>
+                          <p className="text-sm text-destructive mt-1">{store.errors.useCase}</p>
                         )}
                       </div>
 
-                      {/* Status (Disabled Select) */}
+                      {/* Status */}
                       <div className="space-y-2">
                         <Label>
                           Status <span className="text-destructive">*</span>
@@ -144,17 +135,17 @@ export default function SmsMessageEdit() {
                         <Observer>
                           {() => (
                             <Select
-                              value={store.status}
-                              onValueChange={(value) =>
-                                store.setField("status", value)
-                              }
-                              disabled
+                              value={store.formData.status?.value || ""}
+                              onValueChange={(value) => {
+                                const selected = statuses.find((s) => s.value === value);
+                                if (selected) store.setField("status", selected);
+                              }}
                             >
-                              <SelectTrigger disabled>
+                              <SelectTrigger>
                                 <SelectValue placeholder="Select status" />
                               </SelectTrigger>
                               <SelectContent>
-                                {SmsStatuses.map((s) => (
+                                {statuses.map((s) => (
                                   <SelectItem key={s.value} value={s.value}>
                                     {s.label}
                                   </SelectItem>
@@ -164,9 +155,7 @@ export default function SmsMessageEdit() {
                           )}
                         </Observer>
                         {store.errors.status && (
-                          <p className="text-sm text-destructive mt-1">
-                            {store.errors.status}
-                          </p>
+                          <p className="text-sm text-destructive mt-1">{store.errors.status}</p>
                         )}
                       </div>
                     </div>
@@ -176,10 +165,8 @@ export default function SmsMessageEdit() {
                       <Label>Variables</Label>
                       <Input
                         name="variables"
-                        value={store.variables}
-                        onChange={(e) =>
-                          store.setField("variables", e.target.value)
-                        }
+                        value={store.formData.variables || ""}
+                        onChange={(e) => store.setField("variables", e.target.value)}
                         placeholder="Enter variables like {{name}}, {{date}} separated by commas"
                       />
                     </div>
@@ -191,17 +178,14 @@ export default function SmsMessageEdit() {
                       </Label>
                       <Textarea
                         name="message"
-                        value={store.message}
-                        onChange={(e) =>
-                          store.setField("message", e.target.value)
-                        }
+                        value={store.formData.message || ""}
+                        onChange={(e) => store.setField("message", e.target.value)}
+                        onBlur={() => store.setTouched("message")}
                         placeholder="Enter SMS message"
                         className="min-h-32"
                       />
                       {store.errors.message && (
-                        <p className="text-sm text-destructive mt-1">
-                          {store.errors.message}
-                        </p>
+                        <p className="text-sm text-destructive mt-1">{store.errors.message}</p>
                       )}
                     </div>
                   </>
@@ -209,19 +193,16 @@ export default function SmsMessageEdit() {
               </div>
             </AdminScrollableContainer>
 
-            {/* ✅ Preview Modal */}
+            {/* Preview Modal */}
             {store.isPreviewOpen && (
               <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
                 <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
                   <h2 className="text-lg font-semibold mb-3">SMS Preview</h2>
                   <div className="text-gray-700 whitespace-pre-wrap border p-4 rounded-md bg-gray-50">
-                    {store.message}
+                    {store.formData.message}
                   </div>
                   <div className="mt-6 flex justify-end">
-                    <Button
-                      onClick={() => store.togglePreview(false)}
-                      variant="outline"
-                    >
+                    <Button onClick={() => store.togglePreview(false)} variant="outline">
                       Close
                     </Button>
                   </div>

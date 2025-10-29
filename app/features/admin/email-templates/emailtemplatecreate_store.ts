@@ -2,55 +2,67 @@ import { makeAutoObservable, runInAction } from "mobx";
 import { toast } from "sonner";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
+import type { EmailTemplate } from "@/domain/email/models/model";
+import { EmailTemplateService } from "@/domain/email/services/service";
+
+interface FormErrors {
+  useCase?: string;
+  status?: string;
+  subject?: string;
+  body?: string;
+}
 
 export class EmailTemplateCreateStore {
-  subject = "";
-  body = "";
-  useCase = "";
-  status = "";
-  customVariables = "";
-  errors: Record<string, string> = {};
+  formData: Partial<EmailTemplate> = {
+    useCase: undefined,
+    status: undefined,
+    subject: "",
+    body: "",
+    placeholders: "",
+  };
+
+  errors: FormErrors = {};
   touched = {
-    subject: false,
     useCase: false,
     status: false,
+    subject: false,
     body: false,
   };
+
   isLoading = false;
   isPreviewOpen = false;
+  service = new EmailTemplateService();
 
   constructor() {
     makeAutoObservable(this);
   }
 
-  setField(name: string, value: string) {
-    (this as any)[name] = value;
+  setField(name: keyof typeof this.formData, value: any) {
+    this.formData[name] = value;
     if (this.touched[name as keyof typeof this.touched]) {
-      this.errors[name] = this.validateField(name, value);
+      this.errors[name as keyof FormErrors] = this.validateField(name, value);
     }
-    logger.info("Field updated", { field: name, value });
   }
 
-  blurField(name: string, value: string) {
-    this.touched[name as keyof typeof this.touched] = true;
-    this.errors[name] = this.validateField(name, value);
-    logger.info("Field blurred and validated", { field: name, value, error: this.errors[name] });
+  setTouched(name: keyof typeof this.touched) {
+    this.touched[name] = true;
+    const value = this.formData[name];
+    this.errors[name as keyof FormErrors] = this.validateField(name, value);
   }
 
-  validateField(name: string, value: string): string {
+  validateField(name: keyof typeof this.formData, value: any): string {
     switch (name) {
-      case "subject":
-        if (!value.trim()) return "Subject is required";
-        if (value.trim().length < 5) return "Subject must be at least 5 characters";
-        if (value.trim().length > 200) return "Subject must be less than 200 characters";
-        return "";
       case "useCase":
         return !value ? "Use case is required" : "";
       case "status":
         return !value ? "Status is required" : "";
+      case "subject":
+        if (!value?.trim()) return "Subject is required";
+        if (value.trim().length < 5) return "Subject must be at least 5 characters";
+        return "";
       case "body":
-        if (!value.trim()) return "Email body is required";
-        if (value.trim().length < 10) return "Email body must be at least 10 characters";
+        if (!value?.trim()) return "Body is required";
+        if (value.trim().length < 10) return "Body must be at least 10 characters";
         return "";
       default:
         return "";
@@ -58,88 +70,77 @@ export class EmailTemplateCreateStore {
   }
 
   validateForm(): boolean {
-    const newErrors: Record<string, string> = {
-      subject: this.validateField("subject", this.subject),
-      useCase: this.validateField("useCase", this.useCase),
-      status: this.validateField("status", this.status),
-      body: this.validateField("body", this.body),
+    const newErrors: FormErrors = {
+      useCase: this.validateField("useCase", this.formData.useCase),
+      status: this.validateField("status", this.formData.status),
+      subject: this.validateField("subject", this.formData.subject),
+      body: this.validateField("body", this.formData.body),
     };
-    runInAction(() => (this.errors = newErrors));
 
-    const isValid = !Object.values(newErrors).some((e) => e);
-    if (!isValid) {
-      logger.warn("Email template form validation failed", { errors: newErrors });
-    }
-    return isValid;
+    this.errors = newErrors;
+    return !Object.values(newErrors).some(Boolean);
   }
 
-  async save(): Promise<boolean> {
-    this.touched = { subject: true, useCase: true, status: true, body: true };
+  async handleSubmit(onSuccess: () => void) {
+    runInAction(() => {
+      this.touched = { useCase: true, status: true, subject: true, body: true };
+    });
 
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before submitting");
-      return false;
+      return;
+    }
+
+    // ✅ Check for duplicate use case
+    if (this.formData.useCase) {
+      const exists = await this.service.checkUseCaseExists(this.formData.useCase.value);
+      if (exists) {
+        runInAction(() => {
+          this.errors.useCase = "A template with this use case already exists";
+        });
+        toast.error("A template with this use case already exists");
+        return;
+      }
     }
 
     runInAction(() => (this.isLoading = true));
 
     try {
-      const response = await fetch("/api/email-templates", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subject: this.subject.trim(),
-          useCase: this.useCase,
-          status: this.status,
-          body: this.body,
-          customVariables: this.customVariables.trim(),
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to create template");
-      }
-
+      await this.service.createEmailTemplate(this.formData as EmailTemplate);
       toast.success("Email template created successfully");
-      logger.info("Email template created successfully", {
-        subject: this.subject,
-        useCase: this.useCase,
-        status: this.status,
+
+      runInAction(() => {
+        this.formData = {
+          useCase: undefined,
+          status: undefined,
+          subject: "",
+          body: "",
+          placeholders: "",
+        };
+        this.errors = {};
+        this.touched = { useCase: false, status: false, subject: false, body: false };
       });
 
-      return true;
-    } catch (err: any) {
+      onSuccess();
+    } catch (err) {
       const appError = AppError.fromAny(err);
-      toast.error(appError.message || "Failed to create template");
-      logger.error("Failed to create email template", appError);
-      return false;
+      toast.error(appError.message || "Failed to create email template");
+      logger.error("Email template creation failed", appError);
     } finally {
       runInAction(() => (this.isLoading = false));
     }
   }
 
-  previewTemplate(): boolean {
-    this.touched = { subject: true, useCase: true, status: true, body: true };
-
-    if (!this.validateForm()) {
-      toast.error("Please fix validation errors before previewing");
-      logger.warn("Cannot preview email template: validation failed", { errors: this.errors });
-      return false;
-    }
-
-    runInAction(() => (this.isPreviewOpen = true));
-    logger.info("Email template preview opened", {
-      subject: this.subject,
-      useCase: this.useCase,
-      status: this.status,
-    });
-
-    return true;
+  togglePreview(open?: boolean) {
+    const newState = open !== undefined ? open : !this.isPreviewOpen;
+    runInAction(() => (this.isPreviewOpen = newState));
   }
 
-  closePreview() {
-    runInAction(() => (this.isPreviewOpen = false));
-    logger.info("Email template preview closed");
+  async fetchUseCases() {
+    return this.service.fetchUseCases();
+  }
+
+  async fetchStatuses() {
+    return this.service.fetchStatuses();
   }
 }

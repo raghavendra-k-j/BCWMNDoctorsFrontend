@@ -1,10 +1,10 @@
 import { createContext, useContext } from "react";
-import type { WhatsappMessageStore } from "./store";
+import type { WhatsappTemplateStore } from "./store";
 
-export const WhatsappMessageContext = createContext<WhatsappMessageStore | null>(null);
+export const WhatsappTemplateContext = createContext<WhatsappTemplateStore | null>(null);
 
-export function useWhatsappMessageStore(): WhatsappMessageStore {
-  const store = useContext(WhatsappMessageContext);
-  if (!store) throw new Error("WhatsappMessageContext not found");
+export function useWhatsappTemplateStore(): WhatsappTemplateStore {
+  const store = useContext(WhatsappTemplateContext);
+  if (!store) throw new Error("WhatsappTemplateContext not found");
   return store;
 }

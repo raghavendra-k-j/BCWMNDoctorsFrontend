@@ -1,8 +1,10 @@
 export interface SmsTemplate {
-  id: number;
+  id?: string | number;               // Support both string (mock) and number (frontend)
   useCase: { label: string; value: string };
-  message: string;
   status: { label: string; value: string };
-  updatedAt: string;
-  updatedBy: string;
+  message: string;
+  variables?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  //updatedBy?: string;
 }
