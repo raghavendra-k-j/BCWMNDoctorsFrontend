@@ -266,8 +266,8 @@ const TESTIMONIALS: Testimonial[] = [
 ];
 
 const HOME_PAGE_META: HomePageMeta = {
-  pageTitle: "Aryamba Clinic - Consult India's Best Doctors from Home",
-  homePageDescription: "Consult experienced doctors from top Indian medical colleges through secure video calls from your home. Get personalized treatment, prescriptions, and follow-up care with the convenience of telemedicine."
+  pageTitle: "Aryamba Clinic – Expert Women’s Healthcare & Online Video Consultations",
+  homePageDescription: "Aryamba offers compassionate women’s health services—pregnancy, fertility, adolescent, menopause, and more—all handled by board-certified OB-GYNs and specialists. Get secure video consultations, personal medical advice, and continuous support from trusted doctors at every stage of life, right from your home in India."
 };
 
 export function getDoctors(): ResEither<AppError, Doctor[]> {
