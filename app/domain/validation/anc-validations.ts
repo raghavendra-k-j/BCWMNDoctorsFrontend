@@ -1,0 +1,339 @@
+import {
+  VISIT_TYPE_MIN_LENGTH,
+  VISIT_TYPE_MAX_LENGTH,
+  SEEN_BY_MIN_LENGTH,
+  SEEN_BY_MAX_LENGTH,
+  BP_SYSTOLIC_MIN_LENGTH,
+  BP_SYSTOLIC_MAX_LENGTH,
+  BP_DIASTOLIC_MIN_LENGTH,
+  BP_DIASTOLIC_MAX_LENGTH,
+  PULSE_MIN_LENGTH,
+  PULSE_MAX_LENGTH,
+  GEST_AGE_WEEKS_MIN_LENGTH,
+  GEST_AGE_WEEKS_MAX_LENGTH,
+  GEST_AGE_DAYS_MIN_LENGTH,
+  GEST_AGE_DAYS_MAX_LENGTH,
+  SFH_MIN_LENGTH,
+  SFH_MAX_LENGTH,
+  PRESENTATION_MIN_LENGTH,
+  PRESENTATION_MAX_LENGTH,
+  FETAL_HEART_MIN_LENGTH,
+  FETAL_HEART_MAX_LENGTH,
+  COMPLAINTS_MIN_LENGTH,
+  COMPLAINTS_MAX_LENGTH,
+  RISKS_MIN_LENGTH,
+  RISKS_MAX_LENGTH,
+  PLAN_OF_MANAGEMENT_MIN_LENGTH,
+  PLAN_OF_MANAGEMENT_MAX_LENGTH,
+  DOCTOR_NOTES_MIN_LENGTH,
+  DOCTOR_NOTES_MAX_LENGTH,
+  TESTS_MIN_LENGTH,
+  TESTS_MAX_LENGTH,
+  SCANS_MIN_LENGTH,
+  SCANS_MAX_LENGTH,
+  PRESCRIPTIONS_MIN_LENGTH,
+  PRESCRIPTIONS_MAX_LENGTH,
+  NEXT_VISIT_DATE_MIN_LENGTH,
+  NEXT_VISIT_DATE_MAX_LENGTH,
+  AMOUNT_TO_COLLECT_MIN_LENGTH,
+  AMOUNT_TO_COLLECT_MAX_LENGTH,
+  WEIGHT_MAX_VALUE,
+  WEIGHT_MIN_VALUE
+} from "../common/const/addanc-const";
+
+// 📄 src/common/utils/validation-utils.ts
+const validateNumberOnly = (value: string, label: string) => {
+  if (value && !/^\d+$/.test(value)) {
+    return `${label} must contain only numbers`;
+  }
+};
+
+const validateDecimalNumber = (value: string, label: string) => {
+  // Allow: 30, 30.2, 30.25 — but not letters or symbols
+  if (value && !/^\d+(\.\d+)?$/.test(value)) {
+    return `${label} must be a valid number (you can use decimals)`;
+  }
+};
+
+
+export function formatTemplate(
+  template: string,
+  replacements: { [k: string]: string | number }
+) {
+  return Object.keys(replacements).reduce((s, key) => {
+    const re = new RegExp(`\\{${key}\\}`, "g");
+    return s.replace(re, String(replacements[key]));
+  }, template);
+}
+
+// -------------------- GENERIC TEXT VALIDATOR --------------------
+export function validateTextField({
+  value,
+  label,
+  required = true,
+  minLength,
+  maxLength,
+  requiredError = "{label} is required",
+  minLengthError = "{label} must be at least {minLength} characters",
+  maxLengthError = "{label} must be at most {maxLength} characters"
+}: {
+  value: string;
+  label: string;
+  required?: boolean;
+  minLength: number;
+  maxLength: number;
+  requiredError?: string;
+  minLengthError?: string;
+  maxLengthError?: string;
+}): string | null {
+  const trimmed = value?.trim() ?? "";
+
+  if (required && trimmed.length === 0)
+    return formatTemplate(requiredError, { label });
+  if (!required && trimmed.length === 0) return null;
+
+  if (trimmed.length < minLength)
+    return formatTemplate(minLengthError, { label, minLength });
+  if (trimmed.length > maxLength)
+    return formatTemplate(maxLengthError, { label, maxLength });
+
+  return null;
+}
+
+// -------------------- SPECIFIC FIELD VALIDATORS --------------------
+
+// Visit Details
+export const validateVisitType = (value: string) =>
+  validateTextField({
+    value,
+    label: "Visit Type",
+    minLength: VISIT_TYPE_MIN_LENGTH,
+    maxLength: VISIT_TYPE_MAX_LENGTH
+  });
+
+export const validateSeenBy = (value: string) =>
+  validateTextField({
+    value,
+    label: "Seen By",
+    minLength: SEEN_BY_MIN_LENGTH,
+    maxLength: SEEN_BY_MAX_LENGTH
+  });
+
+// Vitals
+
+export const validateWeight = (value: string) => {
+  const trimmed = value.trim();
+  if (!trimmed) return "Weight is required";
+
+  const num = Number(trimmed);
+  if (isNaN(num)) return "Weight must be a valid number";
+  if (num < WEIGHT_MIN_VALUE || num > WEIGHT_MAX_VALUE)
+    return `Weight must be between ${WEIGHT_MIN_VALUE} and ${WEIGHT_MAX_VALUE} kg`;
+
+  return null;
+};
+
+export const validateBpSystolic = (value: string) => {
+  const numberError = validateNumberOnly(value, "BP Systolic");
+  if (numberError) return numberError;
+
+  return validateTextField({
+    value,
+    label: "BP Systolic",
+    minLength: BP_SYSTOLIC_MIN_LENGTH,
+    maxLength: BP_SYSTOLIC_MAX_LENGTH
+  });
+};
+
+export const validateBpDiastolic = (value: string) => {
+  const numberError = validateNumberOnly(value, "BP Diastolic");
+  if (numberError) return numberError;
+
+  return validateTextField({
+    value,
+    label: "BP Diastolic",
+    minLength: BP_DIASTOLIC_MIN_LENGTH,
+    maxLength: BP_DIASTOLIC_MAX_LENGTH
+  });
+};
+
+export const validatePulse = (value: string) => {
+  const numberError = validateNumberOnly(value, "Pulse");
+  if (numberError) return numberError;
+
+  return validateTextField({
+    value,
+    label: "Pulse",
+    minLength: PULSE_MIN_LENGTH,
+    maxLength: PULSE_MAX_LENGTH
+  });
+};
+
+export const validateGestAgeWeeks = (value: string) => {
+  const numberError = validateNumberOnly(value, "Gestational Age (Weeks)");
+  if (numberError) return numberError;
+
+  return validateTextField({
+    value,
+    label: "Gestational Age (Weeks)",
+    minLength: GEST_AGE_WEEKS_MIN_LENGTH,
+    maxLength: GEST_AGE_WEEKS_MAX_LENGTH
+  });
+};
+
+export const validateGestAgeDays = (value: string) => {
+  const numberError = validateNumberOnly(value, "Gestational Age (Days)");
+  if (numberError) return numberError;
+
+  return validateTextField({
+    value,
+    label: "Gestational Age (Days)",
+    minLength: GEST_AGE_DAYS_MIN_LENGTH,
+    maxLength: GEST_AGE_DAYS_MAX_LENGTH
+  });
+};
+
+export const validateSfh = (value: string) => {
+  const numberError = validateDecimalNumber(value, "SFH");
+  if (numberError) return numberError;
+
+  return validateTextField({
+    value,
+    label: "SFH",
+    minLength: SFH_MIN_LENGTH,
+    maxLength: SFH_MAX_LENGTH
+  });
+};
+
+
+// Clinical Findings & Management
+export const validatePresentation = (value: string) =>
+  validateTextField({
+    value,
+    label: "Presentation / Position",
+    minLength: PRESENTATION_MIN_LENGTH,
+    maxLength: PRESENTATION_MAX_LENGTH
+  });
+
+export const validateFetalHeart = (value: string) =>
+  validateTextField({
+    value,
+    label: "Fetal Heart",
+    minLength: FETAL_HEART_MIN_LENGTH,
+    maxLength: FETAL_HEART_MAX_LENGTH
+  });
+
+export const validateComplaints = (value: string) =>
+  validateTextField({
+    value,
+    label: "Complaints",
+    minLength: COMPLAINTS_MIN_LENGTH,
+    maxLength: COMPLAINTS_MAX_LENGTH
+  });
+
+export const validateRisks = (value: string) =>
+  validateTextField({
+    value,
+    label: "Risks",
+    minLength: RISKS_MIN_LENGTH,
+    maxLength: RISKS_MAX_LENGTH
+  });
+
+export const validatePlanOfManagement = (value: string) =>
+  validateTextField({
+    value,
+    label: "Plan of Management",
+    minLength: PLAN_OF_MANAGEMENT_MIN_LENGTH,
+    maxLength: PLAN_OF_MANAGEMENT_MAX_LENGTH
+  });
+
+export const validateDoctorNotes = (value: string) =>
+  validateTextField({
+    value,
+    label: "Doctor Notes",
+    minLength: DOCTOR_NOTES_MIN_LENGTH,
+    maxLength: DOCTOR_NOTES_MAX_LENGTH
+  });
+
+// Investigations & Prescriptions
+export const validateTests = (value: string) =>
+  validateTextField({
+    value,
+    label: "Tests",
+    minLength: TESTS_MIN_LENGTH,
+    maxLength: TESTS_MAX_LENGTH
+  });
+
+export const validateScans = (value: string) =>
+  validateTextField({
+    value,
+    label: "Scans",
+    minLength: SCANS_MIN_LENGTH,
+    maxLength: SCANS_MAX_LENGTH
+  });
+
+export const validatePrescriptions = (value: string) =>
+  validateTextField({
+    value,
+    label: "Prescriptions",
+    minLength: PRESCRIPTIONS_MIN_LENGTH,
+    maxLength: PRESCRIPTIONS_MAX_LENGTH
+  });
+
+// Follow-up & Billing
+// export const validateNextVisitDate = ({
+//   value,
+//   label = "Next Visit Date",
+//   required = false,
+//   requiredError = "{label} is required",
+//   invalidDateError = "{label} must be a valid date"
+// }: {
+//   value: string;
+//   label?: string;
+//   required?: boolean;
+//   requiredError?: string;
+//   invalidDateError?: string;
+// }): string | null => {
+//   const trimmed = value.trim();
+
+//   if (required && trimmed.length === 0)
+//     return formatTemplate(requiredError, { label });
+//   if (!required && trimmed.length === 0) return null;
+
+//   const date = new Date(trimmed);
+//   if (isNaN(date.getTime())) return formatTemplate(invalidDateError, { label });
+
+//   return null;
+// };
+export function validateNextVisitDate({
+  value,
+  label,
+  required,
+  requiredError,
+  invalidDateError
+}: {
+  value: Date | null;
+  label?: string;
+  required?: boolean;
+  requiredError?: string;
+  invalidDateError?: string;
+}): string | null {
+  if (required && !value) {
+    return requiredError || `${label || "Date"} is required`;
+  }
+
+  if (value && isNaN(value.getTime())) {
+    return invalidDateError || `${label || "Date"} is invalid`;
+  }
+
+  return null;
+}
+
+
+export const validateAmountToCollect = (value: string) =>
+  validateTextField({
+    value,
+    label: "Amount to Collect",
+    minLength: AMOUNT_TO_COLLECT_MIN_LENGTH,
+    maxLength: AMOUNT_TO_COLLECT_MAX_LENGTH
+  });

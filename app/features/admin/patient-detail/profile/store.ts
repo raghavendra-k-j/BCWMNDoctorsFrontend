@@ -24,6 +24,8 @@ export interface PatientProfileItem {
   comments: string;
 }
 
+
+
 type PatientProfileListStoreProps = {
   navigate: NavigateFunction;
 };
@@ -34,9 +36,11 @@ export class PatientProfileListStore {
   currentPage: number = 1;
   pageSize: number = 10;
   appointmentsState: DataState<PatientProfileItem[]> = DataState.init();
+  
 
   private debouncedLoadAppointments: () => void;
     static Provider: any;
+    patientDetails: any;
 
   constructor({ navigate }: PatientProfileListStoreProps) {
     this.navigate = navigate;
