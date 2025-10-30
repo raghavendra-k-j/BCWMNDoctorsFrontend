@@ -1,5 +1,5 @@
 import React from "react";
-import { NavLink, Outlet, useParams, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useParams } from "react-router-dom";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { UserRoundCog } from "lucide-react";
@@ -13,11 +13,6 @@ const tabs = [
 
 export default function PatientDetailShell() {
   const { patientId } = useParams();
-  const location = useLocation();
-
-  // ✅ Determine active path (handle base URL for index route)
-  const currentPath = location.pathname.split("/").pop();
-
   return (
     <div className="w-full">
       {/* Header */}
@@ -29,29 +24,21 @@ export default function PatientDetailShell() {
 
       {/* Tabs */}
       <div className="flex border-b border-gray-300">
-        {tabs.map((tab) => {
-          // ✅ Mark "Overview" active if you're on base route `/patients/:id`
-          const isActive =
-            currentPath === tab.path ||
-            (tab.path === "overview" && (currentPath === "patients" || !currentPath));
-
-          return (
-            <NavLink
-              key={tab.path}
-              to={`/admin/patients/${patientId}/${tab.path}`}
-              className={({ isActive: routerIsActive }) =>
-                `px-6 py-3 text-sm font-medium transition-colors duration-200 ${
-                  routerIsActive || isActive
-                    ? "border-b-2 border-blue-600 text-blue-600"
-                    : "text-gray-600 hover:text-blue-600"
-                }`
-              }
-              end // ✅ ensures exact match (important)
-            >
-              {tab.name}
-            </NavLink>
-          );
-        })}
+        {tabs.map((tab) => (
+          <NavLink
+            key={tab.path}
+            to={`/admin/patients/${patientId}/${tab.path}`}
+            className={({ isActive }) =>
+              `px-6 py-3 text-sm font-medium transition-colors duration-200 ${
+                isActive
+                  ? "border-b-2 border-blue-600 text-blue-600"
+                  : "text-gray-600 hover:text-blue-600"
+              }`
+            }
+          >
+            {tab.name}
+          </NavLink>
+        ))}
       </div>
 
       {/* Active tab content */}

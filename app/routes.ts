@@ -73,19 +73,27 @@ const adminPatientRoutes = [
   route("patients", "./features/admin/patient-list/page.tsx"),
   route("new-patient", "./features/admin/new-patient/page.tsx"),
 
-  // ✅ patient detail route shell
   route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
-    // ✅ index route: this is your default route (Overview)
-    index("./features/admin/patient-detail/profile/overview/overviewstep.tsx"),
-
-    // ✅ optional named routes for tabs
-    route("overview", "./features/admin/patient-detail/profile/overview/overviewstep.tsx"),
-    route("profile", "./features/admin/patient-detail/profile/profile-step/profilestep.tsx"),
-    route("medical-history", "./features/admin/patient-detail/profile/medical-history/medicalhistorystep.tsx"),
-    route("visit", "./features/admin/patient-detail/profile/anc-step/ancstep.tsx"),
+    // index("./features/admin/patient-detail/profile/redirect-patient.tsx"),
+    route(
+      "overview",
+      "./features/admin/patient-detail/profile/overview/overviewstep.tsx"
+    ),
+    route(
+      "profile",
+      "./features/admin/patient-detail/profile/profile-step/profilestep.tsx"
+    ),
+    route(
+      "medical-history",
+      "./features/admin/patient-detail/profile/medical-history/medicalhistorystep.tsx"
+    ),
+    route(
+      "visit",
+      "./features/admin/patient-detail/profile/anc-step/ancstep.tsx"
+    ),
+    // route("new", "./features/admin/patient-detail/profile/new/page.tsx"),
   ]),
 ];
-
 
 
 

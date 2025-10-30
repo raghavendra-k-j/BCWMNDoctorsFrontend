@@ -142,3 +142,5 @@ function MedicalHistory() {
 }
 
 export const MedicalHistoryStep = observer(MedicalHistory);
+export default observer(MedicalHistory); // ✅ Add this
+

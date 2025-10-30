@@ -23,3 +23,4 @@ export function useMedicalHistoryStore() {
   }
   return store;
 }
+
