@@ -1,1 +1,0 @@
-// Patient panel routes - to be implemented

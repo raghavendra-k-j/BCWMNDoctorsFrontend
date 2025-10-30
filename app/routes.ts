@@ -27,11 +27,13 @@ const patientRoutes = [
         route("lab-records", "./features/patient/lab-records/page.tsx")
     ])
 ];
-
 // Admin routes - split into manageable sections
 const adminHomeRoutes = [
     index("./features/admin/home/redirect.tsx"),
-    route("home", "./features/admin/home/page.tsx")
+    route("home", "./features/admin/home/page.tsx"),
+    route("doctordashboard", "./features/admin/doctor-dashboard/page.tsx"),
+    route("admin-dashboard", "./features/admin/admin-dashboard/admin.tsx")
+    // route("patient-list", "./features/admin/home3/PatientListPage.tsx")
 ];
 
 
@@ -51,6 +53,34 @@ const adminUserManagementRoutes = [
     ]),
 ];
 
+const adminPatientRoutes = [
+  route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
+  route("patients", "./features/admin/patient-list/page.tsx"),
+  route("new-patient", "./features/admin/new-patient/page.tsx"),
+
+  route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
+    // index("./features/admin/patient-detail/profile/redirect-patient.tsx"),
+    route(
+      "overview",
+      "./features/admin/patient-detail/profile/overview/overviewstep.tsx"
+    ),
+    route(
+      "profile",
+      "./features/admin/patient-detail/profile/profile-step/profilestep.tsx"
+    ),
+    route(
+      "medical-history",
+      "./features/admin/patient-detail/profile/medical-history/medicalhistorystep.tsx"
+    ),
+    route(
+      "visit",
+      "./features/admin/patient-detail/profile/anc-step/ancstep.tsx"
+    ),
+    // route("new", "./features/admin/patient-detail/profile/new/page.tsx"),
+  ]),
+];
+
+
 const adminAppointmentRoutes = [
     route("myappointments", "./features/admin/my-appointments/page.tsx"),
     route("new-appointment", "./features/admin/appointment-details/create/page.tsx"),
@@ -63,16 +93,7 @@ const adminAppointmentRoutes = [
             route("notifications", "./features/admin/appointment-details/notifications/view.tsx"),
         ]),
     ]),
-];
-
-const adminPatientRoutes = [
-    route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
-    route("patients", "./features/admin/patient-list/page.tsx"),
-    route("new-patient", "./features/admin/new-patient/page.tsx"),
-    route("patients/:patientId", "./features/admin/patient-detail/shell.tsx", [
-        route("profile", "./features/admin/patient-detail/profile/page.tsx"),
-        route("new", "./features/admin/patient-detail/new/page.tsx")
-    ])
+    
 ];
 
 const adminNotificationRoutes = [

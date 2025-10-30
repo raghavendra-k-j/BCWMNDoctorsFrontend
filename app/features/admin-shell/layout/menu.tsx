@@ -122,8 +122,10 @@ function AdministrationMenu({ user, t }: { user: StaffUser; t: TFunction }) {
     );
 }
 
+
 function NotificationSettingsSubMenu({ t }: { t: TFunction }) {
     const [isExpanded, setIsExpanded] = useState(false);
+
 
     return (
         <NavSubMenu
@@ -143,6 +145,7 @@ function NotificationSettingsSubMenu({ t }: { t: TFunction }) {
 function SMSSubMenu({ t }: { t: TFunction }) {
     const [isExpanded, setIsExpanded] = useState(false);
 
+
     return (
         <NavSubMenu
             label={t('menu_sms')}
@@ -158,6 +161,7 @@ function SMSSubMenu({ t }: { t: TFunction }) {
 
 function EmailSubMenu({ t }: { t: TFunction }) {
     const [isExpanded, setIsExpanded] = useState(false);
+
 
     return (
         <NavSubMenu
@@ -175,6 +179,7 @@ function EmailSubMenu({ t }: { t: TFunction }) {
 function WhatsAppSubMenu({ t }: { t: TFunction }) {
     const [isExpanded, setIsExpanded] = useState(false);
 
+
     return (
         <NavSubMenu
             label={t('menu_whatsapp')}
@@ -187,6 +192,7 @@ function WhatsAppSubMenu({ t }: { t: TFunction }) {
         </NavSubMenu>
     );
 }
+
 
 
 

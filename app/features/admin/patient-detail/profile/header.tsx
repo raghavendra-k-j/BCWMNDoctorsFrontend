@@ -3,11 +3,11 @@ import { AdminPageTitle } from "@/features/shared/components/admin-containers/ad
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { SearchInput } from "@/ui/components/search-input";
 import { Calendar } from "lucide-react";
-import { useVisitListStore } from "./context";
+import { usePatientProfileStore } from "./context";
 import { useNavigate } from "react-router";
 
 export function Header() {
-    const store = useVisitListStore();
+    const store = usePatientProfileStore();
     const navigate = useNavigate();
     return (
         <AdminHeaderContainer>
@@ -26,13 +26,3 @@ export function Header() {
         </AdminHeaderContainer>
     );
 }
-
-                // {
-                //     followup: "Lorem",
-                //     risks: "Lorem",
-                //     complaints: "Lorem",
-                //     pulse: "Normal",
-                //     bp: 120,
-                //     weight: 50,
-                //     visit_date: "20-05-2025"
-                // },
