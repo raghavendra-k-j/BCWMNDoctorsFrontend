@@ -14,7 +14,6 @@ import { AdminPageError } from "@/features/shared/components/states/admin-page-e
 import { OverviewContext, useOverviewStore } from "./context";
 import PatientProfileCard from "../patient-profile-card/patient-profile-card";
 
-
 export function OverviewProvider({ children }: { children: React.ReactNode }) {
   const storeRef = useRef<OverviewStore | null>(null);
   if (!storeRef.current) {
@@ -90,16 +89,19 @@ function OverviewStepInner() {
                     <tbody>
                       {ancVisitRisks.map((r, idx) => (
                         <tr key={idx}>
-                          <td className="p-2 text-sm text-default break-words align-top">
+                          <td
+                            className="p-2 text-sm text-default 
+                           align-top"
+                          >
                             {r.date}
                           </td>
-                          <td className="p-2 text-sm text-default break-words align-top ">
+                          <td className="p-2 text-sm text-default align-top ">
                             {r.risk}
-                            <div className="text-sm text-default break-words mt-1">
+                            <div className="text-sm text-default mt-1">
                               {r.details}
                             </div>
                           </td>
-                          <td className="p-2 align-top text-sm text-default break-words">
+                          <td className="p-2 align-top text-sm text-default">
                             {r.plan}
                           </td>
                         </tr>
@@ -121,62 +123,91 @@ function OverviewStepInner() {
                     return (
                       <>
                         <div>
-                          <p className="text-sm font-medium block text-secondary">Visit Date</p>
-                          <p className="text-base text-default break-words">{summary.date}</p>
+                          <p className="text-sm font-medium block text-secondary">
+                            Visit Date
+                          </p>
+                          <p className="text-base text-default ">
+                            {summary.date}
+                          </p>
                         </div>
                         <div>
-                          <p className="text-sm font-medium block text-secondary">Visit Type</p>
-                          <p className="text-base text-default break-words">Triage</p>
+                          <p className="text-sm font-medium block text-secondary">
+                            Visit Type
+                          </p>
+                          <p className="text-base text-default ">Triage</p>
                         </div>
                         <div>
-                          <p className="text-sm font-medium block text-secondary">Weight</p>
-                          <p className="text-base text-default break-words">
+                          <p className="text-sm font-medium block text-secondary">
+                            Weight
+                          </p>
+                          <p className="text-base text-default ">
                             {summary.weight}
                           </p>
                         </div>
                         <div>
-                          <p className="text-sm font-medium block text-secondary">BP</p>
-                          <p className="text-base text-default break-words">
+                          <p className="text-sm font-medium block text-secondary">
+                            BP
+                          </p>
+                          <p className="text-base text-default ">
                             {summary.bp}
                           </p>
                         </div>
                         <div>
-                          <p className="text-sm font-medium block text-secondary">Pulse</p>
-                          <p className="text-base text-default break-words">{summary.pulse}</p>
+                          <p className="text-sm font-medium block text-secondary">
+                            Pulse
+                          </p>
+                          <p className="text-base text-default ">
+                            {summary.pulse}
+                          </p>
                         </div>
                         <div>
-                          <p className="text-sm font-medium block text-secondary">SFH</p>
-                          <p className="text-base text-default break-words">{summary.sfh}</p>
+                          <p className="text-sm font-medium block text-secondary">
+                            SFH
+                          </p>
+                          <p className="text-base text-default ">
+                            {summary.sfh}
+                          </p>
                         </div>
                       </>
                     );
                   })}
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-2 gap-y-2 text-sm text-gray-700">
-                    <div className="mt-4 text-sm text-gray-700">
-                      <p className="text-sm font-medium block text-secondary">Complaints by Patient</p>
-                      <p className="text-base text-default break-words">Too much vomiting and stomach pain.</p>
-                    </div>
-                    <div className="mt-2 text-sm text-secondary">
-                      <p className="text-sm font-medium block text-secondary">Risks Noted</p>
-                      <p className="text-base text-default break-words">{latestRisk?.risk}</p>
-                    </div>
+                  <div className="mt-4 text-sm text-gray-700">
+                    <p className="text-sm font-medium block text-secondary">
+                      Complaints by Patient
+                    </p>
+                    <p className="text-base text-default">
+                      Too much vomiting and stomach pain.
+                    </p>
+                  </div>
+                  <div className="mt-2 text-sm text-secondary">
+                    <p className="text-sm font-medium block text-secondary">
+                      Risks Noted
+                    </p>
+                    <p className="text-base text-default">{latestRisk?.risk}</p>
+                  </div>
                 </div>
               </div>
             </DetailPanelCard>
 
             <DetailPanelCard>
               {/* Reports */}
-                  <DetailPanelHeader>
-                    <DetailPanelTitle>Scans & Test Reports</DetailPanelTitle>
-                  </DetailPanelHeader>
-                  {/* <a href="#" className="text-sm text-blue-600 hover:underline">
+              <DetailPanelHeader>
+                <DetailPanelTitle>Scans & Test Reports</DetailPanelTitle>
+              </DetailPanelHeader>
+              {/* <a href="#" className="text-sm text-blue-600 hover:underline">
                 View Report
               </a> */}
-                <div className="p-4 flex items-center gap-2 text-sm">
-                  <FileText className="w-4 h-4 text-gray-500" />
-                  <span className="text-base text-default break-words">Ultrasound - 1st Trimester</span>
-                </div>
+              <div className="p-4 flex items-center gap-2 text-sm">
+                <FileText className="w-4 h-4 text-gray-500" />
+                <span
+                  className="text-base text-default 
+                  "
+                >
+                  Ultrasound - 1st Trimester
+                </span>
+              </div>
             </DetailPanelCard>
           </div>
 
@@ -199,15 +230,17 @@ function OverviewStepInner() {
                         <Calendar className="w-5 h-5 text-blue-600" />
                       </div>
                       <div className="text-secondary flex-1 border-l-2 border-gray-200 pl-3">
-                        <p className="text-sm font-semibold ">
-                          {item.date}
-                        </p>
+                        <p className="text-sm font-semibold ">{item.date}</p>
                         <p className="text-xs  mb-1">
                           Gestational Age: {item.ga}
                         </p>
                         <div className="text-xs space-y-0.5">
-                          <p>Weight: {item.weight} | BP: {item.bp}</p>
-                          <p>Pulse: {item.pulse} | SFH: {item.sfh}</p>
+                          <p>
+                            Weight: {item.weight} | BP: {item.bp}
+                          </p>
+                          <p>
+                            Pulse: {item.pulse} | SFH: {item.sfh}
+                          </p>
                         </div>
                         <span className="inline-block mt-1 text-xs text-destructive bg-red-100 px-2 py-0.5 rounded">
                           Risk Noted
@@ -245,9 +278,11 @@ function SomeCOmponent() {
 }
 
 function OverviewStep() {
-  return <OverviewProvider>
+  return (
+    <OverviewProvider>
       <OverviewStepInner />
     </OverviewProvider>
+  );
 }
 
 export default observer(OverviewStep);
