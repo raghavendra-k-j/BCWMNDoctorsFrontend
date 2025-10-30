@@ -20,6 +20,7 @@ const tabs = [
   { name: "Profile", path: "profile" },
   { name: "Medical History", path: "medical-history" },
   { name: "Visit", path: "visit" },
+  { name: "ANC", path: "addanc" },
 ];
 
 export default function PatientDetailShell() {
