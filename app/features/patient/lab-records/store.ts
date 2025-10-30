@@ -14,14 +14,13 @@ export class PatientLabRecordsStore {
 
   // Filters
   searchText = "";
-  paymentFilter = ""; // single value filter
+  paymentFilter = "";
   fromDate: Date | null = null;
   toDate: Date | null = null;
 
   currentPage = 1;
   entriesPerPage = 5;
 
-  // Data state tracking (init / loading / data / error)
   labRecordsState = DataState.init<LabRecord[]>();
 
   constructor() {
@@ -97,13 +96,11 @@ export class PatientLabRecordsStore {
 
   changePage(page: number) {
     this.currentPage = page;
-    logger.debug("Lab record page changed", { currentPage: page });
   }
 
   changeEntriesPerPage(size: number) {
     this.entriesPerPage = size;
     this.currentPage = 1;
-    logger.debug("Entries per page updated", { entriesPerPage: size });
   }
 
   get totalPages() {

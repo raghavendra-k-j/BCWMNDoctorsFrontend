@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Observer } from "mobx-react-lite";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableLoader } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer"; // ✅ added
 import { Badge } from "@/ui/components/badge";
 import { useVisitStore } from "./context";
 import type { Visit } from "@/domain/patients/visits/models/visit_model";
@@ -18,11 +19,10 @@ export function VisitsTable() {
       { id: "department", headerRenderFn: () => "Department", cellRenderFn: (v: Visit) => v.department },
       { id: "date", headerRenderFn: () => "Date", cellRenderFn: (v: Visit) => formatDate(new Date(v.date)) },
       {
-  id: "time",
-  headerRenderFn: () => "Time",
-  cellRenderFn: (v: Visit) => v.time, // ✅ simple string like "10:00 AM - 10:30 AM"
-},
-
+        id: "time",
+        headerRenderFn: () => "Time",
+        cellRenderFn: (v: Visit) => v.time, // ✅ simple string like "10:00 AM - 10:30 AM"
+      },
       {
         id: "status",
         headerRenderFn: () => "Status",
@@ -42,9 +42,9 @@ export function VisitsTable() {
   );
 
   return (
-    <>
+    <div className="flex flex-col h-full">
       {/* ✅ Desktop View */}
-      <div className="hidden sm:block">
+      <div className="hidden sm:block flex-1">
         <Observer>
           {() => (
             <DataTable
@@ -63,43 +63,66 @@ export function VisitsTable() {
         </Observer>
       </div>
 
-      {/* ✅ Mobile View */}
-      <Observer>
-        {() => (
-          <div className="block sm:hidden p-2 space-y-3">
-            {store.currentVisits.length > 0 ? (
-              store.currentVisits.map((v) => (
-                <div key={v.id} className="bg-white p-4 rounded-xl shadow-sm border">
-                  <div className="font-semibold text-lg">{v.patient}</div>
-                  <div className="text-sm text-gray-600">Doctor: {v.doctor}</div>
-                  <div className="text-sm text-gray-600">Department: {v.department}</div>
-                  <div className="text-sm text-gray-600">Date: {formatDate(new Date(v.date))}</div>
-                  <div className="text-sm text-gray-600">Time: {v.time}</div>
-                  <div className="flex gap-2 mt-2">
-                    <Badge variant={v.status === "Completed" ? "default" : "secondary"}>{v.status}</Badge>
-                    <Badge variant={v.paymentStatus === "Paid" ? "default" : "secondary"}>{v.paymentStatus}</Badge>
-                  </div>
+      {/* ✅ Mobile View - Scrollable Content */}
+      <div className="block sm:hidden flex-1 overflow-hidden">
+        <Observer>
+          {() => (
+            <div className="h-full flex flex-col">
+              <div className="overflow-y-auto flex-1 p-2">
+                <div className="space-y-3">
+                  {store.currentVisits.length > 0 ? (
+                    store.currentVisits.map((v) => (
+                      <div key={v.id} className="bg-white p-4 rounded-xl shadow-sm border">
+                        <div className="font-semibold text-lg">{v.patient}</div>
+                        <div className="text-sm text-gray-600">Doctor: {v.doctor}</div>
+                        <div className="text-sm text-gray-600">Department: {v.department}</div>
+                        <div className="text-sm text-gray-600">Date: {formatDate(new Date(v.date))}</div>
+                        <div className="text-sm text-gray-600">Time: {v.time}</div>
+                        <div className="flex gap-2 mt-2">
+                          <Badge variant={v.status === "Completed" ? "default" : "secondary"}>{v.status}</Badge>
+                          <Badge variant={v.paymentStatus === "Paid" ? "default" : "secondary"}>{v.paymentStatus}</Badge>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center text-gray-500 py-4">No visits found</div>
+                  )}
                 </div>
-              ))
-            ) : (
-              <div className="text-center text-gray-500 py-4">No visits found</div>
-            )}
-          </div>
-        )}
-      </Observer>
+              </div>
+            </div>
+          )}
+        </Observer>
+      </div>
 
-      {/* ✅ Pagination */}
-      <Observer>
-        {() => (
-          <DataTableFooter
-            currentPage={store.currentPage}
-            pageSize={store.entriesPerPage}
-            totalItems={store.filteredVisits.length}
-            onPageChange={(p) => (store.currentPage = p)}
-            onPageSizeChange={(s) => (store.entriesPerPage = s)}
-          />
-        )}
-      </Observer>
+      {/* ✅ Desktop Footer */}
+      <div className="hidden sm:block">
+        <Observer>
+          {() => (
+            <DataTableFooter
+              currentPage={store.currentPage}
+              pageSize={store.entriesPerPage}
+              totalItems={store.filteredVisits.length}
+              onPageChange={(p) => (store.currentPage = p)}
+              onPageSizeChange={(s) => (store.entriesPerPage = s)}
+            />
+          )}
+        </Observer>
+      </div>
+
+      {/* ✅ Mobile Footer - Fixed at bottom */}
+      <div className="block sm:hidden">
+        <Observer>
+          {() => (
+            <DataTableFooterMobile
+              currentPage={store.currentPage}
+              pageSize={store.entriesPerPage}
+              totalItems={store.filteredVisits.length}
+              onPageChange={(p) => (store.currentPage = p)}
+              onPageSizeChange={(s) => (store.entriesPerPage = s)}
+            />
+          )}
+        </Observer>
+      </div>
 
       {/* ✅ Preview Modal */}
       {preview && (
@@ -121,6 +144,6 @@ export function VisitsTable() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

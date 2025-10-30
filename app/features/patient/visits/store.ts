@@ -2,10 +2,7 @@ import { makeAutoObservable, runInAction } from "mobx";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import type { Visit } from "@/domain/patients/visits/models/visit_model";
-import {
-  getAllVisits,
-  filterVisits,
-} from "@/domain/patients/visits/services/visits_service";
+import { getAllVisits, filterVisits } from "@/domain/patients/visits/services/visits_service";
 import { DataState } from "@/ui/utils/data-state";
 
 export class VisitStore {
@@ -22,7 +19,6 @@ export class VisitStore {
   currentPage = 1;
   entriesPerPage = 5;
 
-  // Track data load/error/success
   visitsState = DataState.init<Visit[]>();
 
   constructor() {
@@ -36,14 +32,12 @@ export class VisitStore {
 
     try {
       const data = await getAllVisits();
-
       runInAction(() => {
         this.visits = data;
         this.filteredVisits = data;
         this.currentPage = 1;
         this.visitsState = DataState.data(data);
       });
-
       logger.info("Visits loaded successfully", { count: data.length });
     } catch (error) {
       const appError = AppError.fromAny(error);
@@ -99,6 +93,14 @@ export class VisitStore {
     this.applyFilters();
   }
 
+  setFromDate(date: Date | null) {
+    this.fromDate = date;
+  }
+
+  setToDate(date: Date | null) {
+    this.toDate = date;
+  }
+
   changePage(page: number) {
     this.currentPage = page;
     logger.debug("Visit page changed", { currentPage: page });
@@ -118,5 +120,15 @@ export class VisitStore {
     const start = (this.currentPage - 1) * this.entriesPerPage;
     const end = this.currentPage * this.entriesPerPage;
     return this.filteredVisits.slice(start, end);
+  }
+
+  get hasActiveFilters() {
+    return (
+      this.searchText ||
+      this.statusFilter.length > 0 ||
+      this.paymentFilter.length > 0 ||
+      this.fromDate ||
+      this.toDate
+    );
   }
 }

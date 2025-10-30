@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { Calendar, Filter } from "lucide-react";
-
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { SearchInput } from "@/ui/components/search-input";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Button } from "@/ui/components/button";
+import { Input } from "@/ui/components/input";
 import { useVisitStore } from "./context";
 
 export function VisitsHeader() {
@@ -101,6 +101,8 @@ function FilterPopover({
   const clearAll = () => {
     setSelectedStatuses([]);
     setSelectedPayments([]);
+    store.setFromDate(null);
+    store.setToDate(null);
     store.clearFilters();
     setOpen(false);
   };
@@ -114,28 +116,67 @@ function FilterPopover({
             {() => {
               const sCount = store.statusFilter.length;
               const pCount = store.paymentFilter.length;
+              const hasDates = store.fromDate || store.toDate;
               const parts = [];
               if (sCount) parts.push(`${sCount} status`);
               if (pCount) parts.push(`${pCount} payment`);
+              if (hasDates) parts.push("date");
               return <span>{parts.length ? parts.join(" · ") : "Filters"}</span>;
             }}
           </Observer>
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-72 p-4 space-y-4">
-        {/* ✅ Search (for mobile view only) */}
+      <PopoverContent className="w-80 p-4 space-y-5">
+        {/* ✅ Search (mobile only) */}
         {includeSearch && (
-          <div>
-            <SearchInput
-              placeholder="Search Patient, Doctor, or Department"
-              onTextChanged={(text) => {
-                store.searchText = text;
-                store.applyFilters();
-              }}
-            />
-          </div>
+          <SearchInput
+            placeholder="Search Patient, Doctor, or Department"
+            onTextChanged={(text) => {
+              store.searchText = text;
+              store.applyFilters();
+            }}
+          />
         )}
+
+        {/* ✅ Date Range Filter */}
+        <div>
+          <h3 className="text-sm font-semibold text-gray-800 mb-3">Date Range</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <Observer>
+              {() => (
+                <>
+                  <div>
+                    <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                      From
+                    </label>
+                    <Input
+                      type="date"
+                      className="text-sm h-9"
+                      value={store.fromDate ? store.fromDate.toISOString().split("T")[0] : ""}
+                      onChange={(e) =>
+                        store.setFromDate(e.target.value ? new Date(e.target.value) : null)
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                      To
+                    </label>
+                    <Input
+                      type="date"
+                      className="text-sm h-9"
+                      value={store.toDate ? store.toDate.toISOString().split("T")[0] : ""}
+                      onChange={(e) =>
+                        store.setToDate(e.target.value ? new Date(e.target.value) : null)
+                      }
+                    />
+                  </div>
+                </>
+              )}
+            </Observer>
+          </div>
+        </div>
 
         {/* ✅ Status Filter */}
         <div>
