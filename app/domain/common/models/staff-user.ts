@@ -3,21 +3,21 @@ import { CurrentUser, type CurrentUserProps } from "./current-user";
 import { StaffRoleBase } from "./staff-role-base";
 import { UserType } from "./user-type";
 
-type AdminUserProps = CurrentUserProps & {
+type StaffUserProps = CurrentUserProps & {
     email: string;
     firstName: string;
     lastName: string;
     role: StaffRoleBase;
 }
 
-export class AdminUser extends CurrentUser {
+export class StaffUser extends CurrentUser {
     
     public readonly email: string;
     public readonly firstName: string;
     public readonly lastName: string;
     public readonly role: StaffRoleBase;
 
-    constructor({ id, userType, email, firstName, lastName, role }: AdminUserProps) {
+    constructor({ id, userType, email, firstName, lastName, role }: StaffUserProps) {
         super({ id, userType });
         this.email = email;
         this.firstName = firstName;
@@ -25,8 +25,8 @@ export class AdminUser extends CurrentUser {
         this.role = role;
     }
 
-    static fromJson(json: JsonObject): AdminUser {
-        return new AdminUser({
+    static fromJson(json: JsonObject): StaffUser {
+        return new StaffUser({
             id: json.id,
             userType: UserType.STAFF,
             email: json.email,

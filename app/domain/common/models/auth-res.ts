@@ -1,5 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
-import { AdminUser } from "./admin-user";
+import { StaffUser } from "./staff-user";
 import { AuthToken } from "./auth-token";
 import type { CurrentUser } from "./current-user";
 import { PatientUser } from "./patient-user";
@@ -24,7 +24,7 @@ export class AuthRes {
             user = PatientUser.fromJson(json.user);
         }
         else {
-            user = AdminUser.fromJson(json.user);
+            user = StaffUser.fromJson(json.user);
         }
         return new AuthRes({
             token: authToken,
@@ -47,7 +47,7 @@ export class AuthRes {
             name: roleName,
             type: StaffRoleType.fromValue(roleName)
         });
-        const user = new AdminUser({
+        const user = new StaffUser({
             id: userId,
             userType: userType,
             email: email,

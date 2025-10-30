@@ -1,10 +1,13 @@
-import { StaffRoleType } from "@/domain/common/models/staff-role-type";
+import type { StaffUser } from "@/domain/common/models/staff-user";
+import { canAccessUserManagement, canCreateAppointment, canManageFacilityNotifications, canManageFacilitySettings, canManageFacilityUnavailability } from "@/domain/common/utils/permission-util";
 import { useSessionStore } from "@/features/session/context";
 import {
     adminAppointmentsListRoute,
+    adminDoctorCalenderRoute,
     adminDoctorsListRoute,
     adminHomeRoute,
     adminInventoryListRoute,
+    adminMyProfileRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
     adminNotificationsEmailConfigRoute,
@@ -15,246 +18,247 @@ import {
     adminNotificationswhattsappTemplatesRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
-    adminSettingsConsultationHoursRoute,
     adminUsersListRoute
 } from "@/features/shared/routes/admin-routes";
-import { Separator } from "@/ui/components/separator";
-import clsx from "clsx";
-import { Bell, Calendar, CalendarOff, ChevronDown, Edit, Home, Mail, MessageCircle, Plus, Shield, Smartphone, User, UserRoundCog, Users } from "lucide-react";
+import type { TFunction } from "i18next";
+import { Bell, Calendar, CalendarOff, CalendarPlus, FileText, Home, Mail, MessageCircle, Plus, Settings, Shield, Smartphone, Stethoscope, User, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
-import { NavLink } from "react-router";
-import styles from "./styles.module.css";
+import { useTranslation } from 'react-i18next';
+import { MenuContainer, NavLinkItem, NavSection, NavSeparator, NavSubMenu } from "./menu-components";
 
 export function AdminMenuList() {
     const store = useSessionStore();
     const user = store.adminUser;
+    const roleType = user.role.type;
+    const { t } = useTranslation('admin');
 
-    if (user.role.type === StaffRoleType.DOCTOR) {
-        return <DoctorMenuList />;
-    } else if (user.role.type === StaffRoleType.FRONT_DESK) {
-        return <FrontDeskMenuList />;
-    } else {
-        return <FullAdminMenuList />;
+    if (roleType.isDoctor) {
+        return <DoctorMenu />;
     }
-}
 
-function MenuContainer({ children }: { children: React.ReactNode }) {
-    return <div className={clsx("flex flex-col", styles.menuList)}>{children}</div>;
-}
+    if (roleType.isFrontDesk) {
+        return <FrontDeskMenu />;
+    }
 
-function DoctorMenuList() {
+    if (roleType.isAdmin) {
+        return <AdminMenu />;
+    }
+
     return (
         <MenuContainer>
-            <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
+
+            {/* Home */}
+            <NavLinkItem to={adminHomeRoute} label={t('menu_home')} icon={Home} />
+
+            {/* Appoinments Management */}
             <NavSeparator />
-            <NavSection label="Online Appointments">
-                <NavLinkItem to={adminAppointmentsListRoute} label="My Appointments" icon={Calendar} />
-            </NavSection>
+            <AppointmentsMenu user={user} t={t} />
+
+            {/* Patients Management */}
             <NavSeparator />
-            <NavSection label="Patients">
-                <NavLinkItem to={adminNewPatientRoute} label="New Patient" icon={User} />
-                <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
-            </NavSection>
+            <PatientsMenu user={user} t={t} />
+
+            {/* Staff and Role Management */}
+            {canAccessUserManagement(user) && (
+                <>
+                    <NavSeparator />
+                    <UserManagementMenu user={user} t={t} />
+                </>
+            )}
+
+            {/* Administration */}
+            <NavSeparator />
+            <AdministrationMenu user={user} t={t} />
         </MenuContainer>
     );
 }
 
-function FrontDeskMenuList() {
+function AppointmentsMenu({ user, t }: { user: StaffUser; t: TFunction }) {
+    const canCreateAppoinment = canCreateAppointment(user);
     return (
-        <MenuContainer>
-            <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
-            <NavSeparator />
-            <NavSection label="Online Appointments">
-                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} end />
-                <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
-            </NavSection>
-            <NavSeparator />
-            <NavSection label="Patients">
-                <NavLinkItem to={adminNewPatientRoute} label="New Patient" icon={User} />
-                <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
-            </NavSection>
-            <NavSeparator />
-            <UserManagementSection />
-            <NavSeparator />
-            <NavSection label="Settings">
-                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Offline Hours" icon={CalendarOff} />
-                <NotificationSubMenu />
-            </NavSection>
-        </MenuContainer>
+        <NavSection label={t('menu_section_appointments')}>
+            {canCreateAppoinment && <NavLinkItem to={adminNewAppointmentRoute} label={t('menu_new_appointment')} icon={Plus} end />}
+            <NavLinkItem to={adminAppointmentsListRoute} label={user.role.type.isDoctor ? t('menu_my_appointments') : t('menu_all_appointments')} icon={Calendar} />
+        </NavSection>
     );
 }
 
-function FullAdminMenuList() {
+function PatientsMenu({ user, t }: { user: StaffUser; t: TFunction }) {
+    const canCreatePatient = canCreateAppointment(user);
     return (
-        <MenuContainer>
-            <NavLinkItem to={adminHomeRoute} label="Home" icon={Home} />
-            <NavSeparator />
-            <NavSection label="Online Appointments">
-                <NavLinkItem to={adminNewAppointmentRoute} label="New Appointment" icon={Plus} end={true} />
-                <NavLinkItem to={adminAppointmentsListRoute} label="All Appointments" icon={Calendar} />
-            </NavSection>
-            <NavSeparator />
-            <NavSection label="Patients">
-                <NavLinkItem to={adminNewPatientRoute} label="New Patient" icon={User} />
-                <NavLinkItem to={adminPatientsListRoute} label="All Patients" icon={Users} />
-            </NavSection>
-            <NavSeparator />
-            <UserManagementSection />
-            <NavSeparator />
-            <NavSection label="Settings">
-                <NavLinkItem to={adminSettingsConsultationHoursRoute} label="Offline Hours" icon={CalendarOff} />
-                <NotificationSubMenu />
-                <NavLinkItem to="/admin/facilities" label="Facility" icon={UserRoundCog} />
-            </NavSection>
-        </MenuContainer>
+        <NavSection label={t('menu_section_patients')}>
+            {canCreatePatient && <NavLinkItem to={adminNewPatientRoute} label={t('menu_new_patient')} icon={User} />}
+            <NavLinkItem to={adminPatientsListRoute} label={t('menu_all_patients')} icon={Users} />
+        </NavSection>
     );
 }
 
-function NotificationSubMenu() {
+function UserManagementMenu({ user, t }: { user: StaffUser; t: TFunction }) {
+    return (
+        <NavSection label={t('menu_section_staff_management')}>
+            <NavLinkItem to={adminUsersListRoute} label={t('menu_all_staff')} icon={Users} />
+            <NavLinkItem to={adminDoctorsListRoute} label={t('menu_doctors')} icon={Stethoscope} />
+            <NavLinkItem to={adminRolesListRoute} label={t('menu_roles_permissions')} icon={Shield} />
+        </NavSection>
+    );
+}
+
+function AdministrationMenu({ user, t }: { user: StaffUser; t: TFunction }) {
+    const canManageFacilitySettingsPerm = canManageFacilitySettings(user);
+    const canManageFacilityUnavailabilityPerm = canManageFacilityUnavailability(user);
+    const canManageFacilityNotificationsPerm = canManageFacilityNotifications(user);
+
+    // Don't render the section if no permissions
+    if (!canManageFacilitySettingsPerm && !canManageFacilityUnavailabilityPerm && !canManageFacilityNotificationsPerm) {
+        return null;
+    }
+
+    return (
+        <NavSection label={t('menu_section_administration')}>
+            {canManageFacilitySettingsPerm && <NavLinkItem to="/admin/facility-settings" label={t('menu_facility_settings')} icon={Settings} />}
+            {canManageFacilityUnavailabilityPerm && <NavLinkItem to="/admin/facility-unavailability" label={t('menu_facility_unavailability')} icon={CalendarOff} />}
+            {canManageFacilityNotificationsPerm && <NotificationSettingsSubMenu t={t} />}
+        </NavSection>
+    );
+}
+
+function NotificationSettingsSubMenu({ t }: { t: TFunction }) {
     const [isExpanded, setIsExpanded] = useState(false);
 
     return (
         <NavSubMenu
-            label="Notifications"
+            label={t('menu_notification_settings')}
             icon={Bell}
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <ChannelsSubMenu />
-            <SMSSubMenu />
-            <EmailSubMenu />
-            <WhatsAppSubMenu />
+            <NavLinkItem to={adminInventoryListRoute} label={t('menu_use_cases')} icon={FileText} />
+            <SMSSubMenu t={t} />
+            <EmailSubMenu t={t} />
+            <WhatsAppSubMenu t={t} />
         </NavSubMenu>
     );
 }
 
-function ChannelsSubMenu() {
+function SMSSubMenu({ t }: { t: TFunction }) {
     const [isExpanded, setIsExpanded] = useState(false);
 
     return (
         <NavSubMenu
-            label="Channels"
-            icon={Bell}
-            isExpanded={isExpanded}
-            onToggle={() => setIsExpanded((s) => !s)}
-        >
-            <NavLinkItem to={adminInventoryListRoute} label="Use Cases" icon={Edit} />
-        </NavSubMenu>
-    );
-}
-
-function SMSSubMenu() {
-    const [isExpanded, setIsExpanded] = useState(false);
-
-    return (
-        <NavSubMenu
-            label="SMS"
+            label={t('menu_sms')}
             icon={Smartphone}
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to={adminNotificationsmsConfigRoute} label="SMS Configuration" icon={Edit} />
-            <NavLinkItem to={adminNotificationSmsTemplatesRoute} label="SMS Templates" icon={Edit} />
+            <NavLinkItem to={adminNotificationsmsConfigRoute} label={t('menu_sms_configuration')} icon={Smartphone} />
+            <NavLinkItem to={adminNotificationSmsTemplatesRoute} label={t('menu_sms_templates')} icon={FileText} />
         </NavSubMenu>
     );
 }
 
-function EmailSubMenu() {
+function EmailSubMenu({ t }: { t: TFunction }) {
     const [isExpanded, setIsExpanded] = useState(false);
 
     return (
         <NavSubMenu
-            label="Email"
+            label={t('menu_email')}
             icon={Mail}
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to={adminNotificationsEmailConfigRoute} label="Email Configuration" icon={Edit} />
-            <NavLinkItem to={adminNotificationsEmailTemplatesRoute} label="Email Templates" icon={Edit} />
+            <NavLinkItem to={adminNotificationsEmailConfigRoute} label={t('menu_email_configuration')} icon={Mail} />
+            <NavLinkItem to={adminNotificationsEmailTemplatesRoute} label={t('menu_email_templates')} icon={FileText} />
         </NavSubMenu>
     );
 }
 
-function WhatsAppSubMenu() {
+function WhatsAppSubMenu({ t }: { t: TFunction }) {
     const [isExpanded, setIsExpanded] = useState(false);
 
     return (
         <NavSubMenu
-            label="WhatsApp"
+            label={t('menu_whatsapp')}
             icon={MessageCircle}
             isExpanded={isExpanded}
             onToggle={() => setIsExpanded((s) => !s)}
         >
-            <NavLinkItem to={adminNotificationswhattsappConfigRoute} label="WhatsApp Configuration" icon={Edit} />
-            <NavLinkItem to={adminNotificationswhattsappTemplatesRoute} label="WhatsApp Templates" icon={Edit} />
+            <NavLinkItem to={adminNotificationswhattsappConfigRoute} label={t('menu_whatsapp_configuration')} icon={MessageCircle} />
+            <NavLinkItem to={adminNotificationswhattsappTemplatesRoute} label={t('menu_whatsapp_templates')} icon={FileText} />
         </NavSubMenu>
     );
 }
 
-type NavLinkItemProps = {
-    to: string;
-    label: string;
-    icon?: React.ComponentType<{ size?: number; className?: string }>;
-    className?: string;
-    end?: boolean;
-}
 
-function NavLinkItem({ to, label, icon: Icon, className, end = false }: NavLinkItemProps) {
+
+function DoctorMenu() {
+    const { t } = useTranslation('admin');
     return (
-        <NavLink end={end} to={to} className={({ isActive }) => clsx(styles.navItem, className, { [styles.active]: isActive })}>
-            {Icon && <Icon className={clsx("shrink-0")} size={18} />}
-            <span className={styles.navItemLabel}>{label}</span>
-        </NavLink>
+        <MenuContainer>
+            <NavLinkItem to={adminHomeRoute} label={t('menu_doctor_home')} icon={Home} />
+            <NavLinkItem to={adminAppointmentsListRoute} label={t('menu_doctor_appointments')} icon={Calendar} />
+            <NavLinkItem to={adminPatientsListRoute} label={t('menu_doctor_patients')} icon={Users} />
+            <NavLinkItem to={adminMyProfileRoute} label={t('menu_my_profile')} icon={User} />
+        </MenuContainer>
     );
 }
 
-function NavSeparator() {
-    return <Separator className={styles.navDivider} />;
-}
-
-type NavSectionProps = {
-    label: string;
-    children: React.ReactNode;
-}
-
-function NavSection({ label, children }: NavSectionProps) {
+function FrontDeskMenu() {
+    const { t } = useTranslation('admin');
     return (
-        <div className={styles.navSection}>
-            <div className={styles.navSectionLabel}>{label}</div>
-            {children}
-        </div>
+        <MenuContainer>
+            <NavLinkItem to={adminHomeRoute} label={t('menu_front_desk_home')} icon={Home} />
+            <NavSeparator />
+            <NavSection label={t('menu_section_appointments')}>
+                <NavLinkItem to={adminNewAppointmentRoute} label={t('menu_new_appointment')} icon={CalendarPlus} end />
+                <NavLinkItem to={adminAppointmentsListRoute} label={t('menu_all_appointments')} icon={Calendar} />
+            </NavSection>
+            <NavSeparator />
+            <NavSection label={t('menu_section_patients')}>
+                <NavLinkItem to={adminNewPatientRoute} label={t('menu_new_patient')} icon={UserPlus} />
+                <NavLinkItem to={adminPatientsListRoute} label={t('menu_all_patients')} icon={Users} />
+            </NavSection>
+            <NavSeparator />
+            <NavSection label={t('menu_section_staff_management')}>
+                <NavLinkItem to={adminUsersListRoute} label={t('menu_all_staff')} icon={Users} />
+                <NavLinkItem to={adminDoctorsListRoute} label={t('menu_doctors')} icon={Stethoscope} />
+            </NavSection>
+            <NavSeparator />
+            <NavLinkItem to={adminMyProfileRoute} label={t('menu_my_profile')} icon={User} />
+        </MenuContainer>
     );
 }
 
-type NavSubMenuProps = {
-    label: string;
-    icon?: React.ComponentType<{ size?: number; className?: string }>;
-    isExpanded: boolean;
-    onToggle: () => void;
-    children: React.ReactNode;
-}
-
-function NavSubMenu({ label, icon: Icon, isExpanded, onToggle, children }: NavSubMenuProps) {
+function AdminMenu() {
+    const { t } = useTranslation('admin');
     return (
-        <div>
-            <div className={styles.navSubMenu} onClick={onToggle}>
-                {Icon && <Icon className="shrink-0" size={18} />}
-                <span className={styles.navItemLabel}>{label}</span>
-                <ChevronDown className={clsx("ml-auto", { "rotate-180": isExpanded })} size={16} />
-            </div>
-            {isExpanded && <div className={styles.navSubItems}>{children}</div>}
-        </div>
+        <MenuContainer>
+            <NavLinkItem to={adminHomeRoute} label={t('menu_home')} icon={Home} />
+            <NavSeparator />
+            <NavSection label={t('menu_section_appointments')}>
+                <NavLinkItem to={adminNewAppointmentRoute} label={t('menu_new_appointment')} icon={CalendarPlus} end />
+                <NavLinkItem to={adminAppointmentsListRoute} label={t('menu_all_appointments')} icon={Calendar} />
+            </NavSection>
+            <NavSeparator />
+            <NavSection label={t('menu_section_patients')}>
+                <NavLinkItem to={adminNewPatientRoute} label={t('menu_new_patient')} icon={UserPlus} />
+                <NavLinkItem to={adminPatientsListRoute} label={t('menu_all_patients')} icon={Users} />
+            </NavSection>
+            <NavSeparator />
+            <NavSection label={t('menu_section_staff_management')}>
+                <NavLinkItem to={adminUsersListRoute} label={t('menu_all_staff')} icon={Users} />
+                <NavLinkItem to={adminDoctorsListRoute} label={t('menu_doctors')} icon={Stethoscope} />
+            </NavSection>
+            <NavSeparator />
+            <NavSection label={t('menu_section_administration')}>
+                <NavLinkItem to="/admin/facility-settings" label={t('menu_facility_settings')} icon={Settings} />
+                <NavLinkItem to={adminRolesListRoute} label={t('menu_roles_permissions')} icon={Shield} />
+                <NavLinkItem to="/admin/facility-unavailability" label={t('menu_facility_unavailability')} icon={CalendarOff} />
+                <NotificationSettingsSubMenu t={t} />
+            </NavSection>
+            <NavSeparator />
+            <NavLinkItem to={adminMyProfileRoute} label={t('menu_my_profile')} icon={User} />
+        </MenuContainer>
     );
 }
 
 
-
-function UserManagementSection() {
-    return (
-        <NavSection label="User Management">
-            <NavLinkItem to={adminUsersListRoute} label="All Users" icon={Users} />
-            <NavLinkItem to={adminDoctorsListRoute} label="Doctors" icon={UserRoundCog} />
-            <NavLinkItem to={adminRolesListRoute} label="Roles" icon={Shield} />
-        </NavSection>
-    );
-}

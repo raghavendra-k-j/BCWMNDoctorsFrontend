@@ -1,4 +1,6 @@
 export const adminHomeRoute = "/admin/home";
+export const adminMyProfileRoute = "/admin/my-profile";
+export const adminDoctorCalenderRoute = "/admin/my-calendar";
 
 export const adminUsersListRoute = "/admin/users";
 export const adminDoctorsListRoute = "/admin/users?role_type=doctor";

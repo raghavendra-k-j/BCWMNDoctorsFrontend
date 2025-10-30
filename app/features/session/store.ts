@@ -1,5 +1,5 @@
 import { clearSavedAuthDetails, refreshAuthToken, saveAuthToken, updateAuthTokenInStorage } from "@/domain/auth/services/auth-service";
-import type { AdminUser } from "@/domain/common/models/admin-user";
+import type { StaffUser } from "@/domain/common/models/staff-user";
 import type { AuthToken } from "@/domain/common/models/auth-token";
 import type { CurrentUser } from "@/domain/common/models/current-user";
 import { addAuthInterceptor } from "@/infra/api/api";
@@ -44,8 +44,8 @@ export class SessionStore {
         return this._currentUser!;
     }
 
-    get adminUser(): AdminUser {
-        return this.currentUser as AdminUser;
+    get adminUser(): StaffUser {
+        return this.currentUser as StaffUser;
     }
 
     get isLoggedIn(): boolean {

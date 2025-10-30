@@ -1,5 +1,5 @@
 :root {
-    --admin-appbar-bg: linear-gradient(to right, var(--color-primary-700), var(--color-primary-600));
+    --admin-appbar-bg: var(--color-primary-600);
     --admin-sidebar-bg: #fcfcfc;
     --admin-sidebar-border-color: #e9ebf0;
     --admin-sidebar-height: 44px;
