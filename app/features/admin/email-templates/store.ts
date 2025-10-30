@@ -3,16 +3,16 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import type { EmailTemplate } from "@/domain/email/models/model";
 import {
-  EmailStatuses,
   EmailTemplateService,
   EmailUseCases,
+  EmailStatuses,
 } from "@/domain/email/services/service";
-import { 
-  adminNotificationsEmailTemplatesEditRoute, 
-  adminNotificationsEmailTemplatesNewRoute 
+import { DataState } from "@/ui/utils/data-state";
+import {
+  adminNotificationsEmailTemplatesEditRoute,
+  adminNotificationsEmailTemplatesNewRoute,
 } from "@/features/shared/routes/admin-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
-import { DataState } from "@/ui/utils/data-state";
 
 export class EmailTemplateStore {
   private service = new EmailTemplateService();
@@ -102,11 +102,6 @@ export class EmailTemplateStore {
       replaceRouteParams(adminNotificationsEmailTemplatesEditRoute, { templateId: id.toString() })
     );
   }
-
-  previewTemplate(template: EmailTemplate) {
-    logger.info("Previewing email template", { templateId: template.id });
-    console.log("Previewing Template:", template);
-  }
 }
 
-export { EmailStatuses, EmailUseCases };
+export { EmailUseCases, EmailStatuses };

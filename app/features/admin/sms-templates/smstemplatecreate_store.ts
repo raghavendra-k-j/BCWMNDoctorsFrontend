@@ -1,10 +1,9 @@
-// features/admin/sms-templates/store.ts
-
 import { makeAutoObservable, runInAction } from "mobx";
 import { toast } from "sonner";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
-import { createSmsTemplate } from "@/domain/sms/services/sms-create-edit-service";
+import { SmsTemplateService } from "@/domain/sms/services/sms-template-service";
+import type { SmsTemplate } from "@/domain/sms/models/sms-template";
 
 interface FormErrors {
   useCase?: string;
@@ -13,9 +12,9 @@ interface FormErrors {
 }
 
 export class SmsTemplateStore {
-  formData = {
-    useCase: "",
-    status: "",
+  formData: Partial<SmsTemplate> = {
+    useCase: undefined,
+    status: undefined,
     message: "",
     variables: "",
   };
@@ -29,34 +28,36 @@ export class SmsTemplateStore {
     message: false,
   };
 
+  service = new SmsTemplateService();
+
   constructor() {
     makeAutoObservable(this);
   }
 
-  setField(name: string, value: string) {
-    (this.formData as any)[name] = value;
+  setField(name: keyof typeof this.formData, value: any) {
+    this.formData[name] = value;
 
-    if ((this.touched as any)[name]) {
+    if (this.touched[name as keyof typeof this.touched]) {
       this.errors[name as keyof FormErrors] = this.validateField(name, value);
     }
 
     logger.info("Form field updated", { field: name, value });
   }
 
-  setTouched(name: string) {
-    this.touched[name as keyof typeof this.touched] = true;
-    const value = (this.formData as any)[name];
+  setTouched(name: keyof typeof this.touched) {
+    this.touched[name] = true;
+    const value = this.formData[name];
     this.errors[name as keyof FormErrors] = this.validateField(name, value);
   }
 
-  validateField(name: string, value: string): string {
+  validateField(name: keyof typeof this.formData, value: any): string {
     switch (name) {
       case "useCase":
         return !value ? "Use case is required" : "";
       case "status":
         return !value ? "Status is required" : "";
       case "message":
-        if (!value.trim()) return "Message is required";
+        if (!value?.trim()) return "Message is required";
         if (value.trim().length < 3) return "Message must be at least 3 characters";
         return "";
       default:
@@ -90,6 +91,18 @@ export class SmsTemplateStore {
       return;
     }
 
+    // ✅ Check for duplicate use case
+    if (this.formData.useCase) {
+      const exists = await this.service.checkUseCaseExists(this.formData.useCase.value);
+      if (exists) {
+        runInAction(() => {
+          this.errors.useCase = "A template with this use case already exists";
+        });
+        toast.error("A template with this use case already exists");
+        return;
+      }
+    }
+
     runInAction(() => {
       this.isLoading = true;
     });
@@ -97,7 +110,18 @@ export class SmsTemplateStore {
     try {
       logger.info("Creating new SMS template", { formData: this.formData });
 
-      await createSmsTemplate(this.formData);
+      await this.service.createSmsTemplate(this.formData as SmsTemplate);
+
+      runInAction(() => {
+        this.formData = {
+          useCase: undefined,
+          status: undefined,
+          message: "",
+          variables: "",
+        };
+        this.touched = { useCase: false, status: false, message: false };
+        this.errors = {};
+      });
 
       toast.success("SMS message template created successfully");
       logger.info("SMS template created successfully", { useCase: this.formData.useCase });
@@ -119,7 +143,14 @@ export class SmsTemplateStore {
     runInAction(() => {
       this.isPreviewOpen = newState;
     });
-
     logger.info("Preview state toggled", { isPreviewOpen: newState });
+  }
+
+  async fetchUseCases() {
+    return this.service.fetchUseCases();
+  }
+
+  async fetchStatuses() {
+    return this.service.fetchStatuses();
   }
 }

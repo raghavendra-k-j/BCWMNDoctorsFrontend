@@ -1,5 +1,4 @@
 import { useRef, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
 import { AppError } from "@/core/error/app-error";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -13,15 +12,17 @@ import { Edit, Trash2, Eye } from "lucide-react";
 import { EmailTemplateContext, useEmailTemplateStore } from "./context";
 import { EmailTemplateStore } from "./store";
 import { Header } from "./header";
+import { useNavigate } from "react-router-dom";
 import { formatDate } from "@/core/utils/date-fmt";
 
-export default function EmailTemplatePage() {
+export async function loader() {
+  return {};
+}
+
+export default function EmailTemplatesPage() {
   const navigate = useNavigate();
   const storeRef = useRef<EmailTemplateStore | null>(null);
-
-  if (!storeRef.current) {
-    storeRef.current = new EmailTemplateStore(navigate);
-  }
+  if (!storeRef.current) storeRef.current = new EmailTemplateStore((path: string) => navigate(path));
 
   return (
     <EmailTemplateContext.Provider value={storeRef.current}>
@@ -35,7 +36,7 @@ function PageInner() {
 
   useEffect(() => {
     store.loadTemplatesList();
-  }, [store]);
+  }, [store.useCase, store.status, store.currentPage, store.searchQuery]);
 
   return (
     <AdminFixedMain>
@@ -53,21 +54,13 @@ function TemplatesTable() {
 
   const columns = useMemo(
     () => [
-      {
-        id: "id",
-        headerRenderFn: () => "ID",
-        cellRenderFn: (t: any) => `#${t.id}`,
-      },
+      //{ id: "id", headerRenderFn: () => "ID", cellRenderFn: (t: any) => `#${t.id}` },
       {
         id: "useCase",
         headerRenderFn: () => "Use Case",
         cellRenderFn: (t: any) => <TwoColCell primaryText={t.useCase.label} />,
       },
-      {
-        id: "subject",
-        headerRenderFn: () => "Subject",
-        cellRenderFn: (t: any) => t.subject,
-      },
+      { id: "subject", headerRenderFn: () => "Subject", cellRenderFn: (t: any) => t.subject },
       {
         id: "status",
         headerRenderFn: () => "Status",
@@ -90,16 +83,8 @@ function TemplatesTable() {
         cellRenderFn: (t: any) => (
           <ActionCell
             actions={[
-              {
-                label: "Preview",
-                icon: Eye,
-                onClick: () => setPreview({ subject: t.subject, body: t.body }),
-              },
-              {
-                label: "Edit",
-                icon: Edit,
-                onClick: () => store.navigateToEditTemplate(t.id),
-              },
+              { label: "Preview", icon: Eye, onClick: () => setPreview(t) },
+              { label: "Edit", icon: Edit, onClick: () => store.navigateToEditTemplate(t.id) },
               {
                 label: "Delete",
                 icon: Trash2,
@@ -116,33 +101,26 @@ function TemplatesTable() {
 
   return (
     <>
-      <Observer>
-        {() => (
-          <DataTable
-            columns={columns}
-            isInit={() => store.templateListState.isInit}
-            isLoading={() => store.templateListState.isLoading}
-            isError={() => store.templateListState.isError}
-            isLoaded={() => store.templateListState.isLoaded}
-            getError={() => store.templateListState.error}
-            getData={() => store.templatesList}
-            onRowClick={(item) => {
-              store.navigateToEditTemplate(item.id);
-            }}
-            errorRenderFn={(error) => {
-              const appError = AppError.fromAny(error);
-              return (
-                <DataTableError
-                  message={appError.message}
-                  description={appError.description}
-                  retryOptions={{ onRetry: () => store.loadTemplatesList() }}
-                />
-              );
-            }}
-            emptyRenderFn={() => <DataTableEmpty description="No Email templates found" />}
-          />
-        )}
-      </Observer>
+      <DataTable
+        columns={columns}
+        isInit={() => store.templateListState.isInit}
+        isLoading={() => store.templateListState.isLoading}
+        isError={() => store.templateListState.isError}
+        isLoaded={() => store.templateListState.isLoaded}
+        getError={() => store.templateListState.error as any}
+        getData={() => store.templatesList}
+        errorRenderFn={(error) => {
+          const appError = AppError.fromAny(error);
+          return (
+            <DataTableError
+              message={appError.message}
+              description={appError.description}
+              retryOptions={{ onRetry: () => store.loadTemplatesList() }}
+            />
+          );
+        }}
+        emptyRenderFn={() => <DataTableEmpty description="No Email templates found" />}
+      />
 
       <Observer>
         {() =>

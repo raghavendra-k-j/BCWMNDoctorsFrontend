@@ -7,7 +7,7 @@ import { SelectList, SelectListItem } from "@/ui/components/select-list";
 import { Mail } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEmailTemplateStore } from "./context";
-import { EmailUseCases, EmailStatuses } from "@/domain/email/services/service";
+import { EmailUseCases, EmailStatuses } from "./store";
 
 export function Header() {
   const store = useEmailTemplateStore();

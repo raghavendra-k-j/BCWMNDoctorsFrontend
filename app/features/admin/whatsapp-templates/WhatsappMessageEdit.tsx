@@ -2,8 +2,8 @@ import React, { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
 import { Eye, MessageCircle, MessagesSquare } from "lucide-react";
-import { WhatsappEditStore } from "./whatsapptemplateedit_store";
-import { WhatsappEditContext } from "./whatsapptemplateedit_context";
+import { WhatsappTemplateEditStore } from "./whatsapptemplateedit_store";
+import { WhatsappTemplateEditContext } from "./whatsapptemplateedit_context";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import { Textarea } from "@/ui/components/textarea";
@@ -25,39 +25,34 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/ui/components/select/select";
-import {
-  WhatsappUseCases,
-  WhatsappStatuses,
-} from "@/domain/whatsapp/models/whatsapp-model";
-import {
-  adminNotificationswhattsappTemplatesRoute,
-} from "@/features/shared/routes/admin-routes";
+import { adminNotificationswhattsappTemplatesRoute } from "@/features/shared/routes/admin-routes";
 
-export default function WhatsappMessageEdit() {
+export default function WhatsappTemplateEdit() {
   const { templateId } = useParams<{ templateId: string }>();
   const navigate = useNavigate();
-  const store = React.useMemo(
-    () => new WhatsappEditStore(templateId || null),
-    [templateId]
-  );
+  const store = React.useMemo(() => new WhatsappTemplateEditStore(templateId || null), [templateId]);
+
+  const [useCases, setUseCases] = React.useState<{ label: string; value: string }[]>([]);
+  const [statuses, setStatuses] = React.useState<{ label: string; value: string }[]>([]);
 
   useEffect(() => {
+    store.fetchUseCases().then(setUseCases);
+    store.fetchStatuses().then(setStatuses);
     store.loadTemplate();
   }, [templateId]);
 
   return (
-    <WhatsappEditContext.Provider value={store}>
+    <WhatsappTemplateEditContext.Provider value={store}>
       <Observer>
         {() => (
           <form
-            onSubmit={async (e) => {
+            onSubmit={(e) => {
               e.preventDefault();
-              const success = await store.save();
-              if (success) navigate(adminNotificationswhattsappTemplatesRoute);
+              store.handleSubmit(() => navigate(adminNotificationswhattsappTemplatesRoute));
             }}
             className="h-full flex flex-col w-full"
           >
-            {/* ✅ Header with Breadcrumbs */}
+            {/* Header */}
             <AdminPageHeaderBar>
               <AdminTitleGroup>
                 <AdminPageCrumb
@@ -67,11 +62,7 @@ export default function WhatsappMessageEdit() {
                   icon={MessagesSquare}
                 />
                 <AdminPageCrumbSeparator />
-                <AdminPageCrumb
-                  title="Edit Template"
-                  variant="active"
-                  icon={MessageCircle}
-                />
+                <AdminPageCrumb title="Edit Template" variant="active" icon={MessageCircle} />
               </AdminTitleGroup>
 
               <div className="flex items-center gap-3">
@@ -79,33 +70,31 @@ export default function WhatsappMessageEdit() {
                   type="button"
                   variant="outline"
                   onClick={() => {
-                    if (store.validateForm?.()) store.previewTemplate();
+                    if (store.validateForm()) store.togglePreview(true);
                   }}
-                  disabled={store.isLoading}
+                  disabled={store.isSaving}
                 >
                   <Eye className="w-4 h-4 mr-2" />
                   Preview
                 </Button>
                 <SaveButton
-                  text={store.isLoading ? "Saving..." : "Save"}
+                  text={store.isSaving ? "Saving..." : "Save"}
                   type="submit"
-                  loading={store.isLoading}
-                  disabled={store.isLoading}
+                  loading={store.isSaving}
+                  disabled={store.isSaving}
                 />
               </div>
             </AdminPageHeaderBar>
 
-            {/* ✅ Scrollable Form Section */}
+            {/* Scrollable Form */}
             <AdminScrollableContainer className="flex-1 p-6">
               <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
                 {store.isLoading ? (
-                  <p className="text-center text-gray-500">
-                    Loading template...
-                  </p>
+                  <p className="text-center text-gray-500">Loading template...</p>
                 ) : (
                   <>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      {/* Use Case (Disabled) */}
+                      {/* Use Case */}
                       <div className="space-y-2">
                         <Label>
                           Use Case <span className="text-destructive">*</span>
@@ -113,17 +102,18 @@ export default function WhatsappMessageEdit() {
                         <Observer>
                           {() => (
                             <Select
-                              value={store.useCase}
-                              onValueChange={(value) =>
-                                store.setField("useCase", value)
-                              }
+                              value={store.formData.useCase?.value || ""}
+                              onValueChange={(value) => {
+                                const selected = useCases.find((uc) => uc.value === value);
+                                if (selected) store.setField("useCase", selected);
+                              }}
                               disabled
                             >
                               <SelectTrigger disabled>
                                 <SelectValue placeholder="Select use case" />
                               </SelectTrigger>
                               <SelectContent>
-                                {WhatsappUseCases.map((uc) => (
+                                {useCases.map((uc) => (
                                   <SelectItem key={uc.value} value={uc.value}>
                                     {uc.label}
                                   </SelectItem>
@@ -133,13 +123,11 @@ export default function WhatsappMessageEdit() {
                           )}
                         </Observer>
                         {store.errors.useCase && (
-                          <p className="text-sm text-destructive mt-1">
-                            {store.errors.useCase}
-                          </p>
+                          <p className="text-sm text-destructive mt-1">{store.errors.useCase}</p>
                         )}
                       </div>
 
-                      {/* Status (Disabled) */}
+                      {/* Status */}
                       <div className="space-y-2">
                         <Label>
                           Status <span className="text-destructive">*</span>
@@ -147,17 +135,17 @@ export default function WhatsappMessageEdit() {
                         <Observer>
                           {() => (
                             <Select
-                              value={store.status}
-                              onValueChange={(value) =>
-                                store.setField("status", value)
-                              }
-                              disabled
+                              value={store.formData.status?.value || ""}
+                              onValueChange={(value) => {
+                                const selected = statuses.find((s) => s.value === value);
+                                if (selected) store.setField("status", selected);
+                              }}
                             >
-                              <SelectTrigger disabled>
+                              <SelectTrigger>
                                 <SelectValue placeholder="Select status" />
                               </SelectTrigger>
                               <SelectContent>
-                                {WhatsappStatuses.map((s) => (
+                                {statuses.map((s) => (
                                   <SelectItem key={s.value} value={s.value}>
                                     {s.label}
                                   </SelectItem>
@@ -167,9 +155,7 @@ export default function WhatsappMessageEdit() {
                           )}
                         </Observer>
                         {store.errors.status && (
-                          <p className="text-sm text-destructive mt-1">
-                            {store.errors.status}
-                          </p>
+                          <p className="text-sm text-destructive mt-1">{store.errors.status}</p>
                         )}
                       </div>
                     </div>
@@ -179,10 +165,8 @@ export default function WhatsappMessageEdit() {
                       <Label>Variables</Label>
                       <Input
                         name="customVariables"
-                        value={store.customVariables}
-                        onChange={(e) =>
-                          store.setField("customVariables", e.target.value)
-                        }
+                        value={store.formData.customVariables || ""}
+                        onChange={(e) => store.setField("customVariables", e.target.value)}
                         placeholder="Enter variables like {{name}}, {{date}} separated by commas"
                       />
                     </div>
@@ -194,20 +178,14 @@ export default function WhatsappMessageEdit() {
                       </Label>
                       <Textarea
                         name="message"
-                        value={store.message}
-                        onChange={(e) =>
-                          store.setField("message", e.target.value)
-                        }
-                        onBlur={(e) =>
-                          store.blurField("message", e.target.value)
-                        }
+                        value={store.formData.message || ""}
+                        onChange={(e) => store.setField("message", e.target.value)}
+                        onBlur={() => store.setTouched("message")}
                         placeholder="Enter WhatsApp message"
                         className="min-h-32"
                       />
                       {store.errors.message && (
-                        <p className="text-sm text-destructive mt-1">
-                          {store.errors.message}
-                        </p>
+                        <p className="text-sm text-destructive mt-1">{store.errors.message}</p>
                       )}
                     </div>
                   </>
@@ -215,21 +193,16 @@ export default function WhatsappMessageEdit() {
               </div>
             </AdminScrollableContainer>
 
-            {/* ✅ Preview Modal */}
+            {/* Preview Modal */}
             {store.isPreviewOpen && (
               <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
                 <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
-                  <h2 className="text-lg font-semibold mb-3">
-                    WhatsApp Preview
-                  </h2>
+                  <h2 className="text-lg font-semibold mb-3">WhatsApp Preview</h2>
                   <div className="text-gray-700 whitespace-pre-wrap border p-4 rounded-md bg-gray-50">
-                    {store.message}
+                    {store.formData.message}
                   </div>
                   <div className="mt-6 flex justify-end">
-                    <Button
-                      onClick={() => store.closePreview()}
-                      variant="outline"
-                    >
+                    <Button onClick={() => store.togglePreview(false)} variant="outline">
                       Close
                     </Button>
                   </div>
@@ -239,6 +212,6 @@ export default function WhatsappMessageEdit() {
           </form>
         )}
       </Observer>
-    </WhatsappEditContext.Provider>
+    </WhatsappTemplateEditContext.Provider>
   );
 }

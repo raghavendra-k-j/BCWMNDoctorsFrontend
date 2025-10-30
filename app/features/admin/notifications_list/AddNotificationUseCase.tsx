@@ -10,7 +10,7 @@ import type {
   NotificationMediumType,
 } from "@/domain/notification-list/models/notification-medium-model";
 
-const ALL_MEDIUMS: NotificationMediumType[] = ["email", "sms", "whatsapp", "push"];
+const ALL_MEDIUMS: NotificationMediumType[] = ["email", "sms", "whatsapp", "inAppPush"];
 
 interface AddNotificationUseCaseProps {
   onCancel: () => void;
@@ -32,7 +32,7 @@ export default function AddNotificationUseCase({
             email: initialItem.email,
             sms: initialItem.sms,
             whatsapp: initialItem.whatsapp,
-            push: initialItem.push,
+            inAppPush: initialItem.inAppPush,
           })
             .filter(([, v]) => v)
             .map(([k]) => k as NotificationMediumType)
@@ -45,11 +45,8 @@ export default function AddNotificationUseCase({
     const newSet = new Set(selectedMediums);
     if (checked) newSet.add(medium);
     else newSet.delete(medium);
-
     setSelectedMediums(newSet);
-    if (errors.mediums && newSet.size > 0) {
-      setErrors((prev) => ({ ...prev, mediums: undefined }));
-    }
+    if (errors.mediums && newSet.size > 0) setErrors((prev) => ({ ...prev, mediums: undefined }));
   };
 
   const validate = () => {
@@ -68,16 +65,11 @@ export default function AddNotificationUseCase({
       email: selectedMediums.has("email"),
       sms: selectedMediums.has("sms"),
       whatsapp: selectedMediums.has("whatsapp"),
-      push: selectedMediums.has("push"),
+      inAppPush: selectedMediums.has("inAppPush"),
     };
 
     if (isEditMode && initialItem) {
-      store.updateUseCase(initialItem.label, {
-        email: newUseCase.email,
-        sms: newUseCase.sms,
-        whatsapp: newUseCase.whatsapp,
-        push: newUseCase.push,
-      });
+      store.updateUseCase(initialItem.label, newUseCase);
     } else {
       if (store.useCases.find((u) => u.label === newUseCase.label)) {
         setErrors({ label: "A use case with this label already exists." });
@@ -92,15 +84,9 @@ export default function AddNotificationUseCase({
   return (
     <AdminFixedMain>
       <div className="flex flex-col h-full">
-        {/* Header */}
-        <QuickDrawerHeader
-          title={isEditMode ? "Edit Use Case" : "Create Use Case"}
-        />
-
-        {/* Scrollable Content */}
+        <QuickDrawerHeader title={isEditMode ? "Edit Use Case" : "Create Use Case"} />
         <div className="flex-1 overflow-y-auto p-6">
-          <div className="bg-white dark:bg-gray-900 rounded-lg space-y-6">
-            {/* Label Input */}
+          <div className=" dark:bg-gray-900 rounded-lg space-y-6">
             <div>
               <label className="block text-sm font-medium mb-1">Use Case Label</label>
               <Input
@@ -111,12 +97,9 @@ export default function AddNotificationUseCase({
                   if (errors.label) setErrors((prev) => ({ ...prev, label: undefined }));
                 }}
               />
-              {errors.label && (
-                <p className="text-destructive text-sm mt-1">{errors.label}</p>
-              )}
+              {errors.label && <p className="text-destructive text-sm mt-1">{errors.label}</p>}
             </div>
 
-            {/* Mediums */}
             <div>
               <label className="block text-sm font-medium mb-2">Select Mediums</label>
               <div className="flex flex-col gap-3">
@@ -126,26 +109,25 @@ export default function AddNotificationUseCase({
                       checked={selectedMediums.has(medium)}
                       onCheckedChange={(checked) => toggleMedium(medium, Boolean(checked))}
                     />
-                    <span className="capitalize">{medium}</span>
+                    <span className="capitalize">
+                      {medium === "inAppPush" ? "In-App Push" : medium}
+                    </span>
                   </label>
                 ))}
               </div>
-              {errors.mediums && (
-                <p className="text-destructive text-sm mt-1">{errors.mediums}</p>
-              )}
+              {errors.mediums && <p className="text-destructive text-sm mt-1">{errors.mediums}</p>}
             </div>
           </div>
         </div>
 
-        {/* Footer Buttons */}
-         <QuickDrawerFooter>
-  <div className="flex justify-end gap-3 w-full">
-     <Button variant="outline" onClick={onCancel}>Cancel</Button>
-    <Button onClick={handleSave}>Save</Button>
-    
-  </div>
-</QuickDrawerFooter>
-
+        <QuickDrawerFooter>
+          <div className="flex justify-end gap-3 w-full">
+            <Button variant="outline" onClick={onCancel}>
+              Cancel
+            </Button>
+            <Button onClick={handleSave}>Save</Button>
+          </div>
+        </QuickDrawerFooter>
       </div>
     </AdminFixedMain>
   );

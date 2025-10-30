@@ -25,14 +25,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/ui/components/select/select";
-import { SmsUseCases, SmsStatuses } from "@/domain/sms/models/sms-model";
-import {
-  adminNotificationSmsTemplatesRoute,
-} from "@/features/shared/routes/admin-routes";
+import { adminNotificationSmsTemplatesRoute } from "@/features/shared/routes/admin-routes";
 
 export default function SmsTemplateCreate() {
   const navigate = useNavigate();
   const store = React.useMemo(() => new SmsTemplateStore(), []);
+
+  const [useCases, setUseCases] = React.useState<{ label: string; value: string }[]>([]);
+  const [statuses, setStatuses] = React.useState<{ label: string; value: string }[]>([]);
+
+  React.useEffect(() => {
+    store.fetchUseCases().then(setUseCases);
+    store.fetchStatuses().then(setStatuses);
+  }, [store]);
 
   return (
     <SmsTemplateContext.Provider value={store}>
@@ -41,13 +46,11 @@ export default function SmsTemplateCreate() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              store.handleSubmit(() =>
-                navigate(adminNotificationSmsTemplatesRoute)
-              );
+              store.handleSubmit(() => navigate(adminNotificationSmsTemplatesRoute));
             }}
             className="h-full flex flex-col w-full"
           >
-            {/* ✅ Header with Breadcrumbs */}
+            {/* Header */}
             <AdminPageHeaderBar>
               <AdminTitleGroup>
                 <AdminPageCrumb
@@ -57,11 +60,7 @@ export default function SmsTemplateCreate() {
                   icon={MessagesSquare}
                 />
                 <AdminPageCrumbSeparator />
-                <AdminPageCrumb
-                  title="New Template"
-                  variant="active"
-                  icon={MessageSquare}
-                />
+                <AdminPageCrumb title="New Template" variant="active" icon={MessageSquare} />
               </AdminTitleGroup>
 
               <div className="flex items-center gap-3">
@@ -85,7 +84,7 @@ export default function SmsTemplateCreate() {
               </div>
             </AdminPageHeaderBar>
 
-            {/* ✅ Scrollable Content */}
+            {/* Scrollable Content */}
             <AdminScrollableContainer className="flex-1 p-6">
               <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -97,16 +96,17 @@ export default function SmsTemplateCreate() {
                     <Observer>
                       {() => (
                         <Select
-                          value={store.formData.useCase}
-                          onValueChange={(value) =>
-                            store.setField("useCase", value)
-                          }
+                          value={store.formData.useCase?.value || ""}
+                          onValueChange={(value) => {
+                            const selected = useCases.find((uc) => uc.value === value);
+                            if (selected) store.setField("useCase", selected);
+                          }}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select use case" />
                           </SelectTrigger>
                           <SelectContent>
-                            {SmsUseCases.map((uc) => (
+                            {useCases.map((uc) => (
                               <SelectItem key={uc.value} value={uc.value}>
                                 {uc.label}
                               </SelectItem>
@@ -116,9 +116,7 @@ export default function SmsTemplateCreate() {
                       )}
                     </Observer>
                     {store.errors.useCase && (
-                      <p className="text-sm text-destructive mt-1">
-                        {store.errors.useCase}
-                      </p>
+                      <p className="text-sm text-destructive mt-1">{store.errors.useCase}</p>
                     )}
                   </div>
 
@@ -130,16 +128,17 @@ export default function SmsTemplateCreate() {
                     <Observer>
                       {() => (
                         <Select
-                          value={store.formData.status}
-                          onValueChange={(value) =>
-                            store.setField("status", value)
-                          }
+                          value={store.formData.status?.value || ""}
+                          onValueChange={(value) => {
+                            const selected = statuses.find((s) => s.value === value);
+                            if (selected) store.setField("status", selected);
+                          }}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select status" />
                           </SelectTrigger>
                           <SelectContent>
-                            {SmsStatuses.map((s) => (
+                            {statuses.map((s) => (
                               <SelectItem key={s.value} value={s.value}>
                                 {s.label}
                               </SelectItem>
@@ -149,9 +148,7 @@ export default function SmsTemplateCreate() {
                       )}
                     </Observer>
                     {store.errors.status && (
-                      <p className="text-sm text-destructive mt-1">
-                        {store.errors.status}
-                      </p>
+                      <p className="text-sm text-destructive mt-1">{store.errors.status}</p>
                     )}
                   </div>
                 </div>
@@ -162,10 +159,8 @@ export default function SmsTemplateCreate() {
                   <Input
                     type="text"
                     name="variables"
-                    value={store.formData.variables}
-                    onChange={(e) =>
-                      store.setField("variables", e.target.value)
-                    }
+                    value={store.formData.variables || ""}
+                    onChange={(e) => store.setField("variables", e.target.value)}
                     placeholder="Enter variables like {{name}}, {{date}} separated by commas"
                   />
                 </div>
@@ -177,22 +172,20 @@ export default function SmsTemplateCreate() {
                   </Label>
                   <Textarea
                     name="message"
-                    value={store.formData.message}
+                    value={store.formData.message || ""}
                     onChange={(e) => store.setField("message", e.target.value)}
                     onBlur={() => store.setTouched("message")}
                     placeholder="Enter SMS message"
                     className="min-h-32"
                   />
                   {store.errors.message && (
-                    <p className="text-sm text-destructive mt-1">
-                      {store.errors.message}
-                    </p>
+                    <p className="text-sm text-destructive mt-1">{store.errors.message}</p>
                   )}
                 </div>
               </div>
             </AdminScrollableContainer>
 
-            {/* ✅ Preview Modal */}
+            {/* Preview Modal */}
             {store.isPreviewOpen && (
               <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
                 <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
@@ -201,10 +194,7 @@ export default function SmsTemplateCreate() {
                     {store.formData.message}
                   </div>
                   <div className="mt-6 flex justify-end">
-                    <Button
-                      onClick={() => store.togglePreview(false)}
-                      variant="outline"
-                    >
+                    <Button onClick={() => store.togglePreview(false)} variant="outline">
                       Close
                     </Button>
                   </div>

@@ -57,7 +57,7 @@ function TemplatesTable() {
 
   const columns = useMemo(
     () => [
-      { id: "id", headerRenderFn: () => "ID", cellRenderFn: (t: any) => `#${t.id}` },
+      
       {
         id: "useCase",
         headerRenderFn: () => "Use Case",

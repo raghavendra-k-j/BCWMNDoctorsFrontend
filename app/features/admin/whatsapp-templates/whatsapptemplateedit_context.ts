@@ -1,13 +1,12 @@
-// features/admin/whatsapp-templates/whatsappedit_context.ts
 import { createContext, useContext } from "react";
-import type { WhatsappEditStore } from "./whatsapptemplateedit_store";
+import type { WhatsappTemplateEditStore } from "./whatsapptemplateedit_store";
 
-export const WhatsappEditContext = createContext<WhatsappEditStore | null>(null);
+export const WhatsappTemplateEditContext = createContext<WhatsappTemplateEditStore | null>(null);
 
-export function useWhatsappEditContext(): WhatsappEditStore {
-  const context = useContext(WhatsappEditContext);
+export function useWhatsappTemplateEditContext(): WhatsappTemplateEditStore {
+  const context = useContext(WhatsappTemplateEditContext);
   if (!context) {
-    throw new Error("useWhatsappEditContext must be used within WhatsappEditContext.Provider");
+    throw new Error("useWhatsappTemplateEditContext must be used within WhatsappTemplateEditContext.Provider");
   }
   return context;
 }
