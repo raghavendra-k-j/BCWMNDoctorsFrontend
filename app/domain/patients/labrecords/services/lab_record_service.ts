@@ -1,6 +1,6 @@
 import type { LabRecord } from "../models/lab_record_model";
 
-// Dummy/mock data
+/* ----------------------------- Dummy Data ----------------------------- */
 const dummyLabRecords: LabRecord[] = [
   {
     id: 1,
@@ -32,17 +32,17 @@ const dummyLabRecords: LabRecord[] = [
   },
 ];
 
-// Get all lab records (mock API)
+/* ----------------------------- API Mock ----------------------------- */
 export const getAllLabRecords = async (): Promise<LabRecord[]> => {
   return Promise.resolve(dummyLabRecords);
 };
 
-// Filter lab records with single text search and payment filter
+/* ---------------------------- Filter Logic ---------------------------- */
 export const filterLabRecords = (
   records: LabRecord[],
   filters: {
     searchText?: string;
-    paymentStatus?: string;
+    paymentStatus?: string | string[];
     fromDate?: Date | null;
     toDate?: Date | null;
   }
@@ -52,16 +52,19 @@ export const filterLabRecords = (
   return records.filter((record) => {
     const recordDate = new Date(record.testDate);
 
-    // Single text search across testName, conductedBy, suggestedBy
     const matchesSearch =
       !searchText ||
       record.testName.toLowerCase().includes(searchText.toLowerCase()) ||
       record.conductedBy.toLowerCase().includes(searchText.toLowerCase()) ||
       record.suggestedBy.toLowerCase().includes(searchText.toLowerCase());
 
-    // Payment filter (empty string or null => match all)
     const matchesPayment =
-      !paymentStatus || (record.paymentStatus ? record.paymentStatus === paymentStatus : false);
+      !paymentStatus ||
+      (Array.isArray(paymentStatus)
+        ? paymentStatus.length === 0
+          ? true
+          : paymentStatus.includes(record.paymentStatus)
+        : record.paymentStatus === paymentStatus);
 
     const matchesDate =
       (!fromDate || recordDate >= fromDate) && (!toDate || recordDate <= toDate);
