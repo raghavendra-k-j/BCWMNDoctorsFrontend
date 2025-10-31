@@ -31,7 +31,6 @@ type ProfileFormValues = {
 
 function ProfileStepInner() {
   const store = useProfileStore();
-
   const { register, handleSubmit, reset } = useForm<ProfileFormValues>({
     defaultValues: { ...store },
   });

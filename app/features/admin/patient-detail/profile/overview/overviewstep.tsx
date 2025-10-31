@@ -70,13 +70,13 @@ function OverviewStepInner() {
                   <table className="min-w-full text-sm">
                     <thead className="bg-gray-100 text-left">
                       <tr>
-                        <th className="p-2 w-1/6 font-semibold text-gray-700">
+                        <th className="p-2 w-1/6 font-semibold text-sm">
                           Date
                         </th>
-                        <th className="p-2 w-1/3 font-semibold text-gray-700">
+                        <th className="p-2 w-1/3 font-semibold text-sm">
                           Risks
                         </th>
-                        <th className="p-2 w-1/2 font-semibold text-gray-700">
+                        <th className="p-2 w-1/2 font-semibold text-sm">
                           Plan of Management
                         </th>
                       </tr>
@@ -162,8 +162,8 @@ function OverviewStepInner() {
                     );
                   })}
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-2 gap-y-2 text-sm text-gray-700">
-                  <div className="mt-4 text-sm text-gray-700">
+                <div className="grid grid-cols-2 md:grid-cols-2 gap-y-2 text-sm">
+                  <div className="mt-4 text-sm">
                     <p className="text-sm font-medium block text-secondary">
                       Complaints by Patient
                     </p>
@@ -190,7 +190,7 @@ function OverviewStepInner() {
                 View Report
               </a> */}
               <div className="p-4 flex items-center gap-2 text-sm">
-                <FileText className="w-4 h-4 text-gray-500" />
+                <FileText className="w-4 h-4 " />
                 <span className="text-base text-default">
                   Ultrasound - 1st Trimester
                 </span>

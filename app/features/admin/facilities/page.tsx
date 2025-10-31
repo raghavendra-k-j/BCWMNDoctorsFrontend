@@ -12,6 +12,7 @@ import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { FacilitiesContext, useFacilitiesStore } from "./context";
 import { FacilitiesStore } from "./store";
+import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 
 export default function FacilitiesPage() {
     const storeRef = useRef<FacilitiesStore | null>(null);
@@ -75,7 +76,7 @@ function PageInner() {
 
 function FormSection({ children, className = "" }: { children: React.ReactNode; className?: string }) {
     return (
-        <div className={`bg-white rounded-xl border border-gray-200 shadow-sm ${className}`}>
+        <div className="">
             {children}
         </div>
     );
@@ -85,12 +86,13 @@ function FacilityForm() {
     const store = useFacilitiesStore();
 
     return (
+        <DetailPanelCard>
         <div className="">
             <FormSection>
                 <div className="p-6 space-y-6">
                     {/* Facility Information */}
                     <div>
-                        <h3 className="text-base font-semibold text-gray-900 mb-4">Facility Information</h3>
+                        <h3 className="text-base font-semibold mb-4">Facility Information</h3>
                         <div className="space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <TextField
@@ -251,5 +253,6 @@ function FacilityForm() {
                 </div>
             </FormSection>
         </div>
+        </DetailPanelCard>
     );
 }
