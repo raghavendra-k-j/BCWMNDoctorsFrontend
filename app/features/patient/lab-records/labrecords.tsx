@@ -173,7 +173,7 @@ function LabRecordsTable() {
                 </Badge>
                 <button
                   onClick={() => setPreview(record)}
-                  className="mt-2 bg-blue-600 text-white px-3 py-1 rounded-md"
+                  className="mt-2 bg-primary-600 text-white px-3 py-1 rounded-md"
                 >
                   Preview
                 </button>
