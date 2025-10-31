@@ -12,8 +12,8 @@ import { ActionCell } from "@/features/shared/components/table-cells/action-cell
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { Badge } from "@/ui/components/badge";
 import { Eye, FileText } from "lucide-react";
-import { formatDate } from "@/core/utils/date-fmt";
-import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer"; // ✅ added
+import { formatDate, formatTime } from "@/core/utils/date-fmt";
+import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 
 import {
   PatientLabRecordsContext,
@@ -39,7 +39,7 @@ function PageInner() {
 
   useEffect(() => {
     store.loadRecords();
-  }, []);
+  }, [store]);
 
   return (
     <AdminFixedMain>
@@ -57,7 +57,6 @@ function LabRecordsTable() {
 
   const columns = useMemo(
     () => [
-      
       {
         id: "testName",
         headerRenderFn: () => "Test Name",
@@ -127,10 +126,38 @@ function LabRecordsTable() {
     []
   );
 
-  const renderCardView = () => (
-    <Observer>
+  return (
+    <div className="flex flex-col min-h-0 flex-1">
+      {/* ✅ Desktop View - Fixed Header + Scrollable Table */}
+      <div className="hidden sm:flex flex-col min-h-0 flex-1">
+        <Observer>
+          {() => (
+            <DataTable
+              columns={columns}
+              isInit={() => false}
+              isLoading={() => store.records.length === 0}
+              isError={() => false}
+              isLoaded={() => store.records.length > 0}
+              getError={() => new Error("No error")}
+              errorRenderFn={(err) => (
+                <DataTableError message={err?.message || "An error occurred"} />
+              )}
+              loadingRenderFn={() => <DataTableLoader />}
+              getData={() => store.currentRecords}
+              emptyRenderFn={() => (
+                <DataTableEmpty description="No lab records found" />
+              )}
+            />
+          )}
+        </Observer>
+      </div>
+
+      {/* ✅ Mobile View - Scrollable Card Layout */}
+      <div className="block sm:hidden flex-1 overflow-hidden">
+         <Observer>
       {() => (
-        <div className="block sm:hidden overflow-y-auto max-h-[70vh] p-2">
+        <div className="h-full flex flex-col">
+          <div className="overflow-y-auto flex-1 p-2">
           <div className="grid grid-cols-1 gap-4">
             {store.currentRecords.map((record) => (
               <div
@@ -185,39 +212,11 @@ function LabRecordsTable() {
               </p>
             )}
           </div>
+          </div>
         </div>
       )}
     </Observer>
-  );
-
-  return (
-    <>
-      {/* ✅ Desktop Table */}
-      <div className="hidden sm:block">
-        <Observer>
-          {() => (
-            <DataTable
-              columns={columns}
-              isInit={() => false}
-              isLoading={() => store.records.length === 0}
-              isError={() => false}
-              isLoaded={() => store.records.length > 0}
-              getError={() => new Error("No error")}
-              errorRenderFn={(err) => (
-                <DataTableError message={err?.message || "An error occurred"} />
-              )}
-              loadingRenderFn={() => <DataTableLoader />}
-              getData={() => store.currentRecords}
-              emptyRenderFn={() => (
-                <DataTableEmpty description="No lab records found" />
-              )}
-            />
-          )}
-        </Observer>
       </div>
-
-      {/* ✅ Mobile Card View */}
-      {renderCardView()}
 
       {/* ✅ Desktop Footer */}
       <div className="hidden sm:block">
@@ -277,6 +276,6 @@ function LabRecordsTable() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

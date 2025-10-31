@@ -121,7 +121,7 @@ export default function PatientProfilePage() {
           );
 
           return (
-            <div className="h-screen bg-slate-50 font-inter flex flex-col">
+            <div className="h-full bg-slate-50 font-inter flex flex-col">
               {/* Main content area with scroll */}
               <main className="flex-1 overflow-y-auto">
                 <div className="max-w-7xl mx-auto px-4 py-6">
@@ -336,11 +336,11 @@ export default function PatientProfilePage() {
                   </div>
 
                   {/* Footer */}
-                  <div className="mt-6 text-center">
+                  {/* <div className="mt-6 text-center">
                     <div className="text-xs text-slate-500 font-medium">
                       Last updated: {lastUpdatedDate} at {lastUpdatedTime} | Electronic Health Record System
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </main>
             </div>

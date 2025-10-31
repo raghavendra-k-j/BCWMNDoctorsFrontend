@@ -9,6 +9,12 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 
 export function AppointmentsTable() {
+  return (
+    <AppointmentsTableInner />
+  );
+}
+
+function AppointmentsTableInner() {
   const store = useAppointmentStore();
   const [preview, setPreview] = useState<Appointment | null>(null);
 
@@ -22,19 +28,10 @@ export function AppointmentsTable() {
         cellRenderFn: (a: Appointment) => formatDate(new Date(a.date)),
       },
       {
-  id: "time",
-  headerRenderFn: () => "Time",
-  cellRenderFn: (a: Appointment) => a.time, // ✅ just display the string
-},
-      // {
-      //   id: "time",
-      //   headerRenderFn: () => "Time",
-      //   cellRenderFn: (a: Appointment) => (
-      //     <div className="font-mono tabular-nums text-gray-800 tracking-tight">
-      //       {a.time}
-      //     </div>
-      //   ),
-      // },
+        id: "time",
+        headerRenderFn: () => "Time",
+        cellRenderFn: (a: Appointment) => a.time,
+      },
       {
         id: "status",
         headerRenderFn: () => "Status",
@@ -54,9 +51,9 @@ export function AppointmentsTable() {
   );
 
   return (
-    <div className="flex flex-col h-full">
-      {/* ✅ Desktop View */}
-      <div className="hidden sm:block flex-1">
+    <div className="flex flex-col min-h-0 flex-1">
+      {/* ✅ Desktop View - Fixed header */}
+      <div className="hidden sm:flex flex-col min-h-0 flex-1">
         <Observer>
           {() => (
             <DataTable

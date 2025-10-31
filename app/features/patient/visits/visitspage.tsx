@@ -2,13 +2,17 @@ import { useState, useMemo } from "react";
 import { Observer } from "mobx-react-lite";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableLoader } from "@/features/shared/components/datatable/data-table-state-views";
-import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer"; // ✅ added
+import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 import { Badge } from "@/ui/components/badge";
 import { useVisitStore } from "./context";
 import type { Visit } from "@/domain/patients/visits/models/visit_model";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 
 export function VisitsTable() {
+  return <VisitsTableInner />;
+}
+
+function VisitsTableInner() {
   const store = useVisitStore();
   const [preview, setPreview] = useState<Visit | null>(null);
 
@@ -21,7 +25,7 @@ export function VisitsTable() {
       {
         id: "time",
         headerRenderFn: () => "Time",
-        cellRenderFn: (v: Visit) => v.time, // ✅ simple string like "10:00 AM - 10:30 AM"
+        cellRenderFn: (v: Visit) => v.time,
       },
       {
         id: "status",
@@ -42,9 +46,9 @@ export function VisitsTable() {
   );
 
   return (
-    <div className="flex flex-col h-full">
-      {/* ✅ Desktop View */}
-      <div className="hidden sm:block flex-1">
+    <div className="flex flex-col min-h-0 flex-1">
+      {/* ✅ Desktop View - Fixed header + scrollable table */}
+      <div className="hidden sm:flex flex-col min-h-0 flex-1">
         <Observer>
           {() => (
             <DataTable
@@ -63,7 +67,7 @@ export function VisitsTable() {
         </Observer>
       </div>
 
-      {/* ✅ Mobile View - Scrollable Content */}
+      {/* ✅ Mobile View - Scrollable list */}
       <div className="block sm:hidden flex-1 overflow-hidden">
         <Observer>
           {() => (
@@ -109,7 +113,7 @@ export function VisitsTable() {
         </Observer>
       </div>
 
-      {/* ✅ Mobile Footer - Fixed at bottom */}
+      {/* ✅ Mobile Footer - fixed at bottom */}
       <div className="block sm:hidden">
         <Observer>
           {() => (
