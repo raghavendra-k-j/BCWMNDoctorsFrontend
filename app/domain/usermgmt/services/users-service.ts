@@ -18,26 +18,6 @@ const DUMMY_PROFILE_URL = "https://example.com/dummy-profile.jpg";
 
 export async function queryUsers(req: QueryUsersReq): Promise<ResEither<AppError, QueryUsersRes>> {
     try {
-        if(1=== 1) {
-           const response = await fetch("https://api.jsonbin.io/v3/qs/6900a44f43b1c97be98700d1", {
-            method: "GET",
-            headers: {
-            "Content-Type": "application/json",
-            },
-        });
-
-      // Check if response is OK (status 200–299)
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-
-      // ✅ Parse JSON properly
-            const responseJson: QueryUsersRes = await response.json();
-            return ResEither.data(QueryUsersRes.fromJson(responseJson));
-        }
-
-
-
         await new Promise(resolve => setTimeout(resolve, 1000));
         let filteredUsers = SAMPLE_USERS_LIST;
         if (req.searchQuery) {
