@@ -7,10 +7,11 @@ import { SelectList, SelectListItem } from "@/ui/components/select-list";
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
-import { UserActiveStatus } from "@/domain/common/models/user-active-status";
+import { AdminUserStatus } from "@/domain/common/models/admin-user-status";
 import { useAdminUsersListStore } from "./context";
 import { useNavigate } from "react-router";
 import { adminCreateUserRoute } from "@/features/shared/const/admin-user-mgmt-routes";
+import { useTranslation } from 'react-i18next';
 
 
 /* 
@@ -50,11 +51,12 @@ function Header() {
 export function Header() {
     const store = useAdminUsersListStore();
     const navigate = useNavigate();
+    const { t } = useTranslation('usermgmt');
     return (
         <AdminPageHeaderBar>
             <AdminTitleGroup>
                 <AdminPageCrumb
-                    title="Users"
+                    title={t('users_list_page_title')}
                     icon={Users}
                 />
             </AdminTitleGroup>
@@ -68,7 +70,7 @@ export function Header() {
                 <FilterByStatusPopover />
                 <CreateButton
                     onClick={() => navigate(adminCreateUserRoute)}
-                    text="Create User"
+                    text={t('users_list_btn_create')}
                 />
             </div>
         </AdminPageHeaderBar>
@@ -77,6 +79,7 @@ export function Header() {
 
 function FilterByRolePopover() {
     const store = useAdminUsersListStore();
+    const { t } = useTranslation('usermgmt');
 
     return (
         <SelectList<RoleLookupItem>
@@ -109,17 +112,17 @@ function FilterByRolePopover() {
             )}
             searchOptions={{
                 searchKey: (r) => r.name,
-                placeholder: "Search roles..."
+                placeholder: t('users_list_filter_search_roles_placeholder')
             }}
-            heading="Select Role"
+            heading={t('users_list_filter_select_role')}
             nullableOption={{
-                label: "All Roles",
+                label: t('users_list_filter_all_roles'),
                 key: "null-role"
             }}
             trigger={
                 <FilterButton className="max-w-40 w-40">
                     <Observer>
-                        {() => <span>{store.role ? store.role.name : "All Roles"}</span>}
+                        {() => <span>{store.role ? store.role.name : t('users_list_filter_all_roles')}</span>}
                     </Observer>
                 </FilterButton>
             }
@@ -129,12 +132,13 @@ function FilterByRolePopover() {
 
 function FilterByStatusPopover() {
     const store = useAdminUsersListStore();
+    const { t } = useTranslation('usermgmt');
 
     return (
-        <SelectList<UserActiveStatus>
+        <SelectList<AdminUserStatus>
             dataSource={{
                 type: "sync",
-                options: UserActiveStatus.list
+                options: AdminUserStatus.list
             }}
             selectedOptionKeys={store.status ? new Set([store.status.value]) : new Set()}
             onOptionsConfirmed={(keys) => {
@@ -142,7 +146,7 @@ function FilterByStatusPopover() {
                 if (keyArray.length === 0 || keyArray[0] === "null-status") {
                     store.changeStatus(null);
                 } else {
-                    const status = UserActiveStatus.fromValue(keyArray[0] as string);
+                    const status = AdminUserStatus.fromValue(keyArray[0] as string);
                     store.changeStatus(status);
                 }
             }}
@@ -156,15 +160,15 @@ function FilterByStatusPopover() {
                     store={selectStore}
                 />
             )}
-            heading="Select Status"
+            heading={t('users_list_filter_select_status')}
             nullableOption={{
-                label: "All Status",
+                label: t('users_list_filter_all_status'),
                 key: "null-status"
             }}
             trigger={
                 <FilterButton className="max-w-40 w-40">
                     <Observer>
-                        {() => <span>{store.status ? store.status.label : "All Status"}</span>}
+                        {() => <span>{store.status ? store.status.label : t('users_list_filter_all_status')}</span>}
                     </Observer>
                 </FilterButton>
             }

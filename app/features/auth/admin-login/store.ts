@@ -7,6 +7,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { SessionStore } from "../../session/store";
+import { logger } from "@/core/utils/logger";
 
 export class AdminLoginStore {
     identifier = "";
@@ -77,9 +78,10 @@ export class AdminLoginStore {
             toast.success("Login successful");
         }
         catch (error) {
+            logger.error("Admin login failed", error);
             const appError = AppError.fromAny(error);
             runInAction(() => {
-                this.loginState = DataState.error(AppError.fromAny(error));
+                this.loginState = DataState.error(appError);
             });
             toast.error(appError.message, {
                 description: appError.description

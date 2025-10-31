@@ -2,20 +2,22 @@ import { Battery, Calendar, Camera, CheckCircle, Lock, MicOff, Phone, Signal, Wi
 import { Link } from "react-router";
 import { useSiteHomeStore } from "../context";
 import { patientLoginRoute } from "@/features/shared/routes/patient-auth-routes";
+import { useTranslation } from "react-i18next";
 
 function HeroLeftContent() {
   const { contactInfo } = useSiteHomeStore();
+  const { t } = useTranslation('site');
 
   return (
     <>
       <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-5xl font-black tracking-tight leading-tight lg:leading-none mb-4 lg:mb-3">
         <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500">
-          Talk to Expert Specialist Doctors Online for Your Health Needs and Get Medical Advice
+          {t('hero_title')}
         </span>
       </h1>
 
-      <p className="text-base sm:text-lg md:text-xl text-slate-600 mb-6 sm:mb-8 lg:mb-6 max-w-2xl mx-auto lg:mx-0 leading-relaxed px-2 sm:px-0">
-        Talk to certified OB-GYNs and women's health specialists via video call. Get instant answers to your health questions, medication advice, and expert guidance.
+      <p className="text-base sm:text-lg md:text-xl text-secondary mb-6 sm:mb-8 lg:mb-6 max-w-2xl mx-auto lg:mx-0 leading-relaxed px-2 sm:px-0">
+        {t('hero_subtitle')}
       </p>
 
       <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 mb-6 sm:mb-4">
@@ -25,7 +27,7 @@ function HeroLeftContent() {
         >
           <Phone size={20} className="sm:w-6 sm:h-6" />
           <div className="text-left">
-            <div className="text-xs sm:text-sm opacity-90">Book Video Consultation</div>
+            <div className="text-xs sm:text-sm opacity-90">{t('hero_book_video_button_title')}</div>
             <div className="font-bold text-sm sm:text-base">{contactInfo.bookingDisplayPhone}</div>
           </div>
         </a>
@@ -36,8 +38,8 @@ function HeroLeftContent() {
         >
           <Calendar size={20} className="sm:w-6 sm:h-6" />
           <div className="text-left">
-            <div className="text-xs sm:text-sm opacity-90">Booked a consultation?</div>
-            <div className="font-bold text-sm sm:text-base">View Appointments</div>
+            <div className="text-xs sm:text-sm opacity-90">{t('hero_view_appointments_button_title')}</div>
+            <div className="font-bold text-sm sm:text-base">{t('hero_view_appointments_button_subtitle')}</div>
           </div>
         </Link>
       </div>
@@ -45,17 +47,17 @@ function HeroLeftContent() {
       <div className="flex flex-wrap justify-center lg:justify-start gap-2 sm:gap-4 mb-4">
         <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-sky-50 to-blue-50 text-sky-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold border border-sky-200">
           <Lock size={14} className="sm:w-4 sm:h-4" />
-          100% Secure & Private
+          {t('hero_badge_secure')}
         </span>
         <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-50 to-purple-50 text-indigo-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold border border-indigo-200">
           <CheckCircle size={14} className="sm:w-4 sm:h-4" />
-          Board-Certified Doctors
+          {t('hero_badge_certified')}
         </span>
       </div>
 
       <div className="flex justify-center lg:justify-start">
-        <p className="text-xs sm:text-sm text-slate-500 px-2 sm:px-0">
-          <span className="font-medium">Perfect for:</span> Health questions • Prescription doubts • Follow-ups • Second opinions
+        <p className="text-xs sm:text-sm text-tertiary px-2 sm:px-0">
+          <span className="font-medium">{t('hero_perfect_for')}</span> {t('hero_perfect_for_items')}
         </p>
       </div>
     </>
@@ -64,6 +66,7 @@ function HeroLeftContent() {
 
 function MobileDeviceMockup() {
   const { contactInfo } = useSiteHomeStore();
+  const { t } = useTranslation('site');
 
   return (
     <div className="relative">
@@ -108,7 +111,7 @@ function MobileDeviceMockup() {
               >
                 <div className="bg-black/50 backdrop-blur-sm rounded-lg px-6 py-3 border border-white/20 hover:bg-black/60 min-w-[200px] sm:min-w-[220px]">
                   <div className="text-center space-y-1">
-                    <div className="text-white text-xs sm:text-sm font-semibold leading-tight">Call to schedule consultation</div>
+                    <div className="text-white text-xs sm:text-sm font-semibold leading-tight">{t('hero_call_to_schedule')}</div>
                     <div className="text-white text-base sm:text-lg font-bold leading-tight">{contactInfo.bookingDisplayPhone}</div>
                   </div>
                 </div>
@@ -124,8 +127,10 @@ function MobileDeviceMockup() {
 }
 
 export function HeroView() {
+  const { t } = useTranslation('site');
+
   return (
-    <section id="hero" className="relative isolate overflow-hidden bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-100 text-slate-900 pt-20 sm:pt-24" aria-label="Online Consultation">
+    <section id="hero" className="relative isolate overflow-hidden bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-100 text-default pt-28 sm:pt-24" aria-label={t('hero_section_aria_label')}>
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div className="absolute inset-0" style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,

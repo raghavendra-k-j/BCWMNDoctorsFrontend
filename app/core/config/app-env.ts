@@ -2,17 +2,19 @@ export type AppEnvProps = {
     dateFormat: string;
     dateTimeFormat: string;
     timeFormat: string;
+    dateRangeFormat: {
+        singleDay: string;
+        sameYearStart: string;
+        sameYearEnd: string;
+        differentYearStart: string;
+        differentYearEnd: string;
+    };
     brandLogoName: string;
     brandName: string;
-    apiUrl: string;
     developerBrandingName: string;
     developerBrandingURL: string;
+    apiUrl: string;
     defaultContactEmail: string;
-    legalLinks: {
-        privacyPolicy: string;
-        termsOfService: string;
-        refundPolicy: string;
-    };
     address: {
         line1: string;
         line2: string;
@@ -20,6 +22,14 @@ export type AppEnvProps = {
         state: string;
         pincode: string;
     };
+    legalLinks: {
+        privacyPolicy: string;
+        termsOfService: string;
+        refundPolicy: string;
+        aboutUs: string;
+        contactUs: string;
+    };
+    cookieConsentMode?: "none";
 };
 
 let _appEnv: AppEnvProps | null = null;
@@ -41,6 +51,7 @@ export const appEnv = {
     get dateFormat() { return ensureEnv().dateFormat; },
     get dateTimeFormat() { return ensureEnv().dateTimeFormat; },
     get timeFormat() { return ensureEnv().timeFormat; },
+    get dateRangeFormat() { return ensureEnv().dateRangeFormat; },
     get brandName() { return ensureEnv().brandName; },
     get brandLogoName() { return ensureEnv().brandLogoName; },
     get apiUrl() { return ensureEnv().apiUrl; },
@@ -49,6 +60,7 @@ export const appEnv = {
     get defaultContactEmail() { return ensureEnv().defaultContactEmail; },
     get legalLinks() { return ensureEnv().legalLinks; },
     get address() { return ensureEnv().address; },
+    get cookieConsentMode() { return ensureEnv().cookieConsentMode; },
     get toProps() { return { ...ensureEnv() }; },
 };
 

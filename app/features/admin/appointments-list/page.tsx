@@ -1,10 +1,10 @@
 import { AppError } from "@/core/error/app-error";
-import { formatDate } from "@/core/utils/date-fmt";
+import { formatDate, formatTimeRange } from "@/core/utils/date-fmt";
 import type { AppointmentListItem } from "@/domain/appointment/models/appointment-list-item";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
 import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
+import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
@@ -16,7 +16,6 @@ import { useNavigate } from "react-router";
 import { AppointmentsListContext, useAppointmentsListStore } from "./context";
 import { Header } from "./header";
 import { AppointmentsListStore } from "./store";
-import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
 
 export default function AppointmentsListPage() {
     const storeRef = useRef<AppointmentsListStore | null>(null);
@@ -54,6 +53,7 @@ function AppointmentsTable() {
             id: "code",
             headerRenderFn: () => "Code",
             cellRenderFn: (appointment) => appointment.code,
+            width: { kind: "fixed", value: 120, min: 120 },
         },
         {
             id: "patient",
@@ -62,7 +62,8 @@ function AppointmentsTable() {
                 <TwoColCell
                     primaryText={appointment.patient.name}
                 />
-            )
+            ),
+            width: { kind: "flex", value: 1, min: 150 },
         },
         {
             id: "doctor",
@@ -71,24 +72,20 @@ function AppointmentsTable() {
                 <TwoColCell
                     primaryText={appointment.doctor.fullName}
                 />
-            )
+            ),
+            width: { kind: "flex", value: 1, min: 150 },
         },
         {
             id: "appointmentDate",
-            headerRenderFn: () => "Date & Time",
-            cellRenderFn: (appointment) => (
-                <TwoColCell
-                    primaryText={formatDate(appointment.appointmentSlot.date)}
-                    secondaryText={`${appointment.appointmentSlot.slot.startTime.hours}:${appointment.appointmentSlot.slot.startTime.minutes.toString().padStart(2, '0')} - ${appointment.appointmentSlot.slot.endTime.hours}:${appointment.appointmentSlot.slot.endTime.minutes.toString().padStart(2, '0')}`}
-                />
-            ),
-            width: { kind: "fixed", value: 140, min: 140 },
+            headerRenderFn: () => "Date",
+            cellRenderFn: (appointment) => formatDate(appointment.appointmentSlot.date),
+            width: { kind: "fixed", value: 120, min: 110 },
         },
         {
-            id: "paymentStatus",
-            headerRenderFn: () => "Payment",
-            cellRenderFn: (appointment) => (<AppointmentPaymentStatusBadge status={appointment.paymentStatus} />),
-            width: { kind: "fixed", value: 100, min: 100 },
+            id: "appointmentTime",
+            headerRenderFn: () => "Time",
+            cellRenderFn: (appointment) => formatTimeRange(appointment.appointmentSlot.slot.startTime, appointment.appointmentSlot.slot.endTime),
+            width: { kind: "fixed", value: 180, min: 180 },
         },
         {
             id: "status",
@@ -97,10 +94,16 @@ function AppointmentsTable() {
             width: { kind: "fixed", value: 100, min: 100 },
         },
         {
+            id: "paymentStatus",
+            headerRenderFn: () => "Payment",
+            cellRenderFn: (appointment) => (<AppointmentPaymentStatusBadge status={appointment.paymentStatus} />),
+            width: { kind: "fixed", value: 100, min: 100 },
+        },
+        {
             id: "createdAt",
             headerRenderFn: () => "Created",
             cellRenderFn: (appointment) => formatDate(appointment.createdAt),
-            width: { kind: "fixed", value: 110, min: 110 },
+            width: { kind: "fixed", value: 120, min: 120 },
         },
         {
             id: "actions",

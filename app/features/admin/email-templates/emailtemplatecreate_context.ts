@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { EmailTemplateCreateStore } from "./emailtemplatecreate_store";
+import { EmailTemplateCreateStore } from "./emailtemplatecreate_store";
 
 export const EmailTemplateCreateContext = createContext<EmailTemplateCreateStore | null>(null);
 

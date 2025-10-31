@@ -1,0 +1,20 @@
+{
+    "id": 1,
+    "slug": "about-us",
+    "createdAt": "2023-01-01T00:00:00Z",
+    "creator": {
+        "id": 1,
+        "email": "admin@example.com",
+        "firstName": "Admin",
+        "lastName": "User"
+    },
+    "updatedAt": "2023-01-01T00:00:00Z",
+    "updater": {
+        "id": 1,
+        "email": "admin@example.com",
+        "firstName": "Admin",
+        "lastName": "User"
+    },
+    "title": "About Us",
+    "subtitle": "Learn more about our clinic and our mission"
+}

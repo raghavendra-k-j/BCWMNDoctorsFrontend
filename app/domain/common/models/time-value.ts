@@ -14,6 +14,14 @@ export class TimeValue {
         return this.hours * 60 + this.minutes;
     }
 
+    isBefore(other: TimeValue): boolean {
+        return this.totalMinutes < other.totalMinutes;
+    }
+
+    isAfter(other: TimeValue): boolean {
+        return this.totalMinutes > other.totalMinutes;
+    }
+
     static fromJson(json: JsonObject): TimeValue {
         return new TimeValue(json.hours, json.minutes);
     }

@@ -1,7 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { RolesLookupReq, RolesLookupRes } from "@/domain/common/models/roles-lookup-models";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
-import { UserActiveStatus } from "@/domain/common/models/user-active-status";
+import { AdminUserStatus } from "@/domain/common/models/admin-user-status";
 import { QueryUsersReq, QueryUsersRes } from "@/domain/usermgmt/models/query-users-models";
 import { queryUsers } from "@/domain/usermgmt/services/users-service";
 import { DataState } from "@/ui/utils/data-state";
@@ -25,7 +25,7 @@ export class AdminUsersListStore {
 
     navigate: NavigateFunction;
     role: RoleLookupItem | null = null;
-    status: UserActiveStatus | null = null;
+    status: AdminUserStatus | null = null;
     searchQuery: string = '';
     rolesSearchQuery: string = '';
     currentPage: number = 1;
@@ -75,7 +75,7 @@ export class AdminUsersListStore {
         this.loadUsersList();
     }
 
-    changeStatus(status: UserActiveStatus | null) {
+    changeStatus(status: AdminUserStatus | null) {
         this.status = status;
         this.currentPage = 1;
         this.loadUsersList();

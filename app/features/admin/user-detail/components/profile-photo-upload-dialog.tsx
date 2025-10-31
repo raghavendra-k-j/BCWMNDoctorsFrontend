@@ -96,12 +96,14 @@ export function ProfilePhotoUploadDialog({
   }
 
   return (
+
+    
+
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Upload Profile Photo</DialogTitle>
         </DialogHeader>
-
         <div className="space-y-4">
           {/* File Input */}
           {!image && (
@@ -195,8 +197,8 @@ export function ProfilePhotoUploadDialog({
               </div>
             </div>
           )}
-        </div>
-
+        </div>  
+          
         <DialogFooter>
           <Button
             type="button"

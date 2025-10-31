@@ -26,3 +26,29 @@ export const timeSlotsList = [
     { id: 5, startTime: { hours: 14, minutes: 30 }, endTime: { hours: 15, minutes: 0 } },
     { id: 6, startTime: { hours: 15, minutes: 0 }, endTime: { hours: 15, minutes: 30 } },
 ];
+
+function formatTime(hours: number, minutes: number): string {
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+}
+
+export const doctorWithSlotsJson = doctorsList.map((doctor, doctorIndex) => {
+    const numSlots = 3 + (doctorIndex % 4);
+    const doctorSlots = timeSlotsList.slice(0, numSlots);
+
+    return {
+        doctor: {
+            id: doctor.id,
+            firstName: doctor.firstName,
+            lastName: doctor.lastName,
+            specialization: doctor.specialization,
+            experience: doctor.experience,
+            consultationFee: doctor.consultationFee,
+            photoUrl: doctor.photoUrl
+        },
+        slots: doctorSlots.map((timeSlot) => ({
+            id: timeSlot.id,
+            startTime: formatTime(timeSlot.startTime.hours, timeSlot.startTime.minutes),
+            endTime: formatTime(timeSlot.endTime.hours, timeSlot.endTime.minutes)
+        }))
+    };
+});

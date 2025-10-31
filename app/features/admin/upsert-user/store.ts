@@ -1,9 +1,11 @@
 import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 import { Gender } from "@/domain/common/models/gender";
 import { PhoneNumber } from "@/domain/common/models/phone-number";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { RolesLookupReq } from "@/domain/common/models/roles-lookup-models";
 import type { UserId } from "@/domain/common/types/user-id";
+import { calculateAge } from "@/domain/common/utils/calender-util";
 import { UpsertUserReq } from "@/domain/usermgmt/models/upsert-user-models";
 import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
@@ -21,13 +23,16 @@ import {
     validateUserSpeciality,
     validateUserUsername
 } from "@/domain/validation/user-validations";
+import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
+import { FormController } from "@/ui/utils/form-controller";
 import { InputValue } from "@/ui/utils/input-value";
-import { validateInputValues } from "@/ui/utils/input-value-utils";
-import { makeObservable, observable, runInAction } from "mobx";
-import { toast } from "sonner";
+import { computed, makeObservable, observable, reaction, runInAction } from "mobx";
 
 export class UpsertUserStore {
+
+    // Form controller
+    form = new FormController();
 
     // Input Data and Callbacks
     onLoadInitData?: (userDetails: UserDetails | null) => void;
@@ -47,7 +52,7 @@ export class UpsertUserStore {
     qualification = new InputValue<string>("");
     speciality = new InputValue<string>("");
     registrationNo = new InputValue<string>("");
-    careerStartDate = new InputValue<string>("");
+    careerStartDate = new InputValue<Date | null>(null);
     experience = new InputValue<string>("");
 
     // Profile Picture
@@ -57,7 +62,7 @@ export class UpsertUserStore {
     profilePhotoUpdateState: DataState<void> = DataState.init();
 
 
-    // Network Actioon States
+    // Network Action States
     initDataLoadState: DataState<void> = DataState.init();
     saveState: DataState<void> = DataState.init();
     roles: Array<RoleLookupItem> = [];
@@ -72,23 +77,94 @@ export class UpsertUserStore {
             isEditPictureModelOpen: observable,
             selectedPictureFile: observable.ref,
             profilePhotoUpdateState: observable.ref,
+            isDoctorRoleSelected: computed,
+            isEdit: computed,
         });
         this.initFormSchema();
+        this.setupFormReactions();
     }
 
     initFormSchema() {
+        // Register basic fields (always visible)
+        this.form.register("firstName", this.firstName);
         this.firstName.validator = (value) => validateUserNamePart(value, "First name");
+
+        this.form.register("lastName", this.lastName);
         this.lastName.validator = (value) => validateUserNamePart(value, "Last name", { required: false });
+
+        this.form.register("username", this.username);
         this.username.validator = (value) => validateUserUsername(value);
+
+        this.form.register("email", this.email);
         this.email.validator = (value) => validateUserEmail(value);
+
+        this.form.register("phone", this.phone);
         this.phone.validator = (value) => validateUserPhone(value);
+
+        this.form.register("gender", this.gender);
         this.gender.validator = (value) => validateUserGender(value);
+
+        this.form.register("role", this.role);
         this.role.validator = (value) => validateUserRole(value);
+
+        // Password only required for new users
+        this.form.register("password", this.password);
         this.password.validator = (value) => validateUserPassword(value);
+
+        // Doctor-specific fields (conditionally visible)
+        this.form.register("speciality", this.speciality);
         this.speciality.validator = (value) => validateUserSpeciality(value);
+
+        this.form.register("qualification", this.qualification);
         this.qualification.validator = (value) => validateUserQualification(value);
+
+        this.form.register("registrationNo", this.registrationNo);
         this.registrationNo.validator = (value) => validateUserRegistrationNo(value);
-        this.careerStartDate.validator = (value) => validateUserCareerStartDate(value, this.isEdit, this.userDetails?.doctorDetails?.careerStartDate);
+
+        this.form.register("careerStartDate", this.careerStartDate);
+        this.careerStartDate.validator = (value) => validateUserCareerStartDate(
+            value,
+            this.isEdit,
+            this.userDetails?.doctorDetails?.careerStartDate
+        );
+    }
+
+    setupFormReactions() {
+        if (this.isEdit) {
+            this.form.setFieldActive("password", false);
+        }
+        // React to doctor role selection
+        reaction(
+            () => this.isDoctorRoleSelected,
+            (isDoctorRole) => {
+                this.form.setFieldActive("speciality", isDoctorRole);
+                this.form.setFieldActive("qualification", isDoctorRole);
+                this.form.setFieldActive("registrationNo", isDoctorRole);
+                this.form.setFieldActive("careerStartDate", isDoctorRole);
+            },
+            { fireImmediately: true }
+        );
+
+        // React to career start date changes to update the experience field
+        reaction(
+            () => this.careerStartDate.value,
+            (careerStartDate) => {
+                if (careerStartDate === null) {
+                    this.experience.set("");
+                    return;
+                }
+                const age = calculateAge(careerStartDate);
+                let experienceText: string;
+                if (age === 0) {
+                    experienceText = "< 1 year";
+                }
+                else {
+                    experienceText = `${age} year${age > 1 ? "s" : ""}`;
+                }
+                this.experience.set(experienceText);
+            }
+        );
+
     }
 
     get isEdit() {
@@ -121,9 +197,12 @@ export class UpsertUserStore {
             runInAction(() => {
                 this.initDataLoadState = DataState.data(undefined);
             });
+            if (this.userDetails) {
+                this.populateFormData();
+            }
         }
         catch (error) {
-            console.log(error);
+            logger.error("UpsertUserStore.loadInitData failed", error);
             const appError = AppError.fromAny(error);
             runInAction(() => {
                 this.initDataLoadState = DataState.error(appError);
@@ -131,8 +210,38 @@ export class UpsertUserStore {
         }
     }
 
+    populateFormData() {
+        if (!this.userDetails) return;
+        const user = this.userDetails;
+        runInAction(() => {
+            // Basic Information
+            this.firstName.set(user.firstName);
+            this.lastName.set(user.lastName || "");
+            this.username.set(user.username);
+            this.email.set(user.email);
+            this.phone.set(user.phone?.number || "");
+            this.gender.set(user.gender);
+
+            // Role
+            const role = this.roles.find(r => r.id === user.role.id);
+            this.role.set(role || null);
+
+            // Professional Information (if doctor)
+            if (user.doctorDetails) {
+                this.speciality.set(user.doctorDetails.speciality || "");
+                this.qualification.set(user.doctorDetails.qualification || "");
+                this.registrationNo.set(user.doctorDetails.registrationNo || "");
+                if (user.doctorDetails.careerStartDate) {
+                    this.careerStartDate.set(new Date(user.doctorDetails.careerStartDate));
+                }
+            }
+        });
+    }
+
     async saveUserDetails(): Promise<UserId | null> {
-        if (!this.validateForm()) {
+        // Now validation is much simpler!
+        if (!this.form.validateForm()) {
+            toast.error("Please fix the errors in the form");
             return null;
         }
         try {
@@ -179,25 +288,6 @@ export class UpsertUserStore {
             });
             return null;
         }
-    }
-
-    validateForm(): boolean {
-        const fields = [
-            this.firstName, this.lastName, this.email, this.phone,
-            this.gender, this.role, this.username,
-        ];
-        if (!this.isEdit) {
-            fields.push(this.password);
-        }
-        if (this.isDoctorRoleSelected) {
-            fields.push(this.speciality, this.qualification, this.registrationNo, this.careerStartDate);
-        }
-        const isValid = validateInputValues(fields);
-        if (!isValid) {
-            toast.error("Please fix the errors in the form");
-            return false;
-        }
-        return true;
     }
 
     handleFileSelect(file: File) {

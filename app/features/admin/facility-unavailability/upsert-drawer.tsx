@@ -3,10 +3,10 @@ import { QuickDrawerBody, QuickDrawerFooter, QuickDrawerHeader } from "@/feature
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Button } from "@/ui/components/button";
-import { RadioGroup } from "@/ui/components/radio/radio-group";
-import { RadioField } from "@/ui/components/radio-field";
 import { DateField } from "@/ui/components/date-field";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
+import { RadioField } from "@/ui/components/radio-field";
+import { RadioGroup } from "@/ui/components/radio/radio-group";
 import { TextField } from "@/ui/components/text-field";
 import { TextAreaField } from "@/ui/components/textarea-field";
 import { TimeField } from "@/ui/components/time-field";
@@ -48,8 +48,8 @@ function ViewInner() {
 
     return (<>
         <QuickDrawerHeader
-            title={store.id ? "Edit Facility Unavailability" : "Add Facility Unavailability"}
-            description="Patients can’t book teleconsultations during this time."
+            title={store.id ? "Edit Offline Hours" : "Add Offline Hours"}
+            description="Teleconsultation slots will not be generated during this time."
         />
         <Main />
         <QuickDrawerFooter>
@@ -59,7 +59,7 @@ function ViewInner() {
                     disabled={store.submissionState.isLoading}
                     loading={store.submissionState.isLoading}
                     onClick={() => store.submitForm()}>
-                    Save
+                    {store.id ? "Save Changes" : "Add Offline Hours"}
                 </Button>)}
             </Observer>
         </QuickDrawerFooter>
@@ -127,19 +127,19 @@ function UpsertForm() {
     return (
         <div className="space-y-6">
             <TextField
-                label="Reason"
+                label="Reason for Offline"
                 required
                 field={store.reason}
-                placeholder="Enter reason"
+                placeholder="Enter reason (e.g., Holiday, Emergency closure)"
             />
             <div className="grid grid-cols-2 gap-4">
                 <DateField
-                    label="Start Date"
+                    label="From Date"
                     field={store.startDate}
                     placeholder="Select start date"
                 />
                 <DateField
-                    label="End Date"
+                    label="To Date"
                     field={store.endDate}
                     placeholder="Select end date"
                 />
@@ -160,7 +160,7 @@ function UpsertForm() {
                                 <RadioField
                                     id="radio-full"
                                     value="full"
-                                    label={store.isSameLocalDay ? "All day" : "Entire days"}
+                                    label={store.isSameLocalDay ? "Full day" : "All days"}
                                 />
                                 <RadioField
                                     id="radio-custom"
@@ -170,19 +170,19 @@ function UpsertForm() {
                             </RadioGroup>
                             {store.startDate.value && store.endDate.value && !store.isFullDate && (<div className="grid grid-cols-2 gap-4">
                                 <TimeField
-                                    label="Start Time"
+                                    label="From Time"
                                     field={store.startTime}
                                 />
                                 <TimeField
-                                    label="End Time"
+                                    label="To Time"
                                     field={store.endTime}
                                 />
                             </div>)}
                         </div>
                         <TextAreaField
-                            label="Notes"
+                            label="Additional Notes (Optional)"
                             field={store.notes}
-                            placeholder="Enter additional notes"
+                            placeholder="Add any additional information"
                             rows={2}
                         />
                     </>);

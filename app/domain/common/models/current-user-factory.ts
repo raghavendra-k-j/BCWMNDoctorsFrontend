@@ -1,7 +1,7 @@
 import type { JsonObject } from "@/core/types/json";
 import { UserType } from "./user-type";
 import { PatientUser } from "./patient-user";
-import { AdminUser } from "./admin-user";
+import { StaffUser } from "./staff-user";
 import type { CurrentUser } from "./current-user";
 
 export function buildCurrentUserFromJson(json: JsonObject) {
@@ -9,8 +9,8 @@ export function buildCurrentUserFromJson(json: JsonObject) {
     if (userType.isPatient) {
         return PatientUser.fromJson(json);
     }
-    else if (userType.isAdmin) {
-        return AdminUser.fromJson(json);
+    else if (userType.isStaff) {
+        return StaffUser.fromJson(json);
     }
     else {
         throw new Error(`Unsupported user type: ${userType}`);
@@ -26,8 +26,8 @@ export function buildJsonFromCurrentUser(user: CurrentUser): JsonObject {
         const patient = user as PatientUser;
         json.fullName = patient.fullName;
     }
-    else if (user.userType.isAdmin) {
-        const admin = user as AdminUser;
+    else if (user.userType.isStaff) {
+        const admin = user as StaffUser;
         json.email = admin.email;
         json.firstName = admin.firstName;
         json.lastName = admin.lastName;

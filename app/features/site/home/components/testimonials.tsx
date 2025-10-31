@@ -1,10 +1,12 @@
-import React from "react";
 import { Star } from "lucide-react";
-import { SectionHeader } from "./section-header";
+import React from "react";
+import { useTranslation } from "react-i18next";
 import { useSiteHomeStore } from "../context";
+import { SectionHeader } from "./section-header";
 
 export function Testimonials() {
   const store = useSiteHomeStore();
+  const { t } = useTranslation('site');
   const [avatarErrors, setAvatarErrors] = React.useState<Record<string, boolean>>({});
   const [expandedItems, setExpandedItems] = React.useState<Record<string, boolean>>({});
 
@@ -25,9 +27,8 @@ export function Testimonials() {
       <Star
         key={i}
         size={14}
-        className={`${
-          i < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-        }`}
+        className={`${i < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+          }`}
       />
     ));
   };
@@ -43,21 +44,21 @@ export function Testimonials() {
       <div className="container mx-auto px-4">
         <SectionHeader
           badgeIcon={Star}
-          badgeText="Patient Reviews"
+          badgeText={t('testimonials_badge_text')}
           badgeBgGradient="from-yellow-100 to-amber-100"
           badgeTextColor="text-amber-800"
           badgeBorderColor="border-yellow-200"
           badgeIconColor="text-yellow-600"
-          title="What Our Patients Say"
-          subtitle="Real stories. Real care."
+          title={t('testimonials_title')}
+          subtitle={t('testimonials_subtitle')}
         />
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {items.map((t, index) => (
-            <div key={t.name} className="relative">
+          {items.map((testimonial, index) => (
+            <div key={testimonial.name} className="relative">
               {/* Notebook page title */}
               <div className="text-center mb-2">
                 <span className="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-medium rounded-full border border-yellow-200">
-                  Patient Story #{index + 1}
+                  {t('testimonials_patient_story', { number: index + 1 })}
                 </span>
               </div>
               {/* Notebook paper */}
@@ -72,35 +73,35 @@ export function Testimonials() {
                 {/* Content */}
                 <div className="relative z-10 flex-1 flex flex-col">
                   <div className="flex items-center gap-1 mb-3">
-                    {renderStars(t.rating)}
+                    {renderStars(testimonial.rating)}
                   </div>
                   <blockquote className="text-slate-800 leading-relaxed mb-4 text-sm relative flex-1" style={{ fontFamily: 'cursive' }}>
                     <span className="absolute -top-2 -left-2 text-lg text-yellow-600 font-serif">"</span>
-                    {expandedItems[t.name] ? t.text : truncateText(t.text)}
+                    {expandedItems[testimonial.name] ? testimonial.text : truncateText(testimonial.text)}
                     <span className="absolute -bottom-2 -right-2 text-lg text-yellow-600 font-serif">"</span>
                   </blockquote>
-                  {t.text.length > 150 && (
+                  {testimonial.text.length > 150 && (
                     <button
-                      onClick={() => toggleExpanded(t.name)}
+                      onClick={() => toggleExpanded(testimonial.name)}
                       className="text-yellow-600 hover:text-yellow-700 text-sm font-medium mb-3 self-start"
                     >
-                      {expandedItems[t.name] ? "Read Less" : "Read More"}
+                      {expandedItems[testimonial.name] ? t('testimonials_read_less') : t('testimonials_read_more')}
                     </button>
                   )}
                   <div className="flex items-center gap-3 pt-3 border-t border-yellow-200 mt-auto">
                     <div className="relative">
                       <img
-                        src={t.img}
-                        alt={`${t.name} avatar`}
-                        className={`h-10 w-10 rounded-full object-cover ring-2 ring-yellow-200 ${avatarErrors[t.name] ? 'bg-neutral-200' : ''}`}
+                        src={testimonial.img}
+                        alt={`${testimonial.name} avatar`}
+                        className={`h-10 w-10 rounded-full object-cover ring-2 ring-yellow-200 ${avatarErrors[testimonial.name] ? 'bg-neutral-200' : ''}`}
                         loading="lazy"
-                        onError={() => handleAvatarError(t.name)}
-                        onLoad={() => handleAvatarLoad(t.name)}
+                        onError={() => handleAvatarError(testimonial.name)}
+                        onLoad={() => handleAvatarLoad(testimonial.name)}
                       />
                     </div>
                     <div>
-                      <figcaption className="font-semibold text-slate-900 text-sm">{t.name}</figcaption>
-                      <div className="text-xs text-yellow-700">Verified Patient</div>
+                      <figcaption className="font-semibold text-slate-900 text-sm">{testimonial.name}</figcaption>
+                      <div className="text-xs text-yellow-700">{t('testimonials_verified_patient')}</div>
                     </div>
                   </div>
                 </div>
@@ -113,8 +114,7 @@ export function Testimonials() {
             <div className="flex items-center gap-1">
               {renderStars(5)}
             </div>
-            <span className="font-medium">4.9/5</span>
-            <span>from 500+ reviews</span>
+            <span className="font-medium">{t('testimonials_rating_summary', { rating: '4.9', count: 500 })}</span>
           </div>
         </div>
       </div>

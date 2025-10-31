@@ -1,6 +1,28 @@
-import type { SmsTemplate } from "@/domain/sms/models/sms-template";
+import type { SmsTemplate } from "../models/sms-template";
 
-// Static lists
+// Mock database
+const MOCK_SMS_TEMPLATES: Record<string, SmsTemplate> = {
+  "1": {
+    id: "1",
+    useCase: { value: "appointment_reminder", label: "Appointment Reminder" },
+    status: { value: "active", label: "Active" },
+    message: "Reminder: Your appointment is scheduled for tomorrow at 10 AM.",
+    variables: "{{name}}, {{date}}",
+    updatedAt: "2025-10-10",
+    //updatedBy: "Admin",
+  },
+  "2": {
+    id: "2",
+    useCase: { value: "payment_confirmation", label: "Payment Confirmation" },
+    status: { value: "inactive", label: "Inactive" },
+    message: "Thank you for joining our event. We hope to see you again!",
+    variables: "{{user_name}}",
+    updatedAt: "2025-10-14",
+    //updatedBy: "John Doe",
+  },
+};
+
+// ✅ Static lists inside service
 export const SmsUseCases = [
   { value: "appointment_reminder", label: "Appointment Reminder" },
   { value: "payment_confirmation", label: "Payment Confirmation" },
@@ -9,32 +31,41 @@ export const SmsUseCases = [
 ];
 
 export const SmsStatuses = [
-  { label: "Active", value: "active" },
-  { label: "Inactive", value: "inactive" },
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" },
 ];
 
 export class SmsTemplateService {
   async fetchTemplates(): Promise<SmsTemplate[]> {
-    await new Promise((res) => setTimeout(res, 400)); // simulate API
+    await new Promise((res) => setTimeout(res, 400));
+    return Object.values(MOCK_SMS_TEMPLATES);
+  }
 
-    return [
-      {
-        id: 1,
-        useCase: SmsUseCases[0],
-        message: "Welcome to our service!",
-        status: SmsStatuses[0],
-        updatedAt: "2025-10-10",
-        updatedBy: "Admin",
-      },
-      {
-        id: 2,
-        useCase: SmsUseCases[2],
-        message: "Your Bible class starts at 10 AM tomorrow.",
-        status: SmsStatuses[1],
-        updatedAt: "2025-10-14",
-        updatedBy: "John Doe",
-      },
-    ];
+  async getSmsTemplate(id: string): Promise<SmsTemplate> {
+    await new Promise((res) => setTimeout(res, 300));
+    const template = MOCK_SMS_TEMPLATES[id];
+    if (!template) throw new Error(`SMS template with id ${id} not found`);
+    return template;
+  }
+
+  async createSmsTemplate(data: SmsTemplate) {
+    await new Promise((res) => setTimeout(res, 300));
+    const id = String(Math.floor(Math.random() * 1000));
+    MOCK_SMS_TEMPLATES[id] = { ...data, id };
+    return MOCK_SMS_TEMPLATES[id];
+  }
+
+  async updateSmsTemplate(id: string, data: SmsTemplate) {
+    await new Promise((res) => setTimeout(res, 300));
+    MOCK_SMS_TEMPLATES[id] = { ...data, id };
+    return MOCK_SMS_TEMPLATES[id];
+  }
+
+  async checkUseCaseExists(useCase: string): Promise<boolean> {
+    await new Promise((res) => setTimeout(res, 200));
+    return Object.values(MOCK_SMS_TEMPLATES).some(
+      (t) => t.useCase.value.toLowerCase() === useCase.toLowerCase()
+    );
   }
 
   async fetchUseCases() {

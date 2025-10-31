@@ -1,54 +1,74 @@
-// features/admin/whatsapp-templates/WhatsappMessageCreate.tsx
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
-import { Eye,ChevronDown } from "lucide-react";
-import { WhatsappCreateStore } from "./whatsapptemplatecreate_store";
-import { WhatsappCreateContext } from "./whatsapptemplatecreate_context";
+import { Eye, MessageSquare, MessagesSquare } from "lucide-react";
+import { WhatsappTemplateCreateStore } from "./whatsapptemplatecreate_store";
+import { WhatsappTemplateCreateContext } from "./whatsapptemplatecreate_context";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import { Textarea } from "@/ui/components/textarea";
 import { Label } from "@/ui/components/label";
 import { SaveButton } from "@/features/shared/components/button/save-button";
-import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import {
+  AdminPageHeaderBar,
+  AdminTitleGroup,
+} from "@/features/shared/components/admin-containers/admin-page-header-container";
+import {
+  AdminPageCrumb,
+  AdminPageCrumbSeparator,
+} from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/ui/components/dropdown-menu";
-import {
-  WhatsappUseCases,
-  WhatsappStatuses,
-} from "@/domain/whatsapp/models/whatsapp-model";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/components/select/select";
+import { adminNotificationswhattsappTemplatesRoute } from "@/features/shared/routes/admin-routes";
 
-export default function WhatsappMessageCreate() {
+export default function WhatsappTemplateCreate() {
   const navigate = useNavigate();
-  const store = React.useMemo(() => new WhatsappCreateStore(), []);
+  const store = React.useMemo(() => new WhatsappTemplateCreateStore(), []);
+
+  const [useCases, setUseCases] = React.useState<{ label: string; value: string }[]>([]);
+  const [statuses, setStatuses] = React.useState<{ label: string; value: string }[]>([]);
+
+  React.useEffect(() => {
+    store.fetchUseCases().then(setUseCases);
+    store.fetchStatuses().then(setStatuses);
+  }, [store]);
 
   return (
-    <WhatsappCreateContext.Provider value={store}>
+    <WhatsappTemplateCreateContext.Provider value={store}>
       <Observer>
         {() => (
           <form
-            onSubmit={async (e) => {
+            onSubmit={(e) => {
               e.preventDefault();
-              const success = await store.save();
-              if (success)
-                navigate("/notification-settings/whatsapp/templates");
+              store.handleSubmit(() => navigate(adminNotificationswhattsappTemplatesRoute));
             }}
             className="h-full flex flex-col w-full"
           >
-            <AdminHeaderContainer>
-              <AdminPageTitle title="New WhatsApp Template" />
+            {/* Header */}
+            <AdminPageHeaderBar>
+              <AdminTitleGroup>
+                <AdminPageCrumb
+                  title="WhatsApp Templates"
+                  variant="inactive"
+                  to={adminNotificationswhattsappTemplatesRoute}
+                  icon={MessagesSquare}
+                />
+                <AdminPageCrumbSeparator />
+                <AdminPageCrumb title="New Template" variant="active" icon={MessageSquare} />
+              </AdminTitleGroup>
+
               <div className="flex items-center gap-3">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => {
-                    if (store.validateForm?.()) store.previewTemplate();
+                    if (store.validateForm()) store.togglePreview(true);
                   }}
                   disabled={store.isLoading}
                 >
@@ -62,120 +82,98 @@ export default function WhatsappMessageCreate() {
                   disabled={store.isLoading}
                 />
               </div>
-            </AdminHeaderContainer>
+            </AdminPageHeaderBar>
 
+            {/* Scrollable Content */}
             <AdminScrollableContainer className="flex-1 p-6">
               <div className="bg-surface shadow-sm rounded-lg p-6 space-y-6 w-full">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Use Case */}
-                  <div>
-                    <Label>
-                      Use Case <span className="text-destructive">*</span>
-                    </Label>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="w-full justify-between"
+                  <div className="space-y-2">
+                    <Label>Use Case <span className="text-destructive">*</span></Label>
+                    <Observer>
+                      {() => (
+                        <Select
+                          value={store.formData.useCase?.value || ""}
+                          onValueChange={(value) => {
+                            const selected = useCases.find((uc) => uc.value === value);
+                            if (selected) store.setField("useCase", selected);
+                          }}
                         >
-                          {store.useCase
-                            ? WhatsappUseCases.find(
-                                (uc) => uc.value === store.useCase
-                              )?.label
-                            : "Select use case"}
-                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        {WhatsappUseCases.map((uc) => (
-                          <DropdownMenuItem
-                            key={uc.value}
-                            onClick={() => store.setField("useCase", uc.value)}
-                          >
-                            {uc.label}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select use case" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {useCases.map((uc) => (
+                              <SelectItem key={uc.value} value={uc.value}>
+                                {uc.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </Observer>
                     {store.errors.useCase && (
-                      <p className="text-sm text-destructive mt-1">
-                        {store.errors.useCase}
-                      </p>
+                      <p className="text-sm text-destructive mt-1">{store.errors.useCase}</p>
                     )}
                   </div>
 
                   {/* Status */}
-                  <div>
-                    <Label>
-                      Status <span className="text-destructive">*</span>
-                    </Label>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="w-full justify-between"
+                  <div className="space-y-2">
+                    <Label>Status <span className="text-destructive">*</span></Label>
+                    <Observer>
+                      {() => (
+                        <Select
+                          value={store.formData.status?.value || ""}
+                          onValueChange={(value) => {
+                            const selected = statuses.find((s) => s.value === value);
+                            if (selected) store.setField("status", selected);
+                          }}
                         >
-                          {store.status
-                            ? WhatsappStatuses.find(
-                                (s) => s.value === store.status
-                              )?.label
-                            : "Select status"}
-                            <ChevronDown className="w-4 h-4 ml-2 opacity-60" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        {WhatsappStatuses.map((s) => (
-                          <DropdownMenuItem
-                            key={s.value}
-                            onClick={() => store.setField("status", s.value)}
-                          >
-                            {s.label}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {statuses.map((s) => (
+                              <SelectItem key={s.value} value={s.value}>
+                                {s.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </Observer>
                     {store.errors.status && (
-                      <p className="text-sm text-destructive mt-1">
-                        {store.errors.status}
-                      </p>
+                      <p className="text-sm text-destructive mt-1">{store.errors.status}</p>
                     )}
                   </div>
                 </div>
 
                 {/* Variables */}
-                <div>
+                <div className="space-y-2">
                   <Label>Variables</Label>
                   <Input
+                    type="text"
                     name="customVariables"
-                    value={store.customVariables}
-                    onChange={(e) =>
-                      store.setField("customVariables", e.target.value)
-                    }
+                    value={store.formData.customVariables || ""}
+                    onChange={(e) => store.setField("customVariables", e.target.value)}
                     placeholder="Enter variables like {{name}}, {{date}} separated by commas"
                   />
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Example: {"{{patient_name}}, {{appointment_date}}"}
-                  </p>
                 </div>
 
                 {/* Message */}
-                <div>
-                  <Label>
-                    Message <span className="text-destructive">*</span>
-                  </Label>
+                <div className="space-y-2">
+                  <Label>Message <span className="text-destructive">*</span></Label>
                   <Textarea
                     name="message"
-                    value={store.message}
+                    value={store.formData.message || ""}
                     onChange={(e) => store.setField("message", e.target.value)}
-                    onBlur={(e) => store.blurField("message", e.target.value)}
+                    onBlur={() => store.setTouched("message")}
                     placeholder="Enter WhatsApp message"
+                    className="min-h-32"
                   />
                   {store.errors.message && (
-                    <p className="text-sm text-destructive mt-1">
-                      {store.errors.message}
-                    </p>
+                    <p className="text-sm text-destructive mt-1">{store.errors.message}</p>
                   )}
                 </div>
               </div>
@@ -187,10 +185,10 @@ export default function WhatsappMessageCreate() {
                 <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-5xl">
                   <h2 className="text-lg font-semibold mb-3">WhatsApp Preview</h2>
                   <div className="text-gray-700 whitespace-pre-wrap border p-4 rounded-md bg-gray-50">
-                    {store.message}
+                    {store.formData.message}
                   </div>
                   <div className="mt-6 flex justify-end">
-                    <Button onClick={() => store.closePreview()} variant="outline">
+                    <Button onClick={() => store.togglePreview(false)} variant="outline">
                       Close
                     </Button>
                   </div>
@@ -200,6 +198,6 @@ export default function WhatsappMessageCreate() {
           </form>
         )}
       </Observer>
-    </WhatsappCreateContext.Provider>
+    </WhatsappTemplateCreateContext.Provider>
   );
 }

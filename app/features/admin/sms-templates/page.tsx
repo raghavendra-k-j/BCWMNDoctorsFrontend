@@ -14,6 +14,8 @@ import { SmsTemplateContext, useSmsTemplateStore } from "./context";
 import { SmsTemplateStore } from "./store";
 import { Header } from "./header";
 import { useNavigate } from "react-router-dom";
+import { formatDate } from "@/core/utils/date-fmt";
+
 
 export async function loader() {
   return {};
@@ -55,7 +57,7 @@ function TemplatesTable() {
 
   const columns = useMemo(
     () => [
-      { id: "id", headerRenderFn: () => "ID", cellRenderFn: (t: any) => `#${t.id}` },
+      
       {
         id: "useCase",
         headerRenderFn: () => "Use Case",
@@ -75,7 +77,7 @@ function TemplatesTable() {
         id: "updatedAt",
         headerRenderFn: () => "Last Modified",
         cellRenderFn: (t: any) => (
-          <TwoColCell primaryText={t.updatedAt} secondaryText={`by ${t.updatedBy}`} />
+          <TwoColCell primaryText={formatDate(t.updatedAt)}  />
         ),
       },
       {

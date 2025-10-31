@@ -99,13 +99,10 @@ export function validateUserRegistrationNo(value: string): string | null {
 
     return null;
 }
+export function validateUserCareerStartDate(value: Date | null, isEdit: boolean = false, previousDate?: Date): string | null {
+    if (value === null) return null;
 
-export function validateUserCareerStartDate(value: string, isEdit: boolean = false, previousDate?: Date): string | null {
-    const trimmed = value.trim();
-
-    if (trimmed.length === 0) return null;
-
-    const date = new Date(trimmed);
+    const date = value;
     if (isNaN(date.getTime())) return 'Career Start Date must be a valid date';
 
     // Use previous date as reference if editing and previous date is provided

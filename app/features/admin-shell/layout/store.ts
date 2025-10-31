@@ -1,4 +1,4 @@
-import type { AdminUser } from "@/domain/common/models/admin-user";
+import type { StaffUser } from "@/domain/common/models/staff-user";
 import { action, makeObservable, observable } from "mobx";
 import type { NavigateFunction } from "react-router";
 import type { SessionStore } from "../../session/store";
@@ -25,8 +25,8 @@ export class AdminLayoutStore {
         });
     }
 
-    get user(): AdminUser {
-        return this.sessionStore.currentUser as AdminUser;
+    get user(): StaffUser {
+        return this.sessionStore.currentUser as StaffUser;
     }
 
     openDrawer() {

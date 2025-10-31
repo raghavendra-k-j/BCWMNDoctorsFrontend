@@ -1,20 +1,16 @@
 import { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
-import { QueryFacilityUnavailabilityReq, QueryFacilityUnavailabilityRes } from "@/domain/availability/models/query-facility-unavailability-models";
-import { sampleFacilityAvailabilities } from "@/fakedb/facility-unavailability";
-import { PageInfo } from "@/domain/common/models/page-info";
 import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
-import { DoctorUnavailability } from "@/domain/availability/models/doctor-unavailability";
-import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/upsert-facility-unavailability-models";
-import { QueryDoctorUnavailabilityReq, QueryDoctorUnavailabilityRes } from "@/domain/availability/models/query-doctor-unavailability-models";
-import { UpsertDoctorUnavailabilityReq } from "@/domain/availability/models/upsert-doctor-unavailability-models";
-import { sampleDoctorUnavailabilities } from "@/fakedb/doctor-unavailability";
-import { sampleUserAvailabilities } from "@/fakedb/user-availability";
-import { QueryAvailabilityRes, type QueryAvailabilityReq } from "@/domain/usermgmt/models/query-availability-models";
-import { sampleUserNonWorkingDays } from "@/fakedb/user-non-working-days";
-import { NonWorkingDayItem, QueryNonWorkingDaysRes, type NonWorkingDayId, type QueryNonWorkingDaysReq } from "@/domain/usermgmt/models/non-working-day-models";
+import { QueryFacilityUnavailabilityReq, QueryFacilityUnavailabilityRes } from "@/domain/availability/models/query-facility-unavailability-models";
 import { QueryWorkingScheduleTemplatesReq, QueryWorkingScheduleTemplatesRes, WorkingScheduleTemplateWithWindows } from "@/domain/availability/models/query-working-schedule-templates-models";
+import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/upsert-facility-unavailability-models";
 import { UpsertWorkingScheduleTemplateReq } from "@/domain/availability/models/upsert-working-schedule-templates-models";
+import { PageInfo } from "@/domain/common/models/page-info";
+import { NonWorkingDayItem, QueryNonWorkingDaysRes, type NonWorkingDayId, type QueryNonWorkingDaysReq } from "@/domain/usermgmt/models/non-working-day-models";
+import { QueryAvailabilityRes, type QueryAvailabilityReq } from "@/domain/usermgmt/models/query-availability-models";
+import { sampleFacilityAvailabilities } from "@/fakedb/facility-unavailability";
+import { sampleUserAvailabilities } from "@/fakedb/user-availability";
+import { sampleUserNonWorkingDays } from "@/fakedb/user-non-working-days";
 import { sampleWorkingScheduleTemplates, sampleWorkingScheduleWindows } from "@/fakedb/working-schedule-templates";
 
 export async function queryFacilityUnavailabilities(req: QueryFacilityUnavailabilityReq): Promise<ResEither<AppError, QueryFacilityUnavailabilityRes>> {
@@ -258,66 +254,6 @@ export async function upsertWorkingScheduleTemplate(req: UpsertWorkingScheduleTe
     try {
         // For fake implementation, just return the id or generate a new one
         const id = req.id ?? Math.max(...sampleWorkingScheduleTemplates.map(item => item.id)) + 1;
-        return ResEither.data(id);
-    }
-    catch (error) {
-        const apiError = AppError.fromAny(error);
-        return ResEither.error(apiError);
-    }
-}
-
-// Doctor Unavailability Services
-export async function queryDoctorUnavailabilities(req: QueryDoctorUnavailabilityReq): Promise<ResEither<AppError, QueryDoctorUnavailabilityRes>> {
-    try {
-        let data = [...sampleDoctorUnavailabilities];
-
-        if (req.searchQuery) {
-            const query = req.searchQuery.toLowerCase();
-            data = data.filter(item => item.reason?.toLowerCase().includes(query));
-        }
-
-        const totalItems = data.length;
-        const startIndex = (req.page - 1) * req.pageSize;
-        const endIndex = Math.min(startIndex + req.pageSize, totalItems);
-        const items = data.slice(startIndex, endIndex);
-
-        const pageInfo = new PageInfo({
-            totalItems,
-            pageSize: req.pageSize,
-            currentPage: req.page
-        });
-
-        const res = new QueryDoctorUnavailabilityRes({
-            items,
-            pageInfo
-        });
-
-        return ResEither.data(res);
-    }
-    catch (error) {
-        const apiError = AppError.fromAny(error);
-        return ResEither.error(apiError);
-    }
-}
-
-export async function getDoctorUnavailabilityById(id: number): Promise<ResEither<AppError, DoctorUnavailability>> {
-    try {
-        const item = sampleDoctorUnavailabilities.find((item: DoctorUnavailability) => item.id === id);
-        if (!item) {
-            return ResEither.error(new AppError({ message: "Not Found", description: "Doctor unavailability not found", code: "404" }));
-        }
-        return ResEither.data(item);
-    }
-    catch (error) {
-        const apiError = AppError.fromAny(error);
-        return ResEither.error(apiError);
-    }
-}
-
-export async function upsertDoctorUnavailability(req: UpsertDoctorUnavailabilityReq): Promise<ResEither<AppError, number>> {
-    try {
-        // For fake implementation, just return the id or generate a new one
-        const id = req.id ?? Math.max(...sampleDoctorUnavailabilities.map((item: DoctorUnavailability) => item.id)) + 1;
         return ResEither.data(id);
     }
     catch (error) {

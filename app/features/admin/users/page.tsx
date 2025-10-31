@@ -13,10 +13,11 @@ import { Edit, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
-import { TwoColCell } from "../../shared/components/table-cells/two-col-cell";
+import { useTranslation } from 'react-i18next';
 import { AdminUsersListContext, useAdminUsersListStore } from "./context";
 import { Header } from "./header";
 import { AdminUsersListStore } from "./store";
+
 
 export default function AdminUsersListPage() {
     const storeRef = useRef<AdminUsersListStore | null>(null);
@@ -26,10 +27,12 @@ export default function AdminUsersListPage() {
             navigate: navigate,
         });
     }
-    return (<AdminUsersListContext.Provider value={storeRef.current}>
+    return (
+    <AdminUsersListContext.Provider value={storeRef.current}>
         <PageInner />
     </AdminUsersListContext.Provider>);
 }
+
 
 function PageInner() {
     const store = useAdminUsersListStore();
@@ -38,7 +41,8 @@ function PageInner() {
         store.loadUsersList();
     }, [store.role, store.status, store.currentPage, store.searchQuery]);
 
-    return (<AdminFixedMain>
+    return (
+    <AdminFixedMain>
         <Header />
         <AdminDataTableContainer>
             <UsersTable />
@@ -46,70 +50,83 @@ function PageInner() {
     </AdminFixedMain>);
 }
 
-
 function UsersTable() {
     const store = useAdminUsersListStore();
+    const { t } = useTranslation('usermgmt');
+
     const columns = useMemo<ColumnDef<UserListItem>[]>(() => [
         {
             id: "id",
-            headerRenderFn: () => "ID",
+            headerRenderFn: () => t('users_list_column_id'),
             cellRenderFn: (user) => formatUserId(user.id),
-            hidden: true,
+            hidden: false,
+            width: { kind: "flex", min: 60 }, // Flexible for internal display
         },
         {
             id: "name",
-            headerRenderFn: () => "Name",
-            cellRenderFn: (user) => (<AdminUserTableCell
-                id={user.id}
-                name={user.fullName}
-                onClick={() => store.navigateToUserDetail(user.id)}
-                secondaryText={`@${user.username}`}
-                profileUrl={user.profileUrl || undefined}
-            />),
-        },
-        {
-            id: "contact",
-            headerRenderFn: () => "Contact",
+            headerRenderFn: () => t('users_list_column_name'),
             cellRenderFn: (user) => (
-                <TwoColCell
-                    primaryText={user.email}
-                    secondaryText={user.phone?.formatted}
+                <AdminUserTableCell
+                    id={user.id}
+                    name={user.fullName}
+                    onClick={() => store.navigateToUserDetail(user.id)}
+                    profileUrl={user.profileUrl || undefined}
                 />
             ),
+            width: { kind: "flex", min: 220 },
+        },
+        {
+            id: "username",
+            headerRenderFn: () => t('users_list_column_username'),
+            cellRenderFn: (user) => user.username,
+            width: { kind: "flex", min: 140 },
+            hidden: true,
+        },
+        {
+            id: "email",
+            headerRenderFn: () => t('users_list_column_email'),
+            cellRenderFn: (user) => user.email,
+            width: { kind: "flex", min: 200 },
+        },
+        {
+            id: "phone",
+            headerRenderFn: () => t('users_list_column_phone'),
+            cellRenderFn: (user) => user.phone?.formatted,
+            width: { kind: "flex", min: 120 }, // Flexible but enough for phone formatting
         },
         {
             id: "role",
-            headerRenderFn: () => "Role",
+            headerRenderFn: () => t('users_list_column_role'),
             cellRenderFn: (user) => user.role.name,
-            width: { kind: "fixed", value: 150, min: 150 },
+            width: { kind: "flex", min: 110 }, // Short, but keep flex for future role names
         },
         {
             id: "status",
-            headerRenderFn: () => "Status",
+            headerRenderFn: () => t('users_list_column_status'),
             cellRenderFn: (user) => (<UserStatusBadge status={user.status} />),
-            width: { kind: "fixed", value: 100, min: 100 },
+            width: { kind: "flex", min: 100 },
         },
         {
             id: "createdAt",
-            headerRenderFn: () => "Created Date",
+            headerRenderFn: () => t('users_list_column_created_date'),
             cellRenderFn: (user) => formatDate(user.createdAt),
-            width: { kind: "fixed", value: 110, min: 110 },
+            width: { kind: "flex", min: 120 }, // Flex for different date formats
         },
         {
             id: "actions",
-            headerRenderFn: () => "Actions",
+            headerRenderFn: () => t('users_list_column_actions'),
             cellRenderFn: (user) => (
                 <ActionCell
                     actions={[
                         {
-                            label: "View",
+                            label: t('users_list_action_view'),
                             icon: Edit,
                             onClick: (e) => {
                                 store.navigateToUserDetail(user.id);
                             }
                         },
                         {
-                            label: "Delete",
+                            label: t('users_list_action_delete'),
                             icon: Trash2,
                             onClick: (e) => {
                                 console.log("Delete action clicked for user:", user.id);
@@ -119,9 +136,11 @@ function UsersTable() {
                     ]}
                 />
             ),
-            width: { kind: "fixed", value: 80, min: 80 },
+            width: { kind: "fixed", value: 80 },
+            sticky: "right",
         },
-    ], []);
+    ], [t, store]);
+
     return (
         <>
             <DataTable
@@ -146,7 +165,7 @@ function UsersTable() {
                 }}
                 emptyRenderFn={() => (
                     <DataTableEmpty
-                        description="No users found"
+                        description={t('users_list_no_users_found')}
                     />
                 )}
                 onRowClick={(item) => {

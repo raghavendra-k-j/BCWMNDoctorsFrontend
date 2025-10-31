@@ -110,7 +110,7 @@ function AppointmentDetailsCard() {
                 {/* Patient Information */}
                 <PatientInfoCompact
                     id={selectedPatient.id}
-                    fullName={selectedPatient.fullName}
+                    name={selectedPatient.fullName}
                     phone={selectedPatient.phone}
                     email={selectedPatient.email}
                 />

@@ -26,7 +26,7 @@ export abstract class CurrentUser {
     }
 
     get isAdmin(): boolean {
-        return this.userType === UserType.ADMIN;
+        return this.userType === UserType.STAFF;
     }
 
     get isPatient(): boolean {

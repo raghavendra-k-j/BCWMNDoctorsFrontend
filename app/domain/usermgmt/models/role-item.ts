@@ -1,9 +1,9 @@
 import type { JsonObject } from "@/core/types/json";
-import { UserRoleType } from "@/domain/common/models/user-role-type";
+import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 
 export type RoleItemProps = {
     id: number;
-    type: UserRoleType;
+    type: StaffRoleType;
     name: string;
     createdAt: Date;
 }
@@ -11,7 +11,7 @@ export type RoleItemProps = {
 export class RoleItem {
 
     public readonly id: number;
-    public readonly type: UserRoleType;
+    public readonly type: StaffRoleType;
     public readonly name: string
     public readonly createdAt: Date;
 
@@ -25,7 +25,7 @@ export class RoleItem {
     static fromJson(json: JsonObject): RoleItem {
         return new RoleItem({
             id: json.id,
-            type: UserRoleType.fromValue(json.type),
+            type: StaffRoleType.fromValue(json.type),
             name: json.name,
             createdAt: new Date(json.createdAt),
         });

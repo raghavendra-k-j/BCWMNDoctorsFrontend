@@ -16,7 +16,7 @@ export class UpsertUserReq {
     public readonly speciality: string | null;
     public readonly qualification: string | null;
     public readonly registrationNo: string | null;
-    public readonly careerStartDate: string | null;
+    public readonly careerStartDate: Date | null;
 
     constructor({
         userId,
@@ -45,7 +45,7 @@ export class UpsertUserReq {
         speciality: string | null;
         qualification: string | null;
         registrationNo: string | null;
-        careerStartDate: string | null;
+        careerStartDate: Date | null;
     }) {
         this.userId = userId;
         this.firstName = firstName;
@@ -68,13 +68,13 @@ export class UpsertUserReq {
             lastName: this.lastName,
             username: this.username,
             email: this.email,
-            phone: this.phone?.value || null,
+            phone: this.phone ? this.phone.value : null,
             gender: this.gender.value,
             roleId: this.roleId,
             speciality: this.speciality,
             qualification: this.qualification,
             registrationNo: this.registrationNo,
-            careerStartDate: this.careerStartDate
+            careerStartDate: this.careerStartDate ? this.careerStartDate.toISOString().split('T')[0] : null
         };
         if (this.userId !== null) {
             json.userId = this.userId;

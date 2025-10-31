@@ -1,9 +1,9 @@
 export interface Doctor {
   name: string;
-  profile_url: string;
-  image_url: string;
+  profileUrl: string;
+  imageUrl: string;
   qualification: string;
-  category: string;
+  specialization: string | null;
 }
 
 export interface ContactInfo {

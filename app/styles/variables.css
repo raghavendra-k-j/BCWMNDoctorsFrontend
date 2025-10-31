@@ -1,21 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
-
 /* Tailwind Sematic Tokens */
 @theme {
   --font-sans: "DM Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-
-  /* Royal Blue Colors */
-  --color-royal-blue-50: #f0f5fe;
-  --color-royal-blue-100: #dee8fb;
-  --color-royal-blue-200: #c4d8f9;
-  --color-royal-blue-300: #9bbef5;
-  --color-royal-blue-400: #6c9cee;
-  --color-royal-blue-500: #4a79e7;
-  --color-royal-blue-600: #3e63dd;
-  --color-royal-blue-700: #2c48c9;
-  --color-royal-blue-800: #293ca4;
-  --color-royal-blue-900: #273781;
-  --color-royal-blue-950: #1c244f;
 
   /* Gigas Colors */
   --color-gigas-50: #f0f2fd;
@@ -99,7 +84,7 @@
   --color-neutral-950: var(--color-gray-950);
   --color-neutral: var(--color-gray-500);
 
-  --color-background: #f9fafb;
+  --color-background: #f3f4f6;
   --color-surface: #ffffff;
   /* --color-surface: #fafbfc; */
 

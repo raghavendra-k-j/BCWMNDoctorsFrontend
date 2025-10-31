@@ -1,125 +1,165 @@
-// features/admin/whatsapp-templates/whatsapptemplateedit_store.ts
 import { makeAutoObservable, runInAction } from "mobx";
 import { toast } from "sonner";
-import {
-  getWhatsappTemplate,
-  updateWhatsappTemplate,
-} from "@/domain/whatsapp/services/whatsapp-create-edit-service";
-import type { WhatsappTemplate } from "@/domain/whatsapp/models/whatsapp-model";
+import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
+import { WhatsappTemplateService } from "@/domain/whatsapp/services/whatsapp-message-service";
+import type { WhatsappTemplate } from "@/domain/whatsapp/models/whatsapp-message";
 
-export class WhatsappEditStore {
+interface FormErrors {
+  useCase?: string;
+  status?: string;
+  message?: string;
+}
+
+export class WhatsappTemplateEditStore {
   id: string | null = null;
-  useCase = "";
-  status = "";
-  message = "";
-  customVariables = "";
+  formData: Partial<WhatsappTemplate> = {
+    useCase: undefined,
+    status: undefined,
+    message: "",
+    customVariables: "",
+  };
+
+  errors: FormErrors = {};
   isLoading = false;
+  isSaving = false;
   isPreviewOpen = false;
-  errors: Record<string, string> = {};
+  touched = {
+    useCase: false,
+    status: false,
+    message: false,
+  };
+
+  service = new WhatsappTemplateService();
 
   constructor(id: string | null) {
     makeAutoObservable(this);
     this.id = id;
   }
 
-  /** Load existing WhatsApp template data */
-  async loadTemplate() {
-    if (!this.id) return;
-    this.isLoading = true;
-    try {
-      const data = await getWhatsappTemplate(this.id);
-      runInAction(() => {
-        this.useCase = data.useCase || "";
-        this.status = data.status || "";
-        this.message = data.message || "";
-        this.customVariables = data.customVariables || "";
-      });
-    } catch (err) {
-      toast.error("Failed to load template");
-    } finally {
-      runInAction(() => (this.isLoading = false));
+  setField(name: keyof typeof this.formData, value: any) {
+    this.formData[name] = value;
+
+    if (this.touched[name as keyof typeof this.touched]) {
+      this.errors[name as keyof FormErrors] = this.validateField(name, value);
     }
+
+    logger.info("WhatsApp edit field updated", { field: name, value });
   }
 
-  /** Set field value directly */
-  setField(name: string, value: string) {
-    (this as any)[name] = value;
+  setTouched(name: keyof typeof this.touched) {
+    this.touched[name] = true;
+    const value = this.formData[name];
+    this.errors[name as keyof FormErrors] = this.validateField(name, value);
   }
 
-  /** Validate individual fields */
-  validateField(name: string, value: string): string {
+  validateField(name: keyof typeof this.formData, value: any): string {
     switch (name) {
       case "useCase":
         return !value ? "Use case is required" : "";
       case "status":
         return !value ? "Status is required" : "";
       case "message":
-        if (!value.trim()) return "Message is required";
-        if (value.trim().length < 5)
-          return "Message must be at least 5 characters";
+        if (!value?.trim()) return "Message is required";
+        if (value.trim().length < 3)
+          return "Message must be at least 3 characters";
         return "";
       default:
         return "";
     }
   }
 
-  /** Validate all fields before submission */
   validateForm(): boolean {
-    const newErrors: Record<string, string> = {
-      useCase: this.validateField("useCase", this.useCase),
-      status: this.validateField("status", this.status),
-      message: this.validateField("message", this.message),
+    const newErrors: FormErrors = {
+      useCase: this.validateField("useCase", this.formData.useCase),
+      status: this.validateField("status", this.formData.status),
+      message: this.validateField("message", this.formData.message),
     };
-    runInAction(() => (this.errors = newErrors));
-    return !Object.values(newErrors).some((e) => e);
+    this.errors = newErrors;
+    const isValid = !Object.values(newErrors).some((e) => e);
+
+    if (!isValid) {
+      logger.warn("WhatsApp edit form validation failed", { errors: newErrors });
+    }
+
+    return isValid;
   }
 
-  /** Field blur handler */
-  blurField(name: string, value: string) {
-    const error = this.validateField(name, value);
+  async loadTemplate() {
+    if (!this.id) return;
     runInAction(() => {
-      if (error) this.errors[name] = error;
-      else delete this.errors[name];
+      this.isLoading = true;
     });
-  }
 
-  /** Save template changes */
-  async save(): Promise<boolean> {
-    if (!this.id) return false;
-    if (!this.validateForm()) {
-      toast.error("Please fix validation errors before submitting");
-      return false;
-    }
-
-    this.isLoading = true;
     try {
-      const payload: WhatsappTemplate = {
-        useCase: this.useCase,
-        status: this.status,
-        message: this.message,
-        customVariables: this.customVariables,
-      };
-      await updateWhatsappTemplate(this.id, payload);
-      toast.success("Template updated successfully");
-      return true;
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update template");
-      return false;
+      const data = await this.service.getWhatsappTemplate(this.id);
+      runInAction(() => {
+        this.formData = {
+          useCase: data.useCase,
+          status: data.status,
+          message: data.message,
+          customVariables: data.customVariables,
+        };
+      });
+      logger.info("Loaded WhatsApp template successfully", { id: this.id });
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      toast.error("Failed to load WhatsApp template");
+      logger.error("Failed to load WhatsApp template", appError);
     } finally {
-      runInAction(() => (this.isLoading = false));
+      runInAction(() => {
+        this.isLoading = false;
+      });
     }
   }
 
-  previewTemplate(): boolean {
+  async handleSubmit(onSuccess: () => void) {
+    if (!this.id) return;
+
+    runInAction(() => {
+      this.touched = { useCase: true, status: true, message: true };
+    });
+
     if (!this.validateForm()) {
-      toast.error("Please fix validation errors before previewing");
-      return false;
+      toast.error("Please fix validation errors before saving");
+      return;
     }
-    this.isPreviewOpen = true;
-    return true;
+
+    runInAction(() => {
+      this.isSaving = true;
+    });
+
+    try {
+      logger.info("Updating WhatsApp template", { id: this.id, data: this.formData });
+      await this.service.updateWhatsappTemplate(this.id, this.formData as WhatsappTemplate);
+
+      toast.success("WhatsApp template updated successfully");
+      logger.info("WhatsApp template updated successfully", { id: this.id });
+      onSuccess();
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      logger.error("Failed to update WhatsApp template", appError);
+      toast.error(appError.message || "Failed to update WhatsApp template");
+    } finally {
+      runInAction(() => {
+        this.isSaving = false;
+      });
+    }
   }
 
-  closePreview() {
-    this.isPreviewOpen = false;
+  togglePreview(open?: boolean) {
+    const newState = open !== undefined ? open : !this.isPreviewOpen;
+    runInAction(() => {
+      this.isPreviewOpen = newState;
+    });
+    logger.info("Preview toggled", { isPreviewOpen: newState });
+  }
+
+  async fetchUseCases() {
+    return this.service.fetchUseCases();
+  }
+
+  async fetchStatuses() {
+    return this.service.fetchStatuses();
   }
 }

@@ -16,8 +16,14 @@ export class Gender {
         Gender.MALE, Gender.FEMALE, Gender.OTHER
     ];
 
+    private static readonly _genders = new Map<string, Gender>([
+        [Gender.MALE.value, Gender.MALE],
+        [Gender.FEMALE.value, Gender.FEMALE],
+        [Gender.OTHER.value, Gender.OTHER],
+    ]);
+
     static fromValue(value: string): Gender {
-        const gender = Object.values(this).find(g => g.value === value);
+        const gender = this._genders.get(value);
         if (!gender) {
             throw new Error(`Invalid Gender value: ${value}`);
         }

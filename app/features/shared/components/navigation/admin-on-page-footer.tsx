@@ -4,7 +4,12 @@ import { ButtonGroup } from "@/ui/components/button-group";
 import { cn } from "@/ui/utils/cn";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 
-interface AdminOnPageFooterProps {
+/* 
+A Easy to use wrapper around the pagination, range and page number views for admin data lists.
+Provides: Pagination, Range Info and Page Number display.
+*/
+
+interface AdminDataListFooterProps {
     currentPage: number;
     totalItems: number;
     onPageChange: (page: number) => void;
@@ -12,7 +17,7 @@ interface AdminOnPageFooterProps {
     containerClassName?: string;
 }
 
-export function AdminOnPageFooter(props: AdminOnPageFooterProps) {
+export function AdminDataListFooter(props: AdminDataListFooterProps) {
     const pageSize = props.pageSize;
     const totalPages = calculateTotalPages({ totalItems: props.totalItems, pageSize });
     const { startItem, endItem } = calculatePaginationRange({
@@ -20,9 +25,6 @@ export function AdminOnPageFooter(props: AdminOnPageFooterProps) {
         pageSize,
         totalItems: props.totalItems,
     });
-    if (totalPages <= 1) {
-        return null;
-    }
     return (
         <div className={cn("flex items-center px-6 py-2 border-t border-default bg-surface justify-between", props.containerClassName)}>
             <RangeInfoView

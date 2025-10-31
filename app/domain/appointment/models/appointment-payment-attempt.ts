@@ -4,45 +4,60 @@ import { PaymentAttemptStatus } from "../../payments/models/payment-attempt-stat
 import { PaymentMethodBase } from "@/domain/payments/models/payment-method-base";
 
 export type AppointmentPaymentAttemptProps = {
-    id: number;
+    id: string;
     amount: Amount;
-    createdAt: Date;
+    attemptedAt: Date;
     status: PaymentAttemptStatus;
     paymentMethod: PaymentMethodBase;
+    transactionId: string | null;
+    completedAt: Date | null;
+    failureReason?: string;
 };
 
 export class AppointmentPaymentAttempt {
-    public readonly id: number;
+    public readonly id: string;
     public readonly amount: Amount;
-    public readonly createdAt: Date;
+    public readonly attemptedAt: Date;
     public readonly status: PaymentAttemptStatus;
     public readonly paymentMethod: PaymentMethodBase;
+    public readonly transactionId: string | null;
+    public readonly completedAt: Date | null;
+    public readonly failureReason?: string;
 
     constructor(props: AppointmentPaymentAttemptProps) {
         this.id = props.id;
         this.amount = props.amount;
-        this.createdAt = props.createdAt;
+        this.attemptedAt = props.attemptedAt;
         this.status = props.status;
         this.paymentMethod = props.paymentMethod;
+        this.transactionId = props.transactionId;
+        this.completedAt = props.completedAt;
+        this.failureReason = props.failureReason;
     }
 
     static fromJson(json: JsonObject): AppointmentPaymentAttempt {
         return new AppointmentPaymentAttempt({
             id: json.id,
-            amount: Amount.fromJson(json.amount),
-            createdAt: new Date(json.createdAt),
+            amount: Amount.fromValue(json.amount),
+            attemptedAt: new Date(json.attemptedAt),
             status: PaymentAttemptStatus.fromValue(json.status),
-            paymentMethod: PaymentMethodBase.fromJson(json.paymentMethod),
+            paymentMethod: new PaymentMethodBase({ name: json.paymentMethod }),
+            transactionId: json.transactionId,
+            completedAt: json.completedAt ? new Date(json.completedAt) : null,
+            failureReason: json.failureReason,
         });
     }
 
     toJson(): JsonObject {
         return {
             id: this.id,
-            amount: this.amount.toJson(),
-            createdAt: this.createdAt.toISOString(),
+            amount: this.amount.value,
+            attemptedAt: this.attemptedAt.toISOString(),
             status: this.status.value,
-            paymentMethod: this.paymentMethod.toJson(),
+            paymentMethod: this.paymentMethod.name,
+            transactionId: this.transactionId,
+            completedAt: this.completedAt?.toISOString() || null,
+            failureReason: this.failureReason,
         };
     }
 }

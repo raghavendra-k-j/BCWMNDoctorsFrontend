@@ -1,13 +1,11 @@
-// domain/notification-medium/models/notification-medium-model.ts
-
-export type NotificationMediumType = "email" | "sms" | "whatsapp" | "push";
+export type NotificationMediumType = "email" | "sms" | "whatsapp" | "inAppPush";
 
 export interface NotificationUseCaseItem {
   label: string;
   email: boolean;
   sms: boolean;
   whatsapp: boolean;
-  push: boolean;
+  inAppPush: boolean;
 }
 
 // This type represents a paginated API response

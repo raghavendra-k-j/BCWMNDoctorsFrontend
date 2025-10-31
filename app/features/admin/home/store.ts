@@ -1,5 +1,5 @@
 import { makeObservable, observable, computed, action } from "mobx";
-import type { AdminUser } from "@/domain/common/models/admin-user";
+import type { StaffUser } from "@/domain/common/models/staff-user";
 
 export interface AppointmentSummary {
     id: string;
@@ -82,8 +82,8 @@ export class AdminHomeStore {
         this.loadDashboardData();
     }
 
-    get user(): AdminUser {
-        return this.sessionStore.currentUser as AdminUser;
+    get user(): StaffUser {
+        return this.sessionStore.currentUser as StaffUser;
     }
 
     get isDoctor(): boolean {

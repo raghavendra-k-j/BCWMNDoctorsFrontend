@@ -9,7 +9,7 @@ import { AdminDataTableContainer } from "@/features/shared/components/admin-cont
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { Checkbox } from "@/ui/components/checkbox";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
-import { ActionCell } from "@/features/shared/components/table-cells/action-cell"; // import ActionCell
+import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import type { ActionCellItem } from "@/features/shared/components/table-cells/action-cell";
 import {
   useNotificationMediumSettingStore,
@@ -23,7 +23,7 @@ import type {
 import AddNotificationUseCase from "./addnotificationusecase";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
 
-const ALL_MEDIUMS: NotificationMediumType[] = ["email", "sms", "whatsapp", "push"];
+const ALL_MEDIUMS: NotificationMediumType[] = ["email", "sms", "whatsapp", "inAppPush"];
 
 export default function NotificationMediumSettings() {
   const storeRef = useRef<NotificationMediumSettingStore | null>(null);
@@ -41,9 +41,7 @@ export default function NotificationMediumSettings() {
 
 function Container() {
   const [showAddForm, setShowAddForm] = useState(false);
-  // when editing, keep the whole item so AddNotificationUseCase can prefill values
   const [editingItem, setEditingItem] = useState<NotificationUseCaseItem | null>(null);
-
   const store = useNotificationMediumSettingStore();
 
   const onCancelAddEdit = () => {
@@ -52,7 +50,6 @@ function Container() {
   };
 
   const onEdit = (label: string) => {
-    // find the item in store and open the add/edit form with initial values
     const item = store.useCases.find((uc) => uc.label === label) ?? null;
     if (!item) return;
     setEditingItem(item);
@@ -61,7 +58,7 @@ function Container() {
 
   const onDelete = (label: string) => {
     if (confirm("Are you sure you want to delete this use case?")) {
-      store.useCases = store.useCases.filter((uc) => uc.label !== label);
+      store.deleteUseCase(label);
     }
   };
 
@@ -73,9 +70,7 @@ function Container() {
         direction="right"
         open={showAddForm}
         onOpenChange={(isOpen) => {
-          if (!isOpen) {
-            onCancelAddEdit();
-          }
+          if (!isOpen) onCancelAddEdit();
         }}
       >
         <DrawerContent>
@@ -97,9 +92,7 @@ function PageInner({
 }) {
   const store = useNotificationMediumSettingStore();
 
-  // track which row is allowed to be edited inline (only that row's checkboxes become enabled)
   const [editEnabledLabel, setEditEnabledLabel] = useState<string | null>(null);
-  // staged edits for the row currently in edit mode. keyed by medium name
   const [stagedRow, setStagedRow] = useState<Record<string, boolean> | null>(null);
 
   useEffect(() => {
@@ -109,46 +102,33 @@ function PageInner({
   const columns = useMemo<ColumnDef<NotificationUseCaseItem>[]>(() => {
     const mediumColumns = ALL_MEDIUMS.map<ColumnDef<NotificationUseCaseItem>>((medium) => ({
       id: medium,
-      headerRenderFn: () => medium.toUpperCase(),
-      width: { kind: "fixed", value: 100, min: 100 },
+      headerRenderFn: () => (medium === "inAppPush" ? "IN-APP PUSH" : medium.toUpperCase()),
+      width: { kind: "fixed", value: 120, min: 100 },
       cellRenderFn: (item) => {
-        // when a row is in edit mode use stagedRow values, otherwise use store
-        const isChecked = editEnabledLabel === item.label && stagedRow
-          ? Boolean(stagedRow[medium])
-          : store.isMediumEnabled(item.label, medium);
-        // Debug: log the computed checked state for each cell so we can trace incorrect ticks
-        // This will show up in the browser console during runtime
-        // eslint-disable-next-line no-console
-        console.debug("NotificationMedium cell", { label: item.label, medium, isChecked });
+        const isChecked =
+          editEnabledLabel === item.label && stagedRow
+            ? Boolean(stagedRow[medium])
+            : store.isMediumEnabled(item.label, medium);
+
         return (
           <Checkbox
-            // give each checkbox a stable unique key to avoid possible DOM reuse issues
             key={`${item.label}-${medium}`}
             checked={isChecked}
             onCheckedChange={(checked) => {
-              // only allow toggling when this row is enabled for edit
               if (editEnabledLabel !== item.label) return;
-              // update stagedRow
               setStagedRow((prev) => ({ ...(prev ?? {}), [medium]: !!checked }));
             }}
-            // disable the checkbox unless this row has edit enabled
             disabled={editEnabledLabel !== item.label}
-            // data attribute for quick inspection in DOM
-            data-checked={String(isChecked)}
-            data-edit-enabled={String(editEnabledLabel === item.label)}
           />
         );
       },
     }));
 
-    // Actions column with ActionCell component like EmailTemplateSettings
     const actionsColumn: ColumnDef<NotificationUseCaseItem> = {
       id: "actions",
       headerRenderFn: () => "Actions",
-      width: { kind: "fixed", value: 180, min: 120 },
+      width: { kind: "fixed", value: 200, min: 120 },
       cellRenderFn: (item) => {
-        // when this row is being edited, render inline Save/Cancel buttons so the user
-        // can see the actions immediately without opening the action popover
         if (editEnabledLabel === item.label) {
           return (
             <div className="flex items-center gap-2">
@@ -160,7 +140,7 @@ function PageInner({
                     email: !!stagedRow.email,
                     sms: !!stagedRow.sms,
                     whatsapp: !!stagedRow.whatsapp,
-                    push: !!stagedRow.push,
+                    inAppPush: !!stagedRow.inAppPush,
                   });
                   setEditEnabledLabel(null);
                   setStagedRow(null);
@@ -180,22 +160,14 @@ function PageInner({
                 Cancel
               </Button>
 
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => onDeleteClick(item.label)}
-              >
+              <Button variant="destructive" size="sm" onClick={() => onDeleteClick(item.label)}>
                 Delete
               </Button>
             </div>
           );
         }
 
-        return (
-          <ActionCell
-            actions={[...getDefaultRowActions(item)]}
-          />
-        );
+        return <ActionCell actions={[...getDefaultRowActions(item)]} />;
       },
     };
 
@@ -211,16 +183,12 @@ function PageInner({
     ];
   }, [store, onEditClick, onDeleteClick, editEnabledLabel, stagedRow]);
 
-  // create actions for each row; extracted so we can include Save/Cancel when editing
   function getDefaultRowActions(item: NotificationUseCaseItem): ActionCellItem[] {
     const baseActions: ActionCellItem[] = [
       {
         label: "Edit",
         icon: Edit,
-        onClick: () => {
-          // open the add/edit form in the container with this item's label
-          onEditClick(item.label);
-        },
+        onClick: () => onEditClick(item.label),
       },
       {
         label: "Delete",
@@ -230,20 +198,17 @@ function PageInner({
       },
     ];
 
-  // if this row is currently being edited inline, add Save and Cancel actions
-  // (preserved for any other UI that enables inline editing)
-  if (editEnabledLabel === item.label) {
+    if (editEnabledLabel === item.label) {
       baseActions.unshift(
         {
           label: "Save",
           onClick: () => {
             if (!stagedRow) return;
-            // persist stagedRow to store
             store.updateUseCase(item.label, {
               email: !!stagedRow.email,
               sms: !!stagedRow.sms,
               whatsapp: !!stagedRow.whatsapp,
-              push: !!stagedRow.push,
+              inAppPush: !!stagedRow.inAppPush,
             });
             setEditEnabledLabel(null);
             setStagedRow(null);
@@ -252,7 +217,6 @@ function PageInner({
         {
           label: "Cancel",
           onClick: () => {
-            // discard staged changes
             setEditEnabledLabel(null);
             setStagedRow(null);
           },
@@ -271,6 +235,7 @@ function PageInner({
           <Button onClick={onAddClick}>Add</Button>
         </div>
       </AdminHeaderContainer>
+
       <AdminDataTableContainer>
         <Observer>
           {() => (

@@ -1,3 +1,4 @@
+import { differenceInYears } from 'date-fns';
 import type { Time } from "../types/time";
 
 export function timeToMinuteOfDay(time: Time): number {
@@ -15,7 +16,5 @@ export function getDurationBetweenMinutes(startMinutes: number, endMinutes: numb
 }
 
 export function calculateAge(date: Date): number {
-    const diff = Date.now() - date.getTime();
-    const ageDate = new Date(diff);
-    return Math.abs(ageDate.getUTCFullYear() - 1970);
+    return differenceInYears(new Date(), date);
 }

@@ -9,6 +9,7 @@ import { useNavigate } from "react-router";
 import { useSessionStore } from "../context";
 import { forwardRef } from "react";
 import type { ButtonHTMLAttributes } from "react";
+import type { CurrentUser } from "@/domain/common/models/current-user";
 
 const UserProfileTrigger = forwardRef<HTMLButtonElement, { user: any; isDarkBg: boolean } & ButtonHTMLAttributes<HTMLButtonElement>>(({ user, isDarkBg, ...props }, ref) => {
     return (
@@ -37,7 +38,7 @@ const UserProfileTrigger = forwardRef<HTMLButtonElement, { user: any; isDarkBg: 
 });
 UserProfileTrigger.displayName = "UserProfileTrigger";
 
-function UserProfilePopoverContent({ user, onLogout }: { user: any; onLogout: () => void }) {
+function UserProfilePopoverContent({ user, onLogout }: { user: CurrentUser; onLogout: () => void }) {
     const sessionStore = useSessionStore();
     return (
         <>
@@ -61,7 +62,7 @@ function UserProfilePopoverContent({ user, onLogout }: { user: any; onLogout: ()
                 </div>
             </div>
 
-            {user.userType.isAdmin && (
+            {user.userType.isStaff && (
                 <div className="px-3 py-2 border-b border-secondary">
                     <div className="text-sm text-text-secondary font-medium flex items-center justify-between">
                         Role:
@@ -121,5 +122,5 @@ export function AppBarUserProfile({ isDarkBg = false }: { isDarkBg?: boolean }) 
     }
     return <AppbarUserProfileAvatar isDarkBg={isDarkBg} />;
 }
-export { navigateToChangePassword };
+
 

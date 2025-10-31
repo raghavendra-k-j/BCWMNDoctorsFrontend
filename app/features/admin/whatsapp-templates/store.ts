@@ -1,8 +1,9 @@
-import { makeAutoObservable } from "mobx";
+import { makeAutoObservable, runInAction } from "mobx";
 import { AppError } from "@/core/error/app-error";
-import type { WhatsappMessage } from "@/domain/whatsapp/models/whatsapp-message";
+import { logger } from "@/core/utils/logger";
+import type { WhatsappTemplate } from "@/domain/whatsapp/models/whatsapp-message";
 import {
-  WhatsappMessageService,
+  WhatsappTemplateService,
   WhatsappUseCases,
   WhatsappStatuses,
 } from "@/domain/whatsapp/services/whatsapp-message-service";
@@ -11,80 +12,77 @@ import {
   adminNotificationsWhatsappTemplatesEditRoute,
 } from "@/features/shared/routes/admin-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
+import { DataState } from "@/ui/utils/data-state";
 
-export class WhatsappMessageStore {
-  private service = new WhatsappMessageService();
+export class WhatsappTemplateStore {
+  private service = new WhatsappTemplateService();
   private navigate: (path: string) => void;
 
-  messagesList: WhatsappMessage[] = [];
+  templatesList: WhatsappTemplate[] = [];
   useCase: { label: string; value: string } | null = null;
   status: { label: string; value: string } | null = null;
   searchQuery = "";
   currentPage = 1;
   pageSize = 10;
 
-  messageListState = {
-    isInit: false,
-    isLoading: false,
-    isLoaded: false,
-    isError: false,
-    error: null as AppError | null,
-  };
+  templateListState = DataState.init<WhatsappTemplate[]>();
 
   constructor(navigate?: (path: string) => void) {
     makeAutoObservable(this);
-    // Provide a safe default no-op navigate so the store can be constructed
-    // without a router in tests or other environments.
     this.navigate = navigate || (() => {});
   }
 
-  async loadMessagesList() {
+  async loadTemplatesList() {
+    runInAction(() => {
+      this.templateListState = DataState.loading();
+    });
+
     try {
-      this.messageListState.isLoading = true;
-      this.messageListState.isError = false;
-
-      const result = await this.service.fetchMessages();
-      if (result.isError()) throw result.getError();
-
-      let data = result.getData() || [];
+      const templates = await this.service.fetchTemplates();
+      let data = templates;
 
       if (this.useCase?.value) {
-        data = data.filter((m) => m.useCase?.value === this.useCase?.value);
+        data = data.filter((t) => t.useCase?.value === this.useCase?.value);
       }
 
       if (this.status?.value) {
-        data = data.filter((m) => m.status?.value === this.status?.value);
+        data = data.filter((t) => t.status?.value === this.status?.value);
       }
 
       if (this.searchQuery) {
-        data = data.filter((m) =>
-          m.message.toLowerCase().includes(this.searchQuery.toLowerCase())
+        data = data.filter((t) =>
+          t.message.toLowerCase().includes(this.searchQuery.toLowerCase())
         );
       }
 
-      this.messagesList = data;
-      this.messageListState.isLoaded = true;
-    } catch (e) {
-      this.messageListState.isError = true;
-      this.messageListState.error = AppError.fromAny(e);
-    } finally {
-      this.messageListState.isLoading = false;
+      runInAction(() => {
+        this.templatesList = data;
+        this.templateListState = DataState.data(data);
+      });
+
+      logger.info("WhatsApp templates loaded successfully", { count: data.length });
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      logger.error("Failed to load WhatsApp templates", error);
+      runInAction(() => {
+        this.templateListState = DataState.error(appError);
+      });
     }
   }
 
   changeSearchQuery(query: string) {
     this.searchQuery = query;
-    this.loadMessagesList();
+    this.loadTemplatesList();
   }
 
   changeUseCase(useCase: { label: string; value: string } | null) {
     this.useCase = useCase;
-    this.loadMessagesList();
+    this.loadTemplatesList();
   }
 
   changeStatus(status: { label: string; value: string } | null) {
     this.status = status;
-    this.loadMessagesList();
+    this.loadTemplatesList();
   }
 
   changePage(page: number) {
@@ -95,12 +93,11 @@ export class WhatsappMessageStore {
     this.pageSize = size;
   }
 
-  // ✅ Updated navigation methods using route constants and injected navigation
-  navigateToCreateMessage() {
+  navigateToCreateTemplate() {
     this.navigate(adminNotificationsWhatsappTemplatesNewRoute);
   }
 
-  navigateToEditMessage(id: number) {
+  navigateToEditTemplate(id: string | number) {
     this.navigate(
       replaceRouteParams(adminNotificationsWhatsappTemplatesEditRoute, {
         templateId: id.toString(),
@@ -109,5 +106,4 @@ export class WhatsappMessageStore {
   }
 }
 
-// ✅ Re-export for Header & Filters
 export { WhatsappUseCases, WhatsappStatuses };

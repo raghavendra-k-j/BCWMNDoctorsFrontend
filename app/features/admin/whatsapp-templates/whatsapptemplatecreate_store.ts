@@ -1,15 +1,25 @@
-// features/admin/whatsapp-templates/whatsappcreate_store.ts
 import { makeAutoObservable, runInAction } from "mobx";
 import { toast } from "sonner";
-import { createWhatsappTemplate } from "@/domain/whatsapp/services/whatsapp-create-edit-service";
-import type { WhatsappTemplate } from "@/domain/whatsapp/models/whatsapp-model";
+import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
+import type { WhatsappTemplate } from "@/domain/whatsapp/models/whatsapp-message";
+import { WhatsappTemplateService } from "@/domain/whatsapp/services/whatsapp-message-service";
 
-export class WhatsappCreateStore {
-  useCase = "";
-  status = "";
-  message = "";
-  customVariables = "";
-  errors: Record<string, string> = {};
+interface FormErrors {
+  useCase?: string;
+  status?: string;
+  message?: string;
+}
+
+export class WhatsappTemplateCreateStore {
+  formData: Partial<WhatsappTemplate> = {
+    useCase: undefined,
+    status: undefined,
+    message: "",
+    customVariables: "",
+  };
+
+  errors: FormErrors = {};
   touched = {
     useCase: false,
     status: false,
@@ -18,30 +28,33 @@ export class WhatsappCreateStore {
   isLoading = false;
   isPreviewOpen = false;
 
+  service = new WhatsappTemplateService();
+
   constructor() {
     makeAutoObservable(this);
   }
 
-  setField(name: string, value: string) {
-    (this as any)[name] = value;
+  setField(name: keyof typeof this.formData, value: any) {
+    this.formData[name] = value;
     if (this.touched[name as keyof typeof this.touched]) {
-      this.errors[name] = this.validateField(name, value);
+      this.errors[name as keyof FormErrors] = this.validateField(name, value);
     }
   }
 
-  blurField(name: string, value: string) {
-    this.touched[name as keyof typeof this.touched] = true;
-    this.errors[name] = this.validateField(name, value);
+  setTouched(name: keyof typeof this.touched) {
+    this.touched[name] = true;
+    const value = this.formData[name];
+    this.errors[name as keyof FormErrors] = this.validateField(name, value);
   }
 
-  validateField(name: string, value: string): string {
+  validateField(name: keyof typeof this.formData, value: any): string {
     switch (name) {
       case "useCase":
         return !value ? "Use case is required" : "";
       case "status":
         return !value ? "Status is required" : "";
       case "message":
-        if (!value.trim()) return "Message is required";
+        if (!value?.trim()) return "Message is required";
         if (value.trim().length < 5) return "Message must be at least 5 characters";
         return "";
       default:
@@ -50,52 +63,77 @@ export class WhatsappCreateStore {
   }
 
   validateForm(): boolean {
-    const newErrors: Record<string, string> = {
-      useCase: this.validateField("useCase", this.useCase),
-      status: this.validateField("status", this.status),
-      message: this.validateField("message", this.message),
+    const newErrors: FormErrors = {
+      useCase: this.validateField("useCase", this.formData.useCase),
+      status: this.validateField("status", this.formData.status),
+      message: this.validateField("message", this.formData.message),
     };
-    runInAction(() => (this.errors = newErrors));
-    return !Object.values(newErrors).some((e) => e);
+    this.errors = newErrors;
+    const isValid = !Object.values(newErrors).some((e) => e);
+    if (!isValid) logger.warn("WhatsApp template form validation failed", { errors: newErrors });
+    return isValid;
   }
 
-  async save(): Promise<boolean> {
-    this.touched = { useCase: true, status: true, message: true };
+  async handleSubmit(onSuccess: () => void) {
+    runInAction(() => {
+      this.touched = { useCase: true, status: true, message: true };
+    });
+
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before submitting");
-      return false;
+      return;
     }
 
-    this.isLoading = true;
+    if (this.formData.useCase) {
+      const exists = await this.service.checkUseCaseExists(this.formData.useCase.value);
+      if (exists) {
+        runInAction(() => {
+          this.errors.useCase = "A template with this use case already exists";
+        });
+        toast.error("A template with this use case already exists");
+        return;
+      }
+    }
+
+    runInAction(() => {
+      this.isLoading = true;
+    });
+
     try {
-      const payload: WhatsappTemplate = {
-        useCase: this.useCase,
-        status: this.status,
-        message: this.message,
-        customVariables: this.customVariables,
-      };
-      await createWhatsappTemplate(payload);
-      toast.success("WhatsApp message template created");
-      return true;
-    } catch (err: any) {
-      toast.error(err.message || "Failed to create template");
-      return false;
+      logger.info("Creating WhatsApp template", { data: this.formData });
+      await this.service.createWhatsappTemplate(this.formData as WhatsappTemplate);
+
+      toast.success("WhatsApp message template created successfully");
+
+      runInAction(() => {
+        this.formData = { useCase: undefined, status: undefined, message: "", customVariables: "" };
+        this.errors = {};
+        this.touched = { useCase: false, status: false, message: false };
+      });
+
+      onSuccess();
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      toast.error(appError.message || "Failed to create WhatsApp template");
+      logger.error("Failed to create WhatsApp template", appError);
     } finally {
-      runInAction(() => (this.isLoading = false));
+      runInAction(() => {
+        this.isLoading = false;
+      });
     }
   }
 
-  previewTemplate(): boolean {
-    this.touched = { useCase: true, status: true, message: true };
-    if (!this.validateForm()) {
-      toast.error("Please fix validation errors before previewing");
-      return false;
-    }
-    this.isPreviewOpen = true;
-    return true;
+  togglePreview(open?: boolean) {
+    runInAction(() => {
+      this.isPreviewOpen = open !== undefined ? open : !this.isPreviewOpen;
+    });
   }
 
-  closePreview() {
-    this.isPreviewOpen = false;
+  async fetchUseCases() {
+    return this.service.fetchUseCases();
+  }
+
+  async fetchStatuses() {
+    return this.service.fetchStatuses();
   }
 }

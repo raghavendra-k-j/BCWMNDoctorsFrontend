@@ -1,0 +1,33 @@
+<section id="about-aryamba">
+  <h2>About Aryamba</h2>
+  <p>
+    <strong>Aryamba</strong> stands at the forefront of women’s healthcare in Bengaluru, dedicated to supporting women through every phase of life—from adolescence to motherhood and beyond. Established by a team of highly qualified obstetricians, gynecologists, and maternal-fetal specialists, Aryamba is committed to advancing standards in maternity, gynecology, and reproductive medicine.
+  </p>
+  <p>
+    With a holistic approach, our center combines clinical expertise with empathy, empowering women to make informed choices about their health. Whether planning for pregnancy, seeking fertility guidance, or requiring expert care for high-risk conditions, our multidisciplinary team delivers evidence-based treatments tailored to each individual’s needs.
+  </p>
+  <p>
+    At Aryamba, we prioritize open conversations, confidentiality, and a nurturing environment where patients feel heard and supported. Our doctors bring years of experience from leading national and international institutions, ensuring world-class medical care using the latest diagnostics and therapies.
+  </p>
+  <p>
+    Beyond medical excellence, Aryamba is committed to education and community outreach. We regularly organize seminars, antenatal classes, and wellness programs to promote health awareness and empower women to take charge of their well-being.
+  </p>
+  <p>
+    Located in the heart of Basavanagudi, our facility is equipped with modern technology, comfortable consultation suites, and advanced diagnostic services—designed to provide a seamless, compassionate experience for every woman and family we serve.
+  </p>
+  <h3>Our Mission</h3>
+  <p>
+    To redefine women’s healthcare by blending professional expertise with genuine care and respect at every step, supporting women through life’s important milestones with integrity and compassion.
+  </p>
+  <h3>Why Choose Aryamba?</h3>
+  <ul>
+    <li>Collective experience of renowned specialists</li>
+    <li>Comprehensive spectrum of women’s health services</li>
+    <li>Personalized care plans and detailed follow-up</li>
+    <li>Emphasis on privacy, dignity, and patient education</li>
+    <li>State-of-the-art facilities in a welcoming setting</li>
+  </ul>
+  <p>
+    <strong>Join us at Aryamba—where your health, your choices, and your comfort come first.</strong>
+  </p>
+</section>

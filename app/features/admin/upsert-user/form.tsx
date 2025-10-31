@@ -9,6 +9,7 @@ import {
 } from "@/features/shared/components/card/detail-panel-card";
 import { ImageCropperDialog } from "@/features/shared/components/image-cropper";
 import { Button } from "@/ui/components/button";
+import { DateField } from "@/ui/components/date-field/date-field";
 import { SelectField } from "@/ui/components/select-field";
 import { TextField } from "@/ui/components/text-field";
 import { cn } from "@/ui/utils/cn";
@@ -220,13 +221,12 @@ function ProfessionalInformationView() {
                                 label="Registration Number"
                                 field={store.registrationNo}
                             />
-                            <TextField
+                            <DateField
                                 id="input-career-start-date"
                                 placeholder="Select career start date"
                                 className="col-span-4"
                                 label="Career Start Date"
                                 field={store.careerStartDate}
-                                type="date"
                             />
                             <TextField
                                 id="input-experience"
@@ -265,17 +265,17 @@ function ImageContainerView({ children }: { children: ReactNode }) {
                 <input {...getInputProps()} />
                 {children}
             </div>
-            <div className="flex flex-row gap-2">
+            <div className="flex flex-row gap-2 w-full">
                 <Observer>
                     {() => {
                         const hasPicture = store.currentProfileImageSrc !== null;
                         return (
                             <>
-                                <Button variant="outline" onClick={open} className={hasPicture ? "" : "w-full"}>
+                                <Button variant="outline" onClick={open} className="flex-1">
                                     {hasPicture ? "Change Picture" : "Choose Picture"}
                                 </Button>
                                 {hasPicture && (
-                                    <Button variant="destructive" onClick={() => store.handleRemovePicture()}>Remove Picture</Button>
+                                    <Button className="flex-1" variant="destructive" onClick={() => store.handleRemovePicture()}>Remove Picture</Button>
                                 )}
                             </>
                         );

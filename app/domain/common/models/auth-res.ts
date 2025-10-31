@@ -1,11 +1,11 @@
 import type { JsonObject } from "@/core/types/json";
-import { AdminUser } from "./admin-user";
+import { StaffUser } from "./staff-user";
 import { AuthToken } from "./auth-token";
 import type { CurrentUser } from "./current-user";
 import { PatientUser } from "./patient-user";
 import { UserType } from "./user-type";
-import { UserRoleBase } from "./user-role-base";
-import { UserRoleType } from "./user-role-type";
+import { StaffRoleBase } from "./staff-role-base";
+import { StaffRoleType } from "./staff-role-type";
 
 export class AuthRes {
     public readonly authToken: AuthToken;
@@ -24,7 +24,7 @@ export class AuthRes {
             user = PatientUser.fromJson(json.user);
         }
         else {
-            user = AdminUser.fromJson(json.user);
+            user = StaffUser.fromJson(json.user);
         }
         return new AuthRes({
             token: authToken,
@@ -36,18 +36,18 @@ export class AuthRes {
         const accessToken = json.access;
         const refreshToken = json.refresh;
         const authToken = new AuthToken({ accessToken, refreshToken });
-        const userType = UserType.ADMIN;
+        const userType = UserType.STAFF;
         const userId = json.user.id;
         const email = json.user.email;
         const firstName = json.user.first_name;
         const lastName = "";
         const roleName = json.user.role_name;
-        const role = new UserRoleBase({
+        const role = new StaffRoleBase({
             id: 1,
             name: roleName,
-            type: UserRoleType.fromValue(roleName)
+            type: StaffRoleType.fromValue(roleName)
         });
-        const user = new AdminUser({
+        const user = new StaffUser({
             id: userId,
             userType: userType,
             email: email,

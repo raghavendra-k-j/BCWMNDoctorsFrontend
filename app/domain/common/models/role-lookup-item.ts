@@ -1,13 +1,13 @@
 import type { JsonObject } from "@/core/types/json";
-import { UserRoleType } from "./user-role-type";
+import { StaffRoleType } from "./staff-role-type";
 
 export class RoleLookupItem {
 
     public readonly id: number;
-    public readonly type: UserRoleType;
+    public readonly type: StaffRoleType;
     public readonly name: string;
 
-    constructor({ id, type, name }: { id: number; type: UserRoleType; name: string; }) {
+    constructor({ id, type, name }: { id: number; type: StaffRoleType; name: string; }) {
         this.id = id;
         this.type = type;
         this.name = name;
@@ -16,7 +16,7 @@ export class RoleLookupItem {
     static fromJson(json: JsonObject): RoleLookupItem {
         return new RoleLookupItem({
             id: json.id,
-            type: UserRoleType.fromValue(json.type),
+            type: StaffRoleType.fromValue(json.type),
             name: json.name,
         });
     }

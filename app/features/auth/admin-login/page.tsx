@@ -1,16 +1,16 @@
-import { Button } from "@/ui/components/button/button";
-import { Checkbox } from "@/ui/components/checkbox/checkbox";
-import { Field, FieldLabel } from "@/ui/components/field/field";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/ui/components/input-group/input-group";
-import { Label } from "@/ui/components/label/label";
 import { getAdminHomePath } from "@/features/shared/utils/auth-nav-util";
 import {
     validate_login_identifier,
     validate_login_password,
 } from "@/features/shared/validations/auth-validations";
+import { Button } from "@/ui/components/button/button";
+import { Checkbox } from "@/ui/components/checkbox/checkbox";
+import { Field, FieldLabel } from "@/ui/components/field/field";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/ui/components/input-group/input-group";
+import { Label } from "@/ui/components/label/label";
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { useSessionStore } from "../../session/context";
@@ -34,9 +34,9 @@ function FormContent() {
         formState: { errors, isSubmitting },
     } = useForm<LoginFormValues>({
         defaultValues: {
-            identifier: store.identifier ?? "",
+            identifier: store.identifier,
             password: "",
-            rememberMe: store.rememberMe ?? false,
+            rememberMe: store.rememberMe,
         },
         mode: "onSubmit",
         reValidateMode: "onChange",

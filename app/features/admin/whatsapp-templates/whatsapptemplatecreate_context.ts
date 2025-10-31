@@ -1,13 +1,11 @@
-// features/admin/whatsapp-templates/whatsappcreate_context.ts
 import { createContext, useContext } from "react";
-import type { WhatsappCreateStore } from "./whatsapptemplatecreate_store";
+import { WhatsappTemplateCreateStore } from "./whatsapptemplatecreate_store";
 
-export const WhatsappCreateContext = createContext<WhatsappCreateStore | null>(null);
+export const WhatsappTemplateCreateContext = createContext<WhatsappTemplateCreateStore | null>(null);
 
-export function useWhatsappCreateContext(): WhatsappCreateStore {
-  const context = useContext(WhatsappCreateContext);
-  if (!context) {
-    throw new Error("useWhatsappCreateContext must be used within WhatsappCreateContext.Provider");
-  }
+export const useWhatsappTemplateCreateContext = (): WhatsappTemplateCreateStore => {
+  const context = useContext(WhatsappTemplateCreateContext);
+  if (!context)
+    throw new Error("useWhatsappTemplateCreateContext must be used within WhatsappTemplateCreateContext.Provider");
   return context;
-}
+};

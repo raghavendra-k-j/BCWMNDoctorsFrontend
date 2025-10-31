@@ -19,10 +19,10 @@ const SMSConfigurationForm: React.FC = observer(() => {
   };
 
   const formFields = [
-    { id: 'provider' as const, label: 'Provider', placeholder: 'e.g., Twilio' },
-    { id: 'apiKey' as const, label: 'API Key', placeholder: 'Your API key' },
-    { id: 'senderId' as const, label: 'Sender ID', placeholder: 'e.g., MYAPP' },
-    { id: 'phoneNumber' as const, label: 'Test Phone Number', placeholder: '+1234567890' },
+    { id: 'provider' as const, label: 'Provider', placeholder: 'Enter your SMS Provider name' },
+    { id: 'apiKey' as const, label: 'API Key', placeholder: 'Enter your API key' },
+    { id: 'senderId' as const, label: 'Sender ID', placeholder: 'Enter your sender ID' },
+    { id: 'phoneNumber' as const, label: 'Test Phone Number', placeholder: 'Enter your phone number' },
   ];
 
   return (

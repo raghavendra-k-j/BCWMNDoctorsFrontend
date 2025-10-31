@@ -5,7 +5,7 @@ import { PermissionBase } from "@/domain/common/models/permission-base";
 import { PermissionGroupBase } from "@/domain/common/models/permission-group-base";
 import { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { RolesLookupReq, RolesLookupRes } from "@/domain/common/models/roles-lookup-models";
-import { UserRoleType } from "@/domain/common/models/user-role-type";
+import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import { QueryRolesReq, QueryRolesRes } from "../models/query-roles-model";
 import { RoleDetail } from "../models/role-detail";
 import { RoleItem } from "../models/role-item";
@@ -13,37 +13,37 @@ import type { UpsertRoleReq } from "../models/upsert-role-models";
 
 function getDummyRoles(): RoleItem[] {
     const roleDefinitions = [
-        { name: "Admin", type: UserRoleType.ADMIN },
-        { name: "Doctor", type: UserRoleType.DOCTOR },
-        { name: "Nurse", type: UserRoleType.DOCTOR },
-        { name: "Receptionist", type: UserRoleType.FRONT_DESK },
-        { name: "Pharmacist", type: UserRoleType.DOCTOR },
-        { name: "Lab Technician", type: UserRoleType.DOCTOR },
-        { name: "Accountant", type: UserRoleType.FRONT_DESK },
-        { name: "HR Manager", type: UserRoleType.FRONT_DESK },
-        { name: "IT Support", type: UserRoleType.FRONT_DESK },
-        { name: "Cleaner", type: UserRoleType.FRONT_DESK },
-        { name: "Security", type: UserRoleType.FRONT_DESK },
-        { name: "Therapist", type: UserRoleType.DOCTOR },
-        { name: "Radiologist", type: UserRoleType.DOCTOR },
-        { name: "Surgeon", type: UserRoleType.DOCTOR },
-        { name: "Anesthetist", type: UserRoleType.DOCTOR },
-        { name: "Dietitian", type: UserRoleType.DOCTOR },
-        { name: "Paramedic", type: UserRoleType.DOCTOR },
-        { name: "Counselor", type: UserRoleType.FRONT_DESK },
-        { name: "Social Worker", type: UserRoleType.FRONT_DESK },
-        { name: "Medical Assistant", type: UserRoleType.DOCTOR },
-        { name: "Billing Specialist", type: UserRoleType.FRONT_DESK },
-        { name: "Case Manager", type: UserRoleType.FRONT_DESK },
-        { name: "Clinical Research Coordinator", type: UserRoleType.DOCTOR },
-        { name: "Health Information Technician", type: UserRoleType.FRONT_DESK },
-        { name: "Patient Advocate", type: UserRoleType.FRONT_DESK },
-        { name: "Quality Improvement Coordinator", type: UserRoleType.FRONT_DESK },
-        { name: "Infection Control Specialist", type: UserRoleType.DOCTOR },
-        { name: "Occupational Therapist", type: UserRoleType.DOCTOR },
-        { name: "Physical Therapist", type: UserRoleType.DOCTOR },
-        { name: "Speech Therapist", type: UserRoleType.DOCTOR },
-        { name: "Emergency Medical Technician", type: UserRoleType.DOCTOR }
+        { name: "Admin", type: StaffRoleType.ADMIN },
+        { name: "Doctor", type: StaffRoleType.DOCTOR },
+        { name: "Nurse", type: StaffRoleType.DOCTOR },
+        { name: "Receptionist", type: StaffRoleType.FRONT_DESK },
+        { name: "Pharmacist", type: StaffRoleType.DOCTOR },
+        { name: "Lab Technician", type: StaffRoleType.DOCTOR },
+        { name: "Accountant", type: StaffRoleType.FRONT_DESK },
+        { name: "HR Manager", type: StaffRoleType.FRONT_DESK },
+        { name: "IT Support", type: StaffRoleType.FRONT_DESK },
+        { name: "Cleaner", type: StaffRoleType.FRONT_DESK },
+        { name: "Security", type: StaffRoleType.FRONT_DESK },
+        { name: "Therapist", type: StaffRoleType.DOCTOR },
+        { name: "Radiologist", type: StaffRoleType.DOCTOR },
+        { name: "Surgeon", type: StaffRoleType.DOCTOR },
+        { name: "Anesthetist", type: StaffRoleType.DOCTOR },
+        { name: "Dietitian", type: StaffRoleType.DOCTOR },
+        { name: "Paramedic", type: StaffRoleType.DOCTOR },
+        { name: "Counselor", type: StaffRoleType.FRONT_DESK },
+        { name: "Social Worker", type: StaffRoleType.FRONT_DESK },
+        { name: "Medical Assistant", type: StaffRoleType.DOCTOR },
+        { name: "Billing Specialist", type: StaffRoleType.FRONT_DESK },
+        { name: "Case Manager", type: StaffRoleType.FRONT_DESK },
+        { name: "Clinical Research Coordinator", type: StaffRoleType.DOCTOR },
+        { name: "Health Information Technician", type: StaffRoleType.FRONT_DESK },
+        { name: "Patient Advocate", type: StaffRoleType.FRONT_DESK },
+        { name: "Quality Improvement Coordinator", type: StaffRoleType.FRONT_DESK },
+        { name: "Infection Control Specialist", type: StaffRoleType.DOCTOR },
+        { name: "Occupational Therapist", type: StaffRoleType.DOCTOR },
+        { name: "Physical Therapist", type: StaffRoleType.DOCTOR },
+        { name: "Speech Therapist", type: StaffRoleType.DOCTOR },
+        { name: "Emergency Medical Technician", type: StaffRoleType.DOCTOR }
     ];
     return roleDefinitions.map((def, index) => new RoleItem({
         id: index + 1,
@@ -178,7 +178,7 @@ export async function getRoleById(id: number): Promise<ResEither<AppError, RoleD
         await new Promise(resolve => setTimeout(resolve, 1000));
         const role = new RoleDetail({
             id,
-            type: UserRoleType.FRONT_DESK,
+            type: StaffRoleType.FRONT_DESK,
             name: `Role ${id}`,
             createdAt: new Date(`2025-09-${(id % 30) + 1}T10:00:00Z`),
             permissionIds: new Set(),
@@ -194,7 +194,7 @@ export async function getRoleById(id: number): Promise<ResEither<AppError, RoleD
 
 export async function lookupRoles(req: RolesLookupReq): Promise<ResEither<AppError, RolesLookupRes>> {
     try {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise(resolve => setTimeout(resolve, 300));
         const allRoles = getDummyRoles();
         let filteredRoles = allRoles;
         if (req.searchQuery) {

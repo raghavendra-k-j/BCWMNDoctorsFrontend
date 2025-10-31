@@ -1,0 +1,10 @@
+{
+  "id": 5,
+  "slug": "services",
+  "createdAt": "2023-01-01T00:00:00Z",
+  "creator": { "id": 1, "email": "admin@example.com", "firstName": "Admin", "lastName": "User" },
+  "updatedAt": "2023-01-01T00:00:00Z",
+  "updater": { "id": 1, "email": "admin@example.com", "firstName": "Admin", "lastName": "User" },
+  "title": "Our Services",
+  "subtitle": "Comprehensive healthcare services for women and families"
+}

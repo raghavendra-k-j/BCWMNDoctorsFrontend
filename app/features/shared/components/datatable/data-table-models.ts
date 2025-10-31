@@ -9,6 +9,7 @@ export type ColumnWidth = FixedColumnWidth | FlexColumnWidth | AutoColumnWidth;
 
 export type RowClickCallback<T = any> = (row: T, index: number) => void;
 
+export type StickyPosition = "left" | "right";
 
 export interface ColumnDef<T = any> {
     id: ColumnId;
@@ -16,4 +17,5 @@ export interface ColumnDef<T = any> {
     cellRenderFn: (row: T) => React.ReactNode;
     width?: ColumnWidth;
     hidden?: boolean;
+    sticky?: StickyPosition;
 }

@@ -22,6 +22,11 @@ export class AppError extends Error {
         return AppError.unexpected({ debugMessage: JSON.stringify(error) });
     }
 
+    toString(): string {
+        // Customize the string representation of the error
+        return `AppError: ${this.message} - ${this.description} - ${this.debugMessage ?? ''} ${this.code ? `(Code: ${this.code})` : ''}`;
+    }
+
     static unexpected({ debugMessage }: { debugMessage?: string } = {}): AppError {
         return new AppError({
             message: 'Something went wrong',

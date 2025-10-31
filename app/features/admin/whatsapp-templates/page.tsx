@@ -10,96 +10,87 @@ import { ActionCell } from "@/features/shared/components/table-cells/action-cell
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { Badge } from "@/ui/components/badge";
 import { Edit, Trash2, Eye } from "lucide-react";
-import { WhatsappMessageContext, useWhatsappMessageStore } from "./context";
-import { WhatsappMessageStore } from "./store";
+import { WhatsappTemplateContext, useWhatsappTemplateStore } from "./context";
+import { WhatsappTemplateStore } from "./store";
 import { Header } from "./header";
+import { formatDate } from "@/core/utils/date-fmt";
 
-export default function WhatsappMessagePage() {
+export default function WhatsappTemplatePage() {
   const navigate = useNavigate();
-  const storeRef = useRef<WhatsappMessageStore | null>(null);
-  if (!storeRef.current) storeRef.current = new WhatsappMessageStore(navigate);
+  const storeRef = useRef<WhatsappTemplateStore | null>(null);
+  if (!storeRef.current) storeRef.current = new WhatsappTemplateStore(navigate);
 
   return (
-    <WhatsappMessageContext.Provider value={storeRef.current}>
+    <WhatsappTemplateContext.Provider value={storeRef.current}>
       <PageInner />
-    </WhatsappMessageContext.Provider>
+    </WhatsappTemplateContext.Provider>
   );
 }
 
 function PageInner() {
-  const store = useWhatsappMessageStore();
+  const store = useWhatsappTemplateStore();
 
   useEffect(() => {
-    store.loadMessagesList();
+    store.loadTemplatesList();
   }, [store.useCase, store.status, store.currentPage, store.searchQuery]);
 
   return (
     <AdminFixedMain>
       <Header />
       <AdminDataTableContainer>
-        <MessagesTable />
+        <TemplatesTable />
       </AdminDataTableContainer>
     </AdminFixedMain>
   );
 }
 
-function MessagesTable() {
-  const store = useWhatsappMessageStore();
+function TemplatesTable() {
+  const store = useWhatsappTemplateStore();
   const [preview, setPreview] = useState<{ message: string } | null>(null);
 
   const columns = useMemo(
     () => [
-      {
-        id: "id",
-        headerRenderFn: () => "ID",
-        cellRenderFn: (m: any) => `#${m.id}`,
-      },
+      //{ id: "id", headerRenderFn: () => "ID", cellRenderFn: (t: any) => `#${t.id}` },
       {
         id: "useCase",
         headerRenderFn: () => "Use Case",
-        cellRenderFn: (m: any) => <TwoColCell primaryText={m.useCase.label} />,
+        cellRenderFn: (t: any) => <TwoColCell primaryText={t.useCase.label} />,
       },
       {
         id: "message",
         headerRenderFn: () => "Message",
-        cellRenderFn: (m: any) => m.message,
+        cellRenderFn: (t: any) => t.message,
       },
       {
         id: "status",
         headerRenderFn: () => "Status",
-        cellRenderFn: (m: any) => (
-          <Badge variant={m.status.value === "active" ? "default" : "secondary"}>
-            {m.status.label}
+        cellRenderFn: (t: any) => (
+          <Badge variant={t.status.value === "active" ? "default" : "secondary"}>
+            {t.status.label}
           </Badge>
         ),
       },
       {
         id: "updatedAt",
         headerRenderFn: () => "Last Modified",
-        cellRenderFn: (m: any) => (
-          <TwoColCell primaryText={m.updatedAt} secondaryText={`by ${m.updatedBy}`} />
-        ),
+        cellRenderFn: (t: any) => <TwoColCell primaryText={formatDate(t.updatedAt)} />,
       },
       {
         id: "actions",
         headerRenderFn: () => "Actions",
-        cellRenderFn: (m: any) => (
+        cellRenderFn: (t: any) => (
           <ActionCell
             actions={[
-              {
-                label: "Preview",
-                icon: Eye,
-                onClick: () => setPreview(m),
-              },
+              { label: "Preview", icon: Eye, onClick: () => setPreview(t) },
               {
                 label: "Edit",
                 icon: Edit,
-                onClick: () => store.navigateToEditMessage(m.id),
+                onClick: () => store.navigateToEditTemplate(t.id),
               },
               {
                 label: "Delete",
                 icon: Trash2,
-                onClick: () => console.log("Delete WhatsApp:", m.id),
+                onClick: () => console.log("Delete WhatsApp:", t.id),
                 variant: "destructive",
               },
             ]}
@@ -114,32 +105,32 @@ function MessagesTable() {
     <>
       <DataTable
         columns={columns}
-        isInit={() => store.messageListState.isInit}
-        isLoading={() => store.messageListState.isLoading}
-        isError={() => store.messageListState.isError}
-        isLoaded={() => store.messageListState.isLoaded}
-        getError={() => store.messageListState.error as any}
-        getData={() => store.messagesList}
+        isInit={() => store.templateListState.isInit}
+        isLoading={() => store.templateListState.isLoading}
+        isError={() => store.templateListState.isError}
+        isLoaded={() => store.templateListState.isLoaded}
+        getError={() => store.templateListState.error as any}
+        getData={() => store.templatesList}
         errorRenderFn={(error) => {
           const appError = AppError.fromAny(error);
           return (
             <DataTableError
               message={appError.message}
               description={appError.description}
-              retryOptions={{ onRetry: () => store.loadMessagesList() }}
+              retryOptions={{ onRetry: () => store.loadTemplatesList() }}
             />
           );
         }}
-        emptyRenderFn={() => <DataTableEmpty description="No WhatsApp messages found" />}
+        emptyRenderFn={() => <DataTableEmpty description="No WhatsApp templates found" />}
       />
 
       <Observer>
         {() =>
-          store.messageListState.isLoaded ? (
+          store.templateListState.isLoaded ? (
             <DataTableFooter
               currentPage={store.currentPage}
               pageSize={store.pageSize}
-              totalItems={store.messagesList.length}
+              totalItems={store.templatesList.length}
               onPageChange={(p) => store.changePage(p)}
               onPageSizeChange={(s) => store.changePageSize(s)}
             />
@@ -150,7 +141,7 @@ function MessagesTable() {
       {preview && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl shadow-lg p-6 w-[400px]">
-            <h2 className="text-lg font-semibold mb-3">WhatsApp Message Preview</h2>
+            <h2 className="text-lg font-semibold mb-3">WhatsApp Template Preview</h2>
             <p className="text-gray-700 mb-6">{preview.message}</p>
             <button
               onClick={() => setPreview(null)}

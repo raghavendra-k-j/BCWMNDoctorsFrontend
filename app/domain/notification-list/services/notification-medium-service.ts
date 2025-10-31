@@ -2,7 +2,6 @@ import { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
 import type {
   NotificationUseCaseItem,
-  NotificationMediumType,
   PaginatedResponse,
 } from "../models/notification-medium-model";
 
@@ -12,21 +11,21 @@ const MOCK_USE_CASES: NotificationUseCaseItem[] = [
     email: true,
     sms: false,
     whatsapp: false,
-    push: true,
+    inAppPush: true,
   },
   {
     label: "Payment Failed",
     email: true,
     sms: true,
     whatsapp: false,
-    push: false,
+    inAppPush: false,
   },
   {
-    label: "Appointment Remainder",
+    label: "Appointment Reminder",
     email: true,
     sms: true,
     whatsapp: true,
-    push: true,
+    inAppPush: true,
   },
 ];
 

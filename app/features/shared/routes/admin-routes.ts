@@ -1,9 +1,16 @@
 export const adminHomeRoute = "/admin/home";
+export const adminMyProfileRoute = "/admin/my-profile";
+export const adminDoctorCalenderRoute = "/admin/my-calendar";
 
 export const adminUsersListRoute = "/admin/users";
+export const adminDoctorsListRoute = "/admin/users?role_type=doctor";
 export const adminUserDetailsRoute = "/admin/users/:userId";
 export const adminUserDetailProfileRoute = "/admin/users/:userId/profile";
 export const adminUserDetailConsulationTimeRoute = "/admin/users/:userId/consultation-time";
+export const adminUserDetailConsulationOnlineRoute = "/admin/users/:userId/online-hours";
+export const adminUserDetailConsulationOfflineRoute = "/admin/users/:userId/offline-hours";
+export const adminUserDetailCalenderRoute = "/admin/users/:userId/calendar";
+
 
 export const adminRolesListRoute = "/admin/roles";
 export const adminSettingsRoute = "/admin/settings";

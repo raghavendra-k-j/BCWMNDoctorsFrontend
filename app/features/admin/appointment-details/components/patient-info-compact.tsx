@@ -1,28 +1,28 @@
-import type { PatientId } from "@/domain/common/types/patient-id";
 import type { PhoneNumber } from "@/domain/common/models/phone-number";
+import type { PatientId } from "@/domain/common/types/patient-id";
 import { formatPatientId } from "@/domain/common/utils/format-user-id";
 import { Avatar } from "@/ui/components/avatar";
-import React from "react";
 
 interface PatientInfoCompactProps {
     id: PatientId;
-    fullName: string;
+    name: string;
     phone?: PhoneNumber | null;
     email?: string | null;
+    trailing?: React.ReactNode;
 }
 
-export function PatientInfoCompact({ id, fullName, phone, email }: PatientInfoCompactProps) {
+export function PatientInfoCompact({ id, name: name, phone, email, trailing }: PatientInfoCompactProps) {
     return (
         <div className="flex items-start gap-4 px-4 py-3">
             <Avatar
                 id={id.toString()}
-                name={fullName}
+                name={name}
                 sizeClass="size-12"
                 textSizeClass="text-2xl"
                 className="rounded-lg"
             />
             <div className="flex-1">
-                <div className="font-medium text-base-m">{fullName}</div>
+                <div className="font-medium text-base-m">{name}</div>
                 <div className="space-x-1 text-secondary text-sm">
                     <div>{formatPatientId(id)}</div>
                     {phone?.formatted && <span>{phone.formatted}</span>}
@@ -30,6 +30,7 @@ export function PatientInfoCompact({ id, fullName, phone, email }: PatientInfoCo
                     {email && <span>{email}</span>}
                 </div>
             </div>
+            {trailing && <div className="flex-shrink-0">{trailing}</div>}
         </div>
     );
 }

@@ -4,7 +4,7 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { FilterButton } from "@/features/shared/components/button/filter-button";
 import { SearchInput } from "@/ui/components/search-input";
 import { SelectList, SelectListItem } from "@/ui/components/select-list";
-import { MessageSquare } from "lucide-react";
+import { Smartphone } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useSmsTemplateStore } from "./context";
 import { SmsUseCases, SmsStatuses } from "./store";
@@ -18,7 +18,7 @@ export function Header() {
 
   return (
     <AdminHeaderContainer>
-      <AdminPageTitle title="SMS Templates" icon={MessageSquare} />
+      <AdminPageTitle title="SMS Templates" icon={Smartphone} />
       <div className="flex items-center gap-3">
         <SearchInput onTextChanged={(text) => store.changeSearchQuery(text)} />
         <FilterByUseCasePopover />

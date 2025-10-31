@@ -1,10 +1,6 @@
 import { makeObservable, observable, action } from "mobx";
+import type { InputValueOptions, ValidatorFn } from "./input-value-commons";
 
-type ValidatorFn<T> = (value: T) => string | null;
-
-type InputValueOptions<T> = {
-    validator?: ValidatorFn<T>;
-};
 
 export class InputValue<T> {
     value: T;
