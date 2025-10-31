@@ -56,6 +56,8 @@ function PatientsTable() {
                     id={patient.id}
                     name={patient.fullName}
                     onClick={() => store.navigateToPatientDetail(patient.id)}
+                    secondaryText={`@${patient.fullName}`}
+                    profileUrl={patient.profileUrl || undefined}
                 />
             ),
         },

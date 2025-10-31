@@ -91,10 +91,10 @@ const adminPatientRoutes = [
       "visit",
       "./features/admin/patient-detail/profile/anc-step/ancstep.tsx"
     ),
-    route(
-      "addanc",
-      "./features/admin/patient-detail/profile/addanc/page.tsx"
-    ),
+    // route(
+    //   "addanc",
+    //   "./features/admin/patient-detail/profile/addanc/page.tsx"
+    // ),
     // route("new", "./features/admin/patient-detail/profile/new/page.tsx"),
   ]),
 ];

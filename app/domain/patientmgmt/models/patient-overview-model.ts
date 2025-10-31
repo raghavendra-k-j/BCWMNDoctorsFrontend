@@ -39,12 +39,13 @@ export type PatientTimelineItemProps = {
 };
 
 export class PatientOverviewTimeLineListItem {
-  public readonly date?: string;
-  public readonly ga?: string;
-  public readonly weight?: number;
-  public readonly bp?: Number;
-  public readonly pulse?: string;
-  public readonly sfh?: string;
+  public readonly id?: string;
+  public readonly name?: string;
+  public readonly email?: string;
+  public readonly phone?: number | undefined;
+  public readonly dob?: Number;
+  public readonly age?: string;
+  public readonly visits?: string;
 
   constructor(props: PatientOverviewTimeLineListProps) {
     Object.assign(this, props);

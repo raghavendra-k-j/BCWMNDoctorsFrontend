@@ -2,7 +2,6 @@
 import React, { useEffect, useRef } from "react";
 import { Observer, observer } from "mobx-react-lite";
 import { Calendar, FileText } from "lucide-react";
-// import Patient_details_profile_card from "../patient-details-profile-card/page";
 import {
   DetailPanelCard,
   DetailPanelHeader,
@@ -60,12 +59,8 @@ function OverviewStepInner() {
         <div className="grid grid-cols-1 lg:grid-cols-8 gap-4 p-4">
           {/* LEFT */}
           <div className="lg:col-span-6 flex flex-col gap-4">
-            {/* <Patient_details_profile_card></Patient_details_profile_card> */}
-            <PatientProfileCard></PatientProfileCard>
-            {/* Risks Table */}
-
+            {/* <PatientProfileCard></PatientProfileCard> */}
             <SomeCOmponent />
-
             <DetailPanelCard>
               <div className="p-4">
                 <h2 className="text-destructive font-semibold mb-3">
@@ -89,10 +84,7 @@ function OverviewStepInner() {
                     <tbody>
                       {ancVisitRisks.map((r, idx) => (
                         <tr key={idx}>
-                          <td
-                            className="p-2 text-sm text-default 
-                           align-top"
-                          >
+                          <td className="p-2 text-sm text-default align-top">
                             {r.date}
                           </td>
                           <td className="p-2 text-sm text-default align-top ">
@@ -126,7 +118,7 @@ function OverviewStepInner() {
                           <p className="text-sm font-medium block text-secondary">
                             Visit Date
                           </p>
-                          <p className="text-base text-default ">
+                          <p className="text-base text-default">
                             {summary.date}
                           </p>
                         </div>
@@ -134,13 +126,13 @@ function OverviewStepInner() {
                           <p className="text-sm font-medium block text-secondary">
                             Visit Type
                           </p>
-                          <p className="text-base text-default ">Triage</p>
+                          <p className="text-base text-default">Triage</p>
                         </div>
                         <div>
                           <p className="text-sm font-medium block text-secondary">
                             Weight
                           </p>
-                          <p className="text-base text-default ">
+                          <p className="text-base text-default">
                             {summary.weight}
                           </p>
                         </div>
@@ -148,15 +140,13 @@ function OverviewStepInner() {
                           <p className="text-sm font-medium block text-secondary">
                             BP
                           </p>
-                          <p className="text-base text-default ">
-                            {summary.bp}
-                          </p>
+                          <p className="text-base text-default">{summary.bp}</p>
                         </div>
                         <div>
                           <p className="text-sm font-medium block text-secondary">
                             Pulse
                           </p>
-                          <p className="text-base text-default ">
+                          <p className="text-base text-default">
                             {summary.pulse}
                           </p>
                         </div>
@@ -164,7 +154,7 @@ function OverviewStepInner() {
                           <p className="text-sm font-medium block text-secondary">
                             SFH
                           </p>
-                          <p className="text-base text-default ">
+                          <p className="text-base text-default">
                             {summary.sfh}
                           </p>
                         </div>
@@ -201,10 +191,7 @@ function OverviewStepInner() {
               </a> */}
               <div className="p-4 flex items-center gap-2 text-sm">
                 <FileText className="w-4 h-4 text-gray-500" />
-                <span
-                  className="text-base text-default 
-                  "
-                >
+                <span className="text-base text-default">
                   Ultrasound - 1st Trimester
                 </span>
               </div>

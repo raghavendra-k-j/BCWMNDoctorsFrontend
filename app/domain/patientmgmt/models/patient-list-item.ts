@@ -14,13 +14,14 @@ export type PatientListItemProps = {
 
 export class PatientListItem {
 
-    id: PatientId;
-    fullName: string;
-    dateOfBirth: Date | null;
-    phone: PhoneNumber | null;
-    email: string | null;
-    numberOfVisits: number;
-    createdAt: Date;
+    public readonly id: PatientId;
+    public readonly fullName: string;
+    public readonly dateOfBirth: Date | null;
+    public readonly phone: PhoneNumber | null;
+    public readonly email: string | null;
+    public readonly numberOfVisits: number;
+    public readonly createdAt: Date;
+    public readonly profileUrl: undefined;
 
     constructor({
         id,
