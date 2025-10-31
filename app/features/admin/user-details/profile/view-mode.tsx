@@ -44,7 +44,7 @@ function ProfileHeaderView() {
     return (
         <DetailPanelCard>
             <DetailPanelContent className="p-6 flex flex-col md:flex-row gap-6">
-                <div className="flex-shrink-0 flex justify-center md:justify-start">
+                <div className="shrink-0 flex justify-center md:justify-start">
                     <Avatar
                         id={userDetails.id.toString()}
                         name={userDetails.fullName}
@@ -157,7 +157,7 @@ function DataItem({
             <label className="text-sm font-medium block text-secondary">
                 {label}
             </label>
-            <p className={clsx("text-base text-default break-words", valueClassName)}>
+            <p className={clsx("text-base text-default wrap-break-word", valueClassName)}>
                 {value == null || value === "" ? "-" : value}
             </p>
         </div>

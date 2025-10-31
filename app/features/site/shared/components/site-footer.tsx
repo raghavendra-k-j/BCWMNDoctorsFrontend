@@ -1,5 +1,5 @@
 import { ChevronRight, Mail, MapPin, Phone } from "lucide-react";
-import { appEnv } from "../../../../core/config/app-env";
+import { facilityConfig } from "@/core/config/facility-config";
 import { SECTION_ID_DOCTORS, SECTION_ID_SERVICES } from "../../home/const";
 import { useSiteStore } from "@/features/site-shell/context";
 import { useTranslation } from "react-i18next";
@@ -36,10 +36,10 @@ function FooterAbout() {
   const { t } = useTranslation('site');
   return (
     <div>
-      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer_about_title', { brandName: appEnv.brandName })}</h3>
+      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer_about_title', { brandName: facilityConfig.brandName })}</h3>
       <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
         <p className="text-sm leading-relaxed text-slate-300">
-          {t('footer_about_description', { brandName: appEnv.brandName })}
+          {t('footer_about_description', { brandName: facilityConfig.brandName })}
         </p>
       </div>
     </div>
@@ -54,29 +54,29 @@ function FooterContact() {
       <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer_contact_title')}</h3>
       <div className="space-y-2">
         <a
-          href={`mailto:${appEnv.defaultContactEmail}`}
+          href={`mailto:${facilityConfig.defaultContactEmail}`}
           className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors"
         >
-          <Mail size={16} className="text-primary-400 flex-shrink-0" />
+          <Mail size={16} className="text-primary-400 shrink-0" />
           <span className="hover:text-blue-200 transition-colors text-sm text-slate-300">
-            {appEnv.defaultContactEmail}
+            {facilityConfig.defaultContactEmail}
           </span>
         </a>
         <a
           href={`tel:${contactInfo.contactPhone}`}
           className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors"
         >
-          <Phone size={16} className="text-primary-400 flex-shrink-0" />
+          <Phone size={16} className="text-primary-400 shrink-0" />
           <span className="hover:text-blue-200 transition-colors text-sm text-slate-300">
             {contactInfo.contactPhone.slice(1)}
           </span>
         </a>
         <div className="flex items-start gap-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 hover:bg-white/15 transition-colors">
-          <MapPin size={16} className="text-primary-400 flex-shrink-0 mt-0.5" />
+          <MapPin size={16} className="text-primary-400 shrink-0 mt-0.5" />
           <div className="text-sm text-slate-300">
-            <div>{appEnv.address.line1}</div>
-            <div>{appEnv.address.line2}</div>
-            <div>{appEnv.address.city}, {appEnv.address.state} {appEnv.address.pincode}</div>
+            <div>{facilityConfig.address.line1}</div>
+            <div>{facilityConfig.address.line2}</div>
+            <div>{facilityConfig.address.city}, {facilityConfig.address.state} {facilityConfig.address.pincode}</div>
           </div>
         </div>
       </div>
@@ -91,23 +91,23 @@ function FooterQuickLinks() {
       <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer_quick_links_title')}</h3>
       <div className="space-y-1">
         <a href={siteHomeRoute} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
-          <ChevronRight size={14} className="flex-shrink-0" />
+          <ChevronRight size={14} className="shrink-0" />
           <span>Home</span>
         </a>
         <a href={`${siteHomeRoute}#${SECTION_ID_SERVICES}`} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
-          <ChevronRight size={14} className="flex-shrink-0" />
+          <ChevronRight size={14} className="shrink-0" />
           <span>{t('footer_quick_links_services')}</span>
         </a>
         <a href={`${siteHomeRoute}#${SECTION_ID_DOCTORS}`} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
-          <ChevronRight size={14} className="flex-shrink-0" />
+          <ChevronRight size={14} className="shrink-0" />
           <span>{t('footer_quick_links_doctors')}</span>
         </a>
         <a href={patientLoginRoute} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
-          <ChevronRight size={14} className="flex-shrink-0" />
+          <ChevronRight size={14} className="shrink-0" />
           <span>{t('nav_patient_login')}</span>
         </a>
         <a href={adminLoginRoute} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
-          <ChevronRight size={14} className="flex-shrink-0" />
+          <ChevronRight size={14} className="shrink-0" />
           <span>{t('nav_admin_login')}</span>
         </a>
       </div>
@@ -123,9 +123,9 @@ function FooterCTA() {
       <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer_call_to_book')}</h3>
       <a
         href={`tel:${contactInfo.bookingPhone}`}
-        className="inline-flex items-center gap-2 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg"
+        className="inline-flex items-center gap-2 bg-linear-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg"
       >
-        <Phone size={14} className="flex-shrink-0" />
+        <Phone size={14} className="shrink-0" />
         <span>{contactInfo.bookingPhone.slice(1)}</span>
       </a>
     </div>
@@ -138,15 +138,15 @@ function FooterCopyright() {
     <div className="border-t border-neutral-700 pt-4">
       <div className="flex flex-col md:flex-row justify-between items-center gap-3">
         <div className="text-base text-slate-200">
-          <p>{t('footer_copyright', { year: new Date().getFullYear(), brandName: appEnv.brandName })}</p>
-          <p className="text-slate-400 mt-1">{t('footer_developed_by')} <a href={appEnv.developerBrandingURL} target="_blank" rel="noopener noreferrer" className="hover:text-blue-200 transition-colors">{appEnv.developerBrandingName}</a></p>
+          <p>{t('footer_copyright', { year: new Date().getFullYear(), brandName: facilityConfig.brandName })}</p>
+          <p className="text-slate-400 mt-1">{t('footer_developed_by')} <a href={facilityConfig.developerBrandingURL} target="_blank" rel="noopener noreferrer" className="hover:text-blue-200 transition-colors">{facilityConfig.developerBrandingName}</a></p>
         </div>
         <div className="flex flex-wrap gap-4 text-sm text-slate-400">
-          <a href={appEnv.legalLinks.privacyPolicy} className="hover:text-primary-50 transition-colors">{t('footer_privacy_policy')}</a>
-          <a href={appEnv.legalLinks.termsOfService} className="hover:text-primary-50 transition-colors">{t('footer_terms_of_service')}</a>
-          <a href={appEnv.legalLinks.refundPolicy} className="hover:text-primary-50 transition-colors">{t('footer_refund_policy')}</a>
-          <a href={appEnv.legalLinks.aboutUs} className="hover:text-primary-50 transition-colors">{t('footer_about_us')}</a>
-          <a href={appEnv.legalLinks.contactUs} className="hover:text-primary-50 transition-colors">{t('footer_contact_us')}</a>
+          <a href={facilityConfig.legalLinks.privacyPolicy} className="hover:text-primary-50 transition-colors">{t('footer_privacy_policy')}</a>
+          <a href={facilityConfig.legalLinks.termsOfService} className="hover:text-primary-50 transition-colors">{t('footer_terms_of_service')}</a>
+          <a href={facilityConfig.legalLinks.refundPolicy} className="hover:text-primary-50 transition-colors">{t('footer_refund_policy')}</a>
+          <a href={facilityConfig.legalLinks.aboutUs} className="hover:text-primary-50 transition-colors">{t('footer_about_us')}</a>
+          <a href={facilityConfig.legalLinks.contactUs} className="hover:text-primary-50 transition-colors">{t('footer_contact_us')}</a>
         </div>
       </div>
     </div>
@@ -155,7 +155,7 @@ function FooterCopyright() {
 
 export function SiteFooter() {
   return (
-    <footer className="relative bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-700 text-slate-300 py-8 overflow-hidden">
+    <footer className="relative bg-linear-to-br from-neutral-900 via-neutral-800 to-neutral-700 text-slate-300 py-8 overflow-hidden">
       <FooterBackground />
       <div className="relative z-10 container mx-auto px-4">
         <div className="grid lg:grid-cols-4 gap-6 mb-6">

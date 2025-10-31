@@ -1,0 +1,21 @@
+import { AppError } from "../../core/error/app-error";
+
+export class ApiError extends AppError {
+    public readonly statusCode: number;
+
+    constructor(props: {
+        message: string;
+        description: string;
+        code?: string;
+        debugMessage?: string;
+        statusCode: number;
+    }) {
+        super(props);
+        this.statusCode = props.statusCode;
+        this.name = 'ApiError';
+    }
+
+    toString(): string {
+        return `ApiError: ${this.message} - ${this.description} - Status: ${this.statusCode} ${this.debugMessage ? `- ${this.debugMessage}` : ''} ${this.code ? `(Code: ${this.code})` : ''}`;
+    }
+}

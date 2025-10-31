@@ -15,9 +15,9 @@ function DoctorCardModern({ doctor }: { doctor: Doctor }) {
         <img
           src={doctor.imageUrl}
           alt={doctor.name}
-          className="w-full h-80 object-cover flex-shrink-0"
+          className="w-full h-80 object-cover shrink-0"
         />
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/80 to-transparent"></div>
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-t from-black/80 to-transparent"></div>
         <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
           <h3 className="text-xl font-bold mb-2">{doctor.name}</h3>
           <p className="text-sm font-medium mb-1 text-gray-200 line-clamp-2">{doctor.qualification}</p>
@@ -40,9 +40,9 @@ function DoctorCardClassic({ doctor }: { doctor: Doctor }) {
         <img
           src={doctor.imageUrl}
           alt={doctor.name}
-          className="w-full h-80 object-cover flex-shrink-0"
+          className="w-full h-80 object-cover shrink-0"
         />
-        <div className="p-4 space-y-2 flex-grow">
+        <div className="p-4 space-y-2 grow">
           <h3 className="text-lg font-semibold text-strong">{doctor.name}</h3>
           <p className="text-sm text-secondary line-clamp-2">{doctor.qualification}</p>
           {doctor.specialization && (
@@ -62,7 +62,7 @@ export function DoctorsList() {
   const cardStyle = 'classic' as 'modern' | 'classic';
   
   return (
-    <section id={SECTION_ID_DOCTORS} className="py-12 lg:py-16 bg-gradient-to-b from-white via-slate-50 to-white">
+    <section id={SECTION_ID_DOCTORS} className="py-12 lg:py-16 bg-linear-to-b from-white via-slate-50 to-white">
       <div className="container mx-auto px-4">
         <SectionHeader
           badgeIcon={UserRound}

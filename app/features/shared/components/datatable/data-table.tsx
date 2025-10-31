@@ -48,7 +48,7 @@ function DataTableInner<T = any>() {
     return (
         <div className="min-h-0 overflow-auto flex-1">
             <Table>
-                <TableHeader className="sticky top-0 bg-[var(--table-header-bg)] text-[var(--table-header-text-default)] z-30 shadow-xs">
+                <TableHeader className="sticky top-0 bg-(--table-header-bg) text-(--table-header-text-default) z-30 shadow-xs">
                     <TableRow>
                         {store.visibleColumns.map((col, index) => {
                             const widthStyles = getColumnWidthStyles(col.width);
@@ -56,7 +56,7 @@ function DataTableInner<T = any>() {
                             return (
                                 <TableHead
                                     key={col.id}
-                                    className="text-[var(--table-header-text-default)]"
+                                    className="text-(--table-header-text-default)"
                                     style={{ ...widthStyles, ...stickyStyles }}
                                 >
                                     {col.headerRenderFn()}

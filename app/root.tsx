@@ -6,17 +6,32 @@ import {
   ScrollRestoration,
   useLoaderData
 } from "react-router";
-
+import { Toaster } from "sonner";
 import type { Route } from "./+types/root";
 import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
+import { facilityConfig, setFacilityConfig } from "./core/config/facility-config";
+import { FacilityConfig } from "./domain/common/models/facility-config";
 import { ErrorBoundary as AppErrorBoundary } from "./features/shared/components/error-boundary";
+import { startupEndpoint } from "./features/shared/endpoints/common";
 import { createApi } from "./infra/api/api";
+import { serverApi } from "./infra/api/server-api";
 import "./styles/globals.css";
-import { Toaster } from "sonner";
 
+
+export type RootLoaderData = {
+  appEnv: AppEnvProps;
+};
 
 export async function loader({ request }: { request: Request }) {
-  return { appEnv: appEnv.toProps };
+  console.info('Root loader called for request:', request.url, "with appEnv:", appEnv.apiUrl);
+  const response = await serverApi.client.get(startupEndpoint);
+  const facilityConfig = FacilityConfig.fromJson(response.data);
+  return {
+    appEnv: {
+      ...appEnv.toProps,
+      facilityConfig: facilityConfig
+    }
+  };
 }
 
 export const links: Route.LinksFunction = () => [
@@ -61,10 +76,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
     </html>
   );
 }
-
-export type RootLoaderData = {
-  appEnv: AppEnvProps;
-};
 
 let isBooted = false;
 

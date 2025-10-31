@@ -1,0 +1,1 @@
+export const startupEndpoint = 'dev/api/config/facility-config?facilityId=1';

@@ -8,10 +8,11 @@ import type { AppLoadContext, EntryContext } from "react-router";
 import { ServerRouter } from "react-router";
 import envJson from "../.env.json";
 import { setAppEnv } from "./core/config/app-env";
+import { createServerApi } from "./infra/api/server-api";
 
 console.log("Server starting with env:", envJson);
 setAppEnv(envJson);
-
+createServerApi({ baseURL: envJson.apiUrl });
 
 
 export const streamTimeout = 5_000;
