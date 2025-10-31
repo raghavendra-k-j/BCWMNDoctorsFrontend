@@ -6,6 +6,7 @@ import { Badge } from "@/ui/components/badge";
 import { useAppointmentStore } from "./context";
 import type { Appointment } from "@/domain/patients/appointments/models/appointment_model";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
+import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 
 export function AppointmentsTable() {
   const store = useAppointmentStore();
@@ -18,14 +19,22 @@ export function AppointmentsTable() {
       {
         id: "date",
         headerRenderFn: () => "Date",
-        cellRenderFn: (a: Appointment) => formatDate(new Date(a.date)), // ✅ formatted date
+        cellRenderFn: (a: Appointment) => formatDate(new Date(a.date)),
       },
       {
   id: "time",
   headerRenderFn: () => "Time",
   cellRenderFn: (a: Appointment) => a.time, // ✅ just display the string
 },
-
+      // {
+      //   id: "time",
+      //   headerRenderFn: () => "Time",
+      //   cellRenderFn: (a: Appointment) => (
+      //     <div className="font-mono tabular-nums text-gray-800 tracking-tight">
+      //       {a.time}
+      //     </div>
+      //   ),
+      // },
       {
         id: "status",
         headerRenderFn: () => "Status",
@@ -45,9 +54,9 @@ export function AppointmentsTable() {
   );
 
   return (
-    <>
+    <div className="flex flex-col h-full">
       {/* ✅ Desktop View */}
-      <div className="hidden sm:block">
+      <div className="hidden sm:block flex-1">
         <Observer>
           {() => (
             <DataTable
@@ -66,44 +75,67 @@ export function AppointmentsTable() {
         </Observer>
       </div>
 
-      {/* ✅ Mobile View (Reactive via <Observer>) */}
-      <Observer>
-        {() => (
-          <div className="block sm:hidden p-2 space-y-3">
-            {store.currentAppointments.length > 0 ? (
-              store.currentAppointments.map((a) => (
-                <div key={a.id} className="bg-white p-4 rounded-xl shadow-sm border">
-                  <div className="font-semibold text-lg">{a.doctor}</div>
-                  <div className="text-sm text-gray-600">Visit Type: {a.visitType}</div>
-                  <div className="text-sm text-gray-600">Date: {formatDate(new Date(a.date))}</div>
-                  <div className="text-sm text-gray-600">Time: {a.time}</div>
-                  <div className="flex gap-2 mt-2">
-                    <Badge variant={a.status === "Confirmed" ? "default" : "secondary"}>{a.status}</Badge>
-                    <Badge variant={a.paymentStatus === "Completed" ? "default" : "secondary"}>
-                      {a.paymentStatus}
-                    </Badge>
-                  </div>
+      {/* ✅ Mobile View - Scrollable Content */}
+      <div className="block sm:hidden flex-1 overflow-hidden">
+        <Observer>
+          {() => (
+            <div className="h-full flex flex-col">
+              <div className="overflow-y-auto flex-1 p-2">
+                <div className="space-y-3">
+                  {store.currentAppointments.length > 0 ? (
+                    store.currentAppointments.map((a) => (
+                      <div key={a.id} className="bg-white p-4 rounded-xl shadow-sm border">
+                        <div className="font-semibold text-lg">{a.doctor}</div>
+                        <div className="text-sm text-gray-600">Visit Type: {a.visitType}</div>
+                        <div className="text-sm text-gray-600">Date: {formatDate(new Date(a.date))}</div>
+                        <div className="text-sm text-gray-600">Time: {a.time}</div>
+                        <div className="flex gap-2 mt-2">
+                          <Badge variant={a.status === "Confirmed" ? "default" : "secondary"}>{a.status}</Badge>
+                          <Badge variant={a.paymentStatus === "Completed" ? "default" : "secondary"}>
+                            {a.paymentStatus}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center text-gray-500 py-4">No appointments found</div>
+                  )}
                 </div>
-              ))
-            ) : (
-              <div className="text-center text-gray-500 py-4">No appointments found</div>
-            )}
-          </div>
-        )}
-      </Observer>
+              </div>
+            </div>
+          )}
+        </Observer>
+      </div>
 
-      {/* ✅ Pagination Footer (Reactive) */}
-      <Observer>
-        {() => (
-          <DataTableFooter
-            currentPage={store.currentPage}
-            pageSize={store.entriesPerPage}
-            totalItems={store.filteredAppointments.length}
-            onPageChange={(p) => (store.currentPage = p)}
-            onPageSizeChange={(s) => (store.entriesPerPage = s)}
-          />
-        )}
-      </Observer>
+      {/* ✅ Desktop Footer */}
+      <div className="hidden sm:block">
+        <Observer>
+          {() => (
+            <DataTableFooter
+              currentPage={store.currentPage}
+              pageSize={store.entriesPerPage}
+              totalItems={store.filteredAppointments.length}
+              onPageChange={(p) => (store.currentPage = p)}
+              onPageSizeChange={(s) => (store.entriesPerPage = s)}
+            />
+          )}
+        </Observer>
+      </div>
+
+      {/* ✅ Mobile Footer - Fixed at bottom */}
+      <div className="block sm:hidden">
+        <Observer>
+          {() => (
+            <DataTableFooterMobile
+              currentPage={store.currentPage}
+              pageSize={store.entriesPerPage}
+              totalItems={store.filteredAppointments.length}
+              onPageChange={(p) => (store.currentPage = p)}
+              onPageSizeChange={(s) => (store.entriesPerPage = s)}
+            />
+          )}
+        </Observer>
+      </div>
 
       {/* ✅ Appointment Preview Modal */}
       {preview && (
@@ -123,6 +155,6 @@ export function AppointmentsTable() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

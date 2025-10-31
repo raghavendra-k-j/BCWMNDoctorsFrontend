@@ -3,14 +3,22 @@ import { Observer } from "mobx-react-lite";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError, DataTableLoader } from "@/features/shared/components/datatable/data-table-state-views";
+import {
+  DataTableEmpty,
+  DataTableError,
+  DataTableLoader,
+} from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { Badge } from "@/ui/components/badge";
 import { Eye, FileText } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
+import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer"; // ✅ added
 
-import { PatientLabRecordsContext, usePatientLabRecordsStore } from "./context";
+import {
+  PatientLabRecordsContext,
+  usePatientLabRecordsStore,
+} from "./context";
 import { PatientLabRecordsStore } from "./store";
 import { LabRecordsHeader } from "./header";
 import type { LabRecord } from "@/domain/patients/labrecords/models/lab_record_model";
@@ -49,11 +57,7 @@ function LabRecordsTable() {
 
   const columns = useMemo(
     () => [
-      {
-        id: "id",
-        headerRenderFn: () => "ID",
-        cellRenderFn: (r: LabRecord) => `#${r.id}`,
-      },
+      
       {
         id: "testName",
         headerRenderFn: () => "Test Name",
@@ -97,7 +101,9 @@ function LabRecordsTable() {
         id: "paymentStatus",
         headerRenderFn: () => "Payment Status",
         cellRenderFn: (r: LabRecord) => (
-          <Badge variant={r.paymentStatus === "Completed" ? "default" : "secondary"}>
+          <Badge
+            variant={r.paymentStatus === "Completed" ? "default" : "secondary"}
+          >
             {r.paymentStatus}
           </Badge>
         ),
@@ -121,7 +127,6 @@ function LabRecordsTable() {
     []
   );
 
-  // ✅ Wrapped mobile view in Observer so it reacts to store changes
   const renderCardView = () => (
     <Observer>
       {() => (
@@ -136,8 +141,12 @@ function LabRecordsTable() {
                 <p className="text-gray-600">
                   Test Date: {formatDate(new Date(record.testDate))}
                 </p>
-                <p className="text-gray-600">Conducted By: {record.conductedBy}</p>
-                <p className="text-gray-600">Suggested By: {record.suggestedBy}</p>
+                <p className="text-gray-600">
+                  Conducted By: {record.conductedBy}
+                </p>
+                <p className="text-gray-600">
+                  Suggested By: {record.suggestedBy}
+                </p>
                 <p className="text-gray-600">
                   Report:{" "}
                   {record.reportUrl ? (
@@ -154,7 +163,11 @@ function LabRecordsTable() {
                   )}
                 </p>
                 <Badge
-                  variant={record.paymentStatus === "Completed" ? "default" : "secondary"}
+                  variant={
+                    record.paymentStatus === "Completed"
+                      ? "default"
+                      : "secondary"
+                  }
                 >
                   {record.paymentStatus}
                 </Badge>
@@ -167,7 +180,9 @@ function LabRecordsTable() {
               </div>
             ))}
             {store.currentRecords.length === 0 && (
-              <p className="text-center text-gray-500 mt-6">No lab records found</p>
+              <p className="text-center text-gray-500 mt-6">
+                No lab records found
+              </p>
             )}
           </div>
         </div>
@@ -177,7 +192,7 @@ function LabRecordsTable() {
 
   return (
     <>
-      {/* Desktop Table */}
+      {/* ✅ Desktop Table */}
       <div className="hidden sm:block">
         <Observer>
           {() => (
@@ -201,23 +216,40 @@ function LabRecordsTable() {
         </Observer>
       </div>
 
-      {/* Mobile Card View */}
+      {/* ✅ Mobile Card View */}
       {renderCardView()}
 
-      {/* Footer */}
-      <Observer>
-        {() => (
-          <DataTableFooter
-            currentPage={store.currentPage}
-            pageSize={store.entriesPerPage}
-            totalItems={store.filteredRecords.length}
-            onPageChange={(p) => (store.currentPage = p)}
-            onPageSizeChange={(s) => (store.entriesPerPage = s)}
-          />
-        )}
-      </Observer>
+      {/* ✅ Desktop Footer */}
+      <div className="hidden sm:block">
+        <Observer>
+          {() => (
+            <DataTableFooter
+              currentPage={store.currentPage}
+              pageSize={store.entriesPerPage}
+              totalItems={store.filteredRecords.length}
+              onPageChange={(p) => (store.currentPage = p)}
+              onPageSizeChange={(s) => (store.entriesPerPage = s)}
+            />
+          )}
+        </Observer>
+      </div>
 
-      {/* Preview Modal */}
+      {/* ✅ Mobile Footer */}
+      <div className="block sm:hidden">
+        <Observer>
+          {() => (
+            <DataTableFooterMobile
+              currentPage={store.currentPage}
+              pageSize={store.entriesPerPage}
+              totalItems={store.filteredRecords.length}
+              onPageChange={(p) => (store.currentPage = p)}
+              onPageSizeChange={(s) => (store.entriesPerPage = s)}
+            />
+          )}
+        </Observer>
+      </div>
+
+      {/* ✅ Preview Modal */}
       {preview && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl shadow-lg p-6 w-[400px]">

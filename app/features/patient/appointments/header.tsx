@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { Calendar, Filter } from "lucide-react";
-
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { SearchInput } from "@/ui/components/search-input";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Button } from "@/ui/components/button";
+import { Input } from "@/ui/components/input";
 import { useAppointmentStore } from "./context";
 
 export function AppointmentHeader() {
@@ -41,7 +41,7 @@ export function AppointmentHeader() {
         <FilterPopover
           statusOptions={statusOptions}
           paymentOptions={paymentOptions}
-          includeSearch={false} // ❌ No search inside on desktop
+          includeSearch={false}
         />
       </div>
 
@@ -50,7 +50,7 @@ export function AppointmentHeader() {
         <FilterPopover
           statusOptions={statusOptions}
           paymentOptions={paymentOptions}
-          includeSearch={true} // ✅ Search is inside on mobile
+          includeSearch={true}
         />
       </div>
     </AdminHeaderContainer>
@@ -98,6 +98,8 @@ function FilterPopover({
   const clearAll = () => {
     setSelectedStatuses([]);
     setSelectedPayments([]);
+    store.setFromDate(null);
+    store.setToDate(null);
     store.clearFilters();
     setOpen(false);
   };
@@ -111,55 +113,98 @@ function FilterPopover({
             {() => {
               const sCount = store.statusFilter.length;
               const pCount = store.paymentFilter.length;
+              const hasDates = store.fromDate || store.toDate;
               const parts = [];
               if (sCount) parts.push(`${sCount} status`);
               if (pCount) parts.push(`${pCount} payment`);
+              if (hasDates) parts.push(`date`);
               return <span>{parts.length ? parts.join(" · ") : "Filters"}</span>;
             }}
           </Observer>
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-72 p-4 space-y-4">
-        {/* ✅ Search only visible in mobile popover */}
+      <PopoverContent className="w-80 p-4 space-y-5">
+        {/* ✅ Search (mobile only) */}
         {includeSearch && (
-          <div>
-            <SearchInput
-              placeholder="Search Doctor or Visit Type"
-              onTextChanged={(text) => {
-                store.searchText = text;
-                store.applyFilters();
-              }}
-            />
-          </div>
+          <SearchInput
+            placeholder="Search Doctor or Visit Type"
+            onTextChanged={(text) => {
+              store.searchText = text;
+              store.applyFilters();
+            }}
+          />
         )}
+
+        {/* ✅ Date Range Section (Input Style) */}
+        <div>
+          <h3 className="text-sm font-semibold text-gray-800 mb-3">Date Range</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <Observer>
+              {() => (
+                <>
+                  <div>
+                    <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                      Date From
+                    </label>
+                    <Input
+                      type="date"
+                      className="text-sm h-9"
+                      value={store.fromDate ? store.fromDate.toISOString().split("T")[0] : ""}
+                      onChange={(e) =>
+                        store.setFromDate(e.target.value ? new Date(e.target.value) : null)
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                      Date To
+                    </label>
+                    <Input
+                      type="date"
+                      className="text-sm h-9"
+                      value={store.toDate ? store.toDate.toISOString().split("T")[0] : ""}
+                      onChange={(e) =>
+                        store.setToDate(e.target.value ? new Date(e.target.value) : null)
+                      }
+                    />
+                  </div>
+                </>
+              )}
+            </Observer>
+          </div>
+        </div>
 
         {/* ✅ Status Section */}
         <div>
-          <h4 className="font-medium text-sm mb-1">Status</h4>
-          {statusOptions.map((opt) => (
-            <label key={opt.value} className="flex items-center space-x-2">
-              <Checkbox
-                checked={selectedStatuses.includes(opt.value)}
-                onCheckedChange={() => toggleStatus(opt.value)}
-              />
-              <span>{opt.label}</span>
-            </label>
-          ))}
+          <h4 className="font-medium text-sm mb-2">Status</h4>
+          <div className="space-y-2">
+            {statusOptions.map((opt) => (
+              <label key={opt.value} className="flex items-center space-x-2">
+                <Checkbox
+                  checked={selectedStatuses.includes(opt.value)}
+                  onCheckedChange={() => toggleStatus(opt.value)}
+                />
+                <span className="text-sm">{opt.label}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* ✅ Payment Section */}
         <div>
-          <h4 className="font-medium text-sm mb-1 mt-2">Payment Status</h4>
-          {paymentOptions.map((opt) => (
-            <label key={opt.value} className="flex items-center space-x-2">
-              <Checkbox
-                checked={selectedPayments.includes(opt.value)}
-                onCheckedChange={() => togglePayment(opt.value)}
-              />
-              <span>{opt.label}</span>
-            </label>
-          ))}
+          <h4 className="font-medium text-sm mb-2">Payment Status</h4>
+          <div className="space-y-2">
+            {paymentOptions.map((opt) => (
+              <label key={opt.value} className="flex items-center space-x-2">
+                <Checkbox
+                  checked={selectedPayments.includes(opt.value)}
+                  onCheckedChange={() => togglePayment(opt.value)}
+                />
+                <span className="text-sm">{opt.label}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* ✅ Footer Buttons */}

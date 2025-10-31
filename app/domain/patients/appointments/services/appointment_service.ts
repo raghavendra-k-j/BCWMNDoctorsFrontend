@@ -30,7 +30,6 @@ const dummyAppointments: Appointment[] = [
   },
 ];
 
-
 export const getAllAppointments = async (): Promise<Appointment[]> => {
   return Promise.resolve(dummyAppointments);
 };
@@ -39,29 +38,48 @@ export const filterAppointments = (
   records: Appointment[],
   filters: {
     searchText?: string;
-    status?: string | string[];        // <- accept string or array
-    paymentStatus?: string | string[]; // <- accept string or array
+    status?: string | string[];
+    paymentStatus?: string | string[];
     fromDate?: Date | null;
     toDate?: Date | null;
   }
 ): Appointment[] => {
   const { searchText, status, paymentStatus, fromDate, toDate } = filters;
-  return records.filter((a) => {
-    const date = new Date(a.date);
+  
+  return records.filter((appointment) => {
+    const appointmentDate = new Date(appointment.date);
+    
+    // Search filter
     const matchesSearch =
       !searchText ||
-      a.doctor.toLowerCase().includes(searchText.toLowerCase()) ||
-      a.visitType.toLowerCase().includes(searchText.toLowerCase());
+      appointment.doctor.toLowerCase().includes(searchText.toLowerCase()) ||
+      appointment.visitType.toLowerCase().includes(searchText.toLowerCase());
 
+    // Status filter
     const matchesStatus =
       !status ||
-      (Array.isArray(status) ? status.length === 0 ? true : status.includes(a.status) : a.status === status);
+      (Array.isArray(status) 
+        ? status.length === 0 || status.includes(appointment.status)
+        : appointment.status === status);
 
+    // Payment status filter
     const matchesPayment =
       !paymentStatus ||
-      (Array.isArray(paymentStatus) ? paymentStatus.length === 0 ? true : paymentStatus.includes(a.paymentStatus) : a.paymentStatus === paymentStatus);
+      (Array.isArray(paymentStatus)
+        ? paymentStatus.length === 0 || paymentStatus.includes(appointment.paymentStatus)
+        : appointment.paymentStatus === paymentStatus);
 
-    const matchesDate = (!fromDate || date >= fromDate) && (!toDate || date <= toDate);
+    // Date range filter
+    let matchesDate = true;
+    if (fromDate) {
+      matchesDate = matchesDate && appointmentDate >= fromDate;
+    }
+    if (toDate) {
+      // Set toDate to end of day for inclusive range
+      const endOfDay = new Date(toDate);
+      endOfDay.setHours(23, 59, 59, 999);
+      matchesDate = matchesDate && appointmentDate <= endOfDay;
+    }
 
     return matchesSearch && matchesStatus && matchesPayment && matchesDate;
   });

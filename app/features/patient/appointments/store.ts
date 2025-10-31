@@ -99,6 +99,14 @@ export class AppointmentStore {
     this.applyFilters();
   }
 
+  setFromDate(date: Date | null) {
+    this.fromDate = date;
+  }
+
+  setToDate(date: Date | null) {
+    this.toDate = date;
+  }
+
   changePage(page: number) {
     this.currentPage = page;
     logger.debug("Appointment page changed", { currentPage: page });
@@ -118,5 +126,15 @@ export class AppointmentStore {
     const start = (this.currentPage - 1) * this.entriesPerPage;
     const end = this.currentPage * this.entriesPerPage;
     return this.filteredAppointments.slice(start, end);
+  }
+
+  get hasActiveFilters() {
+    return (
+      this.searchText ||
+      this.statusFilter.length > 0 ||
+      this.paymentFilter.length > 0 ||
+      this.fromDate ||
+      this.toDate
+    );
   }
 }
