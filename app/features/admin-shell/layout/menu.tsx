@@ -44,33 +44,7 @@ export function AdminMenuList() {
         return <AdminMenu />;
     }
 
-    return (
-        <MenuContainer>
-
-            {/* Home */}
-            <NavLinkItem to={adminHomeRoute} label={t('menu_home')} icon={Home} />
-
-            {/* Appoinments Management */}
-            <NavSeparator />
-            <AppointmentsMenu user={user} t={t} />
-
-            {/* Patients Management */}
-            <NavSeparator />
-            <PatientsMenu user={user} t={t} />
-
-            {/* Staff and Role Management */}
-            {canAccessUserManagement(user) && (
-                <>
-                    <NavSeparator />
-                    <UserManagementMenu user={user} t={t} />
-                </>
-            )}
-
-            {/* Administration */}
-            <NavSeparator />
-            <AdministrationMenu user={user} t={t} />
-        </MenuContainer>
-    );
+    return null;
 }
 
 function AppointmentsMenu({ user, t }: { user: StaffUser; t: TFunction }) {
@@ -200,9 +174,13 @@ function DoctorMenu() {
     const { t } = useTranslation('admin');
     return (
         <MenuContainer>
+            {/* Home Page */}
             <NavLinkItem to={adminHomeRoute} label={t('menu_doctor_home')} icon={Home} />
+            {/* Appointments */}
             <NavLinkItem to={adminAppointmentsListRoute} label={t('menu_doctor_appointments')} icon={Calendar} />
+            {/* Patients */}
             <NavLinkItem to={adminPatientsListRoute} label={t('menu_doctor_patients')} icon={Users} />
+            {/* My Profile */}
             <NavLinkItem to={adminMyProfileRoute} label={t('menu_my_profile')} icon={User} />
         </MenuContainer>
     );
@@ -212,23 +190,28 @@ function FrontDeskMenu() {
     const { t } = useTranslation('admin');
     return (
         <MenuContainer>
+            {/* Home Page */}
             <NavLinkItem to={adminHomeRoute} label={t('menu_front_desk_home')} icon={Home} />
             <NavSeparator />
+            {/* Appointment Section */}
             <NavSection label={t('menu_section_appointments')}>
                 <NavLinkItem to={adminNewAppointmentRoute} label={t('menu_new_appointment')} icon={CalendarPlus} end />
                 <NavLinkItem to={adminAppointmentsListRoute} label={t('menu_all_appointments')} icon={Calendar} />
             </NavSection>
             <NavSeparator />
+            {/* Patients Section */}
             <NavSection label={t('menu_section_patients')}>
                 <NavLinkItem to={adminNewPatientRoute} label={t('menu_new_patient')} icon={UserPlus} />
                 <NavLinkItem to={adminPatientsListRoute} label={t('menu_all_patients')} icon={Users} />
             </NavSection>
             <NavSeparator />
+            {/* Staff Management Section */}
             <NavSection label={t('menu_section_staff_management')}>
                 <NavLinkItem to={adminUsersListRoute} label={t('menu_all_staff')} icon={Users} />
                 <NavLinkItem to={adminDoctorsListRoute} label={t('menu_doctors')} icon={Stethoscope} />
             </NavSection>
             <NavSeparator />
+            {/* My Profile */}
             <NavLinkItem to={adminMyProfileRoute} label={t('menu_my_profile')} icon={User} />
         </MenuContainer>
     );
@@ -238,29 +221,42 @@ function AdminMenu() {
     const { t } = useTranslation('admin');
     return (
         <MenuContainer>
+
+            {/* Home Page */}
             <NavLinkItem to={adminHomeRoute} label={t('menu_home')} icon={Home} />
+
+            {/* Appointment Section */}
             <NavSeparator />
             <NavSection label={t('menu_section_appointments')}>
                 <NavLinkItem to={adminNewAppointmentRoute} label={t('menu_new_appointment')} icon={CalendarPlus} end />
                 <NavLinkItem to={adminAppointmentsListRoute} label={t('menu_all_appointments')} icon={Calendar} />
             </NavSection>
+
+            {/* Patients Section */}
             <NavSeparator />
             <NavSection label={t('menu_section_patients')}>
                 <NavLinkItem to={adminNewPatientRoute} label={t('menu_new_patient')} icon={UserPlus} />
                 <NavLinkItem to={adminPatientsListRoute} label={t('menu_all_patients')} icon={Users} />
             </NavSection>
+
+            {/* Staff Management Section */}
             <NavSeparator />
             <NavSection label={t('menu_section_staff_management')}>
                 <NavLinkItem to={adminUsersListRoute} label={t('menu_all_staff')} icon={Users} />
                 <NavLinkItem to={adminDoctorsListRoute} label={t('menu_doctors')} icon={Stethoscope} />
+                <NavLinkItem to={adminRolesListRoute} label={t('menu_roles_permissions')} icon={Shield} />
             </NavSection>
+
+            {/* Administration Section */}
             <NavSeparator />
             <NavSection label={t('menu_section_administration')}>
                 <NavLinkItem to="/admin/facility-settings" label={t('menu_facility_settings')} icon={Settings} />
-                <NavLinkItem to={adminRolesListRoute} label={t('menu_roles_permissions')} icon={Shield} />
                 <NavLinkItem to="/admin/facility-unavailability" label={t('menu_facility_unavailability')} icon={CalendarOff} />
                 <NotificationSettingsSubMenu t={t} />
             </NavSection>
+
+            {/* My Profile Section */}
+            {/* TODO: Remove it When Development Completes */}
             <NavSeparator />
             <NavLinkItem to={adminMyProfileRoute} label={t('menu_my_profile')} icon={User} />
         </MenuContainer>

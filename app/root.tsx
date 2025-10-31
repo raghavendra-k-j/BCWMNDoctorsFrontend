@@ -12,7 +12,8 @@ import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
 import { ErrorBoundary as AppErrorBoundary } from "./features/shared/components/error-boundary";
 import { createApi } from "./infra/api/api";
 import "./styles/globals.css";
-import { Toaster } from "./ui/components/toast";
+import { Toaster } from "sonner";
+
 
 export async function loader({ request }: { request: Request }) {
   return { appEnv: appEnv.toProps };
@@ -50,7 +51,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </noscript>
         {children}
         <script dangerouslySetInnerHTML={{ __html: inlineEnv }} />
-        <Toaster />
+        <Toaster
+          richColors
+          closeButton
+        />
         <ScrollRestoration />
         <Scripts />
       </body>
