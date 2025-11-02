@@ -1,4 +1,3 @@
-// features/patient/profile/page.tsx
 import React, { useEffect, useRef } from "react";
 import { Observer } from "mobx-react-lite";
 import { PatientProfileContext } from "./context";
@@ -61,16 +60,19 @@ export default function PatientProfilePage() {
           }
 
           const patient = store.patient;
-          const { personalInfo, contactDetails, medicalHistory, emergencyContact, patientId } =
-            patient;
+          const {
+            personalInfo,
+            contactDetails,
+            medicalHistory,
+            emergencyContact,
+            patientId,
+          } = patient;
           const age = calculateAge(personalInfo.dateOfBirth);
 
-          // 🟢 Format date values
           const formattedDOB = formatDate(new Date(personalInfo.dateOfBirth));
           const lastUpdatedDate = formatDate(new Date());
           const lastUpdatedTime = formatTime(new Date());
 
-          // Reusable Subcomponents
           const SectionCard: React.FC<{
             children: React.ReactNode;
             className?: string;
@@ -100,7 +102,7 @@ export default function PatientProfilePage() {
             className?: string;
           }> = ({ label, value, className = "" }) => (
             <div className={`flex items-start py-2 ${className}`}>
-              <span className="text-sm font-medium text-slate-600 w-20 flex-shrink-0">
+              <span className="text-sm font-medium text-slate-600 w-24 flex-shrink-0">
                 {label}
               </span>
               <span className="text-sm text-slate-900 flex-1 break-words">
@@ -121,12 +123,13 @@ export default function PatientProfilePage() {
           );
 
           return (
-            <div className="h-full bg-slate-50 font-inter flex flex-col">
-              {/* Main content area with scroll */}
+            <div className="h-full w-full bg-slate-50 font-inter flex flex-col">
+              {/* Main content area */}
               <main className="flex-1 overflow-y-auto">
-                <div className="max-w-7xl mx-auto px-4 py-6">
+                {/* Full width on mobile, centered and limited on larger screens */}
+                <div className="w-full px-3 sm:px-4 md:max-w-6xl md:mx-auto py-6">
                   {/* Header */}
-                  <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
                     <div>
                       <h1 className="text-2xl font-bold text-slate-900">
                         Patient Profile
@@ -145,7 +148,8 @@ export default function PatientProfilePage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                  {/* Main Grid */}
+                  <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 w-full">
                     {/* Left Column */}
                     <div className="lg:col-span-1 space-y-4">
                       <SectionCard
@@ -335,7 +339,7 @@ export default function PatientProfilePage() {
                     </div>
                   </div>
 
-                  {/* Footer */}
+                  {/* Footer (optional) */}
                   {/* <div className="mt-6 text-center">
                     <div className="text-xs text-slate-500 font-medium">
                       Last updated: {lastUpdatedDate} at {lastUpdatedTime} | Electronic Health Record System

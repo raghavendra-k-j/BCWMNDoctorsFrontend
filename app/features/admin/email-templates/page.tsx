@@ -1,9 +1,10 @@
+// features/admin/email-templates/page.tsx
 import { useRef, useEffect, useMemo, useState } from "react";
 import { Observer } from "mobx-react-lite";
 import { AppError } from "@/core/error/app-error";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
+import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
@@ -52,35 +53,40 @@ function TemplatesTable() {
   const store = useEmailTemplateStore();
   const [preview, setPreview] = useState<{ subject: string; body: string } | null>(null);
 
-  const columns = useMemo(
+  const columns = useMemo<ColumnDef<any>[]>(
     () => [
-      //{ id: "id", headerRenderFn: () => "ID", cellRenderFn: (t: any) => `#${t.id}` },
       {
         id: "useCase",
         headerRenderFn: () => "Use Case",
-        cellRenderFn: (t: any) => <TwoColCell primaryText={t.useCase.label} />,
+        cellRenderFn: (t) => <TwoColCell primaryText={t.useCase.label} />,
+        width: { kind: "fixed", value: 200, min: 160 },
       },
-      { id: "subject", headerRenderFn: () => "Subject", cellRenderFn: (t: any) => t.subject },
+      {
+        id: "subject",
+        headerRenderFn: () => "Subject",
+        cellRenderFn: (t) => t.subject,
+        width: { kind: "fixed", value: 250, min: 150 },
+      },
       {
         id: "status",
         headerRenderFn: () => "Status",
-        cellRenderFn: (t: any) => (
+        cellRenderFn: (t) => (
           <Badge variant={t.status.value === "active" ? "default" : "secondary"}>
             {t.status.label}
           </Badge>
         ),
+        width: { kind: "fixed", value: 120, min: 100 },
       },
       {
         id: "updatedAt",
         headerRenderFn: () => "Last Modified",
-        cellRenderFn: (t: any) => (
-          <TwoColCell primaryText={formatDate(t.updatedAt)} />
-        ),
+        cellRenderFn: (t) => <TwoColCell primaryText={formatDate(t.updatedAt)} />,
+        width: { kind: "fixed", value: 150, min: 120 },
       },
       {
         id: "actions",
         headerRenderFn: () => "Actions",
-        cellRenderFn: (t: any) => (
+        cellRenderFn: (t) => (
           <ActionCell
             actions={[
               { label: "Preview", icon: Eye, onClick: () => setPreview(t) },
@@ -94,6 +100,7 @@ function TemplatesTable() {
             ]}
           />
         ),
+        width: { kind: "fixed", value: 100, min: 90 },
       },
     ],
     [store]
