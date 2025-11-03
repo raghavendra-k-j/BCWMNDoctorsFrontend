@@ -23,16 +23,15 @@ export default function PatientProfilePage() {
     <PatientProfileContext.Provider value={store}>
       <Observer>
         {() => {
+          // ✅ FIXED: Full-screen loading spinner
           if (store.loading) {
             return (
-              <div className="min-h-screen bg-slate-50 flex flex-col">
-                <div className="flex-1 flex justify-center items-center">
-                  <div className="text-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-600 mx-auto mb-3"></div>
-                    <p className="text-slate-600 text-sm font-medium">
-                      Loading patient profile...
-                    </p>
-                  </div>
+              <div className="h-screen w-screen bg-slate-50 flex justify-center items-center">
+                <div className="text-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-600 mx-auto mb-3"></div>
+                  <p className="text-slate-600 text-sm font-medium">
+                    Loading patient profile...
+                  </p>
                 </div>
               </div>
             );
@@ -338,13 +337,6 @@ export default function PatientProfilePage() {
                       </div>
                     </div>
                   </div>
-
-                  {/* Footer (optional) */}
-                  {/* <div className="mt-6 text-center">
-                    <div className="text-xs text-slate-500 font-medium">
-                      Last updated: {lastUpdatedDate} at {lastUpdatedTime} | Electronic Health Record System
-                    </div>
-                  </div> */}
                 </div>
               </main>
             </div>

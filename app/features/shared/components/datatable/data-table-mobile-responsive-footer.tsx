@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 
 interface DataTableFooterMobileProps {
   currentPage: number;
@@ -10,9 +10,8 @@ interface DataTableFooterMobileProps {
 
 /**
  * 📱 Professional Mobile DataTable Footer
- * - Clean, modern design with proper spacing
- * - Enhanced accessibility and touch targets
- * - Professional color scheme and visual hierarchy
+ * - Compact, touch-friendly design
+ * - Clean professional styling
  */
 export function DataTableFooterMobile({
   currentPage,
@@ -25,26 +24,49 @@ export function DataTableFooterMobile({
   const startItem = Math.min((currentPage - 1) * pageSize + 1, totalItems);
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
+  const [inputValue, setInputValue] = useState(currentPage.toString());
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Keep input in sync when page changes
+  useEffect(() => {
+    setInputValue(currentPage.toString());
+  }, [currentPage]);
+
+  const handleInputSubmit = () => {
+    const page = parseInt(inputValue, 10);
+    if (!isNaN(page) && page >= 1 && page <= totalPages && page !== currentPage) {
+      onPageChange(page);
+    } else {
+      setInputValue(currentPage.toString());
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleInputSubmit();
+      inputRef.current?.blur();
+    }
+  };
+
   return (
-    <div className="w-full border-t border-gray-200 bg-white px-4 py-3 shadow-sm">
-      {/* 🔹 Top Row: Info and Controls */}
-      <div className="flex items-center justify-between mb-3">
-        {/* Items Count */}
-        <div className="text-sm text-gray-600">
-          <span className="font-medium">{startItem}-{endItem}</span> of{" "}
-          <span className="font-medium">{totalItems}</span>
+    <div className="w-full border-t border-gray-200 bg-white px-3 py-2">
+      {/* 🔹 Compact Top Row */}
+      <div className="flex items-center justify-between mb-2">
+        {/* Items Count - More Compact */}
+        <div className="text-xs text-gray-600 font-medium">
+          {startItem}-{endItem} of {totalItems}
         </div>
 
-        {/* Page Size Selector */}
-        <div className="flex items-center gap-2">
-          <label htmlFor="pageSizeMobile" className="text-sm text-gray-600 whitespace-nowrap">
-            Rows per page:
+        {/* Page Size Selector - Compact */}
+        <div className="flex items-center gap-1">
+          <label htmlFor="pageSizeMobile" className="text-xs text-gray-600 whitespace-nowrap">
+            Rows:
           </label>
           <select
             id="pageSizeMobile"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="border border-gray-300 rounded-md px-2 py-1 text-xs text-gray-700 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
           >
             {[5, 10, 20, 50].map((size) => (
               <option key={size} value={size}>
@@ -55,44 +77,65 @@ export function DataTableFooterMobile({
         </div>
       </div>
 
-      {/* 🔹 Bottom Row: Pagination */}
+      {/* 🔹 Compact Bottom Row */}
       <div className="flex items-center justify-between">
-        {/* Page Info */}
-        <div className="text-sm text-gray-600">
-          Page <span className="font-semibold text-gray-900">{currentPage}</span> of{" "}
-          <span className="font-semibold text-gray-900">{totalPages}</span>
+        {/* Page Info + Navigation - Combined */}
+        <div className="flex items-center gap-2">
+          {/* Navigation Buttons - Compact */}
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+              className="flex items-center justify-center w-8 h-8 rounded-md border border-gray-300 bg-white text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-colors"
+              aria-label="Previous page"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            <button
+              onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+              disabled={currentPage === totalPages}
+              className="flex items-center justify-center w-8 h-8 rounded-md border border-gray-300 bg-white text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-colors"
+              aria-label="Next page"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Page Info - Compact */}
+          <div className="text-xs text-gray-600 flex items-center gap-1">
+            <span className="font-medium text-gray-900">{currentPage}</span>
+            <span className="text-gray-400">/</span>
+            <span className="text-gray-600">{totalPages}</span>
+          </div>
         </div>
 
-        {/* Navigation Buttons */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-            disabled={currentPage === 1}
-            className="flex items-center justify-center w-10 h-10 rounded-lg border border-gray-300 bg-white text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition-colors"
-            aria-label="Previous page"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-
-          <button
-            onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-            disabled={currentPage === totalPages}
-            className="flex items-center justify-center w-10 h-10 rounded-lg border border-gray-300 bg-white text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition-colors"
-            aria-label="Next page"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
+        {/* Page Jump Input - Compact */}
+        <div className="flex items-center gap-1">
+          <span className="text-xs text-gray-600 whitespace-nowrap">Go to:</span>
+          <input
+            ref={inputRef}
+            type="number"
+            min={1}
+            max={totalPages}
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onBlur={handleInputSubmit}
+            className="w-12 h-7 border border-gray-300 rounded text-center text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+            aria-label={`Go to page, current page is ${currentPage}`}
+          />
         </div>
       </div>
 
-      {/* 🔹 Progress Indicator (Optional visual enhancement) */}
-      <div className="mt-3 w-full bg-gray-200 rounded-full h-1">
-        <div 
-          className="bg-blue-600 h-1 rounded-full transition-all duration-300"
+      {/* 🔹 Slim Progress Indicator */}
+      <div className="mt-2 w-full bg-gray-100 rounded-full h-0.5">
+        <div
+          className="bg-blue-500 h-0.5 rounded-full transition-all duration-300"
           style={{ width: `${(currentPage / totalPages) * 100}%` }}
         />
       </div>
