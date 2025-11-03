@@ -112,6 +112,7 @@ function ProfileStepInner() {
       store.updateField(key, value as string);
     });
     alert("Data saved successfully!");
+    reset();
   };
 
   return (
