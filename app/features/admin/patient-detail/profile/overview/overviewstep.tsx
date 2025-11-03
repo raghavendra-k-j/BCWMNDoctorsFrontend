@@ -2,23 +2,17 @@
 import React, { useEffect, useRef } from "react";
 import { Observer, observer } from "mobx-react-lite";
 import { Calendar, FileText } from "lucide-react";
-import {
-  DetailPanelCard,
-  DetailPanelHeader,
-  DetailPanelTitle,
-} from "@/features/shared/components/card/detail-panel-card";
+import { DetailPanelCard, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
 import { OverviewStore } from "./store";
 import { useParams } from "react-router";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { OverviewContext, useOverviewStore } from "./context";
-import PatientProfileCard from "../patient-profile-card/patient-profile-card";
 
 export function OverviewProvider({ children }: { children: React.ReactNode }) {
   const storeRef = useRef<OverviewStore | null>(null);
   if (!storeRef.current) {
     storeRef.current = new OverviewStore();
   }
-
   return (
     <OverviewContext.Provider value={storeRef.current}>
       {children}
@@ -28,11 +22,9 @@ export function OverviewProvider({ children }: { children: React.ReactNode }) {
 
 function OverviewStepInner() {
   const someStore = useOverviewStore();
-
   const params = useParams();
   const patientIdStr = params.patientId;
   const patientId = Number(patientIdStr);
-
   const storeRef = useRef<OverviewStore | null>(null);
   if (storeRef.current == null) {
     storeRef.current = new OverviewStore();

@@ -31,16 +31,13 @@ export default function PatientDetailShell() {
     <>
     <div className="w-full">
       <AdminTabbedPageHeaderBar>
-        <div className="grid grid-cols-3">
-        <AdminTitleGroup>
-          <AdminPageCrumb title="Patient Details" variant="inactive" icon={UserRoundCog}/>
+        <div className="flex items-center gap-3">
+          <AdminPageCrumb title="Patient Details" variant="inactive" icon={UserRoundCog} />
           <AdminPageCrumbSeparator />
-          <AdminPageCrumb title="Patient Name" variant="active" />
-        </AdminTitleGroup>
-        <div className="col-start-4">
-        <PatientProfileCard></PatientProfileCard>
+          <AdminPageCrumb title="Bhagyalaxmi" variant="active" />
+          <PatientProfileCard />
         </div>
-        </div>
+
         <AdminNavTabs>
           <AdminNavTabsList>
             {tabs.map((tab) => (

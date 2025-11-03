@@ -6,20 +6,20 @@ function PatientProfileCardInner() {
 
   return (
     <div className="flex items-center gap-4 text-base text-right">
-      <span className="font-bold text-lg">{store.name || "-"}</span>
+      {/* <span className="font-bold text-lg">{store.name || "-"}</span> */}
 
       <span className="text-muted-foreground">|</span>
 
       <span>
-        <span className="font-medium text-secondary">Age:</span>{" "}
-        {store.age ? `${store.age} yrs` : "-"}
+        <span className="text-sm text-secondary">Age:</span>{" "}
+        <span className="text-sm text-default"> {store.age ? `${store.age} yrs` : "-"}</span>
       </span>
 
       <span className="text-muted-foreground">|</span>
 
       <span>
-        <span className="font-medium text-secondary">Mobile:</span>{" "}
-        {store.mobile || "-"}
+        <span className="text-sm text-secondary">Mobile:</span>{" "}
+        <span className="text-sm text-default"> {store.mobile || "-"} </span>
       </span>
     </div>
   );

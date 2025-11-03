@@ -10,6 +10,9 @@ export enum DataStatus {
 }
 
 export class DataState<Data> {
+    static success(data: any): DataState<import("../../domain/patientmgmt/models/patient-profile-model").PatientProfileListItem> {
+      throw new Error("Method not implemented.");
+    }
     setValue(arg0: PatientOverviewTimeLineListItem) {
       throw new Error("Method not implemented.");
     }

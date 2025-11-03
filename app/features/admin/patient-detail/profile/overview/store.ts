@@ -14,7 +14,6 @@ export class OverviewStore {
   patientDetailState: DataState<PatientOverviewTimeLineListItem> = DataState.init();
 
   constructor() {
-    
     makeObservable(this, {
       ancTimeline: observable,
       ancVisitRisks: observable,
@@ -36,7 +35,6 @@ export class OverviewStore {
   loadMockData() {
     this.ancTimeline = [
       { date: "Jul 18, 2025", ga: "39w 5d", weight: "198 kg", bp: "125/90", pulse: "105", sfh: "105" },
-      
     ];
 
     this.ancVisitRisks = [
