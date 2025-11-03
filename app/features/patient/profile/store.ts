@@ -1,39 +1,39 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
-import type { PatientData } from "@/domain/patients/profile/models/patientmodel";
-import { fetchPatientData } from "@/domain/patients/profile/services/patientservices";
+import { fetchWomanData } from "@/domain/patients/profile/services/patientservices";
+import type { WomanRegistration } from "@/domain/patients/profile/models/patientmodel";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 
-export class PatientProfileStore {
-  patient: PatientData | null = null;
-  profileState = DataState.init<PatientData>(); // unified data state (init/loading/data/error)
+export class WomanProfileStore {
+  woman: WomanRegistration | null = null;
+  profileState = DataState.init<WomanRegistration>();
 
   constructor() {
     makeObservable(this, {
-      patient: observable,
+      woman: observable,
       profileState: observable,
-      fetchPatientProfile: action,
+      fetchWomanProfile: action,
     });
   }
 
-  async fetchPatientProfile(email: string) {
+  async fetchWomanProfile(email: string) {
     runInAction(() => {
       this.profileState = DataState.loading();
     });
 
     try {
-      const data = await fetchPatientData(email);
+      const data = await fetchWomanData(email);
 
       runInAction(() => {
-        this.patient = data;
+        this.woman = data;
         this.profileState = DataState.data(data);
       });
 
-      logger.info("✅ Patient profile loaded successfully", { email });
+      logger.info("✅ Woman profile loaded successfully", { email });
     } catch (error) {
       const appError = AppError.fromAny(error);
-      logger.error("❌ Failed to load patient profile", error);
+      logger.error("❌ Failed to load woman profile", error);
 
       runInAction(() => {
         this.profileState = DataState.error(appError);
@@ -41,7 +41,6 @@ export class PatientProfileStore {
     }
   }
 
-  // Optional helper getter for convenience
   get loading() {
     return this.profileState.isLoading;
   }

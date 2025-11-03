@@ -1,26 +1,25 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";  
 import { Observer } from "mobx-react-lite";
-import { PatientProfileContext } from "./context";
-import { PatientProfileStore } from "./store";
 import { Icon } from "@iconify/react";
+import { WomanProfileStore } from "./store";
 import { calculateAge } from "../utils/dateutils";
-import "@/styles/globals.css";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
+import { WomanProfileContext } from "./context";
 
-export default function PatientProfilePage() {
-  const storeRef = useRef<PatientProfileStore | null>(null);
+export default function WomanProfilePage() {
+  const storeRef = useRef<WomanProfileStore | null>(null);
+  
   if (!storeRef.current) {
-    storeRef.current = new PatientProfileStore();
+    storeRef.current = new WomanProfileStore();
   }
-
   const store = storeRef.current;
 
   useEffect(() => {
-    store.fetchPatientProfile("sarah.johnson@example.com");
+    store.fetchWomanProfile("sarah.johnson@example.com");
   }, [store]);
 
   return (
-    <PatientProfileContext.Provider value={store}>
+    <WomanProfileContext.Provider value={storeRef.current}>
       <Observer>
         {() => {
           // ✅ FIXED: Full-screen loading spinner
@@ -30,14 +29,14 @@ export default function PatientProfilePage() {
                 <div className="text-center">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-600 mx-auto mb-3"></div>
                   <p className="text-slate-600 text-sm font-medium">
-                    Loading patient profile...
+                    Loading woman profile...
                   </p>
                 </div>
               </div>
             );
           }
 
-          if (store.error || !store.patient) {
+          if (store.error || !store.woman) {
             return (
               <div className="min-h-screen bg-slate-50 flex flex-col">
                 <div className="flex-1 flex justify-center items-center">
@@ -50,7 +49,7 @@ export default function PatientProfilePage() {
                       Unable to Load Profile
                     </h3>
                     <p className="text-sm">
-                      {store.error || "Patient data not available"}
+                      {store.error || "Woman data not available"}
                     </p>
                   </div>
                 </div>
@@ -58,20 +57,13 @@ export default function PatientProfilePage() {
             );
           }
 
-          const patient = store.patient;
-          const {
-            personalInfo,
-            contactDetails,
-            medicalHistory,
-            emergencyContact,
-            patientId,
-          } = patient;
-          const age = calculateAge(personalInfo.dateOfBirth);
+          const w = store.woman;
+          const formattedDOB = w.dob ? formatDate(new Date(w.dob)) : "-";
+          const age = w.dob ? calculateAge(w.dob) : w.age ?? "-";
+          const lastUpdatedDate = formatDate(new Date(w.updatedAt ?? Date.now()));
+          const lastUpdatedTime = formatTime(new Date(w.updatedAt ?? Date.now()));
 
-          const formattedDOB = formatDate(new Date(personalInfo.dateOfBirth));
-          const lastUpdatedDate = formatDate(new Date());
-          const lastUpdatedTime = formatTime(new Date());
-
+          // Reusable Subcomponents (matching PatientProfilePage structure)
           const SectionCard: React.FC<{
             children: React.ReactNode;
             className?: string;
@@ -131,18 +123,18 @@ export default function PatientProfilePage() {
                   <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
                     <div>
                       <h1 className="text-2xl font-bold text-slate-900">
-                        Patient Profile
+                        Woman Profile
                       </h1>
                       <p className="text-slate-600 text-sm mt-1">
-                        Medical record and history
+                        Medical record and pregnancy history
                       </p>
                     </div>
                     <div className="text-right">
                       <div className="text-xs text-slate-500 font-medium">
-                        Patient ID
+                        Woman ID
                       </div>
                       <div className="text-sm font-mono text-slate-900 font-semibold">
-                        {patientId}
+                        {w.womanId}
                       </div>
                     </div>
                   </div>
@@ -152,32 +144,62 @@ export default function PatientProfilePage() {
                     {/* Left Column */}
                     <div className="lg:col-span-1 space-y-4">
                       <SectionCard
-                        title="Patient Information"
+                        title="Woman Information"
                         icon="mdi:account-outline"
                       >
                         <div className="text-center mb-4">
                           <div className="w-16 h-16 bg-gradient-to-br from-slate-600 to-slate-800 rounded-full flex items-center justify-center mx-auto mb-3">
-                            <span className="text-white font-semibold text-lg">
-                              {personalInfo.firstName[0]}
-                              {personalInfo.lastName[0]}
-                            </span>
+                            {w.photoUrl ? (
+                              <img 
+                                src={w.photoUrl} 
+                                alt={w.womanName}
+                                className="w-full h-full rounded-full object-cover"
+                              />
+                            ) : (
+                              <span className="text-white font-semibold text-lg">
+                                {w.womanName.split(' ').map(n => n[0]).join('')}
+                              </span>
+                            )}
                           </div>
                           <h2 className="font-semibold text-slate-900 text-lg">
-                            {personalInfo.firstName} {personalInfo.lastName}
+                            {w.womanName}
                           </h2>
                           <p className="text-slate-600 text-sm mt-1">
                             {age} years
                           </p>
+                          {w.hospitalNo && (
+                            <p className="text-slate-500 text-xs mt-1">
+                              Hospital No: {w.hospitalNo}
+                            </p>
+                          )}
                         </div>
 
                         <div className="space-y-0">
                           <InfoRow label="DOB" value={formattedDOB} />
-                          <InfoRow label="Phone" value={contactDetails.phone} />
+                          <InfoRow label="Occupation" value={w.occupation || "-"} />
+                          <InfoRow 
+                            label="Blood Group" 
+                            value={
+                              w.bloodGroup ? 
+                                `${w.bloodGroup}${w.bloodRhFactor ? ` / Rh ${w.bloodRhFactor}` : ''}` 
+                                : "-"
+                            } 
+                          />
+                        </div>
+                      </SectionCard>
+
+                      <SectionCard
+                        title="Contact Information"
+                        icon="mdi:card-account-phone"
+                      >
+                        <div className="space-y-0">
+                          <InfoRow label="Phone" value={w.phonePrimary || "-"} />
+                          <InfoRow label="WhatsApp" value={w.whatsappNo || "-"} />
                           <InfoRow
                             label="Email"
                             value={
                               <span className="break-all">
-                                {contactDetails.email}
+                                {w.email || "-"}
                               </span>
                             }
                           />
@@ -186,29 +208,11 @@ export default function PatientProfilePage() {
                               Address
                             </div>
                             <div className="text-sm text-slate-900 leading-relaxed">
-                              {contactDetails.address.street}
-                              <br />
-                              {contactDetails.address.city},{" "}
-                              {contactDetails.address.state}{" "}
-                              {contactDetails.address.zipCode}
+                              {[w.addressLine1, w.addressLine2, w.city, w.state, w.country]
+                                .filter(Boolean)
+                                .join(", ") || "-"}
                             </div>
                           </div>
-                        </div>
-                      </SectionCard>
-
-                      <SectionCard
-                        title="Emergency Contact"
-                        icon="mdi:card-account-phone"
-                      >
-                        <div className="space-y-0">
-                          <InfoRow
-                            label="Name"
-                            value={emergencyContact.name}
-                          />
-                          <InfoRow
-                            label="Phone"
-                            value={emergencyContact.phone}
-                          />
                         </div>
                       </SectionCard>
                     </div>
@@ -217,121 +221,103 @@ export default function PatientProfilePage() {
                     <div className="lg:col-span-3">
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                         <SectionCard
-                          title="Chief Complaint"
+                          title="Allergies"
+                          icon="mdi:alert-circle"
+                          className="md:col-span-1"
+                        >
+                          <p className="text-sm text-slate-900 leading-relaxed min-h-[60px]">
+                            {w.allergies || "No known allergies"}
+                          </p>
+                        </SectionCard>
+
+                        <SectionCard
+                          title="Risk Factors"
                           icon="mdi:clipboard-alert"
                           className="md:col-span-1"
                         >
                           <p className="text-sm text-slate-900 leading-relaxed min-h-[60px]">
-                            {medicalHistory.chiefComplaint}
+                            {w.regRiskFactors || "No significant risk factors"}
                           </p>
                         </SectionCard>
 
                         <SectionCard
-                          title="Present Illness"
-                          icon="mdi:clipboard-text"
-                          className="md:col-span-1"
-                        >
-                          <p className="text-sm text-slate-900 leading-relaxed min-h-[60px]">
-                            {medicalHistory.historyOfPresentIllness}
-                          </p>
-                        </SectionCard>
-
-                        <SectionCard
-                          title="System Review"
+                          title="Pregnancy Status"
                           icon="mdi:clipboard-check"
                           className="md:col-span-1"
                         >
                           <p className="text-sm text-slate-900 leading-relaxed min-h-[60px]">
-                            {medicalHistory.systemReview}
+                            {w.pregnancyStatus ? `Status: ${w.pregnancyStatus}` : "Not specified"}
                           </p>
                         </SectionCard>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-4">
-                          <SectionCard title="Medical History" icon="mdi:medical-bag">
+                          <SectionCard title="Plan of Management" icon="mdi:medical-bag">
+                            <p className="text-sm text-slate-900 leading-relaxed">
+                              {w.planOfManagement || "No specific management plan documented"}
+                            </p>
+                          </SectionCard>
+
+                          <SectionCard title="Woman Risks" icon="mdi:alert">
                             <div className="flex flex-wrap gap-2">
-                              {medicalHistory.pastMedicalHistory?.map(
-                                (item, idx) => (
-                                  <Tag
-                                    key={idx}
-                                    className="bg-blue-50 text-blue-700 border-blue-200"
-                                  >
-                                    {item}
-                                  </Tag>
-                                )
+                              {w.womanAllRisks ? (
+                                <Tag className="bg-orange-50 text-orange-700 border-orange-200">
+                                  {w.womanAllRisks}
+                                </Tag>
+                              ) : (
+                                <span className="text-sm text-slate-500">No risks identified</span>
                               )}
                             </div>
                           </SectionCard>
-
-                          <SectionCard title="Medications" icon="mdi:pill">
-                            <div className="flex flex-wrap gap-2">
-                              {medicalHistory.medications?.map((item, idx) => (
-                                <Tag
-                                  key={idx}
-                                  className="bg-green-50 text-green-700 border-green-200"
-                                >
-                                  {item}
-                                </Tag>
-                              ))}
-                            </div>
-                          </SectionCard>
-
+                          
                           <SectionCard
-                            title="Family History"
-                            icon="mdi:home-heart"
+                            title="Husband Information"
+                            icon="mdi:account-male"
                           >
-                            <p className="text-sm text-slate-900 leading-relaxed">
-                              {medicalHistory.familyHistory}
-                            </p>
+                            <div className="space-y-0">
+                              <InfoRow label="Name" value={w.husbandName || "-"} />
+                              <InfoRow label="Occupation" value={w.husbandOccupation || "-"} />
+                            </div>
                           </SectionCard>
                         </div>
 
                         <div className="space-y-4">
-                          <SectionCard title="Surgical History" icon="mdi:scalpel">
-                            <div className="flex flex-wrap gap-2">
-                              {medicalHistory.pastSurgicalHistory?.map(
-                                (item, idx) => (
-                                  <Tag
-                                    key={idx}
-                                    className="bg-purple-50 text-purple-700 border-purple-200"
-                                  >
-                                    {item}
-                                  </Tag>
-                                )
+                          <SectionCard title="Additional Information" icon="mdi:information">
+                            <div className="space-y-3">
+                              {w.basicComments && (
+                                <div>
+                                  <div className="text-sm font-medium text-slate-600 mb-1">
+                                    Comments
+                                  </div>
+                                  <p className="text-sm text-slate-900 leading-relaxed">
+                                    {w.basicComments}
+                                  </p>
+                                </div>
+                              )}
+                              
+                              {w.husbandBloodGroup && (
+                                <div>
+                                  <div className="text-sm font-medium text-slate-600 mb-1">
+                                    Husband Blood Group
+                                  </div>
+                                  <p className="text-sm text-slate-900">
+                                    {w.husbandBloodGroup}
+                                  </p>
+                                </div>
                               )}
                             </div>
                           </SectionCard>
 
-                          <SectionCard title="Allergies" icon="mdi:alert-circle">
-                            <div className="flex flex-wrap gap-2">
-                              {medicalHistory.allergies?.map((item, idx) => (
-                                <Tag
-                                  key={idx}
-                                  className="bg-red-50 text-red-700 border-red-200"
-                                >
-                                  {item}
-                                </Tag>
-                              ))}
+                          <SectionCard
+                            title="Emergency Contact"
+                            icon="mdi:card-account-phone"
+                          >
+                            <div className="space-y-0">
+                              <InfoRow label="Name" value={w.emergencyContactName || "-"} />
+                              <InfoRow label="Phone" value={w.emergencyContactNo || "-"} />
+                              <InfoRow label="Relationship" value={w.emergencyRelationship || "-"} />
                             </div>
-                          </SectionCard>
-
-                          <SectionCard
-                            title="Social History"
-                            icon="mdi:account-group"
-                          >
-                            <p className="text-sm text-slate-900 leading-relaxed">
-                              {medicalHistory.socialHistory}
-                            </p>
-                          </SectionCard>
-
-                          <SectionCard
-                            title="Obstetric History"
-                            icon="mdi:human-female"
-                          >
-                            <p className="text-sm text-slate-900 leading-relaxed">
-                              {medicalHistory.obstetricGynacHistory}
-                            </p>
                           </SectionCard>
                         </div>
                       </div>
@@ -343,6 +329,6 @@ export default function PatientProfilePage() {
           );
         }}
       </Observer>
-    </PatientProfileContext.Provider>
+    </WomanProfileContext.Provider>
   );
 }
