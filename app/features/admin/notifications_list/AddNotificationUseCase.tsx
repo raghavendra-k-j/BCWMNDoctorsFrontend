@@ -3,12 +3,21 @@ import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Input } from "@/ui/components/input";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
+import {
+  QuickDrawerFooter,
+  QuickDrawerHeader,
+} from "@/features/shared/components/admin-containers/quick-drawer";
 import { useNotificationMediumSettingStore } from "./context";
 import type {
   NotificationUseCaseItem,
   NotificationMediumType,
 } from "@/domain/notification-list/models/notification-medium-model";
+import { notificationMediumService } from "@/domain/notification-list/services/notification-medium-service";
+
+import {
+  validateNotificationUseCaseLabel,
+  validateNotificationMediums,
+} from "@/domain/validation/validate-notification-usecase";
 
 const ALL_MEDIUMS: NotificationMediumType[] = ["email", "sms", "whatsapp", "inAppPush"];
 
@@ -46,47 +55,64 @@ export default function AddNotificationUseCase({
     if (checked) newSet.add(medium);
     else newSet.delete(medium);
     setSelectedMediums(newSet);
-    if (errors.mediums && newSet.size > 0) setErrors((prev) => ({ ...prev, mediums: undefined }));
+    if (errors.mediums && newSet.size > 0)
+      setErrors((prev) => ({ ...prev, mediums: undefined }));
   };
 
   const validate = () => {
     const newErrors: { label?: string; mediums?: string } = {};
-    if (!label.trim()) newErrors.label = "Label is required.";
-    if (selectedMediums.size === 0) newErrors.mediums = "Select at least one medium.";
+
+    const labelError = validateNotificationUseCaseLabel({ value: label });
+    const mediumsError = validateNotificationMediums({ selectedMediums });
+
+    if (labelError) newErrors.label = labelError;
+    if (mediumsError) newErrors.mediums = mediumsError;
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSave = () => {
-    if (!validate()) return;
+const handleSave = async () => {
+  if (!validate()) return;
 
-    const newUseCase: NotificationUseCaseItem = {
-      label,
-      email: selectedMediums.has("email"),
-      sms: selectedMediums.has("sms"),
-      whatsapp: selectedMediums.has("whatsapp"),
-      inAppPush: selectedMediums.has("inAppPush"),
-    };
+  const labelTrimmed = label.trim();
 
-    if (isEditMode && initialItem) {
-      store.updateUseCase(initialItem.label, newUseCase);
-    } else {
-      if (store.useCases.find((u) => u.label === newUseCase.label)) {
-        setErrors({ label: "A use case with this label already exists." });
-        return;
-      }
-      store.addUseCase(newUseCase);
-    }
+  // 🔍 Check if use case already exists before adding
+  const checkRes = await notificationMediumService.checkUseCaseExists(labelTrimmed);
+  if (checkRes.isError()) {
+    setErrors({ label: "Error checking existing use cases." });
+    return;
+  }
 
-    onCancel();
+  if (checkRes.getData() === true && !isEditMode) {
+    setErrors({ label: "A use case with this label already exists." });
+    return;
+  }
+
+  const newUseCase: NotificationUseCaseItem = {
+    label: labelTrimmed,
+    email: selectedMediums.has("email"),
+    sms: selectedMediums.has("sms"),
+    whatsapp: selectedMediums.has("whatsapp"),
+    inAppPush: selectedMediums.has("inAppPush"),
   };
+
+  if (isEditMode && initialItem) {
+    await store.updateUseCase(initialItem.label, newUseCase);
+  } else {
+    await store.addUseCase(newUseCase);
+  }
+
+  onCancel();
+};
+
 
   return (
     <AdminFixedMain>
       <div className="flex flex-col h-full">
         <QuickDrawerHeader title={isEditMode ? "Edit Use Case" : "Create Use Case"} />
         <div className="flex-1 overflow-y-auto p-6">
-          <div className=" dark:bg-gray-900 rounded-lg space-y-6">
+          <div className="dark:bg-gray-900 rounded-lg space-y-6">
             <div>
               <label className="block text-sm font-medium mb-1">Use Case Label</label>
               <Input
@@ -94,10 +120,13 @@ export default function AddNotificationUseCase({
                 value={label}
                 onChange={(e) => {
                   setLabel(e.target.value);
-                  if (errors.label) setErrors((prev) => ({ ...prev, label: undefined }));
+                  if (errors.label)
+                    setErrors((prev) => ({ ...prev, label: undefined }));
                 }}
               />
-              {errors.label && <p className="text-destructive text-sm mt-1">{errors.label}</p>}
+              {errors.label && (
+                <p className="text-destructive text-sm mt-1">{errors.label}</p>
+              )}
             </div>
 
             <div>
@@ -107,7 +136,9 @@ export default function AddNotificationUseCase({
                   <label key={medium} className="flex items-center gap-3 w-full">
                     <Checkbox
                       checked={selectedMediums.has(medium)}
-                      onCheckedChange={(checked) => toggleMedium(medium, Boolean(checked))}
+                      onCheckedChange={(checked) =>
+                        toggleMedium(medium, Boolean(checked))
+                      }
                     />
                     <span className="capitalize">
                       {medium === "inAppPush" ? "In-App Push" : medium}
@@ -115,7 +146,9 @@ export default function AddNotificationUseCase({
                   </label>
                 ))}
               </div>
-              {errors.mediums && <p className="text-destructive text-sm mt-1">{errors.mediums}</p>}
+              {errors.mediums && (
+                <p className="text-destructive text-sm mt-1">{errors.mediums}</p>
+              )}
             </div>
           </div>
         </div>

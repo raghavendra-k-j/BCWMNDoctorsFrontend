@@ -5,6 +5,7 @@ import type {
   PaginatedResponse,
 } from "../models/notification-medium-model";
 
+
 const MOCK_USE_CASES: NotificationUseCaseItem[] = [
   {
     label: "Appointment Created",
@@ -93,6 +94,17 @@ class NotificationMediumService {
       return ResEither.error(AppError.fromAny(error));
     }
   }
+  async checkUseCaseExists(label: string): Promise<ResEither<AppError, boolean>> {
+  try {
+    await delay(200); // mock delay for testing
+    const exists = MOCK_USE_CASES.some(
+      (uc) => uc.label.toLowerCase() === label.trim().toLowerCase()
+    );
+    return ResEither.data(exists);
+  } catch (error) {
+    return ResEither.error(AppError.fromAny(error));
+  }
+}
 
   async deleteUseCase(label: string): Promise<ResEither<AppError, null>> {
     try {

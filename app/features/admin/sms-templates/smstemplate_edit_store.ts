@@ -4,12 +4,12 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { SmsTemplateService } from "@/domain/sms/services/sms-template-service";
 import type { SmsTemplate } from "@/domain/sms/models/sms-template";
-
-interface FormErrors {
-  useCase?: string;
-  status?: string;
-  message?: string;
-}
+import {
+  validateSmsTemplateField,
+  validateSmsTemplateForm,
+  isSmsTemplateFormValid,
+  type SmsTemplateErrors,
+} from "@/domain/validation/sms-template-validation";
 
 export class SmsTemplateEditStore {
   id: string | null = null;
@@ -20,7 +20,7 @@ export class SmsTemplateEditStore {
     variables: "",
   };
 
-  errors: FormErrors = {};
+  errors: SmsTemplateErrors = {};
   isLoading = false;
   isSaving = false;
   isPreviewOpen = false;
@@ -39,58 +39,33 @@ export class SmsTemplateEditStore {
 
   setField(name: keyof typeof this.formData, value: any) {
     this.formData[name] = value;
-
     if (this.touched[name as keyof typeof this.touched]) {
-      this.errors[name as keyof FormErrors] = this.validateField(name, value);
+      this.errors[name as keyof SmsTemplateErrors] = validateSmsTemplateField(
+        name as keyof SmsTemplate,
+        value
+      );
     }
-
-    logger.info("Edit form field updated", { field: name, value });
   }
 
   setTouched(name: keyof typeof this.touched) {
     this.touched[name] = true;
     const value = this.formData[name];
-    this.errors[name as keyof FormErrors] = this.validateField(name, value);
-  }
-
-  validateField(name: keyof typeof this.formData, value: any): string {
-    switch (name) {
-      case "useCase":
-        return !value ? "Use case is required" : "";
-      case "status":
-        return !value ? "Status is required" : "";
-      case "message":
-        if (!value?.trim()) return "Message is required";
-        if (value.trim().length < 3)
-          return "Message must be at least 3 characters";
-        return "";
-      default:
-        return "";
-    }
+    this.errors[name as keyof SmsTemplateErrors] = validateSmsTemplateField(
+      name as keyof SmsTemplate,
+      value
+    );
   }
 
   validateForm(): boolean {
-    const newErrors: FormErrors = {
-      useCase: this.validateField("useCase", this.formData.useCase),
-      status: this.validateField("status", this.formData.status),
-      message: this.validateField("message", this.formData.message),
-    };
-    this.errors = newErrors;
-    const isValid = !Object.values(newErrors).some((e) => e);
-
-    if (!isValid) {
-      logger.warn("Edit form validation failed", { errors: newErrors });
-    }
-
-    return isValid;
+    this.errors = validateSmsTemplateForm(this.formData);
+    const valid = isSmsTemplateFormValid(this.errors);
+    if (!valid) logger.warn("Edit form validation failed", { errors: this.errors });
+    return valid;
   }
 
   async loadTemplate() {
     if (!this.id) return;
-    runInAction(() => {
-      this.isLoading = true;
-    });
-
+    runInAction(() => (this.isLoading = true));
     try {
       const data = await this.service.getSmsTemplate(this.id);
       runInAction(() => {
@@ -107,43 +82,30 @@ export class SmsTemplateEditStore {
       toast.error("Failed to load SMS template");
       logger.error("Failed to load SMS template", appError);
     } finally {
-      runInAction(() => {
-        this.isLoading = false;
-      });
+      runInAction(() => (this.isLoading = false));
     }
   }
 
   async handleSubmit(onSuccess: () => void) {
     if (!this.id) return;
-
-    runInAction(() => {
-      this.touched = { useCase: true, status: true, message: true };
-    });
+    runInAction(() => (this.touched = { useCase: true, status: true, message: true }));
 
     if (!this.validateForm()) {
       toast.error("Please fix validation errors before saving");
       return;
     }
 
-    runInAction(() => {
-      this.isSaving = true;
-    });
-
+    runInAction(() => (this.isSaving = true));
     try {
-      logger.info("Updating SMS template", { id: this.id, data: this.formData });
       await this.service.updateSmsTemplate(this.id, this.formData as SmsTemplate);
-
       toast.success("SMS template updated successfully");
-      logger.info("SMS template updated successfully", { id: this.id });
       onSuccess();
     } catch (error) {
       const appError = AppError.fromAny(error);
       logger.error("Failed to update SMS template", appError);
       toast.error(appError.message || "Failed to update SMS template");
     } finally {
-      runInAction(() => {
-        this.isSaving = false;
-      });
+      runInAction(() => (this.isSaving = false));
     }
   }
 
@@ -152,7 +114,6 @@ export class SmsTemplateEditStore {
     runInAction(() => {
       this.isPreviewOpen = newState;
     });
-    logger.info("Edit preview toggled", { isPreviewOpen: newState });
   }
 
   async fetchUseCases() {

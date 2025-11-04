@@ -4,6 +4,7 @@ import { logger } from "@/core/utils/logger";
 import type { EmailConfig } from "@/domain/email-config-setting/models/email-config-model";
 import { initialEmailConfig } from "@/domain/email-config-setting/models/email-config-model";
 import { EmailConfigService } from "@/domain/email-config-setting/services/email-config-service";
+import { validateEmailConfig } from "@/domain/validation/email-config-validation";
 
 export class EmailConfigurationStore {
   config: EmailConfig = { ...initialEmailConfig };
@@ -12,7 +13,6 @@ export class EmailConfigurationStore {
   isTesting = false;
   isSaving = false;
 
-  // ✅ Use a service instance now
   private service = new EmailConfigService();
 
   constructor() {
@@ -26,18 +26,8 @@ export class EmailConfigurationStore {
   };
 
   validate = (): boolean => {
-    const newErrors: Partial<Record<keyof EmailConfig, string>> = {};
-
-    if (!this.config.host) newErrors.host = "SMTP Host is required.";
-    if (!this.config.port || isNaN(Number(this.config.port))) newErrors.port = "Valid port is required.";
-    if (!this.config.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.config.email)) {
-      newErrors.email = "Enter a valid email address.";
-    }
-    if (!this.config.username) newErrors.username = "Username is required.";
-    if (!this.config.password) newErrors.password = "Password is required.";
-
-    this.errors = newErrors;
-    return Object.keys(newErrors).length === 0;
+    this.errors = validateEmailConfig(this.config);
+    return Object.keys(this.errors).length === 0;
   };
 
   testConfiguration = async () => {
@@ -45,8 +35,7 @@ export class EmailConfigurationStore {
 
     this.isTesting = true;
     try {
-      // ✅ Now calling instance method
-      //await this.service.testConfiguration(this.config);
+      // await this.service.testConfiguration(this.config);
       runInAction(() => {
         this.isTested = true;
       });
@@ -69,8 +58,7 @@ export class EmailConfigurationStore {
 
     this.isSaving = true;
     try {
-      // ✅ Instance call again
-      //await this.service.saveConfiguration(this.config);
+      // await this.service.saveConfiguration(this.config);
       toast.success("Email configuration saved!");
       logger.info("Email configuration saved successfully", { config: this.config });
     } finally {
