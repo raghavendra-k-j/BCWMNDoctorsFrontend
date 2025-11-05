@@ -32,7 +32,7 @@ export class InputValue<T> {
         }
     }
 
-    validate(): boolean {
+    validate(value: string): boolean {
         if (!this.validator) {
             this.error = undefined;
             return true;

@@ -22,14 +22,12 @@ import { TextAreaField } from "@/ui/components/textarea-field/textarea-field";
 import { UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
 import { AdminNewPatientContext, useAdminNewPatientStore } from "./context";
 import { AdminNewPatientStore } from "./store";
+import { validatePhone } from "@/domain/validation/phone-validation";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
-import { Label } from "@/ui/components/label";
-import { Field } from "@/ui/components/field";
-import { Input } from "@/ui/components/input";
-import { Textarea } from "@/ui/components/textarea";
+
+
 
 export default function AdminNewPatientPage() {
   const storeRef = useRef<AdminNewPatientStore | null>(null);
@@ -43,47 +41,17 @@ export default function AdminNewPatientPage() {
   );
 }
 
-type NewPatientFormValues = {
-  hospitalName: string;
-  fullName: string;
-  dateOfBirth: string;
-  mobile: string;
-  email: string;
-  city: string;
-  state: string;
-  country: string;
-  address?: string;
-  whatsapp?: string;
-  emergencyPhone?: string;
-  contactName?: string;
-  relationship?: string;
-};
-
 function PageInner() {
   const store = useAdminNewPatientStore();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-    reset,
-  } = useForm<NewPatientFormValues>({
-    mode: "onBlur",
-  });
-
-  const [relationship, setRelationship] = useState("");
-
-  const onSubmit = (data: NewPatientFormValues) => {
-    console.log("Submitted Data:", data);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     store.submitForm();
-    alert("Data saved successfully!");
-    reset();
-    setRelationship("");
   };
 
   return (
     <AdminFixedMain asChild>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit}>
         <AdminPageHeaderBar>
           <AdminTitleGroup>
             <AdminPageCrumb
@@ -114,12 +82,7 @@ function PageInner() {
         </AdminPageHeaderBar>
 
         <AdminScrollableContainer className="px-6 py-6">
-          <NewPatientForm
-            register={register}
-            errors={errors}
-            relationship={relationship}
-            setRelationship={setRelationship}
-          />
+          <Observer>{() => <NewPatientForm />}</Observer>
         </AdminScrollableContainer>
       </form>
     </AdminFixedMain>
@@ -134,247 +97,186 @@ function FormSection({
   className?: string;
 }) {
   return (
-    <DetailPanelCard>
-      <div className={`${className}`}>{children}</div>
-    </DetailPanelCard>
+    <div
+      className={`${className}`}
+    >
+      {children}
+    </div>
   );
 }
 
-function NewPatientForm({
-  register,
-  errors,
-  relationship,
-  setRelationship,
-}: any) {
+function NewPatientForm() {
+  const store = useAdminNewPatientStore();
+  const [copied, setCopied] = useState(false);
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      {/* Left Side */}
-      <div className="lg:col-span-2">
-        <FormSection>
-          <div className="p-6 space-y-6">
-            <h3 className="text-base font-semibold mb-4">
-              Patient Information
-            </h3>
+    
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Main Content */}
+        <div className="lg:col-span-2">
+          <DetailPanelCard>
+          <FormSection>
+            <div className="p-6 space-y-6">
+              {/* Patient Information */}
+              <div>
+                <h3 className="text-base font-semibold mb-4">
+                  Patient Information
+                </h3>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+                    <div className="md:col-span-2">
+                      <TextField
+                        label="Hospital ID"
+                        required
+                        field={store.hospitalId}
+                        placeholder=""
+                      />
+                    </div>
+                    <div className="md:col-span-4">
+                      <TextField
+                        label="Full Name"
+                        required
+                        field={store.fullName}
+                        placeholder=""
+                      />
+                    </div>
+                  </div>
 
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-                <div className="md:col-span-2">
-                  <Field>
-                    <Label>
-                      Hospital Name <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      {...register("hospitalName", {
-                        required: "Hospital name is required",
-                      })}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <TextField
+                      label="Date of Birth"
+                      required
+                      field={store.dateOfBirth}
+                      type="date"
                     />
-                    {errors.hospitalName && (
-                      <p className="text-xs text-red-500 mt-1">
-                        {errors.hospitalName.message}
-                      </p>
-                    )}
-                  </Field>
-                </div>
-                <div className="md:col-span-4">
-                  <Field>
-                    <Label>
-                      Full Name <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      {...register("fullName", {
-                        required: "Full name is required",
-                      })}
+                    <TextField
+                      label="Mobile Number"
+                      required
+                      field={store.phone}
+                      placeholder=""
                     />
-                    {errors.fullName && (
-                      <p className="text-xs text-red-500 mt-1">
-                        {errors.fullName.message}
-                      </p>
-                    )}
-                  </Field>
+                    <TextField
+                      label="WhatsApp (optional)"
+                      field={store.whatsappNumber}
+                      placeholder=""
+                    />
+                  </div>
+                  <TextField
+                    label="Email Address"
+                    field={store.emailAddress}
+                    placeholder=""
+                    type="email"
+                  />
+
+                  <TextAreaField
+                    label="Address"
+                    required
+                    field={store.address}
+                    placeholder=""
+                  />
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <TextField
+                      label="City"
+                      required
+                      field={store.city}
+                      placeholder=""
+                    />
+                    <TextField
+                      label="State"
+                      required
+                      field={store.state}
+                      placeholder=""
+                    />
+                    <TextField
+                      label="Country"
+                      required
+                      field={store.country}
+                      placeholder=""
+                    />
+                  </div>
                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field>
-                  <Label>
-                    Date of Birth <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    type="date"
-                    {...register("dateOfBirth", {
-                      required: "Date of birth is required",
-                    })}
-                  />
-                  {errors.dateOfBirth && (
-                    <p className="text-xs text-red-500 mt-1">
-                      {errors.dateOfBirth.message}
-                    </p>
-                  )}
-                </Field>
-
-                <Field>
-                  <Label>
-                    Mobile Number <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("mobile", {
-                      required: "Mobile number is required",
-                      pattern: {
-                        value: /^[0-9]{10}$/,
-                        message: "Enter a valid 10-digit number",
-                      },
-                    })}
-                  />
-                  {errors.mobile && (
-                    <p className="text-xs text-red-500 mt-1">
-                      {errors.mobile.message}
-                    </p>
-                  )}
-                </Field>
-
-                <Field>
-                  <Label>WhatsApp (optional)</Label>
-                  <Input {...register("whatsapp")} />
-                </Field>
-              </div>
-
-              <Field>
-                <Label>
-                  Email Address <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  type="email"
-                  {...register("email", {
-                    required: "Email is required",
-                    pattern: {
-                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                      message: "Invalid email format",
-                    },
-                  })}
-                />
-                {errors.email && (
-                  <p className="text-xs text-red-500 mt-1">
-                    {errors.email.message}
-                  </p>
-                )}
-              </Field>
-
-              <Field>
-                <Label>
-                  Address <span className="text-destructive">*</span>
-                </Label>
-                <Textarea
-                  rows={2}
-                  className="resize-none"
-                  {...register("address", {
-                    required: "Address is required",
-                  })}
-                />
-                {errors.address && (
-                  <p className="text-xs text-red-500 mt-1">
-                    {errors.address.message}
-                  </p>
-                )}
-              </Field>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field>
-                  <Label>
-                    City <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("city", {
-                      required: "City is required",
-                    })}
-                  />
-                  {errors.city && (
-                    <p className="text-xs text-red-500 mt-1">
-                      {errors.city.message}
-                    </p>
-                  )}
-                </Field>
-
-                <Field>
-                  <Label>
-                    State <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("state", {
-                      required: "State is required",
-                    })}
-                  />
-                  {errors.state && (
-                    <p className="text-xs text-red-500 mt-1">
-                      {errors.state.message}
-                    </p>
-                  )}
-                </Field>
-
-                <Field>
-                  <Label>
-                    Country <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("country", {
-                      required: "Country is required",
-                    })}
-                  />
-                  {errors.country && (
-                    <p className="text-xs text-red-500 mt-1">
-                      {errors.country.message}
-                    </p>
-                  )}
-                </Field>
               </div>
             </div>
-          </div>
-        </FormSection>
-      </div>
+          </FormSection>
+          </DetailPanelCard>
+        </div>
 
-      {/* Right Side */}
-      <div className="lg:col-span-1">
-        <FormSection>
-          <div className="p-6 space-y-4">
-            <h3 className="text-base font-semibold mb-4">Emergency Contact</h3>
-
-            <Field>
-              <Label>Phone Number</Label>
-              <Input {...register("emergencyPhone")} />
-            </Field>
-
-            <Field>
-              <Label>Contact Name</Label>
-              <Input {...register("contactName")} />
-            </Field>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Relationship</label>
-              <Select
-                value={relationship}
-                onValueChange={(value) => setRelationship(value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select relationship" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="parent">Parent</SelectItem>
-                  <SelectItem value="spouse">Spouse</SelectItem>
-                  <SelectItem value="sibling">Sibling</SelectItem>
-                  <SelectItem value="child">Child</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {relationship === "other" && (
-                <Field>
-                  <Label>Specify Relationship</Label>
-                  <Input {...register("relationship")} />
-                </Field>
-              )}
+        {/* Emergency Contact Sidebar */}
+        <div className="lg:col-span-1">
+          <FormSection>
+            <DetailPanelCard>
+            <div className="p-6 space-y-4">
+              <div>
+                <h3 className="text-base font-semibold mb-4">
+                  Emergency Contact
+                </h3>
+                <div className="space-y-4">
+                  <TextField
+                    label="Phone Number"
+                    field={store.emergencyContactPhone}
+                    placeholder=""
+                  />
+                  <TextField
+                    label="Contact Name"
+                    field={store.emergencyContactName}
+                    placeholder=""
+                  />
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">
+                      Relationship
+                    </label>
+                    <Observer>
+                      {() => (
+                        <Select
+                          value={store.emergencyContactRelationship.value}
+                          onValueChange={(value) =>
+                            store.emergencyContactRelationship.set(value)
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select relationship" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="parent">Parent</SelectItem>
+                            <SelectItem value="spouse">Spouse</SelectItem>
+                            <SelectItem value="sibling">Sibling</SelectItem>
+                            <SelectItem value="child">Child</SelectItem>
+                            <SelectItem value="other">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </Observer>
+                    <Observer>
+                      {() =>
+                        store.emergencyContactRelationship.error ? (
+                          <p className="text-xs text-red-600 mt-1">
+                            {store.emergencyContactRelationship.error}
+                          </p>
+                        ) : null
+                      }
+                    </Observer>
+                    <Observer>
+                      {() =>
+                        store.emergencyContactRelationship.value === "other" ? (
+                          <div className="mt-2">
+                            <TextField
+                              label="Specify Relationship"
+                              field={store.emergencyContactRelationship}
+                              placeholder="Enter custom relationship"
+                              required
+                            />
+                          </div>
+                        ) : null
+                      }
+                    </Observer>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </FormSection>
+            </DetailPanelCard>
+          </FormSection>
+        </div>
       </div>
-    </div>
   );
 }
