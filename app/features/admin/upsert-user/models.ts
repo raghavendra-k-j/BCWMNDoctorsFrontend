@@ -1,12 +1,12 @@
-import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
+import type { StaffDetails } from "@/domain/usermgmt/models/user-detail";
 
 // Data Returned after upsert
 export type UpsertFormData = {
-    userDetails: UserDetails | null;
+    userDetails: StaffDetails | null;
 };
 
 // Input Callbacks given to upert form
 export type UpsertFormCallbacks = {
-    onSave: (data: UserDetails) => void;
-    onLoadFreshUserDetails?: (userDetails: UserDetails) => void;
+    onSave: (data: StaffDetails) => void;
+    onLoadFreshUserDetails?: (userDetails: StaffDetails) => void;
 };

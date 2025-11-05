@@ -17,6 +17,7 @@ export class DataTableStore<T = any> {
     onRowClick?: RowClickCallback<T>;
     striped?: boolean;
     hiddenColumnsIds: Set<string>;
+    nullValueRenderer: () => React.ReactNode;
 
     constructor(params: {
         columns: ColumnDef<T>[];
@@ -31,6 +32,7 @@ export class DataTableStore<T = any> {
         emptyRenderFn: () => React.ReactNode;
         onRowClick?: RowClickCallback<T>;
         striped?: boolean;
+        nullValueRenderer?: () => React.ReactNode;
     }) {
         this.columns = params.columns;
         this.isInit = params.isInit;
@@ -44,6 +46,7 @@ export class DataTableStore<T = any> {
         this.emptyRenderFn = params.emptyRenderFn;
         this.onRowClick = params.onRowClick;
         this.striped = params.striped;
+        this.nullValueRenderer = params.nullValueRenderer || (() => "-");
         const hiddenColumns = new Set<string>();
         this.columns.forEach(col => {
             if (col.hidden === true) {

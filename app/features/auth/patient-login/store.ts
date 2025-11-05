@@ -1,6 +1,6 @@
 import { AppError } from "@/core/error/app-error";
 import { LoginReq } from "@/domain/auth/models/login-models";
-import { login, saveAuthToken } from "@/domain/auth/services/auth-service";
+import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { toast } from "@/ui/components/toast";
 import { getForgotPasswordPath, navigateToPatientHome } from "@/features/shared/utils/auth-nav-util";
 import { DataState } from "@/ui/utils/data-state";
@@ -70,7 +70,7 @@ export class PatientLoginStore {
             runInAction(() => {
                 this.loginState = DataState.data(undefined);
             });
-            saveAuthToken({
+            saveAuthDetails({
                 authToken: result.authToken,
                 currentUser: result.currentUser,
                 rememberMe: this.rememberMe

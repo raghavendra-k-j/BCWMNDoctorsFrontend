@@ -6,10 +6,9 @@ import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { RolesLookupReq } from "@/domain/common/models/roles-lookup-models";
 import type { UserId } from "@/domain/common/types/user-id";
 import { calculateAge } from "@/domain/common/utils/calender-util";
-import { UpsertUserReq } from "@/domain/usermgmt/models/upsert-user-models";
-import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
+import type { StaffDetails } from "@/domain/usermgmt/models/user-detail";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import { getUserDetailById, updateProfilePhoto, upsertUser } from "@/domain/usermgmt/services/users-service";
+import { getUserDetailById, updateProfilePhoto, upsertUser } from "@/domain/usermgmt/services/staffs-service";
 import {
     validateUserCareerStartDate,
     validateUserEmail,
@@ -35,8 +34,8 @@ export class UpsertUserStore {
     form = new FormController();
 
     // Input Data and Callbacks
-    onLoadInitData?: (userDetails: UserDetails | null) => void;
-    userDetails: UserDetails | null = null;
+    onLoadInitData?: (userDetails: StaffDetails | null) => void;
+    userDetails: StaffDetails | null = null;
 
     // Basic Information
     firstName = new InputValue<string>("");
@@ -67,7 +66,7 @@ export class UpsertUserStore {
     saveState: DataState<void> = DataState.init();
     roles: Array<RoleLookupItem> = [];
 
-    constructor({ userDetails, onLoadInitData }: { userDetails: UserDetails | null; onLoadInitData?: (userDetails: UserDetails | null) => void }) {
+    constructor({ userDetails, onLoadInitData }: { userDetails: StaffDetails | null; onLoadInitData?: (userDetails: StaffDetails | null) => void }) {
         this.userDetails = userDetails;
         this.onLoadInitData = onLoadInitData;
         makeObservable(this, {
@@ -182,7 +181,7 @@ export class UpsertUserStore {
             });
             const rolesLookUpReq = new RolesLookupReq({ searchQuery: null });
             const rolesLookUpRes = (await lookupRoles(rolesLookUpReq)).getOrThrow();
-            let userDetails: UserDetails | null = null;
+            let userDetails: StaffDetails | null = null;
             if (this.isEdit) {
                 userDetails = (await getUserDetailById(this.userDetails!.id)).getOrThrow();
             }
@@ -248,7 +247,7 @@ export class UpsertUserStore {
             runInAction(() => {
                 this.saveState = DataState.loading();
             });
-            const req = new UpsertUserReq({
+            const req = new StaffUpsertReq({
                 userId: this.isEdit ? this.userDetails!.id : null,
                 firstName: this.firstName.value,
                 lastName: this.lastName.value,

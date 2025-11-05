@@ -1,7 +1,7 @@
 import type { JsonObject } from "@/core/types/json";
 import type { UserId } from "../types/user-id";
 
-export class AdminActor {
+export class StaffActor {
     id: UserId;
     email: string;
     firstName: string;
@@ -18,8 +18,8 @@ export class AdminActor {
         return `${this.firstName} ${this.lastName}`;
     }
 
-    static fromJson(json: JsonObject): AdminActor {
-        return new AdminActor({
+    static fromJson(json: JsonObject): StaffActor {
+        return new StaffActor({
             id: json.id as UserId,
             email: json.email,
             firstName: json.firstName,

@@ -1,7 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatUserId } from "@/domain/common/utils/format-user-id";
-import type { UserListItem } from "@/domain/usermgmt/models/user-list-item";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { UserStatusBadge } from "@/features/shared/components/badges/user-status-badge";
@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { AdminUsersListContext, useAdminUsersListStore } from "./context";
 import { Header } from "./header";
 import { AdminUsersListStore } from "./store";
+import { staffMgmtNamespace } from "@/i18n/namespaces";
 
 
 export default function AdminUsersListPage() {
@@ -52,19 +53,19 @@ function PageInner() {
 
 function UsersTable() {
     const store = useAdminUsersListStore();
-    const { t } = useTranslation('usermgmt');
+    const { t } = useTranslation(staffMgmtNamespace);
 
-    const columns = useMemo<ColumnDef<UserListItem>[]>(() => [
+    const columns = useMemo<ColumnDef<StaffListItem>[]>(() => [
         {
             id: "id",
-            headerRenderFn: () => t('users_list_column_id'),
+            headerRenderFn: () => t('staff_list_column_id'),
             cellRenderFn: (user) => formatUserId(user.id),
             hidden: false,
             width: { kind: "flex", min: 60 }, // Flexible for internal display
         },
         {
             id: "name",
-            headerRenderFn: () => t('users_list_column_name'),
+            headerRenderFn: () => t('staff_list_column_name'),
             cellRenderFn: (user) => (
                 <AdminUserTableCell
                     id={user.id}
@@ -77,56 +78,56 @@ function UsersTable() {
         },
         {
             id: "username",
-            headerRenderFn: () => t('users_list_column_username'),
+            headerRenderFn: () => t('staff_list_column_username'),
             cellRenderFn: (user) => user.username,
             width: { kind: "flex", min: 140 },
             hidden: true,
         },
         {
             id: "email",
-            headerRenderFn: () => t('users_list_column_email'),
+            headerRenderFn: () => t('staff_list_column_email'),
             cellRenderFn: (user) => user.email,
             width: { kind: "flex", min: 200 },
         },
         {
             id: "phone",
-            headerRenderFn: () => t('users_list_column_phone'),
+            headerRenderFn: () => t('staff_list_column_phone'),
             cellRenderFn: (user) => user.phone?.formatted,
             width: { kind: "flex", min: 120 }, // Flexible but enough for phone formatting
         },
         {
             id: "role",
-            headerRenderFn: () => t('users_list_column_role'),
+            headerRenderFn: () => t('staff_list_column_role'),
             cellRenderFn: (user) => user.role.name,
             width: { kind: "flex", min: 110 }, // Short, but keep flex for future role names
         },
         {
             id: "status",
-            headerRenderFn: () => t('users_list_column_status'),
+            headerRenderFn: () => t('staff_list_column_status'),
             cellRenderFn: (user) => (<UserStatusBadge status={user.status} />),
             width: { kind: "flex", min: 100 },
         },
         {
             id: "createdAt",
-            headerRenderFn: () => t('users_list_column_created_date'),
+            headerRenderFn: () => t('staff_list_column_created_date'),
             cellRenderFn: (user) => formatDate(user.createdAt),
             width: { kind: "flex", min: 120 }, // Flex for different date formats
         },
         {
             id: "actions",
-            headerRenderFn: () => t('users_list_column_actions'),
+            headerRenderFn: () => t('common:actions'),
             cellRenderFn: (user) => (
                 <ActionCell
                     actions={[
                         {
-                            label: t('users_list_action_view'),
+                            label: t('common:view'),
                             icon: Edit,
                             onClick: (e) => {
                                 store.navigateToUserDetail(user.id);
                             }
                         },
                         {
-                            label: t('users_list_action_delete'),
+                            label: t('common:delete'),
                             icon: Trash2,
                             onClick: (e) => {
                                 console.log("Delete action clicked for user:", user.id);
@@ -165,7 +166,7 @@ function UsersTable() {
                 }}
                 emptyRenderFn={() => (
                     <DataTableEmpty
-                        description={t('users_list_no_users_found')}
+                        description={t('staff_list_no_staff_found')}
                     />
                 )}
                 onRowClick={(item) => {

@@ -1,1 +1,5 @@
 export const startupEndpoint = 'dev/api/config/facility-config?facilityId=1';
+
+export const staffLoginEndpoint = 'dev/api/staff/auth/login';
+export const staffLogoutEndpoint = 'dev/api/staff/auth/logout';
+export const staffMeEndpoint = 'dev/api/staff/auth/me';

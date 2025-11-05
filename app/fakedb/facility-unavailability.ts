@@ -1,5 +1,5 @@
 import { FacilityUnavailability } from "../domain/availability/models/facility-unavailability";
-import { AdminActor } from "../domain/common/models/actor";
+import { StaffActor } from "../domain/common/models/staff-actor";
 import { TimeValue } from "../domain/common/models/time-value";
 import type { UserId } from "../domain/common/types/user-id";
 
@@ -13,7 +13,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 1 as UserId,
             email: "arjun.sharma@clinic.com",
             firstName: "Arjun",
@@ -30,7 +30,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 2 as UserId,
             email: "rajesh.menon@clinic.com",
             firstName: "Rajesh",
@@ -47,7 +47,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 3 as UserId,
             email: "ananya.iyer@clinic.com",
             firstName: "Ananya",
@@ -66,7 +66,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 4 as UserId,
             email: "priya.patel@clinic.com",
             firstName: "Priya",
@@ -83,7 +83,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 5 as UserId,
             email: "vikram.singh@clinic.com",
             firstName: "Vikram",
@@ -100,7 +100,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 6 as UserId,
             email: "karthik.rao@clinic.com",
             firstName: "Karthik",
@@ -117,7 +117,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: false,
         startTime: TimeValue.from24Format("12:00"),
         endTime: TimeValue.from24Format("16:00"),
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 7 as UserId,
             email: "rahman.khan@clinic.com",
             firstName: "Rahman",
@@ -134,7 +134,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: false,
         startTime: TimeValue.from24Format("18:00"),
         endTime: TimeValue.from24Format("22:00"),
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 8 as UserId,
             email: "meera.reddy@clinic.com",
             firstName: "Meera",
@@ -151,7 +151,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 9 as UserId,
             email: "thomas.fernandes@clinic.com",
             firstName: "Thomas",
@@ -168,7 +168,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: false,
         startTime: TimeValue.from24Format("20:00"),
         endTime: TimeValue.from24Format("23:59"),
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 10 as UserId,
             email: "siddharth.mishra@clinic.com",
             firstName: "Siddharth",
@@ -185,7 +185,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 11 as UserId,
             email: "amit.verma@clinic.com",
             firstName: "Amit",
@@ -202,7 +202,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 12 as UserId,
             email: "pooja.chopra@clinic.com",
             firstName: "Pooja",
@@ -219,7 +219,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: false,
         startTime: TimeValue.from24Format("15:00"),
         endTime: TimeValue.from24Format("19:00"),
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 13 as UserId,
             email: "neha.gupta@clinic.com",
             firstName: "Neha",
@@ -236,7 +236,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 14 as UserId,
             email: "sneha.desai@clinic.com",
             firstName: "Sneha",
@@ -253,7 +253,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 15 as UserId,
             email: "deepak.jain@clinic.com",
             firstName: "Deepak",
@@ -270,7 +270,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 16 as UserId,
             email: "fatima.ahmed@clinic.com",
             firstName: "Fatima",
@@ -287,7 +287,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 17 as UserId,
             email: "gurpreet.singh@clinic.com",
             firstName: "Gurpreet",
@@ -304,7 +304,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 18 as UserId,
             email: "ravi.kumar@clinic.com",
             firstName: "Ravi",
@@ -321,7 +321,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 19 as UserId,
             email: "srinivas.rao@clinic.com",
             firstName: "Srinivas",
@@ -338,7 +338,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         isFullDate: true,
         startTime: null,
         endTime: null,
-        creator: new AdminActor({
+        creator: new StaffActor({
             id: 20 as UserId,
             email: "kavita.shah@clinic.com",
             firstName: "Kavita",

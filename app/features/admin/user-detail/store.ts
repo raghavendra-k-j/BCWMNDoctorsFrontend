@@ -5,10 +5,10 @@ import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { RolesLookupReq } from "@/domain/common/models/roles-lookup-models";
 import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import type { UserId } from "@/domain/common/types/user-id";
-import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
-import { UpsertUserReq } from "@/domain/usermgmt/models/upsert-user-models";
+import type { StaffDetails } from "@/domain/usermgmt/models/user-detail";
+import { StaffUpsertReq } from "@/domain/usermgmt/models/upsert-user-models";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import { getUserDetailById, upsertUser } from "@/domain/usermgmt/services/users-service";
+import { getUserDetailById, upsertUser } from "@/domain/usermgmt/services/staffs-service";
 import { validateEmail } from "@/domain/validation/email-validation";
 import { validatePhone } from "@/domain/validation/phone-validation";
 import {
@@ -31,7 +31,7 @@ import { toast } from "sonner";
 export class AdminUserDetailStore {
 
     userId: UserId;
-    userState: DataState<UserDetails> = DataState.init();
+    userState: DataState<StaffDetails> = DataState.init();
     editMode: boolean = false;
 
     // Edit form fields
@@ -123,7 +123,7 @@ export class AdminUserDetailStore {
         }
     }
 
-    populateFromUserDetail(userDetail: UserDetails) {
+    populateFromUserDetail(userDetail: StaffDetails) {
         this.firstName.set(userDetail.firstName);
         this.lastName.set(userDetail.lastName || "");
         this.username.set(userDetail.username);
@@ -179,7 +179,7 @@ export class AdminUserDetailStore {
             runInAction(() => {
                 this.submitState = DataState.loading();
             });
-            const req = new UpsertUserReq({
+            const req = new StaffUpsertReq({
                 userId: this.userId,
                 firstName: this.firstName.value,
                 lastName: this.lastName.value,

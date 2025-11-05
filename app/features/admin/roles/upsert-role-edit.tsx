@@ -1,28 +1,30 @@
 import { AppError } from "@/core/error/app-error";
+import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import { PermissionBase } from "@/domain/common/models/permission-base";
 import { PermissionGroupBase } from "@/domain/common/models/permission-group-base";
-import { QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
 import { EasyRetriableErrorState } from "@/features/shared/components/states/easy-retriable-error-state";
 import { Button } from "@/ui/components/button";
 import { Center } from "@/ui/components/center";
 import { Checkbox } from "@/ui/components/checkbox";
-import { Drawer, DrawerContent } from "@/ui/components/drawer";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/ui/components/dialog";
 import { Label } from "@/ui/components/label";
+import { SelectField } from "@/ui/components/select-field";
 import { Spinner } from "@/ui/components/spinner";
 import { TextField } from "@/ui/components/text-field";
+import { TextAreaField } from "@/ui/components/textarea-field";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useAdminRolesListStore } from "./context";
 import { AdminUpsertRoleContext, useAdminUpsertRoleStore } from "./upsert-role-context";
 import { AdminUpsertRoleStore } from "./upsert-role-store";
 
-export type UpsertRoleViewProps = {
+export type UpsertRoleEditProps = {
     roleId: number | null;
     onClose: () => void;
     onSave: (id: number) => void;
 }
 
-export function UpsertRoleView(props: UpsertRoleViewProps) {
+export function UpsertRoleEdit(props: UpsertRoleEditProps) {
     const store = useRef<AdminUpsertRoleStore | null>(null);
     if (!store.current) {
         store.current = new AdminUpsertRoleStore({
@@ -32,74 +34,94 @@ export function UpsertRoleView(props: UpsertRoleViewProps) {
         });
     }
     return (<AdminUpsertRoleContext.Provider value={store.current}>
-        <UpsertRoleViewInner />
+        <UpsertRoleEditInner />
     </AdminUpsertRoleContext.Provider>);
 }
 
 
-function UpsertRoleViewInner() {
+function UpsertRoleEditInner() {
     const store = useAdminUpsertRoleStore();
     useEffect(() => {
         store.loadInitData();
     }, [store.roleId]);
 
     return (<>
-        <QuickDrawerHeader
-            title={store.roleId ? "Edit Role" : "Create Role"}
-        />
-        <UpsertRoleViewMain />
-        <QuickDrawerFooter>
-            <Button variant="outline" onClick={() => store.onClose()}>Cancel</Button>
+        <DialogHeader className="px-6 py-4 border-b border-default">
+            <DialogTitle className="text-lg font-semibold text-strong">
+                <Observer>
+                    {() => <>{store.roleId ? "Edit Role" : "Create Role"}</>}
+                </Observer>
+            </DialogTitle>
+        </DialogHeader>
+        <UpsertRoleEditMain />
+        <DialogFooter className="px-6 py-4 border-t border-default bg-surface">
             <Observer>
-                {() => (<Button
-                    loading={store.submitState.isLoading}
-                    onClick={() => store.submitForm()}>
-                    Save
-                </Button>)}
+                {() => (
+                    <>
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                if (store.roleId) {
+                                    const listStore = useAdminRolesListStore();
+                                    listStore.isInEditMode = false;
+                                } else {
+                                    store.onClose();
+                                }
+                            }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            loading={store.submitState.isLoading}
+                            onClick={() => store.submitForm()}
+                        >
+                            Save
+                        </Button>
+                    </>
+                )}
             </Observer>
-        </QuickDrawerFooter>
+        </DialogFooter>
     </>);
 }
 
 
-export function AdminRolesUpsertDrawer() {
+export function AdminRolesUpsertEditDialog() {
     const store = useAdminRolesListStore();
     return (
         <Observer>
             {() => (
-                <Drawer
-                    direction="right"
-                    open={store.isUpsertDrawerOpen}
+                <Dialog
+                    open={store.isUpsertDialogOpen}
                     onOpenChange={(isOpen) => {
                         if (!isOpen) {
-                            store.closeUpsertDrawer();
+                            store.closeUpsertDialog();
                         }
                     }}
                 >
-                    <DrawerContent>
-                        <UpsertRoleView
+                    <DialogContent className="max-w-4xl max-h-[90vh] p-0 flex flex-col">
+                        <UpsertRoleEdit
                             roleId={store.upsertRoleId}
-                            onClose={() => store.closeUpsertDrawer()}
+                            onClose={() => store.closeUpsertDialog()}
                             onSave={(id: number) => {
-                                store.closeUpsertDrawer();
+                                store.closeUpsertDialog();
                                 store.loadRolesList();
                             }}
                         />
-                    </DrawerContent>
-                </Drawer>
+                    </DialogContent>
+                </Dialog>
             )}
         </Observer>
     );
 }
 
-function UpsertRoleViewMain() {
+function UpsertRoleEditMain() {
     const store = useAdminUpsertRoleStore();
     return (
-        <div className="p-6 flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto px-6 py-4">
             <Observer>
                 {() => {
                     if (store.initLoadState.isLoaded) {
-                        return <RoleForm />;
+                        return <RoleEditForm />;
                     }
                     else if (store.initLoadState.isError) {
                         const appError = AppError.fromAny(store.initLoadState.error);
@@ -123,21 +145,46 @@ function UpsertRoleViewMain() {
     );
 }
 
-function RoleForm() {
+function RoleEditForm() {
     const store = useAdminUpsertRoleStore();
     return (
-        <div>
-            <TextField
-                label="Role Name"
-                required
-                field={store.name}
-                placeholder="Enter role name"
-            />
-            <div className="flex flex-col gap-4 mt-6">
-                <Label className="font-semibold text-base cursor-auto">Permissions</Label>
+        <div className="space-y-6">
+            {/* Basic Information Section */}
+            <div className="bg-surface border border-secondary rounded-lg p-5 space-y-4">
+                <h3 className="text-base font-semibold text-strong mb-4">Basic Information</h3>
+                
+                <SelectField
+                    label="Role Type"
+                    required
+                    field={store.type}
+                    options={StaffRoleType.allRoles}
+                    optionValueGetter={(roleType) => roleType.value}
+                    optionLabelGetter={(roleType) => roleType.label}
+                    valueGetter={(value) => value.value}
+                    valueSetter={(val) => StaffRoleType.fromValue(val)}
+                    disabled={store.isEditMode}
+                    placeholder="Select role type"
+                />
+                <TextField
+                    label="Role Name"
+                    required
+                    field={store.name}
+                    placeholder="Enter role name"
+                />
+                <TextAreaField
+                    label="Description"
+                    field={store.description}
+                    placeholder="Enter role description"
+                    rows={3}
+                />
+            </div>
+
+            {/* Permissions Section */}
+            <div className="bg-surface border border-secondary rounded-lg p-5">
+                <h3 className="text-base font-semibold text-strong mb-4">Permissions</h3>
                 <Observer>
                     {() => (
-                        <div className="space-y-6">
+                        <div className="space-y-5">
                             {store.permissionGroups.map((group: PermissionGroupBase) => (
                                 <RoleGroupView key={group.id} group={group} />
                             ))}
@@ -152,8 +199,8 @@ function RoleForm() {
 function RoleGroupView({ group }: { group: PermissionGroupBase }) {
     return (
         <div className="space-y-3">
-            <h4 className="font-semibold text-sm text-default">{group.name}</h4>
-            <div className="space-y-2 pl-2">
+            <h4 className="text-sm font-semibold text-strong pb-2 border-b border-tertiary">{group.name}</h4>
+            <div className="grid grid-cols-2 gap-3 pl-2">
                 {group.permissions.map((permission: PermissionBase) => (
                     <RoleItemView
                         key={permission.id}
@@ -170,7 +217,7 @@ function RoleItemView({ permission }: { permission: PermissionBase }) {
     return (
         <Observer>
             {() => (
-                <div className="flex items-center space-x-3 text-default text-base-m">
+                <div className="flex items-center space-x-2.5 text-default text-sm py-1">
                     <Checkbox
                         id={permission.id}
                         checked={store.selectedPermissionIds.has(permission.id)}
@@ -178,7 +225,7 @@ function RoleItemView({ permission }: { permission: PermissionBase }) {
                     />
                     <label
                         htmlFor={permission.id}
-                        className="cursor-pointer select-none"
+                        className="cursor-pointer select-none leading-tight"
                     >
                         {permission.name}
                     </label>

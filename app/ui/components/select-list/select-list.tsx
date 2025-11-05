@@ -243,7 +243,7 @@ function SelectListContainer<T = any>({ isOpen, onOpenChange }: { isOpen: boolea
     <PopoverTrigger asChild>
       {store.trigger}
     </PopoverTrigger>
-    <PopoverContent className="p-0 min-w-[var(--radix-popover-trigger-width)] w-fit max-w-[400px]">
+    <PopoverContent className="p-0 min-w-(--radix-popover-trigger-width) w-fit max-w-[400px]">
       <SelectListView<T> />
     </PopoverContent>
   </Popover>);

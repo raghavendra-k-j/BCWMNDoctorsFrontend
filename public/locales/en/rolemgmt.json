@@ -1,0 +1,14 @@
+{
+    "role_list_page_title": "Roles",
+    "role_list_search_placeholder": "Search roles by name",
+    "btn_create_role": "Create Role",
+    "role_list_col_name": "Name",
+    "role_list_col_type": "Type",
+    "role_list_col_description": "Description",
+    "role_list_col_total_staff": "Total Staff",
+    "role_list_col_created_date": "Created Date",
+    "role_list_col_status": "Status",
+    "role_list_col_actions": "Actions",
+    "role_list_empty_state_no_roles": "No roles available",
+    "role_list_empty_state_no_results": "No roles match your search or filters"
+}

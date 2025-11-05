@@ -1,6 +1,6 @@
 import { Gender } from "@/domain/common/models/gender";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
-import type { UserDetails } from "@/domain/usermgmt/models/user-detail";
+import type { StaffDetails } from "@/domain/usermgmt/models/user-detail";
 import {
     DetailPanelCard,
     DetailPanelContent,
@@ -21,7 +21,7 @@ import { UpsertUserContext, useUpsertUserStore } from "./context";
 import { UpsertUserStore } from "./store";
 
 export type UpsertUserFormProps = {
-    userDetails: UserDetails | null;
+    userDetails: StaffDetails | null;
     store: UpsertUserStore;
 }
 

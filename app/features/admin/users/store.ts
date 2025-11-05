@@ -1,9 +1,11 @@
 import { AppError } from "@/core/error/app-error";
-import { RolesLookupReq, RolesLookupRes } from "@/domain/common/models/roles-lookup-models";
-import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
+import { LookupRolesReqSchema } from "@/domain/usermgmt/models/role-mgmt-models";
+import { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import { AdminUserStatus } from "@/domain/common/models/admin-user-status";
-import { QueryUsersReq, QueryUsersRes } from "@/domain/usermgmt/models/query-users-models";
-import { queryUsers } from "@/domain/usermgmt/services/users-service";
+import { QueryStaffsReqSchema } from "@/domain/usermgmt/models/query-users-models";
+import { PagedRes } from "@/domain/common/models/paged-res";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { queryStaffs } from "@/domain/usermgmt/services/staffs-service";
 import { DataState } from "@/ui/utils/data-state";
 import { debounce } from "@/features/shared/utils/debounce";
 import { action, makeObservable, observable, runInAction } from "mobx";
@@ -24,14 +26,14 @@ type AdminUsersListStoreProps = {
 export class AdminUsersListStore {
 
     navigate: NavigateFunction;
-    role: RoleLookupItem | null = null;
+    role: StaffRoleBase | null = null;
     status: AdminUserStatus | null = null;
     searchQuery: string = '';
     rolesSearchQuery: string = '';
     currentPage: number = 1;
     pageSize: number = 10;
-    userListState: DataState<QueryUsersRes> = DataState.init();
-    rolesLookupState: DataState<RolesLookupRes> = DataState.init();
+    userListState: DataState<PagedRes<StaffListItem>> = DataState.init();
+    rolesLookupState: DataState<PagedRes<StaffRoleBase>> = DataState.init();
 
     private debouncedLoadUsers: () => void;
 
@@ -55,21 +57,25 @@ export class AdminUsersListStore {
         this.debouncedLoadUsers = debounce({ callback: () => this.loadUsersList() });
     }
 
-    get usersQueryRes(): QueryUsersRes {
+    get usersQueryRes(): PagedRes<StaffListItem> {
         return this.userListState.value!;
     }
 
     get usersList() {
-        return this.userListState.value.items;
+        return this.userListState.value.content;
     }
 
 
-    get rolesQueryRes() {
+    get rolesQueryRes(): PagedRes<StaffRoleBase> {
         return this.rolesLookupState.value!;
     }
 
+    get rolesList() {
+        return this.rolesLookupState.value.content;
+    }
 
-    changeRole(role: RoleLookupItem | null) {
+
+    changeRole(role: StaffRoleBase | null) {
         this.role = role;
         this.currentPage = 1;
         this.loadUsersList();
@@ -103,7 +109,7 @@ export class AdminUsersListStore {
             runInAction(() => {
                 this.rolesLookupState = DataState.loading();
             });
-            const req = new RolesLookupReq({
+            const req = LookupRolesReqSchema.parse({
                 searchQuery: this.rolesSearchQuery,
             });
             const res = (await lookupRoles(req)).getOrThrow();
@@ -124,14 +130,14 @@ export class AdminUsersListStore {
             runInAction(() => {
                 this.userListState = DataState.loading();
             });
-            const req: QueryUsersReq = new QueryUsersReq({
+            const req = QueryStaffsReqSchema.parse({
                 page: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
                 roleId: this.role ? this.role.id : null,
                 status: this.status ? this.status.value : null,
             });
-            const res = (await queryUsers(req)).getOrThrow();
+            const res = (await queryStaffs(req)).getOrThrow();
             runInAction(() => {
                 this.userListState = DataState.data(res);
             });

@@ -1,17 +1,13 @@
-import type { FacilityConfig } from "@/domain/common/models/facility-config";
-import { setFacilityConfig } from "./facility-config";
 
 export type AppEnvProps = {
     apiUrl: string;
     facilityId: number;
-    facilityConfig: FacilityConfig;
 };
 
 let _appEnv: AppEnvProps | null = null;
 
 export function setAppEnv(env: AppEnvProps) {
     _appEnv = env;
-    setFacilityConfig(env.facilityConfig);
 }
 
 function ensureEnv(): AppEnvProps {
@@ -26,7 +22,6 @@ function ensureEnv(): AppEnvProps {
 export const appEnv = {
     get apiUrl() { return ensureEnv().apiUrl; },
     get facilityId() { return ensureEnv().facilityId; },
-    get facilityConfig() { return ensureEnv().facilityConfig; },
     get toProps() { return { ...ensureEnv() }; },
 };
 

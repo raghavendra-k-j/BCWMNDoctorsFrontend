@@ -12,20 +12,25 @@ export class StaffRoleType {
         this.label = label;
     }
 
-    public static readonly DOCTOR = new StaffRoleType({ value: "DOCTOR", label: "Doctor" });
-    public static readonly FRONT_DESK = new StaffRoleType({ value: "FRONT_DESK", label: "Front Desk" });
-    public static readonly ADMIN = new StaffRoleType({ value: "ADMIN", label: "Admin" });
+    public static readonly DOCTOR = new StaffRoleType({ value: "doctor", label: "Doctor" });
+    public static readonly FRONT_DESK = new StaffRoleType({ value: "front_desk", label: "Front Desk" });
+    public static readonly ADMIN = new StaffRoleType({ value: "admin", label: "Admin" });
 
-    private static readonly _roles = new Map<string, StaffRoleType>([
-        [StaffRoleType.DOCTOR.value, StaffRoleType.DOCTOR],
-        [StaffRoleType.FRONT_DESK.value, StaffRoleType.FRONT_DESK],
-        [StaffRoleType.ADMIN.value, StaffRoleType.ADMIN],
-    ]);
+    private static readonly _roles = [
+        StaffRoleType.ADMIN,
+        StaffRoleType.DOCTOR,
+        StaffRoleType.FRONT_DESK,
+    ];
+
+    static get allRoles(): StaffRoleType[] {
+        return this._roles;
+    }
 
     static fromValue(value: string): StaffRoleType {
-        const role = this._roles.get(value);
+        const normalizedValue = value.toLowerCase();
+        const role = this._roles.find(r => r.value === normalizedValue);
         if (!role) {
-            throw new Error(`Invalid UserRoleType value: ${value}`);
+            throw new Error(`Invalid StaffRoleType value: ${value}`);
         }
         return role;
     }

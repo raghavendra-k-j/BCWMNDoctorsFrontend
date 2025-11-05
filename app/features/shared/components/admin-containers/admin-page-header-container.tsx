@@ -30,7 +30,7 @@ export function AdminFlexHeaderTitleContainer({ children, className }: { childre
 // The Page Header Bar - Container for the page header
 export function AdminPageHeaderBar({ children, className }: { children: React.ReactNode; className?: string }) {
     return (
-        <div className={cn("bg-surface border-b border-default flex justify-between items-center px-6 py-2 min-h-[52px]", className)}>
+        <div className={cn("bg-surface border-b border-default flex gap-4 justify-between items-center px-6 py-2 min-h-[52px]", className)}>
             {children}
         </div>
     );
@@ -61,7 +61,7 @@ export function AdminTitleGroup({ children, className }: { children: ReactNode; 
 
 // The Page Actions Group - A Container for Action Buttons
 export function AdminActionsGroup({ children, className }: { children: ReactNode; className?: string }) {
-    return (<div className={cn("flex flex-row items-center space-x-2", className)}>
+    return (<div className={cn("flex flex-row items-center space-x-2 flex-1 justify-end", className)}>
         {children}
     </div>);
 }

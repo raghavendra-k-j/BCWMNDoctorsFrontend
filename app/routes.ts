@@ -37,51 +37,61 @@ const adminHomeRoutes = [
 ];
 
 
-const adminUserManagementRoutes = [
+const adminStaffManagementRoutes = [
     route("roles", "./features/admin/roles/page.tsx"),
-    route("create-user", "./features/admin/create-user/page.tsx"),
-    route("users", "./features/admin/users/shell.tsx", [
-        index("./features/admin/users/page.tsx"),
-        route("new", "./features/admin/new-user/page.tsx"),
-        route(":userId", "./features/admin/user-details/layout.tsx", [
-            index("./features/admin/user-details/redirect.tsx"),
-            route("profile", "./features/admin/user-details/profile/page.tsx"),
-            route("consultation-time", "./features/admin/user-details/consultation-time/page.tsx"),
-            route("online-hours", "./features/admin/user-details/availability/page.tsx"),
-            route("offline-hours", "./features/admin/user-details/unavailability/page.tsx"),
-        ]),
+    route("staffs", "./features/admin/staffs/shell.tsx", {
+        id: "staffs-shell",
+    }, [
+        index("./features/admin/staffs/list/page.tsx", {
+            id: "staffs-list"
+        }),
+        route("new", "./features/admin/staffs/new/page.tsx", {
+            id: "new-staff"
+        }),
+    ]),
+    route("doctors", "./features/admin/staffs/shell.tsx", {
+        id: "doctors-shell",
+    }, [
+        index("./features/admin/staffs/list/page.tsx", {
+            id: "doctors-list"
+        }),
+        route("new", "./features/admin/staffs/new/page.tsx", {
+            id: "new-doctor"
+        }),
     ]),
 ];
 
-const adminPatientRoutes = [
-  route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
-  route("patients", "./features/admin/patient-list/page.tsx"),
-  route("new-patient", "./features/admin/new-patient/page.tsx"),
 
-  route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
-    // index("./features/admin/patient-detail/profile/redirect-patient.tsx"),
-    route(
-      "overview",
-      "./features/admin/patient-detail/profile/overview/overviewstep.tsx"
-    ),
-    route(
-      "profile",
-      "./features/admin/patient-detail/profile/profile-step/profilestep.tsx"
-    ),
-    route(
-      "medical-history",
-      "./features/admin/patient-detail/profile/medical-history/medicalhistorystep.tsx"
-    ),
-    route(
-      "visit",
-      "./features/admin/patient-detail/profile/anc-step/ancstep.tsx"
-    ),
-    route(
-      "addanc",
-      "./features/admin/patient-detail/profile/addanc/page.tsx"
-    ),
-    // route("new", "./features/admin/patient-detail/profile/new/page.tsx"),
-  ]),
+
+const adminPatientRoutes = [
+    route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
+    route("patients", "./features/admin/patient-list/page.tsx"),
+    route("new-patient", "./features/admin/new-patient/page.tsx"),
+
+    route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
+        // index("./features/admin/patient-detail/profile/redirect-patient.tsx"),
+        route(
+            "overview",
+            "./features/admin/patient-detail/profile/overview/overviewstep.tsx"
+        ),
+        route(
+            "profile",
+            "./features/admin/patient-detail/profile/profile-step/profilestep.tsx"
+        ),
+        route(
+            "medical-history",
+            "./features/admin/patient-detail/profile/medical-history/medicalhistorystep.tsx"
+        ),
+        route(
+            "visit",
+            "./features/admin/patient-detail/profile/anc-step/ancstep.tsx"
+        ),
+        route(
+            "addanc",
+            "./features/admin/patient-detail/profile/addanc/page.tsx"
+        ),
+        // route("new", "./features/admin/patient-detail/profile/new/page.tsx"),
+    ]),
 ];
 
 
@@ -97,7 +107,7 @@ const adminAppointmentRoutes = [
             route("notifications", "./features/admin/appointment-details/notifications/view.tsx"),
         ]),
     ]),
-    
+
 ];
 
 const adminNotificationRoutes = [
@@ -127,7 +137,7 @@ const adminFacilityRoutes = [
 const adminRoutes = [
     route("admin", "./features/admin-shell/shell.tsx", [
         ...adminHomeRoutes,
-        ...adminUserManagementRoutes,
+        ...adminStaffManagementRoutes,
         ...adminAppointmentRoutes,
         ...adminPatientRoutes,
         ...adminNotificationRoutes,

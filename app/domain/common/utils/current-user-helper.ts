@@ -1,16 +1,27 @@
 import type { JsonObject } from "@/core/types/json";
-import { UserType } from "./user-type";
-import { PatientUser } from "./patient-user";
-import { StaffUser } from "./staff-user";
-import type { CurrentUser } from "./current-user";
+import { UserType } from "../models/user-type";
+import { CurrentUser } from "../models/current-user";
+import { PatientUser } from "../models/patient-user";
+import { CurrentStaffUser } from "../models/current-staff-user";
+import { AuthToken } from "../models/auth-token";
+import { LoginRes } from "../models/login-res";
 
-export function buildCurrentUserFromJson(json: JsonObject) {
+export function parseLoginRes(json: JsonObject): LoginRes {
+    const authToken = AuthToken.fromJson(json.authToken);
+    let currentUser: CurrentUser = parseCurrentUser(json.user);
+    return new LoginRes({
+        token: authToken,
+        user: currentUser
+    });
+}
+
+export function parseCurrentUser(json: JsonObject): CurrentUser {
     const userType = UserType.fromValue(json.userType);
     if (userType.isPatient) {
         return PatientUser.fromJson(json);
     }
     else if (userType.isStaff) {
-        return StaffUser.fromJson(json);
+        return CurrentStaffUser.fromJson(json);
     }
     else {
         throw new Error(`Unsupported user type: ${userType}`);
@@ -27,11 +38,11 @@ export function buildJsonFromCurrentUser(user: CurrentUser): JsonObject {
         json.fullName = patient.fullName;
     }
     else if (user.userType.isStaff) {
-        const admin = user as StaffUser;
+        const admin = user as CurrentStaffUser;
         json.email = admin.email;
         json.firstName = admin.firstName;
         json.lastName = admin.lastName;
-        json.role = admin.role.toJson();
+        json.sessionRole = admin.sessionRole.toJson();
     }
     else {
         throw new Error(`Unsupported user type: ${user.userType}`);

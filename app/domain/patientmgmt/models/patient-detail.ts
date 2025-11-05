@@ -1,5 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
-import { AdminActor } from "@/domain/common/models/actor";
+import { StaffActor } from "@/domain/common/models/staff-actor";
 import { PhoneNumber } from "@/domain/common/models/phone-number";
 import type { FacilityId } from "@/domain/common/types/facility-id";
 import type { PatientId } from "@/domain/common/types/patient-id";
@@ -17,9 +17,9 @@ export type PatientDetailProps = {
     emergencyContactName: string | null;
     emergencyContactRelationship: string | null;
 
-    creator: AdminActor;
+    creator: StaffActor;
     createdAt: Date;
-    updater: AdminActor;
+    updater: StaffActor;
     updatedAt: Date;
 }
 
@@ -35,9 +35,9 @@ export class PatientDetail {
     emergencyContactPhone: PhoneNumber | null;
     emergencyContactName: string | null;
     emergencyContactRelationship: string | null;
-    creator: AdminActor;
+    creator: StaffActor;
     createdAt: Date;
-    updater: AdminActor;
+    updater: StaffActor;
     updatedAt: Date;
 
     constructor({
@@ -84,9 +84,9 @@ export class PatientDetail {
             emergencyContactPhone: json.emergencyContactPhone ? new PhoneNumber({ number: json.emergencyContactPhone }) : null,
             emergencyContactName: json.emergencyContactName,
             emergencyContactRelationship: json.emergencyContactRelationship,
-            creator: AdminActor.fromJson(json.creator as JsonObject),
+            creator: StaffActor.fromJson(json.creator as JsonObject),
             createdAt: new Date(json.createdAt),
-            updater: AdminActor.fromJson(json.updater as JsonObject),
+            updater: StaffActor.fromJson(json.updater as JsonObject),
             updatedAt: new Date(json.updatedAt),
         });
     }

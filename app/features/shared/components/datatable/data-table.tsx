@@ -27,6 +27,7 @@ export interface DataTableProps<T> {
     emptyRenderFn: () => React.ReactNode;
     onRowClick?: RowClickCallback<T>;
     striped?: boolean;
+    nullValueRenderer?: () => React.ReactNode;
 }
 
 export function DataTable<T = any>(props: DataTableProps<T>) {
@@ -148,6 +149,11 @@ function MainTableBody<T = any>() {
                                 ...stickyStyles,
                             };
                             
+                            // Add alignment if specified
+                            if (col.align) {
+                                combinedStyles.textAlign = col.align;
+                            }
+                            
                             // Add SOLID background for sticky cells to prevent text overlap
                             if (col.sticky) {
                                 if (store.striped && !isEvenRow) {
@@ -166,7 +172,7 @@ function MainTableBody<T = any>() {
                                     key={col.id}
                                     style={combinedStyles}
                                 >
-                                    {col.cellRenderFn(row)}
+                                    {col.cellRenderFn(row) ?? store.nullValueRenderer()}
                                 </TableCell>
                             );
                         })}

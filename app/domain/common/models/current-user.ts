@@ -25,7 +25,7 @@ export abstract class CurrentUser {
         return this.id.toString();
     }
 
-    get isAdmin(): boolean {
+    get isStaff(): boolean {
         return this.userType === UserType.STAFF;
     }
 

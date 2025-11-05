@@ -67,7 +67,7 @@ function UserProfilePopoverContent({ user, onLogout }: { user: CurrentUser; onLo
                     <div className="text-sm text-text-secondary font-medium flex items-center justify-between">
                         Role:
                         <span className="bg-primary text-on-primary px-2 py-0.5 rounded-full text-sm font-semibold">
-                            {sessionStore.adminUser.role.name}
+                            {sessionStore.adminUser.sessionRole.name}
                         </span>
                     </div>
                 </div>
@@ -91,7 +91,7 @@ function AppbarUserProfileAvatar({ isDarkBg = false }: { isDarkBg?: boolean }) {
     const user = sessionStore.currentUser;
 
     const handleLogout = () => {
-        const isAdmin = user.isAdmin;
+        const isAdmin = user.isStaff;
         sessionStore.logout();
         if (isAdmin) {
             navigate(getAdminHomePath());

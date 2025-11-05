@@ -1,7 +1,7 @@
-import type { NavigateFunction } from "react-router";
-import type { UpsertUserStore } from "../upsert-user/store";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
-import { adminUserDetailsRoute } from "@/features/shared/routes/admin-routes";
+import type { NavigateFunction } from "react-router";
+import type { UpsertUserStore } from "../../upsert-user/store";
+import { adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
 
 type AdminNewUserStoreParams = {
     navigate: NavigateFunction;
@@ -20,7 +20,7 @@ export class AdminNewUserStore {
     async save() {
         const userId = await this.upsertFormStore.saveUserDetails();
         if (userId) {
-            this.navigate(replaceRouteParams(adminUserDetailsRoute, { userId: userId.toString() }));
+            this.navigate(replaceRouteParams(adminStaffsListRoute, { userId: userId.toString() }));
         }
     }
 }

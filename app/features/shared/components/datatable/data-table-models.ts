@@ -11,6 +11,8 @@ export type RowClickCallback<T = any> = (row: T, index: number) => void;
 
 export type StickyPosition = "left" | "right";
 
+export type TableCellAlignment = "left" | "center" | "right";
+
 export interface ColumnDef<T = any> {
     id: ColumnId;
     headerRenderFn: () => React.ReactNode;
@@ -18,4 +20,5 @@ export interface ColumnDef<T = any> {
     width?: ColumnWidth;
     hidden?: boolean;
     sticky?: StickyPosition;
+    align?: TableCellAlignment;
 }

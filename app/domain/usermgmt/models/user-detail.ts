@@ -1,120 +1,115 @@
 import { Gender } from "@/domain/common/models/gender";
-import { PhoneNumber } from "@/domain/common/models/phone-number";
-import { AdminUserStatus } from "@/domain/common/models/admin-user-status";
 import { StaffRoleBase } from "@/domain/common/models/staff-role-base";
-import type { UserId } from "@/domain/common/types/user-id";
+import { StaffActor } from "@/domain/common/models/staff-actor";
+import { DoctorDetails } from "./doctor-details";
 import type { JsonObject } from "@/core/types/json";
-import { calculateAge } from "@/domain/common/utils/calender-util";
 
-export type UserDetailsProps = {
-    id: UserId;
-    status: AdminUserStatus;
+export type StaffDetailsProps = {
+    id: number;
+    code: string;
+    facilityId: number;
+    branchId: number;
     role: StaffRoleBase;
+    uid: string;
+    username: string;
     firstName: string;
     lastName: string | null;
-    username: string;
     email: string;
-    phone: PhoneNumber | null;
+    phone: string | null;
     gender: Gender;
-    profileUrl: string | null;
-    doctorDetails: DoctorDetails | null;
-    statusReason: string | null;
-    statusUpdatedAt: Date | null;
+    profilePictureUrl: string;
+    showProfilePicture: boolean;
+    userTacAccept: boolean;
+    isActive: boolean;
+    activatedAt: Date;
+    inactivatedAt: Date | null;
+    inactivatedReason: string | null;
     createdAt: Date;
-    updatedBy: UserId;
-    updatedAt: Date;
+    creator: StaffActor | null;
+    updatedAt: Date | null;
+    updater: StaffActor | null;
+    doctorDetails: DoctorDetails | null;
 }
 
-export type DoctorDetailsProps = {
-    qualification: string;
-    speciality: string;
-    registrationNo: string;
-    careerStartDate: Date;
-}
-
-export class DoctorDetails {
-    public readonly qualification: string;
-    public readonly speciality: string;
-    public readonly registrationNo: string;
-    public readonly careerStartDate: Date;
-
-    constructor(props: DoctorDetailsProps) {
-        this.qualification = props.qualification;
-        this.speciality = props.speciality;
-        this.registrationNo = props.registrationNo;
-        this.careerStartDate = props.careerStartDate;
-    }
-
-    get yearsOfExperience(): number {
-        return calculateAge(this.careerStartDate);
-    }
-
-    static fromJson(json: JsonObject): DoctorDetails {
-        return new DoctorDetails({
-            qualification: json.qualification,
-            speciality: json.speciality,
-            registrationNo: json.registrationNo,
-            careerStartDate: new Date(json.careerStartDate),
-        });
-    }
-}
-
-
-export class UserDetails {
-    public readonly id: UserId;
-    public readonly status: AdminUserStatus;
+export class StaffDetails {
+    public readonly id: number;
+    public readonly code: string;
+    public readonly facilityId: number;
+    public readonly branchId: number;
     public readonly role: StaffRoleBase;
+    public readonly uid: string;
+    public readonly username: string;
     public readonly firstName: string;
     public readonly lastName: string | null;
-    public readonly username: string;
     public readonly email: string;
-    public readonly phone: PhoneNumber | null;
+    public readonly phone: string | null;
     public readonly gender: Gender;
-    public readonly profileUrl: string | null;
-    public readonly doctorDetails: DoctorDetails | null = null;
-    public readonly statusReason: string | null;
-    public readonly statusUpdatedAt: Date | null;
+    public readonly profilePictureUrl: string;
+    public readonly showProfilePicture: boolean;
+    public readonly userTacAccept: boolean;
+    public readonly isActive: boolean;
+    public readonly activatedAt: Date;
+    public readonly inactivatedAt: Date | null;
+    public readonly inactivatedReason: string | null;
     public readonly createdAt: Date;
-    public readonly updatedBy: UserId;
-    public readonly updatedAt: Date;
+    public readonly creator: StaffActor | null;
+    public readonly updatedAt: Date | null;
+    public readonly updater: StaffActor | null;
+    public readonly doctorDetails: DoctorDetails | null;
 
-    constructor(props: UserDetailsProps) {
+    constructor(props: StaffDetailsProps) {
         this.id = props.id;
-        this.status = props.status;
+        this.code = props.code;
+        this.facilityId = props.facilityId;
+        this.branchId = props.branchId;
         this.role = props.role;
+        this.uid = props.uid;
+        this.username = props.username;
         this.firstName = props.firstName;
         this.lastName = props.lastName;
-        this.username = props.username;
         this.email = props.email;
         this.phone = props.phone;
         this.gender = props.gender;
-        this.profileUrl = props.profileUrl;
-        this.doctorDetails = props.doctorDetails;
-        this.statusReason = props.statusReason;
-        this.statusUpdatedAt = props.statusUpdatedAt;
+        this.profilePictureUrl = props.profilePictureUrl;
+        this.showProfilePicture = props.showProfilePicture;
+        this.userTacAccept = props.userTacAccept;
+        this.isActive = props.isActive;
+        this.activatedAt = props.activatedAt;
+        this.inactivatedAt = props.inactivatedAt;
+        this.inactivatedReason = props.inactivatedReason;
         this.createdAt = props.createdAt;
-        this.updatedBy = props.updatedBy;
+        this.creator = props.creator;
         this.updatedAt = props.updatedAt;
+        this.updater = props.updater;
+        this.doctorDetails = props.doctorDetails;
     }
 
-    static fromJson(json: JsonObject): UserDetails {
-        return new UserDetails({
-            id: json.id as UserId,
-            status: AdminUserStatus.fromValue(json.status),
+    static fromJson(json: JsonObject): StaffDetails {
+        return new StaffDetails({
+            id: json.id,
+            code: json.code,
+            facilityId: json.facilityId,
+            branchId: json.branchId,
             role: StaffRoleBase.fromJson(json.role),
+            uid: json.uid,
+            username: json.username,
             firstName: json.firstName,
             lastName: json.lastName,
-            username: json.username,
             email: json.email,
-            phone: json.phone ? new PhoneNumber({ number: json.phone }) : null,
+            phone: json.phone,
             gender: Gender.fromValue(json.gender),
-            profileUrl: json.profileUrl,
-            doctorDetails: json.doctorDetail ? DoctorDetails.fromJson(json.doctorDetail) : null,
-            statusReason: json.statusReason,
-            statusUpdatedAt: json.statusUpdatedAt ? new Date(json.statusUpdatedAt) : null,
+            profilePictureUrl: json.profilePictureUrl,
+            showProfilePicture: json.showProfilePicture,
+            userTacAccept: json.userTacAccept,
+            isActive: json.isActive,
+            activatedAt: new Date(json.activatedAt),
+            inactivatedAt: json.inactivatedAt ? new Date(json.inactivatedAt) : null,
+            inactivatedReason: json.inactivatedReason,
             createdAt: new Date(json.createdAt),
-            updatedBy: (json.updatedBy as UserId) || 1 as UserId,
-            updatedAt: json.updatedAt ? new Date(json.updatedAt) : new Date(),
+            creator: json.creator ? StaffActor.fromJson(json.creator) : null,
+            updatedAt: json.updatedAt ? new Date(json.updatedAt) : null,
+            updater: json.updater ? StaffActor.fromJson(json.updater) : null,
+            doctorDetails: json.doctorDetails ? DoctorDetails.fromJson(json.doctorDetails) : null,
         });
     }
 

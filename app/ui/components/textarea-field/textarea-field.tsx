@@ -1,6 +1,6 @@
 "use client"
 
-import { forwardRef } from "react"
+import { forwardRef, type ReactNode } from "react"
 import { Observer } from "mobx-react-lite"
 import { Textarea, type TextareaProps } from "@/ui/components/textarea/textarea"
 import { Field, FieldLabel, FieldError, FieldReqMark } from "@/ui/components/field/field"
@@ -8,7 +8,7 @@ import { cn } from "@/ui/utils/cn"
 import { InputValue } from "@/ui/utils/input-value"
 
 export interface TextAreaFieldProps extends Omit<TextareaProps, 'onChange' | 'value'> {
-  label: string
+  label: ReactNode
   required?: boolean
   field: InputValue<any>
   name?: string

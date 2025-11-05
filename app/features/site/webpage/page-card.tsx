@@ -1,11 +1,11 @@
-import { AdminActor } from "@/domain/common/models/actor";
+import { StaffActor } from "@/domain/common/models/staff-actor";
 
 interface PageCardProps {
     title: string;
     subtitle?: string | null;
-    creator: AdminActor;
+    creator: StaffActor;
     createdAt: Date;
-    updater: AdminActor;
+    updater: StaffActor;
     updatedAt: Date;
     content: string;
 }

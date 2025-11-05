@@ -14,7 +14,7 @@ export function AdminPageError({ appError, onRetry }: { appError: AppError, onRe
     return (
         <Empty>
             <EmptyHeader>
-                <EmptyMedia variant="icon">
+                <EmptyMedia variant="icon" className="rounded-full">
                     <AlertCircle className="size-10 text-destructive" />
                 </EmptyMedia>
                 <EmptyTitle className="font-semibold">{appError.message}</EmptyTitle>

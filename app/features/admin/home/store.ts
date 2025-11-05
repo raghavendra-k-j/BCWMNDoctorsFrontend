@@ -1,5 +1,5 @@
 import { makeObservable, observable, computed, action } from "mobx";
-import type { StaffUser } from "@/domain/common/models/staff-user";
+import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 
 export interface AppointmentSummary {
     id: string;
@@ -82,8 +82,8 @@ export class AdminHomeStore {
         this.loadDashboardData();
     }
 
-    get user(): StaffUser {
-        return this.sessionStore.currentUser as StaffUser;
+    get user(): CurrentStaffUser {
+        return this.sessionStore.currentUser as CurrentStaffUser;
     }
 
     get isDoctor(): boolean {
@@ -91,7 +91,7 @@ export class AdminHomeStore {
         if (this.selectedRole === 'doctor') return true;
         if (this.selectedRole === 'staff' || this.selectedRole === 'admin') return false;
 
-        const roleName = this.user?.role?.name?.toLowerCase() || '';
+        const roleName = this.user?.sessionRole?.name?.toLowerCase() || '';
         return roleName.includes('doctor') || roleName.includes('physician') || roleName.includes('dr');
     }
 
@@ -100,7 +100,7 @@ export class AdminHomeStore {
         if (this.selectedRole === 'staff') return true;
         if (this.selectedRole === 'doctor' || this.selectedRole === 'admin') return false;
 
-        const roleName = this.user?.role?.name?.toLowerCase() || '';
+        const roleName = this.user?.sessionRole?.name?.toLowerCase() || '';
         return roleName.includes('staff') || roleName.includes('receptionist') || roleName.includes('front');
     }
 
@@ -109,7 +109,7 @@ export class AdminHomeStore {
         if (this.selectedRole === 'admin') return true;
         if (this.selectedRole === 'doctor' || this.selectedRole === 'staff') return false;
 
-        const roleName = this.user?.role?.name?.toLowerCase() || '';
+        const roleName = this.user?.sessionRole?.name?.toLowerCase() || '';
         return roleName.includes('hospital admin') || roleName.includes('administrator') || roleName.includes('admin');
     }
 
