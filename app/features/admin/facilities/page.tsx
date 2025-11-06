@@ -7,9 +7,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TextField } from "@/ui/components/text-field";
 import { TextAreaField } from "@/ui/components/textarea-field/textarea-field";
 import { PanelCard } from "@/features/shared/components/card/panel-card";
+import { ImageCropperDialog } from "@/features/shared/components/image-cropper/image-cropper-dialog";
 import { UserRoundCog } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { FacilitiesContext, useFacilitiesStore } from "./context";
 import { FacilitiesStore } from "./store";
 
@@ -35,7 +36,7 @@ function PageInner() {
 
     return (
         <AdminFixedMain asChild>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} autoComplete="off">
                 <AdminPageHeaderBar>
                     <AdminTitleGroup>
                         <AdminPageCrumb
@@ -68,154 +69,185 @@ function PageInner() {
 
 function FacilityForm() {
     const store = useFacilitiesStore();
+    const [cropperOpen, setCropperOpen] = useState(false);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [croppedImageUrl, setCroppedImageUrl] = useState<string | null>(null);
 
     return (
-        <PanelCard>
-            <div className="space-y-0">
-                {/* Facility Logo */}
-                <div className="px-6 pt-6 pb-0">
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">Facility Logo</label>
-                    <div className="flex items-center space-x-4">
-                        <div className="w-20 h-20 bg-gray-100 border border-gray-300 rounded flex items-center justify-center">
-                            <span className="text-gray-500 text-xs">Logo</span>
+        <>
+            <PanelCard>
+                <div className="space-y-0">
+                    {/* Facility Logo */}
+                    <div className="px-6 pt-6 pb-0">
+                        <label className="text-sm font-medium text-gray-700 mb-2 block">Facility Logo</label>
+                        <div className="flex items-center space-x-4">
+                            <div className="w-20 h-20 bg-gray-100 border border-gray-300 rounded flex items-center justify-center overflow-hidden">
+                                {croppedImageUrl ? (
+                                    <img src={croppedImageUrl} alt="Logo" className="w-full h-full object-cover" />
+                                ) : (
+                                    <span className="text-gray-500 text-xs">Logo</span>
+                                )}
+                            </div>
+                            <div className="flex flex-col space-y-2">
+                                <button
+                                    type="button"
+                                    className="px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600"
+                                    onClick={() => document.getElementById('logo-input')?.click()}
+                                >
+                                    Change Logo
+                                </button>
+                                <button
+                                    type="button"
+                                    className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600"
+                                    onClick={() => {
+                                        setCroppedImageUrl(null);
+                                        store.setFacilityLogo(null);
+                                    }}
+                                >
+                                    Remove Logo
+                                </button>
+                            </div>
                         </div>
-                        <div className="flex flex-col space-y-2">
-                            <button
-                                type="button"
-                                className="px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600"
-                                onClick={() => document.getElementById('logo-input')?.click()}
-                            >
-                                Change Logo
-                            </button>
-                            <button
-                                type="button"
-                                className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600"
-                            >
-                                Remove Logo
-                            </button>
+                        <input
+                            id="logo-input"
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                    setSelectedFile(file);
+                                    setCropperOpen(true);
+                                }
+                            }}
+                            className="hidden"
+                        />
+                        <p className="text-xs text-gray-500 mt-2">Max file size: 5MB. Allowed formats: JPG, PNG, GIF</p>
+                    </div>
+
+                    <hr className="border-gray-200" />
+
+                    {/* Facility Name and Type */}
+                    <div className="p-6 py-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <TextField
+                                label="Facility Name"
+                                required
+                                field={store.facilityName}
+                                placeholder="Rangadore Memorial Hospital"
+                            />
+                            <Observer>
+                                {() => (
+                                    <div>
+                                        <label className="text-sm font-medium text-gray-700">Facility Type</label>
+                                        <Select
+                                            value={store.facilityType.value}
+                                            onValueChange={(value) => store.facilityType.set(value)}
+                                        >
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select facility type" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="Clinic">Clinic</SelectItem>
+                                                <SelectItem value="Hospital">Hospital</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <Observer>
+                                            {() => store.facilityType.error ? (
+                                                <p className="text-xs text-red-600 mt-1">{store.facilityType.error}</p>
+                                            ) : null}
+                                        </Observer>
+                                    </div>
+                                )}
+                            </Observer>
                         </div>
                     </div>
-                    <input
-                        id="logo-input"
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => store.setFacilityLogo(e.target.files)}
-                        className="hidden"
-                    />
-                    <p className="text-xs text-gray-500 mt-2">Max file size: 5MB. Allowed formats: JPG, PNG, GIF</p>
-                </div>
 
-                <hr className="border-gray-200" />
+                    <hr className="border-gray-200" />
 
-                {/* Facility Name and Type */}
-                <div className="p-6 py-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <TextField
-                            label="Facility Name"
-                            required
-                            field={store.facilityName}
-                            placeholder="Rangadore Memorial Hospital"
-                        />
-                        <Observer>
-                            {() => (
-                                <div>
-                                    <label className="text-sm font-medium text-gray-700">Facility Type</label>
-                                    <Select
-                                        value={store.facilityType.value}
-                                        onValueChange={(value) => store.facilityType.set(value)}
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select facility type" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Clinic">Clinic</SelectItem>
-                                            <SelectItem value="Hospital">Hospital</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <Observer>
-                                        {() => store.facilityType.error ? (
-                                            <p className="text-xs text-red-600 mt-1">{store.facilityType.error}</p>
-                                        ) : null}
-                                    </Observer>
-                                </div>
-                            )}
-                        </Observer>
-                    </div>
-                </div>
-
-                <hr className="border-gray-200" />
-
-                {/* Contact Information */}
-                <div className="p-6 py-6">
-                    <h4 className="text-sm font-bold text-gray-700 mb-4">Contact Information</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <TextField
-                            label="Contact Number"
-                            field={store.contactNumber}
-                            placeholder="+91-9876543210"
-                        />
-                        <TextField
-                            label="Email"
-                            field={store.email}
-                            placeholder="abc@gmail.com"
-                            type="email"
-                        />
-                        <TextField
-                            label="Website"
-                            field={store.website}
-                            placeholder="https://rangadorememorialhospital.com"
-                        />
-                    </div>
-                </div>
-
-                <hr className="border-gray-200" />
-
-                {/* Address Information */}
-                <div className="p-6 pt-6">
-                    <h4 className="text-sm font-bold text-gray-700 mb-4">Address Information</h4>
-                    <div className="space-y-4">
-                        <TextAreaField
-                            label="Address Line 1"
-                            required
-                            field={store.addressLine1}
-                            placeholder="123 MG Road"
-                            rows={2}
-                        />
-                        <TextField
-                            label="Address Landmark"
-                            field={store.addressLandmark}
-                            placeholder="Opp. Metro Station"
-                        />
-
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    {/* Contact Information */}
+                    <div className="p-6 py-6">
+                        <h4 className="text-sm font-bold text-gray-700 mb-4">Contact Information</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <TextField
-                                label="City"
-                                required
-                                field={store.city}
-                                placeholder="Bangalore"
+                                label="Contact Number"
+                                field={store.contactNumber}
+                                placeholder="+91-9876543210"
                             />
                             <TextField
-                                label="State"
-                                required
-                                field={store.state}
-                                placeholder="Karnataka"
+                                label="Email"
+                                field={store.email}
+                                placeholder="abc@gmail.com"
+                                type="email"
                             />
                             <TextField
-                                label="Pincode"
-                                required
-                                field={store.pincode}
-                                placeholder="560001"
-                            />
-                            <TextField
-                                label="Country"
-                                required
-                                field={store.country}
-                                placeholder="India"
+                                label="Website"
+                                field={store.website}
+                                placeholder="https://rangadorememorialhospital.com"
                             />
                         </div>
                     </div>
+
+                    <hr className="border-gray-200" />
+
+                    {/* Address Information */}
+                    <div className="p-6 pt-6">
+                        <h4 className="text-sm font-bold text-gray-700 mb-4">Address Information</h4>
+                        <div className="space-y-4">
+                            <TextAreaField
+                                label="Address Line 1"
+                                required
+                                field={store.addressLine1}
+                                placeholder="123 MG Road"
+                                rows={2}
+                            />
+                            <TextField
+                                label="Address Landmark"
+                                field={store.addressLandmark}
+                                placeholder="Opp. Metro Station"
+                            />
+
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <TextField
+                                    label="City"
+                                    required
+                                    field={store.city}
+                                    placeholder="Bangalore"
+                                />
+                                <TextField
+                                    label="State"
+                                    required
+                                    field={store.state}
+                                    placeholder="Karnataka"
+                                />
+                                <TextField
+                                    label="Pincode"
+                                    required
+                                    field={store.pincode}
+                                    placeholder="560001"
+                                />
+                                <TextField
+                                    label="Country"
+                                    required
+                                    field={store.country}
+                                    placeholder="India"
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </PanelCard>
+            </PanelCard>
+            <ImageCropperDialog
+                open={cropperOpen}
+                onOpenChange={setCropperOpen}
+                image={selectedFile || ""}
+                aspectRatio={1}
+                onCropComplete={(blob) => {
+                    const file = new File([blob], 'cropped-logo.jpg', { type: 'image/jpeg' });
+                    const url = URL.createObjectURL(blob);
+                    setCroppedImageUrl(url);
+                    store.setFacilityLogo({ 0: file, length: 1 } as any); // fake FileList
+                }}
+            />
+        </>
     );
 }
