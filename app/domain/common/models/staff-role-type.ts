@@ -22,7 +22,7 @@ export class StaffRoleType {
         StaffRoleType.FRONT_DESK,
     ];
 
-    static get allRoles(): StaffRoleType[] {
+    static get values(): StaffRoleType[] {
         return this._roles;
     }
 

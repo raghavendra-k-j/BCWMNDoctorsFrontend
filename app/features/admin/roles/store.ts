@@ -1,31 +1,35 @@
 import { AppError } from "@/core/error/app-error";
+import { Bool3 } from "@/core/utils/bool3";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import type { QueryRolesReq, RoleListItem } from "@/domain/usermgmt/models/role-mgmt-models";
-import { queryRoles, updateRoleStatus } from "@/domain/usermgmt/services/roles-services";
+import { queryRoles } from "@/domain/usermgmt/services/roles-services";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
+import { RoleUpsertMode } from "./role-upsert-store";
 
 
 export class AdminRolesListStore {
 
+    // Search, Filter and Pagination
     searchQuery: string = '';
-    isActive: boolean | null = true;
-
+    filterIsActive: boolean | null = true;
     currentPage: number = DEFAULT_PAGE_NUMBER;
     pageSize: number = DEFAULT_PAGE_SIZE;
 
-
+    // List State
     rolesListState: DataState<PagedRes<RoleListItem>> = DataState.init();
 
-    isUpsertDialogOpen: boolean = false;
-    upsertRoleId: number | null = null;
-    isInEditMode: boolean = false;
+    // Upsert State
+    upsertModalIsOpen: boolean = false;
+    upsertId: number | null = null;
+    upsertModalOpenMode: RoleUpsertMode | null = null;
 
-    isActivatableDialogOpen: boolean = false;
+    // Activate/Deactivate State
+    activatableModalIsOpen: boolean = false;
     activatableRoleId: number | null = null;
-    isActivating: boolean = false;
+    activatableIsActionActivate: Bool3 = Bool3.NONE;
 
     private debouncedLoadRoles: () => void;
 
@@ -33,59 +37,29 @@ export class AdminRolesListStore {
         makeObservable(this, {
             // Search, Filter and Pagination
             searchQuery: observable,
-            isActive: observable,
+            filterIsActive: observable,
             currentPage: observable,
             pageSize: observable,
 
             // List State
             rolesListState: observable.ref,
 
-            // Upsert Dialog
-            isUpsertDialogOpen: observable,
-            isInEditMode: observable,
+            // Upsert State
+            upsertModalIsOpen: observable,
+            upsertId: observable,
+            upsertModalOpenMode: observable,
 
-            // Activatable Dialog
-            isActivatableDialogOpen: observable,
-
+            // Activate/Deactivate State
+            activatableModalIsOpen: observable,
+            activatableRoleId: observable,
+            activatableIsActionActivate: observable.ref,
         });
 
         this.debouncedLoadRoles = debounce({ callback: () => this.loadRolesList() });
     }
 
     get hasSearchOrFilter(): boolean {
-        return this.searchQuery.trim() !== '' || this.isActive !== null;
-    }
-
-    openUpsertDialog({ roleId, isEditMode }: { roleId?: number | null, isEditMode?: boolean } = {}) {
-        this.isUpsertDialogOpen = true;
-        this.upsertRoleId = roleId ?? null;
-        // If roleId is null, we're creating (edit mode)
-        // If isEditMode is explicitly provided, use that
-        // Otherwise default to view mode for existing roles
-        if (roleId === null || roleId === undefined) {
-            this.isInEditMode = true; // Create mode
-        } else if (isEditMode !== undefined) {
-            this.isInEditMode = isEditMode;
-        } else {
-            this.isInEditMode = false; // Default to view mode
-        }
-    }
-
-    closeUpsertDialog(): void {
-        this.isUpsertDialogOpen = false;
-        this.isInEditMode = false;
-    }
-
-    openActivatableDialog(roleId: number, isActivating: boolean) {
-        this.isActivatableDialogOpen = true;
-        this.activatableRoleId = roleId;
-        this.isActivating = isActivating;
-    }
-
-    closeActivatableDialog(): void {
-        this.isActivatableDialogOpen = false;
-        this.activatableRoleId = null;
-        this.isActivating = false;
+        return this.searchQuery.trim() !== '' || this.filterIsActive !== null;
     }
 
     get rolesPagedRes(): PagedRes<RoleListItem> {
@@ -106,7 +80,7 @@ export class AdminRolesListStore {
 
     changeIsActive(isActive: boolean | null) {
         runInAction(() => {
-            this.isActive = isActive;
+            this.filterIsActive = isActive;
             this.currentPage = DEFAULT_PAGE_NUMBER;
         });
         this.loadRolesList();
@@ -136,7 +110,7 @@ export class AdminRolesListStore {
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
-                isActive: this.isActive,
+                isActive: this.filterIsActive,
             };
             const res = (await queryRoles(req)).getOrThrow();
             runInAction(() => {
@@ -151,36 +125,21 @@ export class AdminRolesListStore {
         }
     }
 
-    onClickViewRole(id: number) {
-        this.openUpsertDialog({ roleId: id, isEditMode: false });
+    closeUpsertModal(): void {
+        this.upsertModalIsOpen = false;
+        this.upsertId = null;
+        this.upsertModalOpenMode = null;
     }
 
-    onClickEditRole(id: number) {
-        this.openUpsertDialog({ roleId: id, isEditMode: true });
+    openRoleUpsertModal({ roleId, mode }: { roleId?: number, mode?: RoleUpsertMode } = {}): void {
+        this.upsertModalIsOpen = true;
+        this.upsertId = roleId ?? null;
+        this.upsertModalOpenMode = mode ?? (roleId != null ? RoleUpsertMode.EDIT : RoleUpsertMode.CREATE);
     }
 
-    onClickToggleStatus(id: number, isActive: boolean) {
-        this.openActivatableDialog(id, isActive);
+    openActivateModal({ roleId, isActionActivate }: { roleId: number, isActionActivate: Bool3 }) {
+        this.activatableModalIsOpen = true;
+        this.activatableRoleId = roleId;
+        this.activatableIsActionActivate = isActionActivate;
     }
-
-    async onToggleRoleStatus(isActive: boolean, reason?: string) {
-        const roleId = this.activatableRoleId;
-        if (!roleId) return;
-
-        try {
-            const result = await updateRoleStatus({
-                id: roleId,
-                isActive,
-                inactivatedReason: reason || null,
-            });
-            result.getOrThrow();
-            // Reload the list to reflect the changes
-            this.loadRolesList();
-            this.closeActivatableDialog();
-        } catch (error) {
-            // Handle error - could show a toast or something
-            console.error("Failed to toggle role status:", error);
-        }
-    }
-
 }

@@ -1,14 +1,32 @@
 {
-    "role_list_page_title": "Roles",
-    "role_list_search_placeholder": "Search roles by name",
-    "btn_create_role": "Create Role",
-    "role_list_col_name": "Name",
-    "role_list_col_type": "Type",
-    "role_list_col_description": "Description",
-    "role_list_col_total_staff": "Total Staff",
-    "role_list_col_created_date": "Created Date",
-    "role_list_col_status": "Status",
-    "role_list_col_actions": "Actions",
-    "role_list_empty_state_no_roles": "No roles available",
-    "role_list_empty_state_no_results": "No roles match your search or filters"
+  "role_list_page_title": "Roles",
+  "role_list_search_placeholder": "Search roles by name",
+  "btn_create_role": "Create Role",
+  "role_list_col_name": "Name",
+  "role_list_col_type": "Type",
+  "role_list_col_description": "Description",
+  "role_list_col_total_staff": "Total Staff",
+  "role_list_col_created_date": "Created Date",
+  "role_list_col_status": "Status",
+  "role_list_col_actions": "Actions",
+  "role_list_empty_state_no_roles": "No roles available",
+  "role_list_empty_state_no_results": "No roles match your search or filters",
+  
+  "role_upsert_modal_create_title": "Create Role",
+  "role_upsert_modal_update_title": "Edit Role",
+  "role_upsert_modal_view_title": "Role Details",
+  
+
+  "role_form_name_required": "Role name is required",
+  "role_form_name_max_length": "Role name must not exceed {{max}} characters",
+  "role_form_description_max_length": "Role description must not exceed {{max}} characters",
+  "role_form_type_invalid": "Please select a valid role type",
+
+  "upsert_form_field_role_type_label": "Type",
+  "upsert_form_field_role_type_placeholder": "Select role type",
+  "upsert_form_field_role_name_label": "Name",
+  "upsert_form_field_role_name_placeholder": "Enter role name",
+  "upsert_form_field_role_description_label": "Description",
+  "upsert_form_field_role_description_placeholder": "Enter role description",
+  "upsert_form_field_role_permissions_label": "Permissions"
 }

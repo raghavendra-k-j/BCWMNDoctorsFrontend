@@ -49,6 +49,11 @@
     "action_edit": "Edit",
     "action_activate": "Activate",
     "action_deactivate": "Deactivate",
+    "action_cancel": "Cancel",
+    "action_close": "Close",
+    "action_save": "Save",
+    "action_save_changes": "Save Changes",
+    
 
     "status_filter_heading": "Filter by Status",
     "status_filter_all_status": "All Statuses",

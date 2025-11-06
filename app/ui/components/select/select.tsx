@@ -19,17 +19,17 @@ const SelectTrigger = forwardRef<
     ref={ref}
     className={cn(
       `flex w-full items-center justify-between
-      rounded-[var(--input-radius)]
-      border border-[var(--input-border-color)]
-      bg-[var(--input-bg)]
-      px-[var(--input-padding-x)] py-[var(--input-padding-y)]
-      [font-size:var(--input-font-size)] [color:var(--input-text-color)]
-      shadow-[var(--input-shadow)]
+      rounded-(--input-radius)
+      border border-(--input-border-color)
+      bg-(--input-bg)
+      px-(--input-padding-x) py-(--input-padding-y)
+      [font-size:var(--input-font-size)] text-(--input-text-color)
+      shadow-(--input-shadow)
       focus:outline-none
       focus:ring-2
-      focus:[--tw-ring-color:var(--input-ring-color)]
-      focus:[--tw-ring-offset-color:var(--input-ring-offset-color)]
-      disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[var(--input-bg-disabled)]
+      focus:ring-(--input-ring-color)
+      focus:ring-offset-(--input-ring-offset-color)
+      disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled)
       [&>span]:line-clamp-1`,
       className
     )}
@@ -86,7 +86,7 @@ const SelectContent = forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-[var(--dropdown-border-radius)] border border-default bg-surface text-default shadow-[var(--dropdown-shadow)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        "relative z-[100] max-h-96 min-w-32 overflow-hidden rounded-(--dropdown-border-radius) border border-default bg-surface text-default shadow-(--dropdown-shadow) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
         position === "popper" &&
         "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
         className
@@ -99,7 +99,7 @@ const SelectContent = forwardRef<
         className={cn(
           "p-1",
           position === "popper" &&
-          "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
+          "h-(--radix-select-trigger-height) w-full min-w-(--radix-select-trigger-width)"
         )}
       >
         {children}
@@ -129,7 +129,7 @@ const SelectItem = forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-[var(--dropdown-border-radius)] py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-neutral-100 focus:text-default data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex w-full cursor-default select-none items-center rounded-(--dropdown-border-radius) py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-neutral-100 focus:text-default data-disabled:pointer-events-none data-disabled:opacity-50",
       className
     )}
     {...props}

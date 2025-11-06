@@ -6,6 +6,7 @@ import { PagedRes } from "@/domain/common/models/paged-res";
 import type { PermissionGroup } from "@/domain/common/models/permission";
 import { PermissionGroupSchema } from "@/domain/common/models/permission";
 import { StaffRoleBase } from "@/domain/common/models/staff-role-base";
+import type { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import type { UpdateActivatableReq } from "@/domain/common/models/update-activable-req";
 import { createRoleEndpoint, getPermissionGroupsEndpoint, getRoleByIdEndpoint, lookupRolesEndpoint, queryRolesEndpoint, updateRoleEndpoint, updateRoleStatusEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 import { api } from "@/infra/api/api";
@@ -73,9 +74,9 @@ export async function updateRoleStatus(req: UpdateActivatableReq): Promise<ResEi
     }
 }
 
-export async function getAllPermissionGroups(): Promise<ResEither<AppError, PermissionGroup[]>> {
+export async function getAllPermissionGroups({ roleType }: { roleType: StaffRoleType }): Promise<ResEither<AppError, PermissionGroup[]>> {
     try {
-        const response = await api.client.get(getPermissionGroupsEndpoint);
+        const response = await api.client.get(getPermissionGroupsEndpoint, { params: { roleType: roleType.value } });
         const data = response.data.map((item: JsonObject) => PermissionGroupSchema.parse(item));
         return ResEither.data(data);
     } catch (error) {

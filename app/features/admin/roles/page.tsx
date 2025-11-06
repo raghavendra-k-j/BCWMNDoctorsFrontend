@@ -1,4 +1,5 @@
 import { AppError } from "@/core/error/app-error";
+import { Bool3 } from "@/core/utils/bool3";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { RoleListItem } from "@/domain/usermgmt/models/role-mgmt-models";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -18,9 +19,9 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { AdminRolesListContext, useAdminRolesListStore } from "./context";
+import { RoleUpsertMode } from "./role-upsert-store";
+import { RoleUpsertView } from "./role-upsert-view";
 import { AdminRolesListStore } from "./store";
-import { AdminRolesUpsertEditDialog } from "./upsert-role-edit";
-import { AdminRolesUpsertDialog } from "./upsert-role-view";
 
 export default function AdminRolesListPage() {
     const storeRef = useRef<AdminRolesListStore | null>(null);
@@ -62,28 +63,29 @@ function PageInner() {
                         }}
                     />
                     <FilterByStatusPopover
-                        isActive={() => store.isActive}
+                        isActive={() => store.filterIsActive}
                         onChange={(isActive) => store.changeIsActive(isActive)}
                     />
                     <CreateButton
                         text={t('btn_create_role')}
-                        onClick={() => store.openUpsertDialog()}
+                        onClick={() => store.openRoleUpsertModal({ mode: RoleUpsertMode.CREATE })}
                     />
                 </AdminActionsGroup>
             </AdminPageHeaderBar>
             <AdminDataTableContainer>
                 <RolesTable />
                 <Observer>
-                    {() => (
-                        <>
-                            {store.isUpsertDialogOpen && !store.isInEditMode && (
-                                <AdminRolesUpsertDialog />
-                            )}
-                            {store.isUpsertDialogOpen && store.isInEditMode && (
-                                <AdminRolesUpsertEditDialog />
-                            )}
-                        </>
-                    )}
+                    {() => {
+                        if (store.upsertModalIsOpen) {
+                            return (<RoleUpsertView
+                                roleId={store.upsertId}
+                                onClose={() => { store.closeUpsertModal(); }}
+                                onSave={(savedId) => { }}
+                                mode={store.upsertModalOpenMode!}
+                            />);
+                        }
+                        return null;
+                    }}
                 </Observer>
             </AdminDataTableContainer>
         </AdminFixedMain>
@@ -93,15 +95,12 @@ function PageInner() {
 function RolesTable() {
     const store = useAdminRolesListStore();
     const { t } = useTranslation([roleMgmtNamespace, commonNamespace]);
-
-
     const columns = useMemo<ColumnDef<RoleListItem>[]>(() => [
         {
             id: "name",
             headerRenderFn: () => t('role_list_col_name'),
             cellRenderFn: (role: RoleListItem) => role.name,
             width: { kind: "flex", weight: 1, min: 200 },
-            sticky: "left",
         },
         {
             id: "type",
@@ -135,7 +134,6 @@ function RolesTable() {
         },
         {
             id: "actions",
-            sticky: "right",
             headerRenderFn: () => t('role_list_col_actions'),
             cellRenderFn: (role: RoleListItem) => (
                 <ActionCell
@@ -143,25 +141,37 @@ function RolesTable() {
                         {
                             label: t('action_view', { ns: commonNamespace }),
                             icon: Eye,
-                            onClick: () => store.onClickViewRole(role.id)
+                            onClick: () => store.openRoleUpsertModal({
+                                roleId: role.id,
+                                mode: RoleUpsertMode.VIEW
+                            })
                         },
                         {
                             label: t('action_edit', { ns: commonNamespace }),
                             icon: Edit,
-                            onClick: () => store.onClickEditRole(role.id)
+                            onClick: () => store.openRoleUpsertModal({
+                                roleId: role.id,
+                                mode: RoleUpsertMode.EDIT
+                            })
                         },
                         ...(role.isActive ? [
                             {
                                 label: t('action_deactivate', { ns: commonNamespace }),
                                 icon: ToggleLeft,
-                                onClick: () => store.onClickToggleStatus(role.id, false),
+                                onClick: () => store.openActivateModal({
+                                    roleId: role.id,
+                                    isActionActivate: Bool3.TRUE,
+                                }),
                                 variant: "destructive" as const
                             }
                         ] : [
                             {
                                 label: t('action_activate', { ns: commonNamespace }),
                                 icon: ToggleRight,
-                                onClick: () => store.onClickToggleStatus(role.id, true),
+                                onClick: () => store.openActivateModal({
+                                    roleId: role.id,
+                                    isActionActivate: Bool3.FALSE,
+                                }),
                             }
                         ])
                     ]}
@@ -180,7 +190,10 @@ function RolesTable() {
                 isLoaded={() => store.rolesListState.isLoaded}
                 getError={() => store.rolesListState.error as any}
                 getData={() => store.rolesList}
-                onRowClick={(role: RoleListItem) => store.onClickViewRole(role.id)}
+                onRowClick={(role: RoleListItem) => store.openRoleUpsertModal({
+                    roleId: role.id,
+                    mode: RoleUpsertMode.VIEW
+                })}
                 errorRenderFn={(error) => {
                     const appError = AppError.fromAny(error);
                     return (

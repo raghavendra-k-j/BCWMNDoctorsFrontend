@@ -1,31 +1,20 @@
 import { z } from "zod";
-import { StaffRoleType } from "@/domain/common/models/staff-role-type";
+import { ROLE_NAME_MAX_LENGTH, ROLE_DESCRIPTION_MAX_LENGTH } from "../../domain/common/const/role-const";
+import type { TFunction } from "i18next";
 
-export const roleNameSchema = z
-    .string()
-    .min(1, "Role name is required")
-    .max(50, "Role name must not exceed 50 characters")
-    .trim();
+export function createRoleFormSchema({ t }: { t: TFunction }) {
 
-export const roleDescriptionSchema = z
-    .string()
-    .max(255, "Role description must not exceed 255 characters")
-    .trim()
-    .optional()
-    .or(z.literal(""));
+    // Name Validation
+    const roleNameSchema = z.string()
+        .min(1, { message: t("role_form_name_required") })
+        .max(ROLE_NAME_MAX_LENGTH, { message: t("role_form_name_max_length", { max: ROLE_NAME_MAX_LENGTH }) });
 
-export const roleTypeSchemaDynamic = z.enum(
-    StaffRoleType.allRoles.map(role => role.value) as [string, ...string[]],
-    {
-        errorMap: () => ({ message: "Please select a valid role type" })
-    }
-);
+    // Description Validation
+    const roleDescriptionSchema = z.string()
+        .max(ROLE_DESCRIPTION_MAX_LENGTH, { message: t("role_form_description_max_length", { max: ROLE_DESCRIPTION_MAX_LENGTH }) });
 
-
-export const upsertRoleFormSchema = z.object({
-    name: roleNameSchema,
-    type: roleTypeSchema,
-    description: roleDescriptionSchema,
-});
-
-export type UpsertRoleFormData = z.infer<typeof upsertRoleFormSchema>;
+    return z.object({
+        name: roleNameSchema,
+        description: roleDescriptionSchema,
+    });
+}
