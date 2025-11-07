@@ -107,6 +107,7 @@ function MedicalHistoryStepComponent() {
           </div>
         </section>
     </DetailPanelCard>
+    
         {/* Obstetric History Table */}
         <DetailPanelCard>
         <section className="p-4">
