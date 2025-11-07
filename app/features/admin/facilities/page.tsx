@@ -13,6 +13,8 @@ import { Observer } from "mobx-react-lite";
 import { useRef, useState } from "react";
 import { FacilitiesContext, useFacilitiesStore } from "./context";
 import { FacilitiesStore } from "./store";
+import { SelectField } from "@/ui/components/select-field";
+import { FacilityType } from "@/domain/common/models/facilitytypes";
 
 export default function FacilitiesPage() {
     const storeRef = useRef<FacilitiesStore | null>(null);
@@ -135,7 +137,23 @@ function FacilityForm() {
                                 field={store.facilityName}
                                 placeholder="Enter facility name"
                             />
-                            <Observer>
+  <SelectField
+    id="input-facility-type"
+    label="Facility Type"
+    required
+    // className="col-span-4"
+       className=""
+    field={store.facilityType} // this should hold FacilityType | null
+    placeholder="Select facility type"
+    options={FacilityType.values}
+    valueGetter={(v: FacilityType | null) => v?.value || ""}
+    valueSetter={(value: string) => value === "" ? null : FacilityType.fromValue(value)}
+    optionValueGetter={(t: FacilityType) => t.value}
+    optionLabelGetter={(t: FacilityType) => t.label}
+    clearable={true}
+/>
+
+                            {/* <Observer>
                                 {() => (
                                     <div>
                                         <label className="text-sm font-medium text-gray-700">Facility Type</label>
@@ -158,7 +176,9 @@ function FacilityForm() {
                                         </Observer>
                                     </div>
                                 )}
-                            </Observer>
+                            </Observer> */}
+
+     
                         </div>
                     </div>
 

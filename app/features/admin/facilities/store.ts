@@ -16,10 +16,17 @@ import {
     validateStatus,
     validateInactiveReason
 } from "@/domain/validation/facility-validations";
+import { FacilityType } from "@/domain/common/models/facilitytypes";
 
 export class FacilitiesStore {
     facilityName = new InputValue("", { validator: (v) => validateFacilityName({ value: v }) });
-    facilityType = new InputValue("Clinic", { validator: (v) => validateFacilityType({ value: v }) });
+    // facilityType = new InputValue("Clinic", { validator: (v) => validateFacilityType({ value: v }) });
+    // facilityType = new InputValue(FacilityType.CLINIC, {validator: (v) => validateFacilityType({ value: v?.value })});
+  facilityType = new InputValue<FacilityType | null>(null, {
+  validator: (v) => validateFacilityType({ value: v?.value })
+});
+
+
     facilityLogo: FileList | null = null;
     addressLine1 = new InputValue("", { validator: (v) => validateAddressLine1({ value: v }) });
     addressLandmark = new InputValue("");

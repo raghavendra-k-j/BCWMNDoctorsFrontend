@@ -39,7 +39,8 @@ export function validateFacilityType({
     requiredError = '{label} is required',
     invalidValueError = '{label} must be either Clinic or Hospital'
 }: {
-    value: string;
+    // value: string;
+     value: string | undefined;   // <-- changed
     label?: string;
     required?: boolean;
     requiredError?: string;
@@ -48,7 +49,13 @@ export function validateFacilityType({
     if (required && !value) return formatTemplate(requiredError, { label });
     if (!required && !value) return null;
 
-    if (value !== "Clinic" && value !== "Hospital") return formatTemplate(invalidValueError, { label });
+
+    // if (value !== "Clinic" && value !== "Hospital") return formatTemplate(invalidValueError, { label });
+      // compare with lowercase enum values
+    if (value !== "clinic" && value !== "hospital") {
+        return formatTemplate(invalidValueError, { label });
+    }
+
 
     return null;
 }
