@@ -7,7 +7,7 @@ import { roleMgmtNamespace } from "@/i18n/namespaces";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { validateInputValues } from "@/ui/utils/input-value-utils";
-import { makeObservable, observable, runInAction } from "mobx";
+import { makeObservable, observable, runInAction, reaction } from "mobx";
 import type { TFunction } from "i18next";
 import { RoleUpsertFormState } from "./role-upsert-form-state";
 
@@ -36,6 +36,7 @@ export class RoleUpsertStore {
     mode: RoleUpsertMode;
     initLoadState: DataState<undefined> = DataState.init();
     submitState: DataState<number> = DataState.init();
+    permissionsLoadState: DataState<undefined> = DataState.init();
 
     formState: RoleUpsertFormState;
 
@@ -50,10 +51,22 @@ export class RoleUpsertStore {
             mode: observable,
             initLoadState: observable.ref,
             submitState: observable.ref,
+            permissionsLoadState: observable.ref,
             formState: observable.ref,
         });
         
         this.formState = new RoleUpsertFormState(this);
+        
+        // Set up reaction to reload permissions when role type changes
+        reaction(
+            () => this.formState.type.value,
+            (newRoleType) => {
+                // Only reload if we're in create mode and permissions have been initially loaded
+                if (this.isCreateMode && this.initLoadState.isLoaded) {
+                    this.reloadPermissions();
+                }
+            }
+        );
     }
 
     get isCreateMode(): boolean {
@@ -95,6 +108,38 @@ export class RoleUpsertStore {
         catch (error) {
             const appError = AppError.fromAny(error);
             this.initLoadState = DataState.error(appError);
+        }
+    }
+
+    async reloadPermissions() {
+        try {
+            runInAction(() => {
+                this.permissionsLoadState = DataState.loading();
+            });
+
+            const permissionsResult = (await getAllPermissionGroups({ roleType: this.formState.type.value })).getOrThrow();
+            
+            runInAction(() => {
+                // Clear existing permissions selection
+                this.formState.selectedPermissionIds.clear();
+                
+                // Update permission groups
+                this.permissionGroups = permissionsResult;
+                
+                // Rebuild cache with new permissions (setupCache now clears internally)
+                this.formState.setupCache();
+                
+                this.permissionsLoadState = DataState.data(undefined);
+            });
+        }
+        catch (error) {
+            const appError = AppError.fromAny(error);
+            runInAction(() => {
+                this.permissionsLoadState = DataState.error(appError);
+            });
+            toast.error(appError.message, {
+                description: appError.description
+            });
         }
     }
 

@@ -16,7 +16,7 @@ export class RoleUpsertFormState {
     selectedPermissionIds = new Set<string>();
 
     readonly permissionById = new Map<string, Permission>();
-    private readonly groupsById = new Map<string, PermissionGroup>();
+    readonly groupsById = new Map<string, PermissionGroup>();
     formController = new FormController();
 
     constructor(upsertStore: RoleUpsertStore) {
@@ -39,6 +39,9 @@ export class RoleUpsertFormState {
     }
 
     setupCache() {
+        this.groupsById.clear();
+        this.permissionById.clear();
+        
         for (const group of this.upsertStore.permissionGroups) {
             this.groupsById.set(group.id, group);
             for (const p of group.permissions) {
