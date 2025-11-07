@@ -4,6 +4,8 @@ export const EMAIL_MIN_LENGTH = 5;
 export const EMAIL_MAX_LENGTH = 60;
 
 // Name, First and Last(Name parts)
+export const NAME_PART_MIN_LENGTH = 1;
+export const NAME_PART_MAX_LENGTH = 50;
 export const PERSON_NAME_PART_MIN_LENGTH = 1;
 export const PERSON_NAME_PART_MAX_LENGTH = 50;
 export const PERSON_FULL_NAME_MIN_LENGTH = 3;
