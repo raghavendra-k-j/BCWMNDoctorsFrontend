@@ -13,7 +13,7 @@ export function DataTableLoader() {
 export type DataTableErrorProps = {
     icon?: React.ReactNode;
     message?: string;
-    description?: string;
+    description?: string | null;
     retryOptions?: {
         label?: string;
         onRetry: () => void;

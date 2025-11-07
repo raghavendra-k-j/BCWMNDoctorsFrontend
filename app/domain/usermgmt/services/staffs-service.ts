@@ -1,17 +1,17 @@
 import { AppError } from "@/core/error/app-error";
-import { ResEither } from "@/core/utils/res-either";
-import { createStaffEndpoint, getStaffDetailByIdEndpoint, queryStaffsEndpoint, updateProfilePictureEndpoint, updateStaffEndpoint, updateStaffStatusEndpoint } from "@/features/shared/endpoints/staff-mgmt";
-import { api } from "@/infra/api/api";
-import type { UserId } from "../../common/types/user-id";
-import type { QueryStaffsReq } from "../models/query-users-models";
-import { PagedRes } from "@/domain/common/models/paged-res";
-import { StaffListItemSchema } from "../models/staff-list-item";
-import type { StaffListItem } from "../models/staff-list-item";
-import { UpdateProfilePhotoReq, UpdateProfilePhotoRes } from "../models/update-profile-photo-models";
-import { StaffDetails } from "../models/user-detail";
-import type { StaffUpsertReq } from "../models/upsert-user-models";
-import type { UpdateActivatableReq } from "@/domain/common/models/update-activable-req";
 import { logger } from "@/core/utils/logger";
+import { ResEither } from "@/core/utils/res-either";
+import { PagedRes } from "@/domain/common/models/paged-res";
+import type { UpdateActivatableReq } from "@/domain/common/models/update-activable-req";
+import { createStaffEndpoint, getStaffDetailByIdEndpoint, queryStaffsEndpoint, updateDigitalSignatureEndpoint, updateProfilePictureEndpoint, updateRegistrationCertificateEndpoint, updateStaffEndpoint, updateStaffStatusEndpoint } from "@/features/shared/endpoints/staff-mgmt";
+import { api } from "@/infra/api/api";
+import { parseApiError } from "@/infra/api/api-error-utils";
+import type { QueryStaffsReq } from "../models/query-users-models";
+import type { StaffListItem } from "../models/staff-list-item";
+import { StaffListItemSchema } from "../models/staff-list-item";
+import type { UploadStaffPictureReq, UploadStaffRegistrationCertificateReq, UploadStaffSignatureReq } from "../models/upsert-staff-media";
+import type { StaffUpsertReq } from "../models/upsert-user-models";
+import { StaffDetails } from "../models/staff-details";
 
 export async function queryStaffs(req: QueryStaffsReq): Promise<ResEither<AppError, PagedRes<StaffListItem>>> {
     try {
@@ -20,53 +20,39 @@ export async function queryStaffs(req: QueryStaffsReq): Promise<ResEither<AppErr
         return ResEither.data(result);
     }
     catch (error) {
-        const appError = AppError.fromAny(error);
+        logger.error("Error querying staffs:", error);
+        const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }
 
-export async function upsertUser(req: StaffUpsertReq): Promise<ResEither<AppError, UserId>> {
+export async function upsertStaff(req: StaffUpsertReq): Promise<ResEither<AppError, StaffDetails>> {
     try {
         let resolvedEndpoint: string = req.id === null ? createStaffEndpoint : updateStaffEndpoint(req.id);
         let response = await api.client.post(resolvedEndpoint, req);
-        return ResEither.data(response.data);
+        return ResEither.data(StaffDetails.fromJson(response.data));
     }
     catch (error) {
-        const appError = AppError.fromAny(error);
+        logger.error("Error upserting staff:", error);
+        const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }
 
-export async function getUserDetailById(userId: UserId): Promise<ResEither<AppError, StaffDetails>> {
+export async function getStaffDetailsById(id: number): Promise<ResEither<AppError, StaffDetails>> {
     try {
-        const response = await api.client.get(getStaffDetailByIdEndpoint(userId));
+        const response = await api.client.get(getStaffDetailByIdEndpoint(id));
         const userDetails = StaffDetails.fromJson(response.data);
         return ResEither.data(userDetails);
     }
     catch (error) {
-        const appError = AppError.fromAny(error);
+        logger.error("Error fetching staff details:", error);
+        const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }
 
-export async function updateProfilePhoto(req: UpdateProfilePhotoReq): Promise<ResEither<AppError, UpdateProfilePhotoRes>> {
-    try {
-        const formData = new FormData();
-        if (req.photoBlob) {
-            formData.append('photo', req.photoBlob);
-        }
-        const response = await api.client.put(updateProfilePictureEndpoint(req.userId), formData, {
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
-        });
-        return ResEither.data(new UpdateProfilePhotoRes({ profileUrl: response.data.profileUrl }));
-    }
-    catch (error) {
-        const appError = AppError.fromAny(error);
-        return ResEither.error(appError);
-    }
-}
+
 
 export async function updateStaffStatus(req: UpdateActivatableReq): Promise<ResEither<AppError, StaffDetails>> {
     try {
@@ -75,7 +61,67 @@ export async function updateStaffStatus(req: UpdateActivatableReq): Promise<ResE
     }
     catch (error) {
         logger.error("Error updating staff status:", error);
-        const appError = AppError.fromAny(error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function uploadStaffProfilePicture(req: UploadStaffPictureReq): Promise<ResEither<AppError, StaffDetails>> {
+    try {
+        const formData = new FormData();
+        if (req.file !== null) {
+            formData.append('file', req.file);
+        }
+        const response = await api.client.post(updateProfilePictureEndpoint(req.staffId), formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return ResEither.data(StaffDetails.fromJson(response.data));
+    }
+    catch (error) {
+        logger.error("Error uploading staff profile picture:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function uploadStaffRegistrationCertificate(req: UploadStaffRegistrationCertificateReq): Promise<ResEither<AppError, StaffDetails>> {
+    try {
+        const formData = new FormData();
+        if (req.file !== null) {
+            formData.append('file', req.file);
+        }
+        const response = await api.client.put(updateRegistrationCertificateEndpoint(req.staffId), formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return ResEither.data(StaffDetails.fromJson(response.data));
+    }
+    catch (error) {
+        logger.error("Error uploading staff registration certificate:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function uploadStaffDigitalSignature(req: UploadStaffSignatureReq): Promise<ResEither<AppError, StaffDetails>> {
+    try {
+        const formData = new FormData();
+        if (req.file !== null) {
+            formData.append('file', req.file);
+        }
+        const response = await api.client.put(updateDigitalSignatureEndpoint(req.staffId), formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return ResEither.data(StaffDetails.fromJson(response.data));
+    }
+    catch (error) {
+        logger.error("Error uploading staff digital signature:", error);
+        const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }

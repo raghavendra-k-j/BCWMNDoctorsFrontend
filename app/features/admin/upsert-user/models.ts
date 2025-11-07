@@ -1,4 +1,4 @@
-import type { StaffDetails } from "@/domain/usermgmt/models/user-detail";
+import type { StaffDetails } from "@/domain/usermgmt/models/staff-details";
 
 // Data Returned after upsert
 export type UpsertFormData = {

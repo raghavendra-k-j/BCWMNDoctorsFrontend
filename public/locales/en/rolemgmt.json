@@ -1,32 +1,43 @@
 {
-  "role_list_page_title": "Roles",
-  "role_list_search_placeholder": "Search roles by name",
-  "btn_create_role": "Create Role",
-  "role_list_col_name": "Name",
-  "role_list_col_type": "Type",
-  "role_list_col_description": "Description",
-  "role_list_col_total_staff": "Total Staff",
-  "role_list_col_created_date": "Created Date",
-  "role_list_col_status": "Status",
-  "role_list_col_actions": "Actions",
-  "role_list_empty_state_no_roles": "No roles available",
-  "role_list_empty_state_no_results": "No roles match your search or filters",
+  "roles_page_title": "Roles",
+  "roles_page_search_placeholder": "Search roles by name",
   
-  "role_upsert_modal_create_title": "Create Role",
-  "role_upsert_modal_update_title": "Edit Role",
-  "role_upsert_modal_view_title": "Role Details",
+  "roles_btn_create": "Create Role",
+  "roles_btn_select_all": "Select All",
   
-
-  "role_form_name_required": "Role name is required",
-  "role_form_name_max_length": "Role name must not exceed {{max}} characters",
-  "role_form_description_max_length": "Role description must not exceed {{max}} characters",
-  "role_form_type_invalid": "Please select a valid role type",
-
-  "upsert_form_field_role_type_label": "Type",
-  "upsert_form_field_role_type_placeholder": "Select role type",
-  "upsert_form_field_role_name_label": "Name",
-  "upsert_form_field_role_name_placeholder": "Enter role name",
-  "upsert_form_field_role_description_label": "Description",
-  "upsert_form_field_role_description_placeholder": "Enter role description",
-  "upsert_form_field_role_permissions_label": "Permissions"
+  "roles_table_col_name": "Name",
+  "roles_table_col_type": "Type",
+  "roles_table_col_description": "Description",
+  "roles_table_col_staff_count": "Total Staff",
+  "roles_table_col_created_at": "Created Date",
+  "roles_table_col_status": "Status",
+  "roles_table_col_actions": "Actions",
+  
+  "roles_empty_no_data": "No roles available",
+  "roles_empty_no_search_results": "No roles match your search",
+  
+  "roles_modal_title_create": "Create Role",
+  "roles_modal_title_edit": "Edit Role",
+  "roles_modal_title_view": "Role Details",
+  
+  "roles_form_label_type": "Type",
+  "roles_form_placeholder_type": "Select role type",
+  "roles_form_label_name": "Name",
+  "roles_form_placeholder_name": "Enter role name",
+  "roles_form_label_description": "Description",
+  "roles_form_placeholder_description": "Enter role description",
+  "roles_form_label_permissions": "Permissions",
+  
+  "roles_validation_name_required": "Role name is required",
+  "roles_validation_name_length": "Role name must be between {{min}} and {{max}} characters",
+  "roles_validation_description_required": "Role description is required",
+  "roles_validation_description_length": "Role description must not exceed {{max}} characters",
+  "roles_validation_type_required": "Role type is required",
+  "roles_validation_permissions_required": "At least one permission must be selected",
+  "roles_validation_form_errors": "Please fix the errors in the form",
+  
+  "roles_message_success_created": "Role created successfully",
+  "roles_message_success_updated": "Role updated successfully",
+  "roles_message_error_load_failed": "Failed to load role details",
+  "roles_message_error_save_failed": "Failed to save role"
 }

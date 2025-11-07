@@ -1,8 +1,23 @@
 {
+    "staff_details_layout_title": "All Staffs",
+    "staff_details_tab_profile": "Profile",
+    "staff_details_tab_availability": "Availability",
+    "staff_details_tab_unavailability": "Unavailability",
+    "staff_details_tab_calendar": "Calendar",
+
+    "staff_details_btn_edit_profile": "Edit Profile",
+
+    "staff_profile_photo_visibility_visible": "Photo Visible to patients",
+    "staff_profile_photo_visibility_hidden": "Photo Hidden from patients",
+    
+    "new_staff_page_title": "New Staff",
+    "new_doctor_page_title": "New Doctor",
+    
     "staff_list_page_title": "All Staff",
     "staff_list_page_search_placeholder": "Search staff by name, code, username, email or phone...",
     "staff_list_btn_create": "Create Staff",
     "staff_list_no_staff_found": "No staff found",
+
     "staff_list_column_code": "Code",
     "staff_list_column_contact": "Contact",
     "staff_list_column_created_date": "Created Date",

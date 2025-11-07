@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { UserDetailsProfileContext } from "./context";
 import { EditModePageInner } from "./edit-view";
 import { UserDetailsProfileStore } from "./store";
-import { ViewModePageInner } from "./view-mode";
+import { StaffProfileReadView } from "../../staffmgmt/profile/read-view";
 
 export default function ProfilePage() {
     const storeRef = useRef<UserDetailsProfileStore | null>(null);
@@ -20,7 +20,7 @@ export default function ProfilePage() {
                     if (store.isEditMode) {
                         return <EditModePageInner />;
                     }
-                    return <ViewModePageInner />;
+                    return <StaffProfileReadView />;
                 }}
             </Observer>
         </UserDetailsProfileContext.Provider>

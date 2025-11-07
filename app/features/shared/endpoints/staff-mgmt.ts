@@ -9,10 +9,10 @@ export const getPermissionGroupsEndpoint = 'dev/api/roles/permission-groups';
 
 // Staff management endpoints
 export const queryStaffsEndpoint = 'dev/api/staff/query';
-export const getStaffDetailByIdEndpoint = (staffId: number) => `dev/api/staff/${staffId}`;
+export const getStaffDetailByIdEndpoint = (id: number) => `dev/api/staff/${id}`;
 export const createStaffEndpoint = 'dev/api/staff';
-export const updateStaffEndpoint = (staffId: number) => `dev/api/staff/${staffId}/update`;
-export const updateStaffStatusEndpoint = (staffId: number) => `dev/api/staff/${staffId}/update-status`;
-export const updateProfilePictureEndpoint = (staffId: number) => `dev/api/staff/${staffId}/update-profile-picture`;
-export const updateRegistrationCertificateEndpoint = (staffId: number) => `dev/api/staff/${staffId}/update-registration-certificate`;
-export const updateDigitalSignatureEndpoint = (staffId: number) => `dev/api/staff/${staffId}/update-digital-signature`;
+export const updateStaffEndpoint = (id: number) => `dev/api/staff/${id}/update`;
+export const updateStaffStatusEndpoint = (id: number) => `dev/api/staff/${id}/update-status`;
+export const updateProfilePictureEndpoint = (id: number) => `dev/api/staff/${id}/update-profile-picture`;
+export const updateRegistrationCertificateEndpoint = (id: number) => `dev/api/staff/${id}/update-registration-certificate`;
+export const updateDigitalSignatureEndpoint = (id: number) => `dev/api/staff/${id}/update-digital-signature`;

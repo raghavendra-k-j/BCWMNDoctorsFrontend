@@ -225,6 +225,9 @@ function Main() {
                         <Input
                             id="input-slot-duration"
                             type="number"
+                            inputFormatters={[
+                                
+                            ]}
                             value={store.slotDuration.value ?? ''}
                             onChange={(e) => {
                                 store.slotDuration.value = e.target.value ? parseInt(e.target.value) : null;

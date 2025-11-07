@@ -38,24 +38,31 @@ const adminHomeRoutes = [
 
 
 const adminStaffManagementRoutes = [
-    route("roles", "./features/admin/roles/page.tsx"),
-    route("staffs", "./features/admin/staffs/shell.tsx", {
-        id: "staffs-shell",
+    route("roles", "./features/admin/rolemgmt/page.tsx", { id: "roles" }),
+    route("staffs", "./features/admin/staffmgmt/layout.tsx", {
+        id: "staffs-layout",
     }, [
-        index("./features/admin/staffs/list/page.tsx", {
+        index("./features/admin/staffmgmt/list/page.tsx", {
             id: "staffs-list"
         }),
-        route("new", "./features/admin/staffs/new/page.tsx", {
+        route("new", "./features/admin/staffmgmt/new/page.tsx", {
             id: "new-staff"
         }),
+        route(":staffId", "./features/admin/staffmgmt/details/layout.tsx", { id: "staff-details-layout" }, [
+            index("./features/admin/staffmgmt/details/redirect.tsx", { id: "staff-details-index" }),
+            route("profile", "./features/admin/staffmgmt/profile/view.tsx", { id: "staff-profile" }),
+            route("availability", "./features/admin/staffmgmt/availability/view.tsx", { id: "staff-availability" }),
+            route("unavailability", "./features/admin/staffmgmt/unavailability/view.tsx", { id: "staff-unavailability" }),
+            route("calendar", "./features/admin/staffmgmt/calendar/view.tsx", { id: "staff-calendar" }),
+        ]),
     ]),
-    route("doctors", "./features/admin/staffs/shell.tsx", {
+    route("doctors", "./features/admin/staffmgmt/layout.tsx", {
         id: "doctors-shell",
     }, [
-        index("./features/admin/staffs/list/page.tsx", {
+        index("./features/admin/staffmgmt/list/page.tsx", {
             id: "doctors-list"
         }),
-        route("new", "./features/admin/staffs/new/page.tsx", {
+        route("new", "./features/admin/staffmgmt/new/page.tsx", {
             id: "new-doctor"
         }),
     ]),

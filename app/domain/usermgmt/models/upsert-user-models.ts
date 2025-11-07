@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { Gender } from "@/domain/common/models/gender";
 
 export const StaffUpsertReqSchema = z.object({
     id: z.number().nullable(),
@@ -9,7 +8,7 @@ export const StaffUpsertReqSchema = z.object({
     lastName: z.string().transform(val => val?.trim() || null).nullable(),
     email: z.string().transform(val => val.trim()),
     phone: z.string().transform(val => val?.trim() || null).nullable(),
-    gender: z.string().transform(val => Gender.fromValue(val)),
+    gender: z.string(),
     showProfilePicture: z.boolean().default(false),
     password: z.string().transform(val => val?.trim() || null).nullable(),
     doctorSpeciality: z.string().transform(val => val?.trim() || null).nullable(),

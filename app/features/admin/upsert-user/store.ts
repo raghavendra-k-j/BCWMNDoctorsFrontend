@@ -6,22 +6,22 @@ import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { RolesLookupReq } from "@/domain/common/models/roles-lookup-models";
 import type { UserId } from "@/domain/common/types/user-id";
 import { calculateAge } from "@/domain/common/utils/calender-util";
-import type { StaffDetails } from "@/domain/usermgmt/models/user-detail";
+import type { StaffDetails } from "@/domain/usermgmt/models/staff-details";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import { getUserDetailById, updateProfilePhoto, upsertUser } from "@/domain/usermgmt/services/staffs-service";
+import { getStaffDetailsById, updateProfilePhoto, upsertStaff } from "@/domain/usermgmt/services/staffs-service";
 import {
     validateUserCareerStartDate,
     validateUserEmail,
     validateUserGender,
-    validateUserNamePart,
+    validateStaffNamePart,
     validateUserPassword,
     validateUserPhone,
     validateUserQualification,
     validateUserRegistrationNo,
     validateUserRole,
     validateUserSpeciality,
-    validateUserUsername
-} from "@/domain/validation/user-validations";
+    validateStaffUserName
+} from "@/domain/validation/staff-validations";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { FormController } from "@/ui/utils/form-controller";
@@ -86,13 +86,13 @@ export class UpsertUserStore {
     initFormSchema() {
         // Register basic fields (always visible)
         this.form.register("firstName", this.firstName);
-        this.firstName.validator = (value) => validateUserNamePart(value, "First name");
+        this.firstName.validator = (value) => validateStaffNamePart(value, "First name");
 
         this.form.register("lastName", this.lastName);
-        this.lastName.validator = (value) => validateUserNamePart(value, "Last name", { required: false });
+        this.lastName.validator = (value) => validateStaffNamePart(value, "Last name", { required: false });
 
         this.form.register("username", this.username);
-        this.username.validator = (value) => validateUserUsername(value);
+        this.username.validator = (value) => validateStaffUserName(value);
 
         this.form.register("email", this.email);
         this.email.validator = (value) => validateUserEmail(value);
@@ -183,7 +183,7 @@ export class UpsertUserStore {
             const rolesLookUpRes = (await lookupRoles(rolesLookUpReq)).getOrThrow();
             let userDetails: StaffDetails | null = null;
             if (this.isEdit) {
-                userDetails = (await getUserDetailById(this.userDetails!.id)).getOrThrow();
+                userDetails = (await getStaffDetailsById(this.userDetails!.id)).getOrThrow();
             }
             this.roles = rolesLookUpRes.items;
             runInAction(() => {
@@ -262,7 +262,7 @@ export class UpsertUserStore {
                 registrationNo: this.registrationNo.value || null,
                 careerStartDate: this.careerStartDate.value || null,
             });
-            const userId = (await upsertUser(req)).getOrThrow();
+            const userId = (await upsertStaff(req)).getOrThrow();
             runInAction(() => {
                 this.saveState = DataState.data(undefined);
             });
