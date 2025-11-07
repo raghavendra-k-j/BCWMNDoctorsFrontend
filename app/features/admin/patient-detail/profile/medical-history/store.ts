@@ -1,3 +1,5 @@
+import { PatientMedicalListItem } from "@/domain/patientmgmt/models/patient-medical-model";
+import { DataState } from "@/ui/utils/data-state";
 import { makeAutoObservable } from "mobx";
 
 export class MedicalHistoryStore {
@@ -12,9 +14,25 @@ export class MedicalHistoryStore {
     { year: "", antenatal: "", modeOfDelivery: "", sex: "", weight: "", remarks: "" },
   ];
 
+  medicalDetailState: DataState<PatientMedicalListItem> = DataState.init();
+
   constructor() {
     makeAutoObservable(this);
   }
+
+  async medicalloadProfile(patientId: number) {
+  try {
+    this.medicalDetailState = DataState.loading();
+    const res = await fetch(`/api/patient-medical/${patientId}`);
+    const json = await res.json();
+    const data = PatientMedicalListItem.fromJson(json);
+    Object.assign(this, data);
+    this.medicalDetailState = DataState.success(data);
+  } catch (err: any) {
+    console.warn("Profile load failed, using empty data:", err);
+    this.medicalDetailState = DataState.success({}); // prevent showing error UI
+  }
+}
 
   updateField(field: string, value: string) {
     (this as any)[field] = value;
@@ -46,4 +64,4 @@ export class MedicalHistoryStore {
   }
 }
 
-export const medicalHistoryStore = new MedicalHistoryStore();
+// export const medicalHistoryStore = new MedicalHistoryStore();

@@ -13,6 +13,7 @@ import { Observer } from "mobx-react-lite";
 import { useRef, useState } from "react";
 import { FacilitiesContext, useFacilitiesStore } from "./context";
 import { FacilitiesStore } from "./store";
+import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 
 export default function FacilitiesPage() {
     const storeRef = useRef<FacilitiesStore | null>(null);
@@ -67,6 +68,14 @@ function PageInner() {
     );
 }
 
+function FormSection({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+    return (
+        <div className="">
+            {children}
+        </div>
+    );
+}
+
 function FacilityForm() {
     const store = useFacilitiesStore();
     const [cropperOpen, setCropperOpen] = useState(false);
@@ -74,116 +83,56 @@ function FacilityForm() {
     const [croppedImageUrl, setCroppedImageUrl] = useState<string | null>(null);
 
     return (
-        <>
-            <PanelCard>
-                <div className="space-y-0">
-                    {/* Facility Logo */}
-                    <div className="px-6 pt-6 pb-0">
-                        <label className="text-sm font-medium text-gray-700 mb-2 block">Facility Logo</label>
-                        <div className="flex items-center space-x-4">
-                            <div className="w-20 h-20 bg-gray-100 border border-gray-300 rounded flex items-center justify-center overflow-hidden">
-                                {croppedImageUrl ? (
-                                    <img src={croppedImageUrl} alt="Logo" className="w-full h-full object-cover" />
-                                ) : (
-                                    <span className="text-gray-500 text-xs">Logo</span>
-                                )}
+        <DetailPanelCard>
+        <div className="">
+            <FormSection>
+                <div className="p-6 space-y-6">
+                    {/* Facility Information */}
+                    <div>
+                        <h3 className="text-base font-semibold mb-4">Facility Information</h3>
+                        <div className="space-y-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <TextField
+                                    label="Facility Name"
+                                    required
+                                    field={store.facilityName}
+                                    placeholder="Rangadore Memorial Hospital"
+                                />
+                                <Observer>
+                                    {() => (
+                                        <div>
+                                            <label className="text-sm font-medium text-gray-700">Facility Type</label>
+                                            <Select
+                                                value={store.facilityType.value}
+                                                onValueChange={(value) => store.facilityType.set(value)}
+                                            >
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select facility type" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="Clinic">Clinic</SelectItem>
+                                                    <SelectItem value="Hospital">Hospital</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <Observer>
+                                                {() => store.facilityType.error ? (
+                                                    <p className="text-xs text-red-600 mt-1">{store.facilityType.error}</p>
+                                                ) : null}
+                                            </Observer>
+                                        </div>
+                                    )}
+                                </Observer>
                             </div>
-                            <div className="flex flex-col space-y-2">
-                                <button
-                                    type="button"
-                                    className="px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600"
-                                    onClick={() => document.getElementById('logo-input')?.click()}
-                                >
-                                    Change Logo
-                                </button>
-                                <button
-                                    type="button"
-                                    className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600"
-                                    onClick={() => {
-                                        setCroppedImageUrl(null);
-                                        store.setFacilityLogo(null);
-                                    }}
-                                >
-                                    Remove Logo
-                                </button>
+
+                            <div>
+                                <label className="text-sm font-medium text-gray-700">Facility Logo</label>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => store.setFacilityLogo(e.target.files)}
+                                    className="mt-1 block w-full"
+                                />
                             </div>
-                        </div>
-                        <input
-                            id="logo-input"
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                    setSelectedFile(file);
-                                    setCropperOpen(true);
-                                }
-                            }}
-                            className="hidden"
-                        />
-                        <p className="text-xs text-gray-500 mt-2">Max file size: 5MB. Allowed formats: JPG, PNG, GIF</p>
-                    </div>
-
-                    <hr className="border-gray-200" />
-
-                    {/* Facility Name and Type */}
-                    <div className="p-6 py-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <TextField
-                                label="Facility Name"
-                                required
-                                field={store.facilityName}
-                                placeholder="Rangadore Memorial Hospital"
-                            />
-                            <Observer>
-                                {() => (
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-700">Facility Type</label>
-                                        <Select
-                                            value={store.facilityType.value}
-                                            onValueChange={(value) => store.facilityType.set(value)}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select facility type" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="Clinic">Clinic</SelectItem>
-                                                <SelectItem value="Hospital">Hospital</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <Observer>
-                                            {() => store.facilityType.error ? (
-                                                <p className="text-xs text-red-600 mt-1">{store.facilityType.error}</p>
-                                            ) : null}
-                                        </Observer>
-                                    </div>
-                                )}
-                            </Observer>
-                        </div>
-                    </div>
-
-                    <hr className="border-gray-200" />
-
-                    {/* Contact Information */}
-                    <div className="p-6 py-6">
-                        <h4 className="text-sm font-bold text-gray-700 mb-4">Contact Information</h4>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <TextField
-                                label="Contact Number"
-                                field={store.contactNumber}
-                                placeholder="+91-9876543210"
-                            />
-                            <TextField
-                                label="Email"
-                                field={store.email}
-                                placeholder="abc@gmail.com"
-                                type="email"
-                            />
-                            <TextField
-                                label="Website"
-                                field={store.website}
-                                placeholder="https://rangadorememorialhospital.com"
-                            />
                         </div>
                     </div>
 
@@ -235,19 +184,8 @@ function FacilityForm() {
                         </div>
                     </div>
                 </div>
-            </PanelCard>
-            <ImageCropperDialog
-                open={cropperOpen}
-                onOpenChange={setCropperOpen}
-                image={selectedFile || ""}
-                aspectRatio={1}
-                onCropComplete={(blob) => {
-                    const file = new File([blob], 'cropped-logo.jpg', { type: 'image/jpeg' });
-                    const url = URL.createObjectURL(blob);
-                    setCroppedImageUrl(url);
-                    store.setFacilityLogo({ 0: file, length: 1 } as any); // fake FileList
-                }}
-            />
-        </>
+            </FormSection>
+        </div>
+        </DetailPanelCard>
     );
 }

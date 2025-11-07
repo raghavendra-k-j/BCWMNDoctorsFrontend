@@ -1,7 +1,6 @@
 import { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
 import { PageInfo } from "@/domain/common/models/page-info";
-// import { api } from "@/infra/api/api";
 import type { PatientProfileNumber } from "../models/patient-profile-model";
 import { PatientProfileListItem } from "../models/patient-profile-model";
 import { PatientProfileDetail } from "../models/PatientProfileDetail";
@@ -30,44 +29,74 @@ export class QueryPatientsRes {
 // -----------------------------
 const SAMPLE_PATIENTS: PatientProfileListItem[] = [
   new PatientProfileListItem({
-    registrationNumber: 1 as PatientProfileNumber,
+    id: 1 as PatientProfileNumber,
     name: "Sita Devi",
-    age: 28,
-    husbandName: "Ram Kumar",
-    phone: 9876543210,
-    address: "Bangalore, Karnataka",
-    lmp: new Date(),
-    edd: new Date(),
-    scanEdd: new Date(),
-    gestationalAge: 20,
+    phonePrimary: "9876543210",
+    phoneSecondary: "9123456789",
+    whatsappNumber: "9876543210",
+    email: "sita.devi@example.com",
+    dob: "1997-05-14",
+    age: "28",
+    height: "160",
+    weight: "58",
+    occupation: "Homemaker",
+
+    addressLine1: "12, MG Road",
+    addressLine2: "Indiranagar",
+    city: "Bangalore",
+    pincode: "560038",
+    state: "Karnataka",
+    country: "India",
+
+    hospitalName: "Sunrise Hospital",
     bloodGroup: "A+",
+    consultingIncharge: "Dr. Meena Patel",
     menstrualCycle: "Regular",
-    gravida: "2",
-    para: "1",
+    pregnancyStatus: "Pregnant",
+
     allergies: "None",
     risks: "Low",
-    comments: "Healthy pregnancy",
+    planOfManagement: "Routine ANC checkups every 4 weeks",
+    comments: "Healthy pregnancy, no complications so far",
+
+    profilePic: "/images/patient1.jpg",
   }),
+
   new PatientProfileListItem({
-    registrationNumber: 2 as PatientProfileNumber,
+    id: 2 as PatientProfileNumber,
     name: "Radha Sharma",
-    age: 32,
-    husbandName: "Mohan Sharma",
-    phone: 9998887777,
-    address: "Mumbai, Maharashtra",
-    lmp: new Date(),
-    edd: new Date(),
-    scanEdd: new Date(),
-    gestationalAge: 18,
+    phonePrimary: "9998887777",
+    phoneSecondary: "9988776655",
+    whatsappNumber: "9998887777",
+    email: "radha.sharma@example.com",
+    dob: "1993-09-21",
+    age: "32",
+    height: "158",
+    weight: "60",
+    occupation: "Teacher",
+
+    addressLine1: "45, Linking Road",
+    addressLine2: "Bandra West",
+    city: "Mumbai",
+    pincode: "400050",
+    state: "Maharashtra",
+    country: "India",
+
+    hospitalName: "Lotus Women’s Care",
     bloodGroup: "B+",
+    consultingIncharge: "Dr. Sneha Kapoor",
     menstrualCycle: "Irregular",
-    gravida: "3",
-    para: "2",
+    pregnancyStatus: "Postpartum",
+
     allergies: "Penicillin",
     risks: "Moderate",
-    comments: "Requires regular monitoring",
+    planOfManagement: "Follow-up every 2 weeks for BP monitoring",
+    comments: "Recovering well after C-section",
+
+    profilePic: "/images/patient2.jpg",
   }),
 ];
+
 
 // -----------------------------
 // Query Patients

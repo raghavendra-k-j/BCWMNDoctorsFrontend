@@ -70,10 +70,14 @@ const adminStaffManagementRoutes = [
 
 
 
+
 const adminPatientRoutes = [
     route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
     route("patients", "./features/admin/patient-list/page.tsx"),
     route("new-patient", "./features/admin/new-patient/page.tsx"),
+
+    //-- for lock screen
+    route("lock", "./features//lock/page.tsx"), 
 
     route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
         // index("./features/admin/patient-detail/profile/redirect-patient.tsx"),
@@ -93,10 +97,10 @@ const adminPatientRoutes = [
             "visit",
             "./features/admin/patient-detail/profile/anc-step/ancstep.tsx"
         ),
-        route(
-            "addanc",
-            "./features/admin/patient-detail/profile/addanc/page.tsx"
-        ),
+        // route(
+        //     "addanc",
+        //     "./features/admin/patient-detail/profile/addanc/page.tsx"
+        // ),
         // route("new", "./features/admin/patient-detail/profile/new/page.tsx"),
     ]),
 ];

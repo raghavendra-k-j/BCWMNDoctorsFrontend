@@ -11,6 +11,11 @@ import { forwardRef } from "react";
 import type { ButtonHTMLAttributes } from "react";
 import type { CurrentUser } from "@/domain/common/models/current-user";
 
+// import Page from "@/features/lock/page";
+// import { Lock, Unlock } from "lucide-react";
+
+// import Page from "@/features/lock/page";
+
 const UserProfileTrigger = forwardRef<HTMLButtonElement, { user: any; isDarkBg: boolean } & ButtonHTMLAttributes<HTMLButtonElement>>(({ user, isDarkBg, ...props }, ref) => {
     return (
         <button
@@ -19,7 +24,7 @@ const UserProfileTrigger = forwardRef<HTMLButtonElement, { user: any; isDarkBg: 
             {...props}
             className={cn("cursor-pointer flex flex-row items-center gap-2 rounded-sm px-2 py-2 max-w-[200px]", props.className)}
             aria-label="User profile menu"
-        >
+        > 
             <Avatar
                 id={user.idString}
                 name={user.fullName}
@@ -27,7 +32,7 @@ const UserProfileTrigger = forwardRef<HTMLButtonElement, { user: any; isDarkBg: 
                 sizeClass="size-8"
                 textSizeClass="text-base"
                 className="cursor-pointer shrink-0 rounded-full lg:rounded-lg shadow-sm"
-            />
+            /> 
             <div className={cn("hidden lg:flex flex-col items-start min-w-0 text-start", isDarkBg ? "text-white" : "text-gray-800")}>
                 <div className={cn("font-semibold text-sm truncate w-full", isDarkBg ? "text-white" : "text-gray-800")}>{user.fullName}</div>
                 <div className={cn("text-xs truncate w-full", isDarkBg ? "text-white" : "text-gray-600")}>{user.identifier}</div>
@@ -104,6 +109,8 @@ function AppbarUserProfileAvatar({ isDarkBg = false }: { isDarkBg?: boolean }) {
 
     return (
         <div>
+            {/* <Page /> */}
+
             <ActionPopover
                 trigger={<UserProfileTrigger user={user} isDarkBg={isDarkBg} />}
                 side="bottom"
