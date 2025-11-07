@@ -13,6 +13,8 @@ import { Select,  SelectTrigger, SelectValue, SelectContent, SelectItem } from "
 import { ProfileStore } from "./store";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { useParams } from "react-router";
+import { TextField } from "@/ui/components/text-field";
+import { TextAreaField } from "@/ui/components/textarea-field";
 
     interface ProfileProviderProps {
       children: React.ReactNode;
@@ -86,7 +88,34 @@ function ProfileStepInner() {
     setValue,
     formState: { errors },
   } = useForm<ProfileFormValues>({
-    defaultValues: { ...store },
+    defaultValues: {
+  name: store.name.value,
+  phonePrimary: store.mobile.value,
+  phoneSecondary: store.mobileSecondary.value,
+  whatsappNumber: store.whatsappnumber.value,
+  email: store.email.value,
+  dob: store.dob.value,
+  age: store.age.value,
+  height: store.height.value,
+  weight: store.weight.value,
+  occupation: store.occupation.value,
+  addressLine1: store.addressLine1.value,
+  addressLine2: store.addressLine2.value,
+  city: store.city.value,
+  pincode: store.pincode.value,
+  state: store.state.value,
+  country: store.country.value,
+  hospitalName: store.hospitalname.value,
+  bloodGroup: store.bloodGroup,
+  consultingIncharge: store.consultingIncharge.value,
+  menstrualCycle: store.menstrualCycle,
+  pregnancyStatus: store.pregnancyStatus,
+  allergies: store.allergies.value,
+  risks: store.risks.value,
+  planOfManagement: store.planofmgmt.value,
+  comments: store.basiccmts.value,
+  profilePic: store.profilePic,
+},
   });
 
   // Auto-calculate age from DOB
@@ -107,13 +136,35 @@ function ProfileStepInner() {
     }
   }, [dob, setValue]);
 
-  const onSubmit = (data: ProfileFormValues) => {
-    Object.entries(data).forEach(([key, value]) => {
-      store.updateField(key, value as string);
-    });
-    alert("Data saved successfully!");
-    reset();
-  };
+  const onSubmit = async (data: ProfileFormValues) => {
+  // Validate all fields in the store
+  let isValid = true;
+
+  // Loop through all observable fields that have a validator
+  Object.entries(store).forEach(([key, field]) => {
+    if (field && typeof field.validate === "function") {
+      const valid = field.validate(field.value);
+      if (!valid) isValid = false;
+    }
+  });
+
+  // Stop submission if validation failed
+  if (!isValid) {
+    console.warn("Validation failed. Fix errors before saving.");
+    return;
+  }
+
+  // Update store fields with form data
+  Object.entries(data).forEach(([key, value]) => {
+    store.updateField(key, value as string);
+  });
+
+  // Optionally trigger store.submitForm() to simulate saving
+  await store.submitForm();
+
+  console.log("✅ Data saved successfully!");
+};
+
 
   return (
     <ProfileContext.Provider value={store}>
@@ -178,180 +229,95 @@ function ProfileStepInner() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-4 md:grid-cols-4">
                 {/* Name */}
-                <Field>
-                  <Label>
-                    Name <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("name", { required: "Name is required" })}
+                  <TextField
+                    label="Name"
+                    required
+                    field={store.name}
                     placeholder=""
+                    onlyAlphabets
                   />
-                  {errors.name && (
-                    <p className="text-destructive text-xs">
-                      {errors.name.message}
-                    </p>
-                  )}
-                </Field>
 
                 {/* Phone (Primary) */}
-                <Field>
-                  <Label>
-                    Phone (Primary) <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("phonePrimary", {
-                      required: "Phone number is required",
-                      pattern: {
-                        value: /^[0-9]{10}$/,
-                        message: "Enter valid 10-digit number",
-                      },
-                    })}
+                <TextField
+                    label="Mobile Number (Primary)"
+                    required
+                    field={store.mobile}
                     placeholder=""
+                    onlyNumbers
                   />
-                  {errors.phonePrimary && (
-                    <p className="text-destructive text-xs">
-                      {errors.phonePrimary.message}
-                    </p>
-                  )}
-                </Field>
 
                 {/* Secondary Phone */}
-                <Field>
-                  <Label>Phone (Secondary)</Label>
-                  <Input {...register("phoneSecondary")} placeholder="" />
-                </Field>
+                <TextField
+                    label="Mobile Number (Secondary)"
+                    field={store.mobileSecondary}
+                    placeholder=""
+                    onlyNumbers
+                  />
 
                 {/* WhatsApp Number */}
-                <Field>
-                  <div className="flex items-center justify-between">
-                    <Label>
-                      WhatsApp Number{" "}
-                      <span className="text-destructive">*</span>
-                    </Label>
-
-                    {/* Checkbox */}
-                    <label className="flex items-center text-xs gap-1">
-                      <input
-                        type="checkbox"
-                        onChange={(e) => {
-                          const phonePrimary = watch("phonePrimary");
-                          if (e.target.checked && phonePrimary) {
-                            setValue("whatsappNumber", phonePrimary);
-                            setIsSameNumber(true);
-                          } else {
-                            setValue("whatsappNumber", "");
-                            setIsSameNumber(false);
-                          }
-                        }}
-                      />
-                      Same as Primary
-                    </label>
-                  </div>
-
-                  <Input
-                    {...register("whatsappNumber", {
-                      required: "WhatsApp number is required",
-                      pattern: {
-                        value: /^[0-9]{10}$/,
-                        message: "Enter valid 10-digit number",
-                      },
-                    })}
+                <TextField
+                    label="Whatsapp Number"
+                    required
+                    field={store.whatsappnumber}
                     placeholder=""
-                    disabled={isSameNumber}
+                    onlyNumbers
                   />
-                  {errors.whatsappNumber && (
-                    <p className="text-destructive text-xs">
-                      {errors.whatsappNumber.message}
-                    </p>
-                  )}
-                </Field>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-4 gap-4 mt-4">
                 {/* Email */}
-                <Field>
-                  <Label>
-                    Email <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("email", {
-                      required: "Email is required",
-                      pattern: {
-                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                        message: "Enter valid email",
-                      },
-                    })}
+                <TextField
+                    label="Email"
+                    required
+                    field={store.email}
                     placeholder=""
+                    // onlyAlphabets
                   />
-                  {errors.email && (
-                    <p className="text-destructive text-xs">
-                      {errors.email.message}
-                    </p>
-                  )}
-                </Field>
 
                 {/* DOB */}
-                <Field>
-                  <Label>Date of Birth</Label>
-                  <Input type="date" {...register("dob")} />
-                </Field>
+                <TextField
+                    label="Date Of Birth"
+                    required
+                    field={store.dob}
+                    placeholder=""
+                    // onlyAlphabets
+                  />
 
                 {/* Age */}
-                <Field>
-                  <Label>
-                    Age <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("age", {
-                      required: "Age is required",
-                    })}
-                    readOnly
+                <TextField
+                    label="Age"
+                    required
+                    field={store.age}
+                    placeholder=""
+                    onlyNumbers
                   />
-                  {errors.age && (
-                    <p className="text-destructive text-xs">
-                      {errors.age.message}
-                    </p>
-                  )}
-                </Field>
 
                 {/* Height */}
-                <Field>
-                  <Label>
-                    Height <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("height", { required: "Height is required" })}
+                <TextField
+                    label="Height"
+                    required
+                    field={store.height}
                     placeholder=""
+                    onlyNumbers
                   />
-                  {errors.height && (
-                    <p className="text-destructive text-xs">
-                      {errors.height.message}
-                    </p>
-                  )}
-                </Field>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-4 gap-4 mt-4">
                 {/* Weight */}
-                <Field>
-                  <Label>
-                    Weight <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("weight", { required: "Weight is required" })}
+                <TextField
+                    label="Weigth"
+                    required
+                    field={store.weight}
                     placeholder=""
+                    onlyNumbers
                   />
-                  {errors.weight && (
-                    <p className="text-destructive text-xs">
-                      {errors.weight.message}
-                    </p>
-                  )}
-                </Field>
-
-                <Field>
-                  <Label>Occupation</Label>
-                  <Input {...register("occupation")} placeholder="" />
-                </Field>
+                  
+                <TextField
+                    label="Occupation"
+                    field={store.occupation}
+                    placeholder=""
+                    onlyAlphabets
+                  />
               </div>
             </section>
 
@@ -359,79 +325,50 @@ function ProfileStepInner() {
             <section>
               <h2 className="text-lg font-semibold mt-4 pb-2 mb-4">Address</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4">
-                <Field>
-                  <Label>
-                    Address Line 1 <span className="text-destructive">*</span>
-                  </Label>
-                  <Textarea
-                    {...register("addressLine1", {
-                      required: "Address Line 1 is required",
-                    })}
-                    rows={2}
-                    className="resize-none"
+                <TextAreaField
+                    label="Address Line  1"
+                    required
+                    field={store.addressLine1}
+                    placeholder=""
                   />
-                  {errors.addressLine1 && (
-                    <p className="text-destructive text-xs">
-                      {errors.addressLine1.message}
-                    </p>
-                  )}
-                </Field>
 
-                <Field>
-                  <Label>Address Line 2</Label>
-                  <Textarea {...register("addressLine2")} rows={2} />
-                </Field>
+                <TextAreaField
+                    label="Address Line 2"
+                    field={store.addressLine2}
+                    placeholder=""
+                  />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-4 md:grid-cols-4 mt-4">
-                <Field>
-                  <Label>
-                    City <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("city", { required: "City is required" })}
+                <TextField
+                    label="City"
+                    required
+                    field={store.city}
+                    placeholder=""
+                    onlyAlphabets
                   />
-                  {errors.city && (
-                    <p className="text-destructive text-xs">
-                      {errors.city.message}
-                    </p>
-                  )}
-                </Field>
 
-                <Field>
-                  <Label>Pincode</Label>
-                  <Input {...register("pincode")} />
-                </Field>
-
-                <Field>
-                  <Label>
-                    State <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("state", { required: "State is required" })}
+                <TextField
+                    label="Pincode"
+                    field={store.pincode}
+                    placeholder=""
                   />
-                  {errors.state && (
-                    <p className="text-destructive text-xs">
-                      {errors.state.message}
-                    </p>
-                  )}
-                </Field>
 
-                <Field>
-                  <Label>
-                    Country <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("country", {
-                      required: "Country is required",
-                    })}
+                <TextField
+                    label="State"
+                    required
+                    field={store.state}
+                    placeholder=""
+                    onlyAlphabets
                   />
-                  {errors.country && (
-                    <p className="text-destructive text-xs">
-                      {errors.country.message}
-                    </p>
-                  )}
-                </Field>
+
+                <TextField
+                    label="Country"
+                    required
+                    field={store.country}
+                    placeholder=""
+                    onlyAlphabets
+                  />
               </div>
             </section>
 
@@ -441,49 +378,22 @@ function ProfileStepInner() {
                 Medical Information
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
-                <Field>
-                  <Label>Hospital Name</Label>
-                  <Input {...register("name")} />
-                </Field>
-
-                <Field>
-                  <Label>Blood Group</Label>
-                  <Select>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select blood group" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="A+">A+</SelectItem>
-                      <SelectItem value="B+">B+</SelectItem>
-                      <SelectItem value="AB+">AB+</SelectItem>
-                      <SelectItem value="O+">O+</SelectItem>
-                      <SelectItem value="A-">A-</SelectItem>
-                      <SelectItem value="B-">B-</SelectItem>
-                      <SelectItem value="AB-">AB-</SelectItem>
-                      <SelectItem value="O-">O-</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </Field>
-
-                <Field>
-                  <Label>
-                    Consulting Incharge Name{" "}
-                    <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    {...register("consultingIncharge", {
-                      required: "Consulting Incharge is required",
-                    })}
+                <TextField
+                    label="Hospital Name"
+                    field={store.hospitalname}
                     placeholder=""
+                    onlyAlphabets
                   />
-                  {errors.consultingIncharge && (
-                    <p className="text-destructive text-xs">
-                      {errors.consultingIncharge.message}
-                    </p>
-                  )}
-                </Field>
 
-                <Field>
+                  <TextField
+                    label="Consulting Incharge Name"
+                    required
+                    field={store.consultingInchargename}
+                    placeholder=""
+                    onlyAlphabets
+                  />
+
+                  <Field>
                   <Label>Menstrual Cycle</Label>
                   <div className="flex items-center gap-4 mt-1">
                     <label className="flex items-center gap-1 text-sm">
@@ -516,34 +426,161 @@ function ProfileStepInner() {
                     </label>
                   </div>
                 </Field>
+
+                <div className="space-y-2">
+                    <label className="text-sm font-medium">
+                      Blood Group
+                    </label>
+                    <Observer>
+                      {() => (
+                        <Select
+                          value={store.bggroup.value}
+                          onValueChange={(value) =>
+                            store.bggroup.set(value)
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select relationship" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="parent">Parent</SelectItem>
+                            <SelectItem value="spouse">Spouse</SelectItem>
+                            <SelectItem value="sibling">Sibling</SelectItem>
+                            <SelectItem value="child">Child</SelectItem>
+                            <SelectItem value="other">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </Observer>
+                    <Observer>
+                      {() =>
+                        store.bggroup.error ? (
+                          <p className="text-xs text-destructive mt-1">
+                            {store.bggroup.error}
+                          </p>
+                        ) : null
+                      }
+                    </Observer>
+                    <Observer>
+                      {() =>
+                        store.bggroup.value === "other" ? (
+                          <div className="mt-2">
+                            <TextField
+                              label="Specify Relationship"
+                              field={store.bggroup}
+                              placeholder="Enter custom relationship"
+                              required
+                            />
+                          </div>
+                        ) : null
+                      }
+                    </Observer>
+                  </div>
+
+                  
               </div>
             </section>
 
             {/* ===== Additional Info ===== */}
             <section>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4 mt-4">
-                <Field>
-                  <Label>Allergies</Label>
-                  <Textarea {...register("allergies")} rows={2} />
-                </Field>
+                <TextAreaField
+                    label="Allergies"
+                    field={store.allergies}
+                    placeholder=""
+                  />
 
-                <Field>
-                  <Label>Risks</Label>
-                  <Textarea {...register("risks")} rows={2} />
-                </Field>
+                <TextAreaField
+                    label="Risks"
+                    field={store.risks}
+                    placeholder=""
+                  />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4 mt-4">
-                <Field>
-                  <Label>Plan Of Management</Label>
-                  <Textarea rows={2} />
-                </Field>
-                <Field>
-                  <Label>Basic Comments</Label>
-                  <Textarea {...register("comments")} rows={2} />
-                </Field>
+                <TextAreaField
+                    label="Plan Of Management"
+                    field={store.planofmgmt}
+                    placeholder=""
+                  />
+                <TextAreaField
+                    label="Basic Comments"
+                    field={store.basiccmts}
+                    placeholder=""
+                  />
               </div>
             </section>
+
+
+              <section>
+                <h2 className="text-lg font-semibold mt-4 pb-2 mb-4">Emergency</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 gap-4">
+                    <TextField
+                    label="Emergency Mobile Number"
+                    field={store.emergencyContactNumber}
+                    placeholder=""
+                    onlyAlphabets
+                  />
+
+                   <TextField
+                    label="Emergency Person Name"
+                    field={store.emergencyContactName}
+                    placeholder=""
+                    onlyAlphabets
+                  />
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">
+                      Emergenct Contact Relationship
+                    </label>
+                    <Observer>
+                      {() => (
+                        <Select
+                          value={store.emergencyContactRelationship.value}
+                          onValueChange={(value) =>
+                            store.bggroup.set(value)
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select relationship" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="parent">Parent</SelectItem>
+                            <SelectItem value="spouse">Spouse</SelectItem>
+                            <SelectItem value="sibling">Sibling</SelectItem>
+                            <SelectItem value="child">Child</SelectItem>
+                            <SelectItem value="other">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </Observer>
+                    <Observer>
+                      {() =>
+                        store.bggroup.error ? (
+                          <p className="text-xs text-destructive mt-1">
+                            {store.bggroup.error}
+                          </p>
+                        ) : null
+                      }
+                    </Observer>
+                    <Observer>
+                      {() =>
+                        store.bggroup.value === "other" ? (
+                          <div className="mt-2">
+                            <TextField
+                              label="Specify Relationship"
+                              field={store.bggroup}
+                              placeholder="Enter custom relationship"
+                              required
+                            />
+                          </div>
+                        ) : null
+                      }
+                    </Observer>
+                  </div>
+                </div>
+            </section>
+
           </div>
         </form>
       </DetailPanelCard>

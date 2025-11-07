@@ -73,6 +73,9 @@ const adminPatientRoutes = [
   route("patients", "./features/admin/patient-list/page.tsx"),
   route("new-patient", "./features/admin/new-patient/page.tsx"),
 
+  //-- for lock screen
+    route("lock", "./features//lock/page.tsx"), 
+
   route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
     // index("./features/admin/patient-detail/profile/redirect-patient.tsx"),
     route(

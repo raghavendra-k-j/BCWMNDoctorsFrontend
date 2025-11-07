@@ -26,6 +26,7 @@ import { AdminNewPatientContext, useAdminNewPatientStore } from "./context";
 import { AdminNewPatientStore } from "./store";
 import { validatePhone } from "@/domain/validation/phone-validation";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
+import { HospitalIdField, NameField } from "@/ui/components/NameField/name";
 
 
 
@@ -130,14 +131,16 @@ function NewPatientForm() {
                         required
                         field={store.hospitalId}
                         placeholder=""
+                        onlyNumbers
                       />
                     </div>
                     <div className="md:col-span-4">
-                      <TextField
+                        <TextField
                         label="Full Name"
                         required
                         field={store.fullName}
                         placeholder=""
+                        onlyAlphabets
                       />
                     </div>
                   </div>
@@ -154,11 +157,15 @@ function NewPatientForm() {
                       required
                       field={store.phone}
                       placeholder=""
+                      onlyNumbers
+                      maxDigits={10} 
                     />
                     <TextField
                       label="WhatsApp (optional)"
                       field={store.whatsappNumber}
                       placeholder=""
+                      onlyNumbers
+                      maxDigits={10}
                     />
                   </div>
                   <TextField
@@ -181,18 +188,21 @@ function NewPatientForm() {
                       required
                       field={store.city}
                       placeholder=""
+                      onlyAlphabets
                     />
                     <TextField
                       label="State"
                       required
                       field={store.state}
                       placeholder=""
+                      onlyAlphabets
                     />
                     <TextField
                       label="Country"
                       required
                       field={store.country}
                       placeholder=""
+                      onlyAlphabets
                     />
                   </div>
                 </div>
@@ -213,14 +223,17 @@ function NewPatientForm() {
                 </h3>
                 <div className="space-y-4">
                   <TextField
-                    label="Phone Number"
+                    label="Emergency Mobile Number"
                     field={store.emergencyContactPhone}
                     placeholder=""
+                    onlyNumbers
+                    maxDigits={10} 
                   />
                   <TextField
-                    label="Contact Name"
+                    label="Emergency Contact Name"
                     field={store.emergencyContactName}
                     placeholder=""
+                    onlyAlphabets
                   />
                   <div className="space-y-2">
                     <label className="text-sm font-medium">
@@ -250,7 +263,7 @@ function NewPatientForm() {
                     <Observer>
                       {() =>
                         store.emergencyContactRelationship.error ? (
-                          <p className="text-xs text-red-600 mt-1">
+                          <p className="text-xs text-destructive mt-1">
                             {store.emergencyContactRelationship.error}
                           </p>
                         ) : null

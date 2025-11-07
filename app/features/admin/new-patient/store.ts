@@ -2,8 +2,8 @@ import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
 import { makeObservable, observable } from "mobx";
 import { validateHospitalID, validateFullName, validateMobileNumber,
-  validateWhatsappMobileNumber, EmailValid, CityValid, StateValid, CountryValid
- } from "@/domain/validation/new-patient-validation"; // ✅ one correct import
+  validateWhatsappMobileNumber, EmailValid, CityValid, StateValid, CountryValid,
+  AddressValid } from "@/domain/validation/new-patient-validation"; 
 
 export class AdminNewPatientStore {
   hospitalId = new InputValue<string>("");
@@ -26,15 +26,17 @@ export class AdminNewPatientStore {
         submitState: observable.ref,
       });
 
-  // ✅ attach validator here
       this.hospitalId.validator = validateHospitalID;
       this.fullName.validator = validateFullName;
       this.phone.validator = validateMobileNumber;
       this.whatsappNumber.validator = validateWhatsappMobileNumber;
       this.emailAddress.validator = EmailValid;
+      this.address.validator = AddressValid;
       this.city.validator = CityValid;
       this.state.validator = StateValid;
       this.country.validator = CountryValid;
+      this.emergencyContactPhone.validator = validateMobileNumber;
+      this.emergencyContactName.validator = validateFullName;
     }
 
 
@@ -91,6 +93,11 @@ export class AdminNewPatientStore {
       console.error("Validation failed:", emailvalidError);
     }
 
+    const addressvalidError = this.address.validate?.(this.address.value);
+    if (addressvalidError !== true) {
+      console.error("Validation failed:", addressvalidError);
+    }
+
     const cityvalidError = this.city.validate?.(this.city.value);
     if (cityvalidError !== true) {
       console.error("Validation failed:", cityvalidError);
@@ -106,7 +113,16 @@ export class AdminNewPatientStore {
       console.error("Validation failed:", coutryvalidError);
     }
 
-    // ✅ Simulated async call
+    const emergencyContactPhoneError = this.emergencyContactPhone.validate?.(this.emergencyContactPhone.value);
+    if (emergencyContactPhoneError !== true) {
+      console.error("Validation failed:", emergencyContactPhoneError);
+    }
+
+    const emergencyContactNameError = this.emergencyContactName.validate?.(this.emergencyContactName.value);
+    if (emergencyContactNameError !== true) {
+      console.error("Validation failed:", emergencyContactNameError);
+    }
+
     return new Promise<void>((resolve) => {
       setTimeout(() => {
         resolve();

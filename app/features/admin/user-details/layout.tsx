@@ -26,6 +26,7 @@ export default function AdminUserDetailsLayout() {
         <AdminUserDetailsContext.Provider value={storeRef.current}>
             <LayoutInner />
         </AdminUserDetailsContext.Provider>
+        
     );
 }
 
@@ -37,7 +38,10 @@ function LayoutInner() {
         store.loadUserDetail();
     }, []);
 
-    return (<Observer>
+    return (
+        <>
+        
+    <Observer>
         {() => {
             const MainComponent = store.userDetailState.isLoaded ? AdminFixedMain : AdminScrollableMain;
             let content: ReactNode;
@@ -54,5 +58,7 @@ function LayoutInner() {
             }
             return <MainComponent>{content}</MainComponent>;
         }}
-    </Observer>);
+    </Observer>
+    </>    
+);
 }

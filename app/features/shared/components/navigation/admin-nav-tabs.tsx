@@ -46,6 +46,7 @@ interface AdminNavTabsTriggerProps {
 
 function AdminNavTabsTrigger({ to, className, children }: AdminNavTabsTriggerProps) {
   return (
+<>
     <NavLink
       to={to}
       className={({ isActive }) =>
@@ -58,6 +59,7 @@ function AdminNavTabsTrigger({ to, className, children }: AdminNavTabsTriggerPro
     >
       {children}
     </NavLink>
+    </>
   )
 }
 

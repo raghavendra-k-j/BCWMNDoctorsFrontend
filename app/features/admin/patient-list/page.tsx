@@ -49,6 +49,11 @@ function PatientsTable() {
     const store = useAdminPatientsListStore();
     const columns = useMemo<ColumnDef<PatientListItem>[]>(() => [
         {
+            id: "id",
+            headerRenderFn: () => "ID",
+            cellRenderFn: (patient) => patient.id || '-',
+        },
+        {
             id: "name",
             headerRenderFn: () => "Name",
             cellRenderFn: (patient) => (
