@@ -133,7 +133,7 @@ function FacilityForm() {
                                 label="Facility Name"
                                 required
                                 field={store.facilityName}
-                                placeholder="Rangadore Memorial Hospital"
+                                placeholder="Enter facility name"
                             />
                             <Observer>
                                 {() => (
@@ -171,18 +171,18 @@ function FacilityForm() {
                             <TextField
                                 label="Contact Number"
                                 field={store.contactNumber}
-                                placeholder="+91-9876543210"
+                                placeholder="Enter contact number"
                             />
                             <TextField
                                 label="Email"
                                 field={store.email}
-                                placeholder="abc@gmail.com"
+                                placeholder=" Enter email address"
                                 type="email"
                             />
                             <TextField
                                 label="Website"
                                 field={store.website}
-                                placeholder="https://rangadorememorialhospital.com"
+                                placeholder="Enter website URL"
                             />
                         </div>
                     </div>
@@ -197,13 +197,13 @@ function FacilityForm() {
                                 label="Address Line 1"
                                 required
                                 field={store.addressLine1}
-                                placeholder="123 MG Road"
+                                placeholder="Enter address line 1"
                                 rows={2}
                             />
                             <TextField
                                 label="Address Landmark"
                                 field={store.addressLandmark}
-                                placeholder="Opp. Metro Station"
+                                placeholder="Enter landmark (optional)"
                             />
 
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -211,19 +211,19 @@ function FacilityForm() {
                                     label="City"
                                     required
                                     field={store.city}
-                                    placeholder="Bangalore"
+                                    placeholder="Enter city"
                                 />
                                 <TextField
                                     label="State"
                                     required
                                     field={store.state}
-                                    placeholder="Karnataka"
+                                    placeholder="Enter state"
                                 />
                                 <TextField
                                     label="Pincode"
                                     required
                                     field={store.pincode}
-                                    placeholder="560001"
+                                    placeholder="Enter pincode"
                                 />
                                 <TextField
                                     label="Country"
@@ -236,6 +236,9 @@ function FacilityForm() {
                     </div>
                 </div>
             </PanelCard>
+
+
+
             <ImageCropperDialog
                 open={cropperOpen}
                 onOpenChange={setCropperOpen}
