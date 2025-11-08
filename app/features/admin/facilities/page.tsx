@@ -118,6 +118,9 @@ function FacilityForm() {
         setShowRemoveLogoDialog(false);
     };
 
+    // Check if logo exists
+    const hasLogo = croppedImageUrl !== null || store.facilityLogo !== null;
+
     return (
         <>
             <div className="grid grid-cols-12 gap-6 p-4">
@@ -144,18 +147,20 @@ function FacilityForm() {
                                 className="w-full"
                                 onClick={() => document.getElementById('logo-input')?.click()}
                             >
-                                Change Logo
+                                {hasLogo ? 'Change Logo' : 'Upload Logo'}
                             </Button>
 
-                            {/* Remove Button */}
-                            <Button
-                                type="button"
-                                variant="destructive"
-                                className="w-full"
-                                onClick={() => setShowRemoveLogoDialog(true)}
-                            >
-                                Remove Logo
-                            </Button>
+                            {/* Remove Button - Only show when logo exists */}
+                            {hasLogo && (
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    className="w-full"
+                                    onClick={() => setShowRemoveLogoDialog(true)}
+                                >
+                                    Remove Logo
+                                </Button>
+                            )}
 
                             {/* Hidden Input */}
                             <Input
@@ -170,11 +175,15 @@ function FacilityForm() {
                                     // Validate file size (5MB limit)
                                     if (file.size > 5 * 1024 * 1024) {
                                         store.submitState.setError("Logo file size should not exceed 5MB.");
+                                         // Reset input value
+                                        e.target.value = '';
                                         return;
                                     }
 
                                     setSelectedFile(file);
                                     setCropperOpen(true);
+                                       // Reset input value to allow selecting the same file again
+                                    e.target.value = '';
                                 }}
                             />
 
@@ -343,3 +352,4 @@ function FacilityForm() {
         </>
     );
 }
+
