@@ -1,9 +1,7 @@
 import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
-
-
 import { validateInputValues, hasInputValueErrors } from "@/ui/utils/input-value-utils";
-import { makeObservable, observable, computed } from "mobx";
+import { makeObservable, observable, computed, reaction } from "mobx";
 import {
     validateFacilityName,
     validateFacilityType,
@@ -23,12 +21,9 @@ import { FacilityType } from "@/domain/common/models/facilitytypes";
 
 export class FacilitiesStore {
     facilityName = new InputValue("", { validator: (v) => validateFacilityName({ value: v }) });
-    // facilityType = new InputValue("Clinic", { validator: (v) => validateFacilityType({ value: v }) });
-    // facilityType = new InputValue(FacilityType.CLINIC, {validator: (v) => validateFacilityType({ value: v?.value })});
-  facilityType = new InputValue<FacilityType | null>(null, {
-  validator: (v) => validateFacilityType({ value: v?.value })
-});
-
+    facilityType = new InputValue<FacilityType | null>(null, {
+        validator: (v) => validateFacilityType({ value: v?.value })
+    });
 
     facilityLogo: FileList | null = null;
     addressLine1 = new InputValue("", { validator: (v) => validateAddressLine1({ value: v }) });
@@ -44,6 +39,24 @@ export class FacilitiesStore {
     inactiveReason = new InputValue("", { validator: (v) => this.isActive.value === "Inactive" ? validateInactiveReason({ value: v, required: true }) : null });
 
     submitState: DataState<number> = DataState.init();
+
+    // Track initial values for unsaved changes detection
+    private initialValues: {
+        facilityName: string;
+        facilityType: FacilityType | null;
+        facilityLogo: FileList | null;
+        addressLine1: string;
+        addressLandmark: string;
+        city: string;
+        state: string;
+        pincode: string;
+        country: string;
+        contactNumber: string;
+        website: string;
+        email: string;
+        isActive: string;
+        inactiveReason: string;
+    } | null = null;
 
     private get allFields(): InputValue<any>[] {
         return [
@@ -67,16 +80,61 @@ export class FacilitiesStore {
             facilityLogo: observable.ref,
             submitState: observable.ref,
             isFormValid: computed,
+            hasUnsavedChanges: computed,
             setFacilityLogo: observable,
         });
+
+        // Capture initial values after a short delay to allow form population
+        setTimeout(() => this.captureInitialValues(), 0);
+    }
+
+    private captureInitialValues() {
+        this.initialValues = {
+            facilityName: this.facilityName.value,
+            facilityType: this.facilityType.value,
+            facilityLogo: this.facilityLogo,
+            addressLine1: this.addressLine1.value,
+            addressLandmark: this.addressLandmark.value,
+            city: this.city.value,
+            state: this.state.value,
+            pincode: this.pincode.value,
+            country: this.country.value,
+            contactNumber: this.contactNumber.value,
+            website: this.website.value,
+            email: this.email.value,
+            isActive: this.isActive.value,
+            inactiveReason: this.inactiveReason.value,
+        };
+    }
+
+    get hasUnsavedChanges(): boolean {
+        if (!this.initialValues) return false;
+
+        return (
+            this.facilityName.value !== this.initialValues.facilityName ||
+            this.facilityType.value !== this.initialValues.facilityType ||
+            this.facilityLogo !== this.initialValues.facilityLogo ||
+            this.addressLine1.value !== this.initialValues.addressLine1 ||
+            this.addressLandmark.value !== this.initialValues.addressLandmark ||
+            this.city.value !== this.initialValues.city ||
+            this.state.value !== this.initialValues.state ||
+            this.pincode.value !== this.initialValues.pincode ||
+            this.country.value !== this.initialValues.country ||
+            this.contactNumber.value !== this.initialValues.contactNumber ||
+            this.website.value !== this.initialValues.website ||
+            this.email.value !== this.initialValues.email ||
+            this.isActive.value !== this.initialValues.isActive ||
+            this.inactiveReason.value !== this.initialValues.inactiveReason
+        );
+    }
+
+    resetInitialValues() {
+        this.captureInitialValues();
     }
 
     setFacilityLogo(files: FileList | null) {
         this.facilityLogo = files;
     }
-
-
-
 
     get isFormValid(): boolean {
         return !hasInputValueErrors(this.allFields);
@@ -103,9 +161,13 @@ export class FacilitiesStore {
             // Dummy delay
             await new Promise(resolve => setTimeout(resolve, 1000));
             this.submitState = DataState.data(1); // Dummy ID
+            // Reset initial values after successful save
+            this.resetInitialValues();
         } catch (error) {
             // For simplicity, not handling error properly
             this.submitState = DataState.init();
         }
     }
 }
+
+
