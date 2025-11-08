@@ -1,5 +1,7 @@
 import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
+
+
 import { validateInputValues, hasInputValueErrors } from "@/ui/utils/input-value-utils";
 import { makeObservable, observable, computed } from "mobx";
 import {
@@ -14,7 +16,8 @@ import {
     validateWebsite,
     validateFacilityEmail,
     validateStatus,
-    validateInactiveReason
+    validateInactiveReason,
+    validateFacilityLogo
 } from "@/domain/validation/facility-validations";
 import { FacilityType } from "@/domain/common/models/facilitytypes";
 
@@ -71,6 +74,9 @@ export class FacilitiesStore {
     setFacilityLogo(files: FileList | null) {
         this.facilityLogo = files;
     }
+
+
+
 
     get isFormValid(): boolean {
         return !hasInputValueErrors(this.allFields);

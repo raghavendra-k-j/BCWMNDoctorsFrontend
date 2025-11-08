@@ -326,3 +326,28 @@ export function validateInactiveReason({
 
     return null;
 }
+export function validateFacilityLogo({
+    file,
+    maxSizeMB = 5,
+    allowedTypes = ["image/jpeg", "image/png", "image/gif"]
+}: {
+    file: File | null;
+    maxSizeMB?: number;
+    allowedTypes?: string[];
+}): string | null {
+
+    // ✅ If no file selected → no error (logo is optional)
+    if (!file) return null;
+
+    // ✅ Check size
+    if (file.size > maxSizeMB * 1024 * 1024) {
+        return `Logo file size should not exceed ${maxSizeMB}MB.`;
+    }
+
+    // ✅ Check file type
+    if (!allowedTypes.includes(file.type)) {
+        return `Invalid file type. Allowed formats: JPG, PNG, GIF.`;
+    }
+
+    return null;
+}
