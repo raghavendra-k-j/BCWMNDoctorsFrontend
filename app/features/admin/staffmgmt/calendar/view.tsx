@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { StaffCalendarContext } from "./context";
 import { StaffCalendarStore } from "./store";
+import { Center } from "@/ui/components/center";
 
 export default function StaffCalendarView() {
     const storeRef = useRef<StaffCalendarStore | null>(null);
@@ -18,8 +19,10 @@ export default function StaffCalendarView() {
 
 function PageInner() {
     return (
-        <div>
-            Staff Calendar Content
-        </div>
+        <Center>
+            <div>
+                Staff Calendar Content
+            </div>
+        </Center>
     );
 }

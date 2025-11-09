@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import { StaffAvailabilityContext } from "./context";
 import { StaffAvailabilityStore } from "./store";
+import { Center } from "@/ui/components/center";
+import DoctorAvailabilityPage from "../../doctor-availability/page";
 
 export default function StaffAvailabilityView() {
     const storeRef = useRef<StaffAvailabilityStore | null>(null);
@@ -18,8 +20,6 @@ export default function StaffAvailabilityView() {
 
 function PageInner() {
     return (
-        <div>
-            Staff Availability Content
-        </div>
+        <DoctorAvailabilityPage />
     );
 }

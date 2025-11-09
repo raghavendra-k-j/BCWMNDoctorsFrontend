@@ -10,13 +10,13 @@ import type { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import type { UpdateActivatableReq } from "@/domain/common/models/update-activable-req";
 import { createRoleEndpoint, getPermissionGroupsEndpoint, getRoleByIdEndpoint, lookupRolesEndpoint, queryRolesEndpoint, updateRoleEndpoint, updateRoleStatusEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 import { api } from "@/infra/api/api";
-import { RoleDetailSchema, RoleListItemSchema, type LookupRolesReq, type QueryRolesReq, type RoleDetail, type RoleListItem, type UpsertRoleReq } from "../models/role-mgmt-models";
+import { RoleDetailsSchema, RoleListItemSchema, type LookupRolesReq, type QueryRolesReq, type RoleDetails, type RoleListItem, type UpsertRoleReq } from "../models/role-mgmt-models";
 
 
-export async function getRoleById(id: number): Promise<ResEither<AppError, RoleDetail>> {
+export async function getRoleById(id: number): Promise<ResEither<AppError, RoleDetails>> {
     try {
         const response = await api.client.get(getRoleByIdEndpoint(id));
-        const data = RoleDetailSchema.parse(response.data);
+        const data = RoleDetailsSchema.parse(response.data);
         return ResEither.data(data);
     } catch (error) {
         logger.error("Get role by ID error:", error);
@@ -39,7 +39,7 @@ export async function queryRoles(req: QueryRolesReq): Promise<ResEither<AppError
 
 export async function upsertRole(req: UpsertRoleReq): Promise<ResEither<AppError, number>> {
     try {
-        let resolvedEndpoint: string = req.id === null ? createRoleEndpoint : updateRoleEndpoint(req.id);
+        let resolvedEndpoint: string = req.id ? updateRoleEndpoint(req.id) : createRoleEndpoint;
         let response = await api.client.post(resolvedEndpoint, req);
         return ResEither.data(response.data);
     } catch (error) {

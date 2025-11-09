@@ -35,7 +35,7 @@ import { useNavigate } from "react-router-dom";
 
 type TabType = "week" | "month" | "date";
 
-const DoctorDashboard: React.FC = () => {
+const TempDoctorDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabType>("week");
   const [selectedDate, setSelectedDate] = useState<string>("");
@@ -573,4 +573,4 @@ const DoctorDashboard: React.FC = () => {
   );
 };
 
-export default DoctorDashboard;
+export default TempDoctorDashboard;

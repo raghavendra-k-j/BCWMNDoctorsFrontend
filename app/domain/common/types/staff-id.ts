@@ -1,1 +1,1 @@
-export type StaffId = bigint;
+export type StaffId = number;

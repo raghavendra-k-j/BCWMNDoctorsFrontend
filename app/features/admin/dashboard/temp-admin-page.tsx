@@ -20,7 +20,7 @@ import {
   CartesianGrid,
 } from "recharts";
 
-function Admin() {
+function TempAdminDashboard() {
   // === Top Statistic Cards ===
    const stats = [
     {
@@ -360,4 +360,4 @@ function Admin() {
   );
 }
 
-export default Admin;
+export default TempAdminDashboard;

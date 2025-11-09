@@ -31,14 +31,28 @@ const patientRoutes = [
 const adminHomeRoutes = [
     index("./features/admin/home/redirect.tsx"),
     route("home", "./features/admin/home/page.tsx"),
-    route("doctordashboard", "./features/admin/doctor-dashboard/page.tsx"),
-    route("admin-dashboard", "./features/admin/admin-dashboard/admin.tsx")
+    // route("doctordashboard", "./features/admin/doctor-dashboard/page.tsx"),
+    // route("admin-dashboard", "./features/admin/admin-dashboard/admin.tsx")
     // route("patient-list", "./features/admin/home3/PatientListPage.tsx")
 ];
 
 
+// Admin Dashboard Routes
+const adminDashboardRoutes = [
+    route("dashboard", "./features/admin/dashboard/page.tsx"),
+];
+
+
 const adminStaffManagementRoutes = [
-    route("roles", "./features/admin/rolemgmt/page.tsx", { id: "roles" }),
+    // route("roles", "./features/admin/rolemgmt/page.tsx", { id: "roles" }),
+     route("roles", "./features/admin/rolemgmt/layout.tsx", {
+        id: "rolemgmt-layout",
+    }, [
+        index("./features/admin/rolemgmt/list/page.tsx", {
+            id: "roles-list"
+        }),
+    ]),
+
     route("staffs", "./features/admin/staffmgmt/layout.tsx", {
         id: "staffs-layout",
     }, [
@@ -56,6 +70,7 @@ const adminStaffManagementRoutes = [
             route("calendar", "./features/admin/staffmgmt/calendar/view.tsx", { id: "staff-calendar" }),
         ]),
     ]),
+    
     route("doctors", "./features/admin/staffmgmt/layout.tsx", {
         id: "doctors-shell",
     }, [
@@ -148,6 +163,7 @@ const adminFacilityRoutes = [
 const adminRoutes = [
     route("admin", "./features/admin-shell/shell.tsx", [
         ...adminHomeRoutes,
+        ...adminDashboardRoutes,
         ...adminStaffManagementRoutes,
         ...adminAppointmentRoutes,
         ...adminPatientRoutes,

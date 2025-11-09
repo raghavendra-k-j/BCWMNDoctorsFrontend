@@ -1,5 +1,4 @@
-import { AppError } from "@/core/error/app-error";
-import { Bool3 } from "@/core/utils/bool3";
+import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { RoleListItem } from "@/domain/usermgmt/models/role-mgmt-models";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -14,91 +13,95 @@ import { FilterByStatusPopover } from "@/features/shared/components/filters/acti
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { commonNamespace, roleMgmtNamespace } from "@/i18n/namespaces";
 import { SearchInput } from "@/ui/components/search-input";
-import { Edit, Shield, ToggleLeft, ToggleRight } from "lucide-react";
+import { Edit, Shield, ToggleLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { AdminRolesListContext, useAdminRolesListStore } from "./context";
-import { RoleUpsertMode } from "./role-upsert-store";
-import { RoleUpsertView } from "./role-upsert-view";
-import { AdminRolesListStore } from "./store";
+import { RolesListContext, RolesListStore, useRolesListStore } from "./store";
+import { RoleUpsertView } from "../upsert/view";
+import { RoleUpsertMode } from "../upsert/store";
 
-export default function AdminRolesListPage() {
-    const storeRef = useRef<AdminRolesListStore | null>(null);
+export default function RolesListPage() {
+    const storeRef = useRef<RolesListStore | null>(null);
     if (!storeRef.current) {
-        storeRef.current = new AdminRolesListStore();
+        storeRef.current = new RolesListStore();
     }
-    return (
-        <AdminRolesListContext.Provider value={storeRef.current}>
-            <PageInner />
-        </AdminRolesListContext.Provider>
-    );
-}
-
-function PageInner() {
-    const store = useAdminRolesListStore();
+    const store = storeRef.current;
     const { t } = useTranslation([roleMgmtNamespace, commonNamespace]);
 
     useEffect(() => {
         if (store.rolesListState.isInit) {
             store.loadRolesList();
         }
-    }, [store]);
+    }, []);
 
     return (
-        <AdminFixedMain>
-            <AdminPageHeaderBar>
-                <AdminTitleGroup>
-                    <AdminPageCrumb
-                        title={t('roles_page_title')}
-                        icon={Shield}
-                    />
-                </AdminTitleGroup>
-                <AdminActionsGroup>
-                    <SearchInput
-                        className="w-full max-w-md"
-                        placeholder={t('roles_page_search_placeholder')}
-                        onTextChanged={(text) => {
-                            store.changeSearchQuery(text);
-                        }}
-                    />
-                    <FilterByStatusPopover
-                        isActive={() => store.filterIsActive}
-                        onChange={(isActive) => store.changeIsActive(isActive)}
-                    />
-                    <CreateButton
-                        text={t('roles_btn_create')}
-                        onClick={() => store.openRoleUpsertModal({ mode: RoleUpsertMode.CREATE })}
-                    />
-                </AdminActionsGroup>
-            </AdminPageHeaderBar>
-            <AdminDataTableContainer>
+        <RolesListContext.Provider value={store}>
+            <AdminFixedMain>
+
+                {/* Header */}
+                <AdminPageHeaderBar>
+
+                    {/* Title */}
+                    <AdminTitleGroup>
+                        <AdminPageCrumb
+                            title={t('roles_page_title')}
+                            icon={Shield}
+                        />
+                    </AdminTitleGroup>
+
+                    {/* Actions */}
+                    <AdminActionsGroup>
+                        <SearchInput
+                            className="w-full max-w-md"
+                            placeholder={t('roles_page_search_placeholder')}
+                            onTextChanged={(text) => store.changeSearchQuery(text)}
+                        />
+                        <FilterByStatusPopover
+                            isActive={() => store.statusFilter}
+                            onChange={(isActive) => store.changeStatusFilter(isActive)}
+                        />
+                        <CreateButton
+                            text={t('roles_btn_create')}
+                            onClick={() => store.openRoleUpsertModal()}
+                        />
+                    </AdminActionsGroup>
+
+                </AdminPageHeaderBar>
+
+                {/* Table */}
                 <RolesTable />
+
+
+                {/* Upsert Modal */}
                 <Observer>
                     {() => {
-                        if (store.upsertModalIsOpen) {
-                            return (<RoleUpsertView
-                                roleId={store.upsertId}
-                                onClose={() => { 
-                                    store.closeUpsertModal(); 
-                                }}
-                                onSave={(savedId) => { 
-                                    store.closeUpsertModal();
-                                    store.loadRolesList();
-                                }}
-                                mode={store.upsertModalOpenMode!}
-                            />);
+                        const modalState = store.upsertModalState;
+                        if (!modalState?.isOpen) {
+                            return null;
                         }
-                        return null;
+                        return (<RoleUpsertView
+                            roleId={modalState.roleId}
+                            mode={modalState.mode!}
+                            onClose={() => store.closeUpsertModal()}
+                            onSave={() => {
+                                store.closeUpsertModal();
+                                store.resetAndLoadRolesList()
+                            }}
+                        />);
                     }}
                 </Observer>
-            </AdminDataTableContainer>
-        </AdminFixedMain>
+
+
+            </AdminFixedMain>
+        </RolesListContext.Provider>
     );
 }
 
+
+
 function RolesTable() {
-    const store = useAdminRolesListStore();
+    const store = useRolesListStore();
     const { t } = useTranslation([roleMgmtNamespace, commonNamespace]);
     const columns = useMemo<ColumnDef<RoleListItem>[]>(() => [
         {
@@ -122,7 +125,7 @@ function RolesTable() {
         {
             id: "totalUsers",
             headerRenderFn: () => t('roles_table_col_staff_count'),
-            cellRenderFn: (role: RoleListItem) => role.totalUsers.toString(),
+            cellRenderFn: (role: RoleListItem) => role.totalStaff.toString(),
             width: { kind: "flex", weight: 1, min: 120 },
         },
         {
@@ -146,31 +149,16 @@ function RolesTable() {
                         {
                             label: t('action_edit', { ns: commonNamespace }),
                             icon: Edit,
-                            onClick: () => store.openRoleUpsertModal({
-                                roleId: role.id,
-                                mode: RoleUpsertMode.EDIT
-                            })
+                            onClick: () => store.openRoleUpsertModal({ roleId: role.id, })
                         },
                         ...(role.isActive ? [
                             {
                                 label: t('action_deactivate', { ns: commonNamespace }),
                                 icon: ToggleLeft,
-                                onClick: () => store.openActivateModal({
-                                    roleId: role.id,
-                                    isActionActivate: Bool3.TRUE,
-                                }),
+                                onClick: () => store.openDeactivateRoleModal(role.id),
                                 variant: "destructive" as const
                             }
-                        ] : [
-                            {
-                                label: t('action_activate', { ns: commonNamespace }),
-                                icon: ToggleRight,
-                                onClick: () => store.openActivateModal({
-                                    roleId: role.id,
-                                    isActionActivate: Bool3.FALSE,
-                                }),
-                            }
-                        ])
+                        ] : [])
                     ]}
                 />
             ),
@@ -178,28 +166,23 @@ function RolesTable() {
         },
     ], []);
     return (
-        <>
+        <AdminDataTableContainer>
             <DataTable
                 columns={columns}
                 isInit={() => store.rolesListState.isInit}
                 isLoading={() => store.rolesListState.isLoading}
                 isError={() => store.rolesListState.isError}
                 isLoaded={() => store.rolesListState.isLoaded}
-                getError={() => store.rolesListState.error as any}
+                getError={() => store.rolesListState.error}
                 getData={() => store.rolesList}
-                onRowClick={(role: RoleListItem) => store.openRoleUpsertModal({
-                    roleId: role.id,
-                    mode: RoleUpsertMode.EDIT
-                })}
+                onRowClick={(role: RoleListItem) => store.openRoleUpsertModal({ roleId: role.id })}
                 errorRenderFn={(error) => {
-                    const appError = AppError.fromAny(error);
+                    const appError = toAppError(error);
                     return (
                         <DataTableError
                             message={appError.message}
                             description={appError.description}
-                            retryOptions={{
-                                onRetry: () => store.loadRolesList()
-                            }}
+                            retryOptions={{ onRetry: () => store.loadRolesList() }}
                         />
                     );
                 }}
@@ -212,17 +195,20 @@ function RolesTable() {
                     />
                 )}
             />
+
+
             <Observer>
                 {() => store.rolesListState.isLoaded ? (
                     <DataTableFooter
                         currentPage={store.currentPage}
                         pageSize={store.pageSize}
-                        totalItems={store.rolesPagedRes.totalElements}
+                        totalItems={store.rolesRes.totalElements}
                         onPageChange={(page) => store.changePage(page)}
                         onPageSizeChange={(size) => store.changePageSize(size)}
                     />
                 ) : null}
             </Observer>
-        </>
+
+        </AdminDataTableContainer>
     );
 }

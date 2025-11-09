@@ -1,0 +1,98 @@
+import { Check, Minus, Info } from "lucide-react";
+import { cn } from "@/ui/utils/cn";
+import { TooltipView } from "@/ui/components/tooltip";
+import { Bool3 } from "@/core/utils/bool3";
+
+export type PermissionCheckboxProps = {
+    id: string;
+    label: string;
+    checked: Bool3;
+    onChange: () => void;
+    className?: string;
+    disabled?: boolean;
+    isImplicit?: boolean;
+    implicitInfo?: string;
+};
+
+export function PermissionCheckbox({
+    id,
+    label,
+    checked,
+    onChange,
+    className = "",
+    disabled = false,
+    isImplicit = false,
+    implicitInfo
+}: PermissionCheckboxProps) {
+    const isIndeterminate = checked.isNone;
+    const isChecked = checked.isTrue;
+    const isInteractive = !disabled && !isImplicit;
+    const isDisabledOrImplicit = disabled || isImplicit;
+
+    const checkboxClasses = cn(
+        "relative flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+
+        {
+            "border-gray-400 bg-white hover:border-primary-500": !isChecked && !isIndeterminate && isInteractive,
+            "border-primary/70 bg-primary/70": (isChecked || isIndeterminate) && isImplicit,
+            "border-primary bg-primary": (isChecked || isIndeterminate) && !isImplicit,
+        },
+
+        {
+            "cursor-pointer": isInteractive,
+            "cursor-not-allowed": isDisabledOrImplicit,
+            "opacity-40 hover:border-gray-400": disabled,
+        }
+    );
+
+    const labelClasses = cn(
+        "select-none text-sm leading-none transition-colors flex items-center gap-1.5",
+        {
+            "cursor-pointer": isInteractive,
+            "cursor-not-allowed": isDisabledOrImplicit,
+            "text-primary/80": isImplicit,
+            "text-default": !isImplicit,
+            "opacity-40": disabled && !isImplicit,
+        }
+    );
+
+    return (
+        <div className={cn("group flex items-center gap-2.5", className)}>
+            <button
+                type="button"
+                role="checkbox"
+                aria-checked={isIndeterminate ? "mixed" : isChecked}
+                aria-labelledby={`${id}-label`}
+                disabled={isDisabledOrImplicit}
+                onClick={onChange}
+                className={checkboxClasses}
+            >
+                {isChecked && !isIndeterminate && (
+                    <Check className="h-3 w-3 text-white" strokeWidth={2.5} aria-hidden="true" />
+                )}
+                {isIndeterminate && (
+                    <Minus className="h-3 w-3 text-white" strokeWidth={2.5} aria-hidden="true" />
+                )}
+            </button>
+
+            <label
+                id={`${id}-label`}
+                onClick={isInteractive ? onChange : undefined}
+                className={labelClasses}
+            >
+                {label}
+                {isImplicit && (
+                    <TooltipView
+                        trigger={
+                            <span className="inline-flex items-center gap-1 text-xs text-primary/80 shrink-0">
+                                <Info className="h-3 w-3" />
+                            </span>
+                        }
+                        content={implicitInfo || "Auto-selected as dependency"}
+                    />
+                )}
+            </label>
+        </div>
+    );
+}
