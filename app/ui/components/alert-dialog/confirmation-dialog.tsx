@@ -79,7 +79,7 @@ export function ConfirmationDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && (
-            <AlertDialogDescription>
+            <AlertDialogDescription className="text-base">
               {typeof description === "string" ? description : description}
             </AlertDialogDescription>
           )}

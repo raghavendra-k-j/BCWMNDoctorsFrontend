@@ -1,4 +1,4 @@
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { AdminFixedMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
@@ -25,7 +25,7 @@ export default function AdminUserDetailsLayout() {
     const storeRef = useRef<AdminUserDetailsStore | null>(null);
     if (!storeRef.current || storeRef.current.userId !== Number(userId)) {
         storeRef.current = new AdminUserDetailsStore({
-            userId: Number(userId) as UserId
+            userId: Number(userId) as StaffId
         });
     }
 

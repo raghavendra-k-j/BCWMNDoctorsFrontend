@@ -11,7 +11,7 @@ import { debounce } from "@/features/shared/utils/debounce";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
 import type { NavigateFunction } from "react-router";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { getUserDetailPath } from "../utils/user-navigation-utils";
 import { routeUserDetailById } from "@/features/shared/utils/user-mgmnt-routes";
 import { logger } from "@/core/utils/logger";
@@ -151,7 +151,7 @@ export class AdminUsersListStore {
         }
     }
 
-    navigateToUserDetail(id: UserId): void {
+    navigateToUserDetail(id: StaffId): void {
         this.navigate(replaceRouteParams(adminUserDetailsRoute, { userId: id.toString() }));
     }
 

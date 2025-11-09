@@ -4,7 +4,8 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { adminDoctorListRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
+import { adminDoctorListRoute, adminStaffDetailsRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { commonNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Stethoscope, UserPlus, Users } from "lucide-react";
@@ -12,41 +13,30 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from "react-router";
-import { StaffUpsertStore } from "../upsert-staff/store";
-import { StaffUpsertForm } from "../upsert-staff/view";
 import { findRouteTypeFromPath, StaffListRouteType } from "../route-type";
-import { AdminNewStaffContext, useAdminNewStaffStore } from "./context";
-import { AdminNewStaffStore } from "./store";
+import { StaffUpsertStore } from "../upsert/store";
+import { StaffUpsertForm } from "../upsert/view";
 
 
 export default function AdminNewUserPage() {
     const navigate = useNavigate();
-    const storeRef = useRef<AdminNewStaffStore | null>(null);
+    const storeRef = useRef<StaffUpsertStore | null>(null);
     if (!storeRef.current) {
-        const upsertFormStore = new StaffUpsertStore({
+        storeRef.current = new StaffUpsertStore({
             staffDetails: null,
-        });
-        storeRef.current = new AdminNewStaffStore({
-            navigate: navigate,
-            upsertStaffStore: upsertFormStore,
+            onSave: (staffDetails) => {
+                navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: staffDetails.id.toString() }));
+            },
         });
     }
-    return (<AdminNewStaffContext.Provider value={storeRef.current}>
-        <PageInner />
-    </AdminNewStaffContext.Provider>);
-}
-
-
-function PageInner() {
-    const store = useAdminNewStaffStore();
-    const upsertFormStore = store.upsertStaffStore;
+    const upsertStore = storeRef.current;
     const { t } = useTranslation([staffMgmtNamespace, commonNamespace]);
     const location = useLocation();
     const routeType = findRouteTypeFromPath(location.pathname);
 
     useEffect(() => {
-        if (upsertFormStore.initDataLoadState.isInit) {
-            upsertFormStore.loadInitData();
+        if (upsertStore.initDataLoadState.isInit) {
+            upsertStore.loadInitData();
         }
     }, []);
 
@@ -87,9 +77,9 @@ function PageInner() {
             <Observer>
                 {() => (
                     <Button
-                        loading={store.upsertStaffStore.saveState.isLoading}
+                        loading={upsertStore.saveState.isLoading}
                         type="button"
-                        onClick={() => store.save()}
+                        onClick={() => upsertStore.saveStaffDetails()}
                     >
                         {t('save', { ns: commonNamespace })}
                     </Button>
@@ -103,19 +93,18 @@ function PageInner() {
         <AdminScrollableContainer>
             <Observer>
                 {() => {
-                    if (upsertFormStore.initDataLoadState.isLoaded) {
+                    if (upsertStore.initDataLoadState.isLoaded) {
                         return (<StaffUpsertForm
-                            staffDetails={null}
-                            store={store.upsertStaffStore}
+                            store={upsertStore}
                         />);
                     }
-                    else if (upsertFormStore.initDataLoadState.isError) {
+                    else if (upsertStore.initDataLoadState.isError) {
                         return (<AdminPageError
-                            appError={upsertFormStore.initDataLoadState.error}
-                            onRetry={() => upsertFormStore.loadInitData()}
+                            appError={upsertStore.initDataLoadState.error}
+                            onRetry={() => upsertStore.loadInitData()}
                         />);
                     }
-                    else if (upsertFormStore.initDataLoadState.isLoading) {
+                    else if (upsertStore.initDataLoadState.isLoading) {
                         return (<AdminPageLoader />);
                     }
                     return null;

@@ -1,4 +1,5 @@
-import type { FacilityConfig, FacilityConfigProps } from "@/domain/common/models/facility-config";
+import type { FacilityConfig } from "@/domain/common/models/facility-config";
+import { appEnv } from "./app-env";
 
 let _facilityConfig: FacilityConfig | null = null;
 

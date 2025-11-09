@@ -2,20 +2,22 @@ import { toAppError } from "@/core/error/app-error-factory";
 import type { StaffDetails } from "@/domain/usermgmt/models/staff-details";
 import { getStaffDetailsById } from "@/domain/usermgmt/services/staffs-service";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
 import { ProfileViewMode } from "./types";
+import type { StaffId } from "@/domain/common/types/staff-id";
 
 export class StaffDetailsStore {
 
-    staffId: number;
+    staffId: StaffId;
     staffDetailsState: DataState<StaffDetails> = DataState.init();
     profileViewMode: ProfileViewMode = ProfileViewMode.VIEW;
 
-    constructor({ staffId }: { staffId: number }) {
+    constructor({ staffId }: { staffId: StaffId }) {
         this.staffId = staffId;
         makeObservable(this, {
             staffDetailsState: observable.ref,
             profileViewMode: observable,
+            staffDetails: computed,
         });
     }
 

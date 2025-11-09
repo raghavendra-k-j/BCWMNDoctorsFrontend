@@ -19,6 +19,7 @@ export class CurrentStaffUser extends CurrentUser {
     public readonly lastName: string;
     public readonly profilePictureUrl: string | null = null;
     public readonly sessionRole: StaffSessionRole;
+    
 
     constructor({ id, userType, email, firstName, lastName, profilePictureUrl, sessionRole }: CurrentStaffUserProps) {
         super({ id, userType });

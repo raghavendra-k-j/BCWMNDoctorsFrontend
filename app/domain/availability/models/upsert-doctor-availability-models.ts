@@ -1,12 +1,12 @@
 import type { JsonObject } from "@/core/types/json";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { DayOfWeek } from "@/domain/common/models/day-of-week";
 import { TimeValue } from "@/domain/common/models/time-value";
 import { BreakSlot } from "./break-slot";
 
 export type UpsertDoctorAvailabilityReqProps = {
     id: number | null;
-    userId: UserId;
+    userId: StaffId;
     daysOfWeek: DayOfWeek[];
     startTime: TimeValue;
     endTime: TimeValue;
@@ -20,7 +20,7 @@ export type UpsertDoctorAvailabilityReqProps = {
 
 export class UpsertDoctorAvailabilityReq {
     public readonly id: number | null;
-    public readonly userId: UserId;
+    public readonly userId: StaffId;
     public readonly daysOfWeek: DayOfWeek[];
     public readonly startTime: TimeValue;
     public readonly endTime: TimeValue;

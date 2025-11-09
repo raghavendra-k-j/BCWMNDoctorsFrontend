@@ -31,24 +31,14 @@ const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(({
     countryCode = "+91",
     ...props
 }, ref) => {
-    // Format display value (remove country code for display)
-    const formatDisplayValue = (e164Value: string | null | undefined): string => {
-        if (!e164Value) return ""
-        // Remove country code prefix for display
-        if (e164Value.startsWith(countryCode)) {
-            return e164Value.slice(countryCode.length)
+    // Format display value (remove country code for display if present)
+    const formatDisplayValue = (value: string | null | undefined): string => {
+        if (!value) return ""
+        // Remove country code prefix for display if present
+        if (value.startsWith(countryCode)) {
+            return value.slice(countryCode.length)
         }
-        return e164Value
-    }
-
-    // Format to E.164 (add country code)
-    const formatToE164 = (displayValue: string): string => {
-        if (!displayValue) return ""
-        // Remove any non-digit characters
-        const digits = displayValue.replace(/\D/g, "")
-        if (!digits) return ""
-        // Add country code if not present
-        return `${countryCode}${digits}`
+        return value
     }
 
     return (
@@ -78,9 +68,8 @@ const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(({
                                 if (sanitized !== displayValue) {
                                     e.target.value = sanitized
                                 }
-                                // Convert to E.164 format before storing
-                                const e164Value = formatToE164(sanitized)
-                                field.set(e164Value)
+                                // Store just the mobile number digits
+                                field.set(sanitized)
                             }}
                             {...props}
                         />

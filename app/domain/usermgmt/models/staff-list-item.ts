@@ -15,7 +15,6 @@ export const StaffListItemSchema = z.object({
     qualification: z.string().nullable(),
     registrationNo: z.string().nullable(),
     careerStartDate: z.string().nullable().transform(val => val ? new Date(val) : null),
-    joinDate: z.string().nullable().transform(val => val ? new Date(val) : null),
     yearsOfExperience: z.number().nullable(),
     createdAt: z.string().transform(val => new Date(val)),
 });

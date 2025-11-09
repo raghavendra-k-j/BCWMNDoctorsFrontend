@@ -1,7 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import type { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
@@ -21,7 +21,7 @@ import { UpsertDoctorAvailabilityView } from "./upsert-view";
 import { formatTimeValue12h } from "@/domain/common/utils/time-value-fmt";
 
 export type DoctorAvailabilityPageProps = {
-    userId: UserId;
+    userId: StaffId;
 };
 
 export default function DoctorAvailabilityPage({ userId }: DoctorAvailabilityPageProps) {

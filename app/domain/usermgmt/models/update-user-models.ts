@@ -1,9 +1,9 @@
 import type { JsonObject } from "@/core/types/json";
 import type { Gender } from "@/domain/common/models/gender";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 
 export class UpdateUserReq {
-    public readonly userId: UserId;
+    public readonly userId: StaffId;
     public readonly firstName: string;
     public readonly lastName: string;
     public readonly username: string;
@@ -30,7 +30,7 @@ export class UpdateUserReq {
         registrationNo,
         careerStartDate
     }: {
-        userId: UserId;
+        userId: StaffId;
         firstName: string;
         lastName: string;
         username: string;

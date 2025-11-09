@@ -1,9 +1,9 @@
 import type { JsonObject } from "@/core/types/json";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import type { AvailabilityId, BreakSlot, DayOfWeek } from "./availability-models";
 
 export class CreateAvailabilityReq {
-    public readonly userId: UserId;
+    public readonly userId: StaffId;
     public readonly dayOfWeek: DayOfWeek;
     public readonly startTime: string;
     public readonly endTime: string;
@@ -24,7 +24,7 @@ export class CreateAvailabilityReq {
         effectiveFrom,
         effectiveTo,
     }: {
-        userId: UserId;
+        userId: StaffId;
         dayOfWeek: DayOfWeek;
         startTime: string;
         endTime: string;
@@ -62,7 +62,7 @@ export class CreateAvailabilityReq {
 
 export class UpdateAvailabilityReq {
     public readonly id: AvailabilityId;
-    public readonly userId: UserId;
+    public readonly userId: StaffId;
     public readonly dayOfWeek: DayOfWeek;
     public readonly startTime: string;
     public readonly endTime: string;
@@ -87,7 +87,7 @@ export class UpdateAvailabilityReq {
         isActive,
     }: {
         id: AvailabilityId;
-        userId: UserId;
+        userId: StaffId;
         dayOfWeek: DayOfWeek;
         startTime: string;
         endTime: string;

@@ -1,9 +1,9 @@
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
 
 interface DoctorInfoCompactProps {
-    id: UserId;
+    id: StaffId;
     fullName: string;
     photoUrl?: string | null;
     specialization: string;
