@@ -1,5 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { PageInfo } from "@/domain/common/models/page-info";
 import { formatDate } from "@/core/utils/date-fmt";
 
@@ -31,27 +31,27 @@ export const RECURRENCE_TYPE_LABELS: Record<RecurrenceType, string> = {
 
 export type NonWorkingDayItemProps = {
     id: NonWorkingDayId;
-    userId: UserId | null; // null for clinic-wide holidays
+    userId: StaffId | null; // null for clinic-wide holidays
     date: Date;
     type: NonWorkingDayType;
     recurrenceType: RecurrenceType;
     description: string;
-    createdBy: UserId;
+    createdBy: StaffId;
     createdAt: Date;
-    updatedBy: UserId | null;
+    updatedBy: StaffId | null;
     updatedAt: Date | null;
 };
 
 export class NonWorkingDayItem {
     public readonly id: NonWorkingDayId;
-    public readonly userId: UserId | null;
+    public readonly userId: StaffId | null;
     public readonly date: Date;
     public readonly type: NonWorkingDayType;
     public readonly recurrenceType: RecurrenceType;
     public readonly description: string;
-    public readonly createdBy: UserId;
+    public readonly createdBy: StaffId;
     public readonly createdAt: Date;
-    public readonly updatedBy: UserId | null;
+    public readonly updatedBy: StaffId | null;
     public readonly updatedAt: Date | null;
 
     constructor(props: NonWorkingDayItemProps) {
@@ -70,14 +70,14 @@ export class NonWorkingDayItem {
     static fromJson(json: JsonObject): NonWorkingDayItem {
         return new NonWorkingDayItem({
             id: json.id as NonWorkingDayId,
-            userId: json.userId as UserId | null,
+            userId: json.userId as StaffId | null,
             date: new Date(json.date),
             type: json.type as NonWorkingDayType,
             recurrenceType: json.recurrenceType as RecurrenceType,
             description: json.description,
-            createdBy: json.createdBy as UserId,
+            createdBy: json.createdBy as StaffId,
             createdAt: new Date(json.createdAt),
-            updatedBy: json.updatedBy as UserId | null,
+            updatedBy: json.updatedBy as StaffId | null,
             updatedAt: json.updatedAt ? new Date(json.updatedAt) : null,
         });
     }
@@ -96,7 +96,7 @@ export class NonWorkingDayItem {
 }
 
 export class QueryNonWorkingDaysReq {
-    public readonly userId: UserId | null;
+    public readonly userId: StaffId | null;
     public readonly page: number;
     public readonly pageSize: number;
     public readonly type: NonWorkingDayType | null;
@@ -111,7 +111,7 @@ export class QueryNonWorkingDaysReq {
         fromDate,
         toDate,
     }: {
-        userId: UserId | null;
+        userId: StaffId | null;
         page: number;
         pageSize: number;
         type: NonWorkingDayType | null;
@@ -162,7 +162,7 @@ export class QueryNonWorkingDaysRes {
 }
 
 export class CreateNonWorkingDayReq {
-    public readonly userId: UserId | null;
+    public readonly userId: StaffId | null;
     public readonly date: string; // YYYY-MM-DD format
     public readonly type: NonWorkingDayType;
     public readonly recurrenceType: RecurrenceType;
@@ -175,7 +175,7 @@ export class CreateNonWorkingDayReq {
         recurrenceType,
         description,
     }: {
-        userId: UserId | null;
+        userId: StaffId | null;
         date: string;
         type: NonWorkingDayType;
         recurrenceType: RecurrenceType;
@@ -201,7 +201,7 @@ export class CreateNonWorkingDayReq {
 
 export class UpdateNonWorkingDayReq {
     public readonly id: NonWorkingDayId;
-    public readonly userId: UserId | null;
+    public readonly userId: StaffId | null;
     public readonly date: string;
     public readonly type: NonWorkingDayType;
     public readonly recurrenceType: RecurrenceType;
@@ -216,7 +216,7 @@ export class UpdateNonWorkingDayReq {
         description,
     }: {
         id: NonWorkingDayId;
-        userId: UserId | null;
+        userId: StaffId | null;
         date: string;
         type: NonWorkingDayType;
         recurrenceType: RecurrenceType;

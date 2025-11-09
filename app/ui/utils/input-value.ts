@@ -1,4 +1,4 @@
-import { makeObservable, observable, action } from "mobx";
+import { action, makeObservable, observable } from "mobx";
 import type { InputValueOptions, ValidatorFn } from "./input-value-commons";
 
 
@@ -28,14 +28,13 @@ export class InputValue<T> {
         }
     }
 
-    validate(value: string): boolean {
+    validate(): boolean {
         if (!this.validator) {
             this.error = undefined;
             return true;
         }
-        const validationError = this.validator(this.value);
-        this.error = validationError || undefined;
-        return !validationError;
+        this.error = this.validator(this.value) || undefined;
+        return !this.error;
     }
 
     clearError() {

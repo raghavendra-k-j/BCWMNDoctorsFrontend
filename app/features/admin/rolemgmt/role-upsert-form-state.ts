@@ -19,12 +19,20 @@ export class RoleUpsertFormState {
     readonly groupsById = new Map<string, PermissionGroup>();
     formController = new FormController();
 
+    // Dependency dialog state
+    dependencyDialogOpen = false;
+    pendingPermissionId: string | null = null;
+    affectedPermissions: Permission[] = [];
+
     constructor(upsertStore: RoleUpsertStore) {
         this.upsertStore = upsertStore;
         makeObservable(this, {
             selectedPermissionIds: observable.shallow,
             areAllPermissionsSelected: computed,
             areSomePermissionsSelected: computed,
+            dependencyDialogOpen: observable,
+            pendingPermissionId: observable,
+            affectedPermissions: observable.shallow,
         });
         this.initValidators();
     }
@@ -58,14 +66,84 @@ export class RoleUpsertFormState {
         return this.selectedPermissionIds.has(permissionId);
     }
 
+    /**
+     * Check if a permission is selected as an implicit dependency (not directly selected)
+     */
+    isPermissionImplicit(permissionId: string): boolean {
+        if (!this.isPermissionSelected(permissionId)) {
+            return false;
+        }
+
+        // Check if this permission is in the implicitIds of any selected permission
+        for (const selectedId of this.selectedPermissionIds) {
+            if (selectedId === permissionId) {
+                continue; // Skip if checking itself
+            }
+            const permission = this.permissionById.get(selectedId);
+            if (permission && permission.implicitIds.includes(permissionId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     togglePermission(permissionId: string): void {
         if (this.isPermissionSelected(permissionId)) {
-            this.selectedPermissionIds.delete(permissionId);
-            this.removeImplicitPermissions(permissionId);
+            // Check if unchecking would affect other permissions
+            const affected = this.getAffectedPermissionsIfUnchecked(permissionId);
+            
+            if (affected.length > 0) {
+                // Show confirmation dialog
+                this.pendingPermissionId = permissionId;
+                this.affectedPermissions = affected;
+                this.dependencyDialogOpen = true;
+            } else {
+                // No dependencies, directly uncheck
+                this.uncheckPermission(permissionId);
+            }
         } else {
             this.selectedPermissionIds.add(permissionId);
             this.addImplicitPermissions(permissionId);
         }
+    }
+
+    /**
+     * Confirm and proceed with unchecking a permission and its dependents
+     */
+    confirmUncheckPermission(): void {
+        if (this.pendingPermissionId) {
+            this.uncheckPermission(this.pendingPermissionId);
+        }
+        this.closeDependencyDialog();
+    }
+
+    /**
+     * Cancel unchecking a permission
+     */
+    cancelUncheckPermission(): void {
+        this.closeDependencyDialog();
+    }
+
+    /**
+     * Close the dependency dialog and reset state
+     */
+    private closeDependencyDialog(): void {
+        this.dependencyDialogOpen = false;
+        this.pendingPermissionId = null;
+        this.affectedPermissions = [];
+    }
+
+    /**
+     * Actually uncheck the permission (called after confirmation or if no dependencies)
+     */
+    private uncheckPermission(permissionId: string): void {
+        // First remove permissions that depend on this one
+        this.removeDependentPermissions(permissionId);
+        // Then remove this permission
+        this.selectedPermissionIds.delete(permissionId);
+        // Finally remove its implicit permissions (if they're not needed by others)
+        this.removeImplicitPermissions(permissionId);
     }
 
     toggleGroupPermissions(groupId: string): void {
@@ -76,7 +154,10 @@ export class RoleUpsertFormState {
         const groupPermissionIds = group.permissions.map(p => p.id);
 
         if (state.isTrue) {
+            // When unchecking a group, remove all permissions in the group
+            // and their dependents
             for (const id of groupPermissionIds) {
+                this.removeDependentPermissions(id);
                 this.selectedPermissionIds.delete(id);
                 this.removeImplicitPermissions(id);
             }
@@ -179,5 +260,70 @@ export class RoleUpsertFormState {
         for (const permissionId of this.permissionById.keys()) {
             this.selectedPermissionIds.add(permissionId);
         }
+    }
+
+    /**
+     * Get all permissions that depend on the given permission
+     * (i.e., permissions that have this permissionId in their implicitIds)
+     */
+    getPermissionsThatDependOn(permissionId: string): Permission[] {
+        const dependentPermissions: Permission[] = [];
+        
+        for (const permission of this.permissionById.values()) {
+            if (permission.implicitIds.includes(permissionId)) {
+                dependentPermissions.push(permission);
+            }
+        }
+        
+        return dependentPermissions;
+    }
+
+    /**
+     * Recursively remove all permissions that depend on the given permission
+     */
+    private removeDependentPermissions(permissionId: string): void {
+        const dependentPermissions = this.getPermissionsThatDependOn(permissionId);
+        
+        for (const dependent of dependentPermissions) {
+            if (this.selectedPermissionIds.has(dependent.id)) {
+                // Recursively remove permissions that depend on this dependent permission
+                this.removeDependentPermissions(dependent.id);
+                // Remove the dependent permission itself
+                this.selectedPermissionIds.delete(dependent.id);
+                // Remove its implicit permissions (if not needed by others)
+                this.removeImplicitPermissions(dependent.id);
+            }
+        }
+    }
+
+    /**
+     * Check if unchecking this permission would affect other selected permissions
+     */
+    hasSelectedDependents(permissionId: string): boolean {
+        const dependents = this.getPermissionsThatDependOn(permissionId);
+        return dependents.some(dep => this.selectedPermissionIds.has(dep.id));
+    }
+
+    /**
+     * Get list of selected permissions that would be affected if this permission is unchecked
+     */
+    getAffectedPermissionsIfUnchecked(permissionId: string): Permission[] {
+        const affected: Permission[] = [];
+        const visited = new Set<string>();
+
+        const collectAffected = (id: string) => {
+            const dependents = this.getPermissionsThatDependOn(id);
+            for (const dependent of dependents) {
+                if (this.selectedPermissionIds.has(dependent.id) && !visited.has(dependent.id)) {
+                    visited.add(dependent.id);
+                    affected.push(dependent);
+                    // Recursively collect permissions that depend on this dependent
+                    collectAffected(dependent.id);
+                }
+            }
+        };
+
+        collectAffected(permissionId);
+        return affected;
     }
 }

@@ -65,6 +65,7 @@ function PatientsTable() {
                     profileUrl={patient.profileUrl || undefined}
                 />
             ),
+            width: { kind: "flex", min: 240 },
         },
         {
             id: "email",
@@ -98,7 +99,7 @@ function PatientsTable() {
             id: "createdAt",
             headerRenderFn: () => "Created Date",
             cellRenderFn: (patient) => formatDate(patient.createdAt),
-            width: { kind: "fixed", value: 110, min: 110 },
+            width: { kind: "fixed", value: 130, min: 130 },
         },
         {
             id: "actions",

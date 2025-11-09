@@ -4,7 +4,7 @@ import { Gender } from "@/domain/common/models/gender";
 import { PhoneNumber } from "@/domain/common/models/phone-number";
 import type { RoleLookupItem } from "@/domain/common/models/role-lookup-item";
 import { RolesLookupReq } from "@/domain/common/models/roles-lookup-models";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { calculateAge } from "@/domain/common/utils/calender-util";
 import type { StaffDetails } from "@/domain/usermgmt/models/staff-details";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
@@ -237,7 +237,7 @@ export class UpsertUserStore {
         });
     }
 
-    async saveUserDetails(): Promise<UserId | null> {
+    async saveUserDetails(): Promise<StaffId | null> {
         // Now validation is much simpler!
         if (!this.form.validateForm()) {
             toast.error("Please fix the errors in the form");

@@ -1,5 +1,5 @@
 import { AppError } from "@/core/error/app-error";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import type { StaffDetails } from "@/domain/usermgmt/models/staff-details";
 import { getStaffDetailsById } from "@/domain/usermgmt/services/staffs-service";
 import { DataState } from "@/ui/utils/data-state";
@@ -7,10 +7,10 @@ import { makeObservable, observable, runInAction } from "mobx";
 
 export class AdminUserDetailsStore {
 
-    userId: UserId;
+    userId: StaffId;
     userDetailState: DataState<StaffDetails> = DataState.init();
 
-    constructor({ userId }: { userId: UserId }) {
+    constructor({ userId }: { userId: StaffId }) {
         this.userId = userId;
         makeObservable(this, {
             userDetailState: observable.ref,

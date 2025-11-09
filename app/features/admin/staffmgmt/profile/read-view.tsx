@@ -15,12 +15,14 @@ import { Button } from "@/ui/components/button/button";
 import { ReadMore } from "@/ui/components/readmore";
 import { useTranslation } from "react-i18next";
 import { useStaffDetailsStore } from "../details/context";
+import { serverFileUrl } from "@/infra/api/server-file";
+import { logger } from "@/core/utils/logger";
 
 export function StaffProfileReadView() {
     const store = useStaffDetailsStore();
     const userDetails = store.staffDetails;
     return (
-        <AdminScrollableContainer>
+        <AdminScrollableContainer key={store.staffDetailsState.instanceId}>
             <div className="space-y-4 p-4">
                 <ProfileHeaderView />
                 {userDetails.doctorDetails && <ProfessionalInformationView />}
@@ -31,13 +33,14 @@ export function StaffProfileReadView() {
 
 
 function ProfilePictureView() {
-    const { staffDetails } = useStaffDetailsStore();
-
+    const store = useStaffDetailsStore();
+    const staffDetails = store.staffDetails;
+    logger.info(staffDetails);
     return (
         <Avatar
             id={staffDetails.id.toString()}
             name={staffDetails.fullName}
-            imageUrl={staffDetails.profilePictureUrl}
+            imageUrl={staffDetails.profilePictureUrl ? serverFileUrl(staffDetails.profilePictureUrl) : null}
             className="size-60 rounded-lg border-2 border-default object-cover"
             textSizeClass="text-7xl"
         />
@@ -112,11 +115,11 @@ function ProfessionalInformationView({ className }: { className?: string }) {
             </DetailPanelHeader>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 p-4">
                 <DetailPanelItem
-                    label="Qualifications"
+                    label="Qualification"
                     value={doctorDetails.qualification}
                 />
                 <DetailPanelItem
-                    label="Specialities"
+                    label="Speciality"
                     value={doctorDetails.speciality}
                 />
                 <DetailPanelItem
@@ -126,10 +129,6 @@ function ProfessionalInformationView({ className }: { className?: string }) {
                 <DetailPanelItem
                     label="Career Start Date"
                     value={doctorDetails.careerStartDate && formatDate(doctorDetails.careerStartDate)}
-                />
-                <DetailPanelItem
-                    label="Join Date"
-                    value={doctorDetails.joinDate && formatDate(doctorDetails.joinDate)}
                 />
                 <DetailPanelItem
                     label="Experience"

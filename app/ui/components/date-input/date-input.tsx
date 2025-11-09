@@ -1,6 +1,8 @@
-import * as React from "react";
-import { Input } from "@/ui/components/input/input";
 import { formatInputDateString, parseInputDateString } from "@/core/utils/date-input-format";
+import { InputGroup, InputGroupButton, InputGroupInput } from "@/ui/components/input-group";
+import { cn } from "@/ui/utils/cn";
+import { Calendar } from "lucide-react";
+import * as React from "react";
 
 export interface DateInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> {
     value?: Date | null;
@@ -14,19 +16,32 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(({ o
         onDateChange?.(date);
     }
 
+    const inputRef = React.useRef<HTMLInputElement>(null);
+
+    const openPicker = () => {
+        inputRef.current?.showPicker();
+    };
     return (
-        <Input
-            ref={ref}
-            type="date"
-            value={formatInputDateString(value ?? null)}
-            onChange={handleChange}
-            placeholder={placeholder}
-            onPointerDownCapture={(e) => e.stopPropagation()}
-            onClickCapture={(e) => e.stopPropagation()}
-            disabled={disabled}
-            className={className}
-            {...props}
-        />
+        <InputGroup className={cn(className, "custom-date-picker")}>
+            <InputGroupInput
+                ref={(el) => {
+                    inputRef.current = el;
+                    if (typeof ref === 'function') ref(el);
+                    else if (ref) ref.current = el;
+                }}
+                type="date"
+                value={formatInputDateString(value ?? null)}
+                onChange={handleChange}
+                placeholder={placeholder}
+                onPointerDownCapture={(e) => e.stopPropagation()}
+                onClickCapture={(e) => e.stopPropagation()}
+                disabled={disabled}
+                {...props}
+            />
+            <InputGroupButton onClick={openPicker}>
+                <Calendar />
+            </InputGroupButton>
+        </InputGroup>
     );
 }
 );

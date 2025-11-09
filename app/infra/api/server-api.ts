@@ -30,7 +30,6 @@ export function createServerApi({ baseURL }: { baseURL: string }) {
         // Request interceptor
         _serverApi.interceptors.request.use(
             (config) => {
-                console.log(`[Server API Request] ${config.method?.toUpperCase()} ${config.url}`);
                 return config;
             },
             (error) => {
@@ -42,7 +41,6 @@ export function createServerApi({ baseURL }: { baseURL: string }) {
         // Response interceptor
         _serverApi.interceptors.response.use(
             (response) => {
-                console.log(`[Server API Response] ${response.status} ${response.config.method?.toUpperCase()} ${response.config.url}`);
                 return response;
             },
             (error) => {

@@ -2,18 +2,18 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { QueryDoctorUnavailabilityReq, QueryDoctorUnavailabilityRes } from "@/domain/availability/models/query-doctor-unavailability-models";
 import { deleteDoctorUnavailability, queryDoctorUnavailabilities } from "@/domain/availability/services/doctor-availability-service";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { debounce } from "@/features/shared/utils/debounce";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 
 type DoctorUnavailabilityStoreParams = {
-    userId: UserId;
+    userId: StaffId;
 };
 
 export class DoctorUnavailabilityStore {
-    userId: UserId;
+    userId: StaffId;
     searchQuery: string = '';
     currentPage: number = 1;
     pageSize: number = 10;

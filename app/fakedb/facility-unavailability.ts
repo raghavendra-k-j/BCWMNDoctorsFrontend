@@ -1,7 +1,7 @@
 import { FacilityUnavailability } from "../domain/availability/models/facility-unavailability";
 import { StaffActor } from "../domain/common/models/staff-actor";
 import { TimeValue } from "../domain/common/models/time-value";
-import type { UserId } from "../domain/common/types/user-id";
+import type { StaffId } from "../domain/common/types/staff-id";
 
 export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
     // Multi-day entries (3 total)
@@ -14,7 +14,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 1 as UserId,
+            id: 1 as StaffId,
             email: "arjun.sharma@clinic.com",
             firstName: "Arjun",
             lastName: "Sharma"
@@ -31,7 +31,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 2 as UserId,
+            id: 2 as StaffId,
             email: "rajesh.menon@clinic.com",
             firstName: "Rajesh",
             lastName: "Menon"
@@ -48,7 +48,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 3 as UserId,
+            id: 3 as StaffId,
             email: "ananya.iyer@clinic.com",
             firstName: "Ananya",
             lastName: "Iyer"
@@ -67,7 +67,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 4 as UserId,
+            id: 4 as StaffId,
             email: "priya.patel@clinic.com",
             firstName: "Priya",
             lastName: "Patel"
@@ -84,7 +84,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 5 as UserId,
+            id: 5 as StaffId,
             email: "vikram.singh@clinic.com",
             firstName: "Vikram",
             lastName: "Singh"
@@ -101,7 +101,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 6 as UserId,
+            id: 6 as StaffId,
             email: "karthik.rao@clinic.com",
             firstName: "Karthik",
             lastName: "Rao"
@@ -118,7 +118,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: TimeValue.from24Format("12:00"),
         endTime: TimeValue.from24Format("16:00"),
         creator: new StaffActor({
-            id: 7 as UserId,
+            id: 7 as StaffId,
             email: "rahman.khan@clinic.com",
             firstName: "Rahman",
             lastName: "Khan"
@@ -135,7 +135,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: TimeValue.from24Format("18:00"),
         endTime: TimeValue.from24Format("22:00"),
         creator: new StaffActor({
-            id: 8 as UserId,
+            id: 8 as StaffId,
             email: "meera.reddy@clinic.com",
             firstName: "Meera",
             lastName: "Reddy"
@@ -152,7 +152,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 9 as UserId,
+            id: 9 as StaffId,
             email: "thomas.fernandes@clinic.com",
             firstName: "Thomas",
             lastName: "Fernandes"
@@ -169,7 +169,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: TimeValue.from24Format("20:00"),
         endTime: TimeValue.from24Format("23:59"),
         creator: new StaffActor({
-            id: 10 as UserId,
+            id: 10 as StaffId,
             email: "siddharth.mishra@clinic.com",
             firstName: "Siddharth",
             lastName: "Mishra"
@@ -186,7 +186,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 11 as UserId,
+            id: 11 as StaffId,
             email: "amit.verma@clinic.com",
             firstName: "Amit",
             lastName: "Verma"
@@ -203,7 +203,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 12 as UserId,
+            id: 12 as StaffId,
             email: "pooja.chopra@clinic.com",
             firstName: "Pooja",
             lastName: "Chopra"
@@ -220,7 +220,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: TimeValue.from24Format("15:00"),
         endTime: TimeValue.from24Format("19:00"),
         creator: new StaffActor({
-            id: 13 as UserId,
+            id: 13 as StaffId,
             email: "neha.gupta@clinic.com",
             firstName: "Neha",
             lastName: "Gupta"
@@ -237,7 +237,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 14 as UserId,
+            id: 14 as StaffId,
             email: "sneha.desai@clinic.com",
             firstName: "Sneha",
             lastName: "Desai"
@@ -254,7 +254,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 15 as UserId,
+            id: 15 as StaffId,
             email: "deepak.jain@clinic.com",
             firstName: "Deepak",
             lastName: "Jain"
@@ -271,7 +271,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 16 as UserId,
+            id: 16 as StaffId,
             email: "fatima.ahmed@clinic.com",
             firstName: "Fatima",
             lastName: "Ahmed"
@@ -288,7 +288,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 17 as UserId,
+            id: 17 as StaffId,
             email: "gurpreet.singh@clinic.com",
             firstName: "Gurpreet",
             lastName: "Singh"
@@ -305,7 +305,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 18 as UserId,
+            id: 18 as StaffId,
             email: "ravi.kumar@clinic.com",
             firstName: "Ravi",
             lastName: "Kumar"
@@ -322,7 +322,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 19 as UserId,
+            id: 19 as StaffId,
             email: "srinivas.rao@clinic.com",
             firstName: "Srinivas",
             lastName: "Rao"
@@ -339,7 +339,7 @@ export const sampleFacilityAvailabilities: FacilityUnavailability[] = [
         startTime: null,
         endTime: null,
         creator: new StaffActor({
-            id: 20 as UserId,
+            id: 20 as StaffId,
             email: "kavita.shah@clinic.com",
             firstName: "Kavita",
             lastName: "Shah"

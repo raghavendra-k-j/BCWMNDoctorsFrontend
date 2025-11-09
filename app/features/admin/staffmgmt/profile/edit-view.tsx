@@ -6,8 +6,8 @@ import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useStaffDetailsStore } from "../details/context";
-import { StaffUpsertStore } from "../upsert-staff/store";
-import { StaffUpsertForm } from "../upsert-staff/view";
+import { StaffUpsertStore } from "../upsert/store";
+import { StaffUpsertForm } from "../upsert/view";
 
 
 export function StaffProfileEditView() {
@@ -17,11 +17,13 @@ export function StaffProfileEditView() {
   if (!upsertStoreRef.current) {
     upsertStoreRef.current = new StaffUpsertStore({
       staffDetails: staffDetailsStore.staffDetails,
-      onLoadInitData: (staffDetails) => {
-        if (staffDetails != null) {
-          staffDetailsStore.updateStaffDetails(staffDetails);
-        }
+      onSave: (staffDetails) => {
+        staffDetailsStore.updateStaffDetails(staffDetails);
+        staffDetailsStore.enterViewMode();
       },
+      onStaffDetailsLoaded: (staffDetails) => {
+        staffDetailsStore.updateStaffDetails(staffDetails);
+      }
     });
   }
   const upsertStore = upsertStoreRef.current;
@@ -37,8 +39,10 @@ export function StaffProfileEditView() {
     <Observer>
       {() => (
         <AdminFixedContainer>
+
           <AdminSubAppBar>
             <AdminSubAppBarTitle>Edit Profile</AdminSubAppBarTitle>
+
             <AdminSubAppBarActions>
               <Button
                 size="sm"
@@ -51,24 +55,23 @@ export function StaffProfileEditView() {
                 {() => (<Button
                   loading={upsertStore.saveState.isLoading}
                   size="sm"
-                  onClick={() => upsertStore.saveUserDetails()}
+                  onClick={() => upsertStore.saveStaffDetails()}
                 >
                   Save
                 </Button>)}
               </Observer>
             </AdminSubAppBarActions>
           </AdminSubAppBar>
+
           <AdminScrollableContainer>
             <Observer>
               {() => {
                 if (upsertStore.initDataLoadState.isLoaded) {
                   return (
-                    <StaffUpsertForm
-                      store={upsertStoreRef.current!}
-                      staffDetails={staffDetailsStore.staffDetails}
-                    />
+                    <StaffUpsertForm store={upsertStoreRef.current!} />
                   );
-                } else if (upsertStore.initDataLoadState.isError) {
+                }
+                else if (upsertStore.initDataLoadState.isError) {
                   return (
                     <AdminPageError
                       appError={upsertStore.initDataLoadState.error}
@@ -82,6 +85,7 @@ export function StaffProfileEditView() {
               }}
             </Observer>
           </AdminScrollableContainer>
+
         </AdminFixedContainer>
       )}
     </Observer>

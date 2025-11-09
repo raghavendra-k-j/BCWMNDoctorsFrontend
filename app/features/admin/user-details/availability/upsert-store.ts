@@ -5,7 +5,7 @@ import { DoctorAvailability } from "@/domain/availability/models/doctor-availabi
 import { BreakSlot } from "@/domain/availability/models/break-slot";
 import { UpsertDoctorAvailabilityReq } from "@/domain/availability/models/upsert-doctor-availability-models";
 import { getDoctorAvailabilityById, upsertDoctorAvailability } from "@/domain/availability/services/doctor-availability-service";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { validateDaysOfWeek, validateStartTime, validateEndTime, validateSlotDuration, validateEffectiveFrom, validateEffectiveTo } from "@/domain/validation/doctor-availability-validations";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -15,14 +15,14 @@ import { makeObservable, observable, runInAction, reaction } from "mobx";
 
 type UpsertDoctorAvailabilityStoreProps = {
     id: number | null;
-    userId: UserId;
+    userId: StaffId;
     onClose: () => void;
     onSave: (id: number) => void;
 };
 
 export class UpsertDoctorAvailabilityStore {
     id: number | null = null;
-    userId: UserId;
+    userId: StaffId;
     onClose: () => void;
     onSave: (id: number) => void;
 

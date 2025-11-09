@@ -2,7 +2,7 @@ import { AppError } from "@/core/error/app-error";
 import { DoctorUnavailability } from "@/domain/availability/models/doctor-unavailability";
 import { UpsertDoctorUnavailabilityReq } from "@/domain/availability/models/upsert-doctor-unavailability-models";
 import { getDoctorUnavailabilityById, upsertDoctorUnavailability } from "@/domain/availability/services/doctor-availability-service";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { validateUnavailabilityDate, validateUnavailabilityReason } from "@/domain/validation/doctor-availability-validation";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -13,14 +13,14 @@ import { makeObservable, observable, runInAction } from "mobx";
 
 type UpsertDoctorUnavailabilityStoreProps = {
     id: number | null;
-    userId: UserId;
+    userId: StaffId;
     onClose: () => void;
     onSave: (id: number) => void;
 };
 
 export class UpsertDoctorUnavailabilityStore {
     id: number | null = null;
-    userId: UserId;
+    userId: StaffId;
     onClose: () => void;
     onSave: (id: number) => void;
 

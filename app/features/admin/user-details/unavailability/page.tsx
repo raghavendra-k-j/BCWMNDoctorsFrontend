@@ -1,7 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { DoctorUnavailability } from "@/domain/availability/models/doctor-unavailability";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
@@ -20,7 +20,7 @@ import { UpsertDoctorUnavailabilityView } from "./upsert-view";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 
 export type DoctorUnavailabilityPageProps = {
-    userId: UserId;
+    userId: StaffId;
 };
 
 export default function DoctorUnavailabilityPage({ userId }: DoctorUnavailabilityPageProps) {

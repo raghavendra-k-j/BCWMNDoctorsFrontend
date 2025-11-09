@@ -1,5 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { formatDate } from "@/core/utils/date-fmt";
 
 export type AvailabilityId = number & { readonly __brand: unique symbol };
@@ -41,7 +41,7 @@ export type BreakSlot = {
 
 export type AvailabilityItemProps = {
     id: AvailabilityId;
-    userId: UserId;
+    userId: StaffId;
     dayOfWeek: DayOfWeek;
     startTime: string; // HH:mm:ss format
     endTime: string; // HH:mm:ss format
@@ -51,15 +51,15 @@ export type AvailabilityItemProps = {
     effectiveFrom: Date;
     effectiveTo: Date | null;
     isActive: boolean;
-    createdBy: UserId;
+    createdBy: StaffId;
     createdAt: Date;
-    updatedBy: UserId | null;
+    updatedBy: StaffId | null;
     updatedAt: Date | null;
 };
 
 export class AvailabilityItem {
     public readonly id: AvailabilityId;
-    public readonly userId: UserId;
+    public readonly userId: StaffId;
     public readonly dayOfWeek: DayOfWeek;
     public readonly startTime: string;
     public readonly endTime: string;
@@ -69,9 +69,9 @@ export class AvailabilityItem {
     public readonly effectiveFrom: Date;
     public readonly effectiveTo: Date | null;
     public readonly isActive: boolean;
-    public readonly createdBy: UserId;
+    public readonly createdBy: StaffId;
     public readonly createdAt: Date;
-    public readonly updatedBy: UserId | null;
+    public readonly updatedBy: StaffId | null;
     public readonly updatedAt: Date | null;
 
     constructor(props: AvailabilityItemProps) {
@@ -95,7 +95,7 @@ export class AvailabilityItem {
     static fromJson(json: JsonObject): AvailabilityItem {
         return new AvailabilityItem({
             id: json.id as AvailabilityId,
-            userId: json.userId as UserId,
+            userId: json.userId as StaffId,
             dayOfWeek: json.dayOfWeek as DayOfWeek,
             startTime: json.startTime,
             endTime: json.endTime,
@@ -105,9 +105,9 @@ export class AvailabilityItem {
             effectiveFrom: new Date(json.effectiveFrom),
             effectiveTo: json.effectiveTo ? new Date(json.effectiveTo) : null,
             isActive: json.isActive,
-            createdBy: json.createdBy as UserId,
+            createdBy: json.createdBy as StaffId,
             createdAt: new Date(json.createdAt),
-            updatedBy: json.updatedBy as UserId | null,
+            updatedBy: json.updatedBy as StaffId | null,
             updatedAt: json.updatedAt ? new Date(json.updatedAt) : null,
         });
     }

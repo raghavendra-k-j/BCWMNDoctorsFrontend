@@ -1,3 +1,4 @@
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { AdminFixedMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
@@ -18,10 +19,9 @@ import { staffDetailsTabRoute, useStaffIdFromPath } from "./utils";
 export default function StaffDetailsLayout() {
     const staffId = useStaffIdFromPath();
     const storeRef = useRef<StaffDetailsStore | null>(null);
-
     if (!storeRef.current) {
         storeRef.current = new StaffDetailsStore({
-            staffId: staffId,
+            staffId: staffId as StaffId,
         });
     }
 
