@@ -1,14 +1,15 @@
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
+import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import type { QueryRolesReq, RoleListItem } from "@/domain/usermgmt/models/role-mgmt-models";
-import { queryRoles } from "@/domain/usermgmt/services/roles-services";
+import { queryRoles, updateRoleStatus } from "@/domain/usermgmt/services/roles-services";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { RoleUpsertMode } from "../upsert/store";
-import { tr } from "date-fns/locale";
 
 //region Context and Hook
 export const RolesListContext = createContext<RolesListStore | null>(null);
@@ -28,11 +29,7 @@ export type UpsertRoleModalState = {
     roleId: number | null;
     mode: RoleUpsertMode | null;
 }
-
-export type DeactivateRoleModalState = {
-    isOpen: boolean;
-    roleId: number;
-}
+//endregion
 
 //region Store
 export class RolesListStore {
@@ -46,7 +43,7 @@ export class RolesListStore {
     // States
     rolesListState: DataState<PagedRes<RoleListItem>> = DataState.init();
     upsertModalState?: UpsertRoleModalState;
-    deactivateModalState?: DeactivateRoleModalState;
+    deactivatingRole: RoleListItem | null = null;
 
     private debouncedLoadRoles: () => void;
 
@@ -61,7 +58,7 @@ export class RolesListStore {
             // State
             rolesListState: observable.ref,
             upsertModalState: observable.ref,
-            deactivateModalState: observable.ref,
+            deactivatingRole: observable.ref,
         });
         this.debouncedLoadRoles = debounce({ callback: () => this.loadRolesList() });
     }
@@ -163,13 +160,31 @@ export class RolesListStore {
         });
     }
 
-    openDeactivateRoleModal(roleId: number): void {
+    openDeactivateRoleModal(role: RoleListItem): void {
         runInAction(() => {
-            this.deactivateModalState = {
-                isOpen: true,
-                roleId: roleId,
-            };
+            this.deactivatingRole = role;
         });
+    }
+
+    closeDeactivateRoleModal(): void {
+        runInAction(() => {
+            this.deactivatingRole = null;
+        });
+    }
+
+    async deactivateRole(roleId: number, reason: string): Promise<ResEither<AppError, void>> {
+        try {
+            await updateRoleStatus({
+                id: roleId,
+                isActive: false,
+                inactivatedReason: reason,
+            });
+            return ResEither.data(undefined);
+        }
+        catch (error) {
+            const appError = toAppError(error);
+            return ResEither.error(appError);
+        }
     }
     //endregion
 }

@@ -11,6 +11,7 @@ import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/co
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { commonNamespace, roleMgmtNamespace } from "@/i18n/namespaces";
 import { SearchInput } from "@/ui/components/search-input";
 import { Edit, Shield, ToggleLeft } from "lucide-react";
@@ -93,6 +94,27 @@ export default function RolesListPage() {
                 </Observer>
 
 
+                {/* Deactivate Modal */}
+                <Observer>
+                    {() => {
+                        if (store.deactivatingRole) {
+                            const role = store.deactivatingRole;
+                            return (<DeactivateDialog
+                                title="Deactivate Role"
+                                onConfirm={(reason) => store.deactivateRole(role.id, reason)}
+                                onCancel={() => store.closeDeactivateRoleModal()}
+                                successMessage="Role deactivated successfully."
+                                onSuccess={() => {
+                                    store.closeDeactivateRoleModal();
+                                    store.resetAndLoadRolesList();
+                                }}
+                            />);
+                        }
+                        return null;
+                    }}
+                </Observer>
+
+
             </AdminFixedMain>
         </RolesListContext.Provider>
     );
@@ -151,14 +173,14 @@ function RolesTable() {
                             icon: Edit,
                             onClick: () => store.openRoleUpsertModal({ roleId: role.id, })
                         },
-                        // ...(role.isActive ? [
-                        //     {
-                        //         label: t('action_deactivate', { ns: commonNamespace }),
-                        //         icon: ToggleLeft,
-                        //         onClick: () => store.openDeactivateRoleModal(role.id),
-                        //         variant: "destructive" as const
-                        //     }
-                        // ] : [])
+                        ...(role.isActive ? [
+                            {
+                                label: t('action_deactivate', { ns: commonNamespace }),
+                                icon: ToggleLeft,
+                                onClick: () => store.openDeactivateRoleModal(role),
+                                variant: "destructive" as const
+                            }
+                        ] : [])
                     ]}
                 />
             ),

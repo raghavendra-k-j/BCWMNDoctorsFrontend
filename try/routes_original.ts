@@ -113,7 +113,7 @@ const adminAppointmentRoutes = [
 const adminNotificationRoutes = [
     route("notification-settings/email/configuration", "./features/admin/email-config-settings/page.tsx"),
     route("notification-settings/email/templates", "./features/admin/email-templates/page.tsx"),
-    route("notification-settings/email/templates/new", "./features/admin/email-templates/EmailTemplateCreate.tsx"),
+    route("notification-settings/email/templates/new", "./features/admin/email-templates/emailtemplatecreate.tsx"),
     route("notification-settings/email/templates/:templateId", "./features/admin/email-templates/EmailTemplateEdit.tsx"),
 ];
 

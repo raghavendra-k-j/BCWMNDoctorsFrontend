@@ -13,7 +13,7 @@ const authRoutes = [
     route("forgot-password", "./features/auth/forgot-password/page.tsx"),
     route("reset-password", "./features/auth/reset-password/page.tsx"),
     route("email-sent", "./features/auth/email-sent/page.tsx"),
-    route("change-Password", "./features/auth/changePasswordform/page.tsx")
+    route("change-Password", "./features/auth/change-password/page.tsx")
 ];
 
 // Patient routes
