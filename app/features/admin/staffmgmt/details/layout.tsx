@@ -15,13 +15,16 @@ import { Outlet } from "react-router";
 import { StaffDetailsContext, useStaffDetailsStore } from "./context";
 import { StaffDetailsStore } from "./store";
 import { staffDetailsTabRoute, useStaffIdFromPath } from "./utils";
+import { useSessionStore } from "@/features/session/context";
 
 export default function StaffDetailsLayout() {
     const staffId = useStaffIdFromPath();
+    const sessionStore = useSessionStore();
     const storeRef = useRef<StaffDetailsStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new StaffDetailsStore({
             staffId: staffId as StaffId,
+            sessionStore: sessionStore,
         });
     }
 

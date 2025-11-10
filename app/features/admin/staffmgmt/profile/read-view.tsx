@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { useStaffDetailsStore } from "../details/context";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { logger } from "@/core/utils/logger";
+import { canEditStaff } from "@/features/shared/permission/staffmgmt";
 
 export function StaffProfileReadView() {
     const store = useStaffDetailsStore();
@@ -66,9 +67,11 @@ function ProfileHeaderView() {
                             </h1>
                         </div>
                         <div className="flex flex-wrap gap-2 mt-2 md:mt-0">
-                            <Button variant="outline" size="sm" onClick={() => staffDetailsStore.enterEditMode()}>
-                                {t('staff_details_btn_edit_profile')}
-                            </Button>
+                            {canEditStaff(staffDetailsStore.currentActor) && (
+                                <Button variant="outline" size="sm" onClick={() => staffDetailsStore.enterEditMode()}>
+                                    {t('staff_details_btn_edit_profile')}
+                                </Button>
+                            )}
                         </div>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

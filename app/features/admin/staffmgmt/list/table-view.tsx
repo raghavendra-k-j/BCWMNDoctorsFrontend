@@ -14,6 +14,8 @@ import { useMemo } from "react";
 import { useTranslation } from 'react-i18next';
 import { StaffListRouteType } from "../../staffmgmt/route-type";
 import { useStaffListStore } from "./store";
+import { canViewStaff, canDeactivateStaff } from "@/features/shared/permission/staffmgmt";
+import { serverFileUrl } from "@/infra/api/server-file";
 
 export function StaffTableView() {
     const store = useStaffListStore();
@@ -31,7 +33,7 @@ export function StaffTableView() {
                         <AdminUserTableCell
                             id={user.id}
                             name={fullName}
-                            profileUrl={user.profilePictureUrl}
+                            profileUrl={user.profilePictureUrl ? serverFileUrl(user.profilePictureUrl) : undefined}
                             secondaryText={formatStaffUsername(user.username)}
                             onClick={() => store.navigateToStaffDetails(user.id)}
                         />
@@ -106,33 +108,34 @@ export function StaffTableView() {
             },
         ];
 
-        const actionColumns: ColumnDef<StaffListItem>[] = [
+        const actionColumns: ColumnDef<StaffListItem>[] = (canViewStaff(store.currentActor) || canDeactivateStaff(store.currentActor)) ? [
             {
                 id: "actions",
                 headerRenderFn: () => "Actions",
-                cellRenderFn: (staff) => (
-                    <ActionCell
-                        actions={[
-                            {
-                                label: "View",
-                                icon: Eye,
-                                onClick: () => { store.navigateToStaffDetails(staff.id) }
-                            },
-                            ...(staff.isActive ? [
-                                {
-                                    label: "Deactivate",
-                                    icon: PowerOff,
-                                    onClick: () => { store.openDeactivateModal({ staffItem: staff }); },
-                                    variant: "destructive" as const
-                                }
-                            ] : [])
-                        ]}
-                    />
-                ),
+                cellRenderFn: (staff) => {
+                    const actions = [
+                        ...(canViewStaff(store.currentActor) ? [{
+                            label: "View",
+                            icon: Eye,
+                            onClick: () => { store.navigateToStaffDetails(staff.id) }
+                        }] : []),
+                        ...(staff.isActive && canDeactivateStaff(store.currentActor) ? [{
+                            label: "Deactivate",
+                            icon: PowerOff,
+                            onClick: () => { store.openDeactivateModal({ staffItem: staff }); },
+                            variant: "destructive" as const
+                        }] : [])
+                    ];
+                    return (
+                        <ActionCell
+                            actions={actions}
+                        />
+                    );
+                },
                 width: { kind: "fixed", value: 80 },
                 sticky: "right",
             },
-        ];
+        ] : [];
 
         if (routeType === StaffListRouteType.DOCTORS) {
             return [...baseColumns, ...doctorColumns, ...commonColumns, ...actionColumns];

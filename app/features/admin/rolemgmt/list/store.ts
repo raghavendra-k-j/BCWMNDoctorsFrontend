@@ -10,6 +10,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { RoleUpsertMode } from "../upsert/store";
+import type { SessionStore } from "@/features/session/store";
 
 //region Context and Hook
 export const RolesListContext = createContext<RolesListStore | null>(null);
@@ -45,9 +46,12 @@ export class RolesListStore {
     upsertModalState?: UpsertRoleModalState;
     deactivatingRole: RoleListItem | null = null;
 
+    sessionStore: SessionStore;
+
     private debouncedLoadRoles: () => void;
 
-    constructor() {
+    constructor({ sessionStore }: { sessionStore: SessionStore }) {
+        this.sessionStore = sessionStore;
         makeObservable(this, {
             // Search, Filter and Pagination
             searchQuery: observable,
@@ -69,6 +73,10 @@ export class RolesListStore {
 
     get rolesList() {
         return this.rolesRes.content;
+    }
+
+    get currentActor() {
+        return this.sessionStore.adminUser;
     }
 
     //region Pagination, Search and Filter

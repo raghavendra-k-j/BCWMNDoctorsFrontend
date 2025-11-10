@@ -19,6 +19,8 @@ import type { StaffId } from "@/domain/common/types/staff-id";
 import { toAppError } from "@/core/error/app-error-factory";
 import { DEFAULT_PAGE_NUMBER } from "@/features/shared/const/pagination-const";
 import { createContext, useContext } from "react";
+import type { SessionStore } from "@/features/session/store";
+import { canCreateStaff, canDeactivateStaff, canEditStaff, canViewStaff } from "@/features/shared/permission/staffmgmt";
 
 
 //region Context and Hook
@@ -37,6 +39,7 @@ export const useStaffListStore = () => {
 type StaffListStoreProps = {
     navigate: NavigateFunction;
     routeType: StaffListRouteType;
+    sessionStore: SessionStore;
 }
 //endregion
 
@@ -46,6 +49,7 @@ export class StaffListStore {
 
     navigate: NavigateFunction;
     routeType: StaffListRouteType;
+    sessionStore: SessionStore;
 
     filterSelectedRoles: Set<number> = new Set();
     filterIsActive: boolean | null = true;
@@ -62,9 +66,11 @@ export class StaffListStore {
 
     private debouncedLoadUsers: () => void;
 
-    constructor({ navigate, routeType }: StaffListStoreProps) {
+    constructor({ navigate, routeType, sessionStore }: StaffListStoreProps) {
         this.navigate = navigate;
         this.routeType = routeType;
+        this.sessionStore = sessionStore;
+
 
         makeObservable(this, {
             filterSelectedRoles: observable.shallow,
@@ -81,6 +87,7 @@ export class StaffListStore {
         this.debouncedLoadUsers = debounce({ callback: () => this.loadUsersList() });
     }
 
+    //region Getters for Permission Based Access
     get staffQueryRes(): PagedRes<StaffListItem> {
         return this.staffListState.value!;
     }
@@ -88,6 +95,11 @@ export class StaffListStore {
     get staffList() {
         return this.staffListState.value.content;
     }
+
+    get currentActor() {
+        return this.sessionStore.adminUser;
+    }
+
 
     changeRoleFilters(roles: Set<number>) {
         runInAction(() => {

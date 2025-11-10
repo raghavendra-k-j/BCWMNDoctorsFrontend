@@ -19,20 +19,28 @@ import { StaffListContext, useStaffListStore } from "./store";
 import { FilterByRolePopover, FilterByStatusPopover, SearchBar } from "./header";
 import { StaffListStore } from "./store";
 import { StaffTableView } from "./table-view";
+import { useSessionStore } from "@/features/session/context";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { canCreateStaff, canViewStaff } from "@/features/shared/permission/staffmgmt";
 
 export default function StaffListPage() {
     const storeRef = useRef<StaffListStore | null>(null);
     const navigate = useNavigate();
     const location = useLocation();
     const routeType = findRouteTypeFromPath(location.pathname);
+    const sessionStore = useSessionStore();
     if (!storeRef.current || storeRef.current.routeType !== routeType) {
         storeRef.current = new StaffListStore({
             navigate: navigate,
             routeType: routeType,
+            sessionStore: sessionStore,
         });
         storeRef.current.loadInitData();
     }
     const store = storeRef.current;
+    if (!canViewStaff(store.currentActor)) {
+        return <AdminPageForbidden />;
+    }
     return (
         <StaffListContext.Provider value={store}>
             <Observer>
@@ -101,14 +109,13 @@ function StaffListPageContent() {
                     />
                     {store.routeType !== StaffListRouteType.DOCTORS && <FilterByRolePopover />}
                     <FilterByStatusPopover />
-                    <CreateButton
+                    {canCreateStaff(store.currentActor) && <CreateButton
                         onClick={() => navigate(adminCreateStaffRoute)}
                         text={btnText}
-                    />
+                    />}
                 </AdminActionsGroup>
             </AdminPageHeaderBar>
             <AdminDataTableContainer>
-
                 {/* Main Table */}
                 <StaffTableView />
 
