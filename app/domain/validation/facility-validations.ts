@@ -1,6 +1,6 @@
 import { formatTemplate } from "./format-template";
-
 import { validateEmail } from './email-validation';
+import { validatePhone } from './phone-validation';
 
 export function validateFacilityName({
     value,
@@ -39,8 +39,7 @@ export function validateFacilityType({
     requiredError = '{label} is required',
     invalidValueError = '{label} must be either Clinic or Hospital'
 }: {
-    // value: string;
-     value: string | undefined;   // <-- changed
+    value: string | undefined;
     label?: string;
     required?: boolean;
     requiredError?: string;
@@ -49,13 +48,9 @@ export function validateFacilityType({
     if (required && !value) return formatTemplate(requiredError, { label });
     if (!required && !value) return null;
 
-
-    // if (value !== "Clinic" && value !== "Hospital") return formatTemplate(invalidValueError, { label });
-      // compare with lowercase enum values
     if (value !== "clinic" && value !== "hospital") {
         return formatTemplate(invalidValueError, { label });
     }
-
 
     return null;
 }
@@ -204,28 +199,18 @@ export function validateCountry({
     return null;
 }
 
+// ✅ Reusing validatePhone from phone-validation
 export function validateContactNumber({
     value,
     label = "Contact Number",
-    required = false,
-    requiredError = '{label} is required',
-    invalidFormatError = '{label} must be a valid contact number (10  digits)'
+    required = false
 }: {
     value: string;
     label?: string;
     required?: boolean;
-    requiredError?: string;
-    invalidFormatError?: string;
 }): string | null {
-    const trimmed = value.trim();
-
-    if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
-    if (!required && trimmed.length === 0) return null;
-
-    const contactRegex = /^[0-9+\-\s]{10,15}$/;
-    if (!contactRegex.test(trimmed)) return formatTemplate(invalidFormatError, { label });
-
-    return null;
+ 
+    return validatePhone({ value, required, label });
 }
 
 export function validateWebsite({
@@ -264,29 +249,6 @@ export function validateFacilityEmail({
 }): string | null {
     return validateEmail({ value, required, label });
 }
-// export function validateFacilityEmail({
-//     value,
-//     label = "Email",
-//     required = false,
-//     requiredError = '{label} is required',
-//     invalidFormatError = '{label} must be a valid email address'
-// }: {
-//     value: string;
-//     label?: string;
-//     required?: boolean;
-//     requiredError?: string;
-//     invalidFormatError?: string;
-// }): string | null {
-//     const trimmed = value.trim();
-
-//     if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
-//     if (!required && trimmed.length === 0) return null;
-
-//     const emailRegex = /^\S+@\S+$/i;
-//     if (!emailRegex.test(trimmed)) return formatTemplate(invalidFormatError, { label });
-
-//     return null;
-// }
 
 export function validateStatus({
     value,
@@ -338,6 +300,7 @@ export function validateInactiveReason({
 
     return null;
 }
+
 export function validateFacilityLogo({
     file,
     maxSizeMB = 5,
@@ -347,20 +310,15 @@ export function validateFacilityLogo({
     maxSizeMB?: number;
     allowedTypes?: string[];
 }): string | null {
-
-    // ✅ If no file selected → no error (logo is optional)
     if (!file) return null;
 
-    // ✅ Check size
     if (file.size > maxSizeMB * 1024 * 1024) {
         return `Logo file size should not exceed ${maxSizeMB}MB.`;
     }
 
-    // ✅ Check file type
     if (!allowedTypes.includes(file.type)) {
         return `Invalid file type. Allowed formats: JPG, PNG, GIF.`;
     }
 
     return null;
 }
-

@@ -28,7 +28,11 @@ import { Input } from "@/ui/components/input";
 import { Button } from "@/ui/components/button";
 import axios from "axios";
 import { PhoneField } from "@/ui/components/phone-field";
-
+import {
+  emailFormatter,
+  personNameFormatter
+} from "@/ui/input-formatters/identity-formatters";
+import { digitsOnlyFormatter, lengthLimitingFormatter, lettersOnlyFormatter } from "@/ui/input-formatters";
 
 export default function FacilitiesPage() {
   const storeRef = useRef<FacilitiesStore | null>(null);
@@ -180,25 +184,25 @@ function FacilityForm() {
 
               {/* Upload Button */}
               <div className="flex items-center gap-19">
-              <Button
-                type="button"
-                // className="w-full"
-                onClick={() => document.getElementById("logo-input")?.click()}
-                disabled={hasLogo || store.submitState.isLoading}
-              >
-                Choose Logo
-              </Button>
+                <Button
+                  type="button"
+                  // className="w-full"
+                  onClick={() => document.getElementById("logo-input")?.click()}
+                  disabled={hasLogo || store.submitState.isLoading}
+                >
+                  Choose Logo
+                </Button>
 
-              {/* Change Button */}
-              <Button
-                type="button"
-                // className="w-full"
-                // onClick={() => document.getElementById('logo-input')?.click()}
-                onClick={handleUploadLogo}
-                disabled={!hasLogo || store.submitState.isLoading}
-              >
-                Upload Logo
-              </Button>
+                {/* Change Button */}
+                <Button
+                  type="button"
+                  // className="w-full"
+                  // onClick={() => document.getElementById('logo-input')?.click()}
+                  onClick={handleUploadLogo}
+                  disabled={!hasLogo || store.submitState.isLoading}
+                >
+                  Upload Logo
+                </Button>
               </div>
 
               {/* Remove Button */}
@@ -277,7 +281,8 @@ function FacilityForm() {
                   required
                   field={store.facilityName}
                   placeholder="Enter facility name"
-                  onlyAlphabets
+                  //   onlyAlphabets
+                  inputFormatters={[personNameFormatter()]}
                   className="col-span-6"
                 />
 
@@ -308,31 +313,25 @@ function FacilityForm() {
             </DetailPanelHeader>
             <DetailPanelContent className="p-6">
               <div className="grid grid-cols-12 gap-6">
-                <TextField 
-                                    label="Contact Number" 
-                                    field={store.contactNumber} 
-                                    placeholder="Enter contact number" 
-                                    className="col-span-4" 
-                                      onlyNumbers
-                                         maxDigits={10} 
-                                />
-
-                                  <PhoneField
-                    id="input-phone"
-                    placeholder="Enter mobile number"
-                    className="col-span-4"
-                    required={true}
-                    label="Phone"
-                    // field={store.formState.phone}
-                        field={store.contactNumber} 
+                <PhoneField
+                  id="input-phone"
+                  placeholder="Enter mobile number"
+                  className="col-span-4"
+                  required={true}
+                  label="Contact Number"
+                  field={store.contactNumber}
+                     inputFormatters={[lengthLimitingFormatter(10)]}
                 />
-            
+
                 <TextField
+                  id="input-email"
                   label="Email"
                   field={store.email}
-                  type="email"
+                  type="text"
                   placeholder="Enter email address"
                   className="col-span-4"
+                  autoComplete="new-email"
+                  inputFormatters={[emailFormatter()]}
                 />
 
                 <TextField
@@ -372,7 +371,9 @@ function FacilityForm() {
                   field={store.city}
                   placeholder="Enter city"
                   className="col-span-3"
-                  onlyAlphabets
+              
+                  inputFormatters={[lettersOnlyFormatter()]}
+                //    inputFormatters={[lettersOnlyFormatter()]}
                 />
 
                 <TextField
@@ -381,7 +382,7 @@ function FacilityForm() {
                   field={store.state}
                   placeholder="Enter state"
                   className="col-span-3"
-                  onlyAlphabets
+                   inputFormatters={[lettersOnlyFormatter()]}
                 />
 
                 <TextField
@@ -390,8 +391,8 @@ function FacilityForm() {
                   field={store.pincode}
                   placeholder="Enter pincode"
                   className="col-span-3"
-                  onlyNumbers
-                  maxDigits={6}
+               inputFormatters={[digitsOnlyFormatter(),lengthLimitingFormatter(6)]}
+                //   maxDigits={6}
                 />
 
                 <TextField
@@ -400,7 +401,6 @@ function FacilityForm() {
                   field={store.country}
                   placeholder="Enter country"
                   className="col-span-3"
-                  onlyAlphabets
                 />
               </div>
             </DetailPanelContent>
