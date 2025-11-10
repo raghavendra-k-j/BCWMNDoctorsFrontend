@@ -10,7 +10,7 @@ import { TextField } from "@/ui/components/text-field";
 import { TextAreaField } from "@/ui/components/textarea-field/textarea-field";
 import { ImageCropperDialog } from "@/features/shared/components/image-cropper/image-cropper-dialog";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
-import { UserRoundCog } from "lucide-react";
+import { UserRoundCog, ImageIcon } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router-dom";
@@ -26,13 +26,15 @@ import {
 } from "@/features/shared/components/card/detail-panel-card";
 import { Input } from "@/ui/components/input";
 import { Button } from "@/ui/components/button";
-import axios from "axios";
 import { PhoneField } from "@/ui/components/phone-field";
 import {
   emailFormatter,
   personNameFormatter
 } from "@/ui/input-formatters/identity-formatters";
 import { digitsOnlyFormatter, lengthLimitingFormatter, lettersOnlyFormatter } from "@/ui/input-formatters";
+import { formatFileSize } from "@/core/utils/file-size-fmt";
+import { ImageUploadPreview } from "./picture-upload";
+import axios from "axios";
 
 export default function FacilitiesPage() {
   const storeRef = useRef<FacilitiesStore | null>(null);
@@ -127,37 +129,67 @@ function FacilityForm() {
   const store = useFacilitiesStore();
 
   const [cropperOpen, setCropperOpen] = useState(false);
+  
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [croppedImageUrl, setCroppedImageUrl] = useState<string | null>(null);
   const [showRemoveLogoDialog, setShowRemoveLogoDialog] = useState(false);
+  const [isDragActive, setIsDragActive] = useState(false);
 
   const handleRemoveLogo = () => {
-    setCroppedImageUrl(null);
-    store.setFacilityLogo(null);
+    store.removeFacilityLogo();
     setShowRemoveLogoDialog(false);
   };
 
-  // Check if logo exists
-  const hasLogo = croppedImageUrl !== null || store.facilityLogo !== null;
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  //   const handleUploadLogo = async () => {
-  //     if (!selectedFile) return;
-  //     const formData = new FormData();
-  //     formData.append("file", selectedFile);
+    if (file.size > store.maxLogoSize) {
+      alert(`Logo file size should not exceed ${formatFileSize(store.maxLogoSize)}.`);
+      e.target.value = "";
+      return;
+    }
 
-  //     try {
-  //         await axios.post(`http://localhost:8080/facilities/${store.facilityId}/logo`, formData, {
-  //             headers: { 'Content-Type': 'multipart/form-data' },
-  //         });
-  //         alert("Logo uploaded successfully!");
-  //     } catch (error) {
-  //         alert("Failed to upload logo.");
-  //     }
-  // };
-
-  const handleUploadLogo = () => {
-    axios.post("http://localhost:8080/facilities/{id}/logo", croppedImageUrl);
+    setSelectedFile(file);
+    setCropperOpen(true);
+    e.target.value = "";
   };
+
+  const handleLogoClick = () => {
+    document.getElementById("logo-input")?.click();
+    axios.post("http://localhost:8080/facilities/{id}/logo",selectedFile);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragActive(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragActive(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragActive(false);
+
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please upload an image file.");
+      return;
+    }
+
+    if (file.size > store.maxLogoSize) {
+      alert(`Logo file size should not exceed ${formatFileSize(store.maxLogoSize)}.`);
+      return;
+    }
+
+    setSelectedFile(file);
+    setCropperOpen(true);
+  };
+
   return (
     <>
       <div className="grid grid-cols-12 gap-6 p-4">
@@ -168,92 +200,75 @@ function FacilityForm() {
               <DetailPanelTitle>Facility Logo</DetailPanelTitle>
             </DetailPanelHeader>
 
-            <DetailPanelContent className="flex flex-col gap-4 items-center p-4">
-              {/* Logo Preview */}
-              <div className="w-32 h-32 bg-gray-100 border border-gray-300 rounded-md flex items-center justify-center overflow-hidden">
-                {croppedImageUrl ? (
-                  <img
-                    src={croppedImageUrl}
-                    alt="Logo"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="text-gray-500 text-xs">Logo</span>
-                )}
-              </div>
+            <DetailPanelContent 
+              className={`flex flex-col gap-4 justify-center items-center p-4 ${isDragActive ? 'border-primary' : ''}`}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              <Observer>
+                {() => {
+                  if (store.hasLogo) {
+                    return (
+                      <div className="flex flex-col size-full gap-4 items-center">
+                        <ImageUploadPreview
+                          src={store.currentFacilityLogo}
+                          alt="Facility Logo"
+                          className="h-64 w-full object-cover rounded-lg cursor-pointer"
+                          onClick={handleLogoClick}
+                        />
+                        <div className="flex flex-row gap-2 ">
+                          <Button
+                            type="button"
+                            variant="destructive-outline"
+                            onClick={() => setShowRemoveLogoDialog(true)}
+                            disabled={store.submitState.isLoading}
+                          >
+                            Remove Logo
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleLogoClick}
+                            disabled={store.submitState.isLoading}
+                          >
+                         Change logo
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  } else {
+                    return (
+                      <div 
+                        className="cursor-pointer size-full flex flex-col gap-2 items-center justify-center border-2 border-dashed border-default rounded-lg text-center p-5"
+                        onClick={handleLogoClick}
+                      >
+                        <ImageIcon className="text-tertiary size-12 mb-1" />
+                        <div className="text-sm font-semibold text-secondary mb-0.5">
+                          Choose facility logo
+                        </div>
+                        <div className="text-xs text-tertiary mb-0.5">
+                          Drag and drop or click to browse
+                        </div>
+                        <div className="text-xs text-tertiary uppercase">
+                          {store.allowedLogoExtensions.join(", ")} • Max {formatFileSize(store.maxLogoSize)}
+                        </div>
+                      </div>
+                    );
+                  }
+                }}
+              </Observer>
 
-              {/* Upload Button */}
-              <div className="flex items-center gap-19">
-                <Button
-                  type="button"
-                   variant="outline" 
-                  // className="w-full"
-                  onClick={() => document.getElementById("logo-input")?.click()}
-                  disabled={hasLogo || store.submitState.isLoading}
-                >
-                  Choose Logo
-                </Button>
-
-                {/* Change Button */}
-                <Button
-                  type="button"
-                   variant="outline" 
-                  // className="w-full"
-                  // onClick={() => document.getElementById('logo-input')?.click()}
-                  onClick={handleUploadLogo}
-                  disabled={!hasLogo || store.submitState.isLoading}
-                >
-                  Upload Logo
-                </Button>
-              </div>
-
-              {/* Remove Button */}
-              <Button
-                type="button"
-                // variant="destructive"
-                variant="outline" 
-                className="w-full"
-                onClick={() => setShowRemoveLogoDialog(true)}
-                disabled={!hasLogo || store.submitState.isLoading}
-              >
-                Remove Logo
-              </Button>
-
-              {/* Hidden Input */}
               <Input
                 id="logo-input"
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-
-                  // Validate file size (5MB limit)
-                  if (file.size > 5 * 1024 * 1024) {
-                    // store.submitState.setError(  "Logo file size should not exceed 5MB." );
-                    // Reset input value
-                    e.target.value = "";
-                    return;
-                  }
-
-                  setSelectedFile(file);
-                  setCropperOpen(true);
-                  // Reset input value to allow selecting the same file again
-                  e.target.value = "";
-                }}
+                onChange={handleFileInputChange}
               />
-
-              {/* File Guidelines */}
-              <p className="text-xs text-gray-500 text-center">
-                Max file size: <b>5MB</b>
-                <br />
-                Allowed formats: <b>JPG,JPEG,PNG, </b>
-              </p>
             </DetailPanelContent>
           </DetailPanelCard>
 
-          {/* Cropper Dialog */}
           <ImageCropperDialog
             open={cropperOpen}
             onOpenChange={setCropperOpen}
@@ -263,9 +278,7 @@ function FacilityForm() {
               const file = new File([blob], "cropped-logo.jpg", {
                 type: "image/jpeg"
               });
-              const url = URL.createObjectURL(blob);
-              setCroppedImageUrl(url);
-              store.setFacilityLogo({ 0: file, length: 1 } as any);
+              store.handleFileSelect(file);
             }}
           />
         </div>
@@ -284,7 +297,6 @@ function FacilityForm() {
                   required
                   field={store.facilityName}
                   placeholder="Enter facility name"
-                  //   onlyAlphabets
                   inputFormatters={[personNameFormatter()]}
                   className="col-span-6"
                 />
@@ -323,7 +335,7 @@ function FacilityForm() {
                   required={true}
                   label="Contact Number"
                   field={store.contactNumber}
-                     inputFormatters={[lengthLimitingFormatter(10)]}
+                  inputFormatters={[lengthLimitingFormatter(10)]}
                 />
 
                 <TextField
@@ -374,9 +386,7 @@ function FacilityForm() {
                   field={store.city}
                   placeholder="Enter city"
                   className="col-span-3"
-              
                   inputFormatters={[lettersOnlyFormatter()]}
-                //    inputFormatters={[lettersOnlyFormatter()]}
                 />
 
                 <TextField
@@ -385,7 +395,7 @@ function FacilityForm() {
                   field={store.state}
                   placeholder="Enter state"
                   className="col-span-3"
-                   inputFormatters={[lettersOnlyFormatter()]}
+                  inputFormatters={[lettersOnlyFormatter()]}
                 />
 
                 <TextField
@@ -394,8 +404,7 @@ function FacilityForm() {
                   field={store.pincode}
                   placeholder="Enter pincode"
                   className="col-span-3"
-               inputFormatters={[digitsOnlyFormatter(),lengthLimitingFormatter(6)]}
-                //   maxDigits={6}
+                  inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(6)]}
                 />
 
                 <TextField
