@@ -210,9 +210,6 @@ function PermissionBasedMenu({ sessionRole, t }: { sessionRole: any; t: TFunctio
                     </>
                 )}
 
-            {/* My Profile Section */}
-            <NavSeparator />
-            <NavLinkItem to={adminMyProfileRoute} label={t('menu_my_profile')} icon={User} />
         </MenuContainer>
     );
 }

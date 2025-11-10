@@ -1,10 +1,8 @@
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { useRef } from "react";
-import DoctorAvailabilityPage from "../../doctor-availability/page";
+import DoctorUnavailabilityPage from "../../user-details/unavailability/page";
 import { StaffUnavailabilityContext } from "./context";
 import { StaffUnavailabilityStore } from "./store";
-import { DoctorUnavailability } from "@/domain/availability/models/doctor-unavailability";
-import DoctorUnavailabilityPage from "../../user-details/unavailability/page";
-import type { StaffId } from "@/domain/common/types/staff-id";
 
 export default function StaffUnavailabilityView() {
     const storeRef = useRef<StaffUnavailabilityStore | null>(null);

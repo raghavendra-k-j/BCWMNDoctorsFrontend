@@ -148,7 +148,7 @@ function PatientListItem({ patient, store, isLast }: { patient: PatientLookupIte
 
                         {patient.address && (
                             <div>
-                                <span className="line-clamp-3 break-words">{patient.address}</span>
+                                <span className="line-clamp-3 wrap-break-word">{patient.address}</span>
                             </div>
                         )}
                     </div>
