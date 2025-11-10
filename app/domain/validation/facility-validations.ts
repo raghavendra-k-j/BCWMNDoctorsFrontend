@@ -1,6 +1,6 @@
 import { formatTemplate } from "./format-template";
 
-
+import { validateEmail } from './email-validation';
 
 export function validateFacilityName({
     value,
@@ -209,7 +209,7 @@ export function validateContactNumber({
     label = "Contact Number",
     required = false,
     requiredError = '{label} is required',
-    invalidFormatError = '{label} must be a valid contact number (10-15 characters, digits, +, -, spaces)'
+    invalidFormatError = '{label} must be a valid contact number (10  digits)'
 }: {
     value: string;
     label?: string;
@@ -252,29 +252,41 @@ export function validateWebsite({
     return null;
 }
 
+// ✅ Reusing validateEmail from email-validation
 export function validateFacilityEmail({
     value,
     label = "Email",
-    required = false,
-    requiredError = '{label} is required',
-    invalidFormatError = '{label} must be a valid email address'
+    required = false
 }: {
     value: string;
     label?: string;
     required?: boolean;
-    requiredError?: string;
-    invalidFormatError?: string;
 }): string | null {
-    const trimmed = value.trim();
-
-    if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
-    if (!required && trimmed.length === 0) return null;
-
-    const emailRegex = /^\S+@\S+$/i;
-    if (!emailRegex.test(trimmed)) return formatTemplate(invalidFormatError, { label });
-
-    return null;
+    return validateEmail({ value, required, label });
 }
+// export function validateFacilityEmail({
+//     value,
+//     label = "Email",
+//     required = false,
+//     requiredError = '{label} is required',
+//     invalidFormatError = '{label} must be a valid email address'
+// }: {
+//     value: string;
+//     label?: string;
+//     required?: boolean;
+//     requiredError?: string;
+//     invalidFormatError?: string;
+// }): string | null {
+//     const trimmed = value.trim();
+
+//     if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
+//     if (!required && trimmed.length === 0) return null;
+
+//     const emailRegex = /^\S+@\S+$/i;
+//     if (!emailRegex.test(trimmed)) return formatTemplate(invalidFormatError, { label });
+
+//     return null;
+// }
 
 export function validateStatus({
     value,
@@ -351,3 +363,4 @@ export function validateFacilityLogo({
 
     return null;
 }
+
