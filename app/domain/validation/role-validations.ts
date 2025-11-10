@@ -18,7 +18,6 @@ export function buildRoleNameValidator() {
 
 export function buildRoleDescriptionValidator() {
     return composeRules([
-        required("Role description is required"),
         max(ROLE_DESCRIPTION_MAX_LENGTH, `Role description must be at most {{max}} characters`),
     ]);
 }

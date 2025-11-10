@@ -83,7 +83,7 @@ function ActionDialogHeader({ className, ...props }: React.ComponentProps<"div">
     <div
       data-slot="action-dialog-header"
       className={cn(
-        "flex flex-row space-y-1.5 px-4 py-2 items-center justify-between border-b border-default",
+        "flex flex-row space-y-1.5 px-4 py-2 min-h-12 items-center justify-between border-b border-default",
         className
       )}
       {...props}

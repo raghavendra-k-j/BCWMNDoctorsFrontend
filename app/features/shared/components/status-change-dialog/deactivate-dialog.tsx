@@ -1,150 +1,182 @@
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import type { ResEither } from "@/core/utils/res-either";
-import { CANCEL_REASON_MAX_LENGTH, CANCEL_REASON_MIN_LENGTH } from "@/domain/common/const/consulation-const";
-import { adminNamespace, commonNamespace } from "@/i18n/namespaces";
+import { required } from "@/core/validation/common";
+import { max, min } from '@/core/validation/string';
+import { composeRules } from '@/core/validation/validator';
+import { DEACTIVATE_REASON_MAX_LENGTH, DEACTIVATE_REASON_MIN_LENGTH } from "@/domain/common/const/common-entity-const";
 import { Button } from "@/ui/components/button";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/ui/components/dialog";
-import {
-    Field,
-    FieldContent,
-    FieldDescription,
-    FieldError,
-    FieldLabel,
-    FieldReqMark,
-} from "@/ui/components/field";
-import { Textarea } from "@/ui/components/textarea";
-import { zodResolver } from "@hookform/resolvers/zod";
-import type { ReactNode } from "react";
-import { useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
-import { z } from "zod";
+import { ActionDialog, ActionDialogBody, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
+import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
+import { toast } from "@/ui/components/toast";
+import type { FieldState } from "@/ui/forms/field-state";
+import { FieldsController } from "@/ui/forms/fields-controller";
+import { DataState } from "@/ui/utils/data-state";
+import { runInAction } from "mobx";
+import { Observer } from "mobx-react-lite";
+import { createContext, useContext, useRef, type ReactNode } from "react";
 
+//region Context and Hooks
+export const DeactivateDialogContext = createContext<DeactivateDialogStore | null>(null);
+export function useDeactivateDialogStore() {
+    const store = useContext(DeactivateDialogContext);
+    if (!store) {
+        throw new Error("useDeactivateDialogStore must be used within a DeactivateDialogContext.Provider");
+    }
+    return store;
+}
+
+
+//region Types
 export type DeactivateDialogProps = {
     title: ReactNode;
-    description: ReactNode;
     onConfirm: (reason: string) => Promise<ResEither<AppError, void>>;
     onCancel: () => void;
     successMessage: ReactNode;
-};
+    onSuccess: () => void;
+}
 
+
+//region Validations
+export function buildUsernameValidator() {
+    return composeRules([
+        required('Deactivate reason is required'),
+        min(DEACTIVATE_REASON_MIN_LENGTH, `Reason must be at least {{min}} characters`),
+        max(DEACTIVATE_REASON_MAX_LENGTH, `Reason must be at most {{max}} characters`),
+    ]);
+}
+
+
+//region Store
+export class DeactivateDialogStore {
+
+    // Props
+    title: ReactNode;
+    onConfirm: (reason: string) => Promise<ResEither<AppError, void>>;
+    onCancel: () => void;
+    successMessage: ReactNode;
+    onSuccess: () => void;
+
+    // Form
+    readonly form = new FieldsController();
+    reason!: FieldState<string>;
+    submitState: DataState<void> = DataState.init();
+
+    constructor({
+        title,
+        onConfirm,
+        onCancel,
+        successMessage,
+        onSuccess,
+    }: DeactivateDialogProps) {
+        this.title = title;
+        this.onConfirm = onConfirm;
+        this.onCancel = onCancel;
+        this.successMessage = successMessage;
+        this.onSuccess = onSuccess;
+
+        this.reason = this.form.field<string>("reason", "", {
+            validator: buildUsernameValidator(),
+        });
+    }
+
+
+    //region Save Logic
+    async submitForm(): Promise<void> {
+        const isValid = this.form.validateForm();
+        if (!isValid) {
+            toast.error("Please fix the errors in the form.");
+            return;
+        }
+        const reasonValue = this.reason.value;
+        try {
+            runInAction(() => {
+                this.submitState = DataState.loading();
+            });
+            const res = await this.onConfirm(reasonValue);
+            runInAction(() => {
+                this.submitState = DataState.data(undefined);
+            });
+            toast.success(this.successMessage);
+            this.onSuccess();
+        }
+        catch (error) {
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.submitState = DataState.error(appError);
+            });
+        }
+    }
+}
+
+
+//region Component
 export function DeactivateDialog({
     title,
-    description,
     onConfirm,
     onCancel,
     successMessage,
+    onSuccess,
 }: DeactivateDialogProps) {
-    const { t } = useTranslation([commonNamespace, adminNamespace]);
-
-    const formSchema = z.object({
-        reason: z
-            .string()
-            .min(
-                CANCEL_REASON_MIN_LENGTH,
-                t("deactivate_reason_too_short", { min: CANCEL_REASON_MIN_LENGTH })
-            )
-            .max(
-                CANCEL_REASON_MAX_LENGTH,
-                t("deactivate_reason_too_long", { max: CANCEL_REASON_MAX_LENGTH })
-            )
-            .refine((val) => val.trim().length > 0, {
-                message: t("deactivate_reason_required"),
-            }),
-    });
-
-    type FormValues = z.infer<typeof formSchema>;
-
-    const {
-        register,
-        handleSubmit,
-        formState: { errors, isSubmitting },
-    } = useForm<FormValues>({
-        resolver: zodResolver(formSchema),
-        defaultValues: {
-            reason: "",
-        },
-        mode: "onBlur",
-    });
-
-    const onSubmit = async (data: FormValues) => {
-        try {
-            await onConfirm(data.reason);
-            toast.success(successMessage);
-            onCancel();
-        } catch (err) {
-            const appError = AppError.fromAny(err);
-            toast.error(appError.message, { description: appError.description });
-        }
-    };
-
+    const storeRef = useRef<DeactivateDialogStore | null>(null);
+    if (!storeRef.current) {
+        storeRef.current = new DeactivateDialogStore({
+            title,
+            onConfirm,
+            onCancel,
+            successMessage,
+            onSuccess,
+        });
+    }
+    const store = storeRef.current;
     return (
-        <Dialog open={true} onOpenChange={(isOpen) => !isOpen && onCancel()}>
-            <DialogContent>
-                <form onSubmit={handleSubmit(onSubmit)}>
-                    <DialogHeader>
-                        <DialogTitle>{title}</DialogTitle>
-                        <DialogDescription>{description}</DialogDescription>
-                    </DialogHeader>
+        <DeactivateDialogContext.Provider value={store}>
+            <ActionDialog open={true} onOpenChange={(isOpen) => !isOpen && onCancel()}>
+                <ActionDialogContent>
 
-                    <div className="my-4">
-                        <Field
-                            data-invalid={!!errors.reason}
-                            data-disabled={isSubmitting}
-                            orientation="vertical"
-                        >
-                            <FieldLabel htmlFor="reason">
-                                {t("deactivate_reason_label")}
-                                <FieldReqMark />
-                            </FieldLabel>
+                    {/* Header */}
+                    <ActionDialogHeader>
+                        <ActionDialogTitle>{title}</ActionDialogTitle>
+                    </ActionDialogHeader>
 
-                            <FieldContent>
-                                <FieldDescription>
-                                    {t("deactivate_reason_description")}
-                                </FieldDescription>
+                    {/* Content */}
+                    <ActionDialogBody className="p-6">
+                        <TextareaFormField
+                            rows={3}
+                            id="input-deactivate-reason"
+                            label="Reason for Deactivation"
+                            placeholder="Enter reason..."
+                            field={store.reason}
+                        />
+                    </ActionDialogBody>
 
-                                <Textarea
-                                    id="reason"
-                                    rows={3}
-                                    placeholder={t("deactivate_reason_placeholder")}
-                                    aria-invalid={errors.reason ? "true" : "false"}
-                                    disabled={isSubmitting}
-                                    {...register("reason")}
-                                />
-                                <FieldError errors={errors.reason ? [errors.reason] : []} />
-                            </FieldContent>
-                        </Field>
-                    </div>
 
                     {/* Footer */}
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={onCancel}
-                            disabled={isSubmitting}
-                        >
-                            {t("cancel", { ns: commonNamespace })}
-                        </Button>
-                        <Button
-                            type="submit"
-                            loading={isSubmitting}
-                            variant="destructive"
-                            disabled={isSubmitting}
-                        >
-                            {t("deactivate", { ns: commonNamespace })}
-                        </Button>
-                    </DialogFooter>
+                    <ActionDialogFooter>
 
-                </form>
-            </DialogContent>
-        </Dialog>
+                        {/* Cancel Button */}
+                        <Button
+                            onClick={() => onCancel()}
+                            variant={"outline"}
+                        >
+                            Cancel
+                        </Button>
+
+                        {/* Deactivate Button */}
+                        <Observer>
+                            {() => (<Button
+                                loading={store.submitState.isLoading}
+                                onClick={() => store.submitForm()}
+                                variant={"destructive"}
+                            >
+                                Deactivate
+                            </Button>)}
+                        </Observer>
+
+                    </ActionDialogFooter>
+
+                </ActionDialogContent>
+            </ActionDialog>
+        </DeactivateDialogContext.Provider>
     );
 }

@@ -5,7 +5,7 @@ import { SearchInput } from "@/ui/components/search-input";
 import { SelectList, SelectListItem } from "@/ui/components/select-list";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from 'react-i18next';
-import { useStaffListStore } from "./context";
+import { useStaffListStore } from "./store";
 
 export function SearchBar({ placeholder }: { placeholder?: string }) {
     const store = useStaffListStore();

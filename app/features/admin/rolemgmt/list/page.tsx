@@ -151,14 +151,14 @@ function RolesTable() {
                             icon: Edit,
                             onClick: () => store.openRoleUpsertModal({ roleId: role.id, })
                         },
-                        ...(role.isActive ? [
-                            {
-                                label: t('action_deactivate', { ns: commonNamespace }),
-                                icon: ToggleLeft,
-                                onClick: () => store.openDeactivateRoleModal(role.id),
-                                variant: "destructive" as const
-                            }
-                        ] : [])
+                        // ...(role.isActive ? [
+                        //     {
+                        //         label: t('action_deactivate', { ns: commonNamespace }),
+                        //         icon: ToggleLeft,
+                        //         onClick: () => store.openDeactivateRoleModal(role.id),
+                        //         variant: "destructive" as const
+                        //     }
+                        // ] : [])
                     ]}
                 />
             ),

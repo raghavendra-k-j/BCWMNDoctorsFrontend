@@ -1,19 +1,19 @@
 import { AppError } from "@/core/error/app-error";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
-import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
-import { staffMgmtNamespace } from "@/i18n/namespaces";
 import { formatStaffUsername } from "@/features/shared/utils/staff-id-fmt";
-import { Edit, Trash2, Eye, Power, PowerOff } from "lucide-react";
+import { staffMgmtNamespace } from "@/i18n/namespaces";
+import { Eye, PowerOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useTranslation } from 'react-i18next';
 import { StaffListRouteType } from "../../staffmgmt/route-type";
-import { useStaffListStore } from "./context";
+import { useStaffListStore } from "./store";
 
 export function StaffTableView() {
     const store = useStaffListStore();
@@ -109,35 +109,23 @@ export function StaffTableView() {
         const actionColumns: ColumnDef<StaffListItem>[] = [
             {
                 id: "actions",
-                headerRenderFn: () => t('common:actions'),
-                cellRenderFn: (user) => (
+                headerRenderFn: () => "Actions",
+                cellRenderFn: (staff) => (
                     <ActionCell
                         actions={[
                             {
-                                label: t('common:view'),
+                                label: "View",
                                 icon: Eye,
-                                onClick: () => {
-                                    store.navigateToStaffDetails(user.id);
-                                }
+                                onClick: () => { store.navigateToStaffDetails(staff.id) }
                             },
-                            ...(user.isActive ? [
+                            ...(staff.isActive ? [
                                 {
-                                    label: t('common:deactivate'),
+                                    label: "Deactivate",
                                     icon: PowerOff,
-                                    onClick: () => {
-                                        store.openChangeStatusModal({ staffItem: user, isActivating: false });
-                                    },
+                                    onClick: () => { store.openDeactivateModal({ staffItem: staff }); },
                                     variant: "destructive" as const
                                 }
-                            ] : [
-                                {
-                                    label: t('common:activate'),
-                                    icon: Power,
-                                    onClick: () => {
-                                        store.openChangeStatusModal({ staffItem: user, isActivating: true });
-                                    },
-                                }
-                            ])
+                            ] : [])
                         ]}
                     />
                 ),
