@@ -186,6 +186,7 @@ function FacilityForm() {
               <div className="flex items-center gap-19">
                 <Button
                   type="button"
+                   variant="outline" 
                   // className="w-full"
                   onClick={() => document.getElementById("logo-input")?.click()}
                   disabled={hasLogo || store.submitState.isLoading}
@@ -196,6 +197,7 @@ function FacilityForm() {
                 {/* Change Button */}
                 <Button
                   type="button"
+                   variant="outline" 
                   // className="w-full"
                   // onClick={() => document.getElementById('logo-input')?.click()}
                   onClick={handleUploadLogo}
@@ -208,7 +210,8 @@ function FacilityForm() {
               {/* Remove Button */}
               <Button
                 type="button"
-                variant="destructive"
+                // variant="destructive"
+                variant="outline" 
                 className="w-full"
                 onClick={() => setShowRemoveLogoDialog(true)}
                 disabled={!hasLogo || store.submitState.isLoading}
@@ -245,7 +248,7 @@ function FacilityForm() {
               <p className="text-xs text-gray-500 text-center">
                 Max file size: <b>5MB</b>
                 <br />
-                Allowed formats: <b>JPG, PNG, GIF</b>
+                Allowed formats: <b>JPG,JPEG,PNG, </b>
               </p>
             </DetailPanelContent>
           </DetailPanelCard>
