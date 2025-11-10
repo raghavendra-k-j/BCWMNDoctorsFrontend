@@ -27,6 +27,7 @@ import {
 import { Input } from "@/ui/components/input";
 import { Button } from "@/ui/components/button";
 import axios from "axios";
+import { PhoneField } from "@/ui/components/phone-field";
 
 
 export default function FacilitiesPage() {
@@ -223,9 +224,7 @@ function FacilityForm() {
 
                   // Validate file size (5MB limit)
                   if (file.size > 5 * 1024 * 1024) {
-                    store.submitState.setError(
-                      "Logo file size should not exceed 5MB."
-                    );
+                    // store.submitState.setError(  "Logo file size should not exceed 5MB." );
                     // Reset input value
                     e.target.value = "";
                     return;
@@ -317,6 +316,16 @@ function FacilityForm() {
                                       onlyNumbers
                                          maxDigits={10} 
                                 />
+
+                                  <PhoneField
+                    id="input-phone"
+                    placeholder="Enter mobile number"
+                    className="col-span-4"
+                    required={true}
+                    label="Phone"
+                    // field={store.formState.phone}
+                        field={store.contactNumber} 
+                />
             
                 <TextField
                   label="Email"
