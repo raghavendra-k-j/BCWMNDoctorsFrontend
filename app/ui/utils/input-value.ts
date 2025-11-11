@@ -6,6 +6,7 @@ export class InputValue<T> {
     value: T;
     error?: string;
     validator?: ValidatorFn<T>;
+    // isDirty: boolean;
 
     constructor(initialValue: T, options?: InputValueOptions<T>) {
         this.value = initialValue;
