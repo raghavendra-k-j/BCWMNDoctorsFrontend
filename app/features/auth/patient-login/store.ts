@@ -7,6 +7,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { SessionStore } from "../../session/store";
+import { facilityConfig } from "@/core/config/facility-config";
 
 
 
@@ -61,7 +62,12 @@ export class PatientLoginStore {
             runInAction(() => {
                 this.loginState = DataState.loading();
             });
-            const req = new LoginReq({ identifier: this.identifier, password: this.password });
+            const req = new LoginReq({
+                identifier: this.identifier,
+                password: this.password,
+                facilityId: facilityConfig.facilityId,
+                branchId: facilityConfig.branchId
+            });
             const result = (await login(req)).getOrThrow();
             this.sessionStore.updateSession({
                 currentUser: result.currentUser,

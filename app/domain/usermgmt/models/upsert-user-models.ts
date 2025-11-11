@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const StaffUpsertReqSchema = z.object({
-    id: z.bigint().nullable(),
+    id: z.number().nullable(),
     username: z.string().transform(val => val.trim()),
     firstName: z.string().transform(val => val.trim()),
     lastName: z.string().nullable().transform(val => val?.trim()),

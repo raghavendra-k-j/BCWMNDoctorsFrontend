@@ -1,5 +1,5 @@
 import { Outlet } from "react-router";
 
-export default function UsersRouteShell() {
+export default function PatientsLayout() {
     return (<Outlet />);
 }

@@ -3,6 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import type { UpdateActivatableReq } from "@/domain/common/models/update-activable-req";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { createStaffEndpoint, getStaffDetailByIdEndpoint, queryStaffsEndpoint, updateDigitalSignatureEndpoint, updateProfilePictureEndpoint, updateRegistrationCertificateEndpoint, updateStaffEndpoint, updateStaffStatusEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
@@ -12,7 +13,6 @@ import type { StaffListItem } from "../models/staff-list-item";
 import { StaffListItemSchema } from "../models/staff-list-item";
 import type { UploadStaffPictureReq, UploadStaffRegistrationCertificateReq, UploadStaffSignatureReq } from "../models/upsert-staff-media";
 import type { StaffUpsertReq } from "../models/upsert-user-models";
-import type { StaffId } from "@/domain/common/types/staff-id";
 
 export async function queryStaffs(req: QueryStaffsReq): Promise<ResEither<AppError, PagedRes<StaffListItem>>> {
     try {

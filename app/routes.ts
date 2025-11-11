@@ -8,7 +8,7 @@ const siteRoutes = [
 
 // Auth routes
 const authRoutes = [
-    route("admin-login", "./features/auth/admin-login/page.tsx"),
+    route("admin-login", "./features/auth/staff-login/page.tsx"),
     route("patient-login", "./features/auth/patient-login/page.tsx"),
     route("forgot-password", "./features/auth/forgot-password/page.tsx"),
     route("reset-password", "./features/auth/reset-password/page.tsx"),
@@ -45,7 +45,7 @@ const adminDashboardRoutes = [
 
 const adminStaffManagementRoutes = [
     // route("roles", "./features/admin/rolemgmt/page.tsx", { id: "roles" }),
-     route("roles", "./features/admin/rolemgmt/layout.tsx", {
+    route("roles", "./features/admin/rolemgmt/layout.tsx", {
         id: "rolemgmt-layout",
     }, [
         index("./features/admin/rolemgmt/list/page.tsx", {
@@ -70,7 +70,7 @@ const adminStaffManagementRoutes = [
             route("calendar", "./features/admin/staffmgmt/calendar/view.tsx", { id: "staff-calendar" }),
         ]),
     ]),
-    
+
     route("doctors", "./features/admin/staffmgmt/layout.tsx", {
         id: "doctors-shell",
     }, [
@@ -87,12 +87,22 @@ const adminStaffManagementRoutes = [
 
 
 const adminPatientRoutes = [
-    route("upsertpatient", "./features/admin/upsert-patient/page.tsx"),
+    route("patients", "./features/admin/patientmgmt/layout.tsx", {
+        id: "patientmgmt-layout",
+    }, [
+        index("./features/admin/patientmgmt/list/page.tsx", {
+            id: "patients-list"
+        }),
+    ]),
+    route("new-patient", "./features/admin/patientmgmt/new/page.tsx", {
+        id: "new-patient"
+    }),
+
     route("patients", "./features/admin/patient-list/page.tsx"),
-    route("new-patient", "./features/admin/new-patient/page.tsx"),
+    // route("new-patient", "./features/admin/new-patient/page.tsx"),
 
     //-- for lock screen
-    route("lock", "./features//lock/page.tsx"), 
+    route("lock", "./features//lock/page.tsx"),
 
     route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
         // index("./features/admin/patient-detail/profile/redirect-patient.tsx"),

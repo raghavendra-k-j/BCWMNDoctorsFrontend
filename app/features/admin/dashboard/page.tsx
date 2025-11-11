@@ -30,5 +30,10 @@ function PageInner() {
     else if (roleType.isDoctor) {
         return (<TempDoctorDashboard />);
     }
-    return null;
+    return (<TodoFrontdesk />);
+}
+
+
+function TodoFrontdesk() {
+    return (<div>TODO: Frontdesk Dashboard</div>);
 }

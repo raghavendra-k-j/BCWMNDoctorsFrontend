@@ -15,6 +15,6 @@ export const getStaffDetailByIdEndpoint = (id: StaffId) => `dev/api/staff/${id}`
 export const createStaffEndpoint = 'dev/api/staff';
 export const updateStaffEndpoint = (id: StaffId) => `dev/api/staff/${id}/update`;
 export const updateStaffStatusEndpoint = (id: number) => `dev/api/staff/${id}/update-status`;
-export const updateProfilePictureEndpoint = (id: number) => `dev/api/staff/${id}/update-profile-picture`;
-export const updateRegistrationCertificateEndpoint = (id: number) => `dev/api/staff/${id}/update-registration-certificate`;
-export const updateDigitalSignatureEndpoint = (id: number) => `dev/api/staff/${id}/update-digital-signature`;
+export const updateProfilePictureEndpoint = (id: StaffId) => `dev/api/staff/${id}/update-profile-picture`;
+export const updateRegistrationCertificateEndpoint = (id: StaffId) => `dev/api/staff/${id}/update-registration-certificate`;
+export const updateDigitalSignatureEndpoint = (id: StaffId) => `dev/api/staff/${id}/update-digital-signature`;
