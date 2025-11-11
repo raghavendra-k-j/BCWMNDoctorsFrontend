@@ -1,4 +1,4 @@
 // Facility management endpoints
-export const getFacilityByIdEndpoint = (id: number) => `dev/api/facilities/${id}`;
-export const updateFacilityEndpoint = 'dev/api/facilities';
+export const getCurrentFacilityEndpoint = 'dev/api/facilities/current';
+export const updateFacilityEndpoint = (id: number) => `dev/api/facilities/${id}/update`;
 export const updateFacilityLogoEndpoint = (id: number) => `dev/api/facilities/${id}/logo`;

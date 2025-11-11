@@ -1,7 +1,9 @@
+import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
 import { validateInputValues, hasInputValueErrors } from "@/ui/utils/input-value-utils";
 import { makeObservable, observable, computed, runInAction } from "mobx";
+import { AppError } from "@/core/error/app-error";
 import {
     validateFacilityName,
     validateFacilityType,
@@ -13,48 +15,33 @@ import {
     validateContactNumber,
     validateWebsite,
     validateFacilityEmail,
-    validateStatus,
-    validateInactiveReason,
 } from "@/domain/validation/facility-validations";
 import { FacilityType } from "@/domain/common/models/facilitytypes";
 import { LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS, LOGO_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/facility-const";
-import { updateFacility, uploadFacilityLogo } from "./api/facility-service";
-import type { FacilityUpsertReq } from "./facility-model";
+import { getCurrentFacility, updateFacility, uploadFacilityLogo } from "./api/facility-service";
+import type { FacilityUpdateReq } from "./facility-model";
 
 // Helper function to construct server file URLs
 function serverFileUrl(path: string | null): string | null {
     if (!path) return null;
-    // If the path is already a complete URL, return it as-is
     if (path.startsWith('http://') || path.startsWith('https://')) {
         return path;
     }
-    // Otherwise, construct the full URL using your API base
-    const baseUrl = 'http://localhost:8080'; // Adjust this to match your API base URL
+    const baseUrl = 'http://localhost:8080';
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
     return `${baseUrl}${cleanPath}`;
 }
 
 export class FacilitiesStore {
+    // Facility identification
+    facilityId: number | null = null;
+    facilityCode: string = "";
+
+    // Form fields
     facilityName = new InputValue("", { validator: (v) => validateFacilityName({ value: v }) });
     facilityType = new InputValue<FacilityType | null>(null, {
         validator: (v) => validateFacilityType({ value: v?.value })
     });
-
-    // Logo handling
-    selectedFacilityLogo: File | null = null;
-    isLogoRemoved: boolean = false;
-    existingLogoUrl: string | null = null;
-    
-    facilityId: number | null = 1; // TEMPORARY: Using dummy ID for testing. Replace with actual ID later.
-
-    get maxLogoSize(): number {
-        return LOGO_PICTURE_MAX_SIZE_IN_BYTES;
-    }
-
-    get allowedLogoExtensions(): string[] {
-        return LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS;
-    }
-
     addressLine1 = new InputValue("", { validator: (v) => validateAddressLine1({ value: v }) });
     addressLandmark = new InputValue("");
     city = new InputValue("", { validator: (v) => validateCity({ value: v }) });
@@ -64,16 +51,26 @@ export class FacilitiesStore {
     contactNumber = new InputValue("", { validator: (v) => validateContactNumber({ value: v }) });
     website = new InputValue("", { validator: (v) => validateWebsite({ value: v }) });
     email = new InputValue("", { validator: (v) => validateFacilityEmail({ value: v }) });
-    isActive = new InputValue("Active", { validator: (v) => validateStatus({ value: v }) });
-    inactiveReason = new InputValue("", { validator: (v) => this.isActive.value === "Inactive" ? validateInactiveReason({ value: v, required: true }) : null });
 
+    // Logo handling
+    existingLogoUrl: string | null = null;
+    logoUploadState: DataState<void> = DataState.init();
+
+    // States
+    loadState: DataState<void> = DataState.init();
     submitState: DataState<number> = DataState.init();
+
+    get maxLogoSize(): number {
+        return LOGO_PICTURE_MAX_SIZE_IN_BYTES;
+    }
+
+    get allowedLogoExtensions(): string[] {
+        return LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS;
+    }
 
     private initialValues: {
         facilityName: string;
         facilityType: FacilityType | null;
-        selectedFacilityLogo: File | null;
-        isLogoRemoved: boolean;
         addressLine1: string;
         addressLandmark: string;
         city: string;
@@ -83,8 +80,6 @@ export class FacilitiesStore {
         contactNumber: string;
         website: string;
         email: string;
-        isActive: string;
-        inactiveReason: string;
     } | null = null;
 
     private get allFields(): InputValue<any>[] {
@@ -99,17 +94,16 @@ export class FacilitiesStore {
             this.contactNumber,
             this.website,
             this.email,
-            this.isActive,
-            ...(this.isActive.value === "Inactive" ? [this.inactiveReason] : [])
         ];
     }
 
     constructor() {
         makeObservable(this, {
-            selectedFacilityLogo: observable.ref,
-            isLogoRemoved: observable,
-            existingLogoUrl: observable,
             facilityId: observable,
+            facilityCode: observable,
+            existingLogoUrl: observable,
+            logoUploadState: observable.ref,
+            loadState: observable.ref,
             submitState: observable.ref,
             isFormValid: computed,
             hasUnsavedChanges: computed,
@@ -117,15 +111,89 @@ export class FacilitiesStore {
             hasLogo: computed,
         });
 
-        setTimeout(() => this.captureInitialValues(), 0);
+        // Load facility data on initialization
+        this.loadFacilityData();
+    }
+
+    /**
+     * Load current facility data from API
+     */
+    async loadFacilityData() {
+        logger.info("=== Starting loadFacilityData ===");
+        
+        runInAction(() => {
+            this.loadState = DataState.loading();
+        });
+
+        try {
+            logger.info("Calling getCurrentFacility API...");
+            const result = await getCurrentFacility();
+
+            if (result.isError()) {
+                logger.error("Error loading facility data:", result.error);
+                runInAction(() => {
+                    this.loadState = DataState.error(result.error);
+                });
+                alert("Failed to load facility data. Please refresh the page.");
+                return;
+            }
+
+            const facility = result.data;
+            
+            if (!facility) {
+                logger.error("Facility data is undefined");
+                runInAction(() => {
+                    this.loadState = DataState.error(new AppError({
+                        message: "Facility Not Found",
+                        description: "Unable to load facility data. Please try again.",
+                        code: "FACILITY_NOT_FOUND"
+                    }));
+                });
+                alert("Failed to load facility data. Please refresh the page.");
+                return;
+            }
+            
+            logger.info("Facility data loaded successfully:", facility);
+            
+            runInAction(() => {
+                this.facilityId = facility.facilityId;
+                this.facilityCode = facility.facilityCode;
+
+                this.facilityName.value = facility.name;
+                this.facilityType.value = FacilityType.fromValue(facility.type);
+                this.addressLine1.value = facility.addressLine1;
+                this.addressLandmark.value = facility.addressLandmark || "";
+                this.city.value = facility.city;
+                this.state.value = facility.state;
+                this.pincode.value = facility.pincode;
+                this.country.value = facility.country;
+                this.contactNumber.value = facility.phone;
+                this.website.value = facility.website || "";
+                this.email.value = facility.email || "";
+                
+                this.existingLogoUrl = facility.logoUrl;
+                
+                this.loadState = DataState.data(undefined);
+                
+                logger.info("Form populated with values");
+                
+                this.captureInitialValues();
+            });
+            
+            logger.info("=== loadFacilityData completed successfully ===");
+        } catch (error) {
+            logger.error("Unexpected error loading facility data:", error);
+            runInAction(() => {
+                this.loadState = DataState.init();
+            });
+            alert("An unexpected error occurred. Please refresh the page.");
+        }
     }
 
     private captureInitialValues() {
         this.initialValues = {
             facilityName: this.facilityName.value,
             facilityType: this.facilityType.value,
-            selectedFacilityLogo: this.selectedFacilityLogo,
-            isLogoRemoved: this.isLogoRemoved,
             addressLine1: this.addressLine1.value,
             addressLandmark: this.addressLandmark.value,
             city: this.city.value,
@@ -135,8 +203,6 @@ export class FacilitiesStore {
             contactNumber: this.contactNumber.value,
             website: this.website.value,
             email: this.email.value,
-            isActive: this.isActive.value,
-            inactiveReason: this.inactiveReason.value,
         };
     }
 
@@ -146,8 +212,6 @@ export class FacilitiesStore {
         return (
             this.facilityName.value !== this.initialValues.facilityName ||
             this.facilityType.value !== this.initialValues.facilityType ||
-            this.selectedFacilityLogo !== this.initialValues.selectedFacilityLogo ||
-            this.isLogoRemoved !== this.initialValues.isLogoRemoved ||
             this.addressLine1.value !== this.initialValues.addressLine1 ||
             this.addressLandmark.value !== this.initialValues.addressLandmark ||
             this.city.value !== this.initialValues.city ||
@@ -156,9 +220,7 @@ export class FacilitiesStore {
             this.country.value !== this.initialValues.country ||
             this.contactNumber.value !== this.initialValues.contactNumber ||
             this.website.value !== this.initialValues.website ||
-            this.email.value !== this.initialValues.email ||
-            this.isActive.value !== this.initialValues.isActive ||
-            this.inactiveReason.value !== this.initialValues.inactiveReason
+            this.email.value !== this.initialValues.email
         );
     }
 
@@ -166,42 +228,108 @@ export class FacilitiesStore {
         this.captureInitialValues();
     }
 
-    handleFileSelect(file: File | null) {
+    /**
+     * Upload logo immediately when selected
+     */
+    async handleFileSelect(file: File | null) {
+        if (!file || this.facilityId === null) return;
+
         runInAction(() => {
-            this.selectedFacilityLogo = file;
-            this.isLogoRemoved = false;
+            this.logoUploadState = DataState.loading();
         });
+
+        try {
+            const logoResult = await uploadFacilityLogo({
+                facilityId: this.facilityId,
+                file: file
+            });
+
+            if (logoResult.isError()) {
+                logger.error("Logo upload failed:", logoResult.error);
+                runInAction(() => {
+                    this.logoUploadState = DataState.error(logoResult.error);
+                });
+                alert("Failed to upload logo. Please try again.");
+                return;
+            }
+
+            const updatedFacility = logoResult.data;
+            
+            if (!updatedFacility) {
+                logger.error("Logo upload returned no data");
+                runInAction(() => {
+                    this.logoUploadState = DataState.error(new AppError({
+                        message: "Logo Upload Failed",
+                        description: "Failed to upload logo. Please try again.",
+                        code: "LOGO_UPLOAD_FAILED"
+                    }));
+                });
+                alert("Failed to upload logo. Please try again.");
+                return;
+            }
+            
+            logger.info("Logo uploaded successfully");
+            runInAction(() => {
+                this.existingLogoUrl = updatedFacility.logoUrl || null;
+                this.logoUploadState = DataState.data(undefined);
+            });
+        } catch (error) {
+            logger.error("Error uploading logo:", error);
+            runInAction(() => {
+                this.logoUploadState = DataState.init();
+            });
+            alert("Failed to upload logo. Please try again.");
+        }
     }
 
-    removeFacilityLogo() {
+    /**
+     * Remove logo immediately
+     */
+    async removeFacilityLogo() {
+        if (this.facilityId === null) return;
+
         runInAction(() => {
-            this.selectedFacilityLogo = null;
-            this.isLogoRemoved = true;
+            this.logoUploadState = DataState.loading();
         });
+
+        try {
+            const logoResult = await uploadFacilityLogo({
+                facilityId: this.facilityId,
+                file: null
+            });
+
+            if (logoResult.isError()) {
+                logger.error("Logo removal failed:", logoResult.error);
+                runInAction(() => {
+                    this.logoUploadState = DataState.error(logoResult.error);
+                });
+                alert("Failed to remove logo. Please try again.");
+                return;
+            }
+
+            logger.info("Logo removed successfully");
+            runInAction(() => {
+                this.existingLogoUrl = null;
+                this.logoUploadState = DataState.data(undefined);
+            });
+        } catch (error) {
+            logger.error("Error removing logo:", error);
+            runInAction(() => {
+                this.logoUploadState = DataState.init();
+            });
+            alert("Failed to remove logo. Please try again.");
+        }
     }
 
     get hasLogo(): boolean {
         return this.currentFacilityLogo !== null;
     }
 
-    get currentFacilityLogo(): string | File | null {
-        if (this.selectedFacilityLogo !== null) {
-            return this.selectedFacilityLogo;
-        }
-        if (this.existingLogoUrl && !this.isLogoRemoved) {
+    get currentFacilityLogo(): string | null {
+        if (this.existingLogoUrl) {
             return serverFileUrl(this.existingLogoUrl);
         }
         return null;
-    }
-
-    get needLogoUpdate(): boolean {
-        return this.selectedFacilityLogo !== null || this.isLogoRemoved;
-    }
-
-    setExistingLogoUrl(url: string | null) {
-        runInAction(() => {
-            this.existingLogoUrl = url;
-        });
     }
 
     get isFormValid(): boolean {
@@ -210,104 +338,96 @@ export class FacilitiesStore {
 
     validateAll() {
         validateInputValues(this.allFields);
-        if (this.isActive.value === "Inactive") {
-            this.inactiveReason.validator = (v) => validateInactiveReason({ value: v, required: true });
-            this.inactiveReason.validate();
-        } else {
-            this.inactiveReason.clearError();
-        }
     }
 
+    /**
+     * Submit form to update facility details
+     */
     async submitForm() {
         this.validateAll();
         if (!this.isFormValid) {
-            console.error("Form validation failed");
+            logger.error("Form validation failed");
             return;
         }
 
         if (this.facilityId === null) {
-            console.error("Facility ID is not set. Cannot submit form.");
+            logger.error("Facility ID is not set. Cannot submit form.");
             alert("Facility ID is missing. Please reload the page or contact support.");
             return;
         }
-
-        console.log("Submitting form for facility ID:", this.facilityId);
 
         runInAction(() => {
             this.submitState = DataState.loading();
         });
 
         try {
-            // Step 1: Upload logo if needed
-            if (this.needLogoUpdate) {
-                console.log("Uploading logo...");
-                const logoResult = await uploadFacilityLogo({
-                    facilityId: this.facilityId,
-                    file: this.selectedFacilityLogo
-                });
-
-                if (logoResult.isError()) {
-                    console.error("Logo upload failed:", logoResult.error);
-                    runInAction(() => {
-                        this.submitState = DataState.error(logoResult.error);
-                    });
-                    return;
-                }
-
-                // Update existing logo URL from response
-                const facilityData = logoResult.data;
-                if (facilityData) {
-                    console.log("Logo uploaded successfully");
-                    runInAction(() => {
-                        this.existingLogoUrl = facilityData.logoUrl || null;
-                        this.selectedFacilityLogo = null;
-                        this.isLogoRemoved = false;
-                    });
-                }
-            }
-
-            // Step 2: Update facility information
-            console.log("Updating facility information...");
-            const updateReq: FacilityUpsertReq = {
-                id: this.facilityId,
-                facilityName: this.facilityName.value,
-                facilityType: this.facilityType.value?.value || "",
+            const updateReq: FacilityUpdateReq = {
+                name: this.facilityName.value,
+                type: this.facilityType.value?.value || "",
                 addressLine1: this.addressLine1.value,
                 addressLandmark: this.addressLandmark.value || null,
                 city: this.city.value,
                 state: this.state.value,
                 pincode: this.pincode.value,
                 country: this.country.value,
-                contactNumber: this.contactNumber.value,
+                phone: this.contactNumber.value,
                 website: this.website.value || null,
                 email: this.email.value || null,
-                isActive: this.isActive.value === "Active",
-                inactivatedReason: this.inactiveReason.value || null,
             };
 
-            console.log("Update request:", updateReq);
-
-            const updateResult = await updateFacility(updateReq);
+            const updateResult = await updateFacility(this.facilityId, updateReq);
 
             if (updateResult.isError()) {
-                console.error("Facility update failed:", updateResult.error);
+                logger.error("Facility update failed:", updateResult.error);
                 runInAction(() => {
                     this.submitState = DataState.error(updateResult.error);
                 });
+                alert("Failed to update facility information. Please try again.");
                 return;
             }
 
-            console.log("Facility updated successfully");
+            const updatedFacility = updateResult.data;
+            
+            if (!updatedFacility) {
+                logger.error("Facility update returned no data");
+                runInAction(() => {
+                    this.submitState = DataState.error(new AppError({
+                        message: "Update Failed",
+                        description: "Failed to update facility. Please try again.",
+                        code: "FACILITY_UPDATE_FAILED"
+                    }));
+                });
+                alert("Failed to update facility information. Please try again.");
+                return;
+            }
+            
+            logger.info("Facility updated successfully");
+            
             runInAction(() => {
+                this.facilityName.value = updatedFacility.name;
+                this.facilityType.value = FacilityType.fromValue(updatedFacility.type);
+                this.addressLine1.value = updatedFacility.addressLine1;
+                this.addressLandmark.value = updatedFacility.addressLandmark || "";
+                this.city.value = updatedFacility.city;
+                this.state.value = updatedFacility.state;
+                this.pincode.value = updatedFacility.pincode;
+                this.country.value = updatedFacility.country;
+                this.contactNumber.value = updatedFacility.phone;
+                this.website.value = updatedFacility.website || "";
+                this.email.value = updatedFacility.email || "";
+                
                 this.submitState = DataState.data(this.facilityId!);
                 this.resetInitialValues();
             });
+            
+            alert("Facility settings saved successfully!");
 
         } catch (error) {
-            console.error("Error submitting form:", error);
+            logger.error("Error submitting form:", error);
             runInAction(() => {
                 this.submitState = DataState.init();
             });
+            alert("An unexpected error occurred. Please try again.");
         }
     }
 }
