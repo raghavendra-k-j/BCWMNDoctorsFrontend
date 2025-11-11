@@ -12,20 +12,19 @@ import {
     FacilityCurrentResponse, 
     type FacilityUpdateReq, 
     type UploadFacilityLogoReq 
-} from "../facility-model";
+} from "../model/facility-model";
 
 /**
  * Get current facility details
  */
 export async function getCurrentFacility(): Promise<ResEither<AppError, FacilityCurrentResponse>> {
     try {
-        console.log("Fetching current facility from:", getCurrentFacilityEndpoint);
+        logger.info("Fetching current facility from:", getCurrentFacilityEndpoint);
         const response = await api.client.get(getCurrentFacilityEndpoint);
-        console.log("Current facility response:", response.data);
+        logger.info("Current facility response:", response.data);
         return ResEither.data(FacilityCurrentResponse.fromJson(response.data));
     } catch (error) {
         logger.error("Error fetching current facility:", error);
-        console.error("getCurrentFacility error details:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
@@ -39,7 +38,9 @@ export async function updateFacility(
     req: FacilityUpdateReq
 ): Promise<ResEither<AppError, FacilityCurrentResponse>> {
     try {
+        logger.info("Updating facility:", facilityId, req);
         const response = await api.client.put(updateFacilityEndpoint(facilityId), req);
+        logger.info("Facility updated successfully:", response.data);
         return ResEither.data(FacilityCurrentResponse.fromJson(response.data));
     } catch (error) {
         logger.error("Error updating facility:", error);
@@ -58,9 +59,12 @@ export async function uploadFacilityLogo(req: UploadFacilityLogoReq): Promise<Re
         const formData = new FormData();
         
         // Only append file if it's not null (to upload)
-        // If file is null/omitted, server will remove the logo
+        // If file is null, send empty FormData to trigger removal
         if (req.file !== null) {
             formData.append('file', req.file);
+            logger.info("Uploading facility logo:", req.facilityId);
+        } else {
+            logger.info("Removing facility logo:", req.facilityId);
         }
         
         const response = await api.client.post(
@@ -72,9 +76,11 @@ export async function uploadFacilityLogo(req: UploadFacilityLogoReq): Promise<Re
                 },
             }
         );
+        
+        logger.info("Logo operation successful:", response.data);
         return ResEither.data(FacilityCurrentResponse.fromJson(response.data));
     } catch (error) {
-        logger.error("Error uploading facility logo:", error);
+        logger.error("Error with facility logo operation:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
