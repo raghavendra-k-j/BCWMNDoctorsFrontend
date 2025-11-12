@@ -1,3 +1,4 @@
+
 // import { logger } from "@/core/utils/logger";
 // import { toast } from "sonner";
 // import { DataState } from "@/ui/utils/data-state";
@@ -19,8 +20,9 @@
 // } from "@/domain/validation/facility-validations";
 // import { FacilityType } from "@/domain/common/models/facilitytypes";
 // import { LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS, LOGO_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/facility-const";
-// import { getCurrentFacility, updateFacility, uploadFacilityLogo } from "./api/facility-service";
+// // import { getCurrentFacility, updateFacility, uploadFacilityLogo } from "";
 // import type { FacilityUpdateReq } from "./model/facility-model";
+// import { getCurrentFacility, updateFacility, uploadFacilityLogo } from "@/domain/usermgmt/services/facility-service";
 
 // // Helper function to construct server file URLs
 // function serverFileUrl(path: string | null): string | null {
