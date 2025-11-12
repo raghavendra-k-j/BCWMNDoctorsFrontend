@@ -34,6 +34,7 @@ import {
 import { digitsOnlyFormatter, lengthLimitingFormatter, lettersOnlyFormatter } from "@/ui/input-formatters";
 import { formatFileSize } from "@/core/utils/file-size-fmt";
 import { ImageUploadPreview } from "./picture-upload";
+import { toast } from "sonner";
 
 export default function FacilitiesPage() {
   const storeRef = useRef<FacilitiesStore | null>(null);
@@ -142,7 +143,8 @@ function FacilityForm() {
     if (!file) return;
 
     if (file.size > store.maxLogoSize) {
-      alert(`Logo file size should not exceed ${formatFileSize(store.maxLogoSize)}.`);
+      // alert(`Logo file size should not exceed ${formatFileSize(store.maxLogoSize)}.`);
+      toast.error(`Logo file size should not exceed ${formatFileSize(store.maxLogoSize)}.`);
       e.target.value = "";
       return;
     }

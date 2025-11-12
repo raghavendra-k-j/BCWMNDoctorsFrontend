@@ -7,12 +7,12 @@ import {
     getCurrentFacilityEndpoint, 
     updateFacilityEndpoint, 
     updateFacilityLogoEndpoint 
-} from "../endpoints/facility-setting";
+} from "../../../features/shared/endpoints/facility-setting";
 import { 
     FacilityCurrentResponse, 
     type FacilityUpdateReq, 
     type UploadFacilityLogoReq 
-} from "../model/facility-model";
+} from "../../../features/admin/facilities/model/facility-model";
 
 /**
  * Get current facility details
