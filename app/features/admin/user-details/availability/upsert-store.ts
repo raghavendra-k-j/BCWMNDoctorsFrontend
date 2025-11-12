@@ -177,7 +177,7 @@ export class UpsertDoctorAvailabilityStore {
             });
             const savedId = (await upsertDoctorAvailability(upsertRequest)).getOrThrow();
             this.submissionState = DataState.data(savedId);
-            toast.success("Online hours saved successfully.");
+            toast.success("Availability saved successfully.");
             this.onSave(savedId);
         }
         catch (error) {

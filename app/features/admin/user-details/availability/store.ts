@@ -129,7 +129,7 @@ export class DoctorAvailabilityStore {
                 this.isDeleteInProgress = true;
             });
             await deleteDoctorAvailability(id).then(res => res.getOrThrow());
-            toast.success("Online hours deleted successfully");
+            toast.success("Availability deleted successfully");
             this.closeDeleteConfirmation();
             this.loadAvailabilityList();
         }

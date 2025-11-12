@@ -53,7 +53,7 @@ export default function DoctorAvailabilityPage({ userId }: DoctorAvailabilityPag
                             if (!open) store.closeDeleteConfirmation();
                         }}
                         title="Confirm Deletion"
-                        description="Are you sure you want to delete these online hours? This action cannot be undone."
+                        description="Are you sure you want to delete this availability entry? This action cannot be undone."
                         onConfirm={() => store.deleteAvailability(deleteId)}
                     />);
                 }}
@@ -74,9 +74,9 @@ function PageInner() {
     return (<AdminScrollableContainer className="p-6">
         <PanelCard>
             <PanelHeader className="px-4 py-2 justify-between flex-row items-center gap-4">
-                <PanelTitle>Online Hours</PanelTitle>
+                <PanelTitle>Availability</PanelTitle>
                 <div className="flex flex-row items-center gap-2 flex-1 justify-end">
-                    <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Online Hours" />
+                    <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Availability" />
                 </div>
             </PanelHeader>
             <DoctorAvailabilityTable />
@@ -216,7 +216,7 @@ function DoctorAvailabilityTable() {
                 }}
                 emptyRenderFn={() => (
                     <DataTableEmpty
-                        description="No online hours records found."
+                        description="No availability records found."
                     />
                 )}
             />
@@ -253,7 +253,7 @@ function UpsertModal() {
                             }
                         }}
                     >
-                        <DrawerContent className="!max-w-lg">
+                        <DrawerContent className="max-w-lg">
                             <UpsertDoctorAvailabilityView
                                 userId={store.userId}
                                 id={store.upsertAvailabilityId}

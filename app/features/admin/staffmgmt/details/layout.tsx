@@ -86,7 +86,7 @@ export function Header() {
                     variant="active"
                 />
             </AdminTitleGroup>
-            <NavigationSection />
+            {store.staffDetails.role.type.isDoctor && <NavigationSection />}
         </AdminTabbedPageHeaderBar>
     );
 }
@@ -94,6 +94,7 @@ export function Header() {
 function NavigationSection() {
     const store = useStaffDetailsStore();
     const { t } = useTranslation(staffMgmtNamespace);
+
     return (
         <AdminNavTabs>
             <AdminNavTabsList>
@@ -103,20 +104,22 @@ function NavigationSection() {
                     {t('staff_details_tab_profile')}
                 </AdminNavTabsTrigger>
 
-                <AdminNavTabsTrigger
-                    to={staffDetailsTabRoute(adminStaffDetailsAvailabilityRoute, store.staffId)}>
-                    {t('staff_details_tab_availability')}
-                </AdminNavTabsTrigger>
+                {store.staffDetails.role.type.isDoctor && (<>
+                    <AdminNavTabsTrigger
+                        to={staffDetailsTabRoute(adminStaffDetailsAvailabilityRoute, store.staffId)}>
+                        {t('staff_details_tab_availability')}
+                    </AdminNavTabsTrigger>
 
-                <AdminNavTabsTrigger
-                    to={staffDetailsTabRoute(adminStaffDetailsUnavailabilityRoute, store.staffId)}>
-                    {t('staff_details_tab_unavailability')}
-                </AdminNavTabsTrigger>
+                    <AdminNavTabsTrigger
+                        to={staffDetailsTabRoute(adminStaffDetailsUnavailabilityRoute, store.staffId)}>
+                        {t('staff_details_tab_unavailability')}
+                    </AdminNavTabsTrigger>
 
-                <AdminNavTabsTrigger
-                    to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
-                    {t('staff_details_tab_calendar')}
-                </AdminNavTabsTrigger>
+                    <AdminNavTabsTrigger
+                        to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
+                        {t('staff_details_tab_calendar')}
+                    </AdminNavTabsTrigger>
+                </>)}
 
             </AdminNavTabsList>
         </AdminNavTabs>

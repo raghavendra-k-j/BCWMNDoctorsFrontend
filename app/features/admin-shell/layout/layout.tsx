@@ -41,6 +41,7 @@ function AdminAppBar() {
                 whiteLogo={true}
                 textClassName="text-lg lg:text-xl"
                 imageClassName="h-7 w-auto"
+                hideText={false}
             />
         </div>
         {/* RIGHT SECTION - Lock Page + Profile */}
