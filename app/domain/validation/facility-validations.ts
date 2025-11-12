@@ -1,13 +1,25 @@
 import { formatTemplate } from "./format-template";
 import { validateEmail } from './email-validation';
 import { validatePhone } from './phone-validation';
+import {
+    FACILITY_NAME_MIN_LENGTH,
+    FACILITY_NAME_MAX_LENGTH,
+    ADDRESS_LINE1_MIN_LENGTH,
+    ADDRESS_LINE1_MAX_LENGTH,
+    CITY_MIN_LENGTH,
+    CITY_MAX_LENGTH,
+    STATE_MIN_LENGTH,
+    STATE_MAX_LENGTH,
+    COUNTRY_MIN_LENGTH,
+    COUNTRY_MAX_LENGTH,
+    INACTIVE_REASON_MIN_LENGTH,
+    INACTIVE_REASON_MAX_LENGTH,
+} from '../common/const/facility-const';
 
 export function validateFacilityName({
     value,
     label = "Facility Name",
     required = true,
-    minLength = 1,
-    maxLength = 100,
     requiredError = '{label} is required',
     minLengthError = '{label} must be at least {minLength} characters',
     maxLengthError = '{label} must be at most {maxLength} characters'
@@ -15,8 +27,6 @@ export function validateFacilityName({
     value: string;
     label?: string;
     required?: boolean;
-    minLength?: number;
-    maxLength?: number;
     requiredError?: string;
     minLengthError?: string;
     maxLengthError?: string;
@@ -26,8 +36,12 @@ export function validateFacilityName({
     if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
     if (!required && trimmed.length === 0) return null;
 
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
+    if (trimmed.length < FACILITY_NAME_MIN_LENGTH) {
+        return formatTemplate(minLengthError, { label, minLength: FACILITY_NAME_MIN_LENGTH });
+    }
+    if (trimmed.length > FACILITY_NAME_MAX_LENGTH) {
+        return formatTemplate(maxLengthError, { label, maxLength: FACILITY_NAME_MAX_LENGTH });
+    }
 
     return null;
 }
@@ -59,8 +73,6 @@ export function validateAddressLine1({
     value,
     label = "Address Line 1",
     required = true,
-    minLength = 1,
-    maxLength = 200,
     requiredError = '{label} is required',
     minLengthError = '{label} must be at least {minLength} characters',
     maxLengthError = '{label} must be at most {maxLength} characters'
@@ -68,8 +80,6 @@ export function validateAddressLine1({
     value: string;
     label?: string;
     required?: boolean;
-    minLength?: number;
-    maxLength?: number;
     requiredError?: string;
     minLengthError?: string;
     maxLengthError?: string;
@@ -79,8 +89,12 @@ export function validateAddressLine1({
     if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
     if (!required && trimmed.length === 0) return null;
 
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
+    if (trimmed.length < ADDRESS_LINE1_MIN_LENGTH) {
+        return formatTemplate(minLengthError, { label, minLength: ADDRESS_LINE1_MIN_LENGTH });
+    }
+    if (trimmed.length > ADDRESS_LINE1_MAX_LENGTH) {
+        return formatTemplate(maxLengthError, { label, maxLength: ADDRESS_LINE1_MAX_LENGTH });
+    }
 
     return null;
 }
@@ -89,8 +103,6 @@ export function validateCity({
     value,
     label = "City",
     required = true,
-    minLength = 1,
-    maxLength = 50,
     requiredError = '{label} is required',
     minLengthError = '{label} must be at least {minLength} characters',
     maxLengthError = '{label} must be at most {maxLength} characters'
@@ -98,8 +110,6 @@ export function validateCity({
     value: string;
     label?: string;
     required?: boolean;
-    minLength?: number;
-    maxLength?: number;
     requiredError?: string;
     minLengthError?: string;
     maxLengthError?: string;
@@ -109,8 +119,12 @@ export function validateCity({
     if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
     if (!required && trimmed.length === 0) return null;
 
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
+    if (trimmed.length < CITY_MIN_LENGTH) {
+        return formatTemplate(minLengthError, { label, minLength: CITY_MIN_LENGTH });
+    }
+    if (trimmed.length > CITY_MAX_LENGTH) {
+        return formatTemplate(maxLengthError, { label, maxLength: CITY_MAX_LENGTH });
+    }
 
     return null;
 }
@@ -119,8 +133,6 @@ export function validateState({
     value,
     label = "State",
     required = true,
-    minLength = 1,
-    maxLength = 50,
     requiredError = '{label} is required',
     minLengthError = '{label} must be at least {minLength} characters',
     maxLengthError = '{label} must be at most {maxLength} characters'
@@ -128,8 +140,6 @@ export function validateState({
     value: string;
     label?: string;
     required?: boolean;
-    minLength?: number;
-    maxLength?: number;
     requiredError?: string;
     minLengthError?: string;
     maxLengthError?: string;
@@ -139,8 +149,12 @@ export function validateState({
     if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
     if (!required && trimmed.length === 0) return null;
 
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
+    if (trimmed.length < STATE_MIN_LENGTH) {
+        return formatTemplate(minLengthError, { label, minLength: STATE_MIN_LENGTH });
+    }
+    if (trimmed.length > STATE_MAX_LENGTH) {
+        return formatTemplate(maxLengthError, { label, maxLength: STATE_MAX_LENGTH });
+    }
 
     return null;
 }
@@ -173,8 +187,6 @@ export function validateCountry({
     value,
     label = "Country",
     required = true,
-    minLength = 1,
-    maxLength = 50,
     requiredError = '{label} is required',
     minLengthError = '{label} must be at least {minLength} characters',
     maxLengthError = '{label} must be at most {maxLength} characters'
@@ -182,8 +194,6 @@ export function validateCountry({
     value: string;
     label?: string;
     required?: boolean;
-    minLength?: number;
-    maxLength?: number;
     requiredError?: string;
     minLengthError?: string;
     maxLengthError?: string;
@@ -193,8 +203,12 @@ export function validateCountry({
     if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
     if (!required && trimmed.length === 0) return null;
 
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
+    if (trimmed.length < COUNTRY_MIN_LENGTH) {
+        return formatTemplate(minLengthError, { label, minLength: COUNTRY_MIN_LENGTH });
+    }
+    if (trimmed.length > COUNTRY_MAX_LENGTH) {
+        return formatTemplate(maxLengthError, { label, maxLength: COUNTRY_MAX_LENGTH });
+    }
 
     return null;
 }
@@ -209,7 +223,6 @@ export function validateContactNumber({
     label?: string;
     required?: boolean;
 }): string | null {
- 
     return validatePhone({ value, required, label });
 }
 
@@ -275,8 +288,6 @@ export function validateInactiveReason({
     value,
     label = "Inactive Reason",
     required = false,
-    minLength = 1,
-    maxLength = 200,
     requiredError = '{label} is required when status is inactive',
     minLengthError = '{label} must be at least {minLength} characters',
     maxLengthError = '{label} must be at most {maxLength} characters'
@@ -284,8 +295,6 @@ export function validateInactiveReason({
     value: string;
     label?: string;
     required?: boolean;
-    minLength?: number;
-    maxLength?: number;
     requiredError?: string;
     minLengthError?: string;
     maxLengthError?: string;
@@ -295,30 +304,13 @@ export function validateInactiveReason({
     if (required && trimmed.length === 0) return formatTemplate(requiredError, { label });
     if (!required && trimmed.length === 0) return null;
 
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
-
-    return null;
-}
-
-export function validateFacilityLogo({
-    file,
-    maxSizeMB = 5,
-    allowedTypes = ["image/jpeg", "image/png", "image/gif"]
-}: {
-    file: File | null;
-    maxSizeMB?: number;
-    allowedTypes?: string[];
-}): string | null {
-    if (!file) return null;
-
-    if (file.size > maxSizeMB * 1024 * 1024) {
-        return `Logo file size should not exceed ${maxSizeMB}MB.`;
+    if (trimmed.length < INACTIVE_REASON_MIN_LENGTH) {
+        return formatTemplate(minLengthError, { label, minLength: INACTIVE_REASON_MIN_LENGTH });
     }
-
-    if (!allowedTypes.includes(file.type)) {
-        return `Invalid file type. Allowed formats: JPG, PNG, GIF.`;
+    if (trimmed.length > INACTIVE_REASON_MAX_LENGTH) {
+        return formatTemplate(maxLengthError, { label, maxLength: INACTIVE_REASON_MAX_LENGTH });
     }
 
     return null;
 }
+
