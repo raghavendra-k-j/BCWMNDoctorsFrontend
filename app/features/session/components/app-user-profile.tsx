@@ -10,6 +10,7 @@ import { useSessionStore } from "../context";
 import { forwardRef } from "react";
 import type { ButtonHTMLAttributes } from "react";
 import type { CurrentUser } from "@/domain/common/models/current-user";
+import { serverFileUrl } from "@/infra/api/server-file";
 
 // import Page from "@/features/lock/page";
 // import { Lock, Unlock } from "lucide-react";
@@ -28,7 +29,7 @@ const UserProfileTrigger = forwardRef<HTMLButtonElement, { user: any; isDarkBg: 
             <Avatar
                 id={user.idString}
                 name={user.fullName}
-                imageUrl={user.profileUrl}
+                imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
                 sizeClass="size-8"
                 textSizeClass="text-base"
                 className="cursor-pointer shrink-0 rounded-full lg:rounded-lg shadow-sm"
@@ -52,7 +53,7 @@ function UserProfilePopoverContent({ user, onLogout }: { user: CurrentUser; onLo
                     <Avatar
                         id={user.idString}
                         name={user.fullName}
-                        imageUrl={user.profileUrl}
+                        imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
                         sizeClass="w-8 h-8"
                         textSizeClass="text-base"
                     />

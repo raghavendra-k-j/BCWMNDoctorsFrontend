@@ -58,6 +58,7 @@ export class NewPatientStore {
         });
 
         this.initFields();
+        this.form.captureInitialState();
     }
 
     private initFields() {

@@ -4,6 +4,7 @@ import { AdminDashboardLayout } from "./store";
 import { useSessionStore } from "@/features/session/context";
 import TempAdminDashboard from "./temp-admin-page";
 import TempDoctorDashboard from "./temp-doctor-dashboard";
+import TempReceptionistDashboard from "./temp-frontdesk-dashboard";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 
 export default function AdminDashboardPage() {
@@ -30,10 +31,5 @@ function PageInner() {
     else if (roleType.isDoctor) {
         return (<TempDoctorDashboard />);
     }
-    return (<TodoFrontdesk />);
-}
-
-
-function TodoFrontdesk() {
-    return (<div>TODO: Frontdesk Dashboard</div>);
+    return (<TempReceptionistDashboard />);
 }
