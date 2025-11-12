@@ -11,7 +11,7 @@ export const RoleListItemSchema = z.object({
     type: z.string().transform(val => StaffRoleType.fromValue(val)),
     isActive: z.boolean(),
     isDefault: z.boolean(),
-    totalUsers: z.number(),
+    totalStaff: z.number(),
     createdAt: z.string().transform(val => new Date(val)),
 });
 
@@ -20,7 +20,7 @@ export type RoleListItem = z.infer<typeof RoleListItemSchema>;
 
 
 // Role Detail
-export const RoleDetailSchema = z.object({
+export const RoleDetailsSchema = z.object({
     id: z.number(),
     type: z.string().transform(val => StaffRoleType.fromValue(val)),
     name: z.string(),
@@ -36,7 +36,7 @@ export const RoleDetailSchema = z.object({
     permissions: z.array(z.string()).transform(val => new Set(val)),
 });
 
-export type RoleDetail = z.infer<typeof RoleDetailSchema>;
+export type RoleDetails = z.infer<typeof RoleDetailsSchema>;
 
 export const QueryRolesReqSchema = SearchablePagedReqSchema.extend({
     isActive: z.boolean().nullable(),

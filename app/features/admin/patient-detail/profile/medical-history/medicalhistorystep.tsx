@@ -1,15 +1,49 @@
-import React from "react";
-import { observer } from "mobx-react-lite";
+import React, { useEffect, useRef } from "react";
+import { Observer, observer } from "mobx-react-lite";
 import { Field } from "@/ui/components/field";
 import { Textarea } from "@/ui/components/textarea";
 import { Label } from "@/ui/components/label";
-
 import { Input } from "@/ui/components/input";
-import { MedicalHistoryProvider, useMedicalHistoryStore } from "./context";
+import { useMedicalHistoryStore } from "./context";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
+import { MedicalHistoryStore } from "./store";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { useParams } from "react-router";
+import { MedicalHistoryContext } from './context'
+
+interface MedicalHistoryProviderProps {
+  children: React.ReactNode;
+}
+
+export function MedicalHistoryProvider({ children }: MedicalHistoryProviderProps) {
+    const storeRef = useRef<MedicalHistoryStore | null>(null);
+          if (!storeRef.current) {
+            storeRef.current = new MedicalHistoryStore();
+        }
+  return (
+    <MedicalHistoryContext.Provider value={storeRef.current}>
+      {children}
+    </MedicalHistoryContext.Provider>
+  );
+}
+
 
 function MedicalHistoryStepComponent() {
-  const store = useMedicalHistoryStore();
+  const someStore = useMedicalHistoryStore();
+   const params = useParams();
+  const patientIdStr = params.patientId;
+  const patientId = Number(patientIdStr);
+  const storeRef = useRef<MedicalHistoryStore | null>(null);
+  if (storeRef.current == null) {
+    storeRef.current = new MedicalHistoryStore();
+  }
+  const store = storeRef.current;
+  useEffect(() => {
+  if (store.medicalDetailState.isInit) {
+    store.medicalloadProfile(patientId);
+  }
+}, [store, patientId]);
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,11 +52,12 @@ function MedicalHistoryStepComponent() {
   };
 
   return (
-    <div className="p-4">
-      
+    <MedicalHistoryContext.Provider value={store}>
+    <div className="p-4">  
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Past / Personal History */}
         <DetailPanelCard>
+          <SomeCOmponent />
         <section>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
             <Field>
@@ -72,6 +107,7 @@ function MedicalHistoryStepComponent() {
           </div>
         </section>
     </DetailPanelCard>
+    
         {/* Obstetric History Table */}
         <DetailPanelCard>
         <section className="p-4">
@@ -129,6 +165,27 @@ function MedicalHistoryStepComponent() {
         </div>
       </form>
     </div>
+    </MedicalHistoryContext.Provider>
+  );
+}
+
+
+function SomeCOmponent() {
+  const store = useMedicalHistoryStore();
+  return (
+    <Observer>
+      {() => {
+        if (store.medicalDetailState.isError) {
+          return (
+            <AdminPageError
+              appError={store.medicalDetailState.error}
+              onRetry={() => {}}
+            />
+          );
+        }
+        return null;
+      }}
+    </Observer>
   );
 }
 
@@ -141,6 +198,6 @@ function MedicalHistory() {
   );
 }
 
-export const MedicalHistoryStep = observer(MedicalHistory);
-export default observer(MedicalHistory); // ✅ Add this
+// export const MedicalHistoryStep = observer(MedicalHistory);
+export default observer(MedicalHistory); 
 

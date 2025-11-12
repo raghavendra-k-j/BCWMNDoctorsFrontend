@@ -4,9 +4,10 @@ import { StaffActor } from "@/domain/common/models/staff-actor";
 import { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import { DoctorDetails } from "./doctor-details";
 import { formatFullName } from "@/core/utils/name";
+import type { StaffId } from "@/domain/common/types/staff-id";
 
 export type StaffDetailsProps = {
-    id: number;
+    id: StaffId;
     code: string;
     facilityId: number;
     branchId: number;
@@ -33,7 +34,7 @@ export type StaffDetailsProps = {
 }
 
 export class StaffDetails {
-    public readonly id: number;
+    public readonly id: StaffId;
     public readonly code: string;
     public readonly facilityId: number;
     public readonly branchId: number;

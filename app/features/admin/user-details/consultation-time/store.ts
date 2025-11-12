@@ -1,14 +1,14 @@
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { makeObservable, observable, runInAction } from "mobx";
 import { ConsultationTimeTabs, type ConsulationTimeTabItem } from "./tabs";
 
 type ConsultationTimeStoreProps = {
-    userId: UserId;
+    userId: StaffId;
 }
 
 export class ConsultationTimeStore {
 
-    public readonly userId: UserId;
+    public readonly userId: StaffId;
     currentTab: ConsulationTimeTabItem;
 
     constructor(props: ConsultationTimeStoreProps) {

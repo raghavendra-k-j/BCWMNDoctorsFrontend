@@ -25,12 +25,12 @@ export function PatientInfoCompact({ id, name: name, phone, email, trailing }: P
                 <div className="font-medium text-base-m">{name}</div>
                 <div className="space-x-1 text-secondary text-sm">
                     <div>{formatPatientId(id)}</div>
-                    {phone?.formatted && <span>{phone.formatted}</span>}
-                    {phone?.formatted && email && <span>·</span>}
+                    {phone && <span>{phone.international}</span>}
+                    {phone?.international && email && <span>·</span>}
                     {email && <span>{email}</span>}
                 </div>
             </div>
-            {trailing && <div className="flex-shrink-0">{trailing}</div>}
+            {trailing && <div className="shrink-0">{trailing}</div>}
         </div>
     );
 }

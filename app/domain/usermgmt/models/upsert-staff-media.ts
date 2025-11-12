@@ -1,22 +1,15 @@
 import { z } from "zod";
 
-export const UploadStaffPictureReqSchema = z.object({
+const BaseUploadStaffFileSchema = z.object({
     staffId: z.number(),
-    file: z.instanceof(Blob).nullable(),
+    file: z.instanceof(File).nullable(),
 });
 
+export const UploadStaffPictureReqSchema = BaseUploadStaffFileSchema;
 export type UploadStaffPictureReq = z.infer<typeof UploadStaffPictureReqSchema>;
 
-export const UploadStaffSignatureReqSchema = z.object({
-    staffId: z.number(),
-    file: z.instanceof(Blob).nullable(),
-});
-
+export const UploadStaffSignatureReqSchema = BaseUploadStaffFileSchema;
 export type UploadStaffSignatureReq = z.infer<typeof UploadStaffSignatureReqSchema>;
 
-export const UploadStaffRegistrationCertificateReqSchema = z.object({
-    staffId: z.number(),
-    file: z.instanceof(Blob).nullable(),
-});
-
+export const UploadStaffRegistrationCertificateReqSchema = BaseUploadStaffFileSchema;
 export type UploadStaffRegistrationCertificateReq = z.infer<typeof UploadStaffRegistrationCertificateReqSchema>;

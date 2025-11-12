@@ -66,3 +66,18 @@
 	max-width: var(--container-max-width);
 	margin: 0 auto;
 }
+
+/* Hide the default browser calendar icon */
+.custom-date-picker input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
+/* Optional: Hide the icon in other browsers */
+.custom-date-picker input[type="date"]::-moz-calendar-picker-indicator {
+  display: none;
+}
+
+.custom-date-picker input[type="date"]::-ms-clear {
+  display: none;
+}

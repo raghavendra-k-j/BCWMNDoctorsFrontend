@@ -8,6 +8,7 @@ import type { SelectedSlot } from "../models/selected-slot";
 import { ReviewStore } from "../review/store";
 import { SlotSelectStore } from "../slot-select/store";
 import type { AppointmentDetailsStore } from "../store";
+import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 
 export type CreateAppointmentStoreProps = {
     navigate: NavigateFunction;
@@ -62,7 +63,7 @@ export class CreateAppointmentStore {
         return this.slotSelectionStore.selectedSlot;
     }
 
-    get selectedPatient(): PatientLookupItem | null {
+    get selectedPatient(): PatientListItem | null {
         if (this.isAppointmentExists) {
             throw new Error("Appointment is already created. Selected patient is not applicable. use details.patient instead.");
         }

@@ -6,6 +6,7 @@ import { AdminDataTableContainer } from "@/features/shared/components/admin-cont
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { adminCreateStaffRoute } from "@/features/shared/routes/admin-routes";
 import { staffMgmtNamespace } from "@/i18n/namespaces";
 import { Stethoscope, Users } from "lucide-react";
@@ -14,27 +15,32 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from "react-router";
 import { findRouteTypeFromPath, StaffListRouteType } from "../../staffmgmt/route-type";
-import { StaffListContext, useStaffListStore } from "./context";
+import { StaffListContext, useStaffListStore } from "./store";
 import { FilterByRolePopover, FilterByStatusPopover, SearchBar } from "./header";
 import { StaffListStore } from "./store";
 import { StaffTableView } from "./table-view";
-import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
-import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
-import { formatStaffName } from "@/features/shared/utils/staff-id-fmt";
+import { useSessionStore } from "@/features/session/context";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { canCreateStaff, canViewStaff } from "@/features/shared/permission/staffmgmt";
 
 export default function StaffListPage() {
     const storeRef = useRef<StaffListStore | null>(null);
     const navigate = useNavigate();
     const location = useLocation();
     const routeType = findRouteTypeFromPath(location.pathname);
+    const sessionStore = useSessionStore();
     if (!storeRef.current || storeRef.current.routeType !== routeType) {
         storeRef.current = new StaffListStore({
             navigate: navigate,
             routeType: routeType,
+            sessionStore: sessionStore,
         });
         storeRef.current.loadInitData();
     }
     const store = storeRef.current;
+    if (!canViewStaff(store.currentActor)) {
+        return <AdminPageForbidden />;
+    }
     return (
         <StaffListContext.Provider value={store}>
             <Observer>
@@ -103,34 +109,31 @@ function StaffListPageContent() {
                     />
                     {store.routeType !== StaffListRouteType.DOCTORS && <FilterByRolePopover />}
                     <FilterByStatusPopover />
-                    <CreateButton
+                    {canCreateStaff(store.currentActor) && <CreateButton
                         onClick={() => navigate(adminCreateStaffRoute)}
                         text={btnText}
-                    />
+                    />}
                 </AdminActionsGroup>
             </AdminPageHeaderBar>
             <AdminDataTableContainer>
-
                 {/* Main Table */}
                 <StaffTableView />
 
                 {/* Activate and Deactivate Modals */}
                 <Observer>
                     {() => {
-                        if (store.changeStatusModalStaff) {
-                            const staff: StaffListItem = store.changeStatusModalStaff;
-                            if (store.changeStatusIsActivating) {
-                                return (<div>Show Activate Dialog</div>);
-                            }
-                            else {
-                                return (<DeactivateDialog
-                                    title={t('deactivate_staff_dialog_title')}
-                                    description={t('deactivate_staff_dialog_description', { staffName:  formatStaffName(staff.firstName, staff.lastName)})}
-                                    onConfirm={(reason) => store.toggleStaffIsActiveStatus({ staffId: staff.id, isActive: false, reason })}
-                                    onCancel={() => store.closeChangeStatusModal()}
-                                    successMessage={t('deactivate_success')}
-                                />);
-                            }
+                        if (store.deactivatingStaffMember) {
+                            const staff = store.deactivatingStaffMember;
+                            return (<DeactivateDialog
+                                title="Deactivate Staff Member"
+                                onConfirm={(reason) => store.deactivateStaffMember(staff.id, reason)}
+                                onCancel={() => store.closeDeactivateModal()}
+                                successMessage="Staff member deactivated successfully."
+                                onSuccess={() => {
+                                    store.closeDeactivateModal();
+                                    store.resetAndLoadUsersList();
+                                }}
+                            />);
                         }
                         return null;
                     }}

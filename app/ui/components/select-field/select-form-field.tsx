@@ -13,128 +13,122 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/ui/components/select/select"
+import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
+import { Observer } from "mobx-react-lite"
 import { forwardRef, type ReactNode } from "react"
-import { Controller, type Control, type FieldValues, type Path, type RegisterOptions } from "react-hook-form"
 
-export interface SelectFormFieldProps<
-  T extends FieldValues,
-  TOption = any,
-  TOptionKey extends string | number = string
-> {
+export interface SelectFormFieldProps<T> {
   label: string
   required?: boolean
-  control: Control<T>
-  name: Path<T>
-  id?: string
-  options: TOption[]
+  field: FieldState<T | null>
+  options: T[]
+  optionValue: (option: T) => string | number
+  optionLabel: (option: T) => ReactNode
   placeholder?: string
-  className?: string
-  valueGetter?: (value: any) => TOptionKey | ""
-  valueSetter?: (optionValue: TOptionKey) => any
-  optionValueGetter?: (option: TOption) => TOptionKey
-  optionLabelGetter?: (option: TOption) => ReactNode
   clearable?: boolean
-  clearableLabel?: string
-  optionRenderer?: (option: TOption) => ReactNode
+  className?: string
+  name?: string
+  id?: string
   disabled?: boolean
-  rules?: RegisterOptions<T>
 }
 
-export const SelectFormField = forwardRef<
-  HTMLButtonElement,
-  SelectFormFieldProps<any, any, any>
->(
-  (
-    {
-      label,
-      required,
-      control,
-      name,
-      id,
-      options,
-      placeholder = "Select an option",
-      className,
-      valueGetter,
-      valueSetter,
-      optionValueGetter = (o: any) => (o?.value ?? o),
-      optionLabelGetter = (o: any) => (o?.label ?? String(o)),
-      clearable,
-      clearableLabel,
-      optionRenderer,
-      disabled,
-      rules,
-    },
-    ref
-  ) => {
-    const effectiveClearableLabel = clearableLabel || placeholder
+const CLEAR_VALUE = "__CLEAR_SELECTION__";
 
-    return (
-      <Controller
-        control={control}
-        name={name}
-        rules={rules}
-        render={({ field, fieldState: { error } }) => {
-          const selectValue =
-            field.value == null
-              ? clearable
-                ? "__clear__"
-                : ""
-              : String(valueGetter ? valueGetter(field.value) : field.value)
+function SelectFormFieldInner<T>(
+  {
+    label,
+    required,
+    field,
+    options,
+    optionValue,
+    optionLabel,
+    placeholder = "Select an option",
+    clearable = true,
+    className,
+    name,
+    id,
+    disabled,
+  }: SelectFormFieldProps<T>,
+  ref: React.ForwardedRef<HTMLButtonElement>
+) {
+  const handleChange = (value: string) => {
+    if (value === CLEAR_VALUE) {
+      field.set(null);
+      return;
+    }
 
-          const handleChange = (val: string) => {
-            if (clearable && val === "__clear__") {
-              field.onChange(null)
-            } else if (valueSetter) {
-              field.onChange(valueSetter(val as any))
-            } else {
-              field.onChange(val)
-            }
-          }
+    const selected = options.find(
+      option => String(optionValue(option)) === value
+    );
 
+    field.set(selected || null);
+  };
+
+  const handleBlur = () => {
+    field.touch();
+  };
+
+  const getCurrentValue = (): string | undefined => {
+    if (field.value === null) return undefined;
+    return String(optionValue(field.value));
+  };
+
+  return (
+    <Field className={cn("gap-1", className)}>
+      <FieldLabel htmlFor={id}>
+        {label}
+        {required && <FieldReqMark />}
+      </FieldLabel>
+
+      <Observer>
+        {() => {
+          const currentValue = getCurrentValue();
           return (
-            <Field className={cn("gap-1", className)}>
-              <FieldLabel htmlFor={id}>
-                {label}
-                {required && <FieldReqMark />}
-              </FieldLabel>
+            <Select
+              key={currentValue}
+              value={getCurrentValue()}
+              onValueChange={handleChange}
+              name={name}
+              disabled={disabled || field.isDisabled}
+            >
+              <SelectTrigger ref={ref} id={id} onBlur={handleBlur}>
+                <SelectValue placeholder={placeholder} />
+              </SelectTrigger>
 
-              <Select
-                value={selectValue}
-                onValueChange={handleChange}
-                name={name}
-                disabled={disabled}
-              >
-                <SelectTrigger ref={ref} id={id}>
-                  <SelectValue placeholder={placeholder} />
-                </SelectTrigger>
-
-                <SelectContent>
-                  {clearable && (
-                    <SelectItem key="__clear__" value="__clear__">
-                      {effectiveClearableLabel}
+              <SelectContent>
+                {clearable && (
+                  <SelectItem key={CLEAR_VALUE} value={CLEAR_VALUE} className="text-secondary">
+                    {placeholder}
+                  </SelectItem>
+                )}
+                {options.map((option) => {
+                  const value = String(optionValue(option))
+                  return (
+                    <SelectItem key={value} value={value}>
+                      {optionLabel(option)}
                     </SelectItem>
-                  )}
-                  {options.map((option) => {
-                    const val = String(optionValueGetter(option))
-                    const label =
-                      optionRenderer?.(option) ?? optionLabelGetter(option)
-                    return (
-                      <SelectItem key={val} value={val}>
-                        {label}
-                      </SelectItem>
-                    )
-                  })}
-                </SelectContent>
-              </Select>
-
-              {error && <FieldError errors={[{ message: error.message }]} />}
-            </Field>
+                  )
+                })}
+              </SelectContent>
+            </Select>
           )
         }}
-      />
-    )
-  }
-)
+      </Observer>
 
-SelectFormField.displayName = "SelectFormField"
+      <Observer>
+        {() =>
+          field.errorMessage ? (
+            <FieldError errors={[{ message: field.errorMessage }]} />
+          ) : null
+        }
+      </Observer>
+    </Field>
+  );
+}
+
+const SelectFormField = forwardRef(SelectFormFieldInner) as <T>(
+  props: SelectFormFieldProps<T> & { ref?: React.ForwardedRef<HTMLButtonElement> }
+) => ReturnType<typeof SelectFormFieldInner>;
+
+export { SelectFormField };

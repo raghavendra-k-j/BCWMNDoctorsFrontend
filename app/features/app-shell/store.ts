@@ -1,8 +1,8 @@
 import { makeObservable, observable } from "mobx";
 
 export class AppStore {
-    _appName: string = "Aryamba";
-    _logoPath: string = "/branding/logo.png";
+    _appName: string = "WMN Doctors";
+    _logoPath: string = "https://ik.imagekit.io/raghu/logo_t_5D08wWR.png?updatedAt=1762907714011";
     _slogan: string = "Your trusted healthcare management solution";
 
     constructor() {

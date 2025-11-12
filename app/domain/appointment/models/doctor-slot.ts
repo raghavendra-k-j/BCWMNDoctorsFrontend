@@ -1,10 +1,10 @@
 import type { JsonObject } from "@/core/types/json";
 import { TimeValue } from "@/domain/common/models/time-value";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { Amount } from "@/domain/payments/models/amount";
 
 export class DoctorInfo {
-    public readonly id: UserId;
+    public readonly id: StaffId;
     public readonly firstName: string;
     public readonly lastName: string | null;
     public readonly specialization: string;
@@ -12,7 +12,7 @@ export class DoctorInfo {
     public readonly photoUrl: string | null;
     public readonly consultationFee: Amount;
 
-    constructor({ id, firstName, lastName, specialization, experience, photoUrl, consultationFee }: { id: UserId; firstName: string; lastName: string | null; specialization: string; experience: number; photoUrl: string | null; consultationFee: Amount; }) {
+    constructor({ id, firstName, lastName, specialization, experience, photoUrl, consultationFee }: { id: StaffId; firstName: string; lastName: string | null; specialization: string; experience: number; photoUrl: string | null; consultationFee: Amount; }) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -29,7 +29,7 @@ export class DoctorInfo {
 
     static fromJson(json: JsonObject): DoctorInfo {
         return new DoctorInfo({
-            id: json.id as UserId,
+            id: json.id as StaffId,
             firstName: json.firstName,
             lastName: json.lastName,
             specialization: json.specialization,

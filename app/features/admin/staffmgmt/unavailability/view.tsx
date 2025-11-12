@@ -1,4 +1,6 @@
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { useRef } from "react";
+import DoctorUnavailabilityPage from "../../user-details/unavailability/page";
 import { StaffUnavailabilityContext } from "./context";
 import { StaffUnavailabilityStore } from "./store";
 
@@ -18,8 +20,6 @@ export default function StaffUnavailabilityView() {
 
 function PageInner() {
     return (
-        <div>
-            Staff Unavailability Content
-        </div>
+        <DoctorUnavailabilityPage userId={1 as StaffId} />
     );
 }

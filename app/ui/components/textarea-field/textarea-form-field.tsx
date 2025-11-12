@@ -2,56 +2,80 @@
 
 import { Field, FieldDescription, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field"
 import { Textarea, type TextareaProps } from "@/ui/components/textarea/textarea"
+import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
+import { Observer } from "mobx-react-lite"
 import { forwardRef } from "react"
-import { Controller, type Control, type FieldValues, type Path } from "react-hook-form"
 
-export interface TextAreaFormFieldProps<T extends FieldValues> extends Omit<TextareaProps, 'onChange' | 'value'> {
+export interface TextareaFormFieldProps extends Omit<TextareaProps, 'onChange' | 'value'> {
   label: string
   required?: boolean
-  control: Control<T>
-  name: Path<T>
+  field: FieldState<string>
+  name?: string
   id?: string
   placeholder?: string
   description?: React.ReactNode
+  className?: string
 }
 
-const TextAreaFormField = forwardRef<HTMLTextAreaElement, TextAreaFormFieldProps<any>>(({
-  label,
-  required,
-  control,
-  name,
-  id,
-  placeholder,
-  description,
-  className,
-  ...props
-}, ref) => {
-  return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field: { ref: fieldRef, ...field }, fieldState: { error } }) => (
-        <Field className={cn("gap-1", className)}>
-          <FieldLabel htmlFor={id}>
-            {label}
-            {required && <FieldReqMark />}
-          </FieldLabel>
-          <Textarea
-            ref={ref || fieldRef}
-            id={id}
-            placeholder={placeholder}
-            {...props}
-            {...field}
-          />
-          {description && <FieldDescription>{description}</FieldDescription>}
-          {error && <FieldError errors={[{ message: error.message }]} />}
-        </Field>
-      )}
-    />
-  )
-})
+const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps>(
+  (
+    {
+      label,
+      required,
+      field,
+      name,
+      id,
+      placeholder,
+      description,
+      className,
+      ...props
+    },
+    ref
+  ) => {
+    const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      field.set(e.target.value);
+    };
 
-TextAreaFormField.displayName = "TextAreaFormField"
+    const handleBlur = () => {
+      field.touch();
+    };
 
-export { TextAreaFormField }
+    return (
+      <Field className={cn("gap-1", className)}>
+        <FieldLabel htmlFor={id}>
+          {label}
+          {required && <FieldReqMark />}
+        </FieldLabel>
+        <Observer>
+          {() => (
+            <Textarea
+              ref={ref}
+              id={id}
+              value={field.value}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              name={name}
+              placeholder={placeholder}
+              disabled={field.isDisabled}
+              {...props}
+            />
+          )}
+        </Observer>
+        {description && <FieldDescription>{description}</FieldDescription>}
+        <Observer>
+          {() =>
+            field.errorMessage ? (
+              <FieldError errors={[{ message: field.errorMessage }]} />
+            ) : null
+          }
+        </Observer>
+      </Field>
+    );
+  }
+);
+
+TextareaFormField.displayName = "TextareaFormField";
+
+export { TextareaFormField }
+

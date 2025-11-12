@@ -2,9 +2,8 @@ import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { useStaffDetailsStore } from "../details/context";
 import { ProfileViewMode } from "../details/types";
-import { StaffProfileContext } from "./context";
 import { StaffProfileReadView } from "./read-view";
-import { StaffProfileStore } from "./store";
+import { StaffProfileContext, StaffProfileStore } from "./store";
 import { StaffProfileEditView } from "./edit-view";
 
 export default function StaffProfilePage() {
@@ -21,7 +20,7 @@ export default function StaffProfilePage() {
             <Observer>
                 {() => {
                     if (staffDetailsStore.profileViewMode === ProfileViewMode.VIEW) {
-                        return <StaffProfileReadView />;
+                        return <StaffProfileReadView  />;
                     }
                     else {
                         return (<StaffProfileEditView />);

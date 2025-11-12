@@ -45,8 +45,8 @@
     "staff_new_page_title": "New Staff",
     "doctor_new_page_title": "New Doctor",
     "tab_profile": "Profile",
-    "tab_availability": "Availability",
-    "tab_unavailability": "Unavailability",
+    "tab_availability": "Doctor Availability",
+    "tab_unavailability": "Doctor Unavailability",
     "tab_calendar": "Calendar",
     
     "deactivate_staff_dialog_title": "Deactivate Staff",

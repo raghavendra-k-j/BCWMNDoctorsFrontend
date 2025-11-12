@@ -125,6 +125,14 @@ function PageInner() {
   );
 }
 
+function FormSection({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+    return (
+        <div className="">
+            {children}
+        </div>
+    );
+}
+
 function FacilityForm() {
   const store = useFacilitiesStore();
 

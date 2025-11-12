@@ -1,3 +1,4 @@
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { AdminFixedMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
@@ -14,14 +15,16 @@ import { Outlet } from "react-router";
 import { StaffDetailsContext, useStaffDetailsStore } from "./context";
 import { StaffDetailsStore } from "./store";
 import { staffDetailsTabRoute, useStaffIdFromPath } from "./utils";
+import { useSessionStore } from "@/features/session/context";
 
 export default function StaffDetailsLayout() {
     const staffId = useStaffIdFromPath();
+    const sessionStore = useSessionStore();
     const storeRef = useRef<StaffDetailsStore | null>(null);
-
     if (!storeRef.current) {
         storeRef.current = new StaffDetailsStore({
-            staffId: staffId,
+            staffId: staffId as StaffId,
+            sessionStore: sessionStore,
         });
     }
 
@@ -83,7 +86,7 @@ export function Header() {
                     variant="active"
                 />
             </AdminTitleGroup>
-            <NavigationSection />
+            {store.staffDetails.role.type.isDoctor && <NavigationSection />}
         </AdminTabbedPageHeaderBar>
     );
 }
@@ -91,6 +94,7 @@ export function Header() {
 function NavigationSection() {
     const store = useStaffDetailsStore();
     const { t } = useTranslation(staffMgmtNamespace);
+
     return (
         <AdminNavTabs>
             <AdminNavTabsList>
@@ -100,20 +104,22 @@ function NavigationSection() {
                     {t('staff_details_tab_profile')}
                 </AdminNavTabsTrigger>
 
-                <AdminNavTabsTrigger
-                    to={staffDetailsTabRoute(adminStaffDetailsAvailabilityRoute, store.staffId)}>
-                    {t('staff_details_tab_availability')}
-                </AdminNavTabsTrigger>
+                {store.staffDetails.role.type.isDoctor && (<>
+                    <AdminNavTabsTrigger
+                        to={staffDetailsTabRoute(adminStaffDetailsAvailabilityRoute, store.staffId)}>
+                        {t('staff_details_tab_availability')}
+                    </AdminNavTabsTrigger>
 
-                <AdminNavTabsTrigger
-                    to={staffDetailsTabRoute(adminStaffDetailsUnavailabilityRoute, store.staffId)}>
-                    {t('staff_details_tab_unavailability')}
-                </AdminNavTabsTrigger>
+                    <AdminNavTabsTrigger
+                        to={staffDetailsTabRoute(adminStaffDetailsUnavailabilityRoute, store.staffId)}>
+                        {t('staff_details_tab_unavailability')}
+                    </AdminNavTabsTrigger>
 
-                <AdminNavTabsTrigger
-                    to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
-                    {t('staff_details_tab_calendar')}
-                </AdminNavTabsTrigger>
+                    <AdminNavTabsTrigger
+                        to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
+                        {t('staff_details_tab_calendar')}
+                    </AdminNavTabsTrigger>
+                </>)}
 
             </AdminNavTabsList>
         </AdminNavTabs>

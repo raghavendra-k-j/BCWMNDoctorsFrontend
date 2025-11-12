@@ -15,16 +15,41 @@ import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { StaffListRouteType } from "../../staffmgmt/route-type";
+import type { StaffId } from "@/domain/common/types/staff-id";
+import { toAppError } from "@/core/error/app-error-factory";
+import { DEFAULT_PAGE_NUMBER } from "@/features/shared/const/pagination-const";
+import { createContext, useContext } from "react";
+import type { SessionStore } from "@/features/session/store";
+import { canCreateStaff, canDeactivateStaff, canEditStaff, canViewStaff } from "@/features/shared/permission/staffmgmt";
 
+
+//region Context and Hook
+export const StaffListContext = createContext<StaffListStore | null>(null);
+export const useStaffListStore = () => {
+    const store = useContext(StaffListContext);
+    if (!store) {
+        throw new Error("useStaffListStore must be used within a StaffListContext.Provider");
+    }
+    return store;
+};
+//endregion
+
+
+//region Types
 type StaffListStoreProps = {
     navigate: NavigateFunction;
     routeType: StaffListRouteType;
+    sessionStore: SessionStore;
 }
+//endregion
 
 
+//region Store
 export class StaffListStore {
+
     navigate: NavigateFunction;
     routeType: StaffListRouteType;
+    sessionStore: SessionStore;
 
     filterSelectedRoles: Set<number> = new Set();
     filterIsActive: boolean | null = true;
@@ -37,15 +62,16 @@ export class StaffListStore {
     initLoadStatus: DataState<void> = DataState.init();
     roles: StaffRoleBase[] = [];
 
-    changeStatusModalStaff: StaffListItem | null = null;
-    changeStatusIsActivating: boolean = false;
-
+    deactivatingStaffMember: StaffListItem | null = null;
 
     private debouncedLoadUsers: () => void;
 
-    constructor({ navigate, routeType }: StaffListStoreProps) {
+    constructor({ navigate, routeType, sessionStore }: StaffListStoreProps) {
         this.navigate = navigate;
         this.routeType = routeType;
+        this.sessionStore = sessionStore;
+
+
         makeObservable(this, {
             filterSelectedRoles: observable.shallow,
             filterIsActive: observable,
@@ -55,14 +81,13 @@ export class StaffListStore {
             pageSize: observable,
             staffListState: observable.ref,
             initLoadStatus: observable.ref,
-
-            // Activate and Deactivate Modal
-            changeStatusModalStaff: observable.ref,
-            changeStatusIsActivating: observable,
+            deactivatingStaffMember: observable.ref,
         });
+
         this.debouncedLoadUsers = debounce({ callback: () => this.loadUsersList() });
     }
 
+    //region Getters for Permission Based Access
     get staffQueryRes(): PagedRes<StaffListItem> {
         return this.staffListState.value!;
     }
@@ -70,6 +95,11 @@ export class StaffListStore {
     get staffList() {
         return this.staffListState.value.content;
     }
+
+    get currentActor() {
+        return this.sessionStore.adminUser;
+    }
+
 
     changeRoleFilters(roles: Set<number>) {
         runInAction(() => {
@@ -168,37 +198,45 @@ export class StaffListStore {
         }
     }
 
+    resetAndLoadUsersList() {
+        runInAction(() => {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.searchQuery = '';
+            this.filterIsActive = true;
+            this.filterSelectedRoles.clear();
+        });
+        this.loadUsersList();
+    }
+
+
     navigateToStaffDetails(id: number): void {
         this.navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: id.toString() }));
     }
 
 
-    openChangeStatusModal({ staffItem, isActivating }: { staffItem: StaffListItem; isActivating: boolean; }) {
+    openDeactivateModal({ staffItem }: { staffItem: StaffListItem; }) {
         runInAction(() => {
-            this.changeStatusModalStaff = staffItem;
-            this.changeStatusIsActivating = isActivating;
+            this.deactivatingStaffMember = staffItem;
         });
     }
 
-    closeChangeStatusModal() {
+    closeDeactivateModal() {
         runInAction(() => {
-            this.changeStatusModalStaff = null;
-            this.changeStatusIsActivating = false;
+            this.deactivatingStaffMember = null;
         });
     }
 
-
-    async toggleStaffIsActiveStatus({ staffId, isActive, reason }: { staffId: number; isActive: boolean; reason: string | null; }): Promise<ResEither<AppError, void>> {
+    async deactivateStaffMember(id: StaffId, reason: string): Promise<ResEither<AppError, void>> {
         try {
             const res = await updateStaffStatus({
-                id: staffId,
-                isActive: isActive,
+                id: id,
+                isActive: false,
                 inactivatedReason: reason,
             });
             return ResEither.data(undefined);
         }
         catch (error) {
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             return ResEither.error(appError);
         }
     }

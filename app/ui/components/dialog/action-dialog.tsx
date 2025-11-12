@@ -64,7 +64,7 @@ function ActionDialogContent({
           className={cn(
             "rounded-(--dialog-border-radius)",
             "focus:outline-none focus-visible:outline-none",
-            "grid gap-4 border-default bg-surface shadow-2xl duration-200",
+            "border-default bg-surface shadow-2xl duration-200",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
             "w-full max-w-md flex flex-col",
             className
@@ -83,7 +83,7 @@ function ActionDialogHeader({ className, ...props }: React.ComponentProps<"div">
     <div
       data-slot="action-dialog-header"
       className={cn(
-        "flex flex-row space-y-1.5 px-4 py-2 items-center justify-between border-b border-default",
+        "flex flex-row space-y-1.5 px-4 py-2 min-h-12 items-center justify-between border-b border-default",
         className
       )}
       {...props}

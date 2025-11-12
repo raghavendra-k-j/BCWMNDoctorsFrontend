@@ -24,6 +24,10 @@ export class StaffSessionRole {
         return this.role.name;
     }
 
+    hasPermission(id: string): boolean {
+        return this.permissions.includes(id);
+    }
+
     static fromJson(json: JsonObject): StaffSessionRole {
         return new StaffSessionRole({
             role: StaffRoleBase.fromJson(json.role),

@@ -14,35 +14,32 @@ import {
   AdminNavTabsTrigger,
 } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { UserRoundCog } from "lucide-react";
+import PatientProfileCard from "./patient-profile-card/patient-profile-card";
 
 const tabs = [
   { name: "Overview", path: "overview" },
   { name: "Profile", path: "profile" },
   { name: "Medical History", path: "medical-history" },
   { name: "Visit", path: "visit" },
-  { name: "ANC", path: "addanc" },
+  // { name: "ANC", path: "addanc" },
 ];
 
 export default function PatientDetailShell() {
   const { patientId } = useParams();
 
   return (
+    <>
     <div className="w-full">
-      {/* Header */}
       <AdminTabbedPageHeaderBar>
-        <AdminTitleGroup>
-          <AdminPageCrumb
-            title="Patient Details"
-            variant="inactive"
-            icon={UserRoundCog}
-          />
+        <div className="flex items-center gap-3">
+          <AdminPageCrumb title="Patient Details" variant="inactive" icon={UserRoundCog} />
           <AdminPageCrumbSeparator />
-          <AdminPageCrumb title="Bhagyalakshmi" variant="active" />
-        </AdminTitleGroup>
+          <AdminPageCrumb title="Bhagyalaxmi" variant="active" />
+          <PatientProfileCard />
+        </div>
 
-        {/* You can optionally place something else here like a Print button */}
         <AdminNavTabs>
-          <AdminNavTabsList className="">
+          <AdminNavTabsList>
             {tabs.map((tab) => (
               <AdminNavTabsTrigger
                 key={tab.path}
@@ -60,12 +57,11 @@ export default function PatientDetailShell() {
         </AdminNavTabs>
       </AdminTabbedPageHeaderBar>
 
-      {/* Tabs */}
-
-      {/* Active tab content */}
+      
       <div className="">
         <Outlet />
       </div>
     </div>
+    </>
   );
 }

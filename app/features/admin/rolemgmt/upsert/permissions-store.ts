@@ -1,0 +1,318 @@
+import { Bool3 } from "@/core/utils/bool3";
+import type { Permission, PermissionGroup } from "@/domain/common/models/permission";
+import { action, computed, makeObservable, observable } from "mobx";
+import type { RoleUpsertStore } from "./store";
+
+//region Types
+type PermissionsStoreProps = {
+    upsertStore: RoleUpsertStore;
+}
+//endregion
+
+
+//region Store
+export class PermissionsStore {
+
+    readonly upsertStore: RoleUpsertStore;
+
+    selectedPermissionIds = new Set<string>();
+    readonly permissionById = new Map<string, Permission>();
+    readonly groupsById = new Map<string, PermissionGroup>();
+
+    dependencyDialogOpen = false;
+    pendingPermissionId: string | null = null;
+    affectedPermissions: Permission[] = [];
+
+    constructor({ upsertStore }: PermissionsStoreProps) {
+        this.upsertStore = upsertStore;
+
+        makeObservable(this, {
+            selectedPermissionIds: observable.shallow,
+            permissionById: observable.shallow,
+            groupsById: observable.shallow,
+            dependencyDialogOpen: observable,
+            pendingPermissionId: observable,
+            affectedPermissions: observable.shallow,
+            areAllPermissionsSelected: computed,
+            areSomePermissionsSelected: computed,
+            allPermissionsState: computed,
+            togglePermission: action,
+            toggleGroupPermissions: action,
+            toggleAllPermissions: action,
+            confirmUncheckPermission: action,
+            cancelUncheckPermission: action,
+            loadPermissionGroups: action,
+            loadSelectedPermissions: action,
+            clear: action,
+        });
+    }
+
+    //region Lifecycle
+    onPermissionsLoaded(): void {
+        this.loadPermissionGroups(this.upsertStore.permissionGroups);
+        if (this.upsertStore.roleDetails?.permissions) {
+            this.loadSelectedPermissions(Array.from(this.upsertStore.roleDetails.permissions));
+        }
+    }
+
+    loadPermissionGroups(groups: PermissionGroup[]): void {
+        this.groupsById.clear();
+        this.permissionById.clear();
+
+        for (const group of groups) {
+            this.groupsById.set(group.id, group);
+            for (const permission of group.permissions) {
+                this.permissionById.set(permission.id, permission);
+            }
+        }
+    }
+
+    loadSelectedPermissions(permissionIds: string[]): void {
+        this.selectedPermissionIds.clear();
+        permissionIds.forEach(id => this.selectedPermissionIds.add(id));
+    }
+
+    clear(): void {
+        this.selectedPermissionIds.clear();
+    }
+    //endregion
+
+
+    //region Queries
+    isPermissionSelected(permissionId: string): boolean {
+        return this.selectedPermissionIds.has(permissionId);
+    }
+
+    isPermissionImplicit(permissionId: string): boolean {
+        if (!this.isPermissionSelected(permissionId)) {
+            return false;
+        }
+
+        for (const selectedId of this.selectedPermissionIds) {
+            if (selectedId === permissionId) continue;
+
+            const permission = this.permissionById.get(selectedId);
+            if (permission?.implicitIds?.includes(permissionId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    get areAllPermissionsSelected(): boolean {
+        if (this.permissionById.size === 0) return false;
+        
+        for (const permissionId of this.permissionById.keys()) {
+            if (!this.selectedPermissionIds.has(permissionId)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    get areSomePermissionsSelected(): boolean {
+        const selectedCount = this.selectedPermissionIds.size;
+        const totalCount = this.permissionById.size;
+        return selectedCount > 0 && selectedCount < totalCount;
+    }
+
+    get allPermissionsState(): Bool3 {
+        if (this.areAllPermissionsSelected) return Bool3.TRUE;
+        if (this.areSomePermissionsSelected) return Bool3.NONE;
+        return Bool3.FALSE;
+    }
+
+    groupSelectionState(groupId: string): Bool3 {
+        const group = this.groupsById.get(groupId);
+        if (!group) return Bool3.FALSE;
+
+        const total = group.permissions.length;
+        if (total === 0) return Bool3.FALSE;
+
+        let selectedCount = 0;
+        for (const permission of group.permissions) {
+            if (this.selectedPermissionIds.has(permission.id)) {
+                selectedCount++;
+            }
+        }
+
+        if (selectedCount === 0) return Bool3.FALSE;
+        if (selectedCount === total) return Bool3.TRUE;
+        return Bool3.NONE;
+    }
+    //endregion
+
+
+    //region Toggle Actions
+    togglePermission(permissionId: string): void {
+        if (this.isPermissionSelected(permissionId)) {
+            this.handleUncheck(permissionId);
+        } else {
+            this.handleCheck(permissionId);
+        }
+    }
+
+    toggleGroupPermissions(groupId: string): void {
+        const group = this.groupsById.get(groupId);
+        if (!group) return;
+
+        const state = this.groupSelectionState(groupId);
+
+        if (state.isTrue) {
+            for (const permission of group.permissions) {
+                if (this.selectedPermissionIds.has(permission.id)) {
+                    this.handleUncheck(permission.id);
+                }
+            }
+        } else {
+            for (const permission of group.permissions) {
+                if (!this.selectedPermissionIds.has(permission.id)) {
+                    this.handleCheck(permission.id);
+                }
+            }
+        }
+    }
+
+    toggleAllPermissions(): void {
+        if (this.areAllPermissionsSelected) {
+            this.selectedPermissionIds.clear();
+        } else {
+            this.selectedPermissionIds.clear();
+            for (const permissionId of this.permissionById.keys()) {
+                this.handleCheck(permissionId);
+            }
+        }
+    }
+    //endregion
+
+
+    //region Dependency Dialog
+    confirmUncheckPermission(): void {
+        if (this.pendingPermissionId) {
+            this.uncheckPermission(this.pendingPermissionId);
+        }
+        this.closeDependencyDialog();
+    }
+
+    cancelUncheckPermission(): void {
+        this.closeDependencyDialog();
+    }
+
+    private closeDependencyDialog(): void {
+        this.dependencyDialogOpen = false;
+        this.pendingPermissionId = null;
+        this.affectedPermissions = [];
+    }
+    //endregion
+
+
+    //region Private Helpers - Check/Uncheck
+    private handleCheck(permissionId: string): void {
+        this.selectedPermissionIds.add(permissionId);
+        this.addImplicitPermissions(permissionId);
+    }
+
+    private handleUncheck(permissionId: string): void {
+        const affected = this.getAffectedPermissionsIfUnchecked(permissionId);
+
+        if (affected.length > 0) {
+            this.pendingPermissionId = permissionId;
+            this.affectedPermissions = affected;
+            this.dependencyDialogOpen = true;
+        } else {
+            this.uncheckPermission(permissionId);
+        }
+    }
+
+    private uncheckPermission(permissionId: string): void {
+        this.removeDependentPermissions(permissionId);
+        this.selectedPermissionIds.delete(permissionId);
+        this.removeImplicitPermissions(permissionId);
+    }
+    //endregion
+
+
+    //region Private Helpers - Implicit Permissions
+    private addImplicitPermissions(permissionId: string): void {
+        const permission = this.permissionById.get(permissionId);
+        if (!permission || !permission.implicitIds) return;
+
+        for (const implicitId of permission.implicitIds) {
+            if (!this.selectedPermissionIds.has(implicitId)) {
+                this.selectedPermissionIds.add(implicitId);
+            }
+        }
+    }
+
+    private removeImplicitPermissions(permissionId: string): void {
+        const permission = this.permissionById.get(permissionId);
+        if (!permission || !permission.implicitIds) return;
+
+        for (const implicitId of permission.implicitIds) {
+            if (!this.isImplicitlyRequiredByOthers(implicitId, permissionId)) {
+                this.selectedPermissionIds.delete(implicitId);
+            }
+        }
+    }
+
+    private isImplicitlyRequiredByOthers(implicitId: string, excludePermissionId: string): boolean {
+        for (const selectedId of this.selectedPermissionIds) {
+            if (selectedId === excludePermissionId) continue;
+
+            const permission = this.permissionById.get(selectedId);
+            if (permission?.implicitIds?.includes(implicitId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    //endregion
+
+
+    //region Private Helpers - Dependencies
+    private getPermissionsThatDependOn(permissionId: string): Permission[] {
+        const dependentPermissions: Permission[] = [];
+
+        for (const permission of this.permissionById.values()) {
+            if (permission.implicitIds?.includes(permissionId)) {
+                dependentPermissions.push(permission);
+            }
+        }
+
+        return dependentPermissions;
+    }
+
+    private removeDependentPermissions(permissionId: string): void {
+        const dependentPermissions = this.getPermissionsThatDependOn(permissionId);
+
+        for (const dependent of dependentPermissions) {
+            if (this.selectedPermissionIds.has(dependent.id)) {
+                this.removeDependentPermissions(dependent.id);
+                this.selectedPermissionIds.delete(dependent.id);
+                this.removeImplicitPermissions(dependent.id);
+            }
+        }
+    }
+
+    private getAffectedPermissionsIfUnchecked(permissionId: string): Permission[] {
+        const affected: Permission[] = [];
+        const visited = new Set<string>();
+
+        const collectAffected = (id: string) => {
+            const dependents = this.getPermissionsThatDependOn(id);
+            for (const dependent of dependents) {
+                if (this.selectedPermissionIds.has(dependent.id) && !visited.has(dependent.id)) {
+                    visited.add(dependent.id);
+                    affected.push(dependent);
+                    collectAffected(dependent.id);
+                }
+            }
+        };
+
+        collectAffected(permissionId);
+        return affected;
+    }
+    //endregion
+}
+//endregion

@@ -3,15 +3,16 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import type { UpdateActivatableReq } from "@/domain/common/models/update-activable-req";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { createStaffEndpoint, getStaffDetailByIdEndpoint, queryStaffsEndpoint, updateDigitalSignatureEndpoint, updateProfilePictureEndpoint, updateRegistrationCertificateEndpoint, updateStaffEndpoint, updateStaffStatusEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import type { QueryStaffsReq } from "../models/query-users-models";
+import { StaffDetails } from "../models/staff-details";
 import type { StaffListItem } from "../models/staff-list-item";
 import { StaffListItemSchema } from "../models/staff-list-item";
 import type { UploadStaffPictureReq, UploadStaffRegistrationCertificateReq, UploadStaffSignatureReq } from "../models/upsert-staff-media";
 import type { StaffUpsertReq } from "../models/upsert-user-models";
-import { StaffDetails } from "../models/staff-details";
 
 export async function queryStaffs(req: QueryStaffsReq): Promise<ResEither<AppError, PagedRes<StaffListItem>>> {
     try {
@@ -39,7 +40,7 @@ export async function upsertStaff(req: StaffUpsertReq): Promise<ResEither<AppErr
     }
 }
 
-export async function getStaffDetailsById(id: number): Promise<ResEither<AppError, StaffDetails>> {
+export async function getStaffDetailsById(id: StaffId): Promise<ResEither<AppError, StaffDetails>> {
     try {
         const response = await api.client.get(getStaffDetailByIdEndpoint(id));
         const userDetails = StaffDetails.fromJson(response.data);
@@ -67,6 +68,7 @@ export async function updateStaffStatus(req: UpdateActivatableReq): Promise<ResE
 }
 
 export async function uploadStaffProfilePicture(req: UploadStaffPictureReq): Promise<ResEither<AppError, StaffDetails>> {
+    logger.info("uploadStaffProfilePicture called for staff ID:", req.staffId);
     try {
         const formData = new FormData();
         if (req.file !== null) {

@@ -2,18 +2,18 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { QueryDoctorAvailabilityReq, QueryDoctorAvailabilityRes } from "@/domain/availability/models/query-doctor-availability-models";
 import { deleteDoctorAvailability, queryDoctorAvailabilities } from "@/domain/availability/services/doctor-availability-service";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { debounce } from "@/features/shared/utils/debounce";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 
 type DoctorAvailabilityStoreParams = {
-    userId: UserId;
+    userId: StaffId;
 };
 
 export class DoctorAvailabilityStore {
-    userId: UserId;
+    userId: StaffId;
     searchQuery: string = '';
     currentPage: number = 1;
     pageSize: number = 10;
@@ -129,7 +129,7 @@ export class DoctorAvailabilityStore {
                 this.isDeleteInProgress = true;
             });
             await deleteDoctorAvailability(id).then(res => res.getOrThrow());
-            toast.success("Online hours deleted successfully");
+            toast.success("Availability deleted successfully");
             this.closeDeleteConfirmation();
             this.loadAvailabilityList();
         }

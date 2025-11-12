@@ -2,20 +2,21 @@ import { z } from "zod";
 
 export const StaffUpsertReqSchema = z.object({
     id: z.number().nullable(),
-    roleId: z.number(),
     username: z.string().transform(val => val.trim()),
     firstName: z.string().transform(val => val.trim()),
-    lastName: z.string().transform(val => val?.trim() || null).nullable(),
+    lastName: z.string().nullable().transform(val => val?.trim()),
     email: z.string().transform(val => val.trim()),
-    phone: z.string().transform(val => val?.trim() || null).nullable(),
+    phone: z.string().nullable().transform(val => val?.trim()),
     gender: z.string(),
-    showProfilePicture: z.boolean().default(false),
+    roleId: z.number(),
+    showProfilePicture: z.boolean(),
     password: z.string().transform(val => val?.trim() || null).nullable(),
-    doctorSpeciality: z.string().transform(val => val?.trim() || null).nullable(),
-    doctorQualification: z.string().transform(val => val?.trim() || null).nullable(),
-    doctorRegistrationNo: z.string().transform(val => val?.trim() || null).nullable(),
-    doctorCareerStartDate: z.string().nullable().transform(val => val ? new Date(val) : null),
-    doctorJoinDate: z.string().nullable().transform(val => val ? new Date(val) : null),
+    doctorDetails: z.object({
+        qualification: z.string().nullable().transform(val => val?.trim()),
+        speciality: z.string().nullable().transform(val => val?.trim()),
+        registrationNo: z.string().nullable().transform(val => val?.trim()),
+        careerStartDate: z.date().nullable(),
+    }).nullable(),
 });
 
 export type StaffUpsertReq = z.infer<typeof StaffUpsertReqSchema>;

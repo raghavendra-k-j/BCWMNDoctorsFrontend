@@ -1,59 +1,71 @@
 "use client"
 
 import React, { forwardRef } from "react"
+import { Observer } from "mobx-react-lite"
 import { DateInput, type DateInputProps } from "@/ui/components/date-input/date-input"
 import { Field, FieldLabel, FieldError, FieldDescription, FieldReqMark } from "@/ui/components/field/field"
 import { cn } from "@/ui/utils/cn"
-import { Controller, type Control, type FieldValues, type Path, type RegisterOptions } from "react-hook-form"
+import type { FieldState } from "@/ui/forms/field-state"
 
-export interface DateFormFieldProps<T extends FieldValues> extends Omit<DateInputProps, 'onDateChange' | 'value'> {
+export interface DateFormFieldProps extends Omit<DateInputProps, 'onDateChange' | 'value'> {
     label: string
     required?: boolean
-    control: Control<T>
-    name: Path<T>
+    field: FieldState<Date | null>
+    name?: string
     id?: string
     placeholder?: string
     description?: React.ReactNode
-    rules?: RegisterOptions<T>
 }
 
-const DateFormField = forwardRef<HTMLInputElement, DateFormFieldProps<any>>(({
+const DateFormField = forwardRef<HTMLInputElement, DateFormFieldProps>(({
     label,
     required,
-    control,
+    field,
     name,
     id,
     placeholder,
     description,
     className,
-    rules,
     ...props
 }, ref) => {
+    const handleChange = (value: Date | null) => {
+        field.set(value);
+    };
+
+    const handleBlur = () => {
+        field.touch();
+    };
+
     return (
-        <Controller
-            control={control}
-            name={name}
-            rules={rules}
-            render={({ field: { ref: fieldRef, value, onChange, ...field }, fieldState: { error } }) => (
-                <Field className={cn("gap-1", className)}>
-                    <FieldLabel htmlFor={id}>
-                        {label}
-                        {required && <FieldReqMark />}
-                    </FieldLabel>
+        <Field className={cn("gap-1", className)}>
+            <FieldLabel htmlFor={id}>
+                {label}
+                {required && <FieldReqMark />}
+            </FieldLabel>
+            <Observer>
+                {() => (
                     <DateInput
-                        ref={ref || fieldRef}
+                        ref={ref}
                         id={id}
-                        value={value}
-                        onDateChange={onChange}
+                        value={field.value}
+                        onDateChange={handleChange}
+                        onBlur={handleBlur}
+                        name={name}
                         placeholder={placeholder}
+                        disabled={field.isDisabled}
                         {...props}
-                        {...field}
                     />
-                    {description && <FieldDescription>{description}</FieldDescription>}
-                    {error && <FieldError errors={[{ message: error.message }]} />}
-                </Field>
-            )}
-        />
+                )}
+            </Observer>
+            {description && <FieldDescription>{description}</FieldDescription>}
+            <Observer>
+                {() =>
+                    field.errorMessage ? (
+                        <FieldError errors={[{ message: field.errorMessage }]} />
+                    ) : null
+                }
+            </Observer>
+        </Field>
     )
 })
 

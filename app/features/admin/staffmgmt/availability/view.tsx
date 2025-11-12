@@ -1,8 +1,11 @@
 import { useRef } from "react";
+import DoctorAvailabilityPage from "../../user-details/availability/page";
 import { StaffAvailabilityContext } from "./context";
 import { StaffAvailabilityStore } from "./store";
+import { useStaffDetailsStore } from "../details/context";
 
 export default function StaffAvailabilityView() {
+    const staffDetailsStore = useStaffDetailsStore();
     const storeRef = useRef<StaffAvailabilityStore | null>(null);
 
     if (!storeRef.current) {
@@ -18,8 +21,6 @@ export default function StaffAvailabilityView() {
 
 function PageInner() {
     return (
-        <div>
-            Staff Availability Content
-        </div>
+        <DoctorAvailabilityPage userId={1} />
     );
 }
