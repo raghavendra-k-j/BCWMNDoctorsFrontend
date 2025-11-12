@@ -33,7 +33,20 @@ function serverFileUrl(path: string | null): string | null {
     return `${baseUrl}${cleanPath}`;
 }
 
+// Convert File to base64 data URL for preview
+function fileToDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
 export class FacilitiesStore {
+    // **TESTING MODE** - Set to true to test without API
+    private TESTING_MODE = true;
+
     // Facility identification
     facilityId: number | null = null;
     facilityCode: string = "";
@@ -55,6 +68,7 @@ export class FacilitiesStore {
 
     // Logo handling
     existingLogoUrl: string | null = null;
+    selectedLogoFile: File | null = null; // Store the file for testing
     logoUploadState: DataState<void> = DataState.init();
 
     // States
@@ -103,6 +117,7 @@ export class FacilitiesStore {
             facilityId: observable,
             facilityCode: observable,
             existingLogoUrl: observable,
+            selectedLogoFile: observable,
             logoUploadState: observable.ref,
             loadState: observable.ref,
             submitState: observable.ref,
@@ -112,16 +127,12 @@ export class FacilitiesStore {
             hasLogo: computed,
         });
 
-        // 🧪 TEST MODE: Force facilityId to 1 for testing
-        this.facilityId = 1;
-        console.log("🧪 TEST MODE: facilityId hardcoded to 1");
-
         // Load facility data on initialization
         this.loadFacilityData();
     }
 
     /**
-     * Load current facility data from API
+     * Load current facility data from API or mock data in testing mode
      */
     async loadFacilityData() {
         logger.info("=== Starting loadFacilityData ===");
@@ -131,6 +142,42 @@ export class FacilitiesStore {
         });
 
         try {
+            if (this.TESTING_MODE) {
+                // Mock delay to simulate API call
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                logger.info("TESTING MODE: Using mock facility data");
+                runInAction(() => {
+                    this.facilityId = 1;
+                    this.facilityCode = "FAC001";
+                    
+                    this.facilityName.value = "Test Hospital";
+                    this.facilityType.value = FacilityType.values[0]; // Use first facility type
+                    this.addressLine1.value = "123 Main Street";
+                    this.addressLandmark.value = "Near City Center";
+                    this.city.value = "Mumbai";
+                    this.state.value = "Maharashtra";
+                    this.pincode.value = "400001";
+                    this.country.value = "India";
+                    this.contactNumber.value = "9876543210";
+                    this.website.value = "https://test-hospital.com";
+                    this.email.value = "info@test-hospital.com";
+                    
+                    // Option 1: No existing logo (to test upload flow)
+                    this.existingLogoUrl = null;
+                            
+                    // Option 3: Use Unsplash image (uncomment to test with existing logo)
+                    this.existingLogoUrl = "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=400&h=400&fit=crop";
+                    
+                    this.loadState = DataState.data(undefined);
+                    
+                    this.captureInitialValues();
+                });
+                
+                logger.info("=== loadFacilityData completed (TESTING MODE) ===");
+                return;
+            }
+
             logger.info("Calling getCurrentFacility API...");
             const result = await getCurrentFacility();
 
@@ -163,8 +210,6 @@ export class FacilitiesStore {
             runInAction(() => {
                 this.facilityId = facility.facilityId;
                 this.facilityCode = facility.facilityCode;
-
-                console.log("✅ Facility ID set from API:", this.facilityId);
 
                 this.facilityName.value = facility.name;
                 this.facilityType.value = FacilityType.fromValue(facility.type);
@@ -236,44 +281,41 @@ export class FacilitiesStore {
     }
 
     /**
-     * Upload logo immediately when selected
+     * Handle file selection - stores file and updates preview
+     * In testing mode: just stores the file locally
+     * In production mode: uploads immediately
      */
     async handleFileSelect(file: File | null) {
-        console.log("📤 handleFileSelect called:", { 
-            hasFile: !!file, 
-            facilityId: this.facilityId,
-            fileName: file?.name,
-            fileSize: file?.size 
-        });
-
-        if (!file || this.facilityId === null) {
-            console.error("❌ Upload blocked:", { 
-                hasFile: !!file, 
-                facilityId: this.facilityId 
-            });
-            return;
-        }
+        if (!file || this.facilityId === null) return;
 
         runInAction(() => {
-            console.log("⏳ Setting logoUploadState to loading");
             this.logoUploadState = DataState.loading();
         });
 
         try {
-            console.log("🌐 Calling uploadFacilityLogo API...");
+            if (this.TESTING_MODE) {
+                // Mock delay to simulate upload
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                logger.info("TESTING MODE: Logo file selected and stored locally");
+                runInAction(() => {
+                    this.selectedLogoFile = file;
+                    this.existingLogoUrl = null; // Clear existing URL when new file is selected
+                    this.logoUploadState = DataState.data(undefined);
+                });
+                
+                console.log("Selected logo file:", file.name, "Size:", file.size);
+                return;
+            }
+
+            // Production mode: upload immediately
             const logoResult = await uploadFacilityLogo({
                 facilityId: this.facilityId,
                 file: file
             });
 
-            console.log("📡 API Response:", { 
-                isError: logoResult.isError(),
-                hasData: !!logoResult.data 
-            });
-
             if (logoResult.isError()) {
-                logger.error("❌ Logo upload failed:", logoResult.error);
-                console.error("❌ Logo upload failed:", logoResult.error);
+                logger.error("Logo upload failed:", logoResult.error);
                 runInAction(() => {
                     this.logoUploadState = DataState.error(logoResult.error);
                 });
@@ -296,20 +338,15 @@ export class FacilitiesStore {
                 return;
             }
             
-            console.log("✅ Logo uploaded successfully:", {
-                newLogoUrl: updatedFacility?.logoUrl
-            });
-            
             logger.info("Logo uploaded successfully");
             runInAction(() => {
                 this.existingLogoUrl = updatedFacility.logoUrl || null;
+                this.selectedLogoFile = null;
                 this.logoUploadState = DataState.data(undefined);
-                console.log("🎨 UI should now show logo:", this.existingLogoUrl);
             });
             toast.success("Logo uploaded successfully!");
         } catch (error) {
-            logger.error("💥 Unexpected error uploading logo:", error);
-            console.error("💥 Unexpected error uploading logo:", error);
+            logger.error("Error uploading logo:", error);
             runInAction(() => {
                 this.logoUploadState = DataState.init();
             });
@@ -317,13 +354,10 @@ export class FacilitiesStore {
         }
     }
 
-
-
-
-
-    
     /**
-     * Remove logo immediately
+     * Remove logo
+     * In testing mode: just clears the local file
+     * In production mode: removes immediately via API
      */
     async removeFacilityLogo() {
         if (this.facilityId === null) return;
@@ -333,6 +367,20 @@ export class FacilitiesStore {
         });
 
         try {
+            if (this.TESTING_MODE) {
+                // Mock delay to simulate API call
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                logger.info("TESTING MODE: Logo removed locally");
+                runInAction(() => {
+                    this.selectedLogoFile = null;
+                    this.existingLogoUrl = null;
+                    this.logoUploadState = DataState.data(undefined);
+                });
+                return;
+            }
+
+            // Production mode: remove via API
             const logoResult = await uploadFacilityLogo({
                 facilityId: this.facilityId,
                 file: null
@@ -350,6 +398,7 @@ export class FacilitiesStore {
             logger.info("Logo removed successfully");
             runInAction(() => {
                 this.existingLogoUrl = null;
+                this.selectedLogoFile = null;
                 this.logoUploadState = DataState.data(undefined);
             });
             toast.success("Logo removed successfully!");
@@ -367,9 +416,16 @@ export class FacilitiesStore {
     }
 
     get currentFacilityLogo(): string | null {
+        // In testing mode, if there's a selected file, create a preview URL
+        if (this.TESTING_MODE && this.selectedLogoFile) {
+            return URL.createObjectURL(this.selectedLogoFile);
+        }
+        
+        // Otherwise use existing logo URL
         if (this.existingLogoUrl) {
             return serverFileUrl(this.existingLogoUrl);
         }
+        
         return null;
     }
 
@@ -417,6 +473,26 @@ export class FacilitiesStore {
                 email: this.email.value || null,
             };
 
+            if (this.TESTING_MODE) {
+                // Mock delay to simulate API call
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                logger.info("TESTING MODE: Form submitted successfully");
+                console.log("Form data that would be sent:", updateReq);
+                if (this.selectedLogoFile) {
+                    console.log("Logo file that would be uploaded:", this.selectedLogoFile.name);
+                }
+                
+                runInAction(() => {
+                    this.submitState = DataState.data(this.facilityId!);
+                    this.resetInitialValues();
+                });
+                
+                toast.success("✅ TESTING MODE: Facility settings saved successfully! Check console for data.");
+                return;
+            }
+
+            // Production mode: actual API call
             const updateResult = await updateFacility(this.facilityId, updateReq);
 
             if (updateResult.isError()) {
