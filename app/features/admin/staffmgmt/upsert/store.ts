@@ -1,15 +1,18 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/staff-const";
+import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_MAX_SIZE_IN_BYTES ,MEDICAL_CERT_ALLOWED_EXTENSIONS,
+    MEDICAL_CERT_MAX_SIZE,
+    SIGNATURE_ALLOWED_EXTENSIONS,
+    SIGNATURE_MAX_SIZE} from "@/domain/common/const/staff-const";
 import { Gender } from "@/domain/common/models/gender";
 import type { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import type { LookupRolesReq } from "@/domain/usermgmt/models/role-mgmt-models";
 import type { StaffDetails } from "@/domain/usermgmt/models/staff-details";
-import type { UploadStaffPictureReq } from "@/domain/usermgmt/models/upsert-staff-media";
+import type { UploadStaffPictureReq ,  UploadStaffSignatureReq } from "@/domain/usermgmt/models/upsert-staff-media";
 import { type StaffUpsertReq } from "@/domain/usermgmt/models/upsert-user-models";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import { getStaffDetailsById, uploadStaffProfilePicture, upsertStaff } from "@/domain/usermgmt/services/staffs-service";
+import { getStaffDetailsById, uploadStaffProfilePicture, upsertStaff ,  uploadStaffDigitalSignature,} from "@/domain/usermgmt/services/staffs-service";
 import { buildEmailValidator, buildNamePartValidator, buildNotNullValidator, buildPasswordValidator, buildPhoneValidator } from "@/domain/validation/common-validations";
 import { buildCareerStartDateValidator, buildQualificationValidator, buildRegistrationNoValidator, buildUsernameValidator } from "@/domain/validation/staff-validations";
 import { serverFileUrl } from "@/infra/api/server-file";
@@ -80,6 +83,15 @@ export class StaffUpsertStore {
     selectedProfilePicture: File | null = null;
     isProfilePictureRemoved: boolean = false;
 
+     // Medical Certificate
+    selectedMedicalCertificate: File | null = null;
+    isMedicalCertificateRemoved: boolean = false;
+
+    // Digital Signature
+    selectedDigitalSignature: File | null = null;
+    isDigitalSignatureRemoved: boolean = false;
+  
+
 
     constructor({ staffDetails, onSave, onStaffDetailsLoaded }: StaffUpsertStoreParams) {
         this.staffDetails = staffDetails;
@@ -99,8 +111,19 @@ export class StaffUpsertStore {
             selectedProfilePicture: observable.ref,
             isProfilePictureRemoved: observable,
 
+  // Medical Certificate
+            selectedMedicalCertificate: observable.ref,
+            isMedicalCertificateRemoved: observable,
+
+            // Digital Signature
+            selectedDigitalSignature: observable.ref,
+            isDigitalSignatureRemoved: observable,
             // Computed
             isDoctorRoleSelected: computed,
+              currentMedicalCertificate: computed,
+            currentDigitalSignature: computed,
+            hasMedicalCertificate: computed,
+            hasDigitalSignature: computed,
         });
 
         this.initFields();
@@ -296,6 +319,60 @@ export class StaffUpsertStore {
                 await new Promise(resolve => setTimeout(resolve, 500));
             }
 
+// Upload Medical Certificate (only for doctors)
+            if (this.isDoctorRoleSelected && this.needMedicalCertificateUpdate) {
+                const certMessage = this.isMedicalCertificateRemoved ? "Removing medical certificate..." : "Uploading medical certificate...";
+                toast.loading(certMessage, { id: toastId });
+                
+                // TODO: Call your API service to upload medical certificate
+                // Example:
+                // const certReq = {
+                //     staffId: staffDetails.id,
+                //     file: this.isMedicalCertificateRemoved ? null : this.selectedMedicalCertificate,
+                // };
+                // staffDetails = (await uploadMedicalCertificate(certReq)).getOrThrow();
+                
+                const certSuccessMessage = this.isMedicalCertificateRemoved ? "Medical certificate removed successfully" : "Medical certificate uploaded successfully";
+                toastId = toast.success(certSuccessMessage, { id: toastId });
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+
+            // Upload Digital Signature (only for doctors)
+            // if (this.isDoctorRoleSelected && this.needDigitalSignatureUpdate) {
+            //     const signMessage = this.isDigitalSignatureRemoved ? "Removing digital signature..." : "Uploading digital signature...";
+            //     toast.loading(signMessage, { id: toastId });
+                
+            //     // TODO: Call your API service to upload digital signature
+            //     // Example:
+            //     // const signReq = {
+            //     //     staffId: staffDetails.id,
+            //     //     file: this.isDigitalSignatureRemoved ? null : this.selectedDigitalSignature,
+            //     // };
+            //     // staffDetails = (await uploadDigitalSignature(signReq)).getOrThrow();
+                
+            //     const signSuccessMessage = this.isDigitalSignatureRemoved ? "Digital signature removed successfully" : "Digital signature uploaded successfully";
+            //     toastId = toast.success(signSuccessMessage, { id: toastId });
+            //     await new Promise(resolve => setTimeout(resolve, 500));
+            // }
+// Upload Digital Signature (only for doctors)
+if (this.isDoctorRoleSelected && this.needDigitalSignatureUpdate) {
+    const signMessage = this.isDigitalSignatureRemoved ? "Removing digital signature..." : "Uploading digital signature...";
+    toast.loading(signMessage, { id: toastId });
+    
+    const signReq: UploadStaffSignatureReq = {
+        staffId: staffDetails.id,
+        file: this.isDigitalSignatureRemoved ? null : this.selectedDigitalSignature,
+    };
+    staffDetails = (await uploadStaffDigitalSignature(signReq)).getOrThrow();
+    
+    const signSuccessMessage = this.isDigitalSignatureRemoved ? "Digital signature removed successfully" : "Digital signature uploaded successfully";
+    toastId = toast.success(signSuccessMessage, { id: toastId });
+    await new Promise(resolve => setTimeout(resolve, 500));
+}
+
+
+
+
             runInAction(() => {
                 this.saveState = DataState.data(undefined);
             });
@@ -384,6 +461,119 @@ export class StaffUpsertStore {
     }
     //endregion
 
+handleMedicalCertificateSelect(file: File | null) {
+        if (file) {
+            const allowedExtensions = MEDICAL_CERT_ALLOWED_EXTENSIONS.map(ext => ext.replace('.', ''));
+            const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
+            
+            if (file.size > MEDICAL_CERT_MAX_SIZE) {
+                toast.error("Medical certificate must be under 2MB");
+                return;
+            }
+            
+            if (!allowedExtensions.includes(fileExtension)) {
+                toast.error("Only PDF, JPG, and PNG files are allowed");
+                return;
+            }
+        }
+        
+        runInAction(() => {
+            this.selectedMedicalCertificate = file;
+            this.isMedicalCertificateRemoved = false;
+        });
+    }
+
+    removeMedicalCertificate() {
+        runInAction(() => {
+            this.selectedMedicalCertificate = null;
+            this.isMedicalCertificateRemoved = true;
+        });
+    }
+
+    get currentMedicalCertificate(): string | File | null {
+        if (this.selectedMedicalCertificate !== null) {
+            return this.selectedMedicalCertificate;
+        }
+        if (this.isUpdate && this.staffDetails?.doctorDetails?.registrationCertificateUrl && !this.isMedicalCertificateRemoved) {
+            return serverFileUrl(this.staffDetails.doctorDetails.registrationCertificateUrl);
+        }
+        return null;
+    }
+
+    get hasMedicalCertificate(): boolean {
+        return this.currentMedicalCertificate !== null;
+    }
+
+    get medicalCertAllowedExtensions(): string[] {
+        return MEDICAL_CERT_ALLOWED_EXTENSIONS;
+    }
+
+    get maxMedicalCertSize(): number {
+        return MEDICAL_CERT_MAX_SIZE;
+    }
+
+    get needMedicalCertificateUpdate(): boolean {
+        return this.selectedMedicalCertificate !== null || this.isMedicalCertificateRemoved;
+    }
+    //endregion
+
+
+    //region Digital Signature Handling
+    handleDigitalSignatureSelect(file: File | null) {
+        if (file) {
+            const allowedExtensions = SIGNATURE_ALLOWED_EXTENSIONS.map(ext => ext.replace('.', ''));
+            const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
+            
+            if (file.size > SIGNATURE_MAX_SIZE) {
+                toast.error("Digital signature must be under 500KB");
+                return;
+            }
+            
+            if (!allowedExtensions.includes(fileExtension)) {
+                toast.error("Only PNG and JPG files are allowed");
+                return;
+            }
+        }
+        
+        runInAction(() => {
+            this.selectedDigitalSignature = file;
+            this.isDigitalSignatureRemoved = false;
+        });
+    }
+
+    removeDigitalSignature() {
+        runInAction(() => {
+            this.selectedDigitalSignature = null;
+            this.isDigitalSignatureRemoved = true;
+        });
+    }
+
+    get currentDigitalSignature(): string | File | null {
+        if (this.selectedDigitalSignature !== null) {
+            return this.selectedDigitalSignature;
+        }
+        if (this.isUpdate && this.staffDetails?.doctorDetails?.digitalSignatureUrl && !this.isDigitalSignatureRemoved) {
+            return serverFileUrl(this.staffDetails.doctorDetails.digitalSignatureUrl);
+        }
+        return null;
+    }
+
+    get hasDigitalSignature(): boolean {
+        return this.currentDigitalSignature !== null;
+    }
+
+    get signatureAllowedExtensions(): string[] {
+        return SIGNATURE_ALLOWED_EXTENSIONS;
+    }
+
+    get maxSignatureSize(): number {
+        return SIGNATURE_MAX_SIZE;
+    }
+
+    get needDigitalSignatureUpdate(): boolean {
+        return this.selectedDigitalSignature !== null || this.isDigitalSignatureRemoved;
+    }
+    //endregion
 
 
 }
