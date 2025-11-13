@@ -5,7 +5,6 @@ import type { Appointment } from "@/domain/patients/appointments/models/appointm
 import {
   getAllAppointments,
   filterAppointments,
-  uploadAppointmentReport, // ✅ added
 } from "@/domain/patients/appointments/services/appointment_service";
 import { DataState } from "@/ui/utils/data-state";
 
@@ -13,6 +12,7 @@ export class AppointmentStore {
   appointments: Appointment[] = [];
   filteredAppointments: Appointment[] = [];
 
+  // Filters
   searchText = "";
   statusFilter: string[] = [];
   paymentFilter: string[] = [];
@@ -22,6 +22,7 @@ export class AppointmentStore {
   currentPage = 1;
   entriesPerPage = 5;
 
+  // Data state for loading / error / success
   appointmentsState = DataState.init<Appointment[]>();
 
   constructor() {
@@ -135,23 +136,5 @@ export class AppointmentStore {
       this.fromDate ||
       this.toDate
     );
-  }
-
-  // ✅ New upload function
-  async uploadReport(appointmentId: number, reportType: string, file: File) {
-    try {
-      const uploadedReport = await uploadAppointmentReport({
-        appointmentId,
-        reportType,
-        file,
-      });
-
-      logger.info("Report uploaded successfully", uploadedReport);
-      alert(`Report "${uploadedReport.fileName}" uploaded successfully!`);
-    } catch (error) {
-      const appError = AppError.fromAny(error);
-      logger.error("Failed to upload report", error);
-      alert("Failed to upload report.");
-    }
   }
 }

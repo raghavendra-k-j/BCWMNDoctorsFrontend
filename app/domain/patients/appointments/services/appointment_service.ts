@@ -1,4 +1,4 @@
-import type { Appointment } from "../models/appointment_model";
+import type { Appointment } from "../models/appointment_model"; 
 
 const dummyAppointments: Appointment[] = [
   { id: 1, doctor: "Dr. Ramesh", visitType: "General Checkup", date: "2025-10-22", time: "10:30 AM - 11:00 AM", status: "Confirmed", paymentStatus: "Completed" },
@@ -28,17 +28,6 @@ const dummyAppointments: Appointment[] = [
   { id: 25, doctor: "Dr. Vinod", visitType: "Cardiology", date: "2025-10-29", time: "10:30 AM - 11:00 AM", status: "Confirmed", paymentStatus: "Completed" },
 ];
 
-// ✅ Dummy database for uploaded reports
-export interface UploadedReport {
-  id: number;
-  appointmentId: number;
-  reportType: string;
-  fileName: string;
-  uploadedAt: string;
-}
-
-const uploadedReportsDB: UploadedReport[] = [];
-
 export const getAllAppointments = async (): Promise<Appointment[]> => {
   return Promise.resolve(dummyAppointments);
 };
@@ -54,29 +43,35 @@ export const filterAppointments = (
   }
 ): Appointment[] => {
   const { searchText, status, paymentStatus, fromDate, toDate } = filters;
+  
   return records.filter((appointment) => {
     const appointmentDate = new Date(appointment.date);
-
+    
+    // Search filter
     const matchesSearch =
       !searchText ||
       appointment.doctor.toLowerCase().includes(searchText.toLowerCase()) ||
       appointment.visitType.toLowerCase().includes(searchText.toLowerCase());
 
+    // Status filter
     const matchesStatus =
       !status ||
       (Array.isArray(status)
         ? status.length === 0 || status.includes(appointment.status)
         : appointment.status === status);
 
+    // Payment status filter
     const matchesPayment =
       !paymentStatus ||
       (Array.isArray(paymentStatus)
-        ? paymentStatus.length === 0 ||
-          paymentStatus.includes(appointment.paymentStatus)
+        ? paymentStatus.length === 0 || paymentStatus.includes(appointment.paymentStatus)
         : appointment.paymentStatus === paymentStatus);
 
+    // Date range filter
     let matchesDate = true;
-    if (fromDate) matchesDate = matchesDate && appointmentDate >= fromDate;
+    if (fromDate) {
+      matchesDate = matchesDate && appointmentDate >= fromDate;
+    }
     if (toDate) {
       const endOfDay = new Date(toDate);
       endOfDay.setHours(23, 59, 59, 999);
@@ -85,32 +80,4 @@ export const filterAppointments = (
 
     return matchesSearch && matchesStatus && matchesPayment && matchesDate;
   });
-};
-
-// ✅ Dummy endpoint to simulate uploading report to DB
-export const uploadAppointmentReport = async (params: {
-  appointmentId: number;
-  reportType: string;
-  file: File;
-}): Promise<UploadedReport> => {
-  console.log("Simulating API upload...");
-  await new Promise((res) => setTimeout(res, 1000));
-
-  const newReport: UploadedReport = {
-    id: uploadedReportsDB.length + 1,
-    appointmentId: params.appointmentId,
-    reportType: params.reportType,
-    fileName: params.file.name,
-    uploadedAt: new Date().toISOString(),
-  };
-
-  uploadedReportsDB.push(newReport);
-  console.log("✅ Report saved to dummy DB:", newReport);
-
-  return Promise.resolve(newReport);
-};
-
-// ✅ Optional: view uploaded reports
-export const getUploadedReports = async (): Promise<UploadedReport[]> => {
-  return Promise.resolve(uploadedReportsDB);
 };
