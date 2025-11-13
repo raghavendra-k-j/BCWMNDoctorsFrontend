@@ -48,3 +48,22 @@ export async function getPatientDetailsById(id: number): Promise<ResEither<AppEr
         return ResEither.error(appError);
     }
 }
+
+
+export async function getEmergencyContactRelationOptions(): Promise<ResEither<AppError, string[]>> {
+    try {
+        const options = [
+            "Spouse",
+            "Parent",
+            "Sibling",
+            "Friend",
+            "Other"
+        ];
+        return ResEither.data(options);
+    }
+    catch (error) {
+        logger.error("Error fetching emergency contact relation options:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}

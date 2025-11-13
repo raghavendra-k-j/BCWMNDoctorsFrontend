@@ -8,8 +8,7 @@ import type { InputFormatter, TextEditingValue } from "./types"
 export function personNameFormatter(): InputFormatter {
     return (oldValue: TextEditingValue, newValue: TextEditingValue): TextEditingValue => {
         const filtered = newValue.text
-            .replace(/[^\p{L}\p{M}\s\-']/gu, "")
-            .trim()
+            .replace(/[^\p{L}\p{M}\s\-'.]/gu, "")
 
         if (filtered === newValue.text) {
             return newValue
@@ -50,16 +49,13 @@ export function usernameFormatter(): InputFormatter {
 }
 
 
-/**
- * Formatter for email addresses that allows letters, numbers, and common email special characters.
- * Allows: a-z, A-Z, 0-9, @, dots, hyphens, underscores, plus signs.
- * Removes spaces and other special characters.
- */
 export function emailFormatter(): InputFormatter {
     return (oldValue: TextEditingValue, newValue: TextEditingValue): TextEditingValue => {
         const filtered = newValue.text
             .toLowerCase()
             .replace(/[^a-z0-9._%+\-@]/g, "")
+            .replace(/\.{2,}/g, ".") // Prevent consecutive dots
+            .replace(/@{2,}/g, "@")  // Prevent multiple @ symbols
 
         if (filtered === newValue.text.toLowerCase()) {
             return newValue

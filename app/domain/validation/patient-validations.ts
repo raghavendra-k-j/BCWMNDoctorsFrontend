@@ -9,8 +9,8 @@ import {
     PATIENT_COUNTRY_MIN_LENGTH,
     PATIENT_FULL_NAME_MAX_LENGTH,
     PATIENT_FULL_NAME_MIN_LENGTH,
-    PATIENT_HOSPITAL_ID_MAX_LENGTH,
-    PATIENT_HOSPITAL_ID_MIN_LENGTH,
+    PATIENT_HOSPITAL_NO_MAX_LENGTH,
+    PATIENT_HOSPITAL_NO_MIN_LENGTH,
     PATIENT_MAX_AGE_YEARS,
     PATIENT_STATE_MAX_LENGTH,
     PATIENT_STATE_MIN_LENGTH
@@ -25,11 +25,11 @@ export function validatePatientHospitalId(value: string): string | null {
     const trimmed = value.trim();
 
     if (trimmed.length === 0) return 'Hospital ID is required';
-    if (trimmed.length < PATIENT_HOSPITAL_ID_MIN_LENGTH) {
-        return `Hospital ID must be at least ${PATIENT_HOSPITAL_ID_MIN_LENGTH} characters`;
+    if (trimmed.length < PATIENT_HOSPITAL_NO_MIN_LENGTH) {
+        return `Hospital ID must be at least ${PATIENT_HOSPITAL_NO_MIN_LENGTH} characters`;
     }
-    if (trimmed.length > PATIENT_HOSPITAL_ID_MAX_LENGTH) {
-        return `Hospital ID must be at most ${PATIENT_HOSPITAL_ID_MAX_LENGTH} characters`;
+    if (trimmed.length > PATIENT_HOSPITAL_NO_MAX_LENGTH) {
+        return `Hospital ID must be at most ${PATIENT_HOSPITAL_NO_MAX_LENGTH} characters`;
     }
 
     // Allow alphanumeric with hyphens and underscores

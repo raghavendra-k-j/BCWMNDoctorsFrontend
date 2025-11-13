@@ -126,7 +126,7 @@ function AppBarInner() {
             {isLgUp && (
                 <div className="flex flex-col w-64 bg-surface/90 shadow-md min-h-screen sticky top-0">
                     <div className="flex flex-col items-center p-4 gap-2">
-                        <BrandLogo imageClassName="size-16" textClassName="text-2xl" />
+                        <BrandLogo imageClassName="size-16" textClassName="text-2xl"  />
                         <div className="text-sm text-center">{appStore.slogan}</div>
                     </div>
                     <div className="flex flex-col p-2 gap-1">

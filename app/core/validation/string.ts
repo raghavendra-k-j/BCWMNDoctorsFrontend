@@ -1,5 +1,8 @@
+import type { InputFormatter, TextEditingValue } from "@/ui/input-formatters";
+import { required } from "./common";
 import type { Rule } from "./validator";
-import { formatMessage } from "./validator";
+import { composeRules, formatMessage } from "./validator";
+import { isValidPhoneNumber, parsePhoneNumberFromString, AsYouType, type CountryCode } from 'libphonenumber-js';
 
 export function min(length: number, message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
@@ -52,7 +55,6 @@ export function pattern(regex: RegExp, message?: string): Rule<string | null | u
         return null;
     };
 }
-
 export function email(message?: string): Rule<string | null | undefined> {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return (value: string | null | undefined): string | null => {
@@ -64,6 +66,7 @@ export function email(message?: string): Rule<string | null | undefined> {
         return null;
     };
 }
+
 
 export function url(message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
@@ -172,17 +175,84 @@ export function noConsecutiveChars(char: string, message?: string): Rule<string 
     };
 }
 
-export function phone(message?: string): Rule<string | null | undefined> {
-    // This regex allows an optional '+' sign, digits, spaces, hyphens, and parentheses.
-    // It requires a minimum of 7 characters (digits, spaces, etc.) to be considered valid.
-    const phoneRegex = /^\+?[\d\s\-()]{7,}$/;
-
+export function phone(
+    defaultCountry: CountryCode = 'IN',
+    message?: string
+): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value?.trim() || '';
         if (str.length === 0) return null;
-        if (!phoneRegex.test(str)) {
+
+        const isValid = isValidPhoneNumber(str, defaultCountry);
+        if (!isValid) {
             return formatMessage(message || 'Invalid phone number', {});
         }
         return null;
+    };
+}
+
+
+export function pincode(message?: string): Rule<string | null | undefined> {
+    const pincodeRegex = /^[1-9][0-9]{2}\s?[0-9]{3}$/;
+    return (value: string | null | undefined): string | null => {
+        const str = value?.trim() || '';
+        if (str.length === 0) return null;
+
+        if (!pincodeRegex.test(str)) {
+            return formatMessage(message || 'Enter a valid pincode', {});
+        }
+        return null;
+    };
+}
+
+
+/**
+ * Formatter for location names (city, state, country).
+ * Allows letters, spaces, hyphens, dots, and numbers (for cities like "Sector 15").
+ */
+export function locationFormatter(): InputFormatter {
+    return (oldValue: TextEditingValue, newValue: TextEditingValue): TextEditingValue => {
+        // Allow letters (any language), numbers, spaces, hyphens, dots
+        const filtered = newValue.text
+            .replace(/[^\p{L}\p{N}\s.\-]/gu, "");
+
+        if (filtered === newValue.text) {
+            return newValue;
+        }
+
+        const diff = newValue.text.length - filtered.length;
+        const cursorPosition = Math.max(0, newValue.selectionStart - diff);
+
+        return {
+            text: filtered,
+            selectionStart: cursorPosition,
+            selectionEnd: cursorPosition,
+        };
+    };
+}
+
+
+/**
+ * Formatter for address lines (street, building, apartment).
+ * Allows letters, numbers, spaces, commas, hyphens, dots, slashes, parentheses, hash.
+ */
+export function addressFormatter(): InputFormatter {
+    return (oldValue: TextEditingValue, newValue: TextEditingValue): TextEditingValue => {
+        // Allow alphanumeric, spaces, commas, hyphens, dots, slashes, parentheses, hash
+        const filtered = newValue.text
+            .replace(/[^\p{L}\p{N}\s,./()#-]/gu, "");
+
+        if (filtered === newValue.text) {
+            return newValue;
+        }
+
+        const diff = newValue.text.length - filtered.length;
+        const cursorPosition = Math.max(0, newValue.selectionStart - diff);
+
+        return {
+            text: filtered,
+            selectionStart: cursorPosition,
+            selectionEnd: cursorPosition,
+        };
     };
 }

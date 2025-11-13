@@ -54,10 +54,13 @@
     "action_close": "Close",
     "action_save": "Save",
     "action_save_changes": "Save Changes",
+    "action_save_in_progress": "Saving...",
     
 
     "status_filter_heading": "Filter by Status",
     "status_filter_all_status": "All Statuses",
     "status_filter_active": "Active",
-    "status_filter_inactive": "Inactive"
+    "status_filter_inactive": "Inactive",
+
+    "form_validation_failed_message": "Some fields have errors. Please review, correct and submit."
 }

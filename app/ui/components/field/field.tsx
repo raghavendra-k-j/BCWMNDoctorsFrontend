@@ -6,6 +6,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/ui/utils/cn"
 import { Label } from "@/ui/components/label/label"
 import { Separator } from "@/ui/components/separator/separator"
+import { TooltipView } from "@/ui/components/tooltip"
+import { Info } from "lucide-react"
 
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
@@ -110,9 +112,20 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
 function FieldLabel({
   className,
   children,
+  tooltip,
   ...props
 }: React.ComponentProps<typeof Label> & {
+  tooltip?: React.ReactNode
 }) {
+  const infoIcon = tooltip ? (
+    <TooltipView
+      trigger={
+        <Info className="h-3 w-3 text-muted-foreground cursor-help" />
+      }
+      content={tooltip}
+    />
+  ) : null;
+
   return (
     <Label
       data-slot="field-label"
@@ -125,6 +138,7 @@ function FieldLabel({
       {...props}
     >
       {children}
+      {infoIcon}
     </Label>
   )
 }
