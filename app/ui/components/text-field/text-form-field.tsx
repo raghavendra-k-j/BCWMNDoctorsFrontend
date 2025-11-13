@@ -5,16 +5,17 @@ import { Input, type InputProps } from "@/ui/components/input/input"
 import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
 import { Observer } from "mobx-react-lite"
-import { forwardRef } from "react"
+import { forwardRef, type ReactNode } from "react"
 
 export interface TextFormFieldProps extends Omit<InputProps, 'onChange' | 'value'> {
-    label: string
+    label: ReactNode
     required?: boolean
     field: FieldState<string>
     name?: string
     id?: string
     placeholder?: string
     description?: React.ReactNode
+    tooltip?: React.ReactNode
 }
 
 const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
@@ -27,6 +28,7 @@ const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
             id,
             placeholder,
             description,
+            tooltip,
             className,
             ...props
         },
@@ -42,7 +44,7 @@ const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
 
         return (
             <Field className={cn("gap-1", className)}>
-                <FieldLabel htmlFor={id}>
+                <FieldLabel htmlFor={id} tooltip={tooltip}>
                     {label}
                     {required && <FieldReqMark />}
                 </FieldLabel>

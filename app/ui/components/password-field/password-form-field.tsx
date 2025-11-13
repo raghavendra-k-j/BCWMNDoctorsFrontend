@@ -1,0 +1,107 @@
+"use client"
+
+import { Field, FieldDescription, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field"
+import { Input, type InputProps } from "@/ui/components/input/input"
+import type { FieldState } from "@/ui/forms/field-state"
+import { cn } from "@/ui/utils/cn"
+import { Eye, EyeOff } from "lucide-react"
+import { Observer } from "mobx-react-lite"
+import { forwardRef, useState } from "react"
+import { Button } from "@/ui/components/button"
+
+export interface PasswordFormFieldProps extends Omit<InputProps, 'onChange' | 'value' | 'type'> {
+    label: string
+    required?: boolean
+    field: FieldState<string>
+    name?: string
+    id?: string
+    placeholder?: string
+    description?: React.ReactNode
+    tooltip?: React.ReactNode
+}
+
+const PasswordFormField = forwardRef<HTMLInputElement, PasswordFormFieldProps>(
+    (
+        {
+            label,
+            required,
+            field,
+            name,
+            id,
+            placeholder,
+            description,
+            tooltip,
+            className,
+            ...props
+        },
+        ref
+    ) => {
+        const [showPassword, setShowPassword] = useState(false)
+
+        const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+            field.set(e.target.value);
+        };
+
+        const handleBlur = () => {
+            field.touch();
+        };
+
+        const togglePasswordVisibility = () => {
+            setShowPassword(!showPassword)
+        }
+
+        return (
+            <Field className={cn("gap-1", className)}>
+                <FieldLabel htmlFor={id} tooltip={tooltip}>
+                    {label}
+                    {required && <FieldReqMark />}
+                </FieldLabel>
+                <div className="relative">
+                    <Observer>
+                        {() => (
+                            <Input
+                                ref={ref}
+                                id={id}
+                                type={showPassword ? "text" : "password"}
+                                value={field.value}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                                name={name}
+                                placeholder={placeholder}
+                                disabled={field.isDisabled}
+                                className="pr-10"
+                                {...props}
+                            />
+                        )}
+                    </Observer>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        onClick={togglePasswordVisibility}
+                        disabled={field.isDisabled}
+                    >
+                        {showPassword ? (
+                            <EyeOff className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                            <Eye className="h-4 w-4 text-muted-foreground" />
+                        )}
+                    </Button>
+                </div>
+                {description && <FieldDescription>{description}</FieldDescription>}
+                <Observer>
+                    {() =>
+                        field.errorMessage ? (
+                            <FieldError errors={[{ message: field.errorMessage }]} />
+                        ) : null
+                    }
+                </Observer>
+            </Field>
+        );
+    }
+);
+
+PasswordFormField.displayName = "PasswordFormField";
+
+export { PasswordFormField }

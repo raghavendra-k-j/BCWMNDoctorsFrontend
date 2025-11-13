@@ -15,6 +15,7 @@ export interface TextareaFormFieldProps extends Omit<TextareaProps, 'onChange' |
   id?: string
   placeholder?: string
   description?: React.ReactNode
+  tooltip?: React.ReactNode
   className?: string
 }
 
@@ -28,6 +29,7 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
       id,
       placeholder,
       description,
+      tooltip,
       className,
       ...props
     },
@@ -43,7 +45,7 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
 
     return (
       <Field className={cn("gap-1", className)}>
-        <FieldLabel htmlFor={id}>
+        <FieldLabel htmlFor={id} tooltip={tooltip}>
           {label}
           {required && <FieldReqMark />}
         </FieldLabel>

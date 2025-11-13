@@ -17,6 +17,7 @@ export interface PhoneFormFieldProps {
     description?: React.ReactNode
     defaultCountry?: string
     className?: string
+    tooltip?: React.ReactNode
 }
 
 const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
@@ -29,6 +30,7 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
     description,
     className,
     defaultCountry = "IN",
+    tooltip,
     ...props
 }, ref) => {
     const handleChange = (value: string | undefined) => {
@@ -41,7 +43,7 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
 
     return (
         <Field className={cn("gap-1", className)}>
-            <FieldLabel htmlFor={id}>
+            <FieldLabel htmlFor={id} tooltip={tooltip}>
                 {label}
                 {required && <FieldReqMark />}
             </FieldLabel>

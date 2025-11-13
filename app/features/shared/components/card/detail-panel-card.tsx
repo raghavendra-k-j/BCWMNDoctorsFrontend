@@ -124,6 +124,13 @@ function DetailPanelItem({
 DetailPanelItem.displayName = "DetailPanelItem"
 
 
+function DetailPanelSeparator({ className }: { className?: string }) {
+    return (
+        <div className={cn("h-px bg-border", className)} />
+    );
+}
+
+
 export {
     DetailPanelCard,
     DetailPanelHeader,
@@ -131,4 +138,5 @@ export {
     DetailPanelDescription,
     DetailPanelContent,
     DetailPanelItem,
+    DetailPanelSeparator,
 }

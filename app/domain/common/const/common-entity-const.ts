@@ -20,3 +20,22 @@ export const PASSWORD_MAX_LENGTH = 20;
 
 export const DEACTIVATE_REASON_MIN_LENGTH = 1;
 export const DEACTIVATE_REASON_MAX_LENGTH = 255;
+
+export const ADDRESS_LINE_MIN_LENGTH = 5;
+export const ADDRESS_LINE_MAX_LENGTH = 200;
+
+export const CITY_MIN_LENGTH = 2;
+export const CITY_MAX_LENGTH = 50;
+
+export const STATE_MIN_LENGTH = 2;
+export const STATE_MAX_LENGTH = 50;
+
+export const COUNTRY_MIN_LENGTH = 2;
+export const COUNTRY_MAX_LENGTH = 50;
+
+export const PINCODE_LENGTH = 6;
+export const PINCODE_MIN_LENGTH = 6;
+export const PINCODE_MAX_LENGTH = 6;
+
+
+

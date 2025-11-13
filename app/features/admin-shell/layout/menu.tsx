@@ -178,7 +178,8 @@ function PermissionBasedMenu({ sessionRole, t }: { sessionRole: any; t: TFunctio
             )}
 
             {/* Staff Management Section */}
-            {sessionRole.hasPermission(Permissions.STAFF_VIEW) && (
+            {true && (
+            // {sessionRole.hasPermission(Permissions.STAFF_VIEW) && (
                 <>
                     <NavSeparator />
                     <NavSection label={t('menu_section_staff_management')}>
