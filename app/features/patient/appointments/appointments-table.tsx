@@ -1,14 +1,20 @@
 import { useState, useMemo } from "react";
 import { Observer } from "mobx-react-lite";
-import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableLoader } from "@/features/shared/components/datatable/data-table-state-views";
+import {
+  DataTable,
+  DataTableFooter,
+  type ColumnDef,
+} from "@/features/shared/components/datatable";
+import {
+  DataTableEmpty,
+  DataTableLoader,
+} from "@/features/shared/components/datatable/data-table-state-views";
 import { Badge } from "@/ui/components/badge";
 import { useAppointmentStore } from "./context";
 import type { Appointment } from "@/domain/patients/appointments/models/appointment_model";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
-
-// 👇 Import necessary UI components
+import { useNavigate } from "react-router-dom";
 import { MoreHorizontal, MoreVertical } from "lucide-react";
 import {
   DropdownMenu,
@@ -25,8 +31,14 @@ export function AppointmentsTable() {
 function AppointmentsTableInner() {
   const store = useAppointmentStore();
   const [preview, setPreview] = useState<Appointment | null>(null);
+  const navigate = useNavigate();
 
-  // ✅ Define columns with the new Actions column
+  // ✅ Navigation: pass only appointment ID
+  const handleUploadReport = (appointment: Appointment) => {
+    navigate(`/patient/upload-report/${appointment.id}`);
+  };
+
+  // ✅ Table columns
   const columns = useMemo<ColumnDef<Appointment>[]>(
     () => [
       {
@@ -57,7 +69,9 @@ function AppointmentsTableInner() {
         id: "status",
         headerRenderFn: () => "Status",
         cellRenderFn: (a) => (
-          <Badge variant={a.status === "Confirmed" ? "default" : "secondary"}>{a.status}</Badge>
+          <Badge variant={a.status === "Confirmed" ? "default" : "secondary"}>
+            {a.status}
+          </Badge>
         ),
         width: { kind: "fixed", value: 130, min: 100 },
       },
@@ -65,13 +79,15 @@ function AppointmentsTableInner() {
         id: "paymentStatus",
         headerRenderFn: () => "Payment",
         cellRenderFn: (a) => (
-          <Badge variant={a.paymentStatus === "Completed" ? "default" : "secondary"}>
+          <Badge
+            variant={a.paymentStatus === "Completed" ? "default" : "secondary"}
+          >
             {a.paymentStatus}
           </Badge>
         ),
         width: { kind: "fixed", value: 130, min: 100 },
       },
-      // ✅ New Actions column
+      // ✅ Actions column
       {
         id: "actions",
         headerRenderFn: () => "Actions",
@@ -95,12 +111,6 @@ function AppointmentsTableInner() {
     []
   );
 
-  // ✅ Dummy handler for Upload Report (you can replace with actual dialog logic)
-  const handleUploadReport = (appointment: Appointment) => {
-    console.log("Upload report for:", appointment);
-    alert(`Upload report for Dr. ${appointment.doctor}`);
-  };
-
   return (
     <div className="flex flex-col min-h-0 flex-1">
       {/* ✅ Desktop Table */}
@@ -114,16 +124,20 @@ function AppointmentsTableInner() {
               isError={() => false}
               isLoaded={() => store.appointments.length > 0}
               getError={() => new Error("No error")}
-              errorRenderFn={(e) => <div className="p-4 text-red-600">{e.message}</div>}
+              errorRenderFn={(e) => (
+                <div className="p-4 text-red-600">{e.message}</div>
+              )}
               loadingRenderFn={() => <DataTableLoader />}
               getData={() => store.currentAppointments}
-              emptyRenderFn={() => <DataTableEmpty description="No appointments found" />}
+              emptyRenderFn={() => (
+                <DataTableEmpty description="No appointments found" />
+              )}
             />
           )}
         </Observer>
       </div>
 
-      {/* ✅ Mobile Table remains same */}
+      {/* ✅ Mobile Table */}
       <div className="block sm:hidden flex-1 overflow-hidden">
         <Observer>
           {() => (
@@ -132,29 +146,55 @@ function AppointmentsTableInner() {
                 <div className="space-y-3">
                   {store.currentAppointments.length > 0 ? (
                     store.currentAppointments.map((a) => (
-                      <div key={a.id} className="bg-white p-4 rounded-xl shadow-sm border">
+                      <div
+                        key={a.id}
+                        className="bg-white p-4 rounded-xl shadow-sm border"
+                      >
                         <div className="font-semibold text-lg">{a.doctor}</div>
-                        <div className="text-sm text-gray-600">Visit Type: {a.visitType}</div>
-                        <div className="text-sm text-gray-600">Date: {formatDate(new Date(a.date))}</div>
-                        <div className="text-sm text-gray-600">Time: {a.time}</div>
+                        <div className="text-sm text-gray-600">
+                          Visit Type: {a.visitType}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          Date: {formatDate(new Date(a.date))}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          Time: {a.time}
+                        </div>
                         <div className="flex justify-between items-center mt-3">
                           <div className="flex gap-2">
-                            <Badge variant={a.status === "Confirmed" ? "default" : "secondary"}>
+                            <Badge
+                              variant={
+                                a.status === "Confirmed"
+                                  ? "default"
+                                  : "secondary"
+                              }
+                            >
                               {a.status}
                             </Badge>
-                            <Badge variant={a.paymentStatus === "Completed" ? "default" : "secondary"}>
+                            <Badge
+                              variant={
+                                a.paymentStatus === "Completed"
+                                  ? "default"
+                                  : "secondary"
+                              }
+                            >
                               {a.paymentStatus}
                             </Badge>
                           </div>
-                          {/* 3 dots for mobile */}
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 p-0"
+                              >
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleUploadReport(a)}>
+                              <DropdownMenuItem
+                                onClick={() => handleUploadReport(a)}
+                              >
                                 Upload Report
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -163,7 +203,9 @@ function AppointmentsTableInner() {
                       </div>
                     ))
                   ) : (
-                    <div className="text-center text-gray-500 py-4">No appointments found</div>
+                    <div className="text-center text-gray-500 py-4">
+                      No appointments found
+                    </div>
                   )}
                 </div>
               </div>
@@ -172,7 +214,7 @@ function AppointmentsTableInner() {
         </Observer>
       </div>
 
-      {/* ✅ Desktop + Mobile Footers (unchanged) */}
+      {/* ✅ Footers */}
       <div className="hidden sm:block">
         <Observer>
           {() => (
@@ -201,15 +243,24 @@ function AppointmentsTableInner() {
         </Observer>
       </div>
 
-      {/* ✅ Preview Modal (unchanged) */}
+      {/* ✅ Preview Modal */}
       {preview && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-xl w-[400px]">
             <h3 className="text-lg font-semibold mb-2">Appointment Details</h3>
-            <p><strong>Doctor:</strong> {preview.doctor}</p>
-            <p><strong>Date:</strong> {formatDate(new Date(preview.date))}</p>
-            <p><strong>Time:</strong> {formatTime(new Date(`${preview.date} ${preview.time}`))}</p>
-            <p><strong>Status:</strong> {preview.status}</p>
+            <p>
+              <strong>Doctor:</strong> {preview.doctor}
+            </p>
+            <p>
+              <strong>Date:</strong> {formatDate(new Date(preview.date))}
+            </p>
+            <p>
+              <strong>Time:</strong>{" "}
+              {formatTime(new Date(`${preview.date} ${preview.time}`))}
+            </p>
+            <p>
+              <strong>Status:</strong> {preview.status}
+            </p>
             <button
               onClick={() => setPreview(null)}
               className="mt-4 px-4 py-2 bg-gray-200 rounded-md"

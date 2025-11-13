@@ -25,7 +25,8 @@ const patientRoutes = [
         route("profile", "./features/patient/profile/page.tsx"),
         route("visits", "./features/patient/visits/page.tsx"),
         route("lab-records", "./features/patient/lab-records/page.tsx"),
-        route("upload-report", "./features/patient/uploadreports/page.tsx")
+        //route("upload-report", "./features/patient/uploadreports/page.tsx")
+         route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
     ])
 ];
 // Admin routes - split into manageable sections

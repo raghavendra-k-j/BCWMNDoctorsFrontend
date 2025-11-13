@@ -1,19 +1,32 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import { Button } from "@/ui/components/button/button";
 import { Card } from "@/ui/components/card";
 import { Input } from "@/ui/components/input";
 import { UploadCloud, Plus, Trash2 } from "lucide-react";
+import type { Appointment } from "@/domain/patients/appointments/models/appointment_model";
+import { getAllAppointments } from "@/domain/patients/appointments/services/appointment_service";
 
 const UploadFilePage: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const [appointment, setAppointment] = useState<Appointment | null>(null);
+
   const [rows, setRows] = useState<
     { id: number; reportType: string; files: File[] }[]
   >([{ id: 1, reportType: "", files: [] }]);
 
+  // ✅ Fetch appointment by ID
+  useEffect(() => {
+    if (id) {
+      getAllAppointments().then((data) => {
+        const found = data.find((a) => a.id === Number(id));
+        if (found) setAppointment(found);
+      });
+    }
+  }, [id]);
+
   const handleAddRow = () => {
-    setRows((prev) => [
-      ...prev,
-      { id: Date.now(), reportType: "", files: [] },
-    ]);
+    setRows((prev) => [...prev, { id: Date.now(), reportType: "", files: [] }]);
   };
 
   const handleRemoveRow = (id: number) => {
@@ -22,9 +35,7 @@ const UploadFilePage: React.FC = () => {
 
   const handleReportTypeChange = (id: number, value: string) => {
     setRows((prev) =>
-      prev.map((row) =>
-        row.id === id ? { ...row, reportType: value } : row
-      )
+      prev.map((row) => (row.id === id ? { ...row, reportType: value } : row))
     );
   };
 
@@ -32,25 +43,20 @@ const UploadFilePage: React.FC = () => {
     if (!files) return;
     const fileArray = Array.from(files);
     setRows((prev) =>
-      prev.map((row) =>
-        row.id === id ? { ...row, files: fileArray } : row
-      )
+      prev.map((row) => (row.id === id ? { ...row, files: fileArray } : row))
     );
   };
 
   const handleUploadClick = () => {
-    console.log("Uploading data:", rows);
-    alert("Files uploaded successfully (mock)!");
-    // ✅ Replace with actual upload logic (e.g., API call or file dialog)
+    console.log("Uploading data:", rows, "for appointment:", appointment);
+    alert(`Files uploaded for Dr. ${appointment?.doctor || "N/A"} (mock)`);
   };
 
   return (
     <div className="flex flex-col w-full h-full bg-gray-50">
       {/* ✅ Top Bar */}
       <div className="flex items-center justify-between p-4 bg-white shadow-sm">
-        <h1 className="text-xl font-semibold text-gray-800">
-          Upload Report
-        </h1>
+        <h1 className="text-xl font-semibold text-gray-800">Upload Report</h1>
         <Button
           onClick={handleUploadClick}
           variant="default"
@@ -61,12 +67,31 @@ const UploadFilePage: React.FC = () => {
         </Button>
       </div>
 
-      {/* ✅ Table Section */}
+      {/* ✅ Appointment Info Card */}
+      {appointment && (
+        <div className="p-4">
+          <Card className="p-4 bg-white">
+            <h3 className="text-lg font-semibold mb-2">
+              Appointment Details
+            </h3>
+            <p>
+              <strong>Doctor:</strong> {appointment.doctor}
+            </p>
+            <p>
+              <strong>Date:</strong> {appointment.date}
+            </p>
+            <p>
+              <strong>Time:</strong> {appointment.time}
+            </p>
+
+          </Card>
+        </div>
+      )}
+
+      {/* ✅ File Upload Table */}
       <div className="p-6">
         <Card className="p-4">
-          <h3 className="text-lg font-semibold mb-4">
-            Report Upload Table
-          </h3>
+          <h3 className="text-lg font-semibold mb-4">Report Upload Table</h3>
           <div className="overflow-x-auto">
             <table className="min-w-full border border-gray-300 divide-y divide-gray-300">
               <thead className="bg-gray-100">
@@ -82,7 +107,6 @@ const UploadFilePage: React.FC = () => {
                   <tr key={row.id} className="border-b border-gray-200">
                     <td className="px-3 py-2">{index + 1}</td>
 
-                    {/* Report Type */}
                     <td className="px-3 py-2">
                       <select
                         value={row.reportType}
@@ -97,7 +121,6 @@ const UploadFilePage: React.FC = () => {
                       </select>
                     </td>
 
-                    {/* File Upload */}
                     <td className="px-3 py-2">
                       <Input
                         type="file"
@@ -116,7 +139,6 @@ const UploadFilePage: React.FC = () => {
                       )}
                     </td>
 
-                    {/* Actions */}
                     <td className="px-3 py-2 text-center">
                       <Button
                         variant="ghost"
@@ -133,7 +155,6 @@ const UploadFilePage: React.FC = () => {
             </table>
           </div>
 
-          {/* Add Row Button */}
           <div className="mt-4">
             <Button
               type="button"
