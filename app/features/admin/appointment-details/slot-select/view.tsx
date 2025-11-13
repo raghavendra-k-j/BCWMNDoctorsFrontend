@@ -1,4 +1,4 @@
-import type { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
+import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
 import { Button } from "@/ui/components/button";
@@ -12,7 +12,7 @@ import { ChevronRight } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { Footer } from "../../create-appointment/components/footer";
-import { PatientLookupList } from "../../patient-lookup";
+import { PatientLookupModal } from "../../patient-lookup-modal";
 import { DoctorSlotList } from "../components/doctor-slot-list";
 import { useCreateAppointmentStore } from "../create/context";
 import { SelectedPatientView } from "../create/selected-patient-view";
@@ -187,9 +187,9 @@ function PatientSelectionDrawer() {
             direction="right"
         >
             <DrawerContent>
-                <PatientLookupList
+                <PatientLookupModal
                     onClose={() => store.closePatientDrawer()}
-                    onPatientSelect={(patient: PatientLookupItem) => {
+                    onPatientSelect={(patient: PatientListItem) => {
                         store.selectPatient(patient);
                         store.closePatientDrawer();
                     }}

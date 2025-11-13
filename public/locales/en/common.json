@@ -2,5 +2,65 @@
     "save": "Save",
     "save_changes": "Save Changes",
     "ok": "Ok",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "view": "View",
+    "confirm_activate": "Activate",
+    "confirm_deactivate": "Deactivate",
+    "deactivate": "Deactivate",
+
+    "actions": "Actions",
+    "code": "Code",
+    "name": "Name",
+    "created_date": "Created Date",
+    "email": "Email",
+    "phone": "Phone",
+    "status": "Status",
+    "contact": "Contact",
+
+    "pagination_go_to_page": "Go to page:",
+    "pagination_records_range_one": "Record {{start}} of {{total}}",
+    "pagination_records_range_other": "Records {{start}} to {{end}} of {{total}}",
+    "pagination_no_results": "No results",
+    "pagination_btn_first": "First",
+    "pagination_btn_previous": "Prev",
+    "pagination_btn_next": "Next",
+    "pagination_btn_last": "Last",
+    "pagination_page_of": "{{current}} of {{total}}",
+    "pagination_go_to_page_aria": "Go to page, current page is {{page}}",
+    "pagination_first_page_aria": "Go to first page",
+    "pagination_previous_page_aria": "Go to previous page",
+    "pagination_next_page_aria": "Go to next page",
+    "pagination_last_page_aria": "Go to last page",
+    "pagination_current_page_aria": "Page {{current}} of {{total}}",
+    "pagination_per_page_suffix": "per page",
+
+
+
+    "status_change_reason_label": "Reason",
+    "activate_dialog_title": "Activate Item",
+    "activate_dialog_description": "Are you sure you want to activate this item? Please provide a reason.",
+    "deactivate_dialog_title": "Deactivate Item",
+    "deactivate_dialog_description": "Are you sure you want to deactivate this item? Please provide a reason.",
+    "activate_success_message": "Item activated successfully",
+    "deactivate_success_message": "Item deactivated successfully",
+
+    "action_view": "View",
+    "action_edit": "Edit",
+    "action_activate": "Activate",
+    "action_deactivate": "Deactivate",
+    "action_cancel": "Cancel",
+    "action_close": "Close",
+    "action_save": "Save",
+    "action_save_changes": "Save Changes",
+    "action_save_in_progress": "Saving...",
+    
+
+    "status_filter_heading": "Filter by Status",
+    "status_filter_all_status": "All Statuses",
+    "status_filter_active": "Active",
+    "status_filter_inactive": "Inactive",
+
+    "form_validation_failed_message": "Some fields have errors. Please review, correct and submit."
 }

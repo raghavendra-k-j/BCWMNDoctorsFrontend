@@ -1,12 +1,13 @@
 import { AppError } from "@/core/error/app-error";
 import { LoginReq } from "@/domain/auth/models/login-models";
-import { login, saveAuthToken } from "@/domain/auth/services/auth-service";
+import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { toast } from "@/ui/components/toast";
 import { getForgotPasswordPath, navigateToPatientHome } from "@/features/shared/utils/auth-nav-util";
 import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { SessionStore } from "../../session/store";
+import { facilityConfig } from "@/core/config/facility-config";
 
 
 
@@ -61,7 +62,12 @@ export class PatientLoginStore {
             runInAction(() => {
                 this.loginState = DataState.loading();
             });
-            const req = new LoginReq({ identifier: this.identifier, password: this.password });
+            const req = new LoginReq({
+                identifier: this.identifier,
+                password: this.password,
+                facilityId: facilityConfig.facilityId,
+                branchId: facilityConfig.branchId
+            });
             const result = (await login(req)).getOrThrow();
             this.sessionStore.updateSession({
                 currentUser: result.currentUser,
@@ -70,7 +76,7 @@ export class PatientLoginStore {
             runInAction(() => {
                 this.loginState = DataState.data(undefined);
             });
-            saveAuthToken({
+            saveAuthDetails({
                 authToken: result.authToken,
                 currentUser: result.currentUser,
                 rememberMe: this.rememberMe

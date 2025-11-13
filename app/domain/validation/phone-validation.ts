@@ -1,4 +1,5 @@
 import { MOBILE_IND_FIXED_LENGTH } from '../common/const/common-entity-const';
+import type { PhoneNumber } from '../common/models/phone-number';
 
 export function validatePhone({
     value,

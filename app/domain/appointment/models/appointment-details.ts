@@ -1,5 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
-import { AdminActor } from "@/domain/common/models/actor";
+import { StaffActor } from "@/domain/common/models/staff-actor";
 import { DoctorBase } from "@/domain/common/models/doctor-base";
 import { PatientBase } from "@/domain/common/models/patient-base";
 import { PaymentStatus } from "@/domain/payments/models/payment-status";
@@ -18,9 +18,9 @@ export type AppointmentDetailsProps = {
     consultationSpecialty: ConsultationSpecialty;
     reason: string;
     symptoms: string | null;
-    creator: AdminActor;
+    creator: StaffActor;
     createdAt: Date;
-    updater: AdminActor;
+    updater: StaffActor;
     updatedAt: Date;
 }
 
@@ -35,9 +35,9 @@ export class AppointmentDetails {
     public readonly consultationSpecialty: ConsultationSpecialty;
     public readonly reason: string;
     public readonly symptoms: string | null;
-    public readonly creator: AdminActor;
+    public readonly creator: StaffActor;
     public readonly createdAt: Date;
-    public readonly updater: AdminActor;
+    public readonly updater: StaffActor;
     public readonly updatedAt: Date;
 
     constructor(props: AppointmentDetailsProps) {
@@ -69,9 +69,9 @@ export class AppointmentDetails {
             consultationSpecialty: ConsultationSpecialty.fromJson(json.consultationSpecialty),
             reason: json.reason,
             symptoms: json.symptoms,
-            creator: AdminActor.fromJson(json.creator as JsonObject),
+            creator: StaffActor.fromJson(json.creator as JsonObject),
             createdAt: new Date(json.createdAt),
-            updater: AdminActor.fromJson(json.updater as JsonObject),
+            updater: StaffActor.fromJson(json.updater as JsonObject),
             updatedAt: new Date(json.updatedAt),
         });
     }

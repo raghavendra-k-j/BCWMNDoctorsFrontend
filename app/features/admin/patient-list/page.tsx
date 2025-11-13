@@ -49,6 +49,11 @@ function PatientsTable() {
     const store = useAdminPatientsListStore();
     const columns = useMemo<ColumnDef<PatientListItem>[]>(() => [
         {
+            id: "id",
+            headerRenderFn: () => "ID",
+            cellRenderFn: (patient) => patient.id || '-',
+        },
+        {
             id: "name",
             headerRenderFn: () => "Name",
             cellRenderFn: (patient) => (
@@ -56,8 +61,11 @@ function PatientsTable() {
                     id={patient.id}
                     name={patient.fullName}
                     onClick={() => store.navigateToPatientDetail(patient.id)}
+                    secondaryText={`@${patient.fullName}`}
+                    profileUrl={patient.profileUrl || undefined}
                 />
             ),
+            width: { kind: "flex", min: 240 },
         },
         {
             id: "email",
@@ -91,7 +99,7 @@ function PatientsTable() {
             id: "createdAt",
             headerRenderFn: () => "Created Date",
             cellRenderFn: (patient) => formatDate(patient.createdAt),
-            width: { kind: "fixed", value: 110, min: 110 },
+            width: { kind: "fixed", value: 130, min: 130 },
         },
         {
             id: "actions",

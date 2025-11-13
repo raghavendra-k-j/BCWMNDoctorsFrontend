@@ -1,13 +1,9 @@
-import { PageInfo } from "../../common/models/page-info";
-import { PatientListItem } from "./patient-list-item";
+import { PagedReqSchema } from "@/domain/common/models/paged-req";
+import { z } from "zod";
 
-export type QueryPatientsReq = {
-    searchQuery?: string;
-    page: number;
-    pageSize: number;
-}
+export const QueryPatientsReqSchema = PagedReqSchema.extend({
+    searchQuery: z.string().nullable(),
+    isActive: z.boolean().nullable(),
+});
 
-export type QueryPatientsRes = {
-    items: PatientListItem[];
-    pageInfo: PageInfo;
-}
+export type QueryPatientsReq = z.infer<typeof QueryPatientsReqSchema>;

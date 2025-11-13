@@ -18,35 +18,6 @@
 		padding: 0;
 	}
 
-	/* Scrollbar Styling */
-	::-webkit-scrollbar {
-		width: 12px;
-		height: 12px;
-	}
-
-	::-webkit-scrollbar-button {
-		display: none;
-	}
-
-	::-webkit-scrollbar-track {
-		background: transparent;
-		border-radius: 4px;
-	}
-
-	::-webkit-scrollbar-thumb {
-		background: var(--scrollbar-thumb-bg);
-		border-radius: 4px;
-		transition: all 0.3s ease;
-	}
-
-	::-webkit-scrollbar-thumb:hover {
-		background: var(--scrollbar-thumb-hover-bg);
-	}
-
-	::-webkit-scrollbar-corner {
-		background: transparent;
-	}
-
 	/* Firefox scrollbar */
 	* {
 		scrollbar-width: thin;
@@ -71,7 +42,42 @@
 	}
 }
 
+/* width */
+::-webkit-scrollbar {
+	width: 10px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+	background: #f1f1f1;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+	background: #888;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+	background: #555;
+}
+
 .container {
 	max-width: var(--container-max-width);
 	margin: 0 auto;
+}
+
+/* Hide the default browser calendar icon */
+.custom-date-picker input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
+/* Optional: Hide the icon in other browsers */
+.custom-date-picker input[type="date"]::-moz-calendar-picker-indicator {
+  display: none;
+}
+
+.custom-date-picker input[type="date"]::-ms-clear {
+  display: none;
 }

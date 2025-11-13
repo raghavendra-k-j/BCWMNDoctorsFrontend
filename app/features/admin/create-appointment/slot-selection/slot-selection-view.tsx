@@ -1,33 +1,31 @@
+import { formatInputDateString } from "@/core/utils/date-input-format";
 import type { DoctorWithSlots } from "@/domain/appointment/models/doctor-slot";
+import { formatSlotTime } from "@/domain/appointment/utils/time-utils";
+import type { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { AdminDataListFooter } from "@/features/shared/components/navigation/admin-on-page-footer";
 import { EasyRetriableErrorState } from "@/features/shared/components/states/easy-retriable-error-state";
-import { PageHeading } from "../components/page-heading";
+import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
+import { Drawer, DrawerContent } from "@/ui/components/drawer";
 import { Field, FieldLabel } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
 import { SearchInput } from "@/ui/components/search-input";
 import { cn } from "@/ui/utils/cn";
-import { ChevronRight, X } from "lucide-react";
+import clsx from "clsx";
+import { ChevronRight } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { Footer } from "../components/footer";
+import { PageHeading } from "../components/page-heading";
+import { SelectedPatientView } from "../components/selected-patient-view";
+import { useAdminNewAppointmentStore } from "../context";
 import { SlotSelectionContext, useSlotSelectionStore } from "./slot-selection-context";
 import { SlotSelectionStore } from "./slot-selection-store";
-import { Drawer, DrawerContent } from "@/ui/components/drawer";
-import { PatientLookupList } from "../../patient-lookup";
-import type { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
-import { formatPatientId, formatUserId } from "@/domain/common/utils/format-user-id";
-import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
-import { formatSlotTime } from "@/domain/appointment/utils/time-utils";
-import { Footer } from "../components/footer";
-import { useAdminNewAppointmentStore } from "../context";
-import { AdminDataListFooter } from "@/features/shared/components/navigation/admin-on-page-footer";
-import clsx from "clsx";
-import { SelectedPatientView } from "../components/selected-patient-view";
-import { formatInputDateString } from "@/core/utils/date-input-format";
+import { PatientLookupList } from "../../patientmgmt/lookup-modal";
 
 
 export function SlotSelectionView() {

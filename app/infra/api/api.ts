@@ -31,43 +31,27 @@ export function createApi({ baseURL }: { baseURL: string }) {
 
 export type AuthInterceptorParams = {
     getAuthToken: () => AuthToken | null;
-    getNewAuthToken: () => Promise<AuthToken | null>;
 };
 
 export function addAuthInterceptor({
     getAuthToken,
-    getNewAuthToken,
 }: AuthInterceptorParams) {
     if (!_api) {
         throw new Error("API client is not created yet. Call createApi() first.");
     }
 
-    let isRefreshing = false;
-    let failedQueue: Array<{
-        resolve: (token: AuthToken | null) => void;
-        reject: (error: any) => void;
-    }> = [];
-
-    const processQueue = (error: any, token: AuthToken | null = null) => {
-        failedQueue.forEach(({ resolve, reject }) => {
-            if (error) reject(error);
-            else resolve(token);
-        });
-        failedQueue = [];
-    };
-
     _api.interceptors.request.use(
         (config) => {
             const customConfig = config as CustomAxiosRequestConfig;
-            // Skip adding auth header for refresh token requests
-            if (customConfig.skipAuth || config.url?.includes('/refresh')) {
+            // Skip adding auth header for auth requests
+            if (customConfig.skipAuth) {
                 return config;
             }
 
             const token = getAuthToken();
             if (token?.accessToken) {
                 config.headers = config.headers || {};
-                config.headers['Authorization'] = `Bearer ${token.accessToken}`;
+                config.headers['Authorization'] = `${token.type} ${token.accessToken}`;
             }
             return config;
         },
@@ -76,43 +60,8 @@ export function addAuthInterceptor({
 
     _api.interceptors.response.use(
         (response) => response,
-        async (error) => {
-            const originalRequest = error.config as CustomAxiosRequestConfig;
-            if (error.response?.status === 401 && !originalRequest._retry) {
-                if (isRefreshing) {
-                    return new Promise<AuthToken | null>((resolve, reject) => {
-                        failedQueue.push({ resolve, reject });
-                    }).then((token) => {
-                        if (token?.accessToken) {
-                            originalRequest.headers = originalRequest.headers || {};
-                            originalRequest.headers['Authorization'] = `Bearer ${token.accessToken}`;
-                        }
-                        return _api!(originalRequest);
-                    });
-                }
-
-                originalRequest._retry = true;
-                isRefreshing = true;
-
-                try {
-                    const newToken = await getNewAuthToken();
-                    if (newToken?.accessToken) {
-                        processQueue(null, newToken);
-                        originalRequest.headers = originalRequest.headers || {};
-                        originalRequest.headers['Authorization'] = `Bearer ${newToken.accessToken}`;
-                        return _api!(originalRequest);
-                    } else {
-                        const err = new Error("Failed to refresh token");
-                        processQueue(err, null);
-                        return Promise.reject(err);
-                    }
-                } catch (refreshError) {
-                    processQueue(refreshError, null);
-                    return Promise.reject(refreshError);
-                } finally {
-                    isRefreshing = false;
-                }
-            }
+        (error) => {
+            // No refresh logic, just reject on 401
             return Promise.reject(error);
         }
     );

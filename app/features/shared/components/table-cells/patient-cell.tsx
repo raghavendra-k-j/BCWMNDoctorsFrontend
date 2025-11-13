@@ -10,6 +10,7 @@ interface AdminPatientTableCellProps {
     className?: string;
     asChild?: boolean;
     secondaryText?: ReactNode;
+    profileUrl?: string;
     onClick?: () => void;
 }
 
@@ -19,6 +20,7 @@ export function AdminPatientTableCell({
     className,
     asChild,
     secondaryText,
+    profileUrl,
     onClick,
     ...props
 }: AdminPatientTableCellProps) {
@@ -33,6 +35,7 @@ export function AdminPatientTableCell({
             <Avatar
                 id={id.toString()}
                 name={name}
+                imageUrl={profileUrl}
                 sizeClass="size-7 shrink-0"
             />
             <div className="flex flex-col">

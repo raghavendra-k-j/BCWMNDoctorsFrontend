@@ -3,9 +3,12 @@ import { Button } from "@/ui/components/button";
 import { ButtonGroup } from "@/ui/components/button-group";
 import { Input } from "@/ui/components/input";
 import { cn } from "@/ui/utils/cn";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "lucide-react";
 import { DataTablePageSize } from "./data-table-page-size";
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from 'react-i18next';
+import { commonNamespace } from "@/i18n/namespaces";
+import { logger } from "@/core/utils/logger";
 
 interface DataTableFooterProps {
     currentPage: number;
@@ -15,148 +18,194 @@ interface DataTableFooterProps {
     onPageSizeChange: (size: number) => void;
     pageSizeOptions?: number[];
     containerClassName?: string;
+    showPageJump?: boolean;
+}
+
+interface PaginationProps {
+    currentPage: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
+    showPageJump?: boolean;
+}
+
+interface PageJumpInputProps {
+    currentPage: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
+    onClose: () => void;
+}
+
+interface PageInfoViewProps {
+    startItem: number;
+    endItem: number;
+    totalItems: number;
+    className?: string;
 }
 
 export function DataTableFooter(props: DataTableFooterProps) {
     const totalPages = calculateTotalPages({ totalItems: props.totalItems, pageSize: props.pageSize });
     const { startItem, endItem } = calculatePaginationRange({
-        currentPage: props.currentPage,
+        currentPage: props.currentPage + 1,
         pageSize: props.pageSize,
         totalItems: props.totalItems,
     });
 
     return (
-        <div className={cn("flex items-center justify-between px-4 py-2 border-t border-default", props.containerClassName)}>
-            <DataTablePageSize
-                onPageSizeChange={props.onPageSizeChange}
-                value={props.pageSize}
-                options={props.pageSizeOptions}
-            />
+        <div className={cn(
+            "flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-default bg-surface",
+            props.containerClassName
+        )}>
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <DataTablePageSize
+                    onPageSizeChange={props.onPageSizeChange}
+                    value={props.pageSize}
+                    options={props.pageSizeOptions}
+                />
+                <PageInfoView
+                    startItem={startItem}
+                    endItem={endItem}
+                    totalItems={props.totalItems}
+                    className="sm:hidden"
+                />
+            </div>
+
             <PageInfoView
-                currentPage={props.currentPage}
-                totalPages={totalPages}
                 startItem={startItem}
                 endItem={endItem}
                 totalItems={props.totalItems}
+                className="hidden sm:block"
             />
+
             <Pagination
                 currentPage={props.currentPage}
                 totalPages={totalPages}
                 onPageChange={props.onPageChange}
+                showPageJump={props.showPageJump}
             />
         </div>
     );
 }
 
-function Pagination({
-    currentPage,
-    totalPages,
-    onPageChange,
-}: {
-    currentPage: number;
-    totalPages: number;
-    onPageChange: (page: number) => void;
-}) {
+function Pagination(props: PaginationProps) {
+    const { currentPage, totalPages, onPageChange, showPageJump = true } = props;
+    const { t } = useTranslation(commonNamespace);
+    const [showJumpInput, setShowJumpInput] = useState(false);
+
+    const handleJumpPageChange = (page: number) => {
+        onPageChange(page);
+        setShowJumpInput(false);
+    };
+
     return (
-        <div className="flex flex-row items-center gap-2">
-            <PageJumpInput
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={onPageChange}
-            />
-            <ButtonGroup>
-                <Button
-                    variant="outline"
-                    disabled={currentPage <= 1}
-                    onClick={() => onPageChange(1)}
-                    aria-label="Go to first page"
-                >
-                    <ChevronsLeft className="size-4" />
-                </Button>
-                <Button
-                    variant="outline"
-                    disabled={currentPage <= 1}
-                    onClick={() => onPageChange(currentPage - 1)}
-                    aria-label="Go to previous page"
-                >
-                    <ChevronLeft className="size-4" />
-                    <span className="hidden md:block">Prev</span>
-                </Button>
-                <Button
-                    variant="outline"
-                    className="min-w-[80px] font-medium"
-                    disabled
-                    aria-label={`Page ${currentPage} of ${totalPages}`}
-                >
-                    {currentPage} of {totalPages}
-                </Button>
-                <Button
-                    variant="outline"
-                    disabled={currentPage >= totalPages}
-                    onClick={() => onPageChange(currentPage + 1)}
-                    aria-label="Go to next page"
-                >
-                    <span className="hidden md:block">Next</span>
-                    <ChevronRight className="size-4" />
-                </Button>
-                <Button
-                    variant="outline"
-                    disabled={currentPage >= totalPages}
-                    onClick={() => onPageChange(totalPages)}
-                    aria-label="Go to last page"
-                >
-                    <ChevronsRight className="size-4" />
-                </Button>
-            </ButtonGroup>
+        <div className="flex items-center gap-2">
+            {showPageJump && showJumpInput && (
+                <PageJumpInput
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={handleJumpPageChange}
+                    onClose={() => setShowJumpInput(false)}
+                />
+            )}
+
+            {!showJumpInput && (
+                <ButtonGroup className="flex-wrap">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={currentPage <= 0 || totalPages <= 1}
+                        onClick={() => onPageChange(0)}
+                        aria-label={t('pagination_first_page_aria')}
+                    >
+                        <ChevronsLeft className="size-4" />
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={currentPage <= 0 || totalPages <= 1}
+                        onClick={() => onPageChange(currentPage - 1)}
+                        aria-label={t('pagination_previous_page_aria')}
+                    >
+                        <ChevronLeft className="size-4" />
+                        <span className="hidden md:inline ml-1">{t('pagination_btn_previous')}</span>
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={totalPages <= 1}
+                        onClick={() => showPageJump && setShowJumpInput(true)}
+                        className="min-w-20"
+                    >
+                        {currentPage + 1} / {totalPages}
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={currentPage >= totalPages - 1 || totalPages <= 1}
+                        onClick={() => onPageChange(currentPage + 1)}
+                        aria-label={t('pagination_next_page_aria')}
+                    >
+                        <span className="hidden md:inline mr-1">{t('pagination_btn_next')}</span>
+                        <ChevronRight className="size-4" />
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={currentPage >= totalPages - 1 || totalPages <= 1}
+                        onClick={() => onPageChange(totalPages - 1)}
+                        aria-label={t('pagination_last_page_aria')}
+                    >
+                        <ChevronsRight className="size-4" />
+                    </Button>
+                </ButtonGroup>
+            )}
         </div>
     );
 }
 
-function PageJumpInput({
-    currentPage,
-    totalPages,
-    onPageChange,
-}: {
-    currentPage: number;
-    totalPages: number;
-    onPageChange: (page: number) => void;
-}) {
-    const [inputValue, setInputValue] = useState(currentPage.toString());
+function PageJumpInput(props: PageJumpInputProps) {
+    const { currentPage, totalPages, onPageChange, onClose } = props;
+    const { t } = useTranslation(commonNamespace);
+    const [inputValue, setInputValue] = useState((currentPage + 1).toString());
+    const [error, setError] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    // Update input value when currentPage changes
     useEffect(() => {
-        setInputValue(currentPage.toString());
-    }, [currentPage]);
+        inputRef.current?.focus();
+        inputRef.current?.select();
+    }, []);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setInputValue(e.target.value);
+        setError(false);
     };
 
     const handleInputSubmit = () => {
-        const page = parseInt(inputValue, 10);
-        if (!isNaN(page) && page >= 1 && page <= totalPages && page !== currentPage) {
+        const page = parseInt(inputValue, 10) - 1;
+        if (!isNaN(page) && page >= 0 && page < totalPages) {
             onPageChange(page);
         } else {
-            // Reset to current page if invalid
-            setInputValue(currentPage.toString());
+            setError(true);
+            setInputValue((currentPage + 1).toString());
         }
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter') {
             handleInputSubmit();
-            inputRef.current?.blur();
+        } else if (e.key === 'Escape') {
+            onClose();
         }
     };
 
-    const handleBlur = () => {
-        handleInputSubmit();
-    };
-
     return (
-        <div className="flex items-center gap-2 text-sm text-secondary">
-            <span>Go to page:</span>
+        <div className="flex items-center gap-2 animate-in fade-in slide-in-from-right-2 duration-200">
+            <span className="text-sm text-secondary whitespace-nowrap">
+                {t('pagination_go_to_page')}
+            </span>
             <Input
                 ref={inputRef}
                 type="number"
@@ -165,51 +214,55 @@ function PageJumpInput({
                 value={inputValue}
                 onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
-                onBlur={handleBlur}
-                className="w-16 h-8 text-center"
-                aria-label={`Go to page, current page is ${currentPage}`}
+                onBlur={handleInputSubmit}
+                className={cn(
+                    "w-16 h-8 text-center",
+                    error && "border-destructive focus-visible:ring-destructive"
+                )}
+                aria-label={t('pagination_go_to_page_aria', { page: currentPage + 1 })}
             />
+            <span className="text-sm text-secondary">/ {totalPages}</span>
+            <Button
+                variant="ghost"
+                size="sm"
+                onClick={onClose}
+                className="h-8 px-2"
+            >
+                <X className="size-4" />
+            </Button>
         </div>
     );
 }
 
-function PageInfoView({
-    currentPage,
-    totalPages,
-    startItem,
-    endItem,
-    totalItems,
-}: {
-    currentPage: number;
-    totalPages: number;
-    startItem: number;
-    endItem: number;
-    totalItems: number;
-}) {
-    const numStyle = { fontVariantNumeric: "tabular-nums" as const };
+function PageInfoView(props: PageInfoViewProps) {
+    const { startItem, endItem, totalItems, className } = props;
+    const { t } = useTranslation(commonNamespace);
+    const recordCount = endItem - startItem + 1;
     return (
         <div
-            className="mx-2 text-secondary select-none text-base-m hidden md:block"
+            className={cn(
+                "text-secondary text-sm font-medium tabular-nums",
+                className
+            )}
             role="status"
             aria-live="polite"
             aria-atomic="true"
         >
             {totalItems > 0 ? (
-                <>
-                    <span className="text-default">Page</span>{" "}
-                    <span className="font-medium" style={numStyle}>{currentPage}</span>{" "}
-                    <span className="opacity-70">/</span>{" "}
-                    <span className="font-medium" style={numStyle}>{totalPages}</span>
-                    <span className="mx-2 opacity-50">•</span>
-                    <span className="font-medium" style={numStyle}>{startItem}</span>
-                    –
-                    <span className="font-medium" style={numStyle}>{endItem}</span>{" "}
-                    <span className="opacity-70">of</span>{" "}
-                    <span className="font-medium" style={numStyle}>{totalItems}</span>
-                </>
+                <span>
+                    {t('pagination_records_range', {
+                        count: recordCount,
+                        start: startItem,
+                        end: endItem,
+                        total: totalItems
+                    })}
+                </span>
             ) : (
-                <span>No results</span>
+                <span className="text-muted">
+                    {t('pagination_no_results')}
+                </span>
             )}
         </div>
     );
 }
+

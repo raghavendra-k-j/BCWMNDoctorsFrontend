@@ -11,8 +11,12 @@ import { AppointmentStatus } from "@/domain/appointment/models/appointment-statu
 import { useAppointmentsListStore } from "./context";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
 import { PaymentStatus } from "@/domain/payments/models/payment-status";
+import { canCreateAppointment } from "@/domain/common/utils/permission-util";
+import { useSessionStore } from "@/features/session/context";
 
 export function Header() {
+    const sessionStore = useSessionStore();
+    const actor = sessionStore.adminUser;
     const store = useAppointmentsListStore();
     const navigate = useNavigate();
     return (
@@ -31,10 +35,10 @@ export function Header() {
                 />
                 <FilterByStatusPopover />
                 <FilterByPaymentStatusPopover />
-                <CreateButton
+                {canCreateAppointment(actor) && <CreateButton
                     onClick={() => navigate(adminNewAppointmentRoute)}
                     text="New Appointment"
-                />
+                />}
             </div>
         </AdminPageHeaderBar>
     );

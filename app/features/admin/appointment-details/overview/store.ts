@@ -37,7 +37,8 @@ export class AppointmentOverviewStore {
             return false;
         }
         const adminUser = this.sessionStore.adminUser;
-        if (this.details.doctor.id === adminUser.id) {
+        if (adminUser.sessionRole.type.isDoctor) {
+            //TODO: check if appointment is for this doctor
             return true;
         }
         return false;

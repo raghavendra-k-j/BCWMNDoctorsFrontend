@@ -40,7 +40,7 @@ export function Testimonials() {
 
   const items = store.testimonials;
   return (
-    <section id="testimonials" className="py-16 md:py-20 bg-gradient-to-b from-slate-50 to-white">
+    <section id="testimonials" className="py-16 md:py-20 bg-linear-to-b from-slate-50 to-white">
       <div className="container mx-auto px-4">
         <SectionHeader
           badgeIcon={Star}

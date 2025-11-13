@@ -11,7 +11,7 @@ function HeroLeftContent() {
   return (
     <>
       <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-5xl font-black tracking-tight leading-tight lg:leading-none mb-4 lg:mb-3">
-        <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500">
+        <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 via-cyan-500 to-emerald-500">
           {t('hero_title')}
         </span>
       </h1>
@@ -23,7 +23,7 @@ function HeroLeftContent() {
       <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 mb-6 sm:mb-4">
         <a
           href={`tel:${contactInfo.bookingPhone}`}
-          className="flex items-center justify-center gap-3 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg shadow-xl"
+          className="flex items-center justify-center gap-3 bg-linear-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg shadow-xl"
         >
           <Phone size={20} className="sm:w-6 sm:h-6" />
           <div className="text-left">
@@ -45,11 +45,11 @@ function HeroLeftContent() {
       </div>
 
       <div className="flex flex-wrap justify-center lg:justify-start gap-2 sm:gap-4 mb-4">
-        <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-sky-50 to-blue-50 text-sky-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold border border-sky-200">
+        <span className="inline-flex items-center gap-2 rounded-full bg-linear-to-rrom-sky-50 to-blue-50 text-sky-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold border border-sky-200">
           <Lock size={14} className="sm:w-4 sm:h-4" />
           {t('hero_badge_secure')}
         </span>
-        <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-50 to-purple-50 text-indigo-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold border border-indigo-200">
+        <span className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-indigo-50 to-purple-50 text-indigo-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold border border-indigo-200">
           <CheckCircle size={14} className="sm:w-4 sm:h-4" />
           {t('hero_badge_certified')}
         </span>
@@ -70,11 +70,11 @@ function MobileDeviceMockup() {
 
   return (
     <div className="relative">
-      <div className="relative mx-auto lg:ml-auto lg:mr-0 w-64 sm:w-80 lg:w-80 xl:w-80 h-[30rem] sm:h-[32rem] lg:h-[32rem] xl:h-[36rem]">
-        <div className="relative bg-slate-800 rounded-[2rem] sm:rounded-[2.5rem] p-2 shadow-2xl border border-slate-700 h-full">
-          <div className="bg-slate-900 rounded-[1.5rem] sm:rounded-[2rem] p-1 h-full">
-            <div className="relative bg-slate-800 rounded-[1rem] sm:rounded-[1.5rem] overflow-hidden h-full">
-              <div className="absolute top-0 left-0 right-0 h-6 sm:h-7 bg-gradient-to-b from-slate-900/40 to-transparent flex items-center justify-between px-3 sm:px-4 z-10 pointer-events-none">
+      <div className="relative mx-auto lg:ml-auto lg:mr-0 w-64 sm:w-80 lg:w-80 xl:w-80 h-120 sm:h-128 lg:h-128 xl:h-144">
+        <div className="relative bg-slate-800 rounded-4xl sm:rounded-[2.5rem] p-2 shadow-2xl border border-slate-700 h-full">
+          <div className="bg-slate-900 rounded-3xl sm:rounded-4xl p-1 h-full">
+            <div className="relative bg-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden h-full">
+              <div className="absolute top-0 left-0 right-0 h-6 sm:h-7 bg-linear-to-b from-slate-900/40 to-transparent flex items-center justify-between px-3 sm:px-4 z-10 pointer-events-none">
                 <div></div>
                 <div className="flex items-center gap-1">
                   <Signal size={10} className="sm:w-3 sm:h-3 text-white" />
@@ -98,7 +98,7 @@ function MobileDeviceMockup() {
                   <MicOff size={16} className="sm:w-5 sm:h-5" />
                 </div>
                 <div className="w-14 h-12 sm:w-16 sm:h-14 bg-red-500 rounded-full flex items-center justify-center shadow-lg hover:bg-red-600">
-                  <Phone size={16} className="sm:w-5 sm:h-5 rotate-[135deg] text-white" />
+                  <Phone size={16} className="sm:w-5 sm:h-5 rotate-135 text-white" />
                 </div>
                 <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 hover:bg-white/30">
                   <Camera size={16} className="sm:w-5 sm:h-5" />
@@ -130,7 +130,7 @@ export function HeroView() {
   const { t } = useTranslation('site');
 
   return (
-    <section id="hero" className="relative isolate overflow-hidden bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-100 text-default pt-28 sm:pt-24" aria-label={t('hero_section_aria_label')}>
+    <section id="hero" className="relative isolate overflow-hidden bg-linear-to-br from-sky-50 via-blue-50 to-indigo-100 text-default pt-28 sm:pt-24" aria-label={t('hero_section_aria_label')}>
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div className="absolute inset-0" style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,

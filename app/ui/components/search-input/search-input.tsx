@@ -46,7 +46,7 @@ export function SearchInput({
   }
 
   return (
-    <InputGroup className={cn("shadow-[var(--button-shadow)]", className)}>
+    <InputGroup className={cn("shadow-(--button-shadow)", className)}>
       <InputGroupAddon align="inline-start">
         <SearchIcon className="h-4 w-4 text-tertiary" />
       </InputGroupAddon>

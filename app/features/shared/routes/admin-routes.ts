@@ -1,16 +1,17 @@
-export const adminHomeRoute = "/admin/home";
+export const adminHomeRoute = "/admin/dashboard";
 export const adminMyProfileRoute = "/admin/my-profile";
 export const adminDoctorCalenderRoute = "/admin/my-calendar";
 
-export const adminUsersListRoute = "/admin/users";
-export const adminDoctorsListRoute = "/admin/users?role_type=doctor";
-export const adminUserDetailsRoute = "/admin/users/:userId";
-export const adminUserDetailProfileRoute = "/admin/users/:userId/profile";
-export const adminUserDetailConsulationTimeRoute = "/admin/users/:userId/consultation-time";
-export const adminUserDetailConsulationOnlineRoute = "/admin/users/:userId/online-hours";
-export const adminUserDetailConsulationOfflineRoute = "/admin/users/:userId/offline-hours";
-export const adminUserDetailCalenderRoute = "/admin/users/:userId/calendar";
-
+// Staff List Routes
+export const adminStaffsListRoute = "/admin/staffs";
+export const adminDoctorListRoute = "/admin/doctors";
+export const adminStaffDetailsRoute = "/admin/staffs/:staffId";
+export const adminStaffDetailsProfileRoute = "/admin/staffs/:staffId/profile";
+export const adminStaffDetailsAvailabilityRoute = "/admin/staffs/:staffId/availability";
+export const adminStaffDetailsUnavailabilityRoute = "/admin/staffs/:staffId/unavailability";
+export const adminStaffDetailsCalendarRoute = "/admin/staffs/:staffId/calendar";
+export const adminCreateStaffRoute = "/admin/staffs/new";
+export const adminCreateDoctorRoute = "/admin/doctors/new";
 
 export const adminRolesListRoute = "/admin/roles";
 export const adminSettingsRoute = "/admin/settings";

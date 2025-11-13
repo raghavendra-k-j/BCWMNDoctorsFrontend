@@ -9,7 +9,6 @@ export const SEEN_BY_MAX_LENGTH = 100;
 
 // Vitals
 
-
 export const WEIGHT_MIN_VALUE = 0;
 export const WEIGHT_MAX_VALUE = 500;
 

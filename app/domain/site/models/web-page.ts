@@ -1,13 +1,13 @@
 import type { JsonObject } from "@/core/types/json";
-import { AdminActor } from "../../common/models/actor";
+import { StaffActor } from "../../common/models/staff-actor";
 
 export class WebPage {
     id: number;
     slug: string;
     createdAt: Date;
-    creator: AdminActor;
+    creator: StaffActor;
     updatedAt: Date;
-    updater: AdminActor;
+    updater: StaffActor;
     title: string;
     subtitle: string | null;
     content: string;
@@ -26,9 +26,9 @@ export class WebPage {
         id: number;
         slug: string;
         createdAt: Date;
-        creator: AdminActor;
+        creator: StaffActor;
         updatedAt: Date;
-        updater: AdminActor;
+        updater: StaffActor;
         title: string;
         subtitle: string | null;
         content: string;
@@ -49,9 +49,9 @@ export class WebPage {
             id: json.id as number,
             slug: json.slug,
             createdAt: new Date(json.createdAt),
-            creator: AdminActor.fromJson(json.creator),
+            creator: StaffActor.fromJson(json.creator),
             updatedAt: new Date(json.updatedAt),
-            updater: AdminActor.fromJson(json.updater),
+            updater: StaffActor.fromJson(json.updater),
             title: json.title,
             subtitle: json.subtitle ?? null,
             content: json.content,

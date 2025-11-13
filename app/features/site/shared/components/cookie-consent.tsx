@@ -1,4 +1,4 @@
-import { appEnv } from "@/core/config/app-env";
+import { facilityConfig } from "@/core/config/facility-config";
 import {
     COOKIE_CONSENT_ACCEPTED,
     KEY_COOKIE_CONSENT
@@ -28,16 +28,16 @@ export function CookieConsent() {
     };
 
     // If consent mode is "none" or user has acknowledged, don't show anything
-    if (appEnv.cookieConsentMode === "none" || !isVisible) return null;
+    if (facilityConfig.cookieConsentMode === "none" || !isVisible) return null;
 
     return (
         <div className="fixed bottom-4 left-4 right-4 md:left-1/2 md:right-auto md:transform md:-translate-x-1/2 md:max-w-3xl z-50">
-            <div className="bg-gradient-to-r from-white to-primary-50/30 backdrop-blur-lg border border-primary-100 shadow-2xl rounded-xl overflow-hidden">
+            <div className="bg-linear-to-r from-white to-primary-50/30 backdrop-blur-lg border border-primary-100 shadow-2xl rounded-xl overflow-hidden">
                 <div className="px-4 py-3 md:px-5 md:py-4">
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
                         <div className="flex items-start gap-3 flex-1 min-w-0">
-                            <div className="flex-shrink-0 mt-0.5">
-                                <div className="w-8 h-8 sm:w-9 sm:h-9 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center shadow-sm">
+                            <div className="shrink-0 mt-0.5">
+                                <div className="w-8 h-8 sm:w-9 sm:h-9 bg-linear-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center shadow-sm">
                                     <Cookie className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                                 </div>
                             </div>
@@ -56,14 +56,14 @@ export function CookieConsent() {
                                         </p>
                                         <div className="flex flex-wrap gap-2 text-xs">
                                             <Link
-                                                to={appEnv.legalLinks.privacyPolicy}
+                                                to={facilityConfig.legalLinks.privacyPolicy}
                                                 className="text-primary hover:text-primary-700 underline font-medium"
                                             >
                                                 {t('cookie_consent_privacy_link')}
                                             </Link>
                                             <span className="text-neutral-300">•</span>
                                             <Link
-                                                to={appEnv.legalLinks.termsOfService}
+                                                to={facilityConfig.legalLinks.termsOfService}
                                                 className="text-primary hover:text-primary-700 underline font-medium"
                                             >
                                                 {t('cookie_consent_terms_link')}
@@ -74,7 +74,7 @@ export function CookieConsent() {
                             </div>
                         </div>
                         
-                        <div className="flex items-center gap-2 flex-shrink-0 sm:self-start">
+                        <div className="flex items-center gap-2 shrink-0 sm:self-start">
                             <Button
                                 variant="ghost"
                                 size="sm"

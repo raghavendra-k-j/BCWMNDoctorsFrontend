@@ -14,47 +14,75 @@ export interface TextFieldProps extends Omit<InputProps, 'onChange' | 'value'> {
   name?: string
   id?: string
   placeholder?: string
-  description?: React.ReactNode
+  onlyAlphabets?: boolean; // new prop
+  onlyNumbers?: boolean;   // new prop
+  maxDigits?: number; // new prop
 }
 
-const TextField = forwardRef<HTMLInputElement, TextFieldProps>(({
-  label,
-  required,
-  field,
-  name,
-  id,
-  placeholder,
-  description,
-  className,
-  ...props
-}, ref) => {
-  return (
-    <Field className={cn("gap-1", className)}>
-      <FieldLabel htmlFor={id}>
-        {label}
-        {required && <FieldReqMark />}
-      </FieldLabel>
-      <Observer>
-        {() => (
-          <Input
-            ref={ref}
-            id={id}
-            value={field.value}
-            onChange={(e) => field.set(e.target.value)}
-            name={name}
-            placeholder={placeholder}
-            {...props}
-          />
-        )}
-      </Observer>
-      {description && <FieldDescription>{description}</FieldDescription>}
-      <Observer>
-        {() => field.error ? <FieldError errors={[{ message: field.error }]} /> : null}
-      </Observer>
-    </Field>
-  )
-})
+const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
+  (
+    {
+      label,
+      required,
+      field,
+      name,
+      id,
+      placeholder,
+      className,
+      onlyAlphabets,
+      onlyNumbers,
+      maxDigits,
+      ...props
+    },
+    ref
+  ) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      let value = e.target.value;
 
-TextField.displayName = "TextField"
+      // ✅ Apply restrictions
+      if (onlyAlphabets) {
+        value = value.replace(/[^A-Za-z\s]/g, ""); // only letters + space
+      } else if (onlyNumbers) {
+        value = value.replace(/[^0-9]/g, ""); // only digits
+        if (maxDigits) {
+          value = value.slice(0, maxDigits); // limit to given digits
+        }
+      }
 
-export { TextField }
+      field.set(value);
+    };
+
+    return (
+      <Field className={cn("gap-1", className)}>
+        <FieldLabel htmlFor={id}>
+          {label}
+          {required && <FieldReqMark />}
+        </FieldLabel>
+        <Observer>
+          {() => (
+            <Input
+              ref={ref}
+              id={id}
+              value={field.value}
+              onChange={handleChange}
+              name={name}
+              placeholder={placeholder}
+              {...props}
+            />
+          )}
+        </Observer>
+        <Observer>
+          {() =>
+            field.error ? (
+              <FieldError errors={[{ message: field.error }]} />
+            ) : null
+          }
+        </Observer>
+      </Field>
+    );
+  }
+);
+
+TextField.displayName = "TextField";
+
+export { TextField };

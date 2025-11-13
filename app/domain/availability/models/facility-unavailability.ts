@@ -1,5 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
-import { AdminActor } from "@/domain/common/models/actor";
+import { StaffActor } from "@/domain/common/models/staff-actor";
 import { TimeValue } from "@/domain/common/models/time-value";
 
 export type FacilityUnavailabilityProps = {
@@ -10,7 +10,7 @@ export type FacilityUnavailabilityProps = {
     isFullDate: boolean;
     startTime: TimeValue | null;
     endTime: TimeValue | null;
-    creator: AdminActor;
+    creator: StaffActor;
     createdAt: Date;
     notes: string | null;
 };
@@ -23,7 +23,7 @@ export class FacilityUnavailability {
     public readonly isFullDate: boolean;
     public readonly startTime: TimeValue | null;
     public readonly endTime: TimeValue | null;
-    public readonly creator: AdminActor;
+    public readonly creator: StaffActor;
     public readonly createdAt: Date;
     public readonly notes: string | null;
 
@@ -49,7 +49,7 @@ export class FacilityUnavailability {
             isFullDate: json.isFullDate,
             startTime: json.startTime ? TimeValue.from24Format(json.startTime) : null,
             endTime: json.endTime ? TimeValue.from24Format(json.endTime) : null,
-            creator: AdminActor.fromJson(json.creator),
+            creator: StaffActor.fromJson(json.creator),
             createdAt: new Date(json.createdAt),
             notes: json.notes,
         });

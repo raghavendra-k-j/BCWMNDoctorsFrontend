@@ -10,9 +10,9 @@ export function formatFileSize(bytes: number): string {
 
     const kb = bytes / 1024;
     if (kb < 1024) {
-        return `${kb.toFixed(2)} KB`;
+        return `${kb % 1 === 0 ? kb.toFixed(0) : kb.toFixed(2)} KB`;
     }
 
     const mb = kb / 1024;
-    return `${mb.toFixed(2)} MB`;
+    return `${mb % 1 === 0 ? mb.toFixed(0) : mb.toFixed(2)} MB`;
 }

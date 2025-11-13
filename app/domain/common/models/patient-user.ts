@@ -1,6 +1,6 @@
+import type { JsonObject } from "@/core/types/json";
 import { CurrentUser } from "./current-user";
 import { UserType } from "./user-type";
-import type { JsonObject } from "@/core/types/json";
 
 export type PatientUserProps = {
     id: number;
@@ -34,12 +34,5 @@ export class PatientUser extends CurrentUser {
 
     get profileUrl(): string | null {
         return null;
-    }
-
-    toJson(): JsonObject {
-        return {
-            ...super.toJson(),
-            fullName: this.fullName
-        };
     }
 }

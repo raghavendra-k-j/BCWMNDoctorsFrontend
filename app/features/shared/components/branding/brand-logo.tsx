@@ -16,6 +16,7 @@ export type BrandLogoProps = {
     containerClassName?: string;
     whiteLogo?: boolean;
     showImage?: boolean;
+    hideText?: boolean;
 };
 
 export function BrandLogo({
@@ -24,6 +25,7 @@ export function BrandLogo({
     containerClassName,
     whiteLogo = false,
     showImage = true,
+    hideText = true,
 }: BrandLogoProps) {
     const appStore = useAppStore();
     return (
@@ -35,7 +37,11 @@ export function BrandLogo({
                     className={cn("h-8 w-auto", whiteLogo && "brightness-0 invert", imageClassName)}
                 />
             )}
-            <div className={cn("text-lg lg:text-2xl font-bold", whiteLogo ? "text-white hover:text-white" : "text-default hover:text-strong", textClassName)}>
+            <div className={cn(
+                "text-lg lg:text-2xl font-bold",
+                whiteLogo ? "text-white hover:text-white" : "text-default hover:text-strong",
+                hideText && "sr-only",
+                textClassName)}>
                 {appStore.appName}
             </div>
         </div>

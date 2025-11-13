@@ -7,7 +7,7 @@ import React from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { SECTION_ID_DOCTORS, SECTION_ID_SERVICES } from "../../home/const";
-import { appEnv } from "@/core/config/app-env";
+import { facilityConfig } from "@/core/config/facility-config";
 
 type NavLinkItem = {
   label: string;
@@ -40,17 +40,17 @@ export function SiteHeader() {
   ];
 
   const MORE_LINKS: NavLinkItem[] = [
-    { label: t('nav_about_us'), href: appEnv.legalLinks.aboutUs, type: "route" },
-    { label: t('nav_privacy_policy'), href: appEnv.legalLinks.privacyPolicy, type: "route" },
-    { label: t('nav_terms_of_service'), href: appEnv.legalLinks.termsOfService, type: "route" },
-    { label: t('nav_refund_policy'), href: appEnv.legalLinks.refundPolicy, type: "route" },
-    { label: t('nav_contact_us'), href: appEnv.legalLinks.contactUs, type: "route" },
+    { label: t('nav_about_us'), href: facilityConfig.legalLinks.aboutUs, type: "route" },
+    { label: t('nav_privacy_policy'), href: facilityConfig.legalLinks.privacyPolicy, type: "route" },
+    { label: t('nav_terms_of_service'), href: facilityConfig.legalLinks.termsOfService, type: "route" },
+    { label: t('nav_refund_policy'), href: facilityConfig.legalLinks.refundPolicy, type: "route" },
+    { label: t('nav_contact_us'), href: facilityConfig.legalLinks.contactUs, type: "route" },
   ];
 
   return (
     <header className="fixed top-0 z-40 w-full bg-white/60 backdrop-blur-md shadow-sm">
       {/* Mobile phone number header */}
-      <div className="lg:hidden bg-gradient-to-r from-primary-600 via-primary-700 to-primary-800 px-4 py-3">
+      <div className="lg:hidden bg-linear-to-r from-primary-600 via-primary-700 to-primary-800 px-4 py-3">
         <div className="flex justify-center">
           <a
             href={`tel:${contactInfo.bookingPhone}`}
@@ -66,7 +66,7 @@ export function SiteHeader() {
         <div className="px-6 py-3">
           <div className="flex items-center justify-between">
             <Link to="/"><BrandLogo /></Link>
-            <nav className="hidden lg:flex items-center gap-8 text-[15px] ml-12">
+            <nav className="hidden lg:flex items-center gap-8 text-base-m ml-12">
               {NAV_LINKS.map(({ label, href }) => (
                 <Link key={label} to={href} className="text-default hover:text-primary-600 hover:bg-primary-50 px-3 py-2 rounded-lg transition-all duration-200 font-medium cursor-pointer">
                   {label}
@@ -97,7 +97,7 @@ export function SiteHeader() {
               </div>
               <a
                 href={`tel:${contactInfo.bookingPhone}`}
-                className="ml-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary-600 via-primary-700 to-primary-800 px-5 py-2.5 text-on-primary font-semibold shadow-sm hover:shadow-md hover:from-primary-700 hover:via-primary-800 hover:to-primary-900 transition-all duration-300 transform hover:scale-105 text-sm border border-white/20 cursor-pointer"
+                className="ml-4 inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-primary-600 via-primary-700 to-primary-800 px-5 py-2.5 text-on-primary font-semibold shadow-sm hover:shadow-md hover:from-primary-700 hover:via-primary-800 hover:to-primary-900 transition-all duration-300 transform hover:scale-105 text-sm border border-white/20 cursor-pointer"
               >
                 <Phone size={16} />
                 {t('book_appointment_button', { phone: contactInfo.bookingDisplayPhone })}

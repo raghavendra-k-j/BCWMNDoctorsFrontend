@@ -1,5 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
-import { AdminActor } from "@/domain/common/models/actor";
+import { StaffActor } from "@/domain/common/models/staff-actor";
 import { DayOfWeek } from "@/domain/common/models/day-of-week";
 import { TimeValue } from "@/domain/common/models/time-value";
 import { BreakSlot } from "./break-slot";
@@ -17,9 +17,9 @@ export type DoctorAvailabilityProps = {
     effectiveTo: Date;
     isActive: boolean;
     createdAt: Date;
-    creator: AdminActor;
+    creator: StaffActor;
     updatedAt: Date;
-    updater: AdminActor;
+    updater: StaffActor;
 };
 
 export class DoctorAvailability {
@@ -34,9 +34,9 @@ export class DoctorAvailability {
     public readonly effectiveTo: Date;
     public readonly isActive: boolean;
     public readonly createdAt: Date;
-    public readonly creator: AdminActor;
+    public readonly creator: StaffActor;
     public readonly updatedAt: Date;
-    public readonly updater: AdminActor;
+    public readonly updater: StaffActor;
 
     get totalBreakDurationInMinutes(): number {
         return this.breakSlots.reduce((total, slot) => total + slot.totalDurationInMinutes, 0);
@@ -72,9 +72,9 @@ export class DoctorAvailability {
             effectiveTo: new Date(json.effectiveTo),
             isActive: json.isActive,
             createdAt: new Date(json.createdAt),
-            creator: AdminActor.fromJson(json.creator),
+            creator: StaffActor.fromJson(json.creator),
             updatedAt: new Date(json.updatedAt),
-            updater: AdminActor.fromJson(json.updater),
+            updater: StaffActor.fromJson(json.updater),
         });
     }
 }
