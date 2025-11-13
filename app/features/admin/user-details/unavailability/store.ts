@@ -1,23 +1,23 @@
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
-import { QueryDoctorUnavailabilityReq, QueryDoctorUnavailabilityRes } from "@/domain/availability/models/query-doctor-unavailability-models";
-import { deleteDoctorUnavailability, queryDoctorUnavailabilities } from "@/domain/availability/services/doctor-availability-service";
-import type { UserId } from "@/domain/common/types/user-id";
+import { QueryDoctorUnavailabilityNewReq, QueryDoctorUnavailabilityNewRes } from "@/domain/availability/models/query-doctor-unavailability-new-models";
+import { deleteDoctorUnavailabilityNew, queryDoctorUnavailabilitiesNew } from "@/domain/availability/services/doctor-unavailability-new-service";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { debounce } from "@/features/shared/utils/debounce";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 
 type DoctorUnavailabilityStoreParams = {
-    userId: UserId;
+    userId: StaffId;
 };
 
 export class DoctorUnavailabilityStore {
-    userId: UserId;
+    userId: StaffId;
     searchQuery: string = '';
     currentPage: number = 1;
     pageSize: number = 10;
-    unavailabilityListState: DataState<QueryDoctorUnavailabilityRes> = DataState.init();
+    unavailabilityListState: DataState<QueryDoctorUnavailabilityNewRes> = DataState.init();
 
     isUpsertDrawerOpen: boolean = false;
     unavailabilityId: number | null = null;
@@ -54,7 +54,7 @@ export class DoctorUnavailabilityStore {
         this.debouncedLoadList = debounce({ callback: () => this.loadUnavailabilityList() });
     }
 
-    get res(): QueryDoctorUnavailabilityRes {
+    get res(): QueryDoctorUnavailabilityNewRes {
         return this.unavailabilityListState.value!;
     }
 
@@ -84,12 +84,13 @@ export class DoctorUnavailabilityStore {
             runInAction(() => {
                 this.unavailabilityListState = DataState.loading();
             });
-            const req: QueryDoctorUnavailabilityReq = new QueryDoctorUnavailabilityReq({
+            const req = new QueryDoctorUnavailabilityNewReq({
+                userId: this.userId,
                 page: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
             });
-            const res = (await queryDoctorUnavailabilities(req)).getOrThrow();
+            const res = (await queryDoctorUnavailabilitiesNew(req)).getOrThrow();
             runInAction(() => {
                 this.unavailabilityListState = DataState.data(res);
             });
@@ -136,8 +137,11 @@ export class DoctorUnavailabilityStore {
             runInAction(() => {
                 this.isDeleteInProgress = true;
             });
-            const res = (await deleteDoctorUnavailability(id)).getOrThrow();
-            toast.success("Offline hours deleted successfully");
+            await deleteDoctorUnavailabilityNew(id);
+            toast.success("Unavailability deleted successfully");
+            this.closeDeleteConfirmation();
+            // Reload the list after successful deletion
+            await this.loadUnavailabilityList();
         }
         catch (error) {
             logger.error("Failed to delete doctor unavailability", error);

@@ -1,9 +1,10 @@
+import { logger } from "@/core/utils/logger";
+import { Center } from "@/ui/components/center";
+import { Spinner } from "@/ui/components/spinner";
 import { useEffect, useRef, useState } from "react";
 import { SessionContext } from "./context";
 import { SessionStore } from "./store";
-import { getSavedAuthRes } from "@/domain/auth/services/auth-service";
-import { Center } from "@/ui/components/center";
-import { Spinner } from "@/ui/components/spinner";
+import { getSavedAuthDetails } from "@/domain/auth/services/auth-service";
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);
@@ -11,34 +12,35 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     if (!storeRef.current) {
         storeRef.current = new SessionStore();
     }
+    const store = storeRef.current;
     useEffect(() => {
         const initializeSession = async () => {
             try {
-                const savedAuthRes = await getSavedAuthRes();
-                if (savedAuthRes && storeRef.current) {
-                    storeRef.current.updateSession({
-                        currentUser: savedAuthRes.currentUser,
-                        authToken: savedAuthRes.authToken
+                const savedAuthDetails = await getSavedAuthDetails();
+                if (savedAuthDetails) {
+                    store.updateSession({
+                        currentUser: savedAuthDetails.currentUser,
+                        authToken: savedAuthDetails.authToken
                     });
                 }
                 else {
-                    console.log("No saved auth response found.");
+                    logger.info("No saved auth details found.");
                 }
             } catch (error) {
-                console.error("Failed to initialize session:", error);
+                logger.error("Failed to initialize session:", error);
             } finally {
                 setIsLoading(false);
             }
         };
         initializeSession();
-    }, []);
+    }, [store]);
 
     if (isLoading) {
         return (<Center><Spinner /></Center>);
     }
 
     return (
-        <SessionContext.Provider value={storeRef.current}>
+        <SessionContext.Provider value={store}>
             {children}
         </SessionContext.Provider>
     );

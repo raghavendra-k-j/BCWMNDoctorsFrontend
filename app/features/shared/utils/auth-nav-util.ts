@@ -1,4 +1,5 @@
 import type { NavigateFunction } from "react-router"
+import { adminHomeRoute } from "../routes/admin-routes";
 
 export function navigateToAdminLogin(navigate: NavigateFunction) {
     navigate(getAdminLoginPath());
@@ -9,7 +10,7 @@ export function getAdminLoginPath() {
 }
 
 export function getAdminHomePath() {
-    return "/admin/home";
+    return adminHomeRoute;
 }
 
 export function navigateToAdminHome(navigate: NavigateFunction) {

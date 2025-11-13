@@ -1,6 +1,6 @@
-import { clearSavedAuthDetails, refreshAuthToken, saveAuthToken, updateAuthTokenInStorage } from "@/domain/auth/services/auth-service";
-import type { StaffUser } from "@/domain/common/models/staff-user";
+import { clearSavedAuthDetails } from "@/domain/auth/services/auth-service";
 import type { AuthToken } from "@/domain/common/models/auth-token";
+import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
 import { addAuthInterceptor } from "@/infra/api/api";
 import { action, makeObservable, observable } from "mobx";
@@ -22,21 +22,6 @@ export class SessionStore {
     private setUpAuthInterceptor() {
         addAuthInterceptor({
             getAuthToken: () => this._authToken,
-            getNewAuthToken: async () => {
-                try {
-                    const res = (await refreshAuthToken({
-                        refreshToken: this._authToken?.refreshToken ?? ""
-                    })).getOrThrow();
-                    this._authToken = res;
-                    updateAuthTokenInStorage({ authToken: res });
-                    return res;
-                }
-                catch (error) {
-                    this.logout();
-                    clearSavedAuthDetails();
-                    return null;
-                }
-            },
         });
     }
 
@@ -44,8 +29,8 @@ export class SessionStore {
         return this._currentUser!;
     }
 
-    get adminUser(): StaffUser {
-        return this.currentUser as StaffUser;
+    get adminUser(): CurrentStaffUser {
+        return this.currentUser as CurrentStaffUser;
     }
 
     get isLoggedIn(): boolean {
@@ -53,7 +38,7 @@ export class SessionStore {
     }
 
     get isAdminLoggedIn(): boolean {
-        return this.isLoggedIn && this.currentUser.isAdmin;
+        return this.isLoggedIn && this.currentUser.isStaff;
     }
 
 

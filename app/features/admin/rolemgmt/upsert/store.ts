@@ -1,0 +1,216 @@
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import type { PermissionGroup } from "@/domain/common/models/permission";
+import { StaffRoleType } from "@/domain/common/models/staff-role-type";
+import type { RoleDetails, UpsertRoleReq } from "@/domain/usermgmt/models/role-mgmt-models";
+import { getAllPermissionGroups, getRoleById, upsertRole } from "@/domain/usermgmt/services/roles-services";
+import { toast } from "@/ui/components/toast";
+import { DataState } from "@/ui/utils/data-state";
+import { makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
+import { RoleUpsertFormStore } from "./form-store";
+import { PermissionsStore } from "./permissions-store";
+
+//region Context and Hook
+export const RoleUpsertContext = createContext<RoleUpsertStore | null>(null);
+
+export const useRoleUpsertStore = () => {
+    const store = useContext(RoleUpsertContext);
+    if (!store) {
+        throw new Error("useRoleUpsertStore must be used within a RoleUpsertContext.Provider");
+    }
+    return store;
+};
+//endregion
+
+
+//region Types
+export enum RoleUpsertMode {
+    CREATE = "CREATE",
+    UPDATE = "UPDATE",
+}
+
+type RoleUpsertStoreProps = {
+    roleId: number | null;
+    onClose: () => void;
+    onSave: (id: number) => void;
+    mode: RoleUpsertMode;
+}
+//endregion
+
+
+//region Store
+export class RoleUpsertStore {
+
+    // Props
+    readonly roleId: number | null;
+    readonly onClose: () => void;
+    readonly onSave: (id: number) => void;
+    readonly mode: RoleUpsertMode;
+
+    // Sub-stores
+    readonly formStore: RoleUpsertFormStore;
+    readonly permissionsStore: PermissionsStore;
+
+    // Data
+    roleDetails: RoleDetails | null = null;
+    permissionGroups: PermissionGroup[] = [];
+
+    // State
+    initLoadState: DataState<undefined> = DataState.init();
+    saveState: DataState<number> = DataState.init();
+    permissionsLoadState: DataState<undefined> = DataState.init();
+
+    constructor({ roleId, onClose, onSave, mode }: RoleUpsertStoreProps) {
+        this.roleId = roleId;
+        this.onClose = onClose;
+        this.onSave = onSave;
+        this.mode = mode;
+
+        this.formStore = new RoleUpsertFormStore({ upsertStore: this });
+        this.permissionsStore = new PermissionsStore({ upsertStore: this });
+
+        makeObservable(this, {
+            initLoadState: observable.ref,
+            saveState: observable.ref,
+            permissionsLoadState: observable.ref,
+        });
+    }
+
+    //region Getters
+    get isCreateMode(): boolean {
+        return this.mode === RoleUpsertMode.CREATE;
+    }
+
+    get isUpdateMode(): boolean {
+        return this.mode === RoleUpsertMode.UPDATE;
+    }
+
+    get allowedRoleTypes(): StaffRoleType[] {
+        return StaffRoleType.values;
+    }
+
+    //endregion
+
+
+    //region Permissions Loading
+    async loadPermissions(type: StaffRoleType | null) {
+        if (!type) {
+            this.permissionGroups = [];
+            runInAction(() => {
+                this.permissionsLoadState = DataState.init();
+            });
+            return;
+        }
+        try {
+            runInAction(() => {
+                this.permissionsLoadState = DataState.loading();
+            });
+            const permissionGroups = (await getAllPermissionGroups({ roleType: type })).getOrThrow();
+            this.permissionGroups = permissionGroups;
+            runInAction(() => {
+                this.permissionsLoadState = DataState.data(undefined);
+            });
+            this.permissionsStore.onPermissionsLoaded();
+        }
+        catch (error) {
+            logger.error("Failed to load permission groups on role type change", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.permissionsLoadState = DataState.error(appError);
+            });
+        }
+    }
+    //endregion
+
+
+    //region Load RoleDetails
+    async loadInitData() {
+        if (this.roleId == null) {
+            // Create mode, no role details to load
+            runInAction(() => {
+                this.initLoadState = DataState.data(undefined);
+            });
+            this.loadPermissions(this.formStore.type.value);
+            return;
+        }
+
+        try {
+            runInAction(() => {
+                this.initLoadState = DataState.loading();
+            });
+            const roleDetails = (await getRoleById(this.roleId)).getOrThrow();
+            this.roleDetails = roleDetails;
+            runInAction(() => {
+                this.initLoadState = DataState.data(undefined);
+            });
+            this.formStore.populateFormData(roleDetails);
+            this.loadPermissions(roleDetails.type);
+        }
+        catch (error) {
+            logger.error("Failed to load role details", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.initLoadState = DataState.error(appError);
+            });
+        }
+    }
+    //endregion
+
+
+
+
+    //region Form Validation and Saving
+    validateForm(): boolean {
+        const isFormValid = this.formStore.form.validateForm();
+        if (!isFormValid) {
+            toast.error("Please correct the errors in the form.");
+            return false;
+        }
+        const isPermissionsValid = this.permissionsStore.selectedPermissionIds.size > 0;
+        if (!isPermissionsValid) {
+            toast.error("Please select at least one permission.");
+            return false;
+        }
+        return true;
+    }
+
+    async saveRoleDetails() {
+        const isValid = this.validateForm();
+        if (!isValid) {
+            return;
+        }
+        try {
+            runInAction(() => {
+                this.saveState = DataState.init();
+            });
+            const formStore = this.formStore;
+            const upsertReq: UpsertRoleReq = {
+                id: this.roleId,
+                type: formStore.type.value!.value,
+                name: formStore.name.value,
+                description: formStore.description.value,
+                permissionIds: Array.from(this.permissionsStore.selectedPermissionIds)
+            };
+            const upsertResult = (await upsertRole(upsertReq)).getOrThrow();
+
+            runInAction(() => {
+                this.saveState = DataState.data(upsertResult);
+            });
+
+            this.onSave(upsertResult);
+
+            const successMessage = this.isUpdateMode ? "Role updated successfully." : "Role created successfully.";
+            toast.success(successMessage);
+        }
+        catch (error) {
+            logger.error("Failed to save role details", error);
+            const appError = toAppError(error);
+            this.saveState = DataState.error(appError);
+            toast.error(appError.message, {
+                description: appError.description
+            });
+        }
+    }
+    //endregion
+}

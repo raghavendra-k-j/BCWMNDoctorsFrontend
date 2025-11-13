@@ -1,18 +1,19 @@
 import type { JsonObject } from "@/core/types/json";
 
 export class AuthToken {
+    public readonly type: string;
     public readonly accessToken: string;
-    public readonly refreshToken: string;
 
-    constructor({ accessToken, refreshToken }: { accessToken: string; refreshToken: string }) {
+    constructor({ type, accessToken }: { type: string; accessToken: string; }) {
+        this.type = type;
         this.accessToken = accessToken;
-        this.refreshToken = refreshToken;
     }
 
     static fromJson(json: JsonObject): AuthToken {
         return new AuthToken({
+            type: json.type,
             accessToken: json.accessToken,
-            refreshToken: json.refreshToken
         });
     }
+
 }

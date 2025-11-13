@@ -62,8 +62,8 @@ function ViewInner() {
     return (
         <>
             <QuickDrawerHeader
-                title={store.isEditMode ? "Edit Online Hours" : "Add Online Hours"}
-                description="Online hours determine when teleconsultation slots are available."
+                title={store.isEditMode ? "Edit Availability" : "Add Availability"}
+                description="Availability determines when teleconsultation slots are available."
             />
             <Observer>
                 {() => {
@@ -98,7 +98,7 @@ function LoadedView() {
                         disabled={store.submissionState.isLoading}
                         loading={store.submissionState.isLoading}
                         onClick={() => store.submitForm()}>
-                        {store.isEditMode ? "Save Changes" : "Add Online Hours"}
+                        {store.isEditMode ? "Save Changes" : "Add Availability"}
                     </Button>
                 )}
             </Observer>
@@ -225,6 +225,9 @@ function Main() {
                         <Input
                             id="input-slot-duration"
                             type="number"
+                            inputFormatters={[
+                                
+                            ]}
                             value={store.slotDuration.value ?? ''}
                             onChange={(e) => {
                                 store.slotDuration.value = e.target.value ? parseInt(e.target.value) : null;

@@ -1,5 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
-import { AdminActor } from "@/domain/common/models/actor";
+import { StaffActor } from "@/domain/common/models/staff-actor";
 import { TimeValue } from "@/domain/common/models/time-value";
 
 export type WorkingScheduleTemplateProps = {

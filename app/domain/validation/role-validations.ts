@@ -1,41 +1,23 @@
-import { ROLE_NAME_MAX_LENGTH, ROLE_NAME_MIN_LENGTH } from "../common/const/role-const";
+import {
+    ROLE_DESCRIPTION_MAX_LENGTH,
+    ROLE_NAME_MAX_LENGTH, ROLE_NAME_MIN_LENGTH
+} from "../common/const/role-const";
 
-function formatTemplate(template: string, replacements: { [k: string]: string | number }) {
-    return Object.keys(replacements).reduce((s, key) => {
-        const re = new RegExp(`\\{${key}\\}`, 'g');
-        return s.replace(re, String(replacements[key]));
-    }, template);
+import { required } from "@/core/validation/common";
+import { max, min } from '@/core/validation/string';
+import { composeRules } from '@/core/validation/validator';
+
+export function buildRoleNameValidator() {
+    return composeRules([
+        required("Role name is required"),
+        min(ROLE_NAME_MIN_LENGTH, `Role name must be at least {{min}} characters`),
+        max(ROLE_NAME_MAX_LENGTH, `Role name must be at most {{max}} characters`),
+    ]);
 }
 
-export function validateRoleName({
-    value,
-    label = "Role name",
-    required = true,
-    minLength = ROLE_NAME_MIN_LENGTH,
-    maxLength = ROLE_NAME_MAX_LENGTH,
-    requiredError = '{label} is required',
-    minLengthError = '{label} must be at least {minLength} characters',
-    maxLengthError = '{label} must be at most {maxLength} characters'
-}: {
-    value: string;
-    label?: string;
-    required?: boolean;
-    minLength?: number;
-    maxLength?: number;
-    requiredError?: string;
-    minLengthError?: string;
-    maxLengthError?: string;
-}): string | null {
-    const trimmed = value.trim();
 
-    if (required && trimmed.length === 0) {
-        return formatTemplate(requiredError, { label });
-    }
-
-    if (!required && trimmed.length === 0) return null;
-
-    if (trimmed.length < minLength) return formatTemplate(minLengthError, { label, minLength });
-    if (trimmed.length > maxLength) return formatTemplate(maxLengthError, { label, maxLength });
-
-    return null;
+export function buildRoleDescriptionValidator() {
+    return composeRules([
+        max(ROLE_DESCRIPTION_MAX_LENGTH, `Role description must be at most {{max}} characters`),
+    ]);
 }

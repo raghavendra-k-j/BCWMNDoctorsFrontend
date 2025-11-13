@@ -10,9 +10,10 @@ export default defineConfig({
     tsconfigPaths()
   ],
   optimizeDeps: {
-    include: ['react-advanced-cropper']
+    include: ['react-advanced-cropper'],
+    exclude: ['virtual:react-router/server-build']
   },
   ssr: {
     noExternal: ['react-advanced-cropper']
-  }
+  },
 });

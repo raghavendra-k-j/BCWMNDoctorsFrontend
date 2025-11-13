@@ -23,7 +23,7 @@ export function ServicesGrid() {
   const { services } = useSiteHomeStore();
   const { t } = useTranslation('site');
   return (
-    <section id={SECTION_ID_SERVICES} className="py-12 lg:py-16 bg-gradient-to-b from-white via-slate-50 to-white">
+    <section id={SECTION_ID_SERVICES} className="py-12 lg:py-16 bg-linear-to-b from-white via-slate-50 to-white">
       <div className="container mx-auto px-4">
         <SectionHeader
           badgeIcon={Stethoscope}
@@ -79,9 +79,9 @@ export function ServicesGrid() {
                   boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
                 }}
               >
-                <div className="absolute top-0 right-0 w-8 h-8 bg-gradient-to-bl from-white/20 to-transparent rounded-bl-2xl"></div>
+                <div className="absolute top-0 right-0 w-8 h-8 bg-linear-to-bl from-white/20 to-transparent rounded-bl-2xl"></div>
 
-                <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/5 rounded-lg"></div>
+                <div className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-black/5 rounded-lg"></div>
 
                 <div className="flex flex-col space-y-4 relative z-10">
                   <div className="w-12 h-12 bg-white/80 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-md">

@@ -1,16 +1,16 @@
 import type { JsonObject } from "@/core/types/json";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 
 export type UpsertDrUnavailabilityReqProps = {
     id: number | null;
-    userId: UserId;
+    userId: StaffId;
     date: Date;
     reason: string | null;
 };
 
 export class UpsertDoctorUnavailabilityReq {
     public readonly id: number | null;
-    public readonly userId: UserId;
+    public readonly userId: StaffId;
     public readonly date: Date;
     public readonly reason: string | null;
 

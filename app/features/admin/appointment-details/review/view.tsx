@@ -102,15 +102,15 @@ function AppointmentDetailsCard() {
                     fullName={doctor.fullName}
                     photoUrl={doctor.photoUrl}
                     specialization={doctor.specialization}
-                    consultationFee={doctor.consultationFee.value}
+                    // consultationFee={doctor.consultationFee.value}
                 />
 
                 <Separator />
 
                 {/* Patient Information */}
                 <PatientInfoCompact
-                    id={selectedPatient.id}
-                    name={selectedPatient.fullName}
+                    id={selectedPatient.patientId}
+                    name={selectedPatient.name}
                     phone={selectedPatient.phone}
                     email={selectedPatient.email}
                 />

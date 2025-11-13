@@ -1,7 +1,7 @@
 "use client"
 
-import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/ui/utils/cn"
+import { cva, type VariantProps } from "class-variance-authority"
 import { Button } from "../button"
 import { Input } from "../input"
 import { Textarea } from "../textarea"
@@ -12,17 +12,17 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="input-group"
       role="group"
       className={cn(
-        "group/input-group bg-surface border border-default rounded-[var(--input-radius)] shadow-[var(--input-shadow)] relative flex w-full items-center transition-[color,box-shadow] outline-none",
+        "group/input-group bg-surface border border-default rounded-(--input-radius) shadow-(--input-shadow) relative flex w-full items-center transition-[color,box-shadow] outline-none",
         "h-9 min-w-0 has-[>textarea]:h-auto",
         "has-[>[data-align=inline-start]]:[&>input]:pl-2",
         "has-[>[data-align=inline-end]]:[&>input]:pr-2",
         "has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3",
         "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3",
-        "has-[[data-slot=input-group-control]:focus-visible]:border-[var(--color-primary-500)]",
-        "has-[[data-slot=input-group-control]:focus-visible]:ring-[var(--color-primary-400)]",
-        "has-[[data-slot=input-group-control]:focus-visible]:ring-[2px]",
-        "has-[[data-slot][aria-invalid=true]]:border-[var(--color-destructive)]",
-        "has-[[data-slot][aria-invalid=true]]:ring-[color:var(--color-destructive)]/20",
+        "has-[[data-slot=input-group-control]:focus-visible]:border-(--color-primary-500)",
+        "has-[[data-slot=input-group-control]:focus-visible]:ring-(--color-primary-400)",
+        "has-[[data-slot=input-group-control]:focus-visible]:ring-2",
+        "has-[[data-slot][aria-invalid=true]]:border-(--color-destructive)",
+        "has-[[data-slot][aria-invalid=true]]:ring-(--color-destructive)/20",
         className
       )}
       {...props}
@@ -63,7 +63,7 @@ function InputGroupAddon({
       data-align={align}
       className={cn(
         inputGroupAddonVariants({ align }),
-        "text-secondary text-[length:var(--font-size-sm-m)]",
+        "text-secondary text-(--font-size-sm-m)",
         className
       )}
       onClick={(e) => {
@@ -93,7 +93,7 @@ function InputGroupButton({
   className,
   type = "button",
   variant = "ghost",
-  size = "xs",
+  size = "sm",
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size"> &
   VariantProps<typeof inputGroupButtonVariants>) {
@@ -104,7 +104,7 @@ function InputGroupButton({
       variant={variant}
       className={cn(
         inputGroupButtonVariants({ size }),
-        "text-[length:var(--font-size-sm-m)]",
+        "text-(--font-size-sm-m)",
         className
       )}
       {...props}
@@ -116,7 +116,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "text-secondary text-[length:var(--font-size-sm-m)] flex items-center gap-2 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        "text-secondary text-(--font-size-sm-m) flex items-center gap-2 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -132,7 +132,7 @@ function InputGroupInput({
     <Input
       data-slot="input-group-control"
       className={cn(
-        "text-default text-[length:var(--input-font-size)] flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 placeholder:text-tertiary",
+        "text-default text-(--input-font-size) flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 placeholder:text-tertiary",
         className
       )}
       {...props}
@@ -148,7 +148,7 @@ function InputGroupTextarea({
     <Textarea
       data-slot="input-group-control"
       className={cn(
-        "text-default text-[length:var(--input-font-size)] flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 placeholder:text-tertiary",
+        "text-default text-(--input-font-size) flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 placeholder:text-tertiary",
         className
       )}
       {...props}
@@ -159,8 +159,6 @@ function InputGroupTextarea({
 export {
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
-  InputGroupText,
-  InputGroupInput,
-  InputGroupTextarea,
+  InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea
 }
+

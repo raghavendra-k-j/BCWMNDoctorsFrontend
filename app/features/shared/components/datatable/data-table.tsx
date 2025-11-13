@@ -27,6 +27,7 @@ export interface DataTableProps<T> {
     emptyRenderFn: () => React.ReactNode;
     onRowClick?: RowClickCallback<T>;
     striped?: boolean;
+    nullValueRenderer?: () => React.ReactNode;
 }
 
 export function DataTable<T = any>(props: DataTableProps<T>) {
@@ -48,7 +49,7 @@ function DataTableInner<T = any>() {
     return (
         <div className="min-h-0 overflow-auto flex-1">
             <Table>
-                <TableHeader className="sticky top-0 bg-[var(--table-header-bg)] text-[var(--table-header-text-default)] z-30 shadow-xs">
+                <TableHeader className="sticky top-0 bg-(--table-header-bg) text-(--table-header-text-default) z-30 shadow-xs">
                     <TableRow>
                         {store.visibleColumns.map((col, index) => {
                             const widthStyles = getColumnWidthStyles(col.width);
@@ -56,7 +57,7 @@ function DataTableInner<T = any>() {
                             return (
                                 <TableHead
                                     key={col.id}
-                                    className="text-[var(--table-header-text-default)]"
+                                    className="text-(--table-header-text-default)"
                                     style={{ ...widthStyles, ...stickyStyles }}
                                 >
                                     {col.headerRenderFn()}
@@ -148,6 +149,11 @@ function MainTableBody<T = any>() {
                                 ...stickyStyles,
                             };
                             
+                            // Add alignment if specified
+                            if (col.align) {
+                                combinedStyles.textAlign = col.align;
+                            }
+                            
                             // Add SOLID background for sticky cells to prevent text overlap
                             if (col.sticky) {
                                 if (store.striped && !isEvenRow) {
@@ -166,7 +172,7 @@ function MainTableBody<T = any>() {
                                     key={col.id}
                                     style={combinedStyles}
                                 >
-                                    {col.cellRenderFn(row)}
+                                    {col.cellRenderFn(row) ?? store.nullValueRenderer()}
                                 </TableCell>
                             );
                         })}

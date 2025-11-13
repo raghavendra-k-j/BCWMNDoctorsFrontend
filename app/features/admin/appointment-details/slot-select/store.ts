@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import type { CreateAppointmentStore } from "../create/store";
 import { CurrentAppointmentStepView } from "../models/create-appointment-view";
 import type { SelectedSlot } from "../models/selected-slot";
+import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 
 export class SlotSelectStore {
 
@@ -19,7 +20,7 @@ export class SlotSelectStore {
     parentStore: CreateAppointmentStore;
 
     appointmentDate: Date = new Date();
-    selectedPatient: PatientLookupItem | null = null;
+    selectedPatient: PatientListItem | null = null;
     selectedSlot: SelectedSlot | null = null;
 
     searchQuery: string = '';
@@ -110,7 +111,7 @@ export class SlotSelectStore {
         return this.slotsQueryRes.items;
     }
 
-    selectPatient(patient: PatientLookupItem | null) {
+    selectPatient(patient: PatientListItem | null) {
         this.selectedPatient = patient;
     }
 

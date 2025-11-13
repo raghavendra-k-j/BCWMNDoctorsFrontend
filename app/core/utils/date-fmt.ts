@@ -1,18 +1,17 @@
-import { appEnv } from "../config/app-env";
-import dayjs from "dayjs";
 import type { Time } from "@/domain/common/types/time";
-import type { TimeValue } from "@/domain/common/models/time-value";
+import dayjs from "dayjs";
+import { facilityConfig } from "../config/facility-config";
 
 export function formatDate(date: Date): string {
-    return dayjs(date).format(appEnv.dateFormat);
+    return dayjs(date).format(facilityConfig.dateFormat);
 }
 
 export function formatDateTime(date: Date): string {
-    return dayjs(date).format(appEnv.dateTimeFormat);
+    return dayjs(date).format(facilityConfig.dateTimeFormat);
 }
 
 export function formatTime(date: Date): string {
-    return dayjs(date).format(appEnv.timeFormat);
+    return dayjs(date).format(facilityConfig.timeFormat);
 }
 
 export function formatTimeRange(startTime: Time, endTime: Time): string {
@@ -37,14 +36,14 @@ export function formatDateRange(startDate: Date, endDate: Date): string {
     const sameDay = sameMonth && start.date() === end.date();
 
     if (sameDay) {
-        return start.format(appEnv.dateRangeFormat.singleDay);
+        return start.format(facilityConfig.dateRangeFormat.singleDay);
     }
 
     if (sameYear) {
-        return `${start.format(appEnv.dateRangeFormat.sameYearStart)} - ${end.format(appEnv.dateRangeFormat.sameYearEnd)}`;
+        return `${start.format(facilityConfig.dateRangeFormat.sameYearStart)} - ${end.format(facilityConfig.dateRangeFormat.sameYearEnd)}`;
     }
 
-    return `${start.format(appEnv.dateRangeFormat.differentYearStart)} - ${end.format(appEnv.dateRangeFormat.differentYearEnd)}`;
+    return `${start.format(facilityConfig.dateRangeFormat.differentYearStart)} - ${end.format(facilityConfig.dateRangeFormat.differentYearEnd)}`;
 }
 
 

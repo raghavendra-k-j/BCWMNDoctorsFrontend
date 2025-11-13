@@ -1,5 +1,5 @@
 import type { FacilityId } from "@/domain/common/types/facility-id";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import type { JsonObject } from "@/core/types/json";
 
 export type FacilityListItemProps = {
@@ -18,9 +18,9 @@ export type FacilityListItemProps = {
   activatedAt: Date;
   inactivatedAt: Date;
   inactive_reason: string;
-  createdBy: UserId;
+  createdBy: StaffId;
   created_date: Date;
-  updatedBy: UserId;
+  updatedBy: StaffId;
   updated_date: Date;
 };
 
@@ -40,9 +40,9 @@ export class FacilityListItem {
   public readonly activatedAt: Date | undefined;
   public readonly inactivatedAt: Date | undefined;
   public readonly inactive_reason: string | undefined;
-  public readonly createdBy: UserId | undefined;
+  public readonly createdBy: StaffId | undefined;
   public readonly created_date: Date | undefined;
-  public readonly updatedBy: UserId | undefined;
+  public readonly updatedBy: StaffId | undefined;
   public readonly updated_date: Date | undefined;
 
   constructor(props: FacilityListItemProps) {
@@ -66,9 +66,9 @@ export class FacilityListItem {
       activatedAt: new Date(json.activatedAt as string),
       inactivatedAt: new Date(json.inactivatedAt as string),
       inactive_reason: json.inactive_reason as string,
-      createdBy: json.createdBy as UserId,
+      createdBy: json.createdBy as StaffId,
       created_date: new Date(json.created_date as string),
-      updatedBy: json.updatedBy as UserId,
+      updatedBy: json.updatedBy as StaffId,
       updated_date: new Date(json.updated_date as string),
     });
   }

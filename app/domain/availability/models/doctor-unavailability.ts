@@ -1,13 +1,13 @@
 import type { JsonObject } from "@/core/types/json";
-import { AdminActor } from "@/domain/common/models/actor";
+import { StaffActor } from "@/domain/common/models/staff-actor";
 
 export type DoctorUnavailabilityProps = {
     id: number;
     date: Date;
     reason: string;
-    creator: AdminActor;
+    creator: StaffActor;
     createdAt: Date;
-    updater: AdminActor;
+    updater: StaffActor;
     updatedAt: Date;
 };
 
@@ -15,9 +15,9 @@ export class DoctorUnavailability {
     public readonly id: number;
     public readonly date: Date;
     public readonly reason: string;
-    public readonly creator: AdminActor;
+    public readonly creator: StaffActor;
     public readonly createdAt: Date;
-    public readonly updater: AdminActor;
+    public readonly updater: StaffActor;
     public readonly updatedAt: Date;
 
     constructor(props: DoctorUnavailabilityProps) {
@@ -35,9 +35,9 @@ export class DoctorUnavailability {
             id: json.id,
             date: new Date(json.date),
             reason: json.reason,
-            creator: AdminActor.fromJson(json.creator),
+            creator: StaffActor.fromJson(json.creator),
             createdAt: new Date(json.createdAt),
-            updater: AdminActor.fromJson(json.updater),
+            updater: StaffActor.fromJson(json.updater),
             updatedAt: new Date(json.updatedAt),
         });
     }

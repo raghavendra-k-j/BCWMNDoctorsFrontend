@@ -4,6 +4,10 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { Button } from "@/ui/components/button";
 import { DateField } from "@/ui/components/date-field";
 import { TextAreaField } from "@/ui/components/textarea-field";
+import { TextField } from "@/ui/components/text-field";
+import { TimeField } from "@/ui/components/time-field";
+import { RadioField } from "@/ui/components/radio-field";
+import { RadioGroup } from "@/ui/components/radio/radio-group";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { UpsertDoctorUnavailabilityContext, useUpsertDoctorUnavailabilityStore } from "./upsert-context";
@@ -48,7 +52,8 @@ function ViewInner() {
     return (
         <>
             <QuickDrawerHeader
-                title={store.isEditMode ? "Edit Offline Hours" : "Add Offline Hours"}
+                title={store.isEditMode ? "Edit Unavailability" : "Add Unavailability"}
+                description="Doctor will not be available for appointments during this time."
             />
             <Observer>
                 {() => {
@@ -96,23 +101,78 @@ function Main() {
     const store = useUpsertDoctorUnavailabilityStore();
     return (
         <QuickDrawerBody className="gap-6 flex flex-col">
-            <DateField
-                id="input-date"
-                label="Date"
-                required
-                field={store.date}
-                disabled={store.isEditMode}
-                placeholder="Select offline date"
-                description={store.isEditMode ? "Date cannot be edited" : undefined}
-            />
-            <TextAreaField
-                rows={2}
+            <TextField
                 id="input-reason"
-                label="Reason for Offline Hours"
+                label="Reason for Unavailability"
                 required
                 field={store.reason}
-                placeholder="Enter reason (e.g., personal leave, surgery duty)"
+                placeholder="Enter reason (e.g., Holiday, Emergency, Surgery duty)"
             />
+            <div className="grid grid-cols-2 gap-4">
+                <DateField
+                    id="input-start-date"
+                    label="From Date"
+                    required
+                    field={store.startDate}
+                    placeholder="Select start date"
+                />
+                <DateField
+                    id="input-end-date"
+                    label="To Date"
+                    required
+                    field={store.endDate}
+                    placeholder="Select end date"
+                />
+            </div>
+
+            <Observer>
+                {() => {
+                    if (!store.startDate.value || !store.endDate.value) {
+                        return null;
+                    }
+                    return (<>
+                        <div className="space-y-3">
+                            <RadioGroup
+                                value={store.isFullDate ? 'full' : 'custom'}
+                                onValueChange={(value) => store.setFullDate(value === 'full')}
+                                className="space-y-2"
+                            >
+                                <RadioField
+                                    id="radio-full"
+                                    value="full"
+                                    label={store.isSameLocalDay ? "Full day" : "All days"}
+                                />
+                                <RadioField
+                                    id="radio-custom"
+                                    value="custom"
+                                    label="Specific hours"
+                                />
+                            </RadioGroup>
+                            {store.startDate.value && store.endDate.value && !store.isFullDate && (<div className="grid grid-cols-2 gap-4">
+                                <TimeField
+                                    id="input-start-time"
+                                    label="From Time"
+                                    required
+                                    field={store.startTime}
+                                />
+                                <TimeField
+                                    id="input-end-time"
+                                    label="To Time"
+                                    required
+                                    field={store.endTime}
+                                />
+                            </div>)}
+                        </div>
+                        <TextAreaField
+                            id="input-notes"
+                            label="Additional Notes (Optional)"
+                            field={store.notes}
+                            placeholder="Add any additional information"
+                            rows={2}
+                        />
+                    </>);
+                }}
+            </Observer>
         </QuickDrawerBody>
     );
 }

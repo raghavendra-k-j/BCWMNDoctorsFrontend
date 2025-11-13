@@ -3,25 +3,25 @@ import { PhoneNumber } from "@/domain/common/models/phone-number";
 import { AdminUserStatus } from "@/domain/common/models/admin-user-status";
 import { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import type { FacilityId } from "@/domain/common/types/facility-id";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import type { JsonObject } from "@/core/types/json";
-import type { UserListItemProps } from "./user-list-item";
+import type { StaffListItemProps } from "./staff-list-item";
 
-export type DoctorItemProps = UserListItemProps & {
-    doctorId: UserId;
+export type DoctorItemProps = StaffListItemProps & {
+    doctorId: StaffId;
     doctorSpeciality: string;
     doctorQualification: string | null;
     doctorRegistrationNo: string;
     doctorCareerStartDate: string | null;
     doctorYearsOfExperience: number | null;
-    doctorCreatedBy: UserId;
+    doctorCreatedBy: StaffId;
     doctorCreatedAt: Date;
-    doctorUpdatedBy: UserId;
+    doctorUpdatedBy: StaffId;
     doctorUpdatedAt: Date;
 }
 
 export class DoctorItem {
-    public readonly id: UserId;
+    public readonly id: StaffId;
     public readonly role: StaffRoleBase;
     public readonly facilityId: FacilityId;
     public readonly firstName: string;
@@ -32,15 +32,15 @@ export class DoctorItem {
     public readonly gender: Gender;
     public readonly profileUrl: string | null;
     public readonly status: AdminUserStatus;
-    public readonly doctorId: UserId;
+    public readonly doctorId: StaffId;
     public readonly doctorSpeciality: string;
     public readonly doctorQualification: string | null;
     public readonly doctorRegistrationNo: string;
     public readonly doctorCareerStartDate: string | null;
     public readonly doctorYearsOfExperience: number | null;
-    public readonly doctorCreatedBy: UserId;
+    public readonly doctorCreatedBy: StaffId;
     public readonly doctorCreatedAt: Date;
-    public readonly doctorUpdatedBy: UserId;
+    public readonly doctorUpdatedBy: StaffId;
     public readonly doctorUpdatedAt: Date;
 
     constructor(props: DoctorItemProps) {
@@ -69,7 +69,7 @@ export class DoctorItem {
 
     static fromJson(json: JsonObject): DoctorItem {
         return new DoctorItem({
-            id: json.id as UserId,
+            id: json.id as StaffId,
             role: StaffRoleBase.fromJson(json.role),
             facilityId: json.facilityId as FacilityId,
             firstName: json.firstName,
@@ -80,19 +80,19 @@ export class DoctorItem {
             gender: Gender.fromValue(json.gender),
             profileUrl: json.profileUrl,
             status: AdminUserStatus.fromValue(json.status),
-            createdBy: json.createdBy as UserId,
+            createdBy: json.createdBy as StaffId,
             createdAt: new Date(json.createdAt),
-            updatedBy: json.updatedBy as UserId,
+            updatedBy: json.updatedBy as StaffId,
             updatedAt: new Date(json.updatedAt),
-            doctorId: json.doctorId as UserId,
+            doctorId: json.doctorId as StaffId,
             doctorSpeciality: json.doctorSpeciality,
             doctorQualification: json.doctorQualification,
             doctorRegistrationNo: json.doctorRegistrationNo,
             doctorCareerStartDate: json.doctorCareerStartDate,
             doctorYearsOfExperience: json.doctorYearsOfExperience,
-            doctorCreatedBy: json.doctorCreatedBy as UserId,
+            doctorCreatedBy: json.doctorCreatedBy as StaffId,
             doctorCreatedAt: new Date(json.doctorCreatedAt),
-            doctorUpdatedBy: json.doctorUpdatedBy as UserId,
+            doctorUpdatedBy: json.doctorUpdatedBy as StaffId,
             doctorUpdatedAt: new Date(json.doctorUpdatedAt)
         });
     }

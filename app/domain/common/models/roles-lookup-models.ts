@@ -4,14 +4,17 @@ import { RoleLookupItem } from "./role-lookup-item";
 
 export class RolesLookupReq {
     searchQuery: string | null;
+    isActive: boolean | null;
 
-    constructor({ searchQuery }: { searchQuery: string | null; }) {
+    constructor({ searchQuery, isActive = null }: { searchQuery: string | null; isActive?: boolean | null; }) {
         this.searchQuery = searchQuery;
+        this.isActive = isActive;
     }
 
     toJson(): JsonObject {
         return {
             searchQuery: this.searchQuery,
+            isActive: this.isActive,
         };
     }
 }

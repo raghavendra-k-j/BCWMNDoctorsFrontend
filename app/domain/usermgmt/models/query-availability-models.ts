@@ -1,10 +1,10 @@
 import type { JsonObject } from "@/core/types/json";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 import { PageInfo } from "@/domain/common/models/page-info";
 import { AvailabilityItem, type DayOfWeek } from "./availability-models";
 
 export class QueryAvailabilityReq {
-    public readonly userId: UserId;
+    public readonly userId: StaffId;
     public readonly page: number;
     public readonly pageSize: number;
     public readonly dayOfWeek: DayOfWeek | null;
@@ -17,7 +17,7 @@ export class QueryAvailabilityReq {
         dayOfWeek,
         isActive
     }: {
-        userId: UserId;
+        userId: StaffId;
         page: number;
         pageSize: number;
         dayOfWeek: DayOfWeek | null;

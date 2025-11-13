@@ -1,0 +1,58 @@
+{
+  "all_patients_page_title": "All Patients",
+  "new_patient_page_title": "New Patient",
+
+  "create_patient_success_message": "Patient created successfully",
+
+  "upsert_section_basic_info": "Basic Information",
+  "upsert_section_address": "Address Information",
+  "upsert_section_emergency_contact": "Emergency Contact Information",
+
+  "field_hospital_number_label": "Hospital Number",
+  "field_hospital_number_placeholder": "Hospital number",
+  "field_hospital_number_tooltip": "Enter hospital registration number if available, or leave blank.",
+
+  "field_patient_name_label": "Patient Name",
+  "field_patient_name_placeholder": "Full name",
+
+  "field_dob_label": "Date of Birth",
+  "field_dob_placeholder": "DD/MM/YYYY",
+  "field_dob_description": "Age: {{age}} years",
+
+  "field_phone_label": "Mobile Number",
+  "field_phone_placeholder": "10-digit mobile number",
+
+  "field_email_label": "Email Address",
+  "field_email_placeholder": "Email address",
+
+  "field_whatsapp_label": "WhatsApp Number",
+  "field_whatsapp_placeholder": "10-digit mobile number",
+  "field_whatsapp_tooltip": "Only if different from mobile number",
+
+  "field_address_line1_label": "Address Line 1",
+  "field_address_line1_placeholder": "Flat/house number, building/apartment name",
+
+  "field_address_line2_label": "Address Line 2",
+  "field_address_line2_placeholder": "Area, street, village, landmark",
+
+  "field_city_label": "City",
+  "field_city_placeholder": "City",
+
+  "field_state_label": "State",
+  "field_state_placeholder": "State",
+
+  "field_country_label": "Country",
+  "field_country_placeholder": "Country",
+
+  "field_pincode_label": "PIN Code",
+  "field_pincode_placeholder": "6-digit PIN code",
+
+  "field_emergency_contact_name_label": "Emergency Contact Name",
+  "field_emergency_contact_name_placeholder": "Full name",
+
+  "field_emergency_contact_relation_label": "Relationship",
+  "field_emergency_contact_relation_placeholder": "E.g. Parent, Spouse, Sibling, Friend",
+
+  "field_emergency_contact_phone_label": "Emergency Contact Mobile Number",
+  "field_emergency_contact_phone_placeholder": "10-digit mobile number"
+}

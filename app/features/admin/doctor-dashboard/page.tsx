@@ -1,6 +1,6 @@
 // src/pages/AdminPanel.tsx
 import React, { useState } from "react";
-import DoctorSection from "./doctorsection";
+import DoctorSection from "../dashboard/temp-doctor-dashboard";
 
 type TabType = "doctor" | "patient" | "frontdesk";
 

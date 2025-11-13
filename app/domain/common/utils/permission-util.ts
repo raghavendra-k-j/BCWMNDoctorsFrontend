@@ -1,30 +1,30 @@
 import type { StaffRoleType } from "../models/staff-role-type";
-import type { StaffUser } from "../models/staff-user";
+import type { CurrentStaffUser } from "../models/current-staff-user";
 
-export function canCreateAppointment(user: StaffUser): boolean {
-    return user.role.type.isAdmin || user.role.type.isFrontDesk;
+export function canCreateAppointment(user: CurrentStaffUser): boolean {
+    return user.sessionRole.type.isAdmin || user.sessionRole.type.isFrontDesk;
 }
 
-export function canCreatePatient(user: StaffUser): boolean {
-    return user.role.type.isAdmin || user.role.type.isFrontDesk;
+export function canCreatePatient(user: CurrentStaffUser): boolean {
+    return user.sessionRole.type.isAdmin || user.sessionRole.type.isFrontDesk;
 }
 
-export function canAccessUserManagement(user: StaffUser): boolean {
-    return user.role.type.isAdmin || user.role.type.isFrontDesk;
+export function canAccessUserManagement(user: CurrentStaffUser): boolean {
+    return user.sessionRole.type.isAdmin || user.sessionRole.type.isFrontDesk;
 }
 
-export function canAccessAdministration(user: StaffUser): boolean {
-    return user.role.type.isAdmin;
+export function canAccessAdministration(user: CurrentStaffUser): boolean {
+    return user.sessionRole.type.isAdmin;
 }
 
-export function canManageFacilityUnavailability(user: StaffUser): boolean {
-    return user.role.type.isAdmin;
+export function canManageFacilityUnavailability(user: CurrentStaffUser): boolean {
+    return user.sessionRole.type.isAdmin;
 }
 
-export function canManageFacilityNotifications(user: StaffUser): boolean {
-    return user.role.type.isAdmin;
+export function canManageFacilityNotifications(user: CurrentStaffUser): boolean {
+    return user.sessionRole.type.isAdmin;
 }
 
-export function canManageFacilitySettings(user: StaffUser): boolean {
-    return user.role.type.isAdmin;
+export function canManageFacilitySettings(user: CurrentStaffUser): boolean {
+    return user.sessionRole.type.isAdmin;
 }

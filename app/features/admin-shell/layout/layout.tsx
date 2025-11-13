@@ -19,10 +19,14 @@ import { AdminLayoutContext, useAdminLayoutStore } from "./context";
 import { AdminMenuList } from "./menu";
 import { AdminLayoutStore } from "./store";
 import styles from "./styles.module.css";
+import Page from "@/features/lock/page";
+
 
 function AdminAppBar() {
     const sidebarStore = useAdminLayoutStore();
-    return (<div className={cn("shadow-xs z-50 flex items-center justify-between px-4", styles.appbar)}>
+    return (
+    <div className={cn("shadow-xs z-50 flex items-center justify-between px-4", styles.appbar)}>
+        
         <div className="flex items-center gap-2">
             <Button
                 className="flex lg:hidden shadow-none"
@@ -30,15 +34,21 @@ function AdminAppBar() {
                 onClick={() => sidebarStore.openDrawer()}
             >
                 <Menu className="size-5" />
+                
             </Button>
             <BrandLogo
                 showImage={false}
                 whiteLogo={true}
                 textClassName="text-lg lg:text-xl"
                 imageClassName="h-7 w-auto"
+                hideText={false}
             />
         </div>
+        {/* RIGHT SECTION - Lock Page + Profile */}
+      <div className="flex items-center gap-0 ml-auto p-0">
+        <Page />
         <AppBarUserProfile isDarkBg={true} />
+      </div>
     </div>);
 }
 
@@ -52,13 +62,13 @@ function PersistentSidebar() {
 
 function DrawerSidebar() {
     const sidebarStore = useAdminLayoutStore();
-    return (
+    return (    
+        <>
         <Observer>
             {() => (<Drawer
                 open={sidebarStore.isDrawerOpen}
                 onOpenChange={(open) => !open && sidebarStore.closeDrawer()}
-                direction="left"
-            >
+                direction="left">
                 <DrawerContent>
                     <DialogHeader className="px-4 py-2 border-b border-default flex flex-row items-center justify-between gap-2">
                         <div>
@@ -70,8 +80,7 @@ function DrawerSidebar() {
                         <Button
                             onClick={() => sidebarStore.closeDrawer()}
                             variant="ghost"
-                            className="shadow-none"
-                        >
+                            className="shadow-none">
                             <X className="size-5" />
                         </Button>
                     </DialogHeader>
@@ -79,6 +88,7 @@ function DrawerSidebar() {
                 </DrawerContent>
             </Drawer>)}
         </Observer>
+        </>
     );
 }
 
@@ -113,7 +123,7 @@ function AdminLayoutInner() {
     }, [isMdUp, store.isDrawerOpen]);
 
     return (<div className="flex flex-col h-full overflow-hidden">
-        <AdminAppBar />
+        <AdminAppBar /> 
         <div className="flex flex-1 overflow-hidden relative">
             <Observer>
                 {() => isMdUp ? <PersistentSidebar /> : store.isDrawerOpen ? <DrawerSidebar /> : null}
@@ -139,7 +149,8 @@ export function AdminLayout() {
 
     return (
         <AdminLayoutContext.Provider value={store}>
-            <AdminLayoutInner />
+            {/* <Page></Page> */}
+             <AdminLayoutInner />
         </AdminLayoutContext.Provider>
     );
 }

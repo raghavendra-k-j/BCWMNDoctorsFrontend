@@ -1,5 +1,6 @@
 import type { AppError } from "@/core/error/app-error";
 import { generateInstanceId } from "@/core/utils/instance-id";
+import type { PatientOverviewTimeLineListItem } from "../../domain/patientmgmt/models/patient-overview-model";
 
 export enum DataStatus {
     INIT = 'INIT',
@@ -9,6 +10,15 @@ export enum DataStatus {
 }
 
 export class DataState<Data> {
+    static success(data: any): DataState<import("../../domain/patientmgmt/models/patient-profile-model").PatientProfileListItem> {
+        throw new Error("Method not implemented.");
+    }
+    setValue(arg0: PatientOverviewTimeLineListItem) {
+        throw new Error("Method not implemented.");
+    }
+    static loaded(arg0: { id: string; date: string; ga: string; weight: string; bp: string; pulse: string; sfh: string; fullName: string; email: string; phone: { formatted: string; }; dateOfBirth: string; numberOfVisits: number; createdAt: string; }): DataState<import("../../domain/patientmgmt/models/patient-overview-model").PatientOverviewTimeLineListItem> {
+        throw new Error("Method not implemented.");
+    }
 
     private constructor(
         private readonly stateValue: DataStatus,
@@ -46,6 +56,10 @@ export class DataState<Data> {
     }
 
     get isLoaded(): boolean {
+        return this.stateValue === DataStatus.LOADED;
+    }
+
+    get isSuccess(): boolean {
         return this.stateValue === DataStatus.LOADED;
     }
 

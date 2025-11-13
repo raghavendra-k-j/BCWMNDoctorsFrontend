@@ -8,9 +8,9 @@
     "menu_new_patient": "New Patient",
     "menu_all_patients": "All Patients",
     "menu_section_staff_management": "Staff Management",
-    "menu_all_staff": "All Staff",
+    "menu_all_staffs": "All Staffs",
     "menu_doctors": "Doctors",
-    "menu_roles_permissions": "Roles and Permissions",
+    "menu_roles": "Roles",
     "menu_section_administration": "Administration",
     "menu_facility_settings": "Facility Settings",
     "menu_facility_unavailability": "Facility Unavailability",
@@ -31,5 +31,17 @@
     "menu_doctor_calendar": "Calendar",
     "menu_my_profile": "My Profile",
     "menu_doctor_section_appointments": "My Appointments & Schedule",
-    "menu_front_desk_home": "Home"
+    "menu_front_desk_home": "Home",
+
+    "role_filter_header": "Select Role",
+    "role_filter_all_roles": "All Roles",
+    "role_filter_search_placeholder": "Search roles...",
+    "role_filter_selected_count": "{{count}} Roles Selected",
+
+    
+    "deactivate_reason_label": "Reason for Deactivation",
+    "deactivate_reason_placeholder": "Enter reason for deactivation",
+    "deactivate_reason_required": "Reason for deactivation is required",
+    "deactivate_reason_too_short": "Reason must be at least {{min}} characters",
+    "deactivate_reason_too_long": "Reason cannot exceed {{max}} characters"
 }

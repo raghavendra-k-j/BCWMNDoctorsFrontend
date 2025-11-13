@@ -1,5 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
-import type { UserId } from "@/domain/common/types/user-id";
+import type { StaffId } from "@/domain/common/types/staff-id";
 
 
 /* 
@@ -9,7 +9,7 @@ Usually used in screens where minimal doctor info is required.
 
 
 type DoctorBaseProps = {
-    id: UserId;
+    id: StaffId;
     firstName: string;
     lastName: string | null;
     photoUrl: string | null;
@@ -17,7 +17,7 @@ type DoctorBaseProps = {
 }
 
 export class DoctorBase {
-    public readonly id: UserId;
+    public readonly id: StaffId;
     public readonly firstName: string;
     public readonly lastName: string | null;
     public readonly photoUrl: string | null;
@@ -37,7 +37,7 @@ export class DoctorBase {
 
     static fromJson(json: JsonObject): DoctorBase {
         return new DoctorBase({
-            id: json.id as UserId,
+            id: json.id as StaffId,
             firstName: json.firstName,
             lastName: json.lastName,
             photoUrl: json.photoUrl,
