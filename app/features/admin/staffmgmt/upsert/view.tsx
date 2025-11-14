@@ -378,8 +378,9 @@ function DigitalSignatureUpload() {
 
   const handleFileSelect = (file: File) => {
     store.handleDigitalSignatureSelect(file);
+   
   };
-
+  
   return (
     <div>
       <label className="block text-sm font-medium mb-2">
@@ -388,6 +389,7 @@ function DigitalSignatureUpload() {
       </label>
       <ImagePickerWithCropper
         onImageSelected={handleFileSelect}
+           
         aspectRatio={16 / 9} // Optional: Set aspect ratio for signature
       >
         <DigitalSignatureContent />
@@ -443,13 +445,18 @@ function DigitalSignatureContent() {
               );
             }
 
-            // 🟡 When a file is selected — show file name only
+            // 🟡 When a file is selected — show image preview with circular thumbnail
             return (
               <div className="border border-primary/20 bg-primary/5 rounded-lg p-4 transition-colors">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                      <Image className="w-5 h-5 text-primary" />
+                    {/* Circular image preview */}
+                    <div className="relative w-12 h-12 rounded-full overflow-hidden bg-primary/10 flex-shrink-0">
+                      <ImageUploadPreview
+                        src={currentSign}
+                        alt="Digital Signature"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                     <div>
                       <div className="text-sm font-medium text-foreground">

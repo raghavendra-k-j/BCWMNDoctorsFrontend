@@ -45,6 +45,9 @@ export class FacilitiesStore {
         validator: (v) => validateFacilityType({ value: v?.value })
     });
     addressLine1 = new InputValue("", { validator: (v) => validateAddressLine1({ value: v }) });
+    countryId = new InputValue(0);  // Store the country ID
+stateId = new InputValue(0);    // Store the state ID
+cityId = new InputValue(0);
     addressLandmark = new InputValue("");
     city = new InputValue("", { validator: (v) => validateCity({ value: v }) });
     state = new InputValue("", { validator: (v) => validateState({ value: v }) });

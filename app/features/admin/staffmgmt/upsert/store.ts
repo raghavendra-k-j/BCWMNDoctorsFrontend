@@ -337,23 +337,7 @@ export class StaffUpsertStore {
                 await new Promise(resolve => setTimeout(resolve, 500));
             }
 
-            // Upload Digital Signature (only for doctors)
-            // if (this.isDoctorRoleSelected && this.needDigitalSignatureUpdate) {
-            //     const signMessage = this.isDigitalSignatureRemoved ? "Removing digital signature..." : "Uploading digital signature...";
-            //     toast.loading(signMessage, { id: toastId });
-                
-            //     // TODO: Call your API service to upload digital signature
-            //     // Example:
-            //     // const signReq = {
-            //     //     staffId: staffDetails.id,
-            //     //     file: this.isDigitalSignatureRemoved ? null : this.selectedDigitalSignature,
-            //     // };
-            //     // staffDetails = (await uploadDigitalSignature(signReq)).getOrThrow();
-                
-            //     const signSuccessMessage = this.isDigitalSignatureRemoved ? "Digital signature removed successfully" : "Digital signature uploaded successfully";
-            //     toastId = toast.success(signSuccessMessage, { id: toastId });
-            //     await new Promise(resolve => setTimeout(resolve, 500));
-            // }
+          
 // Upload Digital Signature (only for doctors)
 if (this.isDoctorRoleSelected && this.needDigitalSignatureUpdate) {
     const signMessage = this.isDigitalSignatureRemoved ? "Removing digital signature..." : "Uploading digital signature...";
@@ -517,63 +501,72 @@ handleMedicalCertificateSelect(file: File | null) {
     }
     //endregion
 
+//region Digital Signature Handling
+handleDigitalSignatureSelect(file: File | null) {
+    if (file) {
+        const allowedExtensions = SIGNATURE_ALLOWED_EXTENSIONS.map(ext => ext.replace('.', ''));
+        const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
 
-    //region Digital Signature Handling
-    handleDigitalSignatureSelect(file: File | null) {
-        if (file) {
-            const allowedExtensions = SIGNATURE_ALLOWED_EXTENSIONS.map(ext => ext.replace('.', ''));
-            const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
-            
-            if (file.size > SIGNATURE_MAX_SIZE) {
-                toast.error("Digital signature must be under 500KB");
-                return;
-            }
-            
-            if (!allowedExtensions.includes(fileExtension)) {
-                toast.error("Only PNG and JPG files are allowed");
-                return;
-            }
+        if (file.size > SIGNATURE_MAX_SIZE) {
+            toast.error(`Digital signature must be under ${Math.round(SIGNATURE_MAX_SIZE / 1024)}KB`);
+            return;
         }
-        
-        runInAction(() => {
-            this.selectedDigitalSignature = file;
-            this.isDigitalSignatureRemoved = false;
-        });
-    }
 
-    removeDigitalSignature() {
-        runInAction(() => {
-            this.selectedDigitalSignature = null;
-            this.isDigitalSignatureRemoved = true;
-        });
-    }
-
-    get currentDigitalSignature(): string | File | null {
-        if (this.selectedDigitalSignature !== null) {
-            return this.selectedDigitalSignature;
+        if (!allowedExtensions.includes(fileExtension)) {
+            toast.error(`Only ${SIGNATURE_ALLOWED_EXTENSIONS.join(", ")} files are allowed`);
+            return;
         }
-        if (this.isUpdate && this.staffDetails?.doctorDetails?.digitalSignatureUrl && !this.isDigitalSignatureRemoved) {
-            return serverFileUrl(this.staffDetails.doctorDetails.digitalSignatureUrl);
-        }
-        return null;
     }
 
-    get hasDigitalSignature(): boolean {
-        return this.currentDigitalSignature !== null;
+    runInAction(() => {
+        this.selectedDigitalSignature = file;
+        this.isDigitalSignatureRemoved = false;
+    });
+}
+
+removeDigitalSignature() {
+    runInAction(() => {
+        this.selectedDigitalSignature = null;
+        this.isDigitalSignatureRemoved = true;
+    });
+}
+
+get currentDigitalSignature(): string | File | null {
+    // 🟢 New file (just selected)
+    if (this.selectedDigitalSignature !== null) {
+        return this.selectedDigitalSignature;
     }
 
-    get signatureAllowedExtensions(): string[] {
-        return SIGNATURE_ALLOWED_EXTENSIONS;
+    // 🟡 Existing file (from server)
+    if (
+        this.isUpdate &&
+        this.staffDetails?.doctorDetails?.digitalSignatureUrl &&
+        !this.isDigitalSignatureRemoved
+    ) {
+        return serverFileUrl(this.staffDetails.doctorDetails.digitalSignatureUrl);
     }
 
-    get maxSignatureSize(): number {
-        return SIGNATURE_MAX_SIZE;
-    }
+    return null;
+}
 
-    get needDigitalSignatureUpdate(): boolean {
-        return this.selectedDigitalSignature !== null || this.isDigitalSignatureRemoved;
-    }
-    //endregion
+get hasDigitalSignature(): boolean {
+    return this.currentDigitalSignature !== null;
+}
+
+get signatureAllowedExtensions(): string[] {
+    return SIGNATURE_ALLOWED_EXTENSIONS;
+}
+
+get maxSignatureSize(): number {
+    return SIGNATURE_MAX_SIZE;
+}
+
+get needDigitalSignatureUpdate(): boolean {
+    return this.selectedDigitalSignature !== null || this.isDigitalSignatureRemoved;
+}
+//endregion
+
+   
 
 
 }
