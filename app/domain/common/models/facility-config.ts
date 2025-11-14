@@ -1,136 +1,46 @@
+import { z } from "zod";
 import type { JsonObject } from "@/core/types/json";
 
-export type FacilityConfigProps = {
-    dateFormat: string;
-    dateTimeFormat: string;
-    timeFormat: string;
-    dateRangeFormat: {
-        singleDay: string;
-        sameYearStart: string;
-        sameYearEnd: string;
-        differentYearStart: string;
-        differentYearEnd: string;
-    };
-    brandLogoName: string;
-    brandName: string;
-    developerBrandingName: string;
-    developerBrandingURL: string;
-    defaultContactEmail: string;
-    cookieConsentMode: string;
-    address: {
-        line1: string;
-        line2: string;
-        city: string;
-        state: string;
-        pincode: string;
-    };
-    legalLinks: {
-        privacyPolicy: string;
-        termsOfService: string;
-        refundPolicy: string;
-        aboutUs: string;
-        contactUs: string;
-    };
+const dateRangeFormatSchema = z.object({
+    singleDay: z.string(),
+    sameYearStart: z.string(),
+    sameYearEnd: z.string(),
+    differentYearStart: z.string(),
+    differentYearEnd: z.string(),
+});
+
+const addressSchema = z.object({
+    line1: z.string(),
+    line2: z.string(),
+    city: z.string(),
+    state: z.string(),
+    pincode: z.string(),
+});
+
+const legalLinksSchema = z.object({
+    privacyPolicy: z.string(),
+    termsOfService: z.string(),
+    refundPolicy: z.string(),
+    aboutUs: z.string(),
+    contactUs: z.string(),
+});
+
+export const facilityConfigSchema = z.object({
+    dateFormat: z.string(),
+    dateTimeFormat: z.string(),
+    timeFormat: z.string(),
+    dateRangeFormat: dateRangeFormatSchema,
+    brandLogoName: z.string(),
+    brandName: z.string(),
+    developerBrandingName: z.string(),
+    developerBrandingURL: z.string(),
+    defaultContactEmail: z.string(),
+    address: addressSchema,
+    legalLinks: legalLinksSchema,
+});
+
+export type FacilityConfig = z.infer<typeof facilityConfigSchema>;
+
+export const parseFacilityConfig = (json: JsonObject): FacilityConfig => {
+    return facilityConfigSchema.parse(json);
 };
-
-export class FacilityConfig {
-
-    public readonly dateFormat: string;
-    public readonly dateTimeFormat: string;
-    public readonly timeFormat: string;
-    public readonly dateRangeFormat: {
-        singleDay: string;
-        sameYearStart: string;
-        sameYearEnd: string;
-        differentYearStart: string;
-        differentYearEnd: string;
-    };
-    public readonly brandLogoName: string;
-    public readonly brandName: string;
-    public readonly developerBrandingName: string;
-    public readonly developerBrandingURL: string;
-    public readonly defaultContactEmail: string;
-    public readonly cookieConsentMode: string;
-    public readonly address: {
-        line1: string;
-        line2: string;
-        city: string;
-        state: string;
-        pincode: string;
-    };
-    public readonly legalLinks: {
-        privacyPolicy: string;
-        termsOfService: string;
-        refundPolicy: string;
-        aboutUs: string;
-        contactUs: string;
-    };
-
-    constructor(props: FacilityConfigProps) {
-        this.dateFormat = props.dateFormat;
-        this.dateTimeFormat = props.dateTimeFormat;
-        this.timeFormat = props.timeFormat;
-        this.dateRangeFormat = props.dateRangeFormat;
-        this.brandLogoName = props.brandLogoName;
-        this.brandName = props.brandName;
-        this.developerBrandingName = props.developerBrandingName;
-        this.developerBrandingURL = props.developerBrandingURL;
-        this.defaultContactEmail = props.defaultContactEmail;
-        this.cookieConsentMode = props.cookieConsentMode;
-        this.address = props.address;
-        this.legalLinks = props.legalLinks;
-    }
-
-
-    static fromJson(json: JsonObject): FacilityConfig {
-        return new FacilityConfig({
-            dateFormat: String(json["dateFormat"]),
-            dateTimeFormat: String(json["dateTimeFormat"]),
-            timeFormat: String(json["timeFormat"]),
-            dateRangeFormat: json["dateRangeFormat"] as {
-                singleDay: string;
-                sameYearStart: string;
-                sameYearEnd: string;
-                differentYearStart: string;
-                differentYearEnd: string;
-            },
-            brandLogoName: String(json["brandLogoName"]),
-            brandName: String(json["brandName"]),
-            developerBrandingName: String(json["developerBrandingName"]),
-            developerBrandingURL: String(json["developerBrandingURL"]),
-            defaultContactEmail: String(json["defaultContactEmail"]),
-            cookieConsentMode: String(json["cookieConsentMode"]),
-            address: json["address"] as {
-                line1: string;
-                line2: string;
-                city: string;
-                state: string;
-                pincode: string;
-            },
-            legalLinks: json["legalLinks"] as {
-                privacyPolicy: string;
-                termsOfService: string;
-                refundPolicy: string;
-                aboutUs: string;
-                contactUs: string;
-            },
-        });
-    }
-
-    toJson(): JsonObject {
-        return {
-            dateFormat: this.dateFormat,
-            dateTimeFormat: this.dateTimeFormat,
-            timeFormat: this.timeFormat,
-            dateRangeFormat: this.dateRangeFormat,
-            brandLogoName: this.brandLogoName,
-            brandName: this.brandName,
-            developerBrandingName: this.developerBrandingName,
-            developerBrandingURL: this.developerBrandingURL,
-            defaultContactEmail: this.defaultContactEmail,
-            cookieConsentMode: this.cookieConsentMode,
-            address: this.address,
-            legalLinks: this.legalLinks,
-        };
-    }
-}

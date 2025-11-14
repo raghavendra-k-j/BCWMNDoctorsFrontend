@@ -2,6 +2,9 @@ import { AppError } from '../error/app-error';
 import { ResEither } from '../utils/res-either';
 import type { AppEnvProps } from './app-env';
 
+/* 
+Loads the env file from the client's public directory or a remote URL.
+*/
 export async function loadAppEnvJsonFile(url: string): Promise<ResEither<AppError, AppEnvProps>> {
     try {
         const response = await fetch(url);

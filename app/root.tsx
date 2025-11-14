@@ -9,13 +9,13 @@ import {
 import { Toaster } from "sonner";
 import type { Route } from "./+types/root";
 import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
-import { FacilityConfig } from "./domain/common/models/facility-config";
+import { setFacilityConfig } from "./core/config/facility-config";
+import { facilityConfigSchema, type FacilityConfig } from "./domain/common/models/facility-config";
 import { ErrorBoundary as AppErrorBoundary } from "./features/shared/components/error-boundary";
 import { startupEndpoint } from "./features/shared/endpoints/common";
 import { createApi } from "./infra/api/api";
 import { serverApi } from "./infra/api/server-api";
 import "./styles/globals.css";
-import { setFacilityConfig } from "./core/config/facility-config";
 
 
 export type RootLoaderData = {
@@ -24,11 +24,11 @@ export type RootLoaderData = {
 };
 
 export async function loader({ request }: { request: Request }) {
-  const response = await serverApi.client.get(startupEndpoint);
-  const facilityConfig = FacilityConfig.fromJson(response.data);
+  const response = await serverApi.client.get(startupEndpoint(appEnv.facilityId));
+  const facilityConfig = facilityConfigSchema.parse(response.data);
   return {
     appEnv: appEnv.toProps,
-    facilityConfig: facilityConfig.toJson()
+    facilityConfig: facilityConfig
   };
 }
 
@@ -89,7 +89,7 @@ function bootApp() {
       delete w.__APP_ENV__;
     }
     if (w.__FACILITY_CONFIG__) {
-      const facilityConfig = FacilityConfig.fromJson(w.__FACILITY_CONFIG__);
+      const facilityConfig = facilityConfigSchema.parse(w.__FACILITY_CONFIG__);
       setFacilityConfig(facilityConfig);
       delete w.__FACILITY_CONFIG__;
     }

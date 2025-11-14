@@ -1,3 +1,8 @@
+/* 
+AppEnv will hold the environment configuration for the client side application
+Which includes API URLs and Facility IDs needed for API calls.
+*/
+
 
 export type AppEnvProps = {
     apiUrl: string;
