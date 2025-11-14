@@ -10,13 +10,13 @@ import { Toaster } from "sonner";
 import type { Route } from "./+types/root";
 import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
 import { setFacilityConfig } from "./core/config/facility-config";
+import { toAppError } from "./core/error/app-error-factory";
 import { facilityConfigSchema, type FacilityConfig } from "./domain/common/models/facility-config";
-import { ErrorBoundary as AppErrorBoundary } from "./features/shared/components/error-boundary";
+import { AppErrorBoundary, ErrorBoundary as ErrorDisplay } from "./features/shared/components/error-boundary";
 import { startupEndpoint } from "./features/shared/endpoints/common";
 import { createApi } from "./infra/api/api";
 import { serverApi } from "./infra/api/server-api";
 import "./styles/globals.css";
-
 
 export type RootLoaderData = {
   appEnv: AppEnvProps;
@@ -24,12 +24,20 @@ export type RootLoaderData = {
 };
 
 export async function loader({ request }: { request: Request }) {
-  const response = await serverApi.client.get(startupEndpoint(appEnv.facilityId));
-  const facilityConfig = facilityConfigSchema.parse(response.data);
-  return {
-    appEnv: appEnv.toProps,
-    facilityConfig: facilityConfig
-  };
+  try {
+    const response = await serverApi.client.get(startupEndpoint(appEnv.facilityId));
+    if (response.status !== 200) {
+      throw new Response("Failed to load facility configuration", { status: response.status });
+    }
+    const facilityConfig = facilityConfigSchema.parse(response.data);
+    return {
+      appEnv: appEnv.toProps,
+      facilityConfig: facilityConfig
+    };
+  }
+  catch (error) {
+    throw new Response("Failed to load facility configuration", { status: 500 });
+  }
 }
 
 export const links: Route.LinksFunction = () => [
@@ -43,10 +51,31 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { appEnv, facilityConfig } = useLoaderData() as RootLoaderData;
-  const inlineAppEnv = `window.__APP_ENV__ = ${JSON.stringify(appEnv)};`;
-  const inlineFacilityConfig = `window.__FACILITY_CONFIG__ = ${JSON.stringify(facilityConfig)};`;
-  const finalInline = inlineAppEnv + inlineFacilityConfig;
+  const loaderData = useLoaderData() as RootLoaderData | undefined;
+
+  let content: React.ReactNode;
+  let inlineScript = "";
+
+  if (!loaderData || !loaderData.appEnv || !loaderData.facilityConfig) {
+    const error = new Error("Loader data is missing or incomplete");
+    const appError = toAppError(error);
+    content = (
+      <ErrorDisplay
+        error={appError}
+        title="Configuration Error"
+        userMessage="Failed to load application configuration. Please try again later."
+        technicalMessage={appError.message}
+        showDetails={false}
+      />
+    );
+  } else {
+    content = children;
+    const { appEnv, facilityConfig } = loaderData;
+    const inlineAppEnv = `window.__APP_ENV__ = ${JSON.stringify(appEnv)};`;
+    const inlineFacilityConfig = `window.__FACILITY_CONFIG__ = ${JSON.stringify(facilityConfig)};`;
+    inlineScript = inlineAppEnv + inlineFacilityConfig;
+  }
+
   return (
     <html lang="en" className="h-full">
       <head>
@@ -64,8 +93,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </noscript>
-        {children}
-        <script dangerouslySetInnerHTML={{ __html: finalInline }} />
+        {content}
+        <script dangerouslySetInnerHTML={{ __html: inlineScript }} />
         <Toaster
           richColors
           closeButton
