@@ -3,21 +3,30 @@ import { appEnv } from "./app-env";
 
 let _facilityConfig: FacilityConfig | null = null;
 
-export function setFacilityConfig(config: FacilityConfig) {
+/**
+ * Sets the facility configuration singleton.
+ * Must be called during bootstrap before any config access.
+ */
+export function setFacilityConfig(config: FacilityConfig): void {
     _facilityConfig = config;
 }
 
+/**
+ * Returns the initialized config or throws if uninitialized.
+ */
 function ensureConfig(): FacilityConfig {
     if (!_facilityConfig) {
-        throw new Error(
-            "Facility config not initialized. Call setFacilityConfig() during bootstrap (root loader + client rehydrate) before reading facilityConfig."
-        );
+        throw new Error("Facility config not initialized. Call setFacilityConfig() before access.");
     }
     return _facilityConfig;
 }
 
+/**
+ * Accessor for facility config properties. 
+ * All fields are loaded from the current FacilityConfig instance.
+ */
 export const facilityConfig = {
-    get facilityId() { return 1; },
+    get facilityId() { return appEnv.facilityId; },
     get branchId() { return 1; },
     get dateFormat() { return ensureConfig().dateFormat; },
     get dateTimeFormat() { return ensureConfig().dateTimeFormat; },
@@ -28,11 +37,9 @@ export const facilityConfig = {
     get developerBrandingName() { return ensureConfig().developerBrandingName; },
     get developerBrandingURL() { return ensureConfig().developerBrandingURL; },
     get defaultContactEmail() { return ensureConfig().defaultContactEmail; },
-    get cookieConsentMode() { return ensureConfig().cookieConsentMode; },
     get address() { return ensureConfig().address; },
     get legalLinks() { return ensureConfig().legalLinks; },
-    get toProps() { return ensureConfig().toJson(); },
-    get config() { return ensureConfig(); },
+    get toProps() { return ensureConfig(); }
 };
 
 export type FacilityConfigType = typeof facilityConfig;
