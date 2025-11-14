@@ -1,16 +1,16 @@
 import { z } from "zod";
 
 export const PatientListItemSchema = z.object({
-    patientId: z.number(),
-    facilityId: z.number(),
-    branchId: z.number(),
-    hospitalNo: z.string(),
+    patientId: z.string(),
+    facilityId: z.string(),
+    branchId: z.string(),
+    hospitalNo: z.string().nullable(),
     name: z.string(),
     profilePictureUrl: z.string().nullable(),
     dob: z.string().transform(val => new Date(val)),
     age: z.number(),
     phone: z.string(),
-    email: z.string(),
+    email: z.string().nullable(),
     isActive: z.boolean(),
     createdAt: z.string().transform(val => new Date(val)),
 });
