@@ -27,8 +27,8 @@ export function CookieConsent() {
         setIsVisible(false);
     };
 
-    // If consent mode is "none" or user has acknowledged, don't show anything
-    if (facilityConfig.cookieConsentMode === "none" || !isVisible) return null;
+    // If user has acknowledged, don't show anything
+    if (!isVisible) return null;
 
     return (
         <div className="fixed bottom-4 left-4 right-4 md:left-1/2 md:right-auto md:transform md:-translate-x-1/2 md:max-w-3xl z-50">
@@ -48,7 +48,7 @@ export function CookieConsent() {
                                 <p className="text-xs text-secondary leading-relaxed">
                                     {t('cookie_consent_description')}
                                 </p>
-                                
+
                                 {showDetails && (
                                     <div className="mt-3 pt-3 border-t border-primary-100">
                                         <p className="text-xs text-secondary leading-relaxed mb-2">
@@ -73,7 +73,7 @@ export function CookieConsent() {
                                 )}
                             </div>
                         </div>
-                        
+
                         <div className="flex items-center gap-2 shrink-0 sm:self-start">
                             <Button
                                 variant="ghost"
