@@ -16,6 +16,7 @@ const authRoutes = [
     route("change-Password", "./features/auth/change-password/page.tsx")
 ];
 
+
 // Patient routes
 const patientRoutes = [
     route("patient", "./features/patient-shell/shell.tsx", [
@@ -24,7 +25,8 @@ const patientRoutes = [
         route("appointments", "./features/patient/appointments/page.tsx"),
         route("profile", "./features/patient/profile/page.tsx"),
         route("visits", "./features/patient/visits/page.tsx"),
-        route("lab-records", "./features/patient/lab-records/page.tsx")
+        route("lab-records", "./features/patient/lab-records/page.tsx"),
+        route("me", "./features/patient/my-profile/page.tsx"),
     ])
 ];
 // Admin routes - split into manageable sections

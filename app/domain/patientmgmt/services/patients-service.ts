@@ -3,13 +3,14 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import { createPatientEndpoint, getPatientDetailByIdEndpoint, queryPatientsEndpoint } from "@/features/shared/endpoints/patient-mgmt";
-import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import type { CreatePatientReq } from "../models/patient-upsert-models";
 import { PatientDetails } from "../models/patient-details";
 import type { PatientListItem } from "../models/patient-list-item";
 import { PatientListItemSchema } from "../models/patient-list-item";
 import type { QueryPatientsReq } from "../models/query-patients-models";
+import { api } from "@/infra/api/api";
+import { PatientProfile } from "@/domain/patients/models/patient-profile";
 
 export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<AppError, PagedRes<PatientListItem>>> {
     try {
@@ -24,10 +25,17 @@ export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<Ap
     }
 }
 
-export async function createPatient(req: CreatePatientReq): Promise<ResEither<AppError, PatientDetails>> {
+
+
+
+export async function createPatient(req: CreatePatientReq): Promise<ResEither<AppError, any>> {
     try {
         const response = await api.client.post(createPatientEndpoint, req);
-        return ResEither.data(PatientDetails.fromJson(response.data));
+        const rawData = response.data;
+        return ResEither.data(rawData);
+        // const patient = PatientProfile.fromJson(rawData);
+        // patient.patientId;
+        // return ResEither.data(patient);
     }
     catch (error) {
         logger.error("Error creating patient:", error);
@@ -35,6 +43,7 @@ export async function createPatient(req: CreatePatientReq): Promise<ResEither<Ap
         return ResEither.error(appError);
     }
 }
+
 
 export async function getPatientDetailsById(id: number): Promise<ResEither<AppError, PatientDetails>> {
     try {
