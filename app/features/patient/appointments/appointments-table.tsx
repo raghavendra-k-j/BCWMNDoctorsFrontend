@@ -23,6 +23,7 @@ import {
   DropdownMenuItem,
 } from "@/ui/components/dropdown-menu";
 import { Button } from "@/ui/components/button/button";
+import { PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes"; 
 
 export function AppointmentsTable() {
   return <AppointmentsTableInner />;
@@ -35,7 +36,9 @@ function AppointmentsTableInner() {
 
   // ✅ Navigation: pass only appointment ID
   const handleUploadReport = (appointment: Appointment) => {
-    navigate(`/patient/upload-report/${appointment.id}`);
+    //navigate(`/patient/upload-report/${appointment.id}`);
+    navigate(PatientUploadReportsRoute.replace(":id", String(appointment.id)));
+
   };
 
   // ✅ Table columns

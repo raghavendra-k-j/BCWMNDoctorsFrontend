@@ -33,7 +33,7 @@ export function validateUploadedFiles(files: File[]): FileValidationResult {
     }
 
     // Max size 50 MB
-    const maxSize = 50 * 1024;
+    const maxSize = 50 * 1024 * 1024; // 50 MB in bytes
     if (file.size > maxSize) {
       errors.push(`"${file.name}" exceeds the 50MB limit.`);
     }
