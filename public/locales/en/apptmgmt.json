@@ -1,0 +1,19 @@
+{
+	"all_appointments_page_title": "All Appointments",
+	"new_appointment_page_title": "New Appointment",
+	"create_appointment_success_message": "Appointment created successfully",
+	"search_placeholder": "Search appointments...",
+
+	"column_id": "ID",
+	"column_code": "Code",
+	"column_patient": "Patient",
+	"column_doctor": "Doctor",
+	"column_slot_start": "Slot Start",
+	"column_slot_end": "Slot End",
+	"column_status": "Status",
+	"column_payment": "Payment",
+	"column_created": "Created",
+	"action_view": "View",
+	"action_delete": "Delete",
+	"actions": "Actions"
+}

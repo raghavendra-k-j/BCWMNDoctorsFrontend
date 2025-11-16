@@ -1,9 +1,9 @@
-import { AppointmentStatus } from "@/domain/appointment/models/appointment-status";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { Badge } from "@/ui/components/badge";
 import { cn } from "@/ui/utils/cn";
 
 interface AppointmentStatusBadgeProps {
-    status: AppointmentStatus;
+    status: ApptStatus;
     className?: string;
     asChild?: boolean;
 }

@@ -1,8 +1,7 @@
 import type { InputFormatter, TextEditingValue } from "@/ui/input-formatters";
-import { required } from "./common";
+import { isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
 import type { Rule } from "./validator";
-import { composeRules, formatMessage } from "./validator";
-import { isValidPhoneNumber, parsePhoneNumberFromString, AsYouType, type CountryCode } from 'libphonenumber-js';
+import { formatMessage } from "./validator";
 
 export function min(length: number, message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
@@ -202,57 +201,5 @@ export function pincode(message?: string): Rule<string | null | undefined> {
             return formatMessage(message || 'Enter a valid pincode', {});
         }
         return null;
-    };
-}
-
-
-/**
- * Formatter for location names (city, state, country).
- * Allows letters, spaces, hyphens, dots, and numbers (for cities like "Sector 15").
- */
-export function locationFormatter(): InputFormatter {
-    return (oldValue: TextEditingValue, newValue: TextEditingValue): TextEditingValue => {
-        // Allow letters (any language), numbers, spaces, hyphens, dots
-        const filtered = newValue.text
-            .replace(/[^\p{L}\p{N}\s.\-]/gu, "");
-
-        if (filtered === newValue.text) {
-            return newValue;
-        }
-
-        const diff = newValue.text.length - filtered.length;
-        const cursorPosition = Math.max(0, newValue.selectionStart - diff);
-
-        return {
-            text: filtered,
-            selectionStart: cursorPosition,
-            selectionEnd: cursorPosition,
-        };
-    };
-}
-
-
-/**
- * Formatter for address lines (street, building, apartment).
- * Allows letters, numbers, spaces, commas, hyphens, dots, slashes, parentheses, hash.
- */
-export function addressFormatter(): InputFormatter {
-    return (oldValue: TextEditingValue, newValue: TextEditingValue): TextEditingValue => {
-        // Allow alphanumeric, spaces, commas, hyphens, dots, slashes, parentheses, hash
-        const filtered = newValue.text
-            .replace(/[^\p{L}\p{N}\s,./()#-]/gu, "");
-
-        if (filtered === newValue.text) {
-            return newValue;
-        }
-
-        const diff = newValue.text.length - filtered.length;
-        const cursorPosition = Math.max(0, newValue.selectionStart - diff);
-
-        return {
-            text: filtered,
-            selectionStart: cursorPosition,
-            selectionEnd: cursorPosition,
-        };
     };
 }

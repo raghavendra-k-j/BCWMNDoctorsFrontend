@@ -1,0 +1,1 @@
+export { PatientSelector } from './view';

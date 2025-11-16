@@ -1,11 +1,10 @@
-import type { PatientId } from "@/domain/common/types/patient-id";
+import type { ReactNode } from "react";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { Slot } from "@radix-ui/react-slot";
-import type { ReactNode } from "react";
 
 interface AdminPatientTableCellProps {
-    id: PatientId;
+    patientId: string;
     name: string;
     className?: string;
     asChild?: boolean;
@@ -15,7 +14,7 @@ interface AdminPatientTableCellProps {
 }
 
 export function AdminPatientTableCell({
-    id,
+    patientId,
     name,
     className,
     asChild,
@@ -33,10 +32,10 @@ export function AdminPatientTableCell({
             {...props}
         >
             <Avatar
-                id={id.toString()}
+                id={patientId}
                 name={name}
                 imageUrl={profileUrl}
-                sizeClass="size-7 shrink-0"
+                sizeClass="size-7 shrink-0 rounded-lg"
             />
             <div className="flex flex-col">
                 <span className="font-medium">{name}</span>

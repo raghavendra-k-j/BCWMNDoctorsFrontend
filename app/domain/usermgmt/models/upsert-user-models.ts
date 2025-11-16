@@ -1,14 +1,14 @@
 import { z } from "zod";
 
 export const StaffUpsertReqSchema = z.object({
-    id: z.number().nullable(),
+    staffId: z.string().nullable(),
     username: z.string().transform(val => val.trim()),
     firstName: z.string().transform(val => val.trim()),
     lastName: z.string().nullable().transform(val => val?.trim()),
     email: z.string().transform(val => val.trim()),
     phone: z.string().nullable().transform(val => val?.trim()),
     gender: z.string(),
-    roleId: z.number(),
+    roleId: z.string(),
     showProfilePicture: z.boolean(),
     password: z.string().transform(val => val?.trim() || null).nullable(),
     doctorDetails: z.object({

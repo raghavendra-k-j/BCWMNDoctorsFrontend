@@ -1,11 +1,11 @@
-import type { PaymentStatus } from "@/domain/payments/models/payment-status";
+import type { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { cn } from "@/ui/utils/cn";
 import type { LucideIcon } from "lucide-react";
 import { CheckCircle, Clock, RotateCcw } from "lucide-react";
 import { memo } from "react";
 
 interface AppointmentPaymentStatusBadgeProps {
-    status: PaymentStatus;
+    status: ApptPaymentStatus;
     variant?: 'outline' | 'solid';
     showIcon?: boolean;
     iconClassName?: string;

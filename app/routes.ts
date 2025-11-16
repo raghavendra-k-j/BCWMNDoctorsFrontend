@@ -100,11 +100,11 @@ const adminPatientRoutes = [
         id: "new-patient"
     }),
 
-    route("patients", "./features/admin/patient-list/page.tsx"),
+    // route("patients", "./features/admin/patient-list/page.tsx"),
     // route("new-patient", "./features/admin/new-patient/page.tsx"),
 
     //-- for lock screen
-    route("lock", "./features//lock/page.tsx"),
+    // route("lock", "./features//lock/page.tsx"),
 
     route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
         // index("./features/admin/patient-detail/profile/redirect-patient.tsx"),
@@ -132,21 +132,44 @@ const adminPatientRoutes = [
     ]),
 ];
 
-
 const adminAppointmentRoutes = [
-    route("myappointments", "./features/admin/my-appointments/page.tsx"),
-    route("new-appointment", "./features/admin/appointment-details/create/page.tsx"),
-    route("appointments", "./features/admin/appointments-shell/shell.tsx", [
-        index("./features/admin/appointments-list/page.tsx"),
-        route(":appointmentId", "./features/admin/appointment-details/layout.tsx", [
-            index("./features/admin/appointment-details/redirect.tsx"),
-            route("overview", "./features/admin/appointment-details/overview/view.tsx"),
-            route("payments", "./features/admin/appointment-details/payments/view.tsx"),
-            route("notifications", "./features/admin/appointment-details/notifications/view.tsx"),
-        ]),
-    ]),
+    route("new-appointment", "./features/admin/apptmgmt/create/page.tsx", {
+        id: "new-appointment",
+    }),
 
+    route(
+        "appointments",
+        "./features/admin/apptmgmt/layout.tsx",
+        { id: "apptmgmt-layout" },
+        [
+            // index (list) under /appointments
+            index("./features/admin/apptmgmt/list/page.tsx", {
+                id: "appointments-list",
+            }),
+
+            // // dynamic appointmentId sub-layout
+            // route(
+            //     ":appointmentId",
+            //     "./features/admin/apptmgmt/layout.tsx",
+            //     { id: "appointment-details-shell" },
+            //     [
+            //         // index redirect inside /appointments/:appointmentId
+            //         index("./features/admin/apptmgmt/details/redirect.tsx", {
+            //             id: "appointment-details-redirect",
+            //         }),
+
+            //         // overview page
+            //         route(
+            //             "overview",
+            //             "./features/admin/apptmgmt/details/overview/view.tsx",
+            //             { id: "appointment-overview" }
+            //         ),
+            //     ]
+            // ),
+        ]
+    ),
 ];
+
 
 const adminNotificationRoutes = [
     route("notification-settings/email/configuration", "./features/admin/email-config-settings/page.tsx"),

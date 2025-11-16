@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const StaffListItemSchema = z.object({
-    id: z.number(),
+    id: z.string(),
     code: z.string().nullable(),
     firstName: z.string(),
     lastName: z.string().nullable(),

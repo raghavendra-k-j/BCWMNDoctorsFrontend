@@ -1,9 +1,8 @@
-import type { Amount } from "@/domain/payments/models/amount";
 
-export function formatAmt(amount: Amount) {
-    return amount.value;
+export function formatAmt(amount: number) {
+    return amount.toFixed(2);
 }
 
-export function formatAmtWithSymbol(amount: Amount) {
-    return `₹${amount.value.toFixed(2)}`;
+export function formatAmtWithSymbol(amount: number) {
+    return `₹${amount.toFixed(2)}`;
 }

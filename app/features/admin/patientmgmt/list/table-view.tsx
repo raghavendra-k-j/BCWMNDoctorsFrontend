@@ -24,7 +24,7 @@ export function PatientTableView() {
             headerRenderFn: () => "Name",
             cellRenderFn: (patient) => (
                 <AdminPatientTableCell
-                    id={patient.patientId}
+                    patientId={patient.patientId}
                     name={patient.name}
                     onClick={() => store.navigateToPatientDetails(patient.patientId)}
                     secondaryText={`Hospital No: ${patient.hospitalNo}`}

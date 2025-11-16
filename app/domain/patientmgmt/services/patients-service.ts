@@ -3,14 +3,13 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import { createPatientEndpoint, getPatientDetailByIdEndpoint, queryPatientsEndpoint } from "@/features/shared/endpoints/patient-mgmt";
+import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import type { CreatePatientReq } from "../models/patient-upsert-models";
 import { PatientDetails } from "../models/patient-details";
 import type { PatientListItem } from "../models/patient-list-item";
 import { PatientListItemSchema } from "../models/patient-list-item";
+import type { CreatePatientReq } from "../models/patient-upsert-models";
 import type { QueryPatientsReq } from "../models/query-patients-models";
-import { api } from "@/infra/api/api";
-import { PatientProfile } from "@/domain/patients/models/patient-profile";
 
 export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<AppError, PagedRes<PatientListItem>>> {
     try {

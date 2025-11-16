@@ -1,0 +1,1 @@
+export const APPT_MAX_FUTURE_DAYS = 7;

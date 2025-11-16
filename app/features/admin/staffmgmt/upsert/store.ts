@@ -320,7 +320,7 @@ export class StaffUpsertStore {
 
     buildUpsertReq(): StaffUpsertReq {
         return {
-            id: this.isUpdate ? this.staffDetails!.id : null,
+            staffId: this.isUpdate ? this.staffDetails!.id : null,
             firstName: this.firstName.value,
             lastName: this.lastName.value,
             username: this.username.value,
