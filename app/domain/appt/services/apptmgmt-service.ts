@@ -9,7 +9,7 @@ import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import type { QueryApptsReq } from '@/domain/appt/models/query-appt-models';
 import type { QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { createAppointmentEndpoint, getAppointmentDetailsEndpoint, queryAppointmentsEndpoint, queryDoctorSlotsEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, queryDoctorSlotsEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptPaymentInfo } from '../models/appt-payment-info';
@@ -71,7 +71,7 @@ export async function getApptDetails(apptId: string): Promise<ResEither<AppError
 
 export async function getApptPaymentDetails(apptId: string): Promise<ResEither<AppError, ApptPaymentInfo>> {
     try {
-        const response = await api.client.get(`${getAppointmentDetailsEndpoint(apptId)}/payment-details`);
+        const response = await api.client.get(getApptPaymentInfoEndpoint(apptId));
         const paymentDetails = ApptPaymentInfo.fromJson(response.data);
         return ResEither.data(paymentDetails);
     }
