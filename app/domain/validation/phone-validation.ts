@@ -16,8 +16,9 @@ export function validatePhone({
     requiredError?: string;
     invalidFormatError?: string;
 }): string | null {
-    const trimmedValue = value.trim();
+    // const trimmedValue = value.trim();
 
+    const trimmedValue = value.replace(/^\+91/, "").trim();
     if (required && trimmedValue.length === 0) {
         return requiredError.replace('{label}', label);
     }
