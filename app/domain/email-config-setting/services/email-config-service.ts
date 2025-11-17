@@ -57,16 +57,11 @@ export class EmailConfigService {
   /**
    * Save configuration
    */
-  static async saveConfig(config: EmailConfig): Promise<ResEither<AppError, EmailConfigResponse>> {
-
-    const reqBody = EmailConfigSaveRequest.fromConfig(config);
+  static async saveConfig(req:EmailConfigSaveRequest): Promise<ResEither<AppError, EmailConfigResponse>> {
 
     try {
-      const response = await api.client.post(emailConfigSaveEndpoint, reqBody);
-
-      // ✅ return parsed response just like: PatientDetails.fromJson(response.data)
+      const response = await api.client.post(emailConfigSaveEndpoint, req);
       const parsed = EmailConfigResponse.fromJson(response.data);
-
       return ResEither.data(parsed);
     } catch (error) {
       logger.error("Error saving email configuration:", error);

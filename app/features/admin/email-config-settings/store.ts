@@ -1,11 +1,12 @@
 import { makeAutoObservable, runInAction } from "mobx";
+import { toAppError } from "@/core/error/app-error-factory";
 import { toast } from "sonner";
 import { logger } from "@/core/utils/logger";
 import type { EmailConfig } from "@/domain/email-config-setting/models/email-config-model";
 import { initialEmailConfig } from "@/domain/email-config-setting/models/email-config-model";
 import { EmailConfigService } from "@/domain/email-config-setting/services/email-config-service";
 import { validateEmailConfig } from "@/domain/validation/email-config-validation";
-
+import { EmailConfigSaveRequest } from "@/domain/email-config-setting/models/email-config-save-response"
 export class EmailConfigurationStore {
   config: EmailConfig = { ...initialEmailConfig };
   errors: Partial<Record<keyof EmailConfig, string>> = {};
@@ -48,23 +49,52 @@ export class EmailConfigurationStore {
     }
   };
 
-    saveSettings = async () => {
-    if (!this.validate()) return;
+saveSettings = async () => {
+  if (!this.validate()) {
+    toast.error("Please fix the validation errors before saving.");
+    return false;
+  }
 
-    this.isSaving = true;
+  const toastId = toast.loading("Saving email configuration...");
 
-    try {
-      await EmailConfigService.saveConfig(this.config);
+  try {
+    runInAction(() => {
+      this.isSaving = true;
+    });
 
-      toast.success("Email configuration saved!");
-      logger.info("Email configuration saved successfully", { config: this.config });
+    const req = new EmailConfigSaveRequest(this.config);
 
-    } finally {
-      runInAction(() => {
-        this.isSaving = false;
-      });
-    }
-  };
+
+    const result = await EmailConfigService.saveConfig(req);
+
+    // If using ResEither like patient service
+    result.getOrThrow?.();
+
+    toast.success("Email configuration saved successfully!", { id: toastId });
+
+    runInAction(() => {
+      this.isSaving = false;
+    });
+
+    return true;
+  }
+  catch (error) {
+    logger.error("Error saving email configuration", error);
+
+    const appError = toAppError(error);
+
+    toast.error(appError.message, {
+      description: appError.description,
+      id: toastId,
+    });
+
+    runInAction(() => {
+      this.isSaving = false;
+    });
+
+    return false;
+  }
+};
 
 
   reset = () => {
