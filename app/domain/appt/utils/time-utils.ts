@@ -1,6 +1,6 @@
 import type { SlotInfo } from "../models/doctor-slot";
 
-export function formatSlotTime(slot: SlotInfo): string {
+export function formatSlotTimeFromSlotInfo(slot: SlotInfo): string {
     const startDate = slot.startsAt;
     const hours = startDate.getHours();
     const minutes = startDate.getMinutes();

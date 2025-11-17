@@ -6,7 +6,7 @@ import { useStaffIdFromPath } from "./utils";
 export default function StaffDetailRedirect() {
     const staffId = useStaffIdFromPath();
     return (<Navigate
-        to={replaceRouteParams(adminStaffDetailsProfileRoute, { staffId: staffId.toString() })}
+        to={replaceRouteParams(adminStaffDetailsProfileRoute, { staffId: staffId })}
         replace
     />);
 }

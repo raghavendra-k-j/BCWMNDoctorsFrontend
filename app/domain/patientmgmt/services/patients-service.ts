@@ -27,14 +27,10 @@ export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<Ap
 
 
 
-export async function createPatient(req: CreatePatientReq): Promise<ResEither<AppError, any>> {
+export async function createPatient(req: CreatePatientReq): Promise<ResEither<AppError, PatientDetails>> {
     try {
         const response = await api.client.post(createPatientEndpoint, req);
-        const rawData = response.data;
-        return ResEither.data(rawData);
-        // const patient = PatientProfile.fromJson(rawData);
-        // patient.patientId;
-        // return ResEither.data(patient);
+        return ResEither.data(PatientDetails.fromJson(response.data));
     }
     catch (error) {
         logger.error("Error creating patient:", error);

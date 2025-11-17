@@ -1,20 +1,19 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import type { StaffDetails } from "@/domain/usermgmt/models/staff-details";
 import { getStaffDetailsById } from "@/domain/usermgmt/services/staffs-service";
+import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { ProfileViewMode } from "./types";
-import type { StaffId } from "@/domain/common/types/staff-id";
-import type { SessionStore } from "@/features/session/store";
 
 export class StaffDetailsStore {
 
-    staffId: StaffId;
+    staffId: string;
     sessionStore: SessionStore;
     staffDetailsState: DataState<StaffDetails> = DataState.init();
     profileViewMode: ProfileViewMode = ProfileViewMode.VIEW;
 
-    constructor({ staffId, sessionStore }: { staffId: StaffId; sessionStore: SessionStore }) {
+    constructor({ staffId, sessionStore }: { staffId: string; sessionStore: SessionStore }) {
         this.staffId = staffId;
         this.sessionStore = sessionStore;
         makeObservable(this, {
@@ -32,15 +31,14 @@ export class StaffDetailsStore {
         return this.staffDetailsState.value!;
     }
 
-    async loadUserDetail() {
+    //region Loading Staff Details
+    async loadStaffDetails() {
         try {
             runInAction(() => {
                 this.staffDetailsState = DataState.loading();
             });
             const result = (await getStaffDetailsById(this.staffId)).getOrThrow();
-            runInAction(() => {
-                this.staffDetailsState = DataState.data(result);
-            });
+            this.updateStaffDetails(result);
         }
         catch (error) {
             const appError = toAppError(error);
@@ -55,7 +53,9 @@ export class StaffDetailsStore {
             this.staffDetailsState = DataState.data(staffDetails);
         });
     }
+    //endregion
 
+    //region Toggle Profile Modes
     enterEditMode() {
         runInAction(() => {
             this.profileViewMode = ProfileViewMode.EDIT;
@@ -77,6 +77,6 @@ export class StaffDetailsStore {
             }
         });
     }
-
+    //endregion
 
 }

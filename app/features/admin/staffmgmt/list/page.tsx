@@ -16,12 +16,13 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from "react-router";
 import { findRouteTypeFromPath, StaffListRouteType } from "../../staffmgmt/route-type";
 import { StaffListContext, useStaffListStore } from "./store";
-import { FilterByRolePopover, FilterByStatusPopover, SearchBar } from "./header";
+import { FilterByRolePopover, SearchBar } from "./header";
 import { StaffListStore } from "./store";
 import { StaffTableView } from "./table-view";
 import { useSessionStore } from "@/features/session/context";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { canCreateStaff, canViewStaff } from "@/features/shared/permission/staffmgmt";
+import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
 
 export default function StaffListPage() {
     const storeRef = useRef<StaffListStore | null>(null);
@@ -108,7 +109,12 @@ function StaffListPageContent() {
                             : t("staff_list_page_search_placeholder")}
                     />
                     {store.routeType !== StaffListRouteType.DOCTORS && <FilterByRolePopover />}
-                    <FilterByStatusPopover />
+                    <FilterByStatusPopover
+                        isActive={() => store.filterIsActive}
+                        onChange={(value) => {
+                            store.changeActiveStatus(value);
+                        }}
+                    />
                     {canCreateStaff(store.currentActor) && <CreateButton
                         onClick={() => navigate(adminCreateStaffRoute)}
                         text={btnText}
@@ -126,7 +132,7 @@ function StaffListPageContent() {
                             const staff = store.deactivatingStaffMember;
                             return (<DeactivateDialog
                                 title="Deactivate Staff Member"
-                                onConfirm={(reason) => store.deactivateStaffMember(staff.id, reason)}
+                                onConfirm={(reason) => store.deactivateStaffMember(staff.staffId, reason)}
                                 onCancel={() => store.closeDeactivateModal()}
                                 successMessage="Staff member deactivated successfully."
                                 onSuccess={() => {

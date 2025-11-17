@@ -259,7 +259,7 @@ export class StaffUpsertStore {
             // Load Staff Details if in Edit Mode
             let staffDetails: StaffDetails | null = null;
             if (this.isUpdate) {
-                staffDetails = (await getStaffDetailsById(this.staffDetails!.id)).getOrThrow();
+                staffDetails = (await getStaffDetailsById(this.staffDetails!.staffId)).getOrThrow();
             }
 
             // Update the Initial Data
@@ -381,7 +381,7 @@ if (this.isDoctorRoleSelected && this.needDigitalSignatureUpdate) {
 
     buildUpsertReq(): StaffUpsertReq {
         return {
-            staffId: this.isUpdate ? this.staffDetails!.id : null,
+            staffId: this.isUpdate ? this.staffDetails!.staffId : null,
             firstName: this.firstName.value,
             lastName: this.lastName.value,
             username: this.username.value,

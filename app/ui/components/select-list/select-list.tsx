@@ -107,6 +107,7 @@ export class SelectListStore<T = any> {
       isNullOptionSelected: computed,
       toggleOption: action,
       clearSelection: action,
+      cancelSelection: action,
       setSearchQuery: action,
       load: action,
       retry: action,
@@ -151,6 +152,11 @@ export class SelectListStore<T = any> {
   toggleOption = (option: T) => {
     const key = this.keyExtractor(option);
     if (this.multiple) {
+      // Remove nullable option if it exists (when selecting a real item)
+      if (this.nullableOption && this.activeSelectedKeys.has(this.nullableOption.key)) {
+        this.activeSelectedKeys.delete(this.nullableOption.key);
+      }
+      
       if (this.activeSelectedKeys.has(key)) {
         this.activeSelectedKeys.delete(key);
       } else {
@@ -176,6 +182,10 @@ export class SelectListStore<T = any> {
     this.onOptionsConfirmed(this.activeSelectedKeys);
   }
 
+  cancelSelection = () => {
+    this.activeSelectedKeys = new Set(this.selectedOptionKeys);
+  }
+
   clearSelection = () => {
     this.activeSelectedKeys.clear();
   }
@@ -187,8 +197,10 @@ export class SelectListStore<T = any> {
 
   selectNullOption = () => {
     if (!this.nullableOption) return;
+    
+    // Clear all selections - clicking "All" always clears individual selections
     this.activeSelectedKeys.clear();
-    this.activeSelectedKeys.add(this.nullableOption.key);
+    
     if (!this.multiple) {
       this.confirmSelection();
       this.closePopover?.();
@@ -197,7 +209,18 @@ export class SelectListStore<T = any> {
 
   get isNullOptionSelected() {
     if (!this.nullableOption) return false;
-    return this.activeSelectedKeys.has(this.nullableOption.key) || this.activeSelectedKeys.size === 0;
+    // Null option is selected when:
+    // 1. The set is empty (nothing selected = all selected), OR
+    // 2. The nullable key is explicitly in the set (legacy support)
+    // But NOT when there are actual item selections
+    const hasNullableKey = this.activeSelectedKeys.has(this.nullableOption.key);
+    const hasOtherSelections = Array.from(this.activeSelectedKeys).some(key => key !== this.nullableOption!.key);
+    
+    if (hasOtherSelections) {
+      return false; // If there are real selections, null option is not selected
+    }
+    
+    return this.activeSelectedKeys.size === 0 || hasNullableKey;
   }
 
 }
@@ -238,9 +261,6 @@ function SelectListContainer<T = any>({ isOpen, onOpenChange }: { isOpen: boolea
 
   return (<Popover open={isOpen} onOpenChange={(open) => {
     onOpenChange(open);
-    if (!open && store.multiple) {
-      store.confirmSelection();
-    }
   }}>
     <PopoverTrigger asChild>
       {store.trigger}
@@ -329,6 +349,34 @@ function SelectListContent<T = any>() {
           />
         )}
       </Observer>
+      {store.multiple && (
+        <div className="border-t border-default px-2 py-2">
+          <ButtonGroup className="w-full">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1"
+              onClick={() => {
+                store.cancelSelection();
+                store.closePopover?.();
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="default"
+              size="sm"
+              className="flex-1"
+              onClick={() => {
+                store.confirmSelection();
+                store.closePopover?.();
+              }}
+            >
+              OK
+            </Button>
+          </ButtonGroup>
+        </div>
+      )}
     </>
   );
 }

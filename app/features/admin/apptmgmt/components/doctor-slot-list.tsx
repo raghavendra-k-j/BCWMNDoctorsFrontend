@@ -4,7 +4,7 @@ import { AdminDataListFooter } from "@/features/shared/components/navigation/adm
 import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-empty";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { cn } from "@/ui/utils/cn";
-import { formatSlotTime } from "@/domain/appt/utils/time-utils";
+import { formatSlotTimeFromSlotInfo } from "@/domain/appt/utils/time-utils";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
@@ -164,7 +164,7 @@ function DoctorItemView({
                                         className={selected ? "font-semibold" : ""}
                                         onClick={() => onSlotSelect(item, slot)}
                                     >
-                                        {formatSlotTime(slot)}
+                                        {formatSlotTimeFromSlotInfo(slot)}
                                     </Button>
                                 );
                             })}

@@ -12,7 +12,7 @@ export const queryStaffsEndpoint = 'dev/api/staff/query';
 export const getStaffDetailByIdEndpoint = (staffId: string) => `dev/api/staff/${staffId}`;
 export const createStaffEndpoint = 'dev/api/staff';
 export const updateStaffEndpoint = (staffId: string) => `dev/api/staff/${staffId}/update`;
-export const updateStaffStatusEndpoint = (staffId: string) => `dev/api/staff/${staffId}/update-status`;
+export const deactivateStaffEndpoint = (staffId: string) => `dev/api/staff/${staffId}/update-status`;
 export const updateProfilePictureEndpoint = (staffId: string) => `dev/api/staff/${staffId}/update-profile-picture`;
 export const updateRegistrationCertificateEndpoint = (staffId: string) => `dev/api/staff/${staffId}/update-registration-certificate`;
 export const updateDigitalSignatureEndpoint = (staffId: string) => `dev/api/staff/${staffId}/update-digital-signature`;

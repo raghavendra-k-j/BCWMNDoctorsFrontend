@@ -10,27 +10,31 @@ import { action, makeObservable, observable, runInAction } from 'mobx';
 import type { NavigateFunction } from 'react-router';
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from '@/features/shared/const/pagination-const';
 import { createContext, useContext } from 'react';
+import type { SessionStore } from '@/features/session/store';
 
 //region Context and Hook
-export const ApptMgmtListPageContext = createContext<ApptMgmtListPageStore | null>(null);
+export const ApptsListPageContext = createContext<ApptsListPageStore | null>(null);
 
-export const useApptMgmtListPageStore = () => {
-    const store = useContext(ApptMgmtListPageContext);
+export const useApptsListPageStore = () => {
+    const store = useContext(ApptsListPageContext);
     if (!store) {
-        throw new Error('useApptMgmtListPageStore must be used within an ApptMgmtListPageContext.Provider');
+        throw new Error("useApptsListPageStore must be used within an ApptsListPageContext.Provider");
     }
     return store;
 };
 //endregion
 
 //region Types
-export type ApptMgmtListPageStoreProps = {
+export type ApptsListPageStoreProps = {
     navigate: NavigateFunction;
+    sessionStore: SessionStore;
 };
 //endregion
 
-export class ApptMgmtListPageStore {
+export class ApptsListPageStore {
     navigate: NavigateFunction;
+    sessionStore: SessionStore;
+
     searchQuery: string = '';
     currentPage: number = DEFAULT_PAGE_NUMBER;
     pageSize: number = DEFAULT_PAGE_SIZE;
@@ -38,8 +42,9 @@ export class ApptMgmtListPageStore {
 
     private debouncedLoadAppts: () => void;
 
-    constructor({ navigate }: ApptMgmtListPageStoreProps) {
+    constructor({ navigate, sessionStore }: ApptsListPageStoreProps) {
         this.navigate = navigate;
+        this.sessionStore = sessionStore;
         makeObservable(this, {
             searchQuery: observable,
             currentPage: observable,
@@ -50,6 +55,10 @@ export class ApptMgmtListPageStore {
             changePage: action,
         });
         this.debouncedLoadAppts = debounce({ callback: () => this.loadAppointments() });
+    }
+
+    get actor() {
+        return this.sessionStore.adminUser;
     }
 
     get apptsQueryRes(): PagedRes<ApptListItem> {

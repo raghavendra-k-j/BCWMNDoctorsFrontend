@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const BaseUploadStaffFileSchema = z.object({
-    staffId: z.number(),
+    staffId: z.string(),
     file: z.instanceof(File).nullable(),
 });
 

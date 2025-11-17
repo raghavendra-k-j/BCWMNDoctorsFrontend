@@ -1,4 +1,5 @@
 import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
+import { adminAppointmentRoutes } from "./routes/appt-routes";
 
 // Site routes
 const siteRoutes = [
@@ -132,43 +133,6 @@ const adminPatientRoutes = [
     ]),
 ];
 
-const adminAppointmentRoutes = [
-    route("new-appointment", "./features/admin/apptmgmt/create/page.tsx", {
-        id: "new-appointment",
-    }),
-
-    route(
-        "appointments",
-        "./features/admin/apptmgmt/layout.tsx",
-        { id: "apptmgmt-layout" },
-        [
-            // index (list) under /appointments
-            index("./features/admin/apptmgmt/list/page.tsx", {
-                id: "appointments-list",
-            }),
-
-            // dynamic appointmentId sub-layout
-            route(
-                ":appointmentId",
-                "./features/admin/apptmgmt/details/layout.tsx",
-                { id: "appointment-details-shell" },
-                [
-                    // index redirect inside /appointments/:appointmentId
-                    index("./features/admin/apptmgmt/details/redirect.tsx", {
-                        id: "appointment-details-redirect",
-                    }),
-
-                    // overview page
-                    route(
-                        "overview",
-                        "./features/admin/apptmgmt/overview/view.tsx",
-                        { id: "appointment-overview" }
-                    ),
-                ]
-            ),
-        ]
-    ),
-];
 
 
 const adminNotificationRoutes = [

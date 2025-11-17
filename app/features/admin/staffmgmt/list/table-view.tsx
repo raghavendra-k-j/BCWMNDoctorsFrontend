@@ -31,11 +31,11 @@ export function StaffTableView() {
                     const fullName = `${user.firstName} ${user.lastName || ''}`.trim();
                     return (
                         <AdminUserTableCell
-                            id={user.id}
+                            id={user.staffId}
                             name={fullName}
                             profileUrl={user.profilePictureUrl ? serverFileUrl(user.profilePictureUrl) : undefined}
                             secondaryText={formatStaffUsername(user.username)}
-                            onClick={() => store.navigateToStaffDetails(user.id)}
+                            onClick={() => store.navigateToStaffDetails(user.staffId)}
                         />
                     );
                 },
@@ -117,7 +117,7 @@ export function StaffTableView() {
                         ...(canViewStaff(store.currentActor) ? [{
                             label: "View",
                             icon: Eye,
-                            onClick: () => { store.navigateToStaffDetails(staff.id) }
+                            onClick: () => { store.navigateToStaffDetails(staff.staffId) }
                         }] : []),
                         ...(staff.isActive && canDeactivateStaff(store.currentActor) ? [{
                             label: "Deactivate",
@@ -172,7 +172,7 @@ export function StaffTableView() {
                     />
                 )}
                 onRowClick={(item) => {
-                    store.navigateToStaffDetails(item.id);
+                    store.navigateToStaffDetails(item.staffId);
                 }}
             />
             <Observer>

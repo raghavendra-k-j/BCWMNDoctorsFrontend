@@ -7,4 +7,4 @@ export const QueryStaffsReqSchema = PagedReqSchema.extend({
     roleIds: z.array(z.number().int()).nullable()
 });
 
-export type QueryStaffsReq = z.infer<typeof QueryStaffsReqSchema>;
+export type QueryStaffReq = z.infer<typeof QueryStaffsReqSchema>;

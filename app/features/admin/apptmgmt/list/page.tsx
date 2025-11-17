@@ -1,35 +1,61 @@
+import { useSessionStore } from '@/features/session/context';
 import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main';
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from '@/features/shared/components/admin-containers/admin-page-header-container';
 import { AdminPageCrumb } from '@/features/shared/components/admin-containers/admin-page-title';
 import { AdminDataTableContainer } from '@/features/shared/components/admin-containers/data-table-container';
 import { CreateButton } from '@/features/shared/components/button/create-button';
+import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
+import { canViewAppointment } from '@/features/shared/permission/appointmentmgmt';
+import { apptMgmtNamespace, commonNamespace } from '@/i18n/namespaces';
 import { SearchInput } from '@/ui/components/search-input';
 import { Calendar } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { commonNamespace, apptMgmtNamespace } from '@/i18n/namespaces';
 import { Observer } from 'mobx-react-lite';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { ApptMgmtListPageContext, ApptMgmtListPageStore, useApptMgmtListPageStore } from './store';
+import AllApptsListPage from '../all-appts/page';
+import MyApptsListPage from '../my-appts/page';
+import { ApptsListPageContext, ApptsListPageStore, useApptsListPageStore } from './store';
 import { ApptMgmtTableView } from './table-view';
 
-export default function ApptMgmtListPage() {
-    const storeRef = useRef<ApptMgmtListPageStore | null>(null);
+export default function ApptsListPage() {
+    const sessionStore = useSessionStore();
+    const storeRef = useRef<ApptsListPageStore | null>(null);
     const navigate = useNavigate();
-
     if (!storeRef.current) {
-        storeRef.current = new ApptMgmtListPageStore({ navigate: navigate });
+        storeRef.current = new ApptsListPageStore({
+            navigate: navigate,
+            sessionStore: sessionStore,
+        });
+    }
+    const store = storeRef.current;
+
+    if (!canViewAppointment(store.actor)) {
+        return (<AdminPageForbidden />);
     }
 
     return (
-        <ApptMgmtListPageContext.Provider value={storeRef.current}>
-            <PageInner />
-        </ApptMgmtListPageContext.Provider>
+        <ApptsListPageContext.Provider value={storeRef.current}>
+            <RoleBasedList />
+        </ApptsListPageContext.Provider>
     );
 }
 
+
+function RoleBasedList() {
+    const store = useApptsListPageStore();
+    if (store.actor.sessionRole.type.isAdmin || store.actor.sessionRole.type.isFrontDesk) {
+        return (<AllApptsListPage />);
+    }
+    else if (store.actor.sessionRole.type.isDoctor) {
+        return (<MyApptsListPage />);
+    }
+    return (<AdminPageForbidden />);
+}
+
+
 function PageInner() {
-    const store = useApptMgmtListPageStore();
+    const store = useApptsListPageStore();
 
     useEffect(() => {
         store.loadAppointments();
@@ -50,7 +76,7 @@ function PageInner() {
 }
 
 function Header() {
-    const store = useApptMgmtListPageStore();
+    const store = useApptsListPageStore();
     const navigate = useNavigate();
     const { t } = useTranslation([commonNamespace, apptMgmtNamespace]);
 

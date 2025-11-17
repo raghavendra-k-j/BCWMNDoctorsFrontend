@@ -27,7 +27,7 @@ export async function loader(): Promise<SiteLoaderData> {
 export default function SiteShell() {
     const loaderData = useLoaderData<SiteLoaderData>();
     const storeRef = useRef<SiteStore | null>(null);
-    
+
     if (storeRef.current === null) {
         storeRef.current = new SiteStore({
             siteLoaderData: loaderData

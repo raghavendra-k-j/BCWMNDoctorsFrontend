@@ -10,10 +10,10 @@ import { Observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apptMgmtNamespace } from '@/i18n/namespaces';
-import { useApptMgmtListPageStore } from './store';
+import { useApptsListPageStore } from './store';
 
 export function ApptMgmtTableView() {
-    const store = useApptMgmtListPageStore();
+    const store = useApptsListPageStore();
 
     const { t } = useTranslation([apptMgmtNamespace]);
     const columns = useMemo<ColumnDef<ApptListItem>[]>(() => [
