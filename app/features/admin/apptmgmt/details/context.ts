@@ -1,12 +1,11 @@
 import { createContext, useContext } from "react";
-import { AppointmentDetailsStore } from "../apptmgmt/details/store";
+import type { ApptDetailsStore } from "./store";
 
-export const AppointmentDetailsContext = createContext<AppointmentDetailsStore | null>(null);
-
-export const useAppointmentDetailsStore = () => {
-    const store = useContext(AppointmentDetailsContext);
+export const ApptDetailsContext = createContext<ApptDetailsStore | null>(null);
+export function useApptDetailsStore(): ApptDetailsStore {
+    const store = useContext(ApptDetailsContext);
     if (!store) {
-        throw new Error("useAppointmentDetailsStore must be used within a AppointmentDetailsContext.Provider");
+        throw new Error("useApptDetailsStore must be used within a ApptDetailsContext.Provider");
     }
     return store;
-};
+}

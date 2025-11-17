@@ -10,7 +10,7 @@ import type { LucideIcon } from "lucide-react";
 import { CheckCircle, Clock, RotateCcw, RotateCw } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
-import { useApptDetailsStore } from "../details/store";
+import { useApptDetailsStore } from "../details/context";
 import { PaymentInfoItem } from "./payment-info-item";
 
 export function PaymentsInformation({ className }: { className?: string }) {
@@ -50,12 +50,12 @@ export function PaymentsInformation({ className }: { className?: string }) {
 }
 
 function PaymentInfoContent() {
-    const store = useAppointmentDetailsStore();
+    const store = useApptDetailsStore();
     const paymentDetails = store.paymentDetails;
-    const appointmentPayment = paymentDetails.appointmentPayment;
+    const appointmentPayment = paymentDetails.status;
     return (<div className="divide-y divide-default">
         <div>
-            <PaymentInfoItem
+            {/* <PaymentInfoItem
                 label="Consultation Fee"
                 value={formatAmtWithSymbol(appointmentPayment.subtotal)}
             />
@@ -68,7 +68,7 @@ function PaymentInfoContent() {
                 value={formatAmtWithSymbol(appointmentPayment.totalAmount)}
                 labelClassName="text-sm font-semibold"
                 valueClassName="text-lg font-bold text-success-600"
-            />
+            /> */}
         </div>
         <div className="p-4">
             <PaymentStatusView />
@@ -82,7 +82,7 @@ function PaymentStatusView() {
     const store = useApptDetailsStore();
     return (<Observer>
         {() => {
-            const paymentStatus = store.paymentDetails.pa;
+            const paymentStatus = store.paymentDetails.status;
             const lastUpdated = store.paymentLastUpdated;
 
             const statusConfig: Record<string, {

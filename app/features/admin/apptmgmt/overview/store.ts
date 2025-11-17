@@ -1,16 +1,16 @@
 import type { SessionStore } from "@/features/session/store";
 import { makeObservable } from "mobx";
-import type { AppointmentDetailsStore } from "../store";
+import type { ApptDetailsStore } from "../details/store";
 
 type AppointmentOverviewStoreProps = {
     sessionStore: SessionStore;
-    detailsStore: AppointmentDetailsStore;
+    detailsStore: ApptDetailsStore;
 }
 
 
 export class AppointmentOverviewStore {
 
-    detailsStore: AppointmentDetailsStore;
+    detailsStore: ApptDetailsStore;
     sessionStore: SessionStore;
 
     constructor(props: AppointmentOverviewStoreProps) {
@@ -21,7 +21,7 @@ export class AppointmentOverviewStore {
     }
 
     get details() {
-        return this.detailsStore.details;
+        return this.detailsStore.apptDetails;
     }
 
     get showCancel() {

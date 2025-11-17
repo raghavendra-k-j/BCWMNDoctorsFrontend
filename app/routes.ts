@@ -147,25 +147,25 @@ const adminAppointmentRoutes = [
                 id: "appointments-list",
             }),
 
-            // // dynamic appointmentId sub-layout
-            // route(
-            //     ":appointmentId",
-            //     "./features/admin/apptmgmt/layout.tsx",
-            //     { id: "appointment-details-shell" },
-            //     [
-            //         // index redirect inside /appointments/:appointmentId
-            //         index("./features/admin/apptmgmt/details/redirect.tsx", {
-            //             id: "appointment-details-redirect",
-            //         }),
+            // dynamic appointmentId sub-layout
+            route(
+                ":appointmentId",
+                "./features/admin/apptmgmt/details/layout.tsx",
+                { id: "appointment-details-shell" },
+                [
+                    // index redirect inside /appointments/:appointmentId
+                    index("./features/admin/apptmgmt/details/redirect.tsx", {
+                        id: "appointment-details-redirect",
+                    }),
 
-            //         // overview page
-            //         route(
-            //             "overview",
-            //             "./features/admin/apptmgmt/details/overview/view.tsx",
-            //             { id: "appointment-overview" }
-            //         ),
-            //     ]
-            // ),
+                    // overview page
+                    route(
+                        "overview",
+                        "./features/admin/apptmgmt/overview/view.tsx",
+                        { id: "appointment-overview" }
+                    ),
+                ]
+            ),
         ]
     ),
 ];

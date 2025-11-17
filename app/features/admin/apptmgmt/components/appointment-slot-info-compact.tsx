@@ -3,30 +3,29 @@ import { CalendarAvatar } from "@/ui/components/calendar-avatar";
 import React from "react";
 
 interface AppointmentSlotInfoCompactProps {
-    date: Date;
     startsAt: Date;
     endsAt: Date;
     trailingActions?: React.ReactNode;
 }
 
-export function AppointmentSlotInfoCompact({ date, startsAt: startTime, endsAt: endTime, trailingActions }: AppointmentSlotInfoCompactProps) {
+export function AppointmentSlotInfoCompact({ startsAt, endsAt, trailingActions }: AppointmentSlotInfoCompactProps) {
     return (
         <div className="px-4 py-3">
             <div className="flex items-start gap-4">
                 <CalendarAvatar
-                    date={date}
+                    date={startsAt}
                     sizeClass="size-12"
                     textSizeClass="text-lg"
                     className="rounded-lg"
                 />
                 <div className="flex-1">
                     <div className="text-base-m font-medium">
-                        {formatDate(date)}
+                        {formatDate(startsAt)}
                     </div>
                     <div className="text-sm text-secondary">
-                        <span>{formatTime(startTime)}</span>
+                        <span>{formatTime(startsAt)}</span>
                         <span> - </span>
-                        <span>{formatTime(endTime)}</span>
+                        <span>{formatTime(endsAt)}</span>
                     </div>
                 </div>
                 {trailingActions && (

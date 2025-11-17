@@ -8,16 +8,7 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PAYMENT_AUTO_REFRESH_INTERVAL_MS } from "../const";
 
-//region Context and Hooks
-export const ApptDetailsContext = createContext<ApptDetailsStore | null>(null);
-export function useApptDetailsStore(): ApptDetailsStore {
-    const store = useContext(ApptDetailsContext);
-    if (!store) {
-        throw new Error("useApptDetailsStore must be used within a ApptDetailsContext.Provider");
-    }
-    return store;
-}
-//endregion
+
 
 
 

@@ -11,14 +11,15 @@ import { ConsultationDetailsPanel } from "../components/consultation-details-pan
 import { DoctorInfoItemView } from "../components/doctor-info-item-view";
 import { PatientInfoItemView } from "../components/patient-info-item-view";
 import { PaymentsInformation } from "../components/payment-info-card";
-import { useAppointmentDetailsStore } from "../context";
 import { copyPatientApptLink } from "../utils/copy-patient-link";
 import { joinMeeting } from "../utils/join-meeting";
 import { AppointmentOverviewContext, useAppointmentOverviewStore } from "./context";
 import { AppointmentOverviewStore } from "./store";
+import { useApptDetailsStore } from "../details/context";
+import { formatFullName } from "@/core/utils/name";
 
 export default function AppointmentOverviewView() {
-    const detailsStore = useAppointmentDetailsStore();
+    const detailsStore = useApptDetailsStore();
     const storeRef = useRef<AppointmentOverviewStore | null>(null);
     const sessionStore = useSessionStore();
     if (!storeRef.current) {
@@ -53,7 +54,7 @@ function ConsulationDetails({ className }: { className?: string }) {
     const details = store.details;
     return (<ConsultationDetailsPanel
         className={cn(className)}
-        specialty={details.consultationSpecialty.label}
+        specialty={details.consultationType}
         reason={details.reason}
         symptoms={details.symptoms}
     />);
@@ -87,10 +88,10 @@ function ActionHeader({ className }: { className?: string }) {
 
 function AppointmentDetails({ className }: { className?: string }) {
     const store = useAppointmentOverviewStore();
-    const detailsStore = useAppointmentDetailsStore();
-    const slot = store.details.appointmentSlot;
-    const doctor = store.details.doctor;
-    const patient = store.details.patient;
+    const detailsStore = useApptDetailsStore();
+    const slot = store.details.slotInfo;
+    const doctor = store.details.doctorInfo;
+    const patient = store.details.patientInfo;
 
     const handleCopyPatientLink = () => {
         copyPatientApptLink(detailsStore);
@@ -103,12 +104,11 @@ function AppointmentDetails({ className }: { className?: string }) {
             </DetailPanelHeader>
             <DetailPanelContent className="divide-y divide-default">
                 <AppointmentSlotInfoCompact
-                    date={slot.date}
-                    startsAt={slot.startTime}
-                    endsAt={slot.endTime}
+                    startsAt={slot.startsAt}
+                    endsAt={slot.endsAt}
                 />
                 <PatientInfoItemView
-                    patientId={patient.id}
+                    patientId={patient.patientId}
                     name={patient.name}
                     trailing={
                         <Button
@@ -122,10 +122,10 @@ function AppointmentDetails({ className }: { className?: string }) {
                     }
                 />
                 <DoctorInfoItemView
-                    doctorId={doctor.id}
-                    fullName={doctor.fullName}
-                    profilePictureUrl={doctor.photoUrl}
-                    specialization="General Medicine"
+                    doctorId={doctor.doctorId}
+                    fullName={formatFullName(doctor.firstName, doctor.lastName)}
+                    profilePictureUrl={doctor.profilePictureUrl}
+                    specialization={doctor.speciality}
                     trailing={<DoctorInfoTrailing />}
                 />
             </DetailPanelContent>
