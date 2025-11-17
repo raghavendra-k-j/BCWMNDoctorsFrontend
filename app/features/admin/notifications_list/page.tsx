@@ -178,6 +178,15 @@ function PageInner({
         cellRenderFn: (item) => <TwoColCell primaryText={item.label} />,
         width: { kind: "flex", min: 200 },
       },
+
+      // ⭐ ADDED DESCRIPTION COLUMN
+      {
+        id: "description",
+        headerRenderFn: () => "Description",
+        cellRenderFn: (item) => <TwoColCell primaryText={item.description} />,
+        width: { kind: "flex", min: 250 },
+      },
+
       ...mediumColumns,
       actionsColumn,
     ];

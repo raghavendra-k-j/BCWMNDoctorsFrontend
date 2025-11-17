@@ -1,4 +1,4 @@
-import { makeAutoObservable } from "mobx";
+import { makeAutoObservable, runInAction } from "mobx";
 import { DataState } from "@/ui/utils/data-state";
 import type {
   NotificationUseCaseItem,
@@ -8,9 +8,6 @@ import type {
 import { notificationMediumService } from "@/domain/notification-list/services/notification-medium-service";
 import { AppError } from "@/core/error/app-error";
 
-/**
- * MobX store for managing Notification Medium Settings
- */
 export class NotificationMediumSettingStore {
   state = DataState.init<PaginatedResponse<NotificationUseCaseItem> | null>();
   useCases: NotificationUseCaseItem[] = [];
@@ -20,25 +17,59 @@ export class NotificationMediumSettingStore {
   totalItems = 0;
 
   constructor() {
-    makeAutoObservable(this);
+    makeAutoObservable(this, {
+      loadUseCases: true,
+      addUseCase: true,
+      updateUseCase: true,
+      deleteUseCase: true,
+      changePage: true,
+      changePageSize: true,
+    });
   }
 
+  // -----------------------------------------------------------
+  // PAGE CHANGE ACTIONS
+  // -----------------------------------------------------------
+  changePage(page: number) {
+    this.currentPage = page;
+  }
+
+  changePageSize(size: number) {
+    this.pageSize = size;
+  }
+
+  // -----------------------------------------------------------
+  // API HANDLERS
+  // -----------------------------------------------------------
   async loadUseCases() {
-    this.state = DataState.loading();
+    runInAction(() => {
+      this.state = DataState.loading();
+    });
+
     try {
-      const res = await notificationMediumService.fetchUseCases(this.currentPage, this.pageSize);
+      const res = await notificationMediumService.fetchUseCases(
+        this.currentPage,
+        this.pageSize
+      );
 
       if (res.isError()) {
-        this.state = DataState.error(res.getError() as AppError);
+        runInAction(() => {
+          this.state = DataState.error(res.getError() as AppError);
+        });
         return;
       }
 
       const payload = res.getData();
-      this.useCases = payload.data;
-      this.totalItems = payload.total;
-      this.state = DataState.data(payload);
+
+      runInAction(() => {
+        this.useCases = payload.data;
+        this.totalItems = payload.total;
+        this.state = DataState.data(payload);
+      });
     } catch (error) {
-      this.state = DataState.error(AppError.fromAny(error));
+      runInAction(() => {
+        this.state = DataState.error(AppError.fromAny(error));
+      });
     }
   }
 
@@ -49,92 +80,38 @@ export class NotificationMediumSettingStore {
 
   isMediumEnabled(useCaseLabel: string, medium: NotificationMediumType): boolean {
     const uc = this.useCases.find((u) => u.label === useCaseLabel);
-    if (!uc) return false;
-
-    switch (medium) {
-      case "email":
-        return !!uc.email;
-      case "sms":
-        return !!uc.sms;
-      case "whatsapp":
-        return !!uc.whatsapp;
-      case "inAppPush":
-        return !!uc.inAppPush;
-      default:
-        return false;
-    }
+    return uc ? uc[medium] : false;
   }
 
   toggleMedium(useCaseLabel: string, medium: NotificationMediumType, enabled: boolean) {
     const idx = this.useCases.findIndex((u) => u.label === useCaseLabel);
     if (idx === -1) return;
 
-    const uc = { ...this.useCases[idx] };
-
-    switch (medium) {
-      case "email":
-        uc.email = enabled;
-        break;
-      case "sms":
-        uc.sms = enabled;
-        break;
-      case "whatsapp":
-        uc.whatsapp = enabled;
-        break;
-      case "inAppPush":
-        uc.inAppPush = enabled;
-        break;
-    }
-
-    this.useCases = [...this.useCases.slice(0, idx), uc, ...this.useCases.slice(idx + 1)];
+    runInAction(() => {
+      const uc = { ...this.useCases[idx], [medium]: enabled };
+      this.useCases = [
+        ...this.useCases.slice(0, idx),
+        uc,
+        ...this.useCases.slice(idx + 1),
+      ];
+    });
   }
 
   async addUseCase(item: NotificationUseCaseItem) {
-    try {
-      await notificationMediumService.addUseCase(item);
-      await this.loadUseCases();
-    } catch (error) {
-      console.error("Failed to add use case:", error);
-    }
+    const res = await notificationMediumService.addUseCase(item);
+    if (res.isError()) return;
+    await this.loadUseCases();
   }
 
   async updateUseCase(label: string, changes: Partial<NotificationUseCaseItem>) {
-    try {
-      await notificationMediumService.updateUseCase(label, changes);
-      await this.loadUseCases();
-    } catch (error) {
-      console.error("Failed to update use case:", error);
-    }
+    const res = await notificationMediumService.updateUseCase(label, changes);
+    if (res.isError()) return;
+    await this.loadUseCases();
   }
 
   async deleteUseCase(label: string) {
-    try {
-      await notificationMediumService.deleteUseCase(label);
-      await this.loadUseCases();
-    } catch (error) {
-      console.error("Failed to delete use case:", error);
-    }
-  }
-
-  changePage(page: number) {
-    this.currentPage = page;
-  }
-
-  changePageSize(size: number) {
-    this.pageSize = size;
-    this.currentPage = 1;
-  }
-
-  getSelections() {
-    const map: Record<string, Record<NotificationMediumType, boolean>> = {};
-    this.useCases.forEach((uc) => {
-      map[uc.label] = {
-        email: uc.email,
-        sms: uc.sms,
-        whatsapp: uc.whatsapp,
-        inAppPush: uc.inAppPush,
-      };
-    });
-    return map;
+    const res = await notificationMediumService.deleteUseCase(label);
+    if (res.isError()) return;
+    await this.loadUseCases();
   }
 }

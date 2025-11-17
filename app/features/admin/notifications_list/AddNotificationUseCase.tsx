@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Input } from "@/ui/components/input";
+import { Textarea } from "@/ui/components/textarea";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import {
   QuickDrawerFooter,
@@ -34,6 +35,7 @@ export default function AddNotificationUseCase({
   const isEditMode = Boolean(initialItem);
 
   const [label, setLabel] = useState(initialItem?.label ?? "");
+  const [description, setDescription] = useState(initialItem?.description ?? "");
   const [selectedMediums, setSelectedMediums] = useState<Set<NotificationMediumType>>(
     new Set(
       initialItem
@@ -72,47 +74,49 @@ export default function AddNotificationUseCase({
     return Object.keys(newErrors).length === 0;
   };
 
-const handleSave = async () => {
-  if (!validate()) return;
+  const handleSave = async () => {
+    if (!validate()) return;
 
-  const labelTrimmed = label.trim();
+    const labelTrimmed = label.trim();
 
-  // 🔍 Check if use case already exists before adding
-  const checkRes = await notificationMediumService.checkUseCaseExists(labelTrimmed);
-  if (checkRes.isError()) {
-    setErrors({ label: "Error checking existing use cases." });
-    return;
-  }
+    const checkRes = await notificationMediumService.checkUseCaseExists(labelTrimmed);
+    if (checkRes.isError()) {
+      setErrors({ label: "Error checking existing use cases." });
+      return;
+    }
 
-  if (checkRes.getData() === true && !isEditMode) {
-    setErrors({ label: "A use case with this label already exists." });
-    return;
-  }
+    if (checkRes.getData() === true && !isEditMode) {
+      setErrors({ label: "A use case with this label already exists." });
+      return;
+    }
 
-  const newUseCase: NotificationUseCaseItem = {
-    label: labelTrimmed,
-    email: selectedMediums.has("email"),
-    sms: selectedMediums.has("sms"),
-    whatsapp: selectedMediums.has("whatsapp"),
-    inAppPush: selectedMediums.has("inAppPush"),
+    const newUseCase: NotificationUseCaseItem = {
+      label: labelTrimmed,
+      description: description.trim(),
+      email: selectedMediums.has("email"),
+      sms: selectedMediums.has("sms"),
+      whatsapp: selectedMediums.has("whatsapp"),
+      inAppPush: selectedMediums.has("inAppPush"),
+    };
+
+    if (isEditMode && initialItem) {
+      await store.updateUseCase(initialItem.label, newUseCase);
+    } else {
+      await store.addUseCase(newUseCase);
+    }
+
+    onCancel();
   };
-
-  if (isEditMode && initialItem) {
-    await store.updateUseCase(initialItem.label, newUseCase);
-  } else {
-    await store.addUseCase(newUseCase);
-  }
-
-  onCancel();
-};
-
 
   return (
     <AdminFixedMain>
       <div className="flex flex-col h-full">
         <QuickDrawerHeader title={isEditMode ? "Edit Use Case" : "Create Use Case"} />
+
         <div className="flex-1 overflow-y-auto p-6">
           <div className="dark:bg-gray-900 rounded-lg space-y-6">
+
+            {/* Label */}
             <div>
               <label className="block text-sm font-medium mb-1">Use Case Label</label>
               <Input
@@ -129,6 +133,18 @@ const handleSave = async () => {
               )}
             </div>
 
+            {/* Description */}
+            <div>
+              <label className="block text-sm font-medium mb-1">Description</label>
+              <Textarea
+                placeholder="Enter description for this use case"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="min-h-[80px]"
+              />
+            </div>
+
+            {/* Medium Selection */}
             <div>
               <label className="block text-sm font-medium mb-2">Select Mediums</label>
               <div className="flex flex-col gap-3">
@@ -150,14 +166,13 @@ const handleSave = async () => {
                 <p className="text-destructive text-sm mt-1">{errors.mediums}</p>
               )}
             </div>
+
           </div>
         </div>
 
         <QuickDrawerFooter>
           <div className="flex justify-end gap-3 w-full">
-            <Button variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={onCancel}>Cancel</Button>
             <Button onClick={handleSave}>Save</Button>
           </div>
         </QuickDrawerFooter>

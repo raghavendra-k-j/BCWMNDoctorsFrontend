@@ -5,10 +5,10 @@ import type {
   PaginatedResponse,
 } from "../models/notification-medium-model";
 
-
 const MOCK_USE_CASES: NotificationUseCaseItem[] = [
   {
     label: "Appointment Created",
+    description: "Triggered when an appointment is created.",
     email: true,
     sms: false,
     whatsapp: false,
@@ -16,6 +16,7 @@ const MOCK_USE_CASES: NotificationUseCaseItem[] = [
   },
   {
     label: "Payment Failed",
+    description: "Sent when payment fails.",
     email: true,
     sms: true,
     whatsapp: false,
@@ -23,6 +24,7 @@ const MOCK_USE_CASES: NotificationUseCaseItem[] = [
   },
   {
     label: "Appointment Reminder",
+    description: "Reminder sent before appointment time.",
     email: true,
     sms: true,
     whatsapp: true,
@@ -39,11 +41,10 @@ class NotificationMediumService {
       await delay(300);
       const start = (page - 1) * pageSize;
       const data = MOCK_USE_CASES.slice(start, start + pageSize);
-      const total = MOCK_USE_CASES.length;
 
       return ResEither.data({
         data,
-        total,
+        total: MOCK_USE_CASES.length,
         page,
         pageSize,
       });
@@ -59,7 +60,7 @@ class NotificationMediumService {
         return ResEither.error(
           new AppError({
             message: "A use case with this label already exists.",
-            description: "The provided use case label already exists in the system.",
+            description: "Duplicate use case label.",
           })
         );
       }
@@ -82,7 +83,7 @@ class NotificationMediumService {
         return ResEither.error(
           new AppError({
             message: "Use case not found",
-            description: "The requested use case could not be found.",
+            description: "Unable to update.",
           })
         );
       }
@@ -94,17 +95,18 @@ class NotificationMediumService {
       return ResEither.error(AppError.fromAny(error));
     }
   }
+
   async checkUseCaseExists(label: string): Promise<ResEither<AppError, boolean>> {
-  try {
-    await delay(200); // mock delay for testing
-    const exists = MOCK_USE_CASES.some(
-      (uc) => uc.label.toLowerCase() === label.trim().toLowerCase()
-    );
-    return ResEither.data(exists);
-  } catch (error) {
-    return ResEither.error(AppError.fromAny(error));
+    try {
+      await delay(200);
+      const exists = MOCK_USE_CASES.some(
+        (uc) => uc.label.toLowerCase() === label.trim().toLowerCase()
+      );
+      return ResEither.data(exists);
+    } catch (error) {
+      return ResEither.error(AppError.fromAny(error));
+    }
   }
-}
 
   async deleteUseCase(label: string): Promise<ResEither<AppError, null>> {
     try {
@@ -113,7 +115,7 @@ class NotificationMediumService {
         return ResEither.error(
           new AppError({
             message: "Use case not found",
-            description: "The requested use case could not be found.",
+            description: "Unable to delete.",
           })
         );
       }
