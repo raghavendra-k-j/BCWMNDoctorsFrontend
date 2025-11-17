@@ -48,25 +48,24 @@ export class EmailConfigurationStore {
     }
   };
 
-  saveSettings = async () => {
-    if (!this.isTested) {
-      toast.error("Please test configuration before saving.");
-      return;
-    }
-
+    saveSettings = async () => {
     if (!this.validate()) return;
 
     this.isSaving = true;
+
     try {
-      // await this.service.saveConfiguration(this.config);
+      await EmailConfigService.saveConfig(this.config);
+
       toast.success("Email configuration saved!");
       logger.info("Email configuration saved successfully", { config: this.config });
+
     } finally {
       runInAction(() => {
         this.isSaving = false;
       });
     }
   };
+
 
   reset = () => {
     this.config = { ...initialEmailConfig };

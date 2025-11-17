@@ -38,13 +38,13 @@ const EmailConfigurationForm: React.FC = observer(() => {
           >
             {store.isTesting ? "Testing..." : "Test Configuration"}
           </Button>
-          <Button
-            onClick={store.saveSettings}
-            disabled={!store.isTested || store.isSaving}
-            title={!store.isTested ? "Test configuration before saving" : ""}
-          >
-            {store.isSaving ? "Saving..." : "Save Configuration"}
-          </Button>
+<Button
+  onClick={store.saveSettings}
+  disabled={store.isSaving}
+>
+  {store.isSaving ? "Saving..." : "Save Configuration"}
+</Button>
+
         </div>
       </AdminHeaderContainer>
 
