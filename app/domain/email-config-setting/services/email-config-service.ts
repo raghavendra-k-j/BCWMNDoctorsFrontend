@@ -14,23 +14,23 @@ import { parseApiError } from "@/infra/api/api-error-utils";
 const API_BASE = "/api/email-config";
 
 export class EmailConfigService {
-  /**
-   * Fetch saved configuration
-   */
-  static async getConfig(): Promise<EmailConfig> {
-    const res = await fetch(`${API_BASE}`);
+  // /**
+  //  * Fetch saved configuration
+  //  */
+  // static async getConfig(): Promise<EmailConfig> {
+  //   const res = await fetch(`${API_BASE}`);
 
-    if (!res.ok) throw new Error("Failed to fetch email configuration");
+  //   if (!res.ok) throw new Error("Failed to fetch email configuration");
 
-    const text = await res.text();
+  //   const text = await res.text();
 
-    try {
-      return JSON.parse(text);
-    } catch {
-      console.error("Invalid JSON:", text);
-      throw new Error("Server returned invalid JSON");
-    }
-  }
+  //   try {
+  //     return JSON.parse(text);
+  //   } catch {
+  //     console.error("Invalid JSON:", text);
+  //     throw new Error("Server returned invalid JSON");
+  //   }
+  // }
 
   /**
    * Test configuration
