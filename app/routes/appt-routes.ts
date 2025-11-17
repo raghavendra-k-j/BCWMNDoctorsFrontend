@@ -1,7 +1,4 @@
-import {
-    index,
-    route
-} from "@react-router/dev/routes";
+import { index, route } from "@react-router/dev/routes";
 
 export const adminAppointmentRoutes = [
     // New Appointment
@@ -16,7 +13,7 @@ export const adminAppointmentRoutes = [
         { id: "appointments-layout" },
         [
             // List of All Appointments
-            index("./features/admin/apptmgmt/list/page.tsx", {
+            index("./features/admin/apptmgmt/all-appts/page.tsx", {
                 id: "appointments-list",
             }),
 

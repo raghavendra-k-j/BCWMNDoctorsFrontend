@@ -71,6 +71,7 @@ const adminStaffManagementRoutes = [
             route("availability", "./features/admin/staffmgmt/availability/view.tsx", { id: "staff-availability" }),
             route("unavailability", "./features/admin/staffmgmt/unavailability/view.tsx", { id: "staff-unavailability" }),
             route("calendar", "./features/admin/staffmgmt/calendar/view.tsx", { id: "staff-calendar" }),
+            route("fees", "./features/admin/staffmgmt/details/doctor-fee/page.tsx", { id: "staff-fees" }),
         ]),
     ]),
 

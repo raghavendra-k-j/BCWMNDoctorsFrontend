@@ -1,13 +1,7 @@
 import { calculatePaginationRange, calculateTotalPages } from "@/core/utils/pagination";
-import { DEFAULT_PAGE_NUMBER } from "@/features/shared/const/pagination-const";
-import { commonNamespace } from "@/i18n/namespaces";
+import Pagination, { PageInfoView } from "@/features/shared/components/pagination/pagination";
 import { cn } from "@/ui/utils/cn";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
-import Pagination from "@/features/shared/components/pagination/pagination";
-import { useEffect, useRef, useState } from "react";
-import { useTranslation } from 'react-i18next';
 import { PageSizeSelector } from "../pagination/page-size-selector";
-import { PageInfoView, PageNumberView } from "@/features/shared/components/pagination/pagination";
 
 interface DataTableFooterProps {
     currentPage: number;

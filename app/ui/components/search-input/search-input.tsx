@@ -1,8 +1,7 @@
-import { useState } from "react"
-import { XIcon, SearchIcon } from "lucide-react"
-import { cn } from "@/ui/utils/cn"
-import { Button } from "@/ui/components/button"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/ui/components/input-group"
+import { cn } from "@/ui/utils/cn"
+import { SearchIcon, XIcon } from "lucide-react"
+import { useState } from "react"
 
 interface SearchProps {
   placeholder?: string
@@ -21,12 +20,10 @@ export function SearchInput({
 }: SearchProps) {
   const [internalQuery, setInternalQuery] = useState("")
 
-  // Use controlled value if provided, otherwise use internal state
   const query = value !== undefined ? value : internalQuery
 
   const clearSearch = () => {
     if (onChange) {
-      // For controlled usage, call onChange with empty value
       const fakeEvent = { target: { value: "" } } as React.ChangeEvent<HTMLInputElement>
       onChange(fakeEvent)
     } else {

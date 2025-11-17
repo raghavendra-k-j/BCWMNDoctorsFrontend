@@ -7,7 +7,7 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsCalendarRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
+import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsCalendarRoute, adminStaffDetailsFeesRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
 import { staffMgmtNamespace } from "@/i18n/namespaces";
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -112,6 +112,11 @@ function NavigationSection() {
                     <AdminNavTabsTrigger
                         to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
                         {t('staff_details_tab_calendar')}
+                    </AdminNavTabsTrigger>
+
+                    <AdminNavTabsTrigger
+                        to={staffDetailsTabRoute(adminStaffDetailsFeesRoute, store.staffId)}>
+                        {t('staff_details_tab_fee_details')}
                     </AdminNavTabsTrigger>
                 </>)}
 

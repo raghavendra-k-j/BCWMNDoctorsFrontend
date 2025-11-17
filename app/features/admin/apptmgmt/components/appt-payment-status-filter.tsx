@@ -30,7 +30,7 @@ export function FilterByPaymentStatusPopover() {
                     )}
                     heading={t('appt_payment_status_filter_heading')}
                     trigger={
-                        <FilterButton className="max-w-40 w-40">
+                        <FilterButton className="max-w-32 w-32">
                             <Observer>
                                 {() => {
                                     const selectedValues = store.paymentStatusFilterValues;

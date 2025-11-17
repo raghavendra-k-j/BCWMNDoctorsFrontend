@@ -8,6 +8,7 @@ import { queryAppts } from "@/domain/appt/services/apptmgmt-service";
 import type { PagedRes } from "@/domain/common/models/paged-res";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { adminAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
 import { debounce } from '@/features/shared/utils/debounce';
@@ -34,6 +35,7 @@ export function useAllApptsListStore() {
 export type AllApptsListStoreProps = {
     t: TFunction;
     navigate: NavigateFunction;
+    sessionStore: SessionStore;
 };
 //endregion
 
@@ -41,6 +43,7 @@ export type AllApptsListStoreProps = {
 export class AllApptsListStore {
     t: TFunction;
     navigate: NavigateFunction;
+    sessionStore: SessionStore;
 
     // Search and Pagination
     searchQuery: string = "";
@@ -60,9 +63,10 @@ export class AllApptsListStore {
     // List State
     apptsListState: DataState<PagedRes<ApptListItem>> = DataState.init();
 
-    constructor({ t, navigate }: AllApptsListStoreProps) {
+    constructor({ t, navigate, sessionStore }: AllApptsListStoreProps) {
         this.t = t;
         this.navigate = navigate;
+        this.sessionStore = sessionStore;
 
         makeObservable(this, {
             // Search and Pagination
@@ -88,6 +92,11 @@ export class AllApptsListStore {
         });
         this.debounceLoadAppts = debounce({ callback: () => this.loadAppts() });
     }
+
+    get actor() {
+        return this.sessionStore.adminUser;
+    }
+
 
     //region Search and Pagination
     changeSearchQuery(searchQuery: string) {
@@ -193,7 +202,7 @@ export class AllApptsListStore {
 
     //region Navigation
     navigateToAppointmentDetails(apptId: string) {
-        this.navigate(replaceRouteParams(adminAppointmentDetailsRoute, { appointmentId: apptId }));
+        this.navigate(replaceRouteParams(adminAppointmentDetailsRoute, { apptId: apptId }));
     }
     //endregion
 

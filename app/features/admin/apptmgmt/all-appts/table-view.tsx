@@ -17,8 +17,10 @@ import { useAllApptsListStore } from './store';
 export function ApptsListTable() {
     const store = useAllApptsListStore();
     const t = store.t;
+    const roleType = store.actor.sessionRole.type;
+    const isDoctor = roleType.isDoctor;
 
-    const columns = useMemo<ColumnDef<ApptListItem>[]>(() => [
+    const baseColumns: ColumnDef<ApptListItem>[] = [
         {
             id: 'apptCode',
             headerRenderFn: () => t("appt_list_col_appt_code", { ns: apptMgmtNamespace }),
@@ -31,12 +33,16 @@ export function ApptsListTable() {
             cellRenderFn: (appt) => appt.patientName,
             width: { kind: 'flex', weight: 1, min: 200 },
         },
-        {
-            id: 'doctor',
-            headerRenderFn: () => t("appt_list_col_doctor_name", { ns: apptMgmtNamespace }),
-            cellRenderFn: (appt) => formatFullName(appt.doctorFirstName, appt.doctorLastName),
-            width: { kind: 'flex', weight: 1, min: 200 },
-        },
+    ];
+
+    const doctorColumn: ColumnDef<ApptListItem> = {
+        id: 'doctor',
+        headerRenderFn: () => t("appt_list_col_doctor_name", { ns: apptMgmtNamespace }),
+        cellRenderFn: (appt) => formatFullName(appt.doctorFirstName, appt.doctorLastName),
+        width: { kind: 'flex', weight: 1, min: 200 },
+    };
+
+    const endColumns: ColumnDef<ApptListItem>[] = [
         {
             id: 'apptDate',
             headerRenderFn: () => t("appt_list_col_appt_date", { ns: apptMgmtNamespace }),
@@ -55,19 +61,6 @@ export function ApptsListTable() {
             cellRenderFn: (appt) => formatTime(appt.slotEndsAt),
             width: { kind: 'flex', weight: 1, min: 120 },
         },
-        // {
-        //     id: 'dateTime',
-        //     headerRenderFn: () => t("appt_list_col_date_time", { ns: apptMgmtNamespace }),
-        //     cellRenderFn: (appt) => (
-        //         <div className="flex flex-col">
-        //             <span>{formatDate(appt.slotStartsAt)}</span>
-        //             <span className="text-sm text-secondary">
-        //                 {formatTime(appt.slotStartsAt)} - {formatTime(appt.slotEndsAt)}
-        //             </span>
-        //         </div>
-        //     ),
-        //     width: { kind: 'flex', weight: 1, min: 180 },
-        // },
         {
             id: 'status',
             headerRenderFn: () => t("appt_list_col_status", { ns: apptMgmtNamespace }),
@@ -84,7 +77,7 @@ export function ApptsListTable() {
             id: 'actions',
             headerRenderFn: () => t("appt_list_col_actions", { ns: apptMgmtNamespace }),
             sticky: "right",
-            width: { kind: 'flex', value: 80, min: 80 },
+            width: { kind: 'flex', weight: 1, min: 100 },
             cellRenderFn: (appt) => (<ActionCell
                 actions={[
                     {
@@ -95,7 +88,14 @@ export function ApptsListTable() {
                 ]}
             />),
         }
-    ], [store]);
+    ];
+
+    const columns = useMemo<ColumnDef<ApptListItem>[]>(() => {
+        if (isDoctor) {
+            return [...baseColumns, ...endColumns];
+        }
+        return [...baseColumns, doctorColumn, ...endColumns];
+    }, [isDoctor, t, store]);
 
     return (
         <AdminDataTableContainer>
