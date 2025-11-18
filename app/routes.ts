@@ -109,7 +109,7 @@ const adminPatientRoutes = [
     // route("lock", "./features//lock/page.tsx"),
 
     route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
-        // index("./features/admin/patient-detail/profile/redirect-patient.tsx"),
+        index("./features/admin/patientmgmt/details/redirect.tsx", { id: "patient-details-index" }),
         route(
             "overview",
             "./features/admin/patient-detail/profile/overview/overviewstep.tsx"

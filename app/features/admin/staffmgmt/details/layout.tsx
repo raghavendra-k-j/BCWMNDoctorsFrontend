@@ -114,10 +114,10 @@ function NavigationSection() {
                         {t('staff_details_tab_calendar')}
                     </AdminNavTabsTrigger>
 
-                    <AdminNavTabsTrigger
+                    {/* <AdminNavTabsTrigger
                         to={staffDetailsTabRoute(adminStaffDetailsFeesRoute, store.staffId)}>
                         {t('staff_details_tab_fee_details')}
-                    </AdminNavTabsTrigger>
+                    </AdminNavTabsTrigger> */}
                 </>)}
 
             </AdminNavTabsList>

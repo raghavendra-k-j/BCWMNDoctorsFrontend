@@ -5,9 +5,9 @@ import { AdminFixedMain } from "@/features/shared/components/admin-containers/ad
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { FilterButton } from "@/features/shared/components/button/filter-button";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
 import { apptMgmtNamespace, commonNamespace } from "@/i18n/namespaces";
+import { DateRangePicker, DateRangeTrigger } from "@/ui/components/daterange-picker";
 import { SearchInput } from "@/ui/components/search-input";
 import { Calendar } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -16,7 +16,6 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { AllApptsListContext, AllApptsListStore, useAllApptsListStore } from "./store";
 import { ApptsListTable } from "./table-view";
-import { DateRangePicker, DateRangeTrigger } from "@/ui/components/daterange-picker";
 import { Button } from "@/ui/components/button";
 
 export default function AllApptsListPage() {
@@ -75,11 +74,13 @@ function Header() {
                         showTime={true}
                         selectedRange={store.dateRangeFilter}
                         onRangeSelected={(range) => store.changeDateRangeFilter(range)}
-                        trigger={<DateRangeTrigger 
-                            range={store.dateRangeFilter} 
-                            showTime={true} 
-                            placeholder={t("appt_list_filter_by_appt_date_label", { ns: apptMgmtNamespace })} 
-                        />}
+                        trigger={<Button variant={"outline"}>
+                            <DateRangeTrigger
+                                range={store.dateRangeFilter}
+                                showTime={true}
+                                placeholder={t("appt_list_filter_by_appt_date_label", { ns: apptMgmtNamespace })}
+                            />
+                        </Button>}
                     />
                 )}
             </Observer>

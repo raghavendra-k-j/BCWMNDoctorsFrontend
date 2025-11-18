@@ -1,21 +1,21 @@
+import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
+import type { DoctorFeeListItem } from "@/domain/usermgmt/models/doctor-fee-list-item";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Button } from "@/ui/components/button";
 import { Center } from "@/ui/components/center";
-import { Field, FieldLabel, FieldReqMark } from "@/ui/components/field";
+import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field";
 import { RadioGroup, RadioGroupItem } from "@/ui/components/radio";
+import { SelectFormField } from "@/ui/components/select-field/select-form-field";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
+import { CreateApptFooter } from "../components/create-appt-components";
 import { useCreateApptStore } from "../create/store";
 import { ConsulationDetailsContext, useConsultationDetailsStore } from "./store";
-import { CreateApptFooter } from "../components/create-appt-components";
-import type { DoctorFeeListItem } from "@/domain/usermgmt/models/doctor-fee-list-item";
-import { SelectFormField } from "@/ui/components/select-field/select-form-field";
-import { formatAmt, formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
-import { TextFormField } from "@/ui/components/text-field/text-form-field";
 
 export function ConsultationDetailsView() {
     const parentStore = useCreateApptStore();
@@ -84,17 +84,20 @@ function MainForm() {
             <Observer>
                 {() => {
                     const consultationTypes = store.specialities;
-                    return (<RadioGroup
-                        id="consultation-type-radio-group"
-                        onValueChange={(value) => store.updateSpeciality(value)}
-                    >
-                        {consultationTypes.map((type) => (
-                            <div key={type.value} className="flex items-center space-x-2">
-                                <RadioGroupItem value={type.value} id={'consultation-type-radio-' + type.value} />
-                                <FieldLabel htmlFor={`consultation-type-radio-${type.value}`}>{type.label}</FieldLabel>
-                            </div>
-                        ))}
-                    </RadioGroup>);
+                    return (<>
+                        <RadioGroup
+                            id="consultation-type-radio-group"
+                            onValueChange={(value) => store.updateSpeciality(value)}
+                        >
+                            {consultationTypes.map((type) => (
+                                <div key={type.value} className="flex items-center space-x-2">
+                                    <RadioGroupItem value={type.value} id={'consultation-type-radio-' + type.value} />
+                                    <FieldLabel htmlFor={`consultation-type-radio-${type.value}`}>{type.label}</FieldLabel>
+                                </div>
+                            ))}
+                        </RadioGroup>
+                        {store.speciality.error && <FieldError>{store.speciality.error}</FieldError>}
+                    </>);
                 }}
             </Observer>
         </Field>

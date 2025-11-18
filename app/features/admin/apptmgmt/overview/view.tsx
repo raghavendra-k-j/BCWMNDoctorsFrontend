@@ -1,3 +1,4 @@
+import { formatFullName } from "@/core/utils/name";
 import { useSessionStore } from "@/features/session/context";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
@@ -11,12 +12,11 @@ import { ConsultationDetailsPanel } from "../components/consultation-details-pan
 import { DoctorInfoItemView } from "../components/doctor-info-item-view";
 import { PatientInfoItemView } from "../components/patient-info-item-view";
 import { PaymentsInformation } from "../components/payment-info-card";
+import { useApptDetailsStore } from "../details/context";
 import { copyPatientApptLink } from "../utils/copy-patient-link";
 import { joinMeeting } from "../utils/join-meeting";
 import { AppointmentOverviewContext, useAppointmentOverviewStore } from "./context";
 import { AppointmentOverviewStore } from "./store";
-import { useApptDetailsStore } from "../details/context";
-import { formatFullName } from "@/core/utils/name";
 
 export default function AppointmentOverviewView() {
     const detailsStore = useApptDetailsStore();

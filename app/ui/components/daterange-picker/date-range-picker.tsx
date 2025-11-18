@@ -1,9 +1,9 @@
+import { Calendar } from "lucide-react"
 import { useState, type ReactNode } from "react"
-import { cn } from "../../utils/cn"
+import { Button } from "../button"
 import { DateInput } from "../date-input"
 import { InputGroup, InputGroupInput } from "../input-group"
 import { Popover, PopoverContent, PopoverTrigger } from "../popover"
-import { Button } from "../button"
 
 export interface DateRange {
     startDate: Date
@@ -189,40 +189,37 @@ function formatTimeForInput(date: Date): string {
     return `${hours}:${minutes}`
 }
 
-// Built-in trigger component for displaying the selected date range
 export function DateRangeTrigger({ range, showTime, placeholder = "Select date range" }: { range: DateRange | null; showTime: boolean; placeholder?: string }) {
-    if (!range) return <span>{placeholder}</span>
+    const getRelativeDate = (date: Date): string => {
+        const today = new Date()
+        const yesterday = new Date(today)
+        yesterday.setDate(today.getDate() - 1)
+        if (date.toDateString() === today.toDateString()) return "Today"
+        if (date.toDateString() === yesterday.toDateString()) return "Yesterday"
+        return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })
+    }
+
+    if (!range) return <div className="flex items-center gap-2"><Calendar className="h-4 w-4 shrink-0" /><span>{placeholder}</span></div>
 
     const start = range.startDate
     const end = range.endDate
     const sameDate = start.toDateString() === end.toDateString()
 
     if (sameDate) {
-        const dateStr = start.toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-        })
+        const dateStr = getRelativeDate(start)
         return (
-            <div className="text-left">
-                <div>On {dateStr}</div>
-                {showTime && (
-                    <div className="text-sm text-muted-foreground">
-                        Start: {start.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })} - End: {end.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
-                    </div>
-                )}
+            <div className="flex items-center gap-2">
+                <Calendar className="h-4 w-4 shrink-0" />
+                <span>{dateStr}</span>
+                {showTime && <div className="w-2 h-2 bg-blue-500 rounded-full shrink-0"></div>}
             </div>
         )
     } else {
         return (
-            <div className="text-left">
-                <div>Started: {start.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</div>
-                <div>Ended: {end.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</div>
-                {showTime && (
-                    <div className="text-sm text-muted-foreground">
-                        Start time: {start.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })} - End time: {end.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
-                    </div>
-                )}
+            <div className="flex items-center gap-2">
+                <Calendar className="h-4 w-4 shrink-0" />
+                <span>{getRelativeDate(start)} - {getRelativeDate(end)}</span>
+                {showTime && <div className="w-2 h-2 bg-blue-500 rounded-full shrink-0"></div>}
             </div>
         )
     }

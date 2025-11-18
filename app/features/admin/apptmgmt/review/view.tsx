@@ -1,15 +1,10 @@
+import { formatFullName } from "@/core/utils/name";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
-import { Amount } from "@/domain/payments/models/amount";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { Button } from "@/ui/components/button";
 import { Separator } from "@/ui/components/separator";
-import { Skeleton } from "@/ui/components/skeleton";
-import { SelectField } from "@/ui/components/select-field/select-field";
-import { InputValue } from "@/ui/utils/input-value";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useMemo } from "react";
 import { AppointmentSlotInfoCompact } from "../components/appointment-slot-info-compact";
 import { ConsultationDetailsPanel } from "../components/consultation-details-panel";
 import { CreateApptFooter } from "../components/create-appt-components";
@@ -18,8 +13,6 @@ import { PatientInfoItemView } from "../components/patient-info-item-view";
 import { PaymentInfoItem } from "../components/payment-info-item";
 import { useCreateApptStore } from "../create/store";
 import { ReviewContext, useReviewStore } from "./store";
-import { formatFullName } from "@/core/utils/name";
-import type { DoctorFeeListItem } from "@/domain/usermgmt/models/doctor-fee-list-item";
 
 export function ConfirmCreateApptView() {
     const parentStore = useCreateApptStore();
@@ -116,7 +109,6 @@ function AppointmentDetailsCard() {
 
                 {/* Date & Time Information */}
                 <AppointmentSlotInfoCompact
-                    date={appointmentDate}
                     startsAt={selectedSlot.slot.startsAt}
                     endsAt={selectedSlot.slot.endsAt}
                 />

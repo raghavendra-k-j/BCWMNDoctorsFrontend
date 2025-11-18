@@ -1,110 +1,76 @@
-import React from "react";
-import { useNavigate } from "react-router";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/input-group/input-group";
+import { authCommonsNamespace, commonNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
-import { Mail } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { AuthCard, AuthLayout } from "../layout/auth-layout";
-import { Field, FieldLabel } from "@/ui/components/field/field";
-import { validateEmail } from "@/domain/validation/email-validation";
-import { ForgotPasswordProvider, useForgotPassword } from "./context";
-
-interface ForgotPasswordFormValues {
-  email: string;
-}
-
-function ForgotPasswordForm() {
-  const navigate = useNavigate();
-  const { email, setEmail, error, setError, loading, setLoading } = useForgotPassword();
-
-  const { register, handleSubmit, formState: { errors } } = useForm<ForgotPasswordFormValues>({
-    defaultValues: { email },
-    mode: "onChange"
-  });
-
-  const onSubmit = async (data: ForgotPasswordFormValues) => {
-    setLoading(true);
-    setError("");
-
-    // Simulate API call
-    await new Promise((r) => setTimeout(r, 1000));
-
-    const userExists = data.email === "test@example.com"; // replace with real API
-
-    if (!userExists) {
-      setError("This account does not exist");
-      setLoading(false);
-      return;
-    }
-
-    setEmail(data.email);
-    setLoading(false);
-    navigate("/email-sent", { state: { email: data.email } });
-  };
-
-  return (
-    <AuthCard>
-      <div className="p-4 sm:p-6 w-full max-w-md flex flex-col justify-start gap-6 mx-auto">
-        <div className="text-start">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Forgot Password</h1>
-          <p className="text-base text-secondary">Enter your email to reset your password</p>
-        </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 mt-2">
-          <Field>
-            <FieldLabel htmlFor="inputEmail" className="font-medium text-default text-sm">Email</FieldLabel>
-            <InputGroup>
-              <InputGroupAddon>
-                <Mail className="w-4 h-4" />
-              </InputGroupAddon>
-              <InputGroupInput
-                id="inputEmail"
-                autoComplete="username"
-                placeholder="enter your email address"
-                type="email"
-                className="ps-10"
-                aria-invalid={!!errors.email || undefined}
-                {...register("email", {
-                  validate: (value) => validateEmail({ value }) || true,
-                   onChange: (e) => {
-      setError(""); // Clear "This account does not exist" when user types
-    }
-
-                })}
-              />
-            </InputGroup>
-            {(errors.email || error) && (
-              <span className="text-xs text-red-600 mt-1">
-                {errors.email?.message || error}
-              </span>
-            )}
-          </Field>
-
-          <Button type="submit" size="lg" className="w-full mt-4" disabled={loading}>
-            {loading ? "Processing..." : "Send Reset Link"}
-          </Button>
-          {/* Back to Login button */}
-  <div className="text-center mt-4">
-    <button
-      type="button"
-      onClick={() => navigate("/admin-login")}
-      className="text-primary font-medium hover:underline text-sm"
-    >
-      Back to Login
-    </button>
-  </div>
-        </form>
-      </div>
-    </AuthCard>
-  );
-}
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { ArrowRight } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import { AuthLayout, AuthCard, AuthCardHeader } from "../components/auth-layout";
+import { ForgotPasswordContext, ForgotPasswordStore } from "./store";
 
 export default function ForgotPasswordPage() {
-  return (
-    <ForgotPasswordProvider>
-      <AuthLayout>
-        <ForgotPasswordForm />
-      </AuthLayout>
-    </ForgotPasswordProvider>
-  );
+    const storeRef = useRef<ForgotPasswordStore | null>(null);
+    const { t } = useTranslation([authCommonsNamespace, commonNamespace]);
+    const navigate = useNavigate();
+
+    if (!storeRef.current) {
+        storeRef.current = new ForgotPasswordStore({
+            navigate: navigate,
+            t: t,
+        });
+    }
+    const store = storeRef.current;
+
+    const onSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await store.sendResetLink();
+    };
+
+    return (
+        <ForgotPasswordContext.Provider value={store}>
+            <AuthLayout>
+                <AuthCard>
+                    <AuthCardHeader
+                        title={store.t("forgot_password_title", { ns: authCommonsNamespace })}
+                        description={store.t("forgot_password_description", { ns: authCommonsNamespace })}
+                    />
+                    <form className="flex flex-col gap-5" onSubmit={onSubmit}>
+                        <TextFormField
+                            id="input-email"
+                            label={store.t("field_email_label", { ns: authCommonsNamespace })}
+                            placeholder={store.t("field_email_placeholder", { ns: authCommonsNamespace })}
+                            field={store.emailField}
+                            required
+                        />
+
+                        <Observer>
+                            {() => (
+                                <Button
+                                    type="submit"
+                                    size="lg"
+                                    disabled={store.sendResetLinkState.isLoading}
+                                >
+                                    {store.sendResetLinkState.isLoading ? store.t("processing", { ns: authCommonsNamespace }) : store.t("send_reset_link", { ns: authCommonsNamespace })}
+                                    <ArrowRight className="w-4 h-4" />
+                                </Button>
+                            )}
+                        </Observer>
+
+                        <div className="text-center mt-2">
+                            <Button
+                                size="sm"
+                                className="shadow-none"
+                                variant="link"
+                                type="button"
+                                onClick={() => store.goToLogin()}
+                            >
+                                {store.t("back_to_login", { ns: authCommonsNamespace })}
+                            </Button>
+                        </div>
+                    </form>
+                </AuthCard>
+            </AuthLayout>
+        </ForgotPasswordContext.Provider>
+    );
 }

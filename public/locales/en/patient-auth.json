@@ -1,0 +1,13 @@
+
+{
+	"login_welcome_title": "Welcome Back, Patient",
+	"login_welcome_subtitle": "Enter your credentials to continue",
+
+	"field_identifier_label": "Email",
+	"field_identifier_placeholder": "Enter your email address",
+	"field_password_label": "Password",
+	"field_password_placeholder": "Enter your password",
+
+	"field_login_identifier_required": "Please enter your email address.",
+	"field_login_password_required": "Please enter your password."
+}

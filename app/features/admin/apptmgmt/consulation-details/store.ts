@@ -3,6 +3,8 @@ import type { ConsultationSpecialty } from "@/domain/appt/models/consultation-sp
 import { getConsulationTypes } from "@/domain/appt/services/apptmgmt-service";
 import type { DoctorFeeListItem } from "@/domain/usermgmt/models/doctor-fee-list-item";
 import { listDoctorFees } from "@/domain/usermgmt/services/staffs-service";
+import { buildConsultationReasonValidator, buildConsultationSymptomsValidator } from "@/domain/validation/appointment-validations";
+import { required } from "@/core/validation/common";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -48,12 +50,27 @@ export class ConsultationDetailsStore {
         });
 
         // Initialize form fields
-        this.speciality = this.form.field<ConsultationSpecialty | null>("speciality", null);
-        this.feeType = this.form.field<DoctorFeeListItem | null>("feeType", null);
-        this.customFeeAmount = this.form.field<string>("customFeeAmount", "");
-
-        this.reason = this.form.field<string>("reason", '');
-        this.symptoms = this.form.field<string>("symptoms", '');
+        this.speciality = this.form.field<ConsultationSpecialty | null>("speciality", null, {
+            validator: required("Consultation type is required"),
+        });
+        this.feeType = this.form.field<DoctorFeeListItem | null>("feeType", null, {
+            validator: required("Fee category is required"),
+        });
+        this.customFeeAmount = this.form.field<string>("customFeeAmount", "", {
+            validator: (value: string) => {
+                if (!this.feeType.value?.isCustom) return null;
+                const num = parseFloat(value);
+                if (isNaN(num)) return "Fee amount must be a valid number";
+                if (num <= 0) return "Fee amount must be greater than 0";
+                return null;
+            },
+        });
+        this.reason = this.form.field<string>("reason", '', {
+            validator: buildConsultationReasonValidator(),
+        });
+        this.symptoms = this.form.field<string>("symptoms", '', {
+            validator: buildConsultationSymptomsValidator({ required: false }),
+        });
     }
 
     // region Update Field Values

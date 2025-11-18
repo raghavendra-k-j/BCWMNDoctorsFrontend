@@ -66,7 +66,7 @@ export class ConfirmCreateApptStore {
             });
             toast.success("Appointment created successfully.");
             this.parentStore.navigate(
-                replaceRouteParams(adminAppointmentDetailsRoute, { appointmentId: apptDetails.apptId }),
+                replaceRouteParams(adminAppointmentDetailsRoute, { apptId: apptDetails.apptId }),
                 { replace: true }
             );
         }
