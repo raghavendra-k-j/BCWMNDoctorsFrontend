@@ -1,8 +1,7 @@
-import { useState } from "react"
-import { XIcon, SearchIcon } from "lucide-react"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/ui/components/input-group"
 import { cn } from "@/ui/utils/cn"
-import { Button } from "@/ui/components/button"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/input-group"
+import { SearchIcon, XIcon } from "lucide-react"
+import { useState } from "react"
 
 interface SearchProps {
   placeholder?: string
@@ -20,13 +19,11 @@ export function SearchInput({
   onChange,
 }: SearchProps) {
   const [internalQuery, setInternalQuery] = useState("")
-  
-  // Use controlled value if provided, otherwise use internal state
+
   const query = value !== undefined ? value : internalQuery
 
   const clearSearch = () => {
     if (onChange) {
-      // For controlled usage, call onChange with empty value
       const fakeEvent = { target: { value: "" } } as React.ChangeEvent<HTMLInputElement>
       onChange(fakeEvent)
     } else {
@@ -58,17 +55,11 @@ export function SearchInput({
         className={cn("pl-10", query && "pr-10", "[&::-webkit-search-cancel-button]:hidden")}
       />
       {query && (
-        <InputGroupAddon align="inline-end">
-          <Button
-            type="button"
-            onClick={clearSearch}
-            variant="ghost"
-            size="icon"
-            className="size-4 hover:text-foreground text-muted-foreground"
-          >
-            <XIcon className="size-full" />
-          </Button>
-        </InputGroupAddon>
+        <InputGroupButton
+          onClick={clearSearch}
+        >
+          <XIcon />
+        </InputGroupButton>
       )}
     </InputGroup>
   )

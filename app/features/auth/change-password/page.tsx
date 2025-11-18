@@ -10,7 +10,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/ui/components/input-group/input-group";
-import { AuthCard, AuthLayout } from "../layout/auth-layout";
+import { AuthCard, AuthLayout } from "../components/auth-layout";
 import { ChangePasswordStore } from "./store";
 import { ChangePasswordContext, useChangePasswordStore } from "./context";
 

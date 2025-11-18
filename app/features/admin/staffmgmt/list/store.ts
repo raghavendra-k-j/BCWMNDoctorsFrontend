@@ -4,10 +4,10 @@ import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import { StaffRoleType } from "@/domain/common/models/staff-role-type";
-import { type QueryStaffsReq } from "@/domain/usermgmt/models/query-users-models";
+import { type QueryStaffReq } from "@/domain/usermgmt/models/query-staff-models";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import { queryStaffs, updateStaffStatus } from "@/domain/usermgmt/services/staffs-service";
+import { queryStaff, deactivateStaffById } from "@/domain/usermgmt/services/staffs-service";
 import { adminStaffDetailsRoute } from "@/features/shared/routes/admin-routes";
 import { debounce } from "@/features/shared/utils/debounce";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
@@ -177,14 +177,14 @@ export class StaffListStore {
             runInAction(() => {
                 this.staffListState = DataState.loading();
             });
-            const req: QueryStaffsReq = {
+            const req: QueryStaffReq = {
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
                 isActive: this.filterIsActive,
                 roleIds: this.filterSelectedRoles.size > 0 ? Array.from(this.filterSelectedRoles) : null,
             };
-            const res = (await queryStaffs(req)).getOrThrow();
+            const res = (await queryStaff(req)).getOrThrow();
             runInAction(() => {
                 this.staffListState = DataState.data(res);
             });
@@ -228,7 +228,7 @@ export class StaffListStore {
 
     async deactivateStaffMember(id: StaffId, reason: string): Promise<ResEither<AppError, void>> {
         try {
-            const res = await updateStaffStatus({
+            const res = await deactivateStaffById({
                 id: id,
                 isActive: false,
                 inactivatedReason: reason,

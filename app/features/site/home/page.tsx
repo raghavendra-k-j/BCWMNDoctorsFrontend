@@ -53,7 +53,6 @@ function PageInner() {
       <HeroView />
       <ServicesGrid />
       <DoctorsList />
-      <SiteFooter />
     </div>
   </>);
 }

@@ -1,0 +1,141 @@
+import { formatDate } from "@/core/utils/date-fmt";
+import { formatPhone } from "@/core/utils/phone-fmt";
+import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
+import type { ColumnDef } from "@/features/shared/components/datatable";
+import { DataTable } from "@/features/shared/components/datatable";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { AdminModalDataListFooter } from "@/features/shared/components/navigation/admin-model-list-footer";
+import { AdminPatientTableCell } from "@/features/shared/components/table-cells/patient-cell";
+import { ActionDialog, ActionDialogCloseButton, ActionDialogContent, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
+import { SearchInput } from "@/ui/components/search-input";
+import { Observer } from "mobx-react-lite";
+import { useEffect, useMemo, useRef } from "react";
+import { PatientSelectorContext, PatientSelectorStore, type PatientSelectorProps } from "./store";
+import { toAppError } from "@/core/error/app-error-factory";
+
+export function PatientSelector({ onPatientSelect, onClose }: PatientSelectorProps) {
+    const storeRef = useRef<PatientSelectorStore | null>(null);
+    if (!storeRef.current) {
+        storeRef.current = new PatientSelectorStore({ onPatientSelect, onClose });
+    }
+    const store = storeRef.current;
+
+    useEffect(() => {
+        if (store.patientsListState.isInit) {
+            store.loadPatients();
+        }
+    }, []);
+
+    const columns: ColumnDef<PatientListItem>[] = useMemo(() => [
+        {
+            id: "name",
+            headerRenderFn: () => "Name",
+            cellRenderFn: (patient: PatientListItem) => (
+                <AdminPatientTableCell
+                    patientId={patient.patientId}
+                    name={patient.name}
+                />
+            ),
+            width: { kind: "flex", weight: 1, min: 240 }
+        },
+        {
+            id: "hospitalNo",
+            headerRenderFn: () => "Hospital No",
+            cellRenderFn: (patient: PatientListItem) => patient.hospitalNo,
+            width: { kind: "flex", weight: 1, min: 120 }
+        },
+        {
+            id: "phone",
+            headerRenderFn: () => "Phone",
+            cellRenderFn: (patient: PatientListItem) => patient.phone && formatPhone(patient.phone),
+            width: { kind: "flex", weight: 1, min: 140 }
+        },
+        {
+            id: "email",
+            headerRenderFn: () => "Email",
+            cellRenderFn: (patient: PatientListItem) => patient.email,
+            width: { kind: "flex", weight: 1, min: 200 }
+        },
+        {
+            id: "dob",
+            headerRenderFn: () => "Date of Birth",
+            cellRenderFn: (patient: PatientListItem) => patient.dob && formatDate(patient.dob),
+            width: { kind: "flex", weight: 1, min: 120 }
+        },
+    ], []);
+
+    return (
+        <PatientSelectorContext.Provider value={storeRef.current}>
+            <ActionDialog open={true} onOpenChange={(isOpen) => { if (!isOpen) { store.onClose(); } }}>
+                <ActionDialogContent className="w-full max-w-5xl h-full max-h-[700px]">
+
+                    {/* Header */}
+                    <ActionDialogHeader className="gap-4">
+                        <ActionDialogTitle>Select Patient</ActionDialogTitle>
+                        <div className="flex flex-row flex-1 gap-4 justify-end items-center">
+
+                            {/* Search Input */}
+                            <Observer>
+                                {() => (<SearchInput
+                                    value={store.searchQuery}
+                                    onTextChanged={(text) => store.changeSearchQuery(text)}
+                                    placeholder="Search by patient name, phone, email, hospital number"
+                                    className="max-w-md"
+                                />)}
+                            </Observer>
+
+                            {/* Close Button */}
+                            <ActionDialogCloseButton onClose={() => store.onClose()} />
+                        </div>
+                    </ActionDialogHeader>
+
+                    {/* Body */}
+                    <Observer>
+                        {() => (
+                            <DataTable
+                                columns={columns}
+                                isInit={() => store.patientsListState.isInit}
+                                isLoading={() => store.patientsListState.isLoading}
+                                isError={() => store.patientsListState.isError}
+                                isLoaded={() => store.patientsListState.isLoaded}
+                                getError={() => store.patientsListState.error as any}
+                                getData={() => store.patientsList}
+                                errorRenderFn={(error) => {
+                                    const appError = toAppError(error);
+                                    return (
+                                        <DataTableError
+                                            message={appError.message}
+                                            description={appError.description}
+                                            retryOptions={{ onRetry: () => store.loadPatients() }}
+                                        />
+                                    );
+                                }}
+                                emptyRenderFn={() => (
+                                    <DataTableEmpty
+                                        description="No patients found"
+                                    />
+                                )}
+                                onRowClick={onPatientSelect}
+                            />
+                        )}
+                    </Observer>
+
+                    {/* Footer */}
+                    <Observer>
+                        {() => store.patientsListState.isLoaded ? (
+                            <AdminModalDataListFooter
+                                currentPage={store.currentPage}
+                                totalItems={store.totalItems}
+                                pageSize={store.pageSize}
+                                onPageChange={(page) => store.changePage(page)}
+                                onPageSizeChange={(size) => store.changePageSize(size)}
+                            />
+                        ) : null}
+                    </Observer>
+
+
+                </ActionDialogContent>
+            </ActionDialog>
+        </PatientSelectorContext.Provider>
+    );
+}

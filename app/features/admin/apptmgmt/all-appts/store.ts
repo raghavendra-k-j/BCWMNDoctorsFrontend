@@ -1,0 +1,211 @@
+import { toAppError } from "@/core/error/app-error-factory";
+import type { DateRange } from "@/core/types/date-range";
+import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
+import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
+import type { QueryApptsReq } from "@/domain/appt/models/query-appt-models";
+import { queryAppts } from "@/domain/appt/services/apptmgmt-service";
+import type { PagedRes } from "@/domain/common/models/paged-res";
+import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import type { SessionStore } from "@/features/session/store";
+import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
+import { adminAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
+import { debounce } from '@/features/shared/utils/debounce';
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
+import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
+import type { NavigateFunction } from "react-router";
+
+//region Context and Hooks
+export const AllApptsListContext = createContext<AllApptsListStore | null>(null);
+
+export function useAllApptsListStore() {
+    const context = useContext(AllApptsListContext);
+    if (!context) {
+        throw new Error("useAllApptsListStore must be used within an AllApptsListContext.Provider");
+    }
+    return context;
+}
+//endregion
+
+//region Types
+export type AllApptsListStoreProps = {
+    t: TFunction;
+    navigate: NavigateFunction;
+    sessionStore: SessionStore;
+};
+//endregion
+
+//region Store
+export class AllApptsListStore {
+    t: TFunction;
+    navigate: NavigateFunction;
+    sessionStore: SessionStore;
+
+    // Search and Pagination
+    searchQuery: string = "";
+    currentPage: number = DEFAULT_PAGE_NUMBER;
+    pageSize: number = DEFAULT_PAGE_SIZE;
+    private debounceLoadAppts: () => void;
+
+    // Filters
+    apptStatusFilter: ApptStatus[] = [];
+    apptStatusFilterValues: string[] = [];
+    paymentStatusFilter: ApptPaymentStatus[] = [];
+    paymentStatusFilterValues: string[] = [];
+    dateRangeFilter: DateRange | null = null;
+    patientFilter: PatientListItem | null = null;
+    doctorFilter: StaffListItem | null = null;
+
+    // List State
+    apptsListState: DataState<PagedRes<ApptListItem>> = DataState.init();
+
+    constructor({ t, navigate, sessionStore }: AllApptsListStoreProps) {
+        this.t = t;
+        this.navigate = navigate;
+        this.sessionStore = sessionStore;
+
+        makeObservable(this, {
+            // Search and Pagination
+            searchQuery: observable,
+            currentPage: observable,
+            pageSize: observable,
+            changeSearchQuery: action,
+            changePageNumber: action,
+            changePageSize: action,
+
+            // Filters
+            apptStatusFilter: observable.shallow,
+            apptStatusFilterValues: observable.shallow,
+            paymentStatusFilter: observable.shallow,
+            paymentStatusFilterValues: observable.shallow,
+            dateRangeFilter: observable.ref,
+            patientFilter: observable.ref,
+            doctorFilter: observable.ref,
+            hasSearchOrFilters: computed,
+
+            // List State
+            apptsListState: observable.ref,
+        });
+        this.debounceLoadAppts = debounce({ callback: () => this.loadAppts() });
+    }
+
+    get actor() {
+        return this.sessionStore.adminUser;
+    }
+
+
+    //region Search and Pagination
+    changeSearchQuery(searchQuery: string) {
+        this.resetPageAndLoad(() => {
+            this.searchQuery = searchQuery; this.debounceLoadAppts();
+        }, true);
+    }
+
+    changePageNumber(pageNumber: number) {
+        this.currentPage = pageNumber;
+        this.loadAppts();
+    }
+
+    changePageSize(pageSize: number) {
+        this.resetPageAndLoad(() => { this.pageSize = pageSize; });
+    }
+    //endregion
+
+    //region Filters Actions
+    changeApptStatusFilter(statusValues: string[]) {
+        this.resetPageAndLoad(() => {
+            this.apptStatusFilterValues = statusValues;
+            this.apptStatusFilter = statusValues.map(v => ApptStatus.requireFromValue(v));
+        });
+    }
+
+    changePaymentStatusFilter(statusValues: string[]) {
+        this.resetPageAndLoad(() => {
+            this.paymentStatusFilterValues = statusValues;
+            this.paymentStatusFilter = statusValues.map(v => ApptPaymentStatus.requireFromValue(v));
+        });
+    }
+
+    changeDateRangeFilter(dateRange: DateRange | null) {
+        this.resetPageAndLoad(() => { this.dateRangeFilter = dateRange; });
+    }
+
+    changePatientFilter(patient: PatientListItem | null) {
+        this.resetPageAndLoad(() => { this.patientFilter = patient; });
+    }
+
+    changeDoctorFilter(doctor: StaffListItem | null) {
+        this.resetPageAndLoad(() => { this.doctorFilter = doctor; });
+    }
+    //endregion
+
+    //region Load Appointments and Utility
+    private resetPageAndLoad(callback: () => void, useDebounce: boolean = false) {
+        callback();
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        if (useDebounce) {
+            this.debounceLoadAppts();
+        } else {
+            this.loadAppts();
+        }
+    }
+
+    get apptListStateValue() {
+        return this.apptsListState.value!;
+    }
+
+    get hasSearchOrFilters() {
+        if (this.searchQuery) return true;
+        if (this.apptStatusFilter.length > 0) return true;
+        if (this.paymentStatusFilter.length > 0) return true;
+        if (this.dateRangeFilter) return true;
+        if (this.patientFilter) return true;
+        if (this.doctorFilter) return true;
+        return false;
+    }
+
+    async loadAppts() {
+        try {
+            runInAction(() => {
+                this.apptsListState = DataState.loading();
+            });
+            const req: QueryApptsReq = {
+                searchQuery: this.searchQuery,
+                pageNumber: this.currentPage,
+                pageSize: this.pageSize,
+                doctorId: this.doctorFilter?.staffId,
+                patientId: this.patientFilter?.patientId,
+                statuses: this.apptStatusFilterValues,
+                paymentStatuses: this.paymentStatusFilterValues,
+            };
+            if (this.dateRangeFilter) {
+                req.slotStartsAt = this.dateRangeFilter.startDate;
+                req.slotEndsAt = this.dateRangeFilter.endDate;
+            }
+            const apptListRes = (await queryAppts(req)).getOrThrow();
+            runInAction(() => {
+                this.apptsListState = DataState.data(apptListRes);
+            });
+        }
+        catch (error) {
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.apptsListState = DataState.error(appError);
+            });
+        }
+    }
+    //endregion
+
+    //region Navigation
+    navigateToAppointmentDetails(apptId: string) {
+        this.navigate(replaceRouteParams(adminAppointmentDetailsRoute, { apptId: apptId }));
+    }
+    //endregion
+
+
+}
+//endregion

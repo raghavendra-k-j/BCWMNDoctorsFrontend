@@ -1,42 +1,19 @@
-import type { JsonObject } from "@/core/types/json";
-import { TaxItem } from "./tax-item";
-import { Amount } from "./amount";
+import { z } from 'zod';
 
-export type TaxDetailsProps = {
-    label: string;
-    percentage: number;
-    taxItems: TaxItem[];
-};
 
-export class TaxDetails {
-    public readonly label: string;
-    public readonly percentage: number;
-    public readonly taxItems: TaxItem[];
+export const TaxItemSchema = z.object({
+    code: z.string(),
+    label: z.string(),
+    amount: z.number(),
+    percentage: z.number(),
+});
 
-    constructor(props: TaxDetailsProps) {
-        this.label = props.label;
-        this.percentage = props.percentage;
-        this.taxItems = props.taxItems;
-    }
+export type TaxItem = z.infer<typeof TaxItemSchema>;
 
-    static fromJson(json: JsonObject): TaxDetails {
-        return new TaxDetails({
-            label: json.label,
-            percentage: json.percentage,
-            taxItems: (json.taxItems as JsonObject[]).map(TaxItem.fromJson),
-        });
-    }
+export const TaxDetailsSchema = z.object({
+    label: z.string(),
+    percentage: z.number(),
+    taxItems: z.array(TaxItemSchema),
+});
 
-    toJson(): JsonObject {
-        return {
-            label: this.label,
-            percentage: this.percentage,
-            taxItems: this.taxItems.map(item => item.toJson()),
-        };
-    }
-
-    getTotalTax(): Amount {
-        const totalValue = this.taxItems.reduce((sum, item) => sum + item.amount.value, 0);
-        return Amount.fromValue(totalValue);
-    }
-}
+export type TaxDetails = z.infer<typeof TaxDetailsSchema>;

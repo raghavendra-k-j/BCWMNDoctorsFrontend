@@ -5,10 +5,10 @@ import { PagedRes } from "@/domain/common/models/paged-res";
 import { createPatientEndpoint, getPatientDetailByIdEndpoint, queryPatientsEndpoint } from "@/features/shared/endpoints/patient-mgmt";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import type { CreatePatientReq } from "../models/patient-upsert-models";
 import { PatientDetails } from "../models/patient-details";
 import type { PatientListItem } from "../models/patient-list-item";
 import { PatientListItemSchema } from "../models/patient-list-item";
+import type { CreatePatientReq } from "../models/patient-upsert-models";
 import type { QueryPatientsReq } from "../models/query-patients-models";
 
 export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<AppError, PagedRes<PatientListItem>>> {
@@ -24,6 +24,9 @@ export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<Ap
     }
 }
 
+
+
+
 export async function createPatient(req: CreatePatientReq): Promise<ResEither<AppError, PatientDetails>> {
     try {
         const response = await api.client.post(createPatientEndpoint, req);
@@ -35,6 +38,7 @@ export async function createPatient(req: CreatePatientReq): Promise<ResEither<Ap
         return ResEither.error(appError);
     }
 }
+
 
 export async function getPatientDetailsById(id: number): Promise<ResEither<AppError, PatientDetails>> {
     try {

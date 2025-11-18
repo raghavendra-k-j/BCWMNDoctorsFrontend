@@ -34,6 +34,7 @@
     "pagination_next_page_aria": "Go to next page",
     "pagination_last_page_aria": "Go to last page",
     "pagination_current_page_aria": "Page {{current}} of {{total}}",
+    "pagination_click_to_jump_tooltip": "Click to jump to page",
     "pagination_per_page_suffix": "per page",
 
 

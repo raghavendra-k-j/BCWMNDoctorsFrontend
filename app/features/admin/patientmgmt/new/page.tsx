@@ -25,9 +25,8 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { NewPatientContext, NewPatientStore, useNewPatientStore } from "./store";
-import { emailFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
+import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
-import { addressFormatter, locationFormatter } from "@/core/validation/string";
 import { FieldError } from "@/ui/components/field";
 
 export default function NewPatientPage() {

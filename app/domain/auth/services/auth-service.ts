@@ -1,4 +1,5 @@
 import { AppError } from "@/core/error/app-error";
+import { parseApiError } from "@/infra/api/api-error-utils";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { AUTH_COOKIE_EXPIRY_SECONDS, KEY_ACCESS_TOKEN, KEY_TOKEN_TYPE } from "@/domain/common/const/auth-const";
@@ -9,16 +10,16 @@ import { buildJsonFromCurrentUser, parseCurrentUser, parseLoginRes } from "@/dom
 import { staffLoginEndpoint, staffLogoutEndpoint, staffMeEndpoint } from "@/features/shared/endpoints/common";
 import { api } from "@/infra/api/api";
 import Cookies from "js-cookie";
-import { LoginReq } from "../models/login-models";
+import type { LoginReq } from "../models/login-models";
 
 export async function login(req: LoginReq): Promise<ResEither<AppError, LoginRes>> {
     try {
-        const response = await api.client.post(staffLoginEndpoint, req.toJson());
+        const response = await api.client.post(staffLoginEndpoint, req);
         const loginRes = parseLoginRes(response.data);
         return ResEither.data(loginRes);
     } catch (error) {
         logger.error("Login error:", error);
-        const appError = AppError.fromAny(error);
+        const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }
@@ -29,7 +30,7 @@ export async function logout(): Promise<ResEither<AppError, void>> {
         return ResEither.data(undefined);
     } catch (error) {
         logger.error("Logout error:", error);
-        const appError = AppError.fromAny(error);
+        const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }
@@ -41,7 +42,7 @@ export async function me(): Promise<ResEither<AppError, CurrentUser>> {
         return ResEither.data(currentUser);
     } catch (error) {
         logger.error("Me error:", error);
-        const appError = AppError.fromAny(error);
+        const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }

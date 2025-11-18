@@ -1,1 +1,0 @@
-export { PatientLookupModal } from "./view";

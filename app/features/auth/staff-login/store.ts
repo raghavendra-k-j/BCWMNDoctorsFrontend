@@ -1,73 +1,114 @@
-import { createContext, useContext } from "react";
 import { facilityConfig } from "@/core/config/facility-config";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
-import { LoginReq } from "@/domain/auth/models/login-models";
+import type { LoginReq } from "@/domain/auth/models/login-models";
 import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
+import { buildIdentifierValidator, buildLoginPasswordValidator } from "@/domain/validation/auth-validators";
 import { getForgotPasswordPath, navigateToAdminHome } from "@/features/shared/utils/auth-nav-util";
+import { authCommonsNamespace, commonNamespace } from "@/i18n/namespaces";
 import { toast } from "@/ui/components/toast";
+import { FieldState } from "@/ui/forms/field-state";
+import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import { SessionStore } from "../../session/store";
 
-export class StaffLoginStore {
-    identifier = "";
-    password = "";
-    rememberMe = false;
-    loginState: DataState<void> = DataState.init<void>();
-    showPassword = false;
-    sessionStore: SessionStore;
-    navigate: NavigateFunction;
 
-    constructor({ sessionStore, navigate }: { sessionStore: SessionStore; navigate: NavigateFunction; }) {
+//region Context & Hook
+export const StaffLoginContext = createContext<StaffLoginStore | null>(null);
+export const useStaffLoginStore = () => {
+    const store = useContext(StaffLoginContext);
+    if (!store) {
+        throw new Error("useStaffLoginStore must be used within a StaffLoginContext.Provider");
+    }
+    return store;
+};
+//endregion
+
+//region Types
+export interface StaffLoginStoreProps {
+    t: TFunction;
+    navigate: NavigateFunction;
+    sessionStore: SessionStore;
+}
+//endregion
+
+//region Store
+export class StaffLoginStore {
+    t: TFunction;
+    navigate: NavigateFunction;
+    sessionStore: SessionStore;
+
+    loginState: DataState<void> = DataState.init<void>();
+
+    // Form Controller
+    form = new FieldsController();
+
+    // Fields
+    identifierField!: FieldState<string>;
+    passwordField!: FieldState<string>;
+    rememberMe = false;
+
+
+    constructor({ sessionStore, navigate, t }: StaffLoginStoreProps) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
+        this.t = t;
         makeObservable(this, {
-            identifier: observable,
-            password: observable,
             rememberMe: observable,
             loginState: observable.ref,
-            showPassword: observable,
-            setEmail: action,
-            setPassword: action,
             setRememberMe: action,
-            toggleShowPassword: action,
-            goToForgotPassword: action,
         });
+        this.initFields();
+        this.form.captureInitialState();
     }
 
-    setEmail(email: string) {
-        this.identifier = email;
-    }
-
-    setPassword(password: string) {
-        this.password = password;
+    //region Form Initialization and Actions
+    private initFields() {
+        this.identifierField = this.form.field<string>("identifier", "", {
+            validator: buildIdentifierValidator(),
+        });
+        this.passwordField = this.form.field<string>("password", "", {
+            validator: buildLoginPasswordValidator(),
+        });
     }
 
     setRememberMe(rememberMe: boolean) {
         this.rememberMe = rememberMe;
     }
+    //endregion
 
-    toggleShowPassword() {
-        this.showPassword = !this.showPassword;
-    }
+
+
+    // Password visibility is handled by `PasswordFormField` internally.
 
     goToForgotPassword() {
         this.navigate(getForgotPasswordPath());
     }
 
+    validateForm(): boolean {
+        return this.form.validateForm();
+    }
+
+    //region Login Action
     async login() {
+        if (!this.validateForm()) {
+            toast.error(this.t("form_validation_failed_message", { ns: commonNamespace }));
+            return;
+        }
         try {
             runInAction(() => {
                 this.loginState = DataState.loading();
             });
-            const req = new LoginReq({
-                identifier: this.identifier,
-                password: this.password,
+            const req: LoginReq = {
+                identifier: this.identifierField.value,
+                password: this.passwordField.value,
                 facilityId: facilityConfig.facilityId,
                 branchId: facilityConfig.branchId
-            });
+            };
             const result = (await login(req)).getOrThrow();
             this.sessionStore.updateSession({
                 currentUser: result.currentUser,
@@ -82,7 +123,7 @@ export class StaffLoginStore {
                 rememberMe: this.rememberMe
             });
             navigateToAdminHome(this.navigate);
-            toast.success("Login successful");
+            toast.success(this.t("login_success_message", { ns: authCommonsNamespace }));
         }
         catch (error) {
             logger.error("Staff login failed", error);
@@ -95,14 +136,6 @@ export class StaffLoginStore {
             });
         }
     }
+    //endregion
 }
-
-export const StaffLoginContext = createContext<StaffLoginStore | null>(null);
-
-export const useStaffLoginStore = () => {
-    const store = useContext(StaffLoginContext);
-    if (!store) {
-        throw new Error("useStaffLoginStore must be used within a StaffLoginContext.Provider");
-    }
-    return store;
-};
+//endregion

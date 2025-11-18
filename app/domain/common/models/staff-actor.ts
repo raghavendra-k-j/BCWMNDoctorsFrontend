@@ -1,13 +1,12 @@
 import type { JsonObject } from "@/core/types/json";
-import type { StaffId } from "../types/staff-id";
 
 export class StaffActor {
-    id: StaffId;
+    id: string;
     email: string;
     firstName: string;
     lastName: string;
 
-    constructor({ id, email, firstName, lastName }: { id: StaffId; email: string; firstName: string; lastName: string; }) {
+    constructor({ id, email, firstName, lastName }: { id: string; email: string; firstName: string; lastName: string; }) {
         this.id = id;
         this.email = email;
         this.firstName = firstName;
@@ -20,7 +19,7 @@ export class StaffActor {
 
     static fromJson(json: JsonObject): StaffActor {
         return new StaffActor({
-            id: json.id as StaffId,
+            id: json.id as string,
             email: json.email,
             firstName: json.firstName,
             lastName: json.lastName,

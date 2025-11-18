@@ -1,0 +1,35 @@
+{
+  "all_appts_list_page_title": "All Appointments",
+  "my_appts_page_title": "My Appointments",
+
+  "appt_status_filter_heading": "Appointment Status",
+  "appt_status_filter_all": "All Statuses",
+  "appt_payment_status_filter_heading": "Payment Status",
+  "appt_payment_status_filter_all": "All Statuses",
+
+  "appt_list_search_placeholder": "Search appointments by appointment code",
+  "appt_list_col_appt_code": "Appointment Code",
+  "appt_list_col_patient_name": "Patient Name",
+  "appt_list_col_doctor_name": "Doctor Name",
+  "appt_list_col_appt_date": "Date",
+  "appt_list_col_start_time": "Start Time",
+  "appt_list_col_end_time": "End Time",
+  "appt_list_col_date_time": "Date & Time",
+  "appt_list_col_status": "Status",
+  "appt_list_col_payment_status": "Payment Status",
+
+  "appt_list_col_actions": "Actions",
+  "appt_list_action_view": "View",
+  "appt_list_action_delete": "Delete",
+
+  "all_appts_list_no_results_description": "No appointments match your search or filter criteria.",
+  "all_appts_list_no_data_description": "No appointments have been created yet.",
+
+  "btn_new_appt": "New Appointment",
+  "new_appt_page_title": "New Appointment",
+  "appt_created_success_message": "Appointment created successfully",
+  "appt_status_filter_selected_count": "{{count}} Selected",
+  "appt_payment_status_filter_selected_count": "{{count}} Selected",
+  "appt_list_filter_by_appt_date_label": "Appointment Date",
+  "appt_list_filter_by_appt_date_heading": "Appointment Date"
+}

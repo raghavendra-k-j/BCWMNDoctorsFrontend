@@ -1,173 +1,22 @@
-import { Button } from "@/ui/components/button/button";
-import { Checkbox } from "@/ui/components/checkbox/checkbox";
-import { Field, FieldLabel } from "@/ui/components/field/field";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/ui/components/input-group/input-group";
-import { Label } from "@/ui/components/label/label";
 import { getPatientHomePath } from "@/features/shared/utils/auth-nav-util";
-import {
-    validate_login_identifier,
-    validate_login_password,
-} from "@/features/shared/validations/auth-validations";
-import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { patientAuthNamespace, commonNamespace, authCommonsNamespace } from "@/i18n/namespaces";
+import { Button } from "@/ui/components/button/button";
+import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
+import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { ArrowRight } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import React, { useEffect, useRef } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useSessionStore } from "../../session/context";
-import { AuthCard, AuthLayout } from "../layout/auth-layout";
-import { PatientLoginContext, usePatientLoginStore } from "./context";
-import { PatientLoginStore } from "./store";
-
-type LoginFormValues = {
-    identifier: string;
-    password: string;
-    rememberMe: boolean;
-};
-
-function FormContent() {
-    const store = usePatientLoginStore();
-
-    const {
-        register,
-        handleSubmit,
-        control,
-        formState: { errors, isSubmitting },
-    } = useForm<LoginFormValues>({
-        defaultValues: {
-            identifier: store.identifier ?? "",
-            password: "",
-            rememberMe: store.rememberMe ?? false,
-        },
-        mode: "onSubmit",
-        reValidateMode: "onChange",
-    });
-
-    const onSubmit = async (values: LoginFormValues) => {
-        store.setIdentifier(values.identifier);
-        store.setPassword(values.password);
-        store.setRememberMe(values.rememberMe);
-        await store.login();
-    };
-
-    return (
-        <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
-            <Field>
-                <FieldLabel htmlFor="inputEmail" className="font-medium text-default text-sm">
-                    Email
-                </FieldLabel>
-                <InputGroup>
-                    <InputGroupAddon>
-                        <Mail className="w-4 h-4" />
-                    </InputGroupAddon>
-                    <InputGroupInput
-                        id="inputEmail"
-                        autoComplete="username"
-                        placeholder="you@company.com"
-                        type="email"
-                        className="ps-10"
-                        aria-invalid={!!errors.identifier || undefined}
-                        {...register("identifier", { validate: validate_login_identifier })}
-                    />
-                </InputGroup>
-                {errors.identifier && (
-                    <span className="text-xs text-red-600 mt-1">{errors.identifier.message}</span>
-                )}
-            </Field>
-
-            <Field>
-                <FieldLabel htmlFor="inputPassword" className="font-medium text-default text-sm">
-                    Password
-                </FieldLabel>
-                <InputGroup>
-                    <InputGroupAddon>
-                        <Lock className="w-4 h-4" />
-                    </InputGroupAddon>
-                    <InputGroupInput
-                        id="inputPassword"
-                        autoComplete="current-password"
-                        placeholder="Enter your password"
-                        type={store.showPassword ? "text" : "password"}
-                        className="ps-10 pe-12"
-                        aria-invalid={!!errors.password || undefined}
-                        {...register("password", { validate: validate_login_password })}
-                    />
-                    <InputGroupAddon align="inline-end">
-                        <InputGroupButton
-                            type="button"
-                            className="rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                            onClick={() => store.toggleShowPassword()}
-                            aria-label={store.showPassword ? "Hide password" : "Show password"}
-                        >
-                            <Observer>
-                                {() => (store.showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />)}
-                            </Observer>
-                        </InputGroupButton>
-                    </InputGroupAddon>
-                </InputGroup>
-                {errors.password && (
-                    <span className="text-xs text-red-600 mt-1">{errors.password.message}</span>
-                )}
-            </Field>            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <Controller
-                        name="rememberMe"
-                        control={control}
-                        render={({ field }) => (
-                            <Checkbox
-                                id="remember"
-                                checked={!!field.value}
-                                onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-                            />
-                        )}
-                    />
-                    <Label htmlFor="remember" className="text-sm">Remember me</Label>
-                </div>
-
-                <Button
-                    size="sm"
-                    className="shadow-none"
-                    variant="link"
-                    type="button"
-                    onClick={() => store.goToForgotPassword()}
-                >
-                    Forgot password?
-                </Button>
-            </div>
-
-            <Observer>
-                {() => (
-                    <Button
-                        type="submit"
-                        size="lg"
-                        disabled={store.loginState.isLoading || isSubmitting}
-                    >
-                        {store.loginState.isLoading || isSubmitting ? "Logging in…" : "Login"}
-                        <ArrowRight className="w-4 h-4" />
-                    </Button>
-                )}
-            </Observer>
-        </form>
-    );
-}
-
-function LoginCard() {
-    const store = usePatientLoginStore();
-    return (
-        <div className="p-6">
-            <div className="mb-6 text-start">
-                <h1 className="text-xl font-extrabold tracking-tight">Welcome Back, Patient</h1>
-                <p className="text-base text-secondary">Enter your credentials to continue</p>
-            </div>
-            <FormContent />
-        </div>
-    );
-}
-
-
+import { AuthLayout, AuthCard, AuthCardHeader } from "../components/auth-layout";
+import { PatientLoginContext, PatientLoginStore } from "./store";
 
 export default function PatientLoginPage() {
     const storeRef = useRef<PatientLoginStore | null>(null);
     const sessionStore = useSessionStore();
+    const { t } = useTranslation([patientAuthNamespace, authCommonsNamespace, commonNamespace]);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -180,14 +29,76 @@ export default function PatientLoginPage() {
         storeRef.current = new PatientLoginStore({
             sessionStore: sessionStore,
             navigate: navigate,
+            t: t,
         });
     }
+    const store = storeRef.current;
+
+    const onSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await store.login();
+    };
 
     return (
-        <PatientLoginContext.Provider value={storeRef.current}>
+        <PatientLoginContext.Provider value={store}>
             <AuthLayout>
                 <AuthCard>
-                    <LoginCard />
+                    <AuthCardHeader
+                        title={store.t("login_welcome_title", { ns: patientAuthNamespace })}
+                        description={store.t("login_welcome_subtitle", { ns: patientAuthNamespace })}
+                    />
+                    <form className="flex flex-col gap-5" onSubmit={onSubmit}>
+                        <TextFormField
+                            id="input-identifier"
+                            label={store.t("field_identifier_label", { ns: patientAuthNamespace })}
+                            placeholder={store.t("field_identifier_placeholder", { ns: patientAuthNamespace })}
+                            field={store.identifierField}
+                            required
+                        />
+
+                        <PasswordFormField
+                            id="input-password"
+                            label={store.t("field_password_label", { ns: patientAuthNamespace })}
+                            placeholder={store.t("field_password_placeholder", { ns: patientAuthNamespace })}
+                            field={store.passwordField}
+                        />
+
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <Observer>
+                                    {() => (<CheckboxItem
+                                        id="checkbox-remember-me"
+                                        checked={store.rememberMe}
+                                        onCheckedChange={(checked) => store.setRememberMe(!!checked)}
+                                        label={store.t("remember_me", { ns: authCommonsNamespace })}
+                                        tooltip={store.t("tooltip_remember_me", { ns: authCommonsNamespace })}
+                                    />)}
+                                </Observer>
+                            </div>
+                            <Button
+                                size="sm"
+                                className="shadow-none"
+                                variant="link"
+                                type="button"
+                                onClick={() => store.goToForgotPassword()}
+                            >
+                                {store.t("forgot_password", { ns: authCommonsNamespace })}
+                            </Button>
+                        </div>
+
+                        <Observer>
+                            {() => (
+                                <Button
+                                    type="submit"
+                                    size="lg"
+                                    disabled={store.loginState.isLoading}
+                                >
+                                    {store.loginState.isLoading ? store.t("action_login_in_progress", { ns: authCommonsNamespace }) : store.t("action_login", { ns: authCommonsNamespace })}
+                                    <ArrowRight className="w-4 h-4" />
+                                </Button>
+                            )}
+                        </Observer>
+                    </form>
                 </AuthCard>
             </AuthLayout>
         </PatientLoginContext.Provider>

@@ -53,7 +53,7 @@ export class FieldsController {
         this._initialized = true;
     }
 
-    field<T>(name: string, initialValue: T, config: FieldConfig<T>): FieldState<T> {
+    field<T>(name: string, initialValue: T, config: FieldConfig<T> = {}): FieldState<T> {
         const field = new FieldState(initialValue, {
             validator: config.validator
         });

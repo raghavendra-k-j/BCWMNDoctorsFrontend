@@ -18,6 +18,8 @@ import { useStaffDetailsStore } from "../details/context";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { logger } from "@/core/utils/logger";
 import { canEditStaff } from "@/features/shared/permission/staffmgmt";
+import { formatFullName } from "@/core/utils/name";
+import { staffFullName } from "@/domain/usermgmt/models/staff-details";
 
 export function StaffProfileReadView() {
     const store = useStaffDetailsStore();
@@ -39,8 +41,8 @@ function ProfilePictureView() {
     logger.info(staffDetails);
     return (
         <Avatar
-            id={staffDetails.id.toString()}
-            name={staffDetails.fullName}
+            id={staffDetails.staffId}
+            name={staffFullName(staffDetails)}
             imageUrl={staffDetails.profilePictureUrl ? serverFileUrl(staffDetails.profilePictureUrl) : null}
             className="size-60 rounded-lg border-2 border-default object-cover"
             textSizeClass="text-7xl"
@@ -63,7 +65,7 @@ function ProfileHeaderView() {
                     <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                         <div className="flex flex-col">
                             <h1 className="text-xl font-semibold text-default truncate">
-                                {staffDetails.fullName}
+                                {staffFullName(staffDetails)}
                             </h1>
                         </div>
                         <div className="flex flex-wrap gap-2 mt-2 md:mt-0">

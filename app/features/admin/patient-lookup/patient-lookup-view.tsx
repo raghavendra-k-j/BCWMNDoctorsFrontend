@@ -1,7 +1,7 @@
 import { PatientLookupItem } from "@/domain/patientmgmt/models/patient-lookup-item";
 import { calculateAge } from "@/domain/common/utils/calender-util";
 import { EasyAppErrorState } from "@/features/shared/components/states/easy-error-state";
-import { ModelListFooter } from "@/features/shared/components/dialog-list/model-list-footer";
+import { ModelListFooter } from "@/features/shared/components/navigation/admin-model-list-footer";
 import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
 import { Center } from "@/ui/components/center";

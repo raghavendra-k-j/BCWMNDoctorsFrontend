@@ -1,24 +1,26 @@
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
+import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
-import type { QueryPatientsReq } from "@/domain/patientmgmt/models/query-patients-models";
-import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
-import { queryPatients } from "@/domain/patientmgmt/services/patients-service";
-import { DataState } from "@/ui/utils/data-state";
-import { debounce } from "@/features/shared/utils/debounce";
-import { action, makeObservable, observable, runInAction } from "mobx";
-import type { NavigateFunction } from "react-router";
 import type { PatientId } from "@/domain/common/types/patient-id";
+import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
+import type { QueryPatientsReq } from "@/domain/patientmgmt/models/query-patients-models";
+import { queryPatients } from "@/domain/patientmgmt/services/patients-service";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
+import { debounce } from "@/features/shared/utils/debounce";
+import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import type { NavigateFunction } from "react-router";
 
 //region Context and Hook
-export const PatientListPageContext = createContext<PatientListPageStore | null>(null);
+export const PatientListContext = createContext<PatientListPageStore | null>(null);
 
-export const usePatientListPageStore = () => {
-    const store = useContext(PatientListPageContext);
+export const usePatientListStore = () => {
+    const store = useContext(PatientListContext);
     if (!store) {
-        throw new Error("usePatientListPageStore must be used within a PatientListPageContext.Provider");
+        throw new Error("usePatientListStore must be used within a PatientListContext.Provider");
     }
     return store;
 };
@@ -27,32 +29,39 @@ export const usePatientListPageStore = () => {
 //region Types
 type PatientListPageStoreProps = {
     navigate: NavigateFunction;
+    t: TFunction;
 };
 //endregion
 
 //region Store
 export class PatientListPageStore {
+    t: TFunction;
     navigate: NavigateFunction;
     searchQuery: string = "";
-    filterIsActive: boolean | null = true;
+    statusFilter: boolean | null = true;
     currentPage: number = DEFAULT_PAGE_NUMBER;
     pageSize: number = DEFAULT_PAGE_SIZE;
     patientListState: DataState<PagedRes<PatientListItem>> = DataState.init();
+    deactivatingPatient: PatientListItem | null = null;
 
     private debouncedLoadPatients: () => void;
 
-    constructor({ navigate }: PatientListPageStoreProps) {
+    constructor({ t, navigate }: PatientListPageStoreProps) {
+        this.t = t;
         this.navigate = navigate;
         makeObservable(this, {
             searchQuery: observable,
-            filterIsActive: observable,
+            statusFilter: observable,
             currentPage: observable,
             pageSize: observable,
             patientListState: observable.ref,
+            deactivatingPatient: observable.ref,
             changeSearchQuery: action,
-            changeActiveStatus: action,
+            changeStatusFilter: action,
             changePageSize: action,
             changePage: action,
+            setDeactivateModalOpen: action,
+            hasSearchOrFilters: computed,
         });
         this.debouncedLoadPatients = debounce({
             callback: () => this.loadPatientsList(),
@@ -67,34 +76,26 @@ export class PatientListPageStore {
         return this.patientListState.value.content;
     }
 
-    changeSearchQuery(query: string) {
-        runInAction(() => {
-            this.searchQuery = query;
-            this.currentPage = 0;
-        });
-        this.debouncedLoadPatients();
+    get hasSearchOrFilters() {
+        if (this.searchQuery) return true;
+        if (this.statusFilter !== null) return true;
+        return false;
     }
 
-    changeActiveStatus(status: boolean | null) {
-        runInAction(() => {
-            this.filterIsActive = status;
-            this.currentPage = 0;
-        });
-        this.loadPatientsList();
+    changeSearchQuery(query: string) {
+        this.resetPageAndLoad(() => { this.searchQuery = query; this.debouncedLoadPatients(); }, true);
+    }
+
+    changeStatusFilter(status: boolean | null) {
+        this.resetPageAndLoad(() => { this.statusFilter = status; });
     }
 
     changePageSize(pageSize: number) {
-        runInAction(() => {
-            this.pageSize = pageSize;
-            this.currentPage = 0;
-        });
-        this.loadPatientsList();
+        this.resetPageAndLoad(() => { this.pageSize = pageSize; });
     }
 
     changePage(page: number) {
-        runInAction(() => {
-            this.currentPage = page;
-        });
+        this.currentPage = page;
         this.loadPatientsList();
     }
 
@@ -107,7 +108,7 @@ export class PatientListPageStore {
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery || null,
-                isActive: this.filterIsActive,
+                isActive: this.statusFilter,
             };
             const res = (await queryPatients(req)).getOrThrow();
             runInAction(() => {
@@ -122,13 +123,41 @@ export class PatientListPageStore {
         }
     }
 
+    private resetPageAndLoad(callback: () => void, useDebounce: boolean = false) {
+        callback();
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        if (useDebounce) {
+            this.debouncedLoadPatients();
+        }
+        else {
+            this.loadPatientsList();
+        }
+    }
+
     resetAndLoadPatientsList() {
         runInAction(() => {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.searchQuery = '';
-            this.filterIsActive = true;
+            this.statusFilter = true;
         });
         this.loadPatientsList();
+    }
+
+    setDeactivateModalOpen(isOpen: boolean, patient?: PatientListItem) {
+        runInAction(() => {
+            this.deactivatingPatient = isOpen ? patient || null : null;
+        });
+    }
+
+    async deactivatePatient(id: PatientId, reason: string) {
+        try {
+            // TODO: call service to update patient isActive status and set reason
+            return ResEither.data<void, AppError>(undefined);
+        }
+        catch (error) {
+            const appError = AppError.fromAny(error);
+            return ResEither.error<AppError, void>(appError);
+        }
     }
 
     navigateToPatientDetails(id: PatientId): void {

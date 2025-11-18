@@ -5,3 +5,7 @@ export const roleMgmtNamespace = 'rolemgmt';
 export const patientMgmtNamespace = 'patientmgmt';
 export const notificationsNamespace = 'notifications';
 export const patientNamespace = 'patient';
+export const apptMgmtNamespace = 'apptmgmt';
+export const adminAuthNamespace = 'admin-auth';
+export const patientAuthNamespace = 'patient-auth';
+export const authCommonsNamespace = 'auth-commons';

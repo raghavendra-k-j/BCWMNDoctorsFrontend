@@ -1,0 +1,20 @@
+{
+  "action_login": "Login",
+  "action_login_in_progress": "Logging in…",
+  "remember_me": "Remember me",
+  "forgot_password": "Forgot password?",
+  "login_success_message": "Login successful",
+  "tooltip_remember_me": "Stay logged in on this device until you log out",
+  "forgot_password_title": "Forgot Password",
+  "forgot_password_description": "Enter your email to reset your password",
+  "field_email_label": "Email",
+  "field_email_placeholder": "Enter your email address",
+  "send_reset_link": "Send Reset Link",
+  "processing": "Processing...",
+  "back_to_login": "Back to Login",
+  "account_does_not_exist": "This account does not exist",
+  "check_your_email_title": "Check your email",
+  "email_sent_description": "We’ve sent a password reset link to",
+  "email_sent_instructions": "Please check your inbox and follow the instructions to reset your password.",
+  "back": "Back"
+}

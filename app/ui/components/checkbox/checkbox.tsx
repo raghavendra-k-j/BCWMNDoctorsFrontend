@@ -2,9 +2,10 @@
 
 import * as React from "react"
 import { Root, Indicator } from "@radix-ui/react-checkbox"
-import { Check, Minus } from "lucide-react"
+import { Check, Minus, Info } from "lucide-react"
 
 import { cn } from "@/ui/utils/cn"
+import { TooltipView, TooltipContent } from "@/ui/components/tooltip/tooltip"
 
 function Checkbox({
   className,
@@ -51,22 +52,40 @@ function Checkbox({
 function CheckboxItem({
   label,
   className,
+  tooltip,
+  tooltipContentProps,
+  id,
+  checked,
+  defaultChecked,
+  onCheckedChange,
   ...props
-}: React.ComponentProps<typeof Checkbox> & { label: React.ReactNode }) {
+}: React.ComponentProps<typeof Checkbox> & {
+  label: React.ReactNode
+  tooltip?: React.ReactNode
+  tooltipContentProps?: Omit<React.ComponentProps<typeof TooltipContent>, "children">
+}) {
   return (
     <div className={cn("flex items-center space-x-2", className)}>
-      <Checkbox {...props} />
+      <Checkbox id={id} checked={checked} defaultChecked={defaultChecked} onCheckedChange={onCheckedChange} {...props} />
       <label
-        htmlFor={props.id}
+        htmlFor={id}
         className="text-sm font-medium cursor-pointer leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
       >
         {label}
       </label>
+      {tooltip && (
+        <TooltipView
+          trigger={
+            <span className="inline-flex align-middle cursor-pointer ml-1">
+              <Info className="size-3.5 text-secondary" aria-label="Info" />
+            </span>
+          }
+          content={tooltip}
+          contentProps={tooltipContentProps}
+        />
+      )}
     </div>
   )
 }
-
-
-
 
 export { Checkbox, CheckboxItem }

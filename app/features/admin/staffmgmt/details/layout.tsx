@@ -1,11 +1,13 @@
 import type { StaffId } from "@/domain/common/types/staff-id";
+import { staffFullName } from "@/domain/usermgmt/models/staff-details";
+import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsCalendarRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
+import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsCalendarRoute, adminStaffDetailsFeesRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
 import { staffMgmtNamespace } from "@/i18n/namespaces";
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -15,7 +17,6 @@ import { Outlet } from "react-router";
 import { StaffDetailsContext, useStaffDetailsStore } from "./context";
 import { StaffDetailsStore } from "./store";
 import { staffDetailsTabRoute, useStaffIdFromPath } from "./utils";
-import { useSessionStore } from "@/features/session/context";
 
 export default function StaffDetailsLayout() {
     const staffId = useStaffIdFromPath();
@@ -27,44 +28,37 @@ export default function StaffDetailsLayout() {
             sessionStore: sessionStore,
         });
     }
-
-    return (
-        <StaffDetailsContext.Provider value={storeRef.current}>
-            <LayoutInner />
-        </StaffDetailsContext.Provider>
-    );
-}
-
-
-function LayoutInner() {
-    const store = useStaffDetailsStore();
+    const store = storeRef.current;
 
     useEffect(() => {
         if (store.staffDetailsState.isInit) {
-            store.loadUserDetail();
+            store.loadStaffDetails();
         }
     }, []);
 
-    return (<Observer>
-        {() => {
-            const MainComponent = store.staffDetailsState.isLoaded ? AdminFixedMain : AdminScrollableMain;
-            let content: ReactNode;
-            if (store.staffDetailsState.isLoaded) {
-                content = <><Header /><Outlet /></>;
-            } else if (store.staffDetailsState.isError) {
-                const appError = store.staffDetailsState.error;
-                content = <AdminPageError
-                    appError={appError}
-                    onRetry={() => store.loadUserDetail()}
-                />;
-            } else {
-                content = <AdminPageLoader />;
-            }
-            return <MainComponent>{content}</MainComponent>;
-        }}
-    </Observer>);
+    return (
+        <StaffDetailsContext.Provider value={store}>
+            <Observer>
+                {() => {
+                    const MainComponent = store.staffDetailsState.isLoaded ? AdminFixedMain : AdminScrollableMain;
+                    let content: ReactNode;
+                    if (store.staffDetailsState.isLoaded) {
+                        content = <><Header /><Outlet /></>;
+                    } else if (store.staffDetailsState.isError) {
+                        const appError = store.staffDetailsState.error;
+                        content = <AdminPageError
+                            appError={appError}
+                            onRetry={() => store.loadStaffDetails()}
+                        />;
+                    } else {
+                        content = <AdminPageLoader />;
+                    }
+                    return <MainComponent>{content}</MainComponent>;
+                }}
+            </Observer>
+        </StaffDetailsContext.Provider>
+    );
 }
-
 
 
 export function Header() {
@@ -82,7 +76,7 @@ export function Header() {
                 />
                 <AdminPageCrumbSeparator />
                 <AdminPageCrumb
-                    title={staffDetails.fullName}
+                    title={staffFullName(staffDetails)}
                     variant="active"
                 />
             </AdminTitleGroup>
@@ -119,6 +113,11 @@ function NavigationSection() {
                         to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
                         {t('staff_details_tab_calendar')}
                     </AdminNavTabsTrigger>
+
+                    {/* <AdminNavTabsTrigger
+                        to={staffDetailsTabRoute(adminStaffDetailsFeesRoute, store.staffId)}>
+                        {t('staff_details_tab_fee_details')}
+                    </AdminNavTabsTrigger> */}
                 </>)}
 
             </AdminNavTabsList>

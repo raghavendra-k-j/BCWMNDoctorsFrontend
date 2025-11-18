@@ -1,1 +1,1 @@
-export type StaffId = number;
+export type StaffId = string;

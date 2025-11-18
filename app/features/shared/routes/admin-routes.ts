@@ -10,6 +10,7 @@ export const adminStaffDetailsProfileRoute = "/admin/staffs/:staffId/profile";
 export const adminStaffDetailsAvailabilityRoute = "/admin/staffs/:staffId/availability";
 export const adminStaffDetailsUnavailabilityRoute = "/admin/staffs/:staffId/unavailability";
 export const adminStaffDetailsCalendarRoute = "/admin/staffs/:staffId/calendar";
+export const adminStaffDetailsFeesRoute = "/admin/staffs/:staffId/fees";
 export const adminCreateStaffRoute = "/admin/staffs/new";
 export const adminCreateDoctorRoute = "/admin/doctors/new";
 
@@ -28,7 +29,7 @@ export const adminSettingsNotificationSettingsSMSRoute = "/admin/notification-se
 export const adminSettingsNotificationSettingsWhatsappRoute = "/admin/notification-settings/whatsapp";
 
 export const adminAppointmentsListRoute = "/admin/appointments";
-export const adminAppointmentDetailsRoute = "/admin/appointments/:appointmentId";
+export const adminAppointmentDetailsRoute = "/admin/appointments/:apptId";
 export const adminAppointmentDetailsOverviewRoute = "/admin/appointments/:appointmentId/overview";
 export const adminAppointmentDetailsPaymentsRoute = "/admin/appointments/:appointmentId/payments";
 export const adminAppointmentDetailsNotificationsRoute = "/admin/appointments/:appointmentId/notifications";
@@ -37,6 +38,11 @@ export const adminNewAppointmentRoute = "/admin/new-appointment";
 export const adminPatientsListRoute = "/admin/patients";
 export const adminNewPatientRoute = "/admin/new-patient";
 export const adminUpsertPatientRoute = "/admin/:patientId/profile";
+
+export const adminPatientDetailsRoute = "/admin/patients/:patientId";
+export const adminPatientDetailsOverviewRoute = "/admin/patients/:patientId/overview";
+export const adminPatientDetailsMedicalHistoryRoute = "/admin/patients/:patientId/medical-history";
+export const adminPatientDetailsVisitRoute = "/admin/patients/:patientId/visit";
 
 export const adminMyAppointmentsRoute = "/admin/my-appointments";
 

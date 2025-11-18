@@ -19,7 +19,7 @@ import { AdminLayoutContext, useAdminLayoutStore } from "./context";
 import { AdminMenuList } from "./menu";
 import { AdminLayoutStore } from "./store";
 import styles from "./styles.module.css";
-import Page from "@/features/lock/page";
+import Page from "@/features/admin-shell/layout/lock";
 
 
 function AdminAppBar() {

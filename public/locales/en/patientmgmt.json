@@ -55,7 +55,6 @@
 
   "field_emergency_contact_phone_label": "Emergency Contact Mobile Number",
   "field_emergency_contact_phone_placeholder": "10-digit mobile number",
-  
   "woman_profile_page_title": "Woman Profile",
   "medical_record_overview": "Medical record overview",
   "unable_to_load_profile": "Unable to Load Profile",
@@ -77,6 +76,18 @@
   "woman_all_risks_label": "Woman All Risks",
   "comments_label": "Comments",
   "field_address_label": "Address",
-  "woman_id_label": "Woman ID"
+  "woman_id_label": "Woman ID",
 
+  "patients_list_page_search_placeholder": "Search patients...",
+  "patients_list_btn_create": "New Patient",
+  "patients_list_column_name": "Name",
+  "patients_list_column_hospital_no": "Hospital Number",
+  "patients_list_column_phone": "Phone",
+  "patients_list_column_email": "Email",
+  "patients_list_column_dob": "Date of Birth",
+  "patients_list_column_age": "Age",
+  "patients_list_column_status": "Status",
+  "patients_list_column_created_date": "Created Date"
+  ,
+  "patients_list_no_patients_found": "No patients found"
 }

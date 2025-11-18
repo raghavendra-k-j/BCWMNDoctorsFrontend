@@ -1,17 +1,13 @@
+import { required } from "@/core/validation/common";
+import { after, past, validDate } from "@/core/validation/date";
 import { max, min } from "@/core/validation/string";
 import { composeRules, type Rule } from "@/core/validation/validator";
 import {
+    EMERGENCY_CONTACT_RELATION_MAX_LENGTH,
+    EMERGENCY_CONTACT_RELATION_MIN_LENGTH,
     PATIENT_HOSPITAL_NO_MAX_LENGTH,
     PATIENT_HOSPITAL_NO_MIN_LENGTH
 } from "../common/const/patient-const";
-import { required } from "@/core/validation/common";
-import { after, past, validDate } from "@/core/validation/date";
-
-export function buildPatientNameValidator() {
-    return composeRules([
-
-    ]);
-}
 
 export function buildHospitalNoValidator() {
     return composeRules([
@@ -42,11 +38,9 @@ export function buildPatientDobValidator({
     return composeRules<Date | null | undefined>(rules);
 }
 
-
-export function buildEmergencyContactNameValidator() {
-    return composeRules([]);
-}
-
 export function buildEmergencyContactRelationValidator() {
-    return composeRules([]);
+    return composeRules([
+        min(EMERGENCY_CONTACT_RELATION_MIN_LENGTH, "Minimum {{min}} characters required."),
+        max(EMERGENCY_CONTACT_RELATION_MAX_LENGTH, "Maximum {{max}} characters allowed.")
+    ]);
 }

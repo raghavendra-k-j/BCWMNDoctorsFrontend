@@ -1,6 +1,5 @@
 import { useRef } from "react";
-import { StaffCalendarContext } from "./context";
-import { StaffCalendarStore } from "./store";
+import { StaffCalendarContext, StaffCalendarStore } from "./store";
 import { Center } from "@/ui/components/center";
 
 export default function StaffCalendarView() {
@@ -9,6 +8,7 @@ export default function StaffCalendarView() {
     if (!storeRef.current) {
         storeRef.current = new StaffCalendarStore();
     }
+    const store = storeRef.current;
 
     return (
         <StaffCalendarContext.Provider value={storeRef.current}>

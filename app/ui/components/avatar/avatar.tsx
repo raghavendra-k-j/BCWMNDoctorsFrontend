@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { cn } from "@/ui/utils/cn";
 
 interface AvatarProps {
@@ -32,48 +33,62 @@ function hashString(str: string): number {
     for (let i = 0; i < str.length; i++) {
         const char = str.charCodeAt(i);
         hash = ((hash << 5) - hash) + char;
-        hash = hash & hash; // Convert to 32bit integer
+        hash = hash & hash;
     }
     return Math.abs(hash);
 }
 
 function getInitials(name: string): string {
-    const parts = name.trim().split(/\s+/);
-    if (parts.length === 1) {
-        return parts[0][0].toUpperCase();
-    }
-    return parts[0][0].toUpperCase();
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "";
+    if (parts.length === 1) return parts[0][0].toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-export function Avatar({ id, name, imageUrl, sizeClass = "w-8 h-8", textSizeClass = "text-sm", className }: AvatarProps) {
-    if (imageUrl) {
+export function Avatar({
+    id,
+    name,
+    imageUrl,
+    sizeClass = "w-8 h-8",
+    textSizeClass = "text-sm",
+    className,
+}: AvatarProps) {
+    const [imgFailed, setImgFailed] = useState(false);
+    const shouldShowImage = !!imageUrl && !imgFailed;
+
+    useEffect(() => {
+        setImgFailed(false);
+    }, [imageUrl, id]);
+
+    const hash = hashString(String(id));
+    const { bg, text } = colorOptions[hash % colorOptions.length];
+    const initials = name ? getInitials(name) : String(id).slice(0, 1).toUpperCase();
+
+    if (!shouldShowImage) {
         return (
-            <img
-                src={imageUrl}
-                alt={`${id} avatar`}
-                className={cn("rounded-full object-cover", sizeClass, className)}
-            />
+            <div
+                className={cn(
+                    "flex items-center justify-center rounded-full font-semibold select-none",
+                    sizeClass,
+                    bg,
+                    text,
+                    textSizeClass,
+                    className
+                )}
+                aria-hidden="true"
+            >
+                {initials}
+            </div>
         );
     }
 
-    const hash = hashString(id);
-    const colorIndex = hash % colorOptions.length;
-    const { bg, text } = colorOptions[colorIndex];
-
-    const initials = name ? getInitials(name) : id.slice(0, 1).toUpperCase();
-
     return (
-        <div
-            className={cn(
-                "flex items-center justify-center rounded-full font-semibold",
-                sizeClass,
-                bg,
-                text,
-                textSizeClass,
-                className
-            )}
-        >
-            {initials}
-        </div>
+        <img
+            src={imageUrl as string}
+            alt={name ? `${name} avatar` : `${id} avatar`}
+            className={cn("rounded-full object-cover", sizeClass, className)}
+            onError={() => setImgFailed(true)}
+            onLoad={() => setImgFailed(false)}
+        />
     );
 }

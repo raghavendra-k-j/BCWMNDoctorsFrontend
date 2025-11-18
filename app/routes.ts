@@ -1,4 +1,5 @@
 import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
+import { adminAppointmentRoutes } from "./routes/appt-routes";
 
 // Site routes
 const siteRoutes = [
@@ -16,6 +17,7 @@ const authRoutes = [
     route("change-Password", "./features/auth/change-password/page.tsx")
 ];
 
+
 // Patient routes
 const patientRoutes = [
     route("patient", "./features/patient-shell/shell.tsx", [
@@ -27,6 +29,7 @@ const patientRoutes = [
         route("lab-records", "./features/patient/lab-records/page.tsx"),
         //route("upload-report", "./features/patient/uploadreports/page.tsx")
          route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
+        route("me", "./features/patient/my-profile/page.tsx"),
     ])
 ];
 // Admin routes - split into manageable sections
@@ -70,6 +73,7 @@ const adminStaffManagementRoutes = [
             route("availability", "./features/admin/staffmgmt/availability/view.tsx", { id: "staff-availability" }),
             route("unavailability", "./features/admin/staffmgmt/unavailability/view.tsx", { id: "staff-unavailability" }),
             route("calendar", "./features/admin/staffmgmt/calendar/view.tsx", { id: "staff-calendar" }),
+            route("fees", "./features/admin/staffmgmt/details/doctor-fee/page.tsx", { id: "staff-fees" }),
         ]),
     ]),
 
@@ -100,14 +104,14 @@ const adminPatientRoutes = [
         id: "new-patient"
     }),
 
-    route("patients", "./features/admin/patient-list/page.tsx"),
+    // route("patients", "./features/admin/patient-list/page.tsx"),
     // route("new-patient", "./features/admin/new-patient/page.tsx"),
 
     //-- for lock screen
-    route("lock", "./features//lock/page.tsx"),
+    // route("lock", "./features//lock/page.tsx"),
 
     route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
-        // index("./features/admin/patient-detail/profile/redirect-patient.tsx"),
+        index("./features/admin/patientmgmt/details/redirect.tsx", { id: "patient-details-index" }),
         route(
             "overview",
             "./features/admin/patient-detail/profile/overview/overviewstep.tsx"
@@ -133,20 +137,6 @@ const adminPatientRoutes = [
 ];
 
 
-const adminAppointmentRoutes = [
-    route("myappointments", "./features/admin/my-appointments/page.tsx"),
-    route("new-appointment", "./features/admin/appointment-details/create/page.tsx"),
-    route("appointments", "./features/admin/appointments-shell/shell.tsx", [
-        index("./features/admin/appointments-list/page.tsx"),
-        route(":appointmentId", "./features/admin/appointment-details/layout.tsx", [
-            index("./features/admin/appointment-details/redirect.tsx"),
-            route("overview", "./features/admin/appointment-details/overview/view.tsx"),
-            route("payments", "./features/admin/appointment-details/payments/view.tsx"),
-            route("notifications", "./features/admin/appointment-details/notifications/view.tsx"),
-        ]),
-    ]),
-
-];
 
 const adminNotificationRoutes = [
     route("notification-settings/email/configuration", "./features/admin/email-config-settings/page.tsx"),
