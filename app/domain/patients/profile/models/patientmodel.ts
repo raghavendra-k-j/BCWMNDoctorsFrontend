@@ -35,4 +35,9 @@ export interface WomanRegistration {
   consultantIncharge?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+    // ✅ NEW MEDICAL HISTORY FIELDS
+  pastHistory?: string | null;
+  personalHistory?: string | null;
+  familyHistory?: string | null;
+  presentMedication?: string | null;
 }

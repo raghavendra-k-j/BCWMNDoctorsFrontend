@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Observer } from "mobx-react-lite";
 import { Icon } from "@iconify/react";
 import { WomanProfileStore } from "./store";
@@ -8,15 +8,36 @@ import { WomanProfileContext } from "./context";
 import { useTranslation } from "react-i18next";
 import { patientMgmtNamespace } from "@/i18n/namespaces";
 
+import {
+  AdminTabbedPageHeaderBar,
+} from "@/features/shared/components/admin-containers/admin-page-header-container";
+import {
+  AdminPageCrumb,
+  AdminPageCrumbSeparator,
+} from "@/features/shared/components/admin-containers/admin-page-title";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/ui/components/tabs";
+import { UserRoundCog } from "lucide-react";
+
 export default function WomanProfilePage() {
   const storeRef = useRef<WomanProfileStore | null>(null);
   if (!storeRef.current) storeRef.current = new WomanProfileStore();
   const store = storeRef.current;
   const { t } = useTranslation(patientMgmtNamespace);
 
+  const [activeTab, setActiveTab] = useState("profile");
+
   useEffect(() => {
     store.fetchWomanProfile("sarah.johnson@example.com");
   }, [store]);
+
+  const tabs = [
+    { name: "Profile", key: "profile" },
+    { name: "Medical History", key: "medical-history" },
+  ];
 
   return (
     <WomanProfileContext.Provider value={storeRef.current}>
@@ -38,9 +59,16 @@ export default function WomanProfilePage() {
             return (
               <div className="min-h-screen bg-slate-50 flex justify-center items-center">
                 <div className="text-center text-red-600 bg-red-50 p-6 rounded-lg border border-red-100 max-w-md">
-                  <Icon icon="mdi:alert-circle-outline" className="text-2xl mb-3 mx-auto" />
-                  <h3 className="font-semibold text-lg mb-1">{t("unable_to_load_profile")}</h3>
-                  <p className="text-sm">{store.error || t("data_not_available")}</p>
+                  <Icon
+                    icon="mdi:alert-circle-outline"
+                    className="text-2xl mb-3 mx-auto"
+                  />
+                  <h3 className="font-semibold text-lg mb-1">
+                    {t("unable_to_load_profile")}
+                  </h3>
+                  <p className="text-sm">
+                    {store.error || t("data_not_available")}
+                  </p>
                 </div>
               </div>
             );
@@ -49,10 +77,20 @@ export default function WomanProfilePage() {
           const formattedDOB = w.dob ? formatDate(new Date(w.dob)) : "-";
           const age = w.dob ? calculateAge(w.dob) : w.age ?? "-";
 
-          const InfoItem = ({ label, value }: { label: string; value: string | React.ReactNode }) => (
+          const InfoItem = ({
+            label,
+            value,
+          }: {
+            label: string;
+            value: string | React.ReactNode;
+          }) => (
             <div className="flex flex-col">
-              <span className="text-xs text-slate-500 font-medium uppercase">{label}</span>
-              <span className="text-sm text-slate-900 font-semibold">{value || "-"}</span>
+              <span className="text-xs text-slate-500 font-medium uppercase">
+                {label}
+              </span>
+              <span className="text-sm text-slate-900 font-semibold">
+                {value || "-"}
+              </span>
             </div>
           );
 
@@ -67,7 +105,12 @@ export default function WomanProfilePage() {
           }) => (
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
               <div className="flex items-center gap-2 mb-3">
-                {icon && <Icon icon={icon} className="text-slate-600 text-base" />}
+                {icon && (
+                  <Icon
+                    icon={icon}
+                    className="text-slate-600 text-base"
+                  />
+                )}
                 <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wide">
                   {title}
                 </h3>
@@ -76,89 +119,276 @@ export default function WomanProfilePage() {
             </div>
           );
 
+          // -------------------------------
+          // PROFILE TAB CONTENT
+          // -------------------------------
+          const ProfileContent = () => (
+            <>
+              {/* Top Summary Card */}
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8 flex flex-col md:flex-row items-center gap-6">
+                <div className="flex-shrink-0">
+                  <div className="w-24 h-24 rounded-full bg-slate-200 overflow-hidden flex items-center justify-center">
+                    {w.photoUrl ? (
+                      <img
+                        src={w.photoUrl}
+                        alt={w.womanName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-lg font-semibold text-slate-700">
+                        {w.womanName
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-4">
+                  <InfoItem
+                    label={t("field_patient_name_label")}
+                    value={w.womanName}
+                  />
+                  <InfoItem
+                    label={t("patients_list_column_age")}
+                    value={`${age} ${t("years_abbr")}`}
+                  />
+                  <InfoItem
+                    label={t("field_hospital_number_label")}
+                    value={w.hospitalNo || "-"}
+                  />
+                  <InfoItem
+                    label={t("field_dob_label")}
+                    value={formattedDOB}
+                  />
+                  <InfoItem
+                    label={t("height_label")}
+                    value={w.height ? `${w.height} cm` : "-"}
+                  />
+                  <InfoItem
+                    label={t("weight_label")}
+                    value={w.weight ? `${w.weight} kg` : "-"}
+                  />
+                  <InfoItem
+                    label={t("blood_group_label")}
+                    value={w.bloodGroup || "-"}
+                  />
+                  <InfoItem
+                    label={t("occupation_label")}
+                    value={w.occupation || "-"}
+                  />
+                </div>
+              </div>
+
+              {/* Bottom Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card
+                  title={t("contact_info_title")}
+                  icon="mdi:card-account-phone"
+                >
+                  <div className="space-y-2">
+                    <InfoItem
+                      label={t("field_phone_label")}
+                      value={w.phonePrimary || "-"}
+                    />
+                    <InfoItem
+                      label={t("field_whatsapp_label")}
+                      value={w.whatsappNo || "-"}
+                    />
+                    <InfoItem
+                      label={t("field_email_label")}
+                      value={w.email || "-"}
+                    />
+                    <InfoItem
+                      label={t("field_address_label")}
+                      value={
+                        [
+                          w.addressLine1,
+                          w.addressLine2,
+                          w.city,
+                          w.state,
+                          w.country,
+                        ]
+                          .filter(Boolean)
+                          .join(", ") || "-"
+                      }
+                    />
+                  </div>
+                </Card>
+
+                <Card
+                  title={t("husband_info_title")}
+                  icon="mdi:account-male"
+                >
+                  <div className="space-y-2">
+                    <InfoItem
+                      label={t("field_patient_name_label")}
+                      value={w.husbandName || "-"}
+                    />
+                    <InfoItem
+                      label={t("occupation_label")}
+                      value={w.husbandOccupation || "-"}
+                    />
+                    <InfoItem
+                      label={t("blood_group_label")}
+                      value={w.husbandBloodGroup || "-"}
+                    />
+                  </div>
+                </Card>
+
+                <Card
+                  title={t("medical_info_title")}
+                  icon="mdi:medical-bag"
+                >
+                  <div className="space-y-2">
+                    <InfoItem
+                      label={t("pregnancy_status_label")}
+                      value={w.pregnancyStatus || "-"}
+                    />
+                    <InfoItem
+                      label={t("allergies_label")}
+                      value={
+                        w.allergies || t("no_known_allergies")
+                      }
+                    />
+                    <InfoItem
+                      label={t("plan_of_management_label")}
+                      value={w.planOfManagement || "-"}
+                    />
+                  </div>
+                </Card>
+
+                <Card
+                  title={t("risk_factors_title")}
+                  icon="mdi:alert"
+                >
+                  <div className="space-y-2">
+                    <InfoItem
+                      label={t("registered_risk_factors_label")}
+                      value={w.regRiskFactors || "-"}
+                    />
+                    <InfoItem
+                      label={t("woman_all_risks_label")}
+                      value={w.womanAllRisks || "-"}
+                    />
+                    <InfoItem
+                      label={t("comments_label")}
+                      value={w.basicComments || "-"}
+                    />
+                  </div>
+                </Card>
+
+                <Card
+                  title={t("emergency_contact_title")}
+                  icon="mdi:card-account-phone"
+                >
+                  <div className="space-y-2">
+                    <InfoItem
+                      label={t("field_emergency_contact_name_label")}
+                      value={w.emergencyContactName || "-"}
+                    />
+                    <InfoItem
+                      label={t("field_emergency_contact_phone_label")}
+                      value={w.emergencyContactNo || "-"}
+                    />
+                    <InfoItem
+                      label={t("field_emergency_contact_relation_label")}
+                      value={w.emergencyRelationship || "-"}
+                    />
+                  </div>
+                </Card>
+              </div>
+            </>
+          );
+
+          // -------------------------------
+          // MEDICAL HISTORY TAB CONTENT
+          // -------------------------------
+          const MedicalHistoryContent = () => (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    {/* Past History */}
+    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+      <h3 className="text-base font-semibold text-slate-900 mb-2">
+        Past History
+      </h3>
+      <div className="min-h-[120px] text-sm text-slate-700 whitespace-pre-line">
+        {w.pastHistory || "No past history available"}
+      </div>
+    </div>
+
+    {/* Personal History */}
+    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+      <h3 className="text-base font-semibold text-slate-900 mb-2">
+        Personal History
+      </h3>
+      <div className="min-h-[120px] text-sm text-slate-700 whitespace-pre-line">
+        {w.personalHistory || "No personal history available"}
+      </div>
+    </div>
+
+    {/* Family History */}
+    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+      <h3 className="text-base font-semibold text-slate-900 mb-2">
+        Family History
+      </h3>
+      <div className="min-h-[120px] text-sm text-slate-700 whitespace-pre-line">
+        {w.familyHistory || "No family history available"}
+      </div>
+    </div>
+
+    {/* Present Medication */}
+    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+      <h3 className="text-base font-semibold text-slate-900 mb-2">
+        Present Medication
+      </h3>
+      <div className="min-h-[120px] text-sm text-slate-700 whitespace-pre-line">
+        {w.presentMedication || "No current medication information"}
+      </div>
+    </div>
+
+  </div>
+);
+
+
+          // ---------------------------------------
+          // FINAL UI — MATCHES PatientDetailShell UI
+          // ---------------------------------------
           return (
-            <div className="h-full w-full bg-slate-50 font-inter flex flex-col">
+            <div className="w-full h-full bg-slate-50 flex flex-col">
+              
+                {/* <div className="flex items-center gap-3">
+                  <AdminPageCrumb
+                    title="Woman Details"
+                    variant="inactive"
+                    icon={UserRoundCog}
+                  />
+                  <AdminPageCrumbSeparator />
+                  <AdminPageCrumb
+                    title={w.womanName}
+                    variant="active"
+                  />
+                </div> */}
+
+                <Tabs value={activeTab} onValueChange={setActiveTab}>
+                  <TabsList>
+                    {tabs.map((tab) => (
+                      <TabsTrigger
+                        key={tab.key}
+                        value={tab.key}
+                      >
+                        {tab.name}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </Tabs>
+             
+
               <main className="flex-1 overflow-y-auto scroll-smooth overscroll-contain">
                 <div className="max-w-6xl mx-auto px-4 py-8">
-                  {/* Header */}
-  
-
-                  {/* Top Summary Card */}
-                  <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8 flex flex-col md:flex-row items-center gap-6">
-                    <div className="flex-shrink-0">
-                      <div className="w-24 h-24 rounded-full bg-slate-200 overflow-hidden flex items-center justify-center">
-                        {w.photoUrl ? (
-                          <img src={w.photoUrl} alt={w.womanName} className="w-full h-full object-cover" />
-                        ) : (
-                          <span className="text-lg font-semibold text-slate-700">
-                            {w.womanName.split(" ").map((n) => n[0]).join("")}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-4">
-                      <InfoItem label={t("field_patient_name_label")} value={w.womanName} />
-                      <InfoItem label={t("patients_list_column_age")} value={`${age} ${t("years_abbr")}`} />
-                      <InfoItem label={t("field_hospital_number_label")} value={w.hospitalNo || "-"} />
-                      <InfoItem label={t("field_dob_label")} value={formattedDOB} />
-                       <InfoItem label={t("height_label")} value={w.height ? `${w.height} cm` : "-"} />
-  <InfoItem label={t("weight_label")} value={w.weight ? `${w.weight} kg` : "-"} />
-                      <InfoItem label={t("blood_group_label")} value={w.bloodGroup || "-"} />
-                      <InfoItem label={t("occupation_label")} value={w.occupation || "-"} />
-                    </div>
-                  </div>
-
-                  {/* Bottom Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Card title={t("contact_info_title")} icon="mdi:card-account-phone">
-                      <div className="space-y-2">
-                        <InfoItem label={t("field_phone_label")} value={w.phonePrimary || "-"} />
-                        <InfoItem label={t("field_whatsapp_label")} value={w.whatsappNo || "-"} />
-                        <InfoItem label={t("field_email_label")} value={w.email || "-"} />
-                        <InfoItem
-                          label={t("field_address_label")}
-                          value={
-                            [w.addressLine1, w.addressLine2, w.city, w.state, w.country]
-                              .filter(Boolean)
-                              .join(", ") || "-"
-                          }
-                        />
-                      </div>
-                    </Card>
-
-                    <Card title={t("husband_info_title")} icon="mdi:account-male">
-                      <div className="space-y-2">
-                        <InfoItem label={t("field_patient_name_label")} value={w.husbandName || "-"} />
-                        <InfoItem label={t("occupation_label")} value={w.husbandOccupation || "-"} />
-                        <InfoItem label={t("blood_group_label")} value={w.husbandBloodGroup || "-"} />
-                      </div>
-                    </Card>
-
-                    <Card title={t("medical_info_title")} icon="mdi:medical-bag">
-                      <div className="space-y-2">
-                        <InfoItem label={t("pregnancy_status_label")} value={w.pregnancyStatus || "-"} />
-                        <InfoItem label={t("allergies_label")} value={w.allergies || t("no_known_allergies")} />
-                        <InfoItem label={t("plan_of_management_label")} value={w.planOfManagement || "-"} />
-                      </div>
-                    </Card>
-
-                    <Card title={t("risk_factors_title")} icon="mdi:alert">
-                      <div className="space-y-2">
-                        <InfoItem label={t("registered_risk_factors_label")} value={w.regRiskFactors || "-"} />
-                        <InfoItem label={t("woman_all_risks_label")} value={w.womanAllRisks || "-"} />
-                        <InfoItem label={t("comments_label")} value={w.basicComments || "-"} />
-                      </div>
-                    </Card>
-
-                    <Card title={t("emergency_contact_title")} icon="mdi:card-account-phone">
-                      <div className="space-y-2">
-                        <InfoItem label={t("field_emergency_contact_name_label")} value={w.emergencyContactName || "-"} />
-                        <InfoItem label={t("field_emergency_contact_phone_label")} value={w.emergencyContactNo || "-"} />
-                        <InfoItem label={t("field_emergency_contact_relation_label")} value={w.emergencyRelationship || "-"} />
-                      </div>
-                    </Card>
-                  </div>
+                  {activeTab === "profile" && <ProfileContent />}
+                  {activeTab === "medical-history" && <MedicalHistoryContent />}
                 </div>
               </main>
             </div>

@@ -9,12 +9,21 @@ export class WomanProfileStore {
   woman: WomanRegistration | null = null;
   profileState = DataState.init<WomanRegistration>();
 
+  // ✅ NEW: Track which tab is active
+  activeTab: "overview" | "medical" | "visit" = "overview";
+
   constructor() {
     makeObservable(this, {
       woman: observable,
       profileState: observable,
+      activeTab: observable,
       fetchWomanProfile: action,
+      setTab: action,
     });
+  }
+
+  setTab(tab: "overview" | "medical" | "visit") {
+    this.activeTab = tab;
   }
 
   async fetchWomanProfile(email: string) {
@@ -30,10 +39,10 @@ export class WomanProfileStore {
         this.profileState = DataState.data(data);
       });
 
-      logger.info("✅ Woman profile loaded successfully", { email });
+      logger.info("Woman profile loaded successfully", { email });
     } catch (error) {
       const appError = AppError.fromAny(error);
-      logger.error("❌ Failed to load woman profile", error);
+      logger.error("Failed to load woman profile", error);
 
       runInAction(() => {
         this.profileState = DataState.error(appError);
