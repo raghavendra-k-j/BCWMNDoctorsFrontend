@@ -1,7 +1,7 @@
 export interface WomanRegistration {
   womanId: string;
   womanName: string;
-  photoUrl?: string | null; // ✅ allow null
+  photoUrl?: string | null;
   hospitalNo?: string | null;
   dob?: string | null;
   age?: number | null;
@@ -26,8 +26,8 @@ export interface WomanRegistration {
   emergencyRelationship?: string | null;
   allergies?: string | null;
   regRiskFactors?: string | null;
-  height?: number | null;   // in cm
-  weight?: number | null;   // in kg
+  height?: number | null;
+  weight?: number | null;
   womanAllRisks?: string | null;
   planOfManagement?: string | null;
   pregnancyStatus?: number | null;
@@ -35,9 +35,20 @@ export interface WomanRegistration {
   consultantIncharge?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
-    // ✅ NEW MEDICAL HISTORY FIELDS
-  pastHistory?: string | null;
-  personalHistory?: string | null;
-  familyHistory?: string | null;
-  presentMedication?: string | null;
+}
+
+// ✅ NEW: Separate interface for Medical History
+export interface MedicalHistory {
+  id: number;
+  medWomanid: string;
+  medPasthistory: string | null;
+  medPersonalhistory: string | null;
+  medFamilyhistory: string | null;
+  medPresentmedication: string | null;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: number;
+  updatedBy: number;
+  facilityId: number;
+  branchId: number;
 }

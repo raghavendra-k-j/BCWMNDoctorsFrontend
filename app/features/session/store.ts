@@ -2,6 +2,8 @@ import { clearSavedAuthDetails } from "@/domain/auth/services/auth-service";
 import type { AuthToken } from "@/domain/common/models/auth-token";
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
+import { PatientUser } from "@/domain/common/models/patient-user";
+import { UserType } from "@/domain/common/models/user-type";
 import { addAuthInterceptor } from "@/infra/api/api";
 import { action, makeObservable, observable } from "mobx";
 
@@ -27,6 +29,15 @@ export class SessionStore {
 
     get currentUser(): CurrentUser {
         return this._currentUser!;
+    }
+
+    get patientUser(): PatientUser{
+         //return this.currentUser as PatientUser;
+        return new PatientUser({
+        id: 1,
+        userType: UserType.PATIENT,
+        fullName: "Prem Kumari",
+    });
     }
 
     get adminUser(): CurrentStaffUser {
