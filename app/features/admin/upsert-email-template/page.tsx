@@ -13,7 +13,7 @@ import { SelectField } from "@/ui/components/select-field";
 import { Spinner } from "@/ui/components/spinner";
 import { TextField } from "@/ui/components/text-field";
 import { Textarea } from "@/ui/components/textarea";
-import { RichTextEditor } from "@/ui/components/html-editor/RichTextEditor";
+import { RichTextEditor } from "@/ui/components/html-editor/rich-text-editor";
 import { Mail, Eye } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useRef, useState } from "react";

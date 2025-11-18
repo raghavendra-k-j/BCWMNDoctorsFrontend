@@ -20,7 +20,7 @@ import type {
   NotificationUseCaseItem,
   NotificationMediumType,
 } from "@/domain/notification-list/models/notification-medium-model";
-import AddNotificationUseCase from "./AddNotificationUseCase";
+import AddNotificationUseCase from "./add-notification-usecase";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
 
 const ALL_MEDIUMS: NotificationMediumType[] = ["email", "sms", "whatsapp", "inAppPush"];

@@ -17,7 +17,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/ui/components/popover/popover"
+} from "@/ui/components/popover/popover-view"
 
 export interface ComboboxOption {
   value: string

@@ -3,7 +3,7 @@ import { ResEither } from "@/core/utils/res-either";
 import { PageInfo } from "@/domain/common/models/page-info";
 import type { PatientProfileNumber } from "../models/patient-profile-model";
 import { PatientProfileListItem } from "../models/patient-profile-model";
-import { PatientProfileDetail } from "../models/PatientProfileDetail";
+import { PatientProfileDetail } from "../models/patient-profile-details";
 
 // -----------------------------
 // Request / Response Interfaces
