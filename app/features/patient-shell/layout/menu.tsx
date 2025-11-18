@@ -2,6 +2,8 @@
 import { NavLink } from "react-router";
 import { Calendar, Home, User, Stethoscope, FlaskConical } from "lucide-react";
 import clsx from "clsx";
+//D:\Users\Sentiacare\Projects\appointments_table_modifications\clinicmgmt_react_frontend\app\features\admin-shell\layout\styles.module.css
+//import styles from "@/features/admin-shell/layout/styles.module.css";
 import styles from "./styles.module.css";
 
 export function PatientMenuList() {

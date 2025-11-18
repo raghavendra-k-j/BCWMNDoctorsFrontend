@@ -54,5 +54,29 @@
   "field_emergency_contact_relation_placeholder": "E.g. Parent, Spouse, Sibling, Friend",
 
   "field_emergency_contact_phone_label": "Emergency Contact Mobile Number",
-  "field_emergency_contact_phone_placeholder": "10-digit mobile number"
+  "field_emergency_contact_phone_placeholder": "10-digit mobile number",
+  
+  "woman_profile_page_title": "Woman Profile",
+  "medical_record_overview": "Medical record overview",
+  "unable_to_load_profile": "Unable to Load Profile",
+  "data_not_available": "Data not available",
+  "loading_profile": "Loading woman profile...",
+  "years_abbr": "yrs",
+  "blood_group_label": "Blood Group",
+  "occupation_label": "Occupation",
+  "contact_info_title": "Contact Information",
+  "husband_info_title": "Husband Information",
+  "medical_info_title": "Medical & Pregnancy Info",
+  "risk_factors_title": "Risk Factors & Notes",
+  "emergency_contact_title": "Emergency Contact",
+  "plan_of_management_label": "Plan of Management",
+  "pregnancy_status_label": "Pregnancy Status",
+  "allergies_label": "Allergies",
+  "no_known_allergies": "No known allergies",
+  "registered_risk_factors_label": "Registered Risk Factors",
+  "woman_all_risks_label": "Woman All Risks",
+  "comments_label": "Comments",
+  "field_address_label": "Address",
+  "woman_id_label": "Woman ID"
+
 }
