@@ -1,0 +1,27 @@
+{
+  "page_title": "Email Configuration",
+  "action_test_configuration": "Test Configuration",
+  "action_save_configuration": "Save Configuration",
+  "action_testing": "Testing...",
+  "action_saving": "Saving...",
+
+  "field_smtp_host_label": "SMTP Host",
+  "field_smtp_host_placeholder": "Enter your SMTP host",
+
+  "field_port_label": "Port",
+  "field_port_placeholder": "587",
+
+  "field_email_label": "Email Address",
+  "field_email_placeholder": "Enter your email address",
+
+  "field_username_label": "Username",
+  "field_username_placeholder": "Enter your SMTP username",
+
+  "field_password_label": "Password",
+  "field_password_placeholder": "Enter your SMTP password",
+
+  "field_encryption_label": "Encryption",
+  "encryption_ssl": "SSL (Port 465)",
+  "encryption_tls": "TLS (Port 587)",
+  "encryption_none": "None"
+}

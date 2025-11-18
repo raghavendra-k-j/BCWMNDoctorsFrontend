@@ -1,5 +1,5 @@
 import React from "react";
-import { observer } from "mobx-react-lite";
+import { observer, Observer } from "mobx-react-lite";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import { Label } from "@/ui/components/label";
@@ -10,41 +10,56 @@ import { AdminScrollableContainer } from "@/features/shared/components/admin-con
 import { Mail } from "lucide-react";
 import { EmailConfigurationContext, useEmailConfigurationStore } from "./context";
 import { EmailConfigurationStore } from "./store";
+import { useTranslation } from "react-i18next";
+import { notificationsNamespace } from "@/i18n/namespaces";
 
 const EmailConfigurationForm: React.FC = observer(() => {
   const store = useEmailConfigurationStore();
+  const { t } = useTranslation(notificationsNamespace);
 
   const handleChange = (field: keyof typeof store.config, value: string) => {
     store.setConfig(field, value);
   };
 
   const formFields = [
-    { id: "host" as const, label: "SMTP Host", placeholder: "Enter your SMTP host" },
-    { id: "port" as const, label: "Port", placeholder: "587" },
-    { id: "email" as const, label: "Email Address", placeholder: "Enter your email address" },
-    { id: "username" as const, label: "Username", placeholder: "Enter your SMTP username" },
-    { id: "password" as const, label: "Password", placeholder: "Enter your SMTP password", type: "password" },
+    { id: "host" as const, label: t("field_smtp_host_label"), placeholder: t("field_smtp_host_placeholder") },
+    { id: "port" as const, label: t("field_port_label"), placeholder: t("field_port_placeholder") },
+    { id: "email" as const, label: t("field_email_label"), placeholder: t("field_email_placeholder") },
+    { id: "username" as const, label: t("field_username_label"), placeholder: t("field_username_placeholder") },
+    { id: "password" as const, label: t("field_password_label"), placeholder: t("field_password_placeholder"), type: "password" },
   ];
 
   return (
     <div className="w-full">
       <AdminHeaderContainer>
-        <AdminPageTitle title="Email Configuration" icon={Mail} />
+        <AdminPageTitle title={t("page_title")} icon={Mail} />
         <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            onClick={store.testConfiguration}
-            disabled={store.isTesting}
-          >
-            {store.isTesting ? "Testing..." : "Test Configuration"}
-          </Button>
-<Button
-  onClick={store.saveSettings}
-  disabled={store.isSaving}
->
-  {store.isSaving ? "Saving..." : "Save Configuration"}
-</Button>
+          <Observer>
+            {() => (
+              <Button
+                type="button"
+                loading={store.isTesting}
+                onClick={store.testConfiguration}
+                disabled={store.isTesting}
+                variant="outline"
+              >
+                {store.isTesting ? t("action_testing") : t("action_test_configuration")}
+              </Button>
+            )}
+          </Observer>
 
+          <Observer>
+            {() => (
+              <Button
+                type="button"
+                loading={store.isSaving}
+                onClick={store.saveSettings}
+                disabled={store.isSaving}
+              >
+                {store.isSaving ? t("action_saving") : t("action_save_configuration")}
+              </Button>
+            )}
+          </Observer>
         </div>
       </AdminHeaderContainer>
 
@@ -71,18 +86,16 @@ const EmailConfigurationForm: React.FC = observer(() => {
 
               {/* Encryption Dropdown */}
               <div>
-                <Label htmlFor="encryption">Encryption</Label>
+                <Label htmlFor="encryption">{t("field_encryption_label")}</Label>
                 <select
                   id="encryption"
                   className="w-full mt-1 px-3 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400"
                   value={store.config.encryption}
-                  onChange={(e) =>
-                    handleChange("encryption", e.target.value)
-                  }
+                  onChange={(e) => handleChange("encryption", e.target.value)}
                 >
-                  <option value="SSL">SSL (Port 465)</option>
-                  <option value="TLS">TLS (Port 587)</option>
-                  <option value="None">None</option>
+                  <option value="SSL">{t("encryption_ssl")}</option>
+                  <option value="TLS">{t("encryption_tls")}</option>
+                  <option value="None">{t("encryption_none")}</option>
                 </select>
               </div>
             </div>
