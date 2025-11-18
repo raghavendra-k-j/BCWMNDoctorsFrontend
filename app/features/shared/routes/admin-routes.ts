@@ -41,8 +41,7 @@ export const adminUpsertPatientRoute = "/admin/:patientId/profile";
 
 export const adminPatientDetailsRoute = "/admin/patients/:patientId";
 export const adminPatientDetailsOverviewRoute = "/admin/patients/:patientId/overview";
-export const adminPatientDetailsMedicalHistoryRoute = "/admin/patients/:patientId/medical-history";
-export const adminPatientDetailsVisitRoute = "/admin/patients/:patientId/visit";
+export const adminPatientDetailsProfileRoute = "/admin/patients/:patientId/profile";
 
 export const adminMyAppointmentsRoute = "/admin/my-appointments";
 

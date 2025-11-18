@@ -1,4 +1,4 @@
-import type { StaffRoleType } from "../models/staff-role-type";
+import { Permissions } from "@/domain/auth/models/permissions";
 import type { CurrentStaffUser } from "../models/current-staff-user";
 
 export function canCreateAppointment(user: CurrentStaffUser): boolean {
@@ -6,7 +6,7 @@ export function canCreateAppointment(user: CurrentStaffUser): boolean {
 }
 
 export function canCreatePatient(user: CurrentStaffUser): boolean {
-    return user.sessionRole.type.isAdmin || user.sessionRole.type.isFrontDesk;
+    return user.sessionRole.hasPermission(Permissions.PATIENT_CREATE);
 }
 
 export function canAccessUserManagement(user: CurrentStaffUser): boolean {

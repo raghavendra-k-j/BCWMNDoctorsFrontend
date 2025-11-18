@@ -6,6 +6,7 @@ import type { PatientId } from "@/domain/common/types/patient-id";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import type { QueryPatientsReq } from "@/domain/patientmgmt/models/query-patients-models";
 import { queryPatients } from "@/domain/patientmgmt/services/patients-service";
+import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
@@ -30,13 +31,17 @@ export const usePatientListStore = () => {
 type PatientListPageStoreProps = {
     navigate: NavigateFunction;
     t: TFunction;
+    sessionStore: SessionStore;
 };
 //endregion
 
 //region Store
 export class PatientListPageStore {
+
     t: TFunction;
     navigate: NavigateFunction;
+    sessionStore: SessionStore;
+
     searchQuery: string = "";
     statusFilter: boolean | null = true;
     currentPage: number = DEFAULT_PAGE_NUMBER;
@@ -46,9 +51,11 @@ export class PatientListPageStore {
 
     private debouncedLoadPatients: () => void;
 
-    constructor({ t, navigate }: PatientListPageStoreProps) {
+    constructor({ t, navigate, sessionStore }: PatientListPageStoreProps) {
         this.t = t;
         this.navigate = navigate;
+        this.sessionStore = sessionStore;
+
         makeObservable(this, {
             searchQuery: observable,
             statusFilter: observable,
@@ -66,6 +73,10 @@ export class PatientListPageStore {
         this.debouncedLoadPatients = debounce({
             callback: () => this.loadPatientsList(),
         });
+    }
+
+    get actor() {
+        return this.sessionStore.adminUser;
     }
 
     get patientsQueryRes(): PagedRes<PatientListItem> {

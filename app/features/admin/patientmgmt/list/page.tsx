@@ -14,8 +14,12 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from "react-router";
 import { PatientListContext, PatientListPageStore, usePatientListStore } from "./store";
 import { PatientTableView } from "./table-view";
+import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
+import { canCreatePatient } from "@/domain/common/utils/permission-util";
+import { useSessionStore } from "@/features/session/context";
 
 export default function PatientListPage() {
+    const sessionStore = useSessionStore();
     const storeRef = useRef<PatientListPageStore | null>(null);
     const navigate = useNavigate();
 
@@ -24,6 +28,7 @@ export default function PatientListPage() {
         storeRef.current = new PatientListPageStore({
             t: t,
             navigate: navigate,
+            sessionStore: sessionStore,
         });
     }
     const store = storeRef.current;
@@ -87,10 +92,10 @@ function Header() {
                     isActive={() => store.statusFilter}
                     onChange={(status) => store.changeStatusFilter(status)}
                 />
-                <CreateButton
-                    onClick={() => navigate("/admin/patients/new")}
+                {canCreatePatient(store.actor) && <CreateButton
+                    onClick={() => navigate(adminNewPatientRoute)}
                     text={store.t('patients_list_btn_create', { ns: patientMgmtNamespace })}
-                />
+                />}
             </AdminActionsGroup>
         </AdminPageHeaderBar>
     );

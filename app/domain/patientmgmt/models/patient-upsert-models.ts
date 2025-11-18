@@ -23,3 +23,10 @@ export const CreatePatientReqSchema = z.object({
 });
 
 export type CreatePatientReq = z.infer<typeof CreatePatientReqSchema>;
+
+
+export const UpdatePatientReqSchema = CreatePatientReqSchema.extend({
+  patientId: z.string(),
+});
+
+export type UpdatePatientReq = z.infer<typeof UpdatePatientReqSchema>;
