@@ -81,18 +81,7 @@ export default function WomanProfilePage() {
               <main className="flex-1 overflow-y-auto scroll-smooth overscroll-contain">
                 <div className="max-w-6xl mx-auto px-4 py-8">
                   {/* Header */}
-                  <div className="flex items-center justify-between mb-8 flex-wrap gap-3">
-                    <div>
-                      <h1 className="text-2xl font-bold text-slate-900">
-                        {t("woman_profile_page_title")}
-                      </h1>
-                      <p className="text-slate-600 text-sm mt-1">{t("medical_record_overview")}</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xs text-slate-500">{t("woman_id_label")}</div>
-                      <div className="font-mono text-sm font-semibold">{w.womanId}</div>
-                    </div>
-                  </div>
+  
 
                   {/* Top Summary Card */}
                   <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8 flex flex-col md:flex-row items-center gap-6">
@@ -110,9 +99,11 @@ export default function WomanProfilePage() {
 
                     <div className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-4">
                       <InfoItem label={t("field_patient_name_label")} value={w.womanName} />
-                      <InfoItem label={t("field_dob_label")} value={`${age} ${t("years_abbr")}`} />
+                      <InfoItem label={t("patients_list_column_age")} value={`${age} ${t("years_abbr")}`} />
                       <InfoItem label={t("field_hospital_number_label")} value={w.hospitalNo || "-"} />
                       <InfoItem label={t("field_dob_label")} value={formattedDOB} />
+                       <InfoItem label={t("height_label")} value={w.height ? `${w.height} cm` : "-"} />
+  <InfoItem label={t("weight_label")} value={w.weight ? `${w.weight} kg` : "-"} />
                       <InfoItem label={t("blood_group_label")} value={w.bloodGroup || "-"} />
                       <InfoItem label={t("occupation_label")} value={w.occupation || "-"} />
                     </div>

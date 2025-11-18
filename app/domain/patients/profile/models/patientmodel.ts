@@ -26,6 +26,8 @@ export interface WomanRegistration {
   emergencyRelationship?: string | null;
   allergies?: string | null;
   regRiskFactors?: string | null;
+  height?: number | null;   // in cm
+  weight?: number | null;   // in kg
   womanAllRisks?: string | null;
   planOfManagement?: string | null;
   pregnancyStatus?: number | null;

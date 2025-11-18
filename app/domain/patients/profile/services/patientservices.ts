@@ -20,6 +20,8 @@ export const fetchWomanData = async (email: string): Promise<WomanRegistration> 
     phonePrimary: "(555) 123-4567",
     whatsappNo: "(555) 123-4567",
     email: "sarah.johnson@example.com",
+    height: 165,   // add
+  weight: 62,
     bloodGroup: 1,
     bloodRhFactor: 1,
     husbandName: "John Johnson",
