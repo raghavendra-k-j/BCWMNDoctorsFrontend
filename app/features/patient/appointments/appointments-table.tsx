@@ -16,6 +16,7 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 import { useNavigate } from "react-router-dom";
 import { MoreHorizontal, MoreVertical } from "lucide-react";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -26,6 +27,16 @@ import { Button } from "@/ui/components/button/button";
 import { PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
 import { useTranslation } from "react-i18next";
 import { patientNamespace } from "@/i18n/namespaces";
+import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
+//import { mapApptStatus } from "@/features/shared/utils/map-appt-status";
+
+export function mapApptStatus(value: string) {
+  return (
+    Object.values(ApptStatus).find((s) => s.value === value) ??
+    ApptStatus.DRAFT
+  );
+}
+
 export function AppointmentsTable() {
   return <AppointmentsTableInner />;
 }
@@ -63,18 +74,17 @@ function AppointmentsTableInner() {
       id: "time",
       headerRenderFn: () => t("time_label"),
       cellRenderFn: (a) => a.time,
-      width: { kind: "fixed", value: 150, min: 200 },
+      width: { kind: "fixed", value: 140, min: 120 },
     },
     {
-      id: "status",
-      headerRenderFn: () => t("status_label"),
-      cellRenderFn: (a) => (
-        <Badge variant={a.status === "Confirmed" ? "default" : "secondary"}>
-          {a.status}
-        </Badge>
-      ),
-      width: { kind: "fixed", value: 130, min: 100 },
-    },
+  id: "status",
+  headerRenderFn: () => t("status_label"),
+  cellRenderFn: (a) => (
+    <AppointmentStatusBadge status={mapApptStatus(a.status)} />
+  ),
+  width: { kind: "fixed", value: 130, min: 100 },
+},
+
     {
       id: "paymentStatus",
       headerRenderFn: () => t("payment_label"),
@@ -152,7 +162,7 @@ function AppointmentsTableInner() {
                         </div>
                         <div className="flex justify-between items-center mt-3">
                           <div className="flex gap-2">
-                            <Badge variant={a.status === "Confirmed" ? "default" : "secondary"}>
+                            <Badge variant={a.status === "CONFIRMED" ? "default" : "secondary"}>
                               {a.status}
                             </Badge>
                             <Badge variant={a.paymentStatus === "Completed" ? "default" : "secondary"}>

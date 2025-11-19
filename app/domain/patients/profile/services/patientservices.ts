@@ -1,11 +1,16 @@
 import { api } from "@/infra/api/api";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
-import type { WomanRegistration, MedicalHistory } from "../models/patientmodel";
-import {getuserprofiledetailsEndpoint,fetchMedicalHistoryEndpoint} from "@/features/shared/endpoints/patient";
-export const fetchWomanData = async (patientId: string): Promise<WomanRegistration> => {
+import type { WomanRegistration } from "../models/patientmodel";
+import { getuserprofiledetailsEndpoint } from "@/features/shared/endpoints/patient";
+
+export const fetchWomanData = async (
+  patientId: string
+): Promise<WomanRegistration> => {
   try {
-    const response = await api.client.get(getuserprofiledetailsEndpoint(Number(patientId)));
+    const response = await api.client.get(
+      getuserprofiledetailsEndpoint(Number(patientId))
+    );
     const d = response.data;
 
     return {
@@ -48,25 +53,6 @@ export const fetchWomanData = async (patientId: string): Promise<WomanRegistrati
   } catch (error) {
     const appError = AppError.fromAny(error);
     logger.error("Error fetching woman details", appError);
-    throw appError;
-  }
-};
-
-// ✅ NEW: Fetch Medical History from separate endpoint
-export const fetchMedicalHistory = async (medWomanid: string): Promise<MedicalHistory | null> => {
-  try {
-    const response = await api.client.get(fetchMedicalHistoryEndpoint(Number(medWomanid)));
-    const data = response.data;
-    
-    // API returns an array, we take the first item (most recent)
-    if (Array.isArray(data) && data.length > 0) {
-      return data[0];
-    }
-    
-    return null;
-  } catch (error) {
-    const appError = AppError.fromAny(error);
-    logger.error("Error fetching medical history", appError);
     throw appError;
   }
 };

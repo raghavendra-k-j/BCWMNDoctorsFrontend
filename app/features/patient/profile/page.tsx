@@ -29,12 +29,6 @@ export default function WomanProfilePage() {
     store.fetchWomanProfile(patientId);
   }, [store, patientId]);
 
-  // ✅ Fetch medical history when tab changes
-  useEffect(() => {
-    if (activeTab === "medical-history" && !store.medicalHistory && !store.medicalHistoryLoading) {
-      store.fetchMedicalHistoryData(patientId);
-    }
-  }, [activeTab, store, patientId]);
 
   const tabs = [
     { name: "Profile", key: "profile" },
@@ -212,63 +206,22 @@ export default function WomanProfilePage() {
           );
 
           // ✅ MEDICAL HISTORY TAB CONTENT - Now using separate data source
-          const MedicalHistoryContent = () => {
-            if (store.medicalHistoryLoading) {
-              return (
-                <div className="flex justify-center items-center py-12">
-                  <div className="text-center">
-                    <div className="animate-spin h-8 w-8 border-b-2 border-slate-600 rounded-full mx-auto mb-3"></div>
-                    <p className="text-slate-600 text-sm font-medium">Loading medical history...</p>
-                  </div>
-                </div>
-              );
-            }
-
-            if (store.medicalHistoryError || !store.medicalHistory) {
-              return (
-                <div className="flex justify-center items-center py-12">
-                  <div className="text-center text-amber-600 bg-amber-50 p-6 rounded-lg border border-amber-100 max-w-md">
-                    <Icon icon="mdi:information-outline" className="text-2xl mb-3 mx-auto" />
-                    <p className="text-sm">No medical history available</p>
-                  </div>
-                </div>
-              );
-            }
-
-            const mh = store.medicalHistory;
-
-            return (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                  <h3 className="text-base font-semibold text-slate-900 mb-2">Past History</h3>
-                  <div className="min-h-[120px] text-sm text-slate-700 whitespace-pre-line">
-                    {mh.medPasthistory || "No past history available"}
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                  <h3 className="text-base font-semibold text-slate-900 mb-2">Personal History</h3>
-                  <div className="min-h-[120px] text-sm text-slate-700 whitespace-pre-line">
-                    {mh.medPersonalhistory || "No personal history available"}
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                  <h3 className="text-base font-semibold text-slate-900 mb-2">Family History</h3>
-                  <div className="min-h-[120px] text-sm text-slate-700 whitespace-pre-line">
-                    {mh.medFamilyhistory || "No family history available"}
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                  <h3 className="text-base font-semibold text-slate-900 mb-2">Present Medication</h3>
-                  <div className="min-h-[120px] text-sm text-slate-700 whitespace-pre-line">
-                    {mh.medPresentmedication || "No current medication information"}
-                  </div>
-                </div>
+        const MedicalHistoryContent = () => (
+            <div className="flex items-center justify-center h-96">
+              <div className="text-center">
+                <Icon
+                  icon="mdi:hammer-wrench"
+                  className="text-6xl text-gray-400 mx-auto mb-4"
+                />
+                <h3 className="text-xl font-semibold text-gray-600 mb-2">
+                  Under Development
+                </h3>
+                <p className="text-gray-500">
+                  Medical history data will be displayed here
+                </p>
               </div>
-            );
-          };
+            </div>
+          );
 
           return (
             <div className="w-full h-full bg-slate-50 flex flex-col">

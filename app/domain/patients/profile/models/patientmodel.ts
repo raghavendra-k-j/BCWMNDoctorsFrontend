@@ -36,19 +36,3 @@ export interface WomanRegistration {
   createdAt?: string | null;
   updatedAt?: string | null;
 }
-
-// ✅ NEW: Separate interface for Medical History
-export interface MedicalHistory {
-  id: number;
-  medWomanid: string;
-  medPasthistory: string | null;
-  medPersonalhistory: string | null;
-  medFamilyhistory: string | null;
-  medPresentmedication: string | null;
-  createdAt: string;
-  updatedAt: string;
-  createdBy: number;
-  updatedBy: number;
-  facilityId: number;
-  branchId: number;
-}

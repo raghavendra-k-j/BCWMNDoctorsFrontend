@@ -4,6 +4,6 @@ export interface Appointment {
   visitType: string;
   date: string;
   time: string;
-  status: "Confirmed" | "Rescheduled" | "Cancelled";
+  status: "CONFIRMED" | "RESHEDULED" | "CANCELLED";
   paymentStatus: "Completed" | "Pending";
 }
