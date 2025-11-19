@@ -176,7 +176,9 @@ export class PatientListPageStore {
 
     async deactivatePatient(patientId: string, reason: string): Promise<ResEither<AppError, void>> {
         try {
-            const res = await deactivatePatient(patientId, reason);
+            const res = await deactivatePatient(patientId, {
+                reason: reason,
+            });
             return ResEither.data(undefined);
         }
         catch (error) {

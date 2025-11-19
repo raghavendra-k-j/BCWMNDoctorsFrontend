@@ -37,7 +37,7 @@ export class PatientDetailsStore {
             runInAction(() => {
                 this.patientDetailsState = DataState.loading();
             });
-            const result = (await getPatientDetailsById(parseInt(this.patientId))).getOrThrow();
+            const result = (await getPatientDetailsById(this.patientId)).getOrThrow();
             this.updatePatientDetails(result);
         }
         catch (error) {

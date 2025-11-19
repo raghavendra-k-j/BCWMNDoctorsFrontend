@@ -2,13 +2,13 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
-import { createPatientEndpoint, deactivatePatientEndpoint, getPatientDetailByIdEndpoint, queryPatientsEndpoint, updatePatientEndpoint } from "@/features/shared/endpoints/patient-mgmt";
+import { createPatientEndpoint, deactivatePatientEndpoint, getPatientDetailByIdEndpoint, queryPatientsEndpoint, updatePatientEndpoint, updatePatientProfilePictureEndpoint } from "@/features/shared/endpoints/patient-mgmt";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { parsePatientDetails, type PatientDetails } from "../models/patient-details";
 import type { PatientListItem } from "../models/patient-list-item";
 import { PatientListItemSchema } from "../models/patient-list-item";
-import type { PatientUpsertReq } from "../models/patient-upsert-models";
+import type { PatientUpsertReq, UploadPatientPictureReq } from "../models/patient-upsert-models";
 import type { QueryPatientsReq } from "../models/query-patients-models";
 import type { DeactivateEntityReq } from "@/domain/common/models/deactivate-entity-req";
 
@@ -52,6 +52,14 @@ export async function updatePatient(patientId: string, req: PatientUpsertReq): P
     }
 }
 
+export async function upsertPatient(req: PatientUpsertReq, patientId?: string | null): Promise<ResEither<AppError, PatientDetails>> {
+    if (patientId) {
+        return updatePatient(patientId, req);
+    } else {
+        return createPatient(req);
+    }
+}
+
 
 export async function getPatientDetailsById(patientId: string): Promise<ResEither<AppError, PatientDetails>> {
     try {
@@ -74,6 +82,36 @@ export async function getEmergencyContactRelationOptions(): Promise<ResEither<Ap
     }
     catch (error) {
         logger.error("Error fetching emergency contact relation options:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function getEmergencyContactRelationships(): Promise<ResEither<AppError, string[]>> {
+    try {
+        const options = ["Spouse", "Parent", "Sibling", "Friend", "Other"];
+        return ResEither.data(options);
+    } catch (error) {
+        logger.error("Error fetching emergency contact relationships:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function uploadPatientProfilePicture(req: UploadPatientPictureReq): Promise<ResEither<AppError, PatientDetails>> {
+    try {
+        const formData = new FormData();
+        if (req.file) {
+            formData.append('file', req.file);
+        }
+        const response = await api.client.post(updatePatientProfilePictureEndpoint(req.patientId), formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return ResEither.data(parsePatientDetails(response.data));
+    } catch (error) {
+        logger.error("Error uploading patient profile picture:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

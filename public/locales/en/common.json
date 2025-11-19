@@ -66,5 +66,8 @@
     "form_validation_failed_message": "Some fields have errors. Please review, correct and submit.",
 
     "unit_age_year_one": "{{count}} year",
-    "unit_age_year_other": "{{count}} years"
+    "unit_age_year_other": "{{count}} years",
+
+    "file_upload_error_type_not_allowed": "File type '{{uploadedType}}' is not allowed. Allowed types: {{allowedTypes}}.",
+    "file_upload_error_size_exceeded": "File size {{uploadedSize}} exceeds the maximum allowed size of {{maxSize}}."
 }

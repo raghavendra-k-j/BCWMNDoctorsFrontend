@@ -216,3 +216,26 @@ export function buildPincodeValidator({
     rules.push(pincode(`Enter a valid ${label.toLowerCase()}`));
     return composeRules<string>(rules);
 }
+
+
+export function buildStringValidator({
+    label = "Field",
+    required: isRequired = () => true,
+    minLength = 0,
+    maxLength = 255
+}: {
+    label?: string;
+    required?: () => boolean;
+    minLength?: number;
+    maxLength?: number;
+} = {}) {
+    const rules: Rule<string>[] = [];
+    if (isRequired()) {
+        rules.push(required(`${label} is required`));
+    }
+    rules.push(
+        min(minLength, `${label} must be at least {{min}} characters`),
+        max(maxLength, `${label} is too long (max {{max}} characters)`)
+    );
+    return composeRules<string>(rules);
+}

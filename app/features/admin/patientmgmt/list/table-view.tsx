@@ -56,7 +56,7 @@ export function PatientTableView() {
         {
             id: "risks",
             headerRenderFn: () => t('patients_list_column_risks', { ns: patientMgmtNamespace }),
-            cellRenderFn: (patient) => 'Y',
+            cellRenderFn: (patient) => patient.hasRisks ? "Y" : "N",
             width: { kind: "flex", min: 100 },
         },
         {

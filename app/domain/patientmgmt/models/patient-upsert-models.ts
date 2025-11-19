@@ -1,38 +1,44 @@
+import { optionalString } from '@/core/schema/common';
 import { z } from 'zod';
 
 export const PatientUpsertReqSchema = z.object({
-  hospitalNo: z.string().nullable(),
+  hospitalNo: optionalString,
   name: z.string(),
   dob: z.date(),
   phone: z.string(),
-  whatsappNo: z.string().nullable(),
-  phoneSecondary: z.string().nullable(),
-  email: z.string().nullable(),
-  occupation: z.string().nullable(),
+  whatsappNo: optionalString,
+  phoneSecondary: optionalString,
+  email: optionalString,
+  occupation: optionalString,
 
   addressLine1: z.string(),
-  addressLine2: z.string().nullable(),
+  addressLine2: optionalString,
   city: z.string(),
   state: z.string(),
   country: z.string(),
   pincode: z.string(),
 
-  husbandName: z.string().nullable(),
-  husbandOccupation: z.string().nullable(),
-  husbandBloodGroup: z.string().nullable(),
-  husbandBloodRhFactor: z.string().nullable(),
+  husbandName: optionalString,
+  husbandOccupation: optionalString,
+  husbandBloodGroup: optionalString,
+  husbandBloodRhFactor: optionalString,
 
-  bloodGroup: z.string().nullable(),
-  bloodRhFactor: z.string().nullable(),
-  menstrualCycle: z.string().nullable(),
-  riskFactors: z.string().nullable(),
-  planOfManagement: z.string().nullable(),
-  basicComments: z.string().nullable(),
-  consultantIncharge: z.string().nullable(),
+  bloodGroup: optionalString,
+  bloodRhFactor: optionalString,
+  menstrualCycle: optionalString,
+  riskFactors: optionalString,
+  planOfManagement: optionalString,
+  basicComments: optionalString,
+  consultantIncharge: optionalString,
 
-  emergencyContactName: z.string().nullable(),
-  emergencyContactRelationship: z.string().nullable(),
-  emergencyContactPhone: z.string().nullable(),
+  emergencyContactName: optionalString,
+  emergencyContactRelationship: optionalString,
+  emergencyContactPhone: optionalString,
 });
 
 export type PatientUpsertReq = z.infer<typeof PatientUpsertReqSchema>;
+
+export type UploadPatientPictureReq = {
+    patientId: string;
+    file: File | null;
+};

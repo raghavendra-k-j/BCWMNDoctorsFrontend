@@ -8,13 +8,13 @@ export const adminPatientRoutes = [
             id: "patients-list"
         }),
     ]),
-    route("new-patient", "./features/admin/patientmgmt/new/page.tsx", {
+    route("new-patient", "./features/admin/patientmgmt/create/page.tsx", {
         id: "new-patient"
     }),
 
     route("patients/:patientId", "./features/admin/patientmgmt/details/layout.tsx", { id: "patient-details-layout" }, [
         index("./features/admin/patientmgmt/details/redirect.tsx", { id: "patient-details-index" }),
         route("overview", "./features/admin/patientmgmt/overview/page.tsx", { id: "patient-overview" }),
-        route("profile", "./features/admin/patientmgmt/profile/page.tsx", { id: "patient-profile" }),
+        route("profile", "./features/admin/patientmgmt/edit/page.tsx", { id: "patient-profile" }),
     ]),
 ];
