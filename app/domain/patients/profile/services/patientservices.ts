@@ -1,8 +1,8 @@
 import { api } from "@/infra/api/api";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
-import type { WomanRegistration } from "../models/patientmodel";
-import { getuserprofiledetailsEndpoint } from "@/features/shared/endpoints/patient";
+import type { WomanRegistration ,  MedicalHistory} from "../models/patientmodel";
+import { getuserprofiledetailsEndpoint,getMedicalHistoryEndpoint } from "@/features/shared/endpoints/patient";
 
 export const fetchWomanData = async (
   patientId: string
@@ -53,6 +53,23 @@ export const fetchWomanData = async (
   } catch (error) {
     const appError = AppError.fromAny(error);
     logger.error("Error fetching woman details", appError);
+    throw appError;
+  }
+};
+
+
+
+export const fetchMedicalHistory = async (
+  patientId: string
+): Promise<MedicalHistory> => {
+  try {
+    const response = await api.client.get(
+      getMedicalHistoryEndpoint(Number(patientId))
+    );
+    return response.data;
+  } catch (error) {
+    const appError = AppError.fromAny(error);
+    logger.error("Error fetching medical history", appError);
     throw appError;
   }
 };

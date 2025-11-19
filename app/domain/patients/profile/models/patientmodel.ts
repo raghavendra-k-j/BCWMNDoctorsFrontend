@@ -36,3 +36,32 @@ export interface WomanRegistration {
   createdAt?: string | null;
   updatedAt?: string | null;
 }
+// src/domain/patients/profile/models/medicalhistorymodel.ts
+export interface MedicalHistory {
+  medHistoryId: number;
+  branchId: number;
+  patientId: number;
+  pastHistory?: string | null;
+  pastHistoryHasRisk?: boolean;
+  personalHistory?: string | null;
+  personalHistoryHasRisk?: boolean;
+  familyHistory?: string | null;
+  familyHistoryHasRisk?: boolean;
+  presentMedication?: string | null;
+  allergies?: string | null;
+  surgicalHistory?: string | null;
+  createdAt?: string | null;
+  creator?: {
+    staffId: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+  updatedAt?: string | null;
+  updater?: {
+    staffId: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+}
