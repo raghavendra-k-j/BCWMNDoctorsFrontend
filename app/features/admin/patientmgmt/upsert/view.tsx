@@ -6,7 +6,7 @@ import { AdminPageError } from "@/features/shared/components/states/admin-page-e
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved/unsaved-changes-guard";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
-import { ActionableFieldLabel } from "@/ui/components/field/field";
+import { ActionableFieldLabel, FieldError } from "@/ui/components/field/field";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
@@ -124,7 +124,7 @@ function BasicInformation() {
                                     <ActionableFieldLabel
                                         actionElement={
                                             <button
-                                                onClick={() => store.onClickCopyPhoneToWhatsapp()}
+                                                onClick={() => store.formStore.onClickCopyPhoneToWhatsapp()}
                                                 type="button"
                                                 className="text-primary text-sm font-medium hover:underline"
                                             >
@@ -348,32 +348,42 @@ function EmergencyContactInformation() {
             <FormSectionHeader>
                 <FormSectionTitle>Emergency Contact Information</FormSectionTitle>
             </FormSectionHeader>
-            <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
-                <TextFormField
-                    id="input-emergency-contact-name"
-                    label="Contact Name"
-                    placeholder="Enter Contact Name"
-                    field={store.formStore.emergencyContactName}
-                    inputFormatters={[personNameFormatter()]}
-                    className="lg:col-span-4"
-                />
-                <SelectFormField
-                    id="input-emergency-contact-relationship"
-                    label="Relationship"
-                    placeholder="Select Relationship"
-                    field={store.formStore.emergencyContactRelationship}
-                    options={store.emergencyContactRelationships}
-                    optionValue={(option: string) => option}
-                    optionLabel={(option: string) => option}
-                    className="lg:col-span-4"
-                />
-                <PhoneFormField
-                    id="input-emergency-contact-phone"
-                    label="Contact Phone"
-                    placeholder="Enter Contact Phone"
-                    field={store.formStore.emergencyContactPhone}
-                    className="lg:col-span-4"
-                />
+            <FormSectionContent className="p-4 lg:p-6">
+                <Observer>
+                    {() => {
+                        if (!store.emergencyContactGroupError) {
+                            return null;
+                        }
+                        return (<FieldError className="mb-2" errors={[{ message: store.emergencyContactGroupError }]} />);
+                    }}
+                </Observer>
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <TextFormField
+                        id="input-emergency-contact-name"
+                        label="Contact Name"
+                        placeholder="Enter Contact Name"
+                        field={store.formStore.emergencyContactName}
+                        inputFormatters={[personNameFormatter()]}
+                        className="lg:col-span-4"
+                    />
+                    <SelectFormField
+                        id="input-emergency-contact-relationship"
+                        label="Relationship"
+                        placeholder="Select Relationship"
+                        field={store.formStore.emergencyContactRelationship}
+                        options={store.emergencyContactRelationships}
+                        optionValue={(option: string) => option}
+                        optionLabel={(option: string) => option}
+                        className="lg:col-span-4"
+                    />
+                    <PhoneFormField
+                        id="input-emergency-contact-phone"
+                        label="Contact Phone"
+                        placeholder="Enter Contact Phone"
+                        field={store.formStore.emergencyContactPhone}
+                        className="lg:col-span-4"
+                    />
+                </div>
             </FormSectionContent>
         </FormCardSection>
     );

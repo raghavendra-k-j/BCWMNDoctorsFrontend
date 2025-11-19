@@ -50,6 +50,9 @@ export class PatientUpsertStore {
     // Save State
     saveState: DataState<void> = DataState.init();
 
+    // Emergency Contact Validation
+    emergencyContactGroupError?: string;
+
     constructor(props?: PatientUpsertStoreProps) {
         // Input Props
         this.patientId = props?.patientId ?? null;
@@ -65,6 +68,7 @@ export class PatientUpsertStore {
             // Init Data and Save State
             initDataState: observable.ref,
             saveState: observable.ref,
+            emergencyContactGroupError: observable,
             hasUnsavedChanges: computed,
             isFormValid: computed,
         });
@@ -170,7 +174,11 @@ export class PatientUpsertStore {
 
     //region Save Action
     async savePatient() {
-        if (!this.isFormValid) {
+        // Explicitly validate the form and emergency contact group
+        const formValid = this.formStore.form.validateForm();
+        this.validateEmergencyContactGroup();
+
+        if (!formValid || this.emergencyContactGroupError) {
             toast.error("Please correct the errors in the form before saving.");
             return null;
         }
@@ -208,8 +216,33 @@ export class PatientUpsertStore {
     }
 
     get isFormValid(): boolean {
-        return this.formStore.form.isValid;
+        const formValid = this.formStore.form.isValid;
+        this.validateEmergencyContactGroup();
+        return formValid && !this.emergencyContactGroupError;
     }
+
+    //region Emergency Contact Validation
+    validateEmergencyContactGroup() {
+        const nameProvided = this.formStore.emergencyContactName.value.trim() !== "";
+        const relationProvided = this.formStore.emergencyContactRelationship.value?.trim() !== "";
+        const phoneProvided = this.formStore.emergencyContactPhone.value.trim() !== "";
+
+        // Either all provided or none provided
+        if (
+            (nameProvided || relationProvided || phoneProvided) &&
+            !(nameProvided && relationProvided && phoneProvided)
+        ) {
+            runInAction(() => {
+                this.emergencyContactGroupError = "Please provide complete emergency contact details or leave all fields blank.";
+            });
+        }
+        else {
+            runInAction(() => {
+                this.emergencyContactGroupError = undefined;
+            });
+        }
+    }
+    //endregion
     //endregion
 
 }

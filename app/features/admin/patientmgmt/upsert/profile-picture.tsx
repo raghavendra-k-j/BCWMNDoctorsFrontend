@@ -56,23 +56,25 @@ function ProfilePictureContent() {
                                     <ImageUploadPreview
                                         src={serverFileUrlSafe(store.patientDetails.profilePictureUrl)}
                                         alt="Profile Picture"
-                                        className="h-32 w-32 object-cover rounded-lg cursor-pointer"
+                                        className="h-48 w-48 object-cover rounded-lg cursor-pointer border-2 border-default"
                                         onClick={handleClick}
                                     />
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-col gap-2 items-center">
                                         <Button
                                             type="button"
                                             variant="outline"
                                             size="sm"
                                             onClick={handleClick}
+                                            className="w-full max-w-32"
                                         >
-                                            Change Picture
+                                            Choose File
                                         </Button>
                                         <Button
                                             type="button"
                                             variant="destructive-outline"
                                             size="sm"
                                             onClick={handleRemove}
+                                            className="w-full max-w-32"
                                         >
                                             Remove Picture
                                         </Button>
@@ -100,7 +102,7 @@ function NoPictureView({ onClick, isDragActive }: { onClick: () => void; isDragA
     return (
         <div
             className={cn(
-                "cursor-pointer flex flex-col gap-2 items-center justify-center border-2 border-dashed border-default rounded-lg text-center p-5 transition-colors",
+                "cursor-pointer flex flex-col gap-2 items-center justify-center border-2 border-dashed border-default rounded-lg text-center p-5 transition-colors h-48 w-48",
                 isDragActive && "border-primary bg-primary/5"
             )}
             onClick={onClick}
