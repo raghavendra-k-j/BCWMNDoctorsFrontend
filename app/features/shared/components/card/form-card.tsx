@@ -76,7 +76,7 @@ export const FormSectionContent = React.forwardRef<HTMLDivElement, FormCardProps
         return (
             <Comp
                 ref={ref}
-                className={className}
+                className={cn("", className)}
                 {...props}
             />
         );

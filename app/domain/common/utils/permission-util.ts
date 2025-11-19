@@ -5,10 +5,6 @@ export function canCreateAppointment(user: CurrentStaffUser): boolean {
     return user.sessionRole.type.isAdmin || user.sessionRole.type.isFrontDesk;
 }
 
-export function canCreatePatient(user: CurrentStaffUser): boolean {
-    return user.sessionRole.hasPermission(Permissions.PATIENT_CREATE);
-}
-
 export function canAccessUserManagement(user: CurrentStaffUser): boolean {
     return user.sessionRole.type.isAdmin || user.sessionRole.type.isFrontDesk;
 }

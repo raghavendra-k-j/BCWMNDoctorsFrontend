@@ -8,7 +8,7 @@ export const PagedReqSchema = z.object({
 export type PagedReq = z.infer<typeof PagedReqSchema>;
 
 export const SearchablePagedReqSchema = PagedReqSchema.extend({
-    searchQuery: z.string().default(''),
+    searchQuery: z.string().nullable().optional(),
 });
 
 export type SearchablePagedReq = z.infer<typeof SearchablePagedReqSchema>;

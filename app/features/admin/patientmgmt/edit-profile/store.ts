@@ -5,6 +5,8 @@ import type { NavigateFunction } from "react-router";
 import type { PatientDetailsStore } from "../details/store";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
+import type { BloodGroup } from "@/domain/common/models/blood-group";
+import type { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 
 
 //region Context and Hook
@@ -31,6 +33,7 @@ export class PatientProfileEditStore {
 
 
 
+
     // Input Props
     navigation: NavigateFunction
     patientDetailsStore: PatientDetailsStore;
@@ -46,6 +49,7 @@ export class PatientProfileEditStore {
     // Contact Information
     phone!: FieldState<string>;
     phoneSecondary!: FieldState<string>;
+
     whatsappNumber!: FieldState<string>;
     email!: FieldState<string>;
 
@@ -60,14 +64,12 @@ export class PatientProfileEditStore {
     // Husband Information
     husbandName!: FieldState<string>;
     husbandPhone!: FieldState<string>;
-    husbandEmail!: FieldState<string>;
-    husbandBloodGroup!: FieldState<string>;
-    husbandBloodRhFactor!: FieldState<string>;
+    husbandOccupation!: FieldState<string>;
+    husbandBloodGroup!: FieldState<BloodGroup | null>;
 
     // Medical Information
-    bloodGroup!: FieldState<string>;
-    bloodRhFactor!: FieldState<string>;
-    menstrualCycle!: FieldState<string>;
+    bloodGroup!: FieldState<BloodGroup | null>;
+    menstrualCycle!: FieldState<MenstrualCycle | null>;
     riskFactors!: FieldState<string>;
     planOfManagement!: FieldState<string>;
     basicComments!: FieldState<string>;
@@ -113,14 +115,12 @@ export class PatientProfileEditStore {
         // Husband Information
         this.husbandName = this.form.field<string>("husbandName", "");
         this.husbandPhone = this.form.field<string>("husbandPhone", "");
-        this.husbandEmail = this.form.field<string>("husbandEmail", "");
-        this.husbandBloodGroup = this.form.field<string>("husbandBloodGroup", "");
-        this.husbandBloodRhFactor = this.form.field<string>("husbandBloodRhFactor", "");
+        this.husbandOccupation = this.form.field<string>("husbandOccupation", "");
+        this.husbandBloodGroup = this.form.field<BloodGroup | null>("husbandBloodGroup", null);
 
         // Medical Information
-        this.bloodGroup = this.form.field<string>("bloodGroup", "");
-        this.bloodRhFactor = this.form.field<string>("bloodRhFactor", "");
-        this.menstrualCycle = this.form.field<string>("menstrualCycle", "");
+        this.bloodGroup = this.form.field<BloodGroup | null>("bloodGroup", null);
+        this.menstrualCycle = this.form.field<MenstrualCycle | null>("menstrualCycle", null);
         this.riskFactors = this.form.field<string>("riskFactors", "");
         this.planOfManagement = this.form.field<string>("planOfManagement", "");
         this.basicComments = this.form.field<string>("basicComments", "");
@@ -130,6 +130,13 @@ export class PatientProfileEditStore {
         this.emergencyContactName = this.form.field<string>("emergencyContactName", "");
         this.emergencyContactRelationship = this.form.field<string>("emergencyContactRelationship", "");
         this.emergencyContactPhone = this.form.field<string>("emergencyContactPhone", "");
+    }
+
+    onClickCopyPhoneToWhatsapp(): void {
+        var currentPhone = this.phone.value;
+        if (currentPhone) {
+            this.whatsappNumber.set(currentPhone);
+        }
     }
 
 

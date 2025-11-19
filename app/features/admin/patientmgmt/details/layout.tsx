@@ -6,11 +6,9 @@ import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { adminPatientDetailsOverviewRoute, adminPatientDetailsProfileRoute, adminPatientsListRoute } from "@/features/shared/routes/admin-routes";
-import { patientMgmtNamespace } from "@/i18n/namespaces";
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { PatientDetailsContext, usePatientDetailsStore } from "./context";
 import { PatientDetailsStore } from "./store";

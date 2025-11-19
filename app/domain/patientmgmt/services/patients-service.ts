@@ -2,14 +2,15 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
-import { createPatientEndpoint, getPatientDetailByIdEndpoint, queryPatientsEndpoint, updatePatientEndpoint } from "@/features/shared/endpoints/patient-mgmt";
+import { createPatientEndpoint, deactivatePatientEndpoint, getPatientDetailByIdEndpoint, queryPatientsEndpoint, updatePatientEndpoint } from "@/features/shared/endpoints/patient-mgmt";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { parsePatientDetails, type PatientDetails } from "../models/patient-details";
 import type { PatientListItem } from "../models/patient-list-item";
 import { PatientListItemSchema } from "../models/patient-list-item";
-import type { CreatePatientReq, UpdatePatientReq } from "../models/patient-upsert-models";
+import type { PatientUpsertReq } from "../models/patient-upsert-models";
 import type { QueryPatientsReq } from "../models/query-patients-models";
+import type { DeactivateEntityReq } from "@/domain/common/models/deactivate-entity-req";
 
 export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<AppError, PagedRes<PatientListItem>>> {
     try {
@@ -25,7 +26,7 @@ export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<Ap
 }
 
 
-export async function createPatient(req: CreatePatientReq): Promise<ResEither<AppError, PatientDetails>> {
+export async function createPatient(req: PatientUpsertReq): Promise<ResEither<AppError, PatientDetails>> {
     try {
         const response = await api.client.post(createPatientEndpoint, req);
         return ResEither.data(parsePatientDetails(response.data));
@@ -39,9 +40,9 @@ export async function createPatient(req: CreatePatientReq): Promise<ResEither<Ap
 
 
 
-export async function updatePatient(req: UpdatePatientReq): Promise<ResEither<AppError, PatientDetails>> {
+export async function updatePatient(patientId: string, req: PatientUpsertReq): Promise<ResEither<AppError, PatientDetails>> {
     try {
-        const response = await api.client.put(updatePatientEndpoint(req.patientId), req);
+        const response = await api.client.post(updatePatientEndpoint(patientId), req);
         return ResEither.data(parsePatientDetails(response.data));
     }
     catch (error) {
@@ -52,9 +53,9 @@ export async function updatePatient(req: UpdatePatientReq): Promise<ResEither<Ap
 }
 
 
-export async function getPatientDetailsById(id: number): Promise<ResEither<AppError, PatientDetails>> {
+export async function getPatientDetailsById(patientId: string): Promise<ResEither<AppError, PatientDetails>> {
     try {
-        const response = await api.client.get(getPatientDetailByIdEndpoint(id));
+        const response = await api.client.get(getPatientDetailByIdEndpoint(patientId));
         const patientDetails = parsePatientDetails(response.data);
         return ResEither.data(patientDetails);
     }
@@ -68,17 +69,23 @@ export async function getPatientDetailsById(id: number): Promise<ResEither<AppEr
 
 export async function getEmergencyContactRelationOptions(): Promise<ResEither<AppError, string[]>> {
     try {
-        const options = [
-            "Spouse",
-            "Parent",
-            "Sibling",
-            "Friend",
-            "Other"
-        ];
+        const options = ["Spouse", "Parent", "Sibling", "Friend", "Other"];
         return ResEither.data(options);
     }
     catch (error) {
         logger.error("Error fetching emergency contact relation options:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function deactivatePatient(patientId: string, req: DeactivateEntityReq): Promise<ResEither<AppError, PatientDetails>> {
+    try {
+        const res = await api.client.post(deactivatePatientEndpoint(patientId), req);
+        return ResEither.data(parsePatientDetails(res.data));
+    }
+    catch (error) {
+        logger.error("Error deactivating patient:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

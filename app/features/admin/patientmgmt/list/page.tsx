@@ -1,10 +1,14 @@
+import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
+import { canCreatePatient, canViewPatient } from "@/features/shared/permission/patientmgmt";
+import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
 import { commonNamespace, patientMgmtNamespace } from '@/i18n/namespaces';
 import { SearchInput } from "@/ui/components/search-input";
 import { Users } from "lucide-react";
@@ -14,12 +18,13 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from "react-router";
 import { PatientListContext, PatientListPageStore, usePatientListStore } from "./store";
 import { PatientTableView } from "./table-view";
-import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
-import { canCreatePatient } from "@/domain/common/utils/permission-util";
-import { useSessionStore } from "@/features/session/context";
 
 export default function PatientListPage() {
     const sessionStore = useSessionStore();
+    if (!canViewPatient(sessionStore.adminUser)) {
+        return (<AdminPageForbidden />);
+    }
+
     const storeRef = useRef<PatientListPageStore | null>(null);
     const navigate = useNavigate();
 
@@ -37,6 +42,8 @@ export default function PatientListPage() {
         store.loadPatientsList();
     }, []);
 
+
+
     return (
         <PatientListContext.Provider value={store}>
             <Observer>
@@ -53,11 +60,11 @@ export default function PatientListPage() {
                                 if (store.deactivatingPatient) {
                                     const patient = store.deactivatingPatient;
                                     return (<DeactivateDialog
-                                        title={store.t('deactivate_dialog_title', { ns: commonNamespace })}
-                                        onConfirm={(reason) => store.deactivatePatient(patient.patientId as any, reason)}
-                                        onCancel={() => store.setDeactivateModalOpen(false)}
-                                        successMessage={store.t('deactivate_success_message', { ns: commonNamespace })}
-                                        onSuccess={() => { store.setDeactivateModalOpen(false); store.resetAndLoadPatientsList(); }}
+                                        title={store.t('deactivate_patient_modal_title', { ns: patientMgmtNamespace, patientName: patient.name })}
+                                        onConfirm={(reason) => store.deactivatePatient(patient.patientId, reason)}
+                                        onCancel={() => store.setDeactivateModalOpen(null)}
+                                        successMessage={store.t('deactivate_patient_success_message', { ns: patientMgmtNamespace })}
+                                        onSuccess={() => { store.setDeactivateModalOpen(null); store.resetAndLoadPatientsList(); }}
                                     />);
                                 }
                                 return null;
@@ -92,7 +99,7 @@ function Header() {
                     isActive={() => store.statusFilter}
                     onChange={(status) => store.changeStatusFilter(status)}
                 />
-                {canCreatePatient(store.actor) && <CreateButton
+                {canCreatePatient(store.sessionStore.adminUser) && <CreateButton
                     onClick={() => navigate(adminNewPatientRoute)}
                     text={store.t('patients_list_btn_create', { ns: patientMgmtNamespace })}
                 />}

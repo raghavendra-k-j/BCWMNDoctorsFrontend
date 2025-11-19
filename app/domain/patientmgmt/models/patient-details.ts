@@ -1,71 +1,68 @@
-import z from "zod";
+import { BloodGroup } from "@/domain/common/models/blood-group";
+import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
+import { PregnancyStatus } from "@/domain/common/models/pregnancy-status";
+import { RhFactor } from "@/domain/common/models/rh-factor";
 import { StaffActor } from "@/domain/common/models/staff-actor";
+import z from "zod";
 
 export const PatientDetailsSchema = z.object({
-    // Basic Patient Information
+    // Ids
     patientId: z.string(),
     facilityId: z.string(),
     branchId: z.string(),
+
+    // Basic Info
     hospitalNo: z.string().nullable(),
     name: z.string(),
     dob: z.string().transform(val => new Date(val)),
     age: z.number(),
-    profilePictureUrl: z.string().nullable(),
 
-    // Personal Information
-    occupation: z.string().nullable(),
-
-    // Contact Information
-    phone: z.string().nullable(),
+    // Contact Details
+    phone: z.string(),
     phoneSecondary: z.string().nullable(),
-    whatsappNumber: z.string().nullable(),
+    whatsappNo: z.string().nullable(),
     email: z.string().nullable(),
 
-    // Address Information
-    addressLine1: z.string().nullable(),
+    // Additional Fields
+    profilePictureUrl: z.string().nullable(),
+    occupation: z.string().nullable(),
+
+    // Address Details
+    addressLine1: z.string(),
     addressLine2: z.string().nullable(),
-    city: z.string().nullable(),
-    state: z.string().nullable(),
-    country: z.string().nullable(),
-    pincode: z.string().nullable(),
-
-    // Medical Information
-    bloodGroup: z.string().nullable(),
-    bloodRhFactor: z.string().nullable(),
-
+    city: z.string(),
+    state: z.string(),
+    country: z.string(),
+    pincode: z.string(),
 
     // Husband Details
     husbandName: z.string().nullable(),
     husbandOccupation: z.string().nullable(),
-    husbandBloodGroup: z.string().nullable(),
-    husbandBloodRhFactor: z.string().nullable(),
+    husbandBloodGroup: z.string().nullable().transform(val => val ? BloodGroup.fromValue(val) : null),
+    husbandBloodRhFactor: z.string().nullable().transform(val => val ? RhFactor.fromValue(val) : null),
+
+    // Medical Details
+    bloodGroup: z.string().nullable().transform(val => val ? BloodGroup.fromValue(val) : null),
+    bloodRhFactor: z.string().nullable().transform(val => val ? RhFactor.fromValue(val) : null),
+    menstrualCycle: z.string().nullable().transform(val => val ? MenstrualCycle.fromValue(val) : null),
+    hasRisks: z.boolean().nullable(),
+    riskFactors: z.string().nullable(),
+    planOfManagement: z.string().nullable(),
+    basicComments: z.string().nullable(),
+    pregnancyStatus: z.string().nullable().transform(val => val ? PregnancyStatus.fromValue(val) : null),
+    consultantIncharge: z.string().nullable(),
 
     // Emergency Contact
     emergencyContactName: z.string().nullable(),
     emergencyContactRelationship: z.string().nullable(),
     emergencyContactPhone: z.string().nullable(),
 
-    // Medical Notes
-    allergies: z.string().nullable(),
-    riskFactors: z.string().nullable(),
-    planOfManagement: z.string().nullable(),
-    comments: z.string().nullable(),
-
-    // Pregnancy / Clinical Details
-    pregnancyStatus: z.number().nullable(),
-    menstrualCycle: z.string().nullable(),
-    consultantIncharge: z.string().nullable(),
-
-    // Terms and Conditions
-    tacAccepted: z.boolean().nullable(),
-    tacAcceptedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
-
-    // Account Status
+    // Status
     isActive: z.boolean(),
     inactivatedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
     inactivatedReason: z.string().nullable(),
 
-    // Audit Information
+    // Audit Info
     createdAt: z.string().transform(val => new Date(val)),
     creator: z.any().transform(val => StaffActor.fromJson(val)),
     updatedAt: z.string().transform(val => new Date(val)),

@@ -8,9 +8,9 @@ export class Gender {
         this.label = label;
     }
 
-    static MALE = new Gender({ value: "male", label: "Male" });
-    static FEMALE = new Gender({ value: "female", label: "Female" });
-    static OTHER = new Gender({ value: "other", label: "Other" });
+    static MALE = new Gender({ value: "MALE", label: "Male" });
+    static FEMALE = new Gender({ value: "FEMALE", label: "Female" });
+    static OTHER = new Gender({ value: "OTHER", label: "Other" });
 
     public static readonly values: Gender[] = [
         Gender.MALE, Gender.FEMALE, Gender.OTHER

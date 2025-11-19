@@ -63,5 +63,8 @@
     "status_filter_active": "Active",
     "status_filter_inactive": "Inactive",
 
-    "form_validation_failed_message": "Some fields have errors. Please review, correct and submit."
+    "form_validation_failed_message": "Some fields have errors. Please review, correct and submit.",
+
+    "unit_age_year_one": "{{count}} year",
+    "unit_age_year_other": "{{count}} years"
 }

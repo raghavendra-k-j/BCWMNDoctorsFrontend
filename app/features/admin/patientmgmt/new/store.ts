@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { CreatePatientReq } from "@/domain/patientmgmt/models/patient-upsert-models";
+import type { UreatePatientReq } from "@/domain/patientmgmt/models/patient-upsert-models";
 import { createPatient, getEmergencyContactRelationOptions } from "@/domain/patientmgmt/services/patients-service";
 import { buildAddressLine1Validator, buildAddressLine2Validator, buildCityValidator, buildCountryValidator, buildEmailValidator, buildFullNameValidator, buildPhoneValidator, buildPincodeValidator, buildStateValidator } from "@/domain/validation/common-validations";
 import { buildEmergencyContactRelationValidator, buildHospitalNoValidator, buildPatientDobValidator } from "@/domain/validation/patient-validators";
@@ -193,7 +193,7 @@ export class NewPatientStore {
 
 
     //region Save Patient Logic
-    buildCreatePatientReq(): CreatePatientReq {
+    buildCreatePatientReq(): UreatePatientReq {
         return {
             // Basic Fields
             hospitalNo: this.hospitalNo.value,
@@ -259,7 +259,7 @@ export class NewPatientStore {
             runInAction(() => {
                 this.saveState = DataState.loading();
             });
-            const req: CreatePatientReq = {
+            const req: UreatePatientReq = {
                 hospitalNo: this.hospitalNo.value || null,
                 name: this.name.value,
                 dob: this.dob.value!,
