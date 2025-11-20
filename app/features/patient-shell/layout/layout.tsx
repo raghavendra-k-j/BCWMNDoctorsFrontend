@@ -32,6 +32,7 @@ function AdminAppBar() {
                 <Menu className="size-5" />
             </Button>
             <BrandLogo
+                hideText={false}
                 showImage={false}
                 whiteLogo={true}
                 textClassName="text-lg lg:text-xl"

@@ -77,6 +77,7 @@ export function MedicalHistoryContent() {
       </div>
     )
   }
+  
 
   // ----- ERROR / NO DATA -----
   if (store.medicalHistoryError || !store.medicalHistory) {
