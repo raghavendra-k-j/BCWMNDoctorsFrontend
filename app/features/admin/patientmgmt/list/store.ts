@@ -1,13 +1,16 @@
-import { AppError } from "@/core/error/app-error";
+import type { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
-import type { PatientId } from "@/domain/common/types/patient-id";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import type { QueryPatientsReq } from "@/domain/patientmgmt/models/query-patients-models";
-import { queryPatients } from "@/domain/patientmgmt/services/patients-service";
+import { deactivatePatient, queryPatients } from "@/domain/patientmgmt/services/patients-service";
+import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
+import { adminPatientDetailsRoute } from "@/features/shared/routes/admin-routes";
 import { debounce } from "@/features/shared/utils/debounce";
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
@@ -16,7 +19,6 @@ import type { NavigateFunction } from "react-router";
 
 //region Context and Hook
 export const PatientListContext = createContext<PatientListPageStore | null>(null);
-
 export const usePatientListStore = () => {
     const store = useContext(PatientListContext);
     if (!store) {
@@ -30,52 +32,62 @@ export const usePatientListStore = () => {
 type PatientListPageStoreProps = {
     navigate: NavigateFunction;
     t: TFunction;
+    sessionStore: SessionStore;
 };
 //endregion
 
 //region Store
 export class PatientListPageStore {
+
     t: TFunction;
     navigate: NavigateFunction;
+    sessionStore: SessionStore;
+
+    // Search, Pagination, Filters
     searchQuery: string = "";
-    statusFilter: boolean | null = true;
     currentPage: number = DEFAULT_PAGE_NUMBER;
     pageSize: number = DEFAULT_PAGE_SIZE;
+    statusFilter: boolean | null = true;
+
+    // List State
     patientListState: DataState<PagedRes<PatientListItem>> = DataState.init();
+
+    // Deactivate Modal
     deactivatingPatient: PatientListItem | null = null;
 
     private debouncedLoadPatients: () => void;
 
-    constructor({ t, navigate }: PatientListPageStoreProps) {
+    constructor({ t, navigate, sessionStore }: PatientListPageStoreProps) {
         this.t = t;
         this.navigate = navigate;
+        this.sessionStore = sessionStore;
+
         makeObservable(this, {
+            // Search, Pagination, Filters
             searchQuery: observable,
-            statusFilter: observable,
             currentPage: observable,
             pageSize: observable,
-            patientListState: observable.ref,
-            deactivatingPatient: observable.ref,
+            statusFilter: observable,
             changeSearchQuery: action,
             changeStatusFilter: action,
             changePageSize: action,
             changePage: action,
-            setDeactivateModalOpen: action,
             hasSearchOrFilters: computed,
+
+            // List State
+            patientListState: observable.ref,
+
+            // Deactivate Modal
+            deactivatingPatient: observable.ref,
+            setDeactivateModalOpen: action,
         });
         this.debouncedLoadPatients = debounce({
             callback: () => this.loadPatientsList(),
         });
     }
 
-    get patientsQueryRes(): PagedRes<PatientListItem> {
-        return this.patientListState.value!;
-    }
 
-    get patientsList() {
-        return this.patientListState.value.content;
-    }
-
+    //region Search, Filter, Pagination Actions
     get hasSearchOrFilters() {
         if (this.searchQuery) return true;
         if (this.statusFilter !== null) return true;
@@ -98,6 +110,17 @@ export class PatientListPageStore {
         this.currentPage = page;
         this.loadPatientsList();
     }
+    //endregion
+
+
+    //region Load Patients
+    get patientsQueryRes(): PagedRes<PatientListItem> {
+        return this.patientListState.value!;
+    }
+
+    get patientsList() {
+        return this.patientListState.value.content;
+    }
 
     async loadPatientsList() {
         try {
@@ -107,7 +130,7 @@ export class PatientListPageStore {
             const req: QueryPatientsReq = {
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
-                searchQuery: this.searchQuery || null,
+                searchQuery: this.searchQuery,
                 isActive: this.statusFilter,
             };
             const res = (await queryPatients(req)).getOrThrow();
@@ -115,8 +138,8 @@ export class PatientListPageStore {
                 this.patientListState = DataState.data(res);
             });
         } catch (error) {
-            logger.error("Error loading patients list:", error);
-            const appError = AppError.fromAny(error);
+            logger.error("Failed to load patients list", error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.patientListState = DataState.error(appError);
             });
@@ -142,26 +165,33 @@ export class PatientListPageStore {
         });
         this.loadPatientsList();
     }
+    //endregion
 
-    setDeactivateModalOpen(isOpen: boolean, patient?: PatientListItem) {
-        runInAction(() => {
-            this.deactivatingPatient = isOpen ? patient || null : null;
-        });
+
+
+    //region Deactivate Patient
+    setDeactivateModalOpen(patient: PatientListItem | null) {
+        this.deactivatingPatient = patient;
     }
 
-    async deactivatePatient(id: PatientId, reason: string) {
+    async deactivatePatient(patientId: string, reason: string): Promise<ResEither<AppError, void>> {
         try {
-            // TODO: call service to update patient isActive status and set reason
-            return ResEither.data<void, AppError>(undefined);
+            const res = await deactivatePatient(patientId, {
+                reason: reason,
+            });
+            return ResEither.data(undefined);
         }
         catch (error) {
-            const appError = AppError.fromAny(error);
-            return ResEither.error<AppError, void>(appError);
+            const appError = toAppError(error);
+            return ResEither.error(appError);
         }
     }
+    //endregion
 
-    navigateToPatientDetails(id: PatientId): void {
-        this.navigate(`/admin/patients/${id}`);
+    // Navigation
+    navigateToPatientDetails(patientId: string): void {
+        this.navigate(replaceRouteParams(adminPatientDetailsRoute, { patientId: patientId }));
     }
+    //endregion
 }
 //endregion

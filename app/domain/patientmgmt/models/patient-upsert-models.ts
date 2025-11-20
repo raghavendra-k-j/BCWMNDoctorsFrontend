@@ -1,25 +1,44 @@
+import { optionalString } from '@/core/schema/common';
 import { z } from 'zod';
 
-export const CreatePatientReqSchema = z.object({
-  // Basic Fields
-  hospitalNo: z.string().nullable(),
+export const PatientUpsertReqSchema = z.object({
+  hospitalNo: optionalString,
   name: z.string(),
   dob: z.date(),
   phone: z.string(),
-  email: z.email().nullable(),
-  whatsappNumber: z.string().nullable(),
+  whatsappNo: optionalString,
+  phoneSecondary: optionalString,
+  email: optionalString,
+  occupation: optionalString,
 
-  // Address Fields
   addressLine1: z.string(),
-  addressLine2: z.string().nullable(),
+  addressLine2: optionalString,
   city: z.string(),
   state: z.string(),
   country: z.string(),
+  pincode: z.string(),
 
-  // Emergency Contact Fields
-  emergencyContactName: z.string().nullable(),
-  emergencyContactRelationship: z.string().nullable(),
-  emergencyContactPhone: z.string().nullable(),
+  husbandName: optionalString,
+  husbandOccupation: optionalString,
+  husbandBloodGroup: optionalString,
+  husbandBloodRhFactor: optionalString,
+
+  bloodGroup: optionalString,
+  bloodRhFactor: optionalString,
+  menstrualCycle: optionalString,
+  riskFactors: optionalString,
+  planOfManagement: optionalString,
+  basicComments: optionalString,
+  consultantIncharge: optionalString,
+
+  emergencyContactName: optionalString,
+  emergencyContactRelationship: optionalString,
+  emergencyContactPhone: optionalString,
 });
 
-export type CreatePatientReq = z.infer<typeof CreatePatientReqSchema>;
+export type PatientUpsertReq = z.infer<typeof PatientUpsertReqSchema>;
+
+export type UploadPatientPictureReq = {
+    patientId: string;
+    file: File | null;
+};

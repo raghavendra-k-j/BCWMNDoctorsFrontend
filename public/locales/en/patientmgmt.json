@@ -86,8 +86,10 @@
   "patients_list_column_email": "Email",
   "patients_list_column_dob": "Date of Birth",
   "patients_list_column_age": "Age",
+  "patients_list_column_risks": "Risks",
   "patients_list_column_status": "Status",
   "patients_list_column_created_date": "Created Date",
+  "patients_list_column_actions": "Actions",
   "patients_list_no_patients_found": "No patients found",
   "height_label":" Height",
   "weight_label":" Weight"

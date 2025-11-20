@@ -11,6 +11,7 @@ export const PatientListItemSchema = z.object({
     age: z.number(),
     phone: z.string(),
     email: z.string().nullable(),
+    hasRisks: z.boolean().nullable(),
     isActive: z.boolean(),
     createdAt: z.string().transform(val => new Date(val)),
 });

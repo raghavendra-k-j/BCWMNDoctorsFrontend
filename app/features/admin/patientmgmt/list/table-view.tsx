@@ -1,17 +1,17 @@
 import { AppError } from "@/core/error/app-error";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
+import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminPatientTableCell } from "@/features/shared/components/table-cells/patient-cell";
-import { Edit, PowerOff, Eye } from "lucide-react";
-import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
+import { commonNamespace, patientMgmtNamespace } from '@/i18n/namespaces';
+import { Eye, PowerOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
-import { usePatientListStore } from "./store";
 import { useTranslation } from 'react-i18next';
-import { patientMgmtNamespace, commonNamespace } from '@/i18n/namespaces';
+import { usePatientListStore } from "./store";
 
 export function PatientTableView() {
     const store = usePatientListStore();
@@ -25,60 +25,56 @@ export function PatientTableView() {
                 <AdminPatientTableCell
                     patientId={patient.patientId}
                     name={patient.name}
-                    onClick={() => store.navigateToPatientDetails(Number(patient.patientId))}
                     secondaryText={undefined}
-                    profileUrl={patient.profilePictureUrl || undefined}
+                    profileUrl={patient.profilePictureUrl}
                 />
             ),
-            width: { kind: "flex", min: 240 },
+            width: { kind: "flex", min: 240, weight: 2 },
             sticky: 'left',
         },
         {
             id: "hospitalNo",
             headerRenderFn: () => t('patients_list_column_hospital_no', { ns: patientMgmtNamespace }),
-            cellRenderFn: (patient) => patient.hospitalNo || '-',
-            width: { kind: 'fixed', value: 140, min: 140 },
+            cellRenderFn: (patient) => patient.hospitalNo,
+            width: { kind: 'flex', min: 160 },
         },
         {
             id: "phone",
             headerRenderFn: () => t('patients_list_column_phone', { ns: patientMgmtNamespace }),
-            cellRenderFn: (patient) => patient.phone || '-',
+            cellRenderFn: (patient) => patient.phone,
             width: { kind: 'flex', min: 140 },
-        },
-        {
-            id: "email",
-            headerRenderFn: () => t('patients_list_column_email', { ns: patientMgmtNamespace }),
-            cellRenderFn: (patient) => patient.email || '-',
-            width: { kind: 'flex', min: 200 },
-        },
-        {
-            id: "dateOfBirth",
-            headerRenderFn: () => t('patients_list_column_dob', { ns: patientMgmtNamespace }),
-            cellRenderFn: (patient) => patient.dob ? formatDate(patient.dob) : '-',
-            width: { kind: "fixed", value: 120, min: 120 },
-            sticky: 'right',
         },
         {
             id: "age",
             headerRenderFn: () => t('patients_list_column_age', { ns: patientMgmtNamespace }),
-            cellRenderFn: (patient) => patient.age.toString(),
-            width: { kind: "fixed", value: 60, min: 60 },
+            cellRenderFn: (patient) => t('unit_age_year', {
+                ns: commonNamespace,
+                count: patient.age
+            }),
+            width: { kind: "flex", min: 100 },
+        },
+        {
+            id: "risks",
+            headerRenderFn: () => t('patients_list_column_risks', { ns: patientMgmtNamespace }),
+            cellRenderFn: (patient) => patient.hasRisks ? "Y" : "N",
+            width: { kind: "flex", min: 100 },
         },
         {
             id: "status",
             headerRenderFn: () => t('patients_list_column_status', { ns: patientMgmtNamespace }),
             cellRenderFn: (patient) => (<ActiveStatusBadge isActive={patient.isActive} />),
-            width: { kind: 'fixed', value: 120, min: 100 },
+            width: { kind: 'flex', min: 100 },
         },
         {
             id: "createdAt",
             headerRenderFn: () => t('patients_list_column_created_date', { ns: patientMgmtNamespace }),
             cellRenderFn: (patient) => formatDate(patient.createdAt),
-            width: { kind: "fixed", value: 130, min: 130 },
+            width: { kind: "flex", min: 130 },
         },
-            {
+        {
             id: "actions",
             headerRenderFn: () => t('actions', { ns: commonNamespace }),
+            sticky: 'right',
             cellRenderFn: (patient) => (
                 <ActionCell
                     actions={[
@@ -86,21 +82,19 @@ export function PatientTableView() {
                             label: t('action_view', { ns: commonNamespace }),
                             icon: Eye,
                             onClick: (e) => {
-                                store.navigateToPatientDetails(Number(patient.patientId));
+                                store.navigateToPatientDetails(patient.patientId);
                             }
                         },
                         {
                             label: t('action_deactivate', { ns: commonNamespace }),
                             icon: PowerOff,
-                            onClick: (e) => {
-                                store.setDeactivateModalOpen(true, patient);
-                            },
+                            onClick: () => { store.setDeactivateModalOpen(patient); },
                             variant: "destructive",
                         }
                     ]}
                 />
             ),
-            width: { kind: "fixed", value: 120, min: 120 },
+            width: { kind: "flex", min: 120 },
         },
     ], [store]);
 
@@ -131,9 +125,7 @@ export function PatientTableView() {
                         description={t('patients_list_no_patients_found', { ns: patientMgmtNamespace })}
                     />
                 )}
-                onRowClick={(item) => {
-                    store.navigateToPatientDetails(Number(item.patientId));
-                }}
+                onRowClick={(item) => { store.navigateToPatientDetails(item.patientId); }}
             />
             <Observer>
                 {() => store.patientListState.isLoaded ? (

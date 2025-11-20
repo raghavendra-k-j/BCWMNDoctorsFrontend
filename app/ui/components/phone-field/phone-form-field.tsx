@@ -8,7 +8,7 @@ import { Observer } from "mobx-react-lite"
 import { forwardRef } from "react"
 
 export interface PhoneFormFieldProps {
-    label: string
+    label: string | React.ReactNode
     required?: boolean
     field: FieldState<string>
     name?: string
@@ -43,10 +43,14 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
 
     return (
         <Field className={cn("gap-1", className)}>
-            <FieldLabel htmlFor={id} tooltip={tooltip}>
-                {label}
-                {required && <FieldReqMark />}
-            </FieldLabel>
+            {typeof label === "string" ? (
+                <FieldLabel htmlFor={id} tooltip={tooltip}>
+                    {label}
+                    {required && <FieldReqMark />}
+                </FieldLabel>
+            ) : (
+                label
+            )}
             <Observer>
                 {() => (
                     <PhoneInput
@@ -77,4 +81,3 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
 PhoneFormField.displayName = "PhoneFormField"
 
 export { PhoneFormField }
-

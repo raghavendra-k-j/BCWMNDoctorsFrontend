@@ -124,7 +124,7 @@ function FieldLabel({
       }
       content={tooltip}
     />
-  ) : null;
+  ) : null
 
   return (
     <Label
@@ -143,6 +143,106 @@ function FieldLabel({
   )
 }
 
+function ActionableFieldLabel({
+  className,
+  children,
+  tooltip,
+  actionElement,
+  ...props
+}: React.ComponentProps<typeof Label> & {
+  tooltip?: React.ReactNode
+  actionElement?: React.ReactNode
+}) {
+  const infoIcon = tooltip ? (
+    <TooltipView
+      trigger={
+        <Info className="h-3 w-3 text-muted-foreground cursor-help" />
+      }
+      content={tooltip}
+    />
+  ) : null
+
+  return (
+    <Label
+      data-slot="field-label"
+      className={cn(
+        "group/field-label peer/field-label flex w-fit items-center justify-between gap-2 leading-snug group-data-[disabled=true]/field:opacity-50",
+        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:gap-1.5 has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border *:data-[slot=field]:p-4",
+        "has-data-[state=checked]:bg-primary/5 has-data-[state=checked]:border-primary dark:has-data-[state=checked]:bg-primary/10",
+        actionElement && "w-full",
+        className
+      )}
+      {...props}
+    >
+      <span className="flex items-center gap-1">
+        {children}
+        {infoIcon}
+      </span>
+      {actionElement && (
+        <span className="text-primary text-sm font-normal cursor-pointer hover:underline">
+          {actionElement}
+        </span>
+      )}
+    </Label>
+  )
+}
+
+function CheckableFieldLabel({
+  className,
+  children,
+  tooltip,
+  checked,
+  onCheckedChange,
+  checkboxId,
+  disabled,
+  ...props
+}: Omit<React.ComponentProps<typeof Label>, 'htmlFor'> & {
+  tooltip?: React.ReactNode
+  checked?: boolean
+  onCheckedChange?: (checked: boolean) => void
+  checkboxId?: string
+  disabled?: boolean
+}) {
+  const infoIcon = tooltip ? (
+    <TooltipView
+      trigger={
+        <Info className="h-3 w-3 text-muted-foreground cursor-help" />
+      }
+      content={tooltip}
+    />
+  ) : null
+
+  return (
+    <Label
+      htmlFor={checkboxId}
+      data-slot="field-label"
+      className={cn(
+        "group/field-label peer/field-label flex w-fit items-center gap-2 leading-snug cursor-pointer select-none",
+        "transition-opacity hover:opacity-80",
+        disabled && "opacity-50 cursor-not-allowed",
+        className
+      )}
+      {...props}
+    >
+      <input
+        type="checkbox"
+        id={checkboxId}
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onCheckedChange?.(e.target.checked)}
+        className={cn(
+          "h-4 w-4 rounded border-input bg-background text-primary cursor-pointer",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "disabled:cursor-not-allowed disabled:opacity-50"
+        )}
+      />
+      <span className="flex items-center gap-1 flex-1">
+        {children}
+        {infoIcon}
+      </span>
+    </Label>
+  )
+}
 
 function FieldReqMark() {
   return <span className="text-destructive">*</span>
@@ -265,4 +365,6 @@ export {
   FieldContent,
   FieldTitle,
   FieldReqMark,
+  ActionableFieldLabel,
+  CheckableFieldLabel,
 }

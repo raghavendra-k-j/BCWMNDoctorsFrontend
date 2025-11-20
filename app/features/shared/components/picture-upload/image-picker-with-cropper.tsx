@@ -1,13 +1,18 @@
 import { blobToFile } from "@/core/utils/file-utils";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useDropzone } from "react-dropzone";
+import { toast } from "@/ui/components/toast";
 import { ImageCropperDialog } from "../image-cropper";
+import { useTranslation } from "react-i18next";
+import { formatFileSize } from "@/core/utils/file-size-fmt";
+import { commonNamespace } from "@/i18n/namespaces";
 
 interface ImagePickerWithCropperProps {
     onImageSelected: (file: File) => void;
     aspectRatio?: number;
     extensions?: string[];
     children: ReactNode;
+    maxFileSizeInBytes?: number;
 }
 
 interface ImagePickerWithCropperHook {
@@ -32,11 +37,18 @@ export function ImagePickerWithCropper({
     aspectRatio = 1,
     extensions,
     children,
+    maxFileSizeInBytes,
 }: ImagePickerWithCropperProps) {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [isCropperOpen, setIsCropperOpen] = useState(false);
+    const { t } = useTranslation(commonNamespace);
 
-    const accept: Record<string, string[]> = extensions ? { 'image/jpeg': [], 'image/png': [] } : { 'image/*': [] };
+    const accept: Record<string, string[]> = extensions
+        ? extensions.reduce((acc, ext) => {
+            acc[`image/${ext === 'jpg' ? 'jpeg' : ext}`] = [];
+            return acc;
+        }, {} as Record<string, string[]>)
+        : { 'image/*': [] };
 
     const onFileDrop = (acceptedFiles: File[]) => {
         const file = acceptedFiles[0];
@@ -46,11 +58,31 @@ export function ImagePickerWithCropper({
         }
     };
 
+    const onDropRejected = (fileRejections: any[]) => {
+        fileRejections.forEach(({ file, errors }) => {
+            errors.forEach((error: any) => {
+                if (error.code === 'file-too-large') {
+                    const uploadedSize = formatFileSize(file.size);
+                    const maxSize = formatFileSize(maxFileSizeInBytes!);
+                    toast.error(t('file_upload_error_size_exceeded', { uploadedSize, maxSize }));
+                } else if (error.code === 'file-invalid-type') {
+                    const uploadedType = file.type;
+                    const allowedTypes = extensions ? extensions.join(', ') : 'all images';
+                    toast.error(t('file_upload_error_type_not_allowed', { uploadedType, allowedTypes }));
+                } else {
+                    toast.error("File rejected: " + error.message);
+                }
+            });
+        });
+    };
+
     const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
         onDrop: onFileDrop,
+        onDropRejected,
         maxFiles: 1,
         multiple: false,
         accept,
+        maxSize: maxFileSizeInBytes,
         noClick: true,
         noDrag: false,
     });

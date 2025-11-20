@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { Slot } from "@radix-ui/react-slot";
+import type { ReactNode } from "react";
 
 interface AdminPatientTableCellProps {
     patientId: string;
@@ -9,7 +9,7 @@ interface AdminPatientTableCellProps {
     className?: string;
     asChild?: boolean;
     secondaryText?: ReactNode;
-    profileUrl?: string;
+    profileUrl?: string | null;
     onClick?: () => void;
 }
 

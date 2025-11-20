@@ -1,5 +1,6 @@
 import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
 import { adminAppointmentRoutes } from "./routes/appt-routes";
+import { adminPatientRoutes } from "./routes/patient-routes";
 
 // Site routes
 const siteRoutes = [
@@ -92,53 +93,6 @@ const adminStaffManagementRoutes = [
         route("new", "./features/admin/staffmgmt/new/page.tsx", {
             id: "new-doctor"
         }),
-    ]),
-];
-
-
-
-
-const adminPatientRoutes = [
-    route("patients", "./features/admin/patientmgmt/layout.tsx", {
-        id: "patientmgmt-layout",
-    }, [
-        index("./features/admin/patientmgmt/list/page.tsx", {
-            id: "patients-list"
-        }),
-    ]),
-    route("new-patient", "./features/admin/patientmgmt/new/page.tsx", {
-        id: "new-patient"
-    }),
-
-    // route("patients", "./features/admin/patient-list/page.tsx"),
-    // route("new-patient", "./features/admin/new-patient/page.tsx"),
-
-    //-- for lock screen
-    // route("lock", "./features//lock/page.tsx"),
-
-    route("patients/:patientId", "./features/admin/patient-detail/profile/page.tsx", [
-        index("./features/admin/patientmgmt/details/redirect.tsx", { id: "patient-details-index" }),
-        route(
-            "overview",
-            "./features/admin/patient-detail/profile/overview/overviewstep.tsx"
-        ),
-        route(
-            "profile",
-            "./features/admin/patient-detail/profile/profile-step/profilestep.tsx"
-        ),
-        route(
-            "medical-history",
-            "./features/admin/patient-detail/profile/medical-history/medicalhistorystep.tsx"
-        ),
-        route(
-            "visit",
-            "./features/admin/patient-detail/profile/anc-step/ancstep.tsx"
-        ),
-        // route(
-        //     "addanc",
-        //     "./features/admin/patient-detail/profile/addanc/page.tsx"
-        // ),
-        // route("new", "./features/admin/patient-detail/profile/new/page.tsx"),
     ]),
 ];
 
