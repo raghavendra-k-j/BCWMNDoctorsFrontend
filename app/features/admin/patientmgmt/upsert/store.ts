@@ -9,6 +9,8 @@ import { DataState } from "@/ui/utils/data-state";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PatientFormStore } from "./form-store";
+import type { TFunction } from "i18next";
+import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
 
 //region Context and Hook
 export const PatientUpsertContext = createContext<PatientUpsertStore | null>(null);
@@ -26,6 +28,7 @@ export type PatientUpsertStoreProps = {
     onLoadPatientDetails?: (patientDetails: PatientDetails) => void;
     onSave?: (patientDetails: PatientDetails) => void;
     sessionStore: SessionStore;
+    t: TFunction;
 }
 
 //region Store
@@ -37,6 +40,7 @@ export class PatientUpsertStore {
     onSave?: (patientDetails: PatientDetails) => void
     isUpdate: boolean;
     sessionStore: SessionStore;
+    t: TFunction;
 
     // Form Store
     formStore: PatientFormStore;
@@ -60,6 +64,7 @@ export class PatientUpsertStore {
         this.onSave = props?.onSave;
         this.isUpdate = !!this.patientId;
         this.sessionStore = props!.sessionStore;
+        this.t = props!.t;
 
         // Form Store
         this.formStore = new PatientFormStore({ parentStore: this });
@@ -145,13 +150,13 @@ export class PatientUpsertStore {
             successMessage = "Profile picture removed successfully";
         }
         try {
-            toastId = toast.loading("Uploading profile picture...");
+            toastId = toast.loading(loadingMessage);
             const patientDetails = (await uploadPatientProfilePicture({
                 patientId: this.patientId!,
                 file: file,
             })).getOrThrow();
             this.updatePatientDetails(patientDetails);
-            toast.success("Profile picture uploaded successfully", { id: toastId! });
+            toast.success(successMessage, { id: toastId! });
         }
         catch (error) {
             const appError = toAppError(error);
@@ -179,12 +184,21 @@ export class PatientUpsertStore {
         this.validateEmergencyContactGroup();
 
         if (!formValid || this.emergencyContactGroupError) {
-            toast.error("Please correct the errors in the form before saving.");
+            toast.error(this.t("form_validation_failed_message", { ns: commonNamespace }));
             return null;
         }
         let toastId: string | number | null = null;
+        let loadingMessage, successMessage: string;
+        if (this.isUpdate) {
+            loadingMessage = this.t("patient_updated_loading_message", { ns: patientManagementNamespace });
+            successMessage = this.t("patient_updated_success_message", { ns: patientManagementNamespace });
+        }
+        else {
+            loadingMessage = this.t("patient_create_loading_message", { ns: patientManagementNamespace });
+            successMessage = this.t("patient_create_success_message", { ns: patientManagementNamespace });
+        }
         try {
-            toastId = toast.loading("Saving patient...");
+            toastId = toast.loading(loadingMessage);
             runInAction(() => {
                 this.saveState = DataState.loading();
             });
@@ -193,7 +207,7 @@ export class PatientUpsertStore {
                 this.saveState = DataState.data(undefined);
             });
             this.onSave?.(patientDetails);
-            toast.success("Patient saved successfully", { id: toastId! });
+            toast.success(successMessage, { id: toastId! });
         }
         catch (error) {
             const appError = toAppError(error);
@@ -224,25 +238,21 @@ export class PatientUpsertStore {
     //region Emergency Contact Validation
     validateEmergencyContactGroup() {
         const nameProvided = this.formStore.emergencyContactName.value.trim() !== "";
-        const relationProvided = this.formStore.emergencyContactRelationship.value?.trim() !== "";
+        const relationProvided = !!this.formStore.emergencyContactRelationship.value && this.formStore.emergencyContactRelationship.value.trim() !== "";
         const phoneProvided = this.formStore.emergencyContactPhone.value.trim() !== "";
-
-        // Either all provided or none provided
         if (
             (nameProvided || relationProvided || phoneProvided) &&
             !(nameProvided && relationProvided && phoneProvided)
         ) {
             runInAction(() => {
-                this.emergencyContactGroupError = "Please provide complete emergency contact details or leave all fields blank.";
+                this.emergencyContactGroupError = this.t("field_emergency_contact_group_incomplete_error", { ns: patientManagementNamespace });
             });
-        }
-        else {
+        } else {
             runInAction(() => {
                 this.emergencyContactGroupError = undefined;
             });
         }
     }
-    //endregion
     //endregion
 
 }

@@ -163,14 +163,6 @@ export default function WomanProfilePage() {
                     value={formattedDOB}
                   />
                   <InfoItem
-                    label={t("height_label")}
-                    value={w.height ? `${w.height} cm` : "-"}
-                  />
-                  <InfoItem
-                    label={t("weight_label")}
-                    value={w.weight ? `${w.weight} kg` : "-"}
-                  />
-                  <InfoItem
                     label={t("blood_group_label")}
                     value={w.bloodGroup || "-"}
                   />

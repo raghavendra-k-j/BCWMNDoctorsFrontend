@@ -8,7 +8,8 @@ import { UserCircle } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import { usePatientUpsertStore } from "./store";
-import { serverFileUrl, serverFileUrlSafe } from "@/infra/api/server-file";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { patientManagementNamespace } from '@/i18n/namespaces';
 
 export function ProfilePictureUpload() {
     const store = usePatientUpsertStore();
@@ -28,6 +29,7 @@ export function ProfilePictureUpload() {
 
 function ProfilePictureContent() {
     const store = usePatientUpsertStore();
+    const t = store.t;
     const { open, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
@@ -52,31 +54,31 @@ function ProfilePictureContent() {
                     {() => {
                         if (store.patientDetails?.profilePictureUrl) {
                             return (
-                                <div className="flex flex-col gap-4 items-center">
+                                <div className="flex flex-col items-start gap-3">
                                     <ImageUploadPreview
                                         src={serverFileUrlSafe(store.patientDetails.profilePictureUrl)}
-                                        alt="Profile Picture"
-                                        className="h-48 w-48 object-cover rounded-lg cursor-pointer border-2 border-default"
+                                        alt={t('field_profile_picture_alt', { ns: patientManagementNamespace })}
+                                        className="h-48 w-48 rounded-lg border-2 border-default object-cover cursor-pointer"
                                         onClick={handleClick}
                                     />
-                                    <div className="flex flex-col gap-2 items-center">
+                                    <div className="flex gap-2">
                                         <Button
                                             type="button"
                                             variant="outline"
                                             size="sm"
+                                            className="flex-1"
                                             onClick={handleClick}
-                                            className="w-full max-w-32"
                                         >
-                                            Choose File
+                                            {t('field_profile_picture_choose_file', { ns: patientManagementNamespace })}
                                         </Button>
                                         <Button
                                             type="button"
                                             variant="destructive-outline"
                                             size="sm"
+                                            className="flex-1"
                                             onClick={handleRemove}
-                                            className="w-full max-w-32"
                                         >
-                                            Remove Picture
+                                            {t('field_profile_picture_remove', { ns: patientManagementNamespace })}
                                         </Button>
                                     </div>
                                 </div>
@@ -90,7 +92,7 @@ function ProfilePictureContent() {
             <DeleteConfirmationDialog
                 open={isDeleteDialogOpen}
                 onOpenChange={setIsDeleteDialogOpen}
-                itemName="profile picture"
+                itemName={t('field_profile_picture_alt', { ns: patientManagementNamespace })}
                 onConfirm={handleConfirmRemove}
             />
         </>
@@ -99,22 +101,23 @@ function ProfilePictureContent() {
 
 function NoPictureView({ onClick, isDragActive }: { onClick: () => void; isDragActive: boolean }) {
     const store = usePatientUpsertStore();
+    const t = store.t;
     return (
         <div
             className={cn(
-                "cursor-pointer flex flex-col gap-2 items-center justify-center border-2 border-dashed border-default rounded-lg text-center p-5 transition-colors h-48 w-48",
+                "flex h-48 w-48 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-default p-5 text-center transition-colors",
                 isDragActive && "border-primary bg-primary/5"
             )}
             onClick={onClick}
         >
-            <UserCircle className="text-tertiary size-12 mb-1" />
-            <div className="text-sm font-semibold text-secondary mb-0.5">
-                Upload profile picture
+            <UserCircle className="mb-1 size-12 text-tertiary" />
+            <div className="mb-0.5 text-sm font-semibold text-secondary">
+                {t('field_profile_picture_upload_title', { ns: patientManagementNamespace })}
             </div>
-            <div className="text-xs text-tertiary mb-0.5">
-                Drag and drop or click to browse
+            <div className="mb-0.5 text-xs text-tertiary">
+                {t('field_profile_picture_upload_placeholder', { ns: patientManagementNamespace })}
             </div>
-            <div className="text-xs text-tertiary uppercase">
+            <div className="text-xs uppercase text-tertiary">
                 {store.profilePictureAllowedExtensions.join(", ")} • Max{" "}
                 {formatFileSize(store.maxProfilePictureSize)}
             </div>

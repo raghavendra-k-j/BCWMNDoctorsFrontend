@@ -7,6 +7,8 @@ import { buildHospitalNoValidator, buildOccupationValidator, buildPatientDobVali
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { PatientUpsertStore } from "./store";
+import { toast } from "@/ui/components/toast";
+import { patientManagementNamespace } from '@/i18n/namespaces';
 
 //region Types
 export type PatientFormStoreProps = {
@@ -44,10 +46,10 @@ export class PatientFormStore {
     // Husband Details
     husbandName!: FieldState<string>;
     husbandOccupation!: FieldState<string>;
-    husbandBloodGroup!: FieldState<BloodType | null>;
+    husbandBloodType!: FieldState<BloodType | null>;
 
     // Medical Details
-    bloodGroup!: FieldState<BloodType | null>;
+    bloodType!: FieldState<BloodType | null>;
     menstrualCycle!: FieldState<MenstrualCycle | null>;
     riskFactors!: FieldState<string>;
     planOfManagement!: FieldState<string>;
@@ -65,45 +67,76 @@ export class PatientFormStore {
         this.initFormFields();
     }
 
+    get t() {
+        return this.parentStore.t;
+    }
+
     //region Form Initialization
     private initFormFields(): void {
         // Basic Info
         this.hospitalNo = this.form.field<string>("hospitalNo", "", {
-            validator: buildHospitalNoValidator(),
+            validator: buildHospitalNoValidator({}),
         });
         this.name = this.form.field<string>("name", "", {
-            validator: buildFullNameValidator(),
+            validator: buildFullNameValidator({
+                label: this.t('field_patient_name_label', { ns: patientManagementNamespace })
+            }),
         });
         this.dob = this.form.field<Date | null>("dob", null, {
-            validator: buildPatientDobValidator(),
+            validator: buildPatientDobValidator({
+                isUpdate: this.parentStore.isUpdate,
+                createdAt: this.parentStore.isUpdate ? this.parentStore.patientDetails?.createdAt : undefined
+            }),
         });
 
         // Contact Info
         this.phone = this.form.field<string>("phone", "", {
-            validator: buildPhoneValidator({ label: "Phone number" }),
+            validator: buildPhoneValidator({ label: this.t('field_primary_phone_label', { ns: patientManagementNamespace }) }),
         });
         this.whatsappNo = this.form.field<string>("whatsappNo", "", {
-            validator: buildPhoneValidator({ label: "WhatsApp number", required: () => false }),
+            validator: buildPhoneValidator({
+                label: this.t('field_whatsapp_label', { ns: patientManagementNamespace }),
+                required: () => false
+            }),
         });
         this.phoneSecondary = this.form.field<string>("phoneSecondary", "", {
-            validator: buildPhoneValidator({ label: "Secondary phone number", required: () => false }),
+            validator: (value: string) => {
+                const phoneError = buildPhoneValidator({
+                    label: this.t('field_secondary_phone_label', { ns: patientManagementNamespace }),
+                    required: () => false
+                })(value);
+                if (phoneError) return phoneError;
+                if (value && value.trim() === this.phone.value?.trim()) {
+                    return this.t('field_secondary_phone_errror_same_as_primary', { ns: patientManagementNamespace });
+                }
+                return null;
+            },
         });
         this.email = this.form.field<string>("email", "", {
-            validator: buildEmailValidator({ required: () => false }),
+            validator: buildEmailValidator({
+                label: this.t('field_email_label', { ns: patientManagementNamespace }),
+                required: () => false
+            }),
         });
         this.occupation = this.form.field<string>("occupation", "", {
-            validator: buildOccupationValidator(),
+            validator: buildOccupationValidator({
+                label: this.t('field_occupation_label', { ns: patientManagementNamespace }),
+            }),
         });
 
         // Address
         this.addressLine1 = this.form.field<string>("addressLine1", "", {
-            validator: buildAddressLine1Validator(),
+            validator: buildAddressLine1Validator({
+                label: this.t('field_address_line1_label', { ns: patientManagementNamespace }),
+            }),
         });
         this.addressLine2 = this.form.field<string>("addressLine2", "", {
-            validator: buildAddressLine2Validator(),
+            validator: buildAddressLine2Validator({
+                label: this.t('field_address_line2_label', { ns: patientManagementNamespace }),
+            }),
         });
         this.city = this.form.field<string>("city", "", {
-            validator: buildCityValidator(),
+            validator: buildCityValidator({}),
         });
         this.state = this.form.field<string>("state", "", {
             validator: buildStateValidator(),
@@ -117,46 +150,61 @@ export class PatientFormStore {
 
         // Husband Details
         this.husbandName = this.form.field<string>("husbandName", "", {
-            validator: buildFullNameValidator({ label: "Husband's name", required: () => false }),
+            validator: buildFullNameValidator({
+                label: this.t('field_husband_name_label', { ns: patientManagementNamespace }),
+                required: () => false
+            }),
         });
         this.husbandOccupation = this.form.field<string>("husbandOccupation", "", {
-            validator: buildOccupationValidator(),
+            validator: buildOccupationValidator({
+                label: this.t('field_husband_occupation_label', { ns: patientManagementNamespace }),
+            }),
         });
-        this.husbandBloodGroup = this.form.field<BloodType | null>("husbandBloodGroup", null);
+        this.husbandBloodType = this.form.field<BloodType | null>("husbandBloodGroup", null);
 
         // Medical Fields
-        this.bloodGroup = this.form.field<BloodType | null>("bloodGroup", null);
+        this.bloodType = this.form.field<BloodType | null>("bloodGroup", null);
         this.menstrualCycle = this.form.field<MenstrualCycle | null>("menstrualCycle", null);
         this.riskFactors = this.form.field<string>("riskFactors", "", {
             validator: buildStringValidator({
                 required: () => false,
+                label: this.t('field_risk_factors_label', { ns: patientManagementNamespace }),
                 maxLength: PATIENT_RISK_FACTORS_MAX_LENGTH,
             }),
         });
         this.planOfManagement = this.form.field<string>("planOfManagement", "", {
             validator: buildStringValidator({
                 required: () => false,
+                label: this.t('field_plan_of_management_label', { ns: patientManagementNamespace }),
                 maxLength: PATIENT_RISK_FACTORS_MAX_LENGTH,
             }),
         });
         this.basicComments = this.form.field<string>("basicComments", "", {
             validator: buildStringValidator({
                 required: () => false,
+                label: this.t('field_basic_comments_label', { ns: patientManagementNamespace }),
                 maxLength: PATIENT_RISK_FACTORS_MAX_LENGTH,
             }),
         });
         this.consultantIncharge = this.form.field<string>("consultantIncharge", "", {
-            validator: buildFullNameValidator({ label: "Consultant Incharge", required: () => false }),
+            validator: buildFullNameValidator({
+                label: this.t('field_consultant_incharge_label', { ns: patientManagementNamespace }),
+                required: () => false
+            }),
         });
 
         this.emergencyContactName = this.form.field<string>("emergencyContactName", "", {
-            validator: buildFullNameValidator({ label: "Name", required: () => false }),
+            validator: buildFullNameValidator({
+                label: this.t('field_emergency_contact_name_label', { ns: patientManagementNamespace }),
+                required: () => false
+            }),
         });
-        this.emergencyContactRelationship = this.form.field<string | null>("emergencyContactRelationship", "", {
-
-        });
+        this.emergencyContactRelationship = this.form.field<string | null>("emergencyContactRelationship", null);
         this.emergencyContactPhone = this.form.field<string>("emergencyContactPhone", "", {
-            validator: buildPhoneValidator({ label: "Phone Number", required: () => false }),
+            validator: buildPhoneValidator({
+                label: this.t('field_emergency_contact_phone_label', { ns: patientManagementNamespace }),
+                required: () => false
+            }),
         });
     }
     //endregion
@@ -187,10 +235,12 @@ export class PatientFormStore {
             // Husband Details
             husbandName: this.husbandName.value,
             husbandOccupation: this.husbandOccupation.value,
-            husbandBloodGroup: this.husbandBloodGroup.value?.value,
+            husbandBloodGroup: this.husbandBloodType.value?.group?.value,
+            husbandBloodRhFactor: this.husbandBloodType.value?.rhFactor?.value,
 
             // Medical Details
-            bloodGroup: this.bloodGroup.value?.value,
+            bloodGroup: this.bloodType.value?.group?.value,
+            bloodRhFactor: this.bloodType.value?.rhFactor?.value,
             menstrualCycle: this.menstrualCycle.value?.value,
             riskFactors: this.riskFactors.value,
             planOfManagement: this.planOfManagement.value,
@@ -208,10 +258,13 @@ export class PatientFormStore {
 
     //region Form Actions
     onClickCopyPhoneToWhatsapp(): void {
-        const currentWhatsapp = this.whatsappNo.value;
-        if (currentWhatsapp) {
-            this.phone.set(currentWhatsapp);
+        const phoneValue = (this.phone.value || "").trim();
+        if (!phoneValue) {
+            const msg = this.parentStore.t('field_whatsapp_action_error_enter_phone_first', { ns: patientManagementNamespace });
+            toast.error(msg);
+            return;
         }
+        this.whatsappNo.set(phoneValue);
     }
     //endregion
 
@@ -249,7 +302,7 @@ export class PatientFormStore {
                 patientDetails.husbandBloodGroup,
                 patientDetails.husbandBloodRhFactor
             );
-            this.husbandBloodGroup.set(husbandBloodGroup);
+            this.husbandBloodType.set(husbandBloodGroup);
         }
 
         // Medical Details
@@ -258,7 +311,7 @@ export class PatientFormStore {
                 patientDetails.bloodGroup,
                 patientDetails.bloodRhFactor
             );
-            this.bloodGroup.set(bloodGroup);
+            this.bloodType.set(bloodGroup);
         }
         this.menstrualCycle.set(patientDetails.menstrualCycle);
         this.riskFactors.set(patientDetails.riskFactors || "");

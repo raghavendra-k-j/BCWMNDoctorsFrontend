@@ -25,6 +25,9 @@ function PageInner() {
 
     return (
         <div className="space-y-6 p-6">
+            <div className="bg-amber-50 text-amber-900 p-4">
+                We're still building this feature. The data you see here is just for demonstration.
+            </div>
             <div className="grid grid-cols-12 gap-6">
                 {/* Main Content - 8 columns */}
                 <div className="col-span-8 space-y-6">

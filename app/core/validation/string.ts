@@ -189,17 +189,3 @@ export function phone(
         return null;
     };
 }
-
-
-export function pincode(message?: string): Rule<string | null | undefined> {
-    const pincodeRegex = /^[1-9][0-9]{2}\s?[0-9]{3}$/;
-    return (value: string | null | undefined): string | null => {
-        const str = value?.trim() || '';
-        if (str.length === 0) return null;
-
-        if (!pincodeRegex.test(str)) {
-            return formatMessage(message || 'Enter a valid pincode', {});
-        }
-        return null;
-    };
-}

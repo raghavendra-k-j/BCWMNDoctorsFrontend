@@ -1,28 +1,34 @@
+import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { adminPatientDetailRoute } from "@/features/shared/utils/patient-mgmnt-routes";
-import { replaceRouteParams } from "@/features/shared/utils/route-utils";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { canCreatePatient } from "@/features/shared/permission/patientmgmt";
+import { adminPatientsListRoute } from "@/features/shared/routes/admin-routes";
+import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { UserPlus, Users } from "lucide-react";
-import { useNavigate } from "react-router";
 import { useRef } from "react";
-import { useSessionStore } from "@/features/session/context";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { PatientUpsertStore } from "../upsert/store";
 import PatientUpsertView from "../upsert/view";
 import { navigateToPatientDetails } from "../utils/navigation";
 
 export default function PatientNewPage() {
+    const { t } = useTranslation([patientManagementNamespace, commonNamespace]);
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
+    if (!canCreatePatient(sessionStore.adminUser)) {
+        return (<AdminPageForbidden />);
+    }
     const storeRef = useRef<PatientUpsertStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new PatientUpsertStore({
-            onSave: (patientDetails) => {
-                navigateToPatientDetails(navigate, patientDetails.patientId);
-            },
+            onSave: (patientDetails) => { navigateToPatientDetails(navigate, patientDetails.patientId); },
             sessionStore,
+            t: t,
         });
     }
     const store = storeRef.current;
@@ -31,19 +37,19 @@ export default function PatientNewPage() {
             <AdminPageHeaderBar>
                 <AdminTitleGroup>
                     <AdminPageCrumb
-                        title="Patients"
+                        title={t('all_patients_page_title', { ns: patientManagementNamespace })}
                         variant="inactive"
-                        to="/admin/patients"
+                        to={adminPatientsListRoute}
                         icon={Users}
                     />
                     <AdminPageCrumbSeparator />
                     <AdminPageCrumb
-                        title="Add Patient"
+                        title={t('new_patient_page_title', { ns: patientManagementNamespace })}
                         variant="active"
                         icon={UserPlus}
                     />
                 </AdminTitleGroup>
-                <Button onClick={async () => { await store.savePatient(); }}>Save</Button>
+                <Button onClick={() => store.savePatient()}>{t('action_save', { ns: commonNamespace })}</Button>
             </AdminPageHeaderBar>
             <AdminScrollableContainer>
                 <PatientUpsertView store={store} />

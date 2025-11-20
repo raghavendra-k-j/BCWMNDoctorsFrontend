@@ -34,6 +34,7 @@ export type DeactivateDialogProps = {
     onCancel: () => void;
     successMessage: ReactNode;
     onSuccess: () => void;
+    preview?: ReactNode;
 }
 
 
@@ -56,6 +57,7 @@ export class DeactivateDialogStore {
     onCancel: () => void;
     successMessage: ReactNode;
     onSuccess: () => void;
+    preview?: ReactNode;
 
     // Form
     readonly form = new FieldsController();
@@ -68,12 +70,14 @@ export class DeactivateDialogStore {
         onCancel,
         successMessage,
         onSuccess,
+        preview,
     }: DeactivateDialogProps) {
         this.title = title;
         this.onConfirm = onConfirm;
         this.onCancel = onCancel;
         this.successMessage = successMessage;
         this.onSuccess = onSuccess;
+        this.preview = preview;
 
         this.reason = this.form.field<string>("reason", "", {
             validator: buildUsernameValidator(),
@@ -117,6 +121,7 @@ export function DeactivateDialog({
     onCancel,
     successMessage,
     onSuccess,
+    preview,
 }: DeactivateDialogProps) {
     const storeRef = useRef<DeactivateDialogStore | null>(null);
     if (!storeRef.current) {
@@ -126,6 +131,7 @@ export function DeactivateDialog({
             onCancel,
             successMessage,
             onSuccess,
+            preview,
         });
     }
     const store = storeRef.current;
@@ -141,6 +147,7 @@ export function DeactivateDialog({
 
                     {/* Content */}
                     <ActionDialogBody className="p-6">
+                        {preview && <div className="mb-4">{preview}</div>}
                         <TextareaFormField
                             rows={3}
                             id="input-deactivate-reason"

@@ -2,23 +2,25 @@ import { forwardRef, type InputHTMLAttributes } from "react"
 import { cn } from "@/ui/utils/cn"
 import type { InputFormatter } from "@/ui/input-formatters"
 import { useInputFormatters } from "@/ui/input-formatters"
+import { digitsOnlyFormatter } from "@/ui/input-formatters/base-formatters"
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   inputFormatters?: InputFormatter[]
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(({ className, type, inputFormatters, onChange, ...props }, ref) => {
-  const formattersHandler = useInputFormatters(inputFormatters || [])
+  const effectiveFormatters = type === "tel" ? [digitsOnlyFormatter(), ...(inputFormatters || [])] : inputFormatters || []
+  const formattersHandler = useInputFormatters(effectiveFormatters)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (inputFormatters && inputFormatters.length > 0) {
+    if (effectiveFormatters.length > 0) {
       formattersHandler.onChange(e)
     }
     onChange?.(e)
   }
 
   const combinedRef = (element: HTMLInputElement | null) => {
-    if (inputFormatters && inputFormatters.length > 0) {
+    if (effectiveFormatters.length > 0) {
       formattersHandler.ref(element)
     }
     if (typeof ref === 'function') {

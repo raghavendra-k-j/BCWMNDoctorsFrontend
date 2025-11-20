@@ -2,6 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
 import { getPatientDetailsById } from "@/domain/patientmgmt/services/patients-service";
 import type { SessionStore } from "@/features/session/store";
+import type { TFunction } from 'i18next';
 import { DataState } from "@/ui/utils/data-state";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { ProfileViewMode } from "./types";
@@ -10,12 +11,14 @@ export class PatientDetailsStore {
 
     patientId: string;
     sessionStore: SessionStore;
+    t: TFunction;
     patientDetailsState: DataState<PatientDetails> = DataState.init();
     profileViewMode: ProfileViewMode = ProfileViewMode.VIEW;
 
-    constructor({ patientId, sessionStore }: { patientId: string; sessionStore: SessionStore }) {
+    constructor({ patientId, sessionStore, t }: { patientId: string; sessionStore: SessionStore; t: TFunction }) {
         this.patientId = patientId;
         this.sessionStore = sessionStore;
+        this.t = t;
         makeObservable(this, {
             patientDetailsState: observable.ref,
             profileViewMode: observable,

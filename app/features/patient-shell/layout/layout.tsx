@@ -19,6 +19,7 @@ import { AdminLayoutContext, useAdminLayoutStore } from "./context";
 import {  PatientMenuList } from "./menu";
 import { AdminLayoutStore } from "./store";
 import styles from "./styles.module.css";
+import { fa } from "zod/v4/locales";
 
 function AdminAppBar() {
     const sidebarStore = useAdminLayoutStore();
@@ -32,6 +33,7 @@ function AdminAppBar() {
                 <Menu className="size-5" />
             </Button>
             <BrandLogo
+                hideText={false}
                 showImage={false}
                 whiteLogo={true}
                 textClassName="text-lg lg:text-xl"

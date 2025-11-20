@@ -1,26 +1,35 @@
-import { useRef } from "react";
-import { useNavigate } from "react-router";
-import PatientUpsertView from "../upsert/view";
-import { usePatientIdFromPath } from "../details/utils";
-import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
-import { Button } from "@/ui/components/button";
-import { PatientUpsertStore } from "../upsert/store";
 import { useSessionStore } from "@/features/session/context";
-import { navigateToPatientDetails } from "../utils/navigation";
+import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { canEditPatient } from "@/features/shared/permission/patientmgmt";
+import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
+import { Button } from "@/ui/components/button";
+import { useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { usePatientIdFromPath } from "../details/utils";
+import { PatientUpsertStore } from "../upsert/store";
+import PatientUpsertView from "../upsert/view";
+import { usePatientDetailsStore } from "../details/context";
 
 export default function PatientEditPage() {
+    const { t } = useTranslation([patientManagementNamespace, commonNamespace]);
     const patientId = usePatientIdFromPath();
-    const navigate = useNavigate();
     const sessionStore = useSessionStore();
+    const patientDetailsStore = usePatientDetailsStore();
+    if (!canEditPatient(sessionStore.adminUser)) {
+        return (<AdminPageForbidden />);
+    }
 
     const storeRef = useRef<PatientUpsertStore | null>(null);
 
     if (!storeRef.current) {
         storeRef.current = new PatientUpsertStore({
             patientId,
-            onSave: () => navigateToPatientDetails(navigate, patientId),
-            onCancel: () => navigate("../overview"),
+            onSave: (patientDetails) => {
+                patientDetailsStore.updatePatientDetails(patientDetails);
+            },
             sessionStore,
+            t: t,
         });
     }
 
@@ -29,10 +38,9 @@ export default function PatientEditPage() {
     return (
         <>
             <AdminSubAppBar>
-                <AdminSubAppBarTitle>Edit Patient</AdminSubAppBarTitle>
+                <AdminSubAppBarTitle>{t('edit_patient_page_title', { ns: patientManagementNamespace })}</AdminSubAppBarTitle>
                 <AdminSubAppBarActions>
-                    <Button variant={"outline"} onClick={() => navigate("../overview")}>Cancel</Button>
-                    <Button onClick={async () => { await store.savePatient(); }}>Save Changes</Button>
+                    <Button size={"sm"} onClick={() => store.savePatient()}>{t('action_save_changes', { ns: commonNamespace })}</Button>
                 </AdminSubAppBarActions>
             </AdminSubAppBar>
             <PatientUpsertView store={store} />
