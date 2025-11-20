@@ -60,20 +60,23 @@ export const fetchWomanData = async (
 
 
 
-export const fetchMedicalHistory = async (
+export async function fetchMedicalHistory(
   patientId: string
-): Promise<MedicalHistory> => {
+): Promise<ResEither<AppError, MedicalHistory>> {
   try {
     const response = await api.client.get(
       getMedicalHistoryEndpoint(Number(patientId))
     );
-    return response.data;
+
+    const history: MedicalHistory = response.data ?? {};
+    return ResEither.data(history);
   } catch (error) {
-    const appError = AppError.fromAny(error);
-    logger.error("Error fetching medical history", appError);
-    throw appError;
+    logger.error("Error fetching medical history:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
   }
-};
+}
+
 
 export async function fetchObstetricHistory(
     patientId: string
