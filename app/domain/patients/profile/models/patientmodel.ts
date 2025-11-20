@@ -65,3 +65,19 @@ export interface MedicalHistory {
     email: string;
   };
 }
+
+export interface ObstetricHistory {
+  obstetricHistoryId: number;
+  patientId: number;
+  pregnancyNo: number;
+  pregnancyYear?: string | null;
+  pregnancyOutcome?: string | null;
+  gestationalAge?: string | null;
+  modeOfDelivery?: string | null;
+  babyGender?: string | null;
+  babyWeight?: string | null;
+  risks?: string | null;
+  remarks?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}

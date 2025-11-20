@@ -63,6 +63,7 @@ export default function WomanProfilePage() {
                     <AdminNavTabsList>
                       <AdminNavTabsTrigger to="overview">Profile</AdminNavTabsTrigger>
                       <AdminNavTabsTrigger to="medical-history">Medical History</AdminNavTabsTrigger>
+                      <AdminNavTabsTrigger to="obstetric-history">Obstetric History</AdminNavTabsTrigger>
                     </AdminNavTabsList>
                   </AdminNavTabs>
                 </div>

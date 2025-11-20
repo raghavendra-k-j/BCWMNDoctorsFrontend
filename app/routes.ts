@@ -27,7 +27,8 @@ const patientRoutes = [
         route("profile", "./features/patient/profile/page.tsx", [
             
   route("overview", "./features/patient/profile/profilecontent.tsx"),
-  route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx")
+  route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx"),
+  route("obstetric-history", "./features/patient/profile/obstrichistory.tsx")
 ]),
 
         route("visits", "./features/patient/visits/page.tsx"),

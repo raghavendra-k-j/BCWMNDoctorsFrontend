@@ -1,7 +1,7 @@
 import { api } from "@/infra/api/api";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
-import type { WomanRegistration ,  MedicalHistory} from "../models/patientmodel";
+import type { WomanRegistration ,  MedicalHistory,  ObstetricHistory} from "../models/patientmodel";
 import { getuserprofiledetailsEndpoint,getMedicalHistoryEndpoint } from "@/features/shared/endpoints/patient";
 
 export const fetchWomanData = async (
@@ -73,3 +73,8 @@ export const fetchMedicalHistory = async (
     throw appError;
   }
 };
+
+export async function fetchObstetricHistory(patientId: string): Promise<ObstetricHistory[]> {
+  const response = await api.client.get(`/dev/api/patients/obstetrichistory/${patientId}`);
+  return response.data ?? [];
+}

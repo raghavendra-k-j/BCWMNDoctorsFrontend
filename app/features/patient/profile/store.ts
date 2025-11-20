@@ -1,31 +1,47 @@
-// store.ts - Update your WomanProfileStore
 import { makeObservable, observable, action, runInAction } from "mobx";
 import { fetchWomanData } from "@/domain/patients/profile/services/patientservices";
 import { fetchMedicalHistory } from "@/domain/patients/profile/services/patientservices";
+import { fetchObstetricHistory } from "@/domain/patients/profile/services/patientservices";
+
 import type { WomanRegistration } from "@/domain/patients/profile/models/patientmodel";
 import type { MedicalHistory } from "@/domain/patients/profile/models/patientmodel";
+import type { ObstetricHistory } from "@/domain/patients/profile/models/patientmodel";
+
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 
 export class WomanProfileStore {
+  // Woman profile
   woman: WomanRegistration | null = null;
   profileState = DataState.init();
-  
+
+  // Medical history
   medicalHistory: MedicalHistory | null = null;
   medicalHistoryState = DataState.init();
+
+  // Obstetric history (list)
+  obstetricHistory: ObstetricHistory[] = [];
+  obstetricHistoryState = DataState.init();
 
   constructor() {
     makeObservable(this, {
       woman: observable,
       profileState: observable,
+
       medicalHistory: observable,
       medicalHistoryState: observable,
+
+      obstetricHistory: observable,
+      obstetricHistoryState: observable,
+
       fetchWomanProfile: action,
       fetchMedicalHistoryData: action,
+      fetchObstetricHistoryData: action,
     });
   }
 
+  // Fetch Woman Profile
   async fetchWomanProfile(patientId: string) {
     runInAction(() => {
       this.profileState = DataState.loading();
@@ -46,6 +62,7 @@ export class WomanProfileStore {
     }
   }
 
+  // Fetch Medical History
   async fetchMedicalHistoryData(patientId: string) {
     runInAction(() => {
       this.medicalHistoryState = DataState.loading();
@@ -66,6 +83,28 @@ export class WomanProfileStore {
     }
   }
 
+  // Fetch Obstetric History (list)
+  async fetchObstetricHistoryData(patientId: string) {
+    runInAction(() => {
+      this.obstetricHistoryState = DataState.loading();
+    });
+
+    try {
+      const data = await fetchObstetricHistory(patientId);
+      runInAction(() => {
+        this.obstetricHistory = data;
+        this.obstetricHistoryState = DataState.data(data);
+      });
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      logger.error("Failed to fetch obstetric history", appError);
+      runInAction(() => {
+        this.obstetricHistoryState = DataState.error(appError);
+      });
+    }
+  }
+
+  // GETTERS -----------------------
   get loading() {
     return this.profileState.isLoading;
   }
@@ -80,5 +119,13 @@ export class WomanProfileStore {
 
   get medicalHistoryError() {
     return this.medicalHistoryState.error?.message || null;
+  }
+
+  get obstetricHistoryLoading() {
+    return this.obstetricHistoryState.isLoading;
+  }
+
+  get obstetricHistoryError() {
+    return this.obstetricHistoryState.error?.message || null;
   }
 }
