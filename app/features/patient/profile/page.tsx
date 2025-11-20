@@ -1,5 +1,3 @@
-"use client"
-
 import React, { useEffect, useRef, useState } from "react"
 import { Observer } from "mobx-react-lite"
 import { WomanProfileStore } from "./store"

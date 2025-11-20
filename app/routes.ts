@@ -24,7 +24,11 @@ const patientRoutes = [
         index("./features/patient/home/redirect.tsx"),
         route("home", "./features/patient/home/page.tsx"),
         route("appointments", "./features/patient/appointments/page.tsx"),
-        route("profile", "./features/patient/profile/page.tsx",[route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx"), route("overview", "./features/patient/profile/profilecontent.tsx"),]),
+        route("profile", "./features/patient/profile/page.tsx", [
+  route("overview", "./features/patient/profile/profilecontent.tsx"),
+  route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx")
+]),
+
         route("visits", "./features/patient/visits/page.tsx"),
         route("lab-records", "./features/patient/lab-records/page.tsx"),
         //route("upload-report", "./features/patient/uploadreports/page.tsx")
