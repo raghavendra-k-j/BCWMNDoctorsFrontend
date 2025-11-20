@@ -84,25 +84,29 @@ export class WomanProfileStore {
   }
 
   // Fetch Obstetric History (list)
-  async fetchObstetricHistoryData(patientId: string) {
-    runInAction(() => {
-      this.obstetricHistoryState = DataState.loading();
-    });
+async fetchObstetricHistoryData(patientId: string) {
+  runInAction(() => {
+    this.obstetricHistoryState = DataState.loading();
+  });
 
-    try {
-      const data = await fetchObstetricHistory(patientId);
-      runInAction(() => {
-        this.obstetricHistory = data;
-        this.obstetricHistoryState = DataState.data(data);
-      });
-    } catch (error) {
-      const appError = AppError.fromAny(error);
-      logger.error("Failed to fetch obstetric history", appError);
-      runInAction(() => {
-        this.obstetricHistoryState = DataState.error(appError);
-      });
-    }
+  try {
+    const res = await fetchObstetricHistory(patientId);
+    const data = res.getOrThrow();
+
+    runInAction(() => {
+      this.obstetricHistory = data;
+      this.obstetricHistoryState = DataState.data(data);
+    });
+  } catch (error) {
+    const appError = AppError.fromAny(error);
+    logger.error("Failed to fetch obstetric history", appError);
+
+    runInAction(() => {
+      this.obstetricHistoryState = DataState.error(appError);
+    });
   }
+}
+
 
   // GETTERS -----------------------
   get loading() {

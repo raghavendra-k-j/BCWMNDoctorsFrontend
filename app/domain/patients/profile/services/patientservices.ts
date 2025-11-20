@@ -3,7 +3,8 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import type { WomanRegistration ,  MedicalHistory,  ObstetricHistory} from "../models/patientmodel";
 import { getuserprofiledetailsEndpoint,getMedicalHistoryEndpoint } from "@/features/shared/endpoints/patient";
-
+import { ResEither } from "@/core/utils/res-either";
+import { parseApiError } from "@/infra/api/api-error-utils";
 export const fetchWomanData = async (
   patientId: string
 ): Promise<WomanRegistration> => {
@@ -74,7 +75,19 @@ export const fetchMedicalHistory = async (
   }
 };
 
-export async function fetchObstetricHistory(patientId: string): Promise<ObstetricHistory[]> {
-  const response = await api.client.get(`/dev/api/patients/obstetrichistory/${patientId}`);
-  return response.data ?? [];
+export async function fetchObstetricHistory(
+    patientId: string
+): Promise<ResEither<AppError, ObstetricHistory[]>> {
+    try {
+        const response = await api.client.get(
+            `/dev/api/patients/obstetrichistory/${patientId}`
+        );
+        const history = response.data ?? [];
+        return ResEither.data(history);
+    }
+    catch (error) {
+        logger.error("Error fetching obstetric history:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
 }
