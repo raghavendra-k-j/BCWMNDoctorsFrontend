@@ -27,7 +27,7 @@ export function MedicalHistoryContent() {
     value: string | React.ReactNode
   }) => (
     <div className="flex flex-col">
-      <span className="text-xs text-slate-500 font-medium uppercase">
+      <span className="text-xs text-slate-500 font-medium ">
         {label}
       </span>
       <span className="text-sm text-slate-900 font-semibold">
