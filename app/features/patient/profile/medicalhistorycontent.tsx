@@ -4,27 +4,21 @@ import { Icon } from "@iconify/react"
 import { formatDate } from "@/core/utils/date-fmt"
 import { useSessionStore } from "@/features/session/context"
 
-// Loader for React Router - required to handle data requests
-export async function loader() {
-  // Return null since data is fetched client-side by the store
-  return null;
-}
-
 export function MedicalHistoryContent() {
   const store = useContext(WomanProfileContext)
   const sessionStore = useSessionStore()
   const patientId = sessionStore.patientUser.id.toString()
+  
   if (!store) return null
 
-  // Fetch only if not already fetched
+  // Fetch medical history when component mounts or patientId changes
   useEffect(() => {
-    if (!store.medicalHistory && !store.medicalHistoryLoading) {
-      //store.fetchMedicalHistoryData(store.woman?.id?.toString() ?? "")
+    if (patientId && !store.medicalHistoryLoading) {
       store.fetchMedicalHistoryData(patientId);
     }
-  }, [store])
+  }, [store, patientId]) // Added patientId to dependencies
 
-  // ----- COMPONENT HELPERS -----
+  // ----- Rest of your component remains the same -----
   const InfoItem = ({
     label,
     value,
@@ -64,8 +58,8 @@ export function MedicalHistoryContent() {
     </div>
   )
 
-  // ----- LOADING -----
-  if (store.medicalHistoryLoading) {
+  // Loading state
+  if (store.medicalHistoryLoading && !store.medicalHistory) {
     return (
       <div className="flex justify-center items-center h-96">
         <div className="text-center">
@@ -77,10 +71,9 @@ export function MedicalHistoryContent() {
       </div>
     )
   }
-  
 
-  // ----- ERROR / NO DATA -----
-  if (store.medicalHistoryError || !store.medicalHistory) {
+  // Error state
+  if (store.medicalHistoryError && !store.medicalHistory) {
     return (
       <div className="flex justify-center items-center h-96">
         <div className="text-center text-red-600 bg-red-50 p-6 rounded-lg border border-red-100 max-w-md">
@@ -99,50 +92,39 @@ export function MedicalHistoryContent() {
     )
   }
 
-  // ----- FULL CONTENT -----
+  // Data state
   const mh = store.medicalHistory
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {/* PAST HISTORY */}
       <Card title="Past History" icon="mdi:history">
-        <div className="space-y-2">
-          {/* <InfoItem
-            label="Details"
-            value={mh.pastHistory || "No past history recorded"}
-          /> */}
-          <p>{mh.pastHistory|| "No past history recorded"}</p>
-          
-        </div>
+        <p>{mh?.pastHistory || "No past history recorded"}</p>
       </Card>
 
       {/* ALLERGIES */}
       <Card title="Allergies" icon="mdi:alert-circle">
-        <p>{mh.pastHistory|| "No past history recorded"}</p>
+        <p>{mh?.allergies || "No known allergies"}</p> {/* Fixed: was using pastHistory */}
       </Card>
 
       {/* SURGICAL HISTORY */}
       <Card title="Surgical History" icon="mdi:hospital-box">
-        <p>{mh.surgicalHistory || "No surgical history recorded"}</p>
+        <p>{mh?.surgicalHistory || "No surgical history recorded"}</p>
       </Card>
 
       {/* MEDICATION */}
       <Card title="Present Medication" icon="mdi:pill">
-        <p>{mh.presentMedication || "No current medications"}</p>
+        <p>{mh?.presentMedication || "No current medications"}</p>
       </Card>
 
       {/* PERSONAL HISTORY */}
       <Card title="Personal History" icon="mdi:account-circle">
-        <div className="space-y-2">
-          <p>{mh.personalHistory || "No personal history recorded"}</p>
-        </div>
+        <p>{mh?.personalHistory || "No personal history recorded"}</p>
       </Card>
 
       {/* FAMILY HISTORY */}
       <Card title="Family History" icon="mdi:account-group">
-        <div className="space-y-2">
-          <p>{mh.familyHistory || "No family history recorded"}</p>
-        </div>
+        <p>{mh?.familyHistory || "No family history recorded"}</p>
       </Card>
     </div>
   )

@@ -10,10 +10,10 @@ export function PatientMenuList() {
   return (
     <div className={clsx("flex flex-col", styles.menuList)}>
       <NavLinkItem to="/patient/home" label="Home" icon={Home} />
+      <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
       <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
       <NavLinkItem to="/patient/visits" label="Visits" icon={Stethoscope} />
       <NavLinkItem to="/patient/lab-records" label="Lab Records" icon={FlaskConical} />
-      <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
     </div>
   );
 }
