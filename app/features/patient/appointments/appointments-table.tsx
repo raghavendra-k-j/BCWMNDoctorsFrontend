@@ -16,6 +16,9 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 import { useNavigate } from "react-router-dom";
 import { MoreHorizontal, MoreVertical } from "lucide-react";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
+import { Avatar } from "@/ui/components/avatar"; // or correct path where you placed Avatar
+
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -26,6 +29,26 @@ import { Button } from "@/ui/components/button/button";
 import { PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
 import { useTranslation } from "react-i18next";
 import { patientNamespace } from "@/i18n/namespaces";
+import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
+//import { mapApptStatus } from "@/features/shared/utils/map-appt-status";
+import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
+import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
+
+function mapPaymentStatus(value: string): ApptPaymentStatus {
+  return (
+    Object.values(ApptPaymentStatus).find((s) => s.value === value) ??
+    ApptPaymentStatus.INITIATED
+  );
+}
+
+
+export function mapApptStatus(value: string) {
+  return (
+    Object.values(ApptStatus).find((s) => s.value === value) ??
+    ApptStatus.DRAFT
+  );
+}
+
 export function AppointmentsTable() {
   return <AppointmentsTableInner />;
 }
@@ -41,12 +64,23 @@ function AppointmentsTableInner() {
   };
 
   const columns = useMemo<ColumnDef<Appointment>[]>(() => [
-    {
-      id: "doctor",
-      headerRenderFn: () => t("doctor_label"),
-      cellRenderFn: (a) => a.doctor,
-      width: { kind: "fixed", value: 200, min: 160 },
-    },
+     {
+  id: "doctor",
+  headerRenderFn: () => t("doctor_label"),
+  cellRenderFn: (a) => (
+    <div className="flex items-center gap-2">
+      <Avatar
+        id={String( a.doctor)}   // adjust based on your data
+        name={a.doctor}
+        sizeClass="w-8 h-8"
+        textSizeClass="text-sm"
+      />
+      <span>{a.doctor}</span>
+    </div>
+  ),
+  width: { kind: "fixed", value: 200, min: 160 },
+},
+
     {
       id: "visitType",
       headerRenderFn: () => t("visit_type_label"),
@@ -63,28 +97,30 @@ function AppointmentsTableInner() {
       id: "time",
       headerRenderFn: () => t("time_label"),
       cellRenderFn: (a) => a.time,
-      width: { kind: "fixed", value: 150, min: 200 },
+      width: { kind: "fixed", value: 140, min: 120 },
     },
     {
-      id: "status",
-      headerRenderFn: () => t("status_label"),
-      cellRenderFn: (a) => (
-        <Badge variant={a.status === "Confirmed" ? "default" : "secondary"}>
-          {a.status}
-        </Badge>
-      ),
-      width: { kind: "fixed", value: 130, min: 100 },
-    },
+  id: "status",
+  headerRenderFn: () => t("status_label"),
+  cellRenderFn: (a) => (
+    <AppointmentStatusBadge status={mapApptStatus(a.status)} />
+  ),
+  width: { kind: "fixed", value: 130, min: 100 },
+},
+
     {
-      id: "paymentStatus",
-      headerRenderFn: () => t("payment_label"),
-      cellRenderFn: (a) => (
-        <Badge variant={a.paymentStatus === "Completed" ? "default" : "secondary"}>
-          {a.paymentStatus}
-        </Badge>
-      ),
-      width: { kind: "fixed", value: 130, min: 100 },
-    },
+  id: "paymentStatus",
+  headerRenderFn: () => t("payment_label"),
+  cellRenderFn: (a) => (
+    <AppointmentPaymentStatusBadge
+      status={mapPaymentStatus(a.paymentStatus)}
+      variant="outline"
+      showIcon
+    />
+  ),
+  width: { kind: "fixed", value: 150, min: 120 },
+},
+
     {
       id: "actions",
       headerRenderFn: () => t("actions_label"),
@@ -137,48 +173,58 @@ function AppointmentsTableInner() {
             <div className="h-full flex flex-col">
               <div className="overflow-y-auto flex-1 p-2">
                 <div className="space-y-3">
+                  
                   {store.currentAppointments.length > 0 ? (
-                    store.currentAppointments.map((a) => (
-                      <div key={a.id} className="bg-white p-4 rounded-xl shadow-sm border">
-                        <div className="font-semibold text-lg">{a.doctor}</div>
-                        <div className="text-sm text-gray-600">
-                          {t("visit_type_label")}: {a.visitType}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          {t("date_label")}: {formatDate(new Date(a.date))}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          {t("time_label")}: {a.time}
-                        </div>
-                        <div className="flex justify-between items-center mt-3">
-                          <div className="flex gap-2">
-                            <Badge variant={a.status === "Confirmed" ? "default" : "secondary"}>
-                              {a.status}
-                            </Badge>
-                            <Badge variant={a.paymentStatus === "Completed" ? "default" : "secondary"}>
-                              {a.paymentStatus}
-                            </Badge>
-                          </div>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleUploadReport(a)}>
-                                {t("upload_report_action")}
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center text-gray-500 py-4">
-                      {t("no_appointments")}
-                    </div>
-                  )}
+  store.currentAppointments.map((a) => (
+    <div key={a.id} className="bg-white p-4 rounded-xl shadow-sm border">
+            <div className="flex items-center gap-2 font-semibold text-lg">
+        <Avatar
+          id={String(a.doctor)} // or whatever unique value for avatar
+          name={a.doctor}
+          sizeClass="w-8 h-8"
+          textSizeClass="text-sm"
+        />
+        <span>{a.doctor}</span>
+      </div>
+      <div className="text-sm text-gray-600">
+        {t("visit_type_label")}: {a.visitType}
+      </div>
+      <div className="text-sm text-gray-600">
+        {t("date_label")}: {formatDate(new Date(a.date))}
+      </div>
+      <div className="text-sm text-gray-600">
+        {t("time_label")}: {a.time}
+      </div>
+      <div className="flex justify-between items-center mt-3">
+        <div className="flex gap-2">
+          <AppointmentStatusBadge status={mapApptStatus(a.status)} />
+          <AppointmentPaymentStatusBadge
+            status={mapPaymentStatus(a.paymentStatus)}
+            variant="outline"
+            showIcon
+          />
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => handleUploadReport(a)}>
+              {t("upload_report_action")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+  ))
+) : (
+  <div className="text-center text-gray-500 py-4">
+    {t("no_appointments")}
+  </div>
+)}
+
                 </div>
               </div>
             </div>

@@ -1,0 +1,243 @@
+import React, { useContext } from "react"
+import { WomanProfileContext } from "./context"
+import { Icon } from "@iconify/react"
+import { calculateAge } from "../utils/dateutils"
+import { formatDate } from "@/core/utils/date-fmt"
+import { useTranslation } from "react-i18next"
+import { patientMgmtNamespace } from "@/i18n/namespaces"
+import { WomanProfileStore } from "./store";
+export default function ProfileContent() {
+  const store = useContext(WomanProfileContext)
+  const { t } = useTranslation(patientMgmtNamespace)
+
+  if (!store) return null
+
+  if (store.loading)
+    return (
+      <div className="h-screen w-screen flex justify-center items-center bg-slate-50">
+        <div className="text-center">
+          <div className="animate-spin h-8 w-8 border-b-2 border-slate-600 rounded-full mx-auto mb-3"></div>
+          <p className="text-slate-600 text-sm font-medium">{t("loading_profile")}</p>
+        </div>
+      </div>
+    )
+
+  if (store.error || !store.woman)
+    return (
+      <div className="min-h-screen bg-slate-50 flex justify-center items-center">
+        <div className="text-center text-red-600 bg-red-50 p-6 rounded-lg border border-red-100 max-w-md">
+          <Icon icon="mdi:alert-circle-outline" className="text-2xl mb-3 mx-auto" />
+          <h3 className="font-semibold text-lg mb-1">{t("unable_to_load_profile")}</h3>
+          <p className="text-sm">{store.error || t("data_not_available")}</p>
+        </div>
+      </div>
+    )
+
+  const w = store.woman!
+  const formattedDOB = w.dob ? formatDate(new Date(w.dob)) : "-"
+  const age = w.dob ? calculateAge(w.dob) : w.age ?? "-"
+
+  const InfoItem = ({
+    label,
+    value,
+  }: {
+    label: string
+    value: string | React.ReactNode
+  }) => (
+    <div className="flex flex-col">
+      <span className="text-xs text-slate-500 font-medium ">
+        {label}
+      </span>
+      <span className="text-sm text-slate-900 font-semibold">
+        {value || "-"}
+      </span>
+    </div>
+  )
+
+  const Card = ({
+    title,
+    icon,
+    children,
+  }: {
+    title: string
+    icon?: string
+    children: React.ReactNode
+  }) => (
+    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+      <div className="flex items-center gap-2 mb-3">
+        {icon && (
+          <Icon icon={icon} className="text-slate-600 text-base" />
+        )}
+        <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wide">
+          {title}
+        </h3>
+      </div>
+      {children}
+    </div>
+  )
+
+  return (
+    <>
+      {/* TOP PROFILE CARD */}
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8 flex flex-col md:flex-row items-center gap-6">
+        <div className="flex-shrink-0">
+          <div className="w-24 h-24 rounded-full bg-slate-200 overflow-hidden flex items-center justify-center">
+            {w.photoUrl ? (
+              <img
+                src={w.photoUrl}
+                alt={w.womanName}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-lg font-semibold text-slate-700">
+                {w.womanName
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex-1 grid grid-cols-3 md:grid-cols-3 gap-x-8 gap-y-4">
+          <InfoItem
+            label={t("field_patient_name_label")}
+            value={w.womanName}
+          />
+          <InfoItem
+            label={t("patients_list_column_age")}
+            value={`${age} ${t("years_abbr")}`}
+          />
+          <InfoItem
+            label={t("field_hospital_number_label")}
+            value={w.hospitalNo || "-"}
+          />
+          <InfoItem label={t("field_dob_label")} value={formattedDOB} />
+          <InfoItem
+            label={t("height_label")}
+            value={w.height ? `${w.height} cm` : "-"}
+          />
+          <InfoItem
+            label={t("weight_label")}
+            value={w.weight ? `${w.weight} kg` : "-"}
+          />
+          <InfoItem
+            label={t("blood_group_label")}
+            value={w.bloodGroup || "-"}
+          />
+          <InfoItem
+            label={t("occupation_label")}
+            value={w.occupation || "-"}
+          />
+        </div>
+      </div>
+
+      {/* GRID CARDS */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* CONTACT INFO */}
+        <Card title={t("contact_info_title")}>
+          <div className="space-y-2">
+            <InfoItem
+              label={t("field_phone_label")}
+              value={w.phonePrimary || "-"}
+            />
+            <InfoItem
+              label={t("field_whatsapp_label")}
+              value={w.whatsappNo || "-"}
+            />
+            <InfoItem
+              label={t("field_email_label")}
+              value={w.email || "-"}
+            />
+            <InfoItem
+              label={t("field_address_label")}
+              value={
+                [
+                  w.addressLine1,
+                  w.addressLine2,
+                  w.city,
+                  w.state,
+                  w.country,
+                ]
+                  .filter(Boolean)
+                  .join(", ") || "-"
+              }
+            />
+          </div>
+        </Card>
+
+        {/* HUSBAND INFO */}
+        <Card title={t("husband_info_title")} icon="mdi:account-male">
+          <div className="space-y-2">
+            <InfoItem
+              label={t("field_patient_name_label")}
+              value={w.husbandName || "-"}
+            />
+            <InfoItem
+              label={t("occupation_label")}
+              value={w.husbandOccupation || "-"}
+            />
+            <InfoItem
+              label={t("blood_group_label")}
+              value={w.husbandBloodGroup || "-"}
+            />
+          </div>
+        </Card>
+
+        {/* MEDICAL INFO */}
+        <Card title={t("medical_info_title")}>
+          <div className="space-y-2">
+            <InfoItem
+              label={t("pregnancy_status_label")}
+              value={w.pregnancyStatus || "-"}
+            />
+            <InfoItem
+              label={t("allergies_label")}
+              value={w.allergies || t("no_known_allergies")}
+            />
+            <InfoItem
+              label={t("plan_of_management_label")}
+              value={w.planOfManagement || "-"}
+            />
+          </div>
+        </Card>
+
+        {/* RISK FACTORS */}
+        <Card title={t("risk_factors_title")} >
+          <div className="space-y-2">
+            <InfoItem
+              label={t("registered_risk_factors_label")}
+              value={w.regRiskFactors || "-"}
+            />
+            <InfoItem
+              label={t("woman_all_risks_label")}
+              value={w.womanAllRisks || "-"}
+            />
+            <InfoItem
+              label={t("comments_label")}
+              value={w.basicComments || "-"}
+            />
+          </div>
+        </Card>
+
+        {/* EMERGENCY CONTACT */}
+        <Card title={t("emergency_contact_title")}>
+          <div className="space-y-2">
+            <InfoItem
+              label={t("field_emergency_contact_name_label")}
+              value={w.emergencyContactName || "-"}
+            />
+            <InfoItem
+              label={t("field_emergency_contact_phone_label")}
+              value={w.emergencyContactNo || "-"}
+            />
+            <InfoItem
+              label={t("field_emergency_contact_relation_label")}
+              value={w.emergencyRelationship || "-"}
+            />
+          </div>
+        </Card>
+      </div>
+    </>
+  )
+}
