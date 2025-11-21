@@ -199,3 +199,8 @@ export function replaceFormatter(
     }
   }
 }
+
+
+export function decimalNumberFormatter(): InputFormatter {
+  return filteringFormatter(/^\d*\.?\d*$/);
+}

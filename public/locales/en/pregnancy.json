@@ -1,0 +1,23 @@
+{
+  "current_pregnancy_page_title": "Current Pregnancy",
+  "section_pregnancy_dates": "Pregnancy Dates",
+
+  "field_lmp_date_label": "Last Menstrual Period (LMP)",
+  "field_lmp_date_placeholder": "Select LMP date",
+
+  "field_edd_date_label": "Expected Delivery Date (EDD)",
+  "field_edd_date_placeholder": "Select EDD date",
+
+  "field_scan_edd_date_label": "Scan EDD",
+  "field_scan_edd_date_placeholder": "Select scan EDD date",
+
+  "field_pregnancy_end_date_label": "Pregnancy End Date",
+  "field_pregnancy_end_date_placeholder": "Select pregnancy end date",
+
+  "field_pregnancy_outcome_label": "Pregnancy Outcome",
+  "field_pregnancy_outcome_placeholder": "Enter pregnancy outcome",
+
+  "save_pregnancy_in_progress": "Saving pregnancy information...",
+  "save_pregnancy_success": "Pregnancy information saved successfully",
+  "loading_pregnancy_data": "Loading pregnancy data..."
+}

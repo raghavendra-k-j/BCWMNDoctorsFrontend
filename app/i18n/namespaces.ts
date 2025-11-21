@@ -11,3 +11,6 @@ export const patientAuthNamespace = 'patient-auth';
 export const authCommonsNamespace = 'auth-commons';
 export const patientManagementNamespace = 'patient-mgmt';
 export const facilityMgmtNamespace = 'facility-mgmt';
+export const pregnancyNamespace = 'pregnancy';
+export const medicalHistoryNamespace = "medicalhistory";
+export const obshistoryNamespace = "obshistory";
