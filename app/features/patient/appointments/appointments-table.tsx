@@ -17,6 +17,8 @@ import { DataTableFooterMobile } from "@/features/shared/components/datatable/da
 import { useNavigate } from "react-router-dom";
 import { MoreHorizontal, MoreVertical } from "lucide-react";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
+import { Avatar } from "@/ui/components/avatar"; // or correct path where you placed Avatar
+
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -29,6 +31,16 @@ import { useTranslation } from "react-i18next";
 import { patientNamespace } from "@/i18n/namespaces";
 import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
 //import { mapApptStatus } from "@/features/shared/utils/map-appt-status";
+import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
+import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
+
+function mapPaymentStatus(value: string): ApptPaymentStatus {
+  return (
+    Object.values(ApptPaymentStatus).find((s) => s.value === value) ??
+    ApptPaymentStatus.INITIATED
+  );
+}
+
 
 export function mapApptStatus(value: string) {
   return (
@@ -52,12 +64,23 @@ function AppointmentsTableInner() {
   };
 
   const columns = useMemo<ColumnDef<Appointment>[]>(() => [
-    {
-      id: "doctor",
-      headerRenderFn: () => t("doctor_label"),
-      cellRenderFn: (a) => a.doctor,
-      width: { kind: "fixed", value: 200, min: 160 },
-    },
+     {
+  id: "doctor",
+  headerRenderFn: () => t("doctor_label"),
+  cellRenderFn: (a) => (
+    <div className="flex items-center gap-2">
+      <Avatar
+        id={String( a.doctor)}   // adjust based on your data
+        name={a.doctor}
+        sizeClass="w-8 h-8"
+        textSizeClass="text-sm"
+      />
+      <span>{a.doctor}</span>
+    </div>
+  ),
+  width: { kind: "fixed", value: 200, min: 160 },
+},
+
     {
       id: "visitType",
       headerRenderFn: () => t("visit_type_label"),
@@ -86,15 +109,18 @@ function AppointmentsTableInner() {
 },
 
     {
-      id: "paymentStatus",
-      headerRenderFn: () => t("payment_label"),
-      cellRenderFn: (a) => (
-        <Badge variant={a.paymentStatus === "Completed" ? "default" : "secondary"}>
-          {a.paymentStatus}
-        </Badge>
-      ),
-      width: { kind: "fixed", value: 130, min: 100 },
-    },
+  id: "paymentStatus",
+  headerRenderFn: () => t("payment_label"),
+  cellRenderFn: (a) => (
+    <AppointmentPaymentStatusBadge
+      status={mapPaymentStatus(a.paymentStatus)}
+      variant="outline"
+      showIcon
+    />
+  ),
+  width: { kind: "fixed", value: 150, min: 120 },
+},
+
     {
       id: "actions",
       headerRenderFn: () => t("actions_label"),
@@ -165,7 +191,7 @@ function AppointmentsTableInner() {
                             <Badge variant={a.status === "CONFIRMED" ? "default" : "secondary"}>
                               {a.status}
                             </Badge>
-                            <Badge variant={a.paymentStatus === "Completed" ? "default" : "secondary"}>
+                            <Badge variant={a.paymentStatus === "SUCCESS" ? "default" : "secondary"}>
                               {a.paymentStatus}
                             </Badge>
                           </div>

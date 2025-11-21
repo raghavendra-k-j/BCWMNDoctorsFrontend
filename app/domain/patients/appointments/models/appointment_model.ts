@@ -5,5 +5,5 @@ export interface Appointment {
   date: string;
   time: string;
   status: "CONFIRMED" | "RESHEDULED" | "CANCELLED";
-  paymentStatus: "Completed" | "Pending";
+  paymentStatus: "SUCCESS" | "FAILED" | "INITIATED" | "PROCESSING" | "CANCELLED";
 }
