@@ -1,10 +1,13 @@
 import { api } from "@/infra/api/api";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
-import type { WomanRegistration ,  MedicalHistory,  ObstetricHistory} from "../models/patientmodel";
+import type { WomanRegistration ,  ObstetricHistory} from "../models/patientmodel";
 import { getuserprofiledetailsEndpoint,getMedicalHistoryEndpoint } from "@/features/shared/endpoints/patient";
 import { ResEither } from "@/core/utils/res-either";
 import { parseApiError } from "@/infra/api/api-error-utils";
+import { MedicalHistorySchema } from "../models/zodmodels";
+import type { MedicalHistory, ObstetricSummary} from "../models/zodmodels";
+import { ObstetricSummarySchema } from "@/domain/patients/profile/models/zodmodels";
 export const fetchWomanData = async (
   patientId: string
 ): Promise<WomanRegistration> => {
@@ -60,6 +63,7 @@ export const fetchWomanData = async (
 
 
 
+
 export async function fetchMedicalHistory(
   patientId: string
 ): Promise<ResEither<AppError, MedicalHistory>> {
@@ -68,14 +72,14 @@ export async function fetchMedicalHistory(
       getMedicalHistoryEndpoint(Number(patientId))
     );
 
-    const history: MedicalHistory = response.data ?? {};
-    return ResEither.data(history);
+    const parsed = MedicalHistorySchema.parse(response.data);
+    return ResEither.data(parsed);
   } catch (error) {
     logger.error("Error fetching medical history:", error);
-    const appError = parseApiError(error);
-    return ResEither.error(appError);
+    return ResEither.error(parseApiError(error));
   }
 }
+
 
 
 export async function fetchObstetricHistory(
@@ -93,4 +97,26 @@ export async function fetchObstetricHistory(
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
+}
+
+
+/**
+ * Fetch obstetric summary by patient ID
+ */
+export async function fetchObstetricSummary(
+  patientId: string
+): Promise<ResEither<AppError, ObstetricSummary>> {
+  try {
+    const response = await api.client.get(
+      `/dev/api/patients/obstetricsummary/${patientId}`
+    );
+    
+    // Validate and parse the response
+    const summary = ObstetricSummarySchema.parse(response.data);
+    return ResEither.data(summary);
+  } catch (error) {
+    logger.error("Error fetching obstetric summary:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
 }

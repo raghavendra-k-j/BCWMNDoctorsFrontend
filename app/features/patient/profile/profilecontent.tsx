@@ -99,7 +99,7 @@ export default function ProfileContent() {
           </div>
         </div>
 
-        <div className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-4">
+        <div className="flex-1 grid grid-cols-3 md:grid-cols-3 gap-x-8 gap-y-4">
           <InfoItem
             label={t("field_patient_name_label")}
             value={w.womanName}
