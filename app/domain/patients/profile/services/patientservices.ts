@@ -1,13 +1,13 @@
 import { api } from "@/infra/api/api";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
-import type { WomanRegistration ,  ObstetricHistory} from "../models/patientmodel";
+import type { WomanRegistration } from "../models/patientmodel";
 import { getuserprofiledetailsEndpoint,getMedicalHistoryEndpoint } from "@/features/shared/endpoints/patient";
 import { ResEither } from "@/core/utils/res-either";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { MedicalHistorySchema } from "../models/zodmodels";
-import type { MedicalHistory, ObstetricSummary} from "../models/zodmodels";
-import { ObstetricSummarySchema } from "@/domain/patients/profile/models/zodmodels";
+import type { MedicalHistory, ObstetricSummary,ObstetricHistory} from "../models/zodmodels";
+import { ObstetricSummarySchema,ObstetricHistoryListSchema } from "@/domain/patients/profile/models/zodmodels";
 export const fetchWomanData = async (
   patientId: string
 ): Promise<WomanRegistration> => {
@@ -89,8 +89,9 @@ export async function fetchObstetricHistory(
         const response = await api.client.get(
             `/dev/api/patients/obstetrichistory/${patientId}`
         );
-        const history = response.data ?? [];
-        return ResEither.data(history);
+        //const history = response.data ?? [];
+        const summary = ObstetricHistoryListSchema.parse(response.data);
+        return ResEither.data(summary);
     }
     catch (error) {
         logger.error("Error fetching obstetric history:", error);

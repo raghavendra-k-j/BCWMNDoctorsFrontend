@@ -5,7 +5,7 @@ import { fetchObstetricHistory } from "@/domain/patients/profile/services/patien
 import { fetchObstetricSummary } from "@/domain/patients/profile/services/patientservices";
 import type { WomanRegistration } from "@/domain/patients/profile/models/patientmodel";
 import type { MedicalHistory } from "@/domain/patients/profile/models/patientmodel";
-import type { ObstetricHistory } from "@/domain/patients/profile/models/patientmodel";
+import type { ObstetricHistory } from "@/domain/patients/profile/models/zodmodels";
 import type {ObstetricSummary} from "@/domain/patients/profile/models/zodmodels";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";

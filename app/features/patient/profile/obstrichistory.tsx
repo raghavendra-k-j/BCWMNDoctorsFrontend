@@ -122,7 +122,7 @@ export default function ObstetricHistoryContent() {
                   <div className="space-y-4 md:hidden">
                     {historyData.map((row) => (
                       <div
-                        key={row.obstetricHistoryId}
+                        key={row.pregnancyNo}
                         className="border border-slate-200 rounded-lg p-4 shadow-sm bg-slate-50"
                       >
                         <div className="mb-2">
@@ -168,7 +168,7 @@ export default function ObstetricHistoryContent() {
 
                       <tbody>
                         {historyData.map((row) => (
-                          <tr key={row.obstetricHistoryId} className="text-center text-sm">
+                          <tr key={row.pregnancyNo} className="text-center text-sm">
                             <td className="border p-2">{row.pregnancyNo}</td>
                             <td className="border p-2">
   {row.pregnancyYear ? formatDate(new Date(row.pregnancyYear)) : "-"}
