@@ -15,6 +15,6 @@ export const adminPatientRoutes = [
     route("patients/:patientId", "./features/admin/patientmgmt/details/layout.tsx", { id: "patient-details-layout" }, [
         index("./features/admin/patientmgmt/details/redirect.tsx", { id: "patient-details-index" }),
         route("overview", "./features/admin/patientmgmt/overview/page.tsx", { id: "patient-overview" }),
-        route("profile", "./features/admin/patientmgmt/edit/page.tsx", { id: "patient-profile" }),
+        route("profile", "./features/admin/patientmgmt/profile/page.tsx", { id: "patient-profile" }),
     ]),
 ];

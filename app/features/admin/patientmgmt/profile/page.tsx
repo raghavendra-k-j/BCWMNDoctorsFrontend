@@ -1,7 +1,5 @@
-import PatientUpsertView from "../upsert/view";
+import PatientProfilePage from "./view";
 
 export default function Page() {
-
-    return (<PatientUpsertView />);
-    // return (<PatientProfileEditView />);
+    return (<PatientProfilePage />);
 }
