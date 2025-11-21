@@ -135,7 +135,7 @@ export default function ProfileContent() {
       {/* GRID CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* CONTACT INFO */}
-        <Card title={t("contact_info_title")} icon="mdi:card-account-phone">
+        <Card title={t("contact_info_title")}>
           <div className="space-y-2">
             <InfoItem
               label={t("field_phone_label")}
@@ -185,7 +185,7 @@ export default function ProfileContent() {
         </Card>
 
         {/* MEDICAL INFO */}
-        <Card title={t("medical_info_title")} icon="mdi:medical-bag">
+        <Card title={t("medical_info_title")}>
           <div className="space-y-2">
             <InfoItem
               label={t("pregnancy_status_label")}
@@ -203,7 +203,7 @@ export default function ProfileContent() {
         </Card>
 
         {/* RISK FACTORS */}
-        <Card title={t("risk_factors_title")} icon="mdi:alert">
+        <Card title={t("risk_factors_title")} >
           <div className="space-y-2">
             <InfoItem
               label={t("registered_risk_factors_label")}
@@ -221,7 +221,7 @@ export default function ProfileContent() {
         </Card>
 
         {/* EMERGENCY CONTACT */}
-        <Card title={t("emergency_contact_title")} icon="mdi:card-account-phone">
+        <Card title={t("emergency_contact_title")}>
           <div className="space-y-2">
             <InfoItem
               label={t("field_emergency_contact_name_label")}

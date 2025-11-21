@@ -173,48 +173,58 @@ function AppointmentsTableInner() {
             <div className="h-full flex flex-col">
               <div className="overflow-y-auto flex-1 p-2">
                 <div className="space-y-3">
+                  
                   {store.currentAppointments.length > 0 ? (
-                    store.currentAppointments.map((a) => (
-                      <div key={a.id} className="bg-white p-4 rounded-xl shadow-sm border">
-                        <div className="font-semibold text-lg">{a.doctor}</div>
-                        <div className="text-sm text-gray-600">
-                          {t("visit_type_label")}: {a.visitType}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          {t("date_label")}: {formatDate(new Date(a.date))}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          {t("time_label")}: {a.time}
-                        </div>
-                        <div className="flex justify-between items-center mt-3">
-                          <div className="flex gap-2">
-                            <Badge variant={a.status === "CONFIRMED" ? "default" : "secondary"}>
-                              {a.status}
-                            </Badge>
-                            <Badge variant={a.paymentStatus === "SUCCESS" ? "default" : "secondary"}>
-                              {a.paymentStatus}
-                            </Badge>
-                          </div>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleUploadReport(a)}>
-                                {t("upload_report_action")}
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center text-gray-500 py-4">
-                      {t("no_appointments")}
-                    </div>
-                  )}
+  store.currentAppointments.map((a) => (
+    <div key={a.id} className="bg-white p-4 rounded-xl shadow-sm border">
+            <div className="flex items-center gap-2 font-semibold text-lg">
+        <Avatar
+          id={String(a.doctor)} // or whatever unique value for avatar
+          name={a.doctor}
+          sizeClass="w-8 h-8"
+          textSizeClass="text-sm"
+        />
+        <span>{a.doctor}</span>
+      </div>
+      <div className="text-sm text-gray-600">
+        {t("visit_type_label")}: {a.visitType}
+      </div>
+      <div className="text-sm text-gray-600">
+        {t("date_label")}: {formatDate(new Date(a.date))}
+      </div>
+      <div className="text-sm text-gray-600">
+        {t("time_label")}: {a.time}
+      </div>
+      <div className="flex justify-between items-center mt-3">
+        <div className="flex gap-2">
+          <AppointmentStatusBadge status={mapApptStatus(a.status)} />
+          <AppointmentPaymentStatusBadge
+            status={mapPaymentStatus(a.paymentStatus)}
+            variant="outline"
+            showIcon
+          />
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => handleUploadReport(a)}>
+              {t("upload_report_action")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+  ))
+) : (
+  <div className="text-center text-gray-500 py-4">
+    {t("no_appointments")}
+  </div>
+)}
+
                 </div>
               </div>
             </div>
