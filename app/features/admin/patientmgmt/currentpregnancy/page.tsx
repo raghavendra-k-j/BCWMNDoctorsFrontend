@@ -26,6 +26,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { CurrentPregnancyContext, useCurrentPregnancyStore } from "./context";
 import { CurrentPregnancyStore } from "./store";
+import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
 
 export default function CurrentPregnancyPage() {
     const { patientId } = useParams<{ patientId: string }>();
@@ -116,6 +117,7 @@ export default function CurrentPregnancyPage() {
                                 <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
                                     <form autoComplete="off" className="h-full">
                                         <div className={cn("space-y-5 p-5")}>
+                                            <UnderDevelopmentBanner />
                                             <PregnancyDatesView />
                                         </div>
                                     </form>

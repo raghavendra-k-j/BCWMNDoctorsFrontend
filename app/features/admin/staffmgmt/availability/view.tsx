@@ -3,6 +3,7 @@ import DoctorAvailabilityPage from "../../user-details/availability/page";
 import { StaffAvailabilityContext } from "./context";
 import { StaffAvailabilityStore } from "./store";
 import { useStaffDetailsStore } from "../details/context";
+import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
 
 export default function StaffAvailabilityView() {
     const staffDetailsStore = useStaffDetailsStore();
@@ -21,6 +22,9 @@ export default function StaffAvailabilityView() {
 
 function PageInner() {
     return (
-        <DoctorAvailabilityPage userId={1} />
+        <div>
+            <UnderDevelopmentBanner />
+            <DoctorAvailabilityPage userId={1} />
+        </div>
     );
 }

@@ -34,6 +34,7 @@ import { type ColumnDef, DataTable } from "@/features/shared/components/datatabl
 import { DataTableEmpty } from "@/features/shared/components/datatable/data-table-state-views";
 import { DateField } from "@/ui/components/date-field/date-field";
 import { cn } from "@/ui/utils/cn";
+import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
 
 export default function ObstetricHistoryPage() {
   const storeRef = useRef<ObstetricHistoryStore | null>(null);
@@ -93,6 +94,7 @@ function PageInner() {
           <Observer>
             {() => (
              <div className={cn("space-y-5 p-5")}>
+                <UnderDevelopmentBanner />
                 <ObstetricSummarySection />
                 <ObstetricHistorySection />
              

@@ -6,6 +6,7 @@ import TempAdminDashboard from "./temp-admin-page";
 import TempDoctorDashboard from "./temp-doctor-dashboard";
 import TempReceptionistDashboard from "./temp-frontdesk-dashboard";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
 
 export default function AdminDashboardPage() {
     const storeRef = useRef<AdminDashboardLayout | null>(null);
@@ -25,11 +26,16 @@ function PageInner() {
     const session = useSessionStore();
     const adminStaff = session.adminUser;
     const roleType = adminStaff.sessionRole.type;
-    if (roleType.isAdmin) {
-        return (<TempAdminDashboard />);
-    }
-    else if (roleType.isDoctor) {
-        return (<TempDoctorDashboard />);
-    }
-    return (<TempReceptionistDashboard />);
+    return (
+        <div className="space-y-6">
+            <UnderDevelopmentBanner />
+            {roleType.isAdmin ? (
+                <TempAdminDashboard />
+            ) : roleType.isDoctor ? (
+                <TempDoctorDashboard />
+            ) : (
+                <TempReceptionistDashboard />
+            )}
+        </div>
+    );
 }

@@ -23,6 +23,7 @@ import { MedicalHistoryContext, useMedicalHistoryStore } from "./context";
 import { MedicalHistoryStore } from "./store";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { medicalHistoryNamespace } from "@/i18n/namespaces";
+import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
 
 export default function MedicalHistoryPage() {
   const { t } = useTranslation([medicalHistoryNamespace]);
@@ -102,6 +103,7 @@ function PageInner() {
         </AdminPageHeaderBar>
 
         <AdminScrollableContainer className="px-6 py-6">
+          <UnderDevelopmentBanner />
           <Observer>{() => <MedicalHistoryForm />}</Observer>
         </AdminScrollableContainer>
 
