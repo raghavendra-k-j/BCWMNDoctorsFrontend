@@ -1,140 +1,101 @@
-import { makeAutoObservable, runInAction } from "mobx";
-import { AppError } from "@/core/error/app-error";
-import { logger } from "@/core/utils/logger";
-import type { Appointment } from "@/domain/patients/appointments/models/appointment_model";
-import {
-  getAllAppointments,
-  filterAppointments,
-} from "@/domain/patients/appointments/services/appointment_service";
-import { DataState } from "@/ui/utils/data-state";
+import { makeAutoObservable, runInAction } from "mobx"
+import { AppError } from "@/core/error/app-error"
+import { logger } from "@/core/utils/logger"
+import type { AppointmentApi } from "@/domain/patients/appointments/models/appointszod"
+import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service"
+import { DataState } from "@/ui/utils/data-state"
 
 export class AppointmentStore {
-  appointments: Appointment[] = [];
-  filteredAppointments: Appointment[] = [];
+  appointments: AppointmentApi[] = []
+  filteredAppointments: AppointmentApi[] = []
 
   // Filters
-  searchText = "";
-  statusFilter: string[] = [];
-  paymentFilter: string[] = [];
-  fromDate: Date | null = null;
-  toDate: Date | null = null;
+  searchText = ""
+  statusFilter: string[] = []
+  paymentFilter: string[] = []
+  fromDate: Date | null = null
+  toDate: Date | null = null
 
-  currentPage = 1;
-  entriesPerPage = 5;
-
-  // Data state for loading / error / success
-  appointmentsState = DataState.init<Appointment[]>();
+  currentPage = 1
+  entriesPerPage = 5
+  appointmentsState = DataState.init()
 
   constructor() {
-    makeAutoObservable(this);
+    makeAutoObservable(this)
   }
 
-  async loadAppointments() {
+  async loadAppointments(patientId: string) {
     runInAction(() => {
-      this.appointmentsState = DataState.loading();
-    });
+      this.appointmentsState = DataState.loading()
+    })
 
     try {
-      const data = await getAllAppointments();
+      const res = await getAppointmentById(patientId)
 
       runInAction(() => {
-        this.appointments = data;
-        this.filteredAppointments = data;
-        this.currentPage = 1;
-        this.appointmentsState = DataState.data(data);
-      });
-
-      logger.info("Appointments loaded successfully", { count: data.length });
+        if (res.isData()) {
+          const payload = res.getData()
+          const arr = Array.isArray(payload) ? payload : [payload]
+          this.appointments = arr
+          this.filteredAppointments = arr
+          this.currentPage = 1
+          this.appointmentsState = DataState.data(arr)
+        } else {
+          // service returned a domain-level error object; propagate into state
+          const appErr = res.getError()
+          this.appointmentsState = DataState.error(appErr)
+        }
+      })
     } catch (error) {
-      const appError = AppError.fromAny(error);
-      logger.error("Failed to load appointments", error);
+      const appError = AppError.fromAny(error)
+
       runInAction(() => {
-        this.appointmentsState = DataState.error(appError);
-      });
+        this.appointmentsState = DataState.error(appError)
+      })
     }
   }
 
   applyFilters() {
-    try {
-      const filtered = filterAppointments(this.appointments, {
-        searchText: this.searchText,
-        status: this.statusFilter,
-        paymentStatus: this.paymentFilter,
-        fromDate: this.fromDate,
-        toDate: this.toDate,
-      });
+    const filtered = this.appointments.filter((a) => {
+      const apptDate = new Date(a.slotInfo.startsAt)
 
-      runInAction(() => {
-        this.filteredAppointments = filtered;
-        this.currentPage = 1;
-      });
+      const searchMatch =
+        !this.searchText ||
+        a.doctorInfo.firstName
+          .toLowerCase()
+          .includes(this.searchText.toLowerCase()) ||
+        a.doctorInfo.speciality
+          .toLowerCase()
+          .includes(this.searchText.toLowerCase())
 
-      logger.info("Filters applied to appointments", {
-        searchText: this.searchText,
-        statusFilter: this.statusFilter,
-        paymentFilter: this.paymentFilter,
-        fromDate: this.fromDate,
-        toDate: this.toDate,
-        filteredCount: filtered.length,
-      });
-    } catch (error) {
-      const appError = AppError.fromAny(error);
-      logger.error("Failed to apply filters on appointments", error);
-      runInAction(() => {
-        this.appointmentsState = DataState.error(appError);
-      });
-    }
-  }
+      const statusMatch =
+        this.statusFilter.length === 0 ||
+        this.statusFilter.includes(a.status)
 
-  clearFilters() {
+      const paymentMatch =
+        this.paymentFilter.length === 0 ||
+        this.paymentFilter.includes(a.paymentInfo.status)
+
+      let dateMatch = true
+      if (this.fromDate) dateMatch = dateMatch && apptDate >= this.fromDate
+      if (this.toDate) {
+        const end = new Date(this.toDate)
+        end.setHours(23, 59, 59, 999)
+        dateMatch = dateMatch && apptDate <= end
+      }
+
+      return searchMatch && statusMatch && paymentMatch && dateMatch
+    })
+
     runInAction(() => {
-      this.searchText = "";
-      this.statusFilter = [];
-      this.paymentFilter = [];
-      this.fromDate = null;
-      this.toDate = null;
-    });
-
-    logger.info("Appointment filters cleared");
-    this.applyFilters();
-  }
-
-  setFromDate(date: Date | null) {
-    this.fromDate = date;
-  }
-
-  setToDate(date: Date | null) {
-    this.toDate = date;
-  }
-
-  changePage(page: number) {
-    this.currentPage = page;
-    logger.debug("Appointment page changed", { currentPage: page });
-  }
-
-  changeEntriesPerPage(size: number) {
-    this.entriesPerPage = size;
-    this.currentPage = 1;
-    logger.debug("Entries per page updated", { entriesPerPage: size });
-  }
-
-  get totalPages() {
-    return Math.ceil(this.filteredAppointments.length / this.entriesPerPage);
+      this.filteredAppointments = filtered
+      this.currentPage = 1
+    })
   }
 
   get currentAppointments() {
-    const start = (this.currentPage - 1) * this.entriesPerPage;
-    const end = this.currentPage * this.entriesPerPage;
-    return this.filteredAppointments.slice(start, end);
-  }
-
-  get hasActiveFilters() {
-    return (
-      this.searchText ||
-      this.statusFilter.length > 0 ||
-      this.paymentFilter.length > 0 ||
-      this.fromDate ||
-      this.toDate
-    );
+    const start = (this.currentPage - 1) * this.entriesPerPage
+    const end = this.currentPage * this.entriesPerPage
+    return this.filteredAppointments.slice(start, end)
   }
 }

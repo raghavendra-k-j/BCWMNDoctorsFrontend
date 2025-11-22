@@ -4,13 +4,13 @@
 import { z } from "zod";
 
 export const AppointmentApiSchema = z.object({
-  apptId: z.number(),
+  apptId: z.coerce.number(),
   apptCode: z.string(),
   apptUid: z.string(),
   status: z.string(),
 
   patientInfo: z.object({
-    patientId: z.number(),
+    patientId: z.coerce.number(),
     hospitalNo: z.string(),
     name: z.string(),
     profilePictureUrl: z.string().nullable(),
@@ -19,7 +19,7 @@ export const AppointmentApiSchema = z.object({
   }),
 
   doctorInfo: z.object({
-    doctorId: z.number(),
+    doctorId: z.coerce.number(),
     firstName: z.string(),
     lastName: z.string(),
     profilePictureUrl: z.string().nullable(),
@@ -30,23 +30,24 @@ export const AppointmentApiSchema = z.object({
   }),
 
   slotInfo: z.object({
-    slotId: z.number(),
+    slotId: z.coerce.number(),
     startsAt: z.string(),
     endsAt: z.string(),
   }),
 
   paymentInfo: z.object({
-    apptPaymentId: z.number(),
+    apptPaymentId: z.coerce.number(),
     apptPaymentUid: z.string(),
-    apptId: z.number(),
+    apptId: z.coerce.number(),
     status: z.string(),
-    totalAmount: z.number(),
-    pgRefId: z.string(),
+    totalAmount: z.coerce.number(),
+    pgRefId: z.string().nullable(),   // FIX: API returns null
   }),
 
   consultationType: z.string(),
   reason: z.string(),
-  symptoms: z.string(),
+  symptoms: z.string().nullable(),    // FIX: API returns null
 });
+
 
 export type AppointmentApi = z.infer<typeof AppointmentApiSchema>;

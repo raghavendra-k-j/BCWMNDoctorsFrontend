@@ -82,3 +82,31 @@ export const filterAppointments = (
     return matchesSearch && matchesStatus && matchesPayment && matchesDate;
   });
 };
+
+import {
+  AppointmentApiSchema,
+  type AppointmentApi,
+} from "../models/appointszod";
+import { ResEither } from "@/core/utils/res-either";
+import { logger } from "@/core/utils/logger";
+import { api } from "@/infra/api/api";
+import { parseApiError } from "@/infra/api/api-error-utils";
+import { AppError } from "@/core/error/app-error";
+export async function getAppointmentById(
+  apptId: string
+): Promise<ResEither<AppError, AppointmentApi>> {
+  try {
+    const response = await api.client.get(
+      `/dev/api/v2/appointments/${apptId}`
+    );
+
+    const parsed = AppointmentApiSchema.parse(response.data);
+
+    return ResEither.data(parsed); // return as-is
+  } catch (error) {
+    logger.error("Error fetching appointment by ID:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
+}
+
