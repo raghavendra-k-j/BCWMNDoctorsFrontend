@@ -24,6 +24,9 @@ type ConditionalFieldBuilder<T> = {
 
 
 export class FieldsController {
+    reset() {
+      throw new Error("Method not implemented.");
+    }
 
     private fields = new Map<string, FieldState<any>>();
     private formValidators: FormValidator[] = [];

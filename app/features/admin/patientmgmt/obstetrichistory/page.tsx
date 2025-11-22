@@ -9,7 +9,9 @@ import {
 } from "@/features/shared/components/card/detail-panel-card";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Button } from "@/ui/components/button";
-import { TextField } from "@/ui/components/text-field";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { SelectFormField } from "@/ui/components/select-field/select-form-field";
+import { Gender } from "@/domain/common/models/gender";
 import { Baby } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -18,7 +20,7 @@ import { ObstetricHistoryContext, useObstetricHistoryStore } from "./context";
 import { ObstetricHistoryStore, type ObstetricHistoryRow } from "./store";
 import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { TextAreaField } from "@/ui/components/textarea-field";
+import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { decimalNumberFormatter } from "@/ui/input-formatters/base-formatters";
 import { 
   ActionDialog, 
@@ -31,9 +33,13 @@ import {
 } from "@/ui/components/dialog/action-dialog";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { type ColumnDef, DataTable } from "@/features/shared/components/datatable";
-import { DataTableEmpty } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { DateField } from "@/ui/components/date-field/date-field";
 import { cn } from "@/ui/utils/cn";
+import { YearPicker } from "@/ui/components/date-field/year-picker";
+import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { toAppError } from "@/core/error/app-error-factory";
 
 export default function ObstetricHistoryPage() {
   const storeRef = useRef<ObstetricHistoryStore | null>(null);
@@ -62,7 +68,7 @@ function PageInner() {
     if (patientId) {
       store.loadObstetricHistory(Number(patientId));
     }
-  }, [patientId]);
+  }, [patientId, store]);
 
   useEffect(() => {
     if (blocker.state === "blocked") {
@@ -87,33 +93,70 @@ function PageInner() {
 
   return (
     <AdminFixedMain asChild>
-      
-      <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
-      <AdminScrollableContainer >
-          <Observer>
-            {() => (
-             <div className={cn("space-y-5 p-5")}>
-                <ObstetricSummarySection />
-                <ObstetricHistorySection />
-             
-              </div>
-            )}
-          </Observer>
-        </AdminScrollableContainer>
-
-        <ConfirmationDialog
-          open={showUnsavedChangesDialog}
-          onOpenChange={setShowUnsavedChangesDialog}
-          title="Unsaved Changes"
-          description="You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost."
-          confirmLabel="Discard Changes"
-          cancelLabel="Stay on Page"
-          onConfirm={handleDiscardChanges}
-          onCancel={handleStayOnPage}
-          variant="destructive"
+  <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
+    <AdminPageHeaderBar>
+      <AdminTitleGroup>
+        <AdminPageCrumb
+          title=" Saved Data"
+          variant="active"
+       
         />
-      </form>
-    </AdminFixedMain>
+      </AdminTitleGroup>
+    </AdminPageHeaderBar>
+
+    <AdminScrollableContainer>
+      <Observer>
+        {() => (
+          <div className={cn("space-y-5 p-5")}>
+            <ObstetricSummarySection />
+            <ObstetricHistorySection />
+          </div>
+        )}
+      </Observer>
+    </AdminScrollableContainer>
+
+    <ConfirmationDialog
+      open={showUnsavedChangesDialog}
+      onOpenChange={setShowUnsavedChangesDialog}
+      title="Unsaved Changes"
+      description="You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost."
+      confirmLabel="Discard Changes"
+      cancelLabel="Stay on Page"
+      onConfirm={handleDiscardChanges}
+      onCancel={handleStayOnPage}
+      variant="destructive"
+    />
+  </form>
+</AdminFixedMain>
+    
+    // <AdminFixedMain asChild>
+  
+    //   <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
+
+    //     <AdminScrollableContainer>
+    //       <Observer>
+    //         {() => (
+    //           <div className={cn("space-y-5 p-5")}>
+    //             <ObstetricSummarySection />
+    //             <ObstetricHistorySection />
+    //           </div>
+    //         )}
+    //       </Observer>
+    //     </AdminScrollableContainer>
+
+    //     <ConfirmationDialog
+    //       open={showUnsavedChangesDialog}
+    //       onOpenChange={setShowUnsavedChangesDialog}
+    //       title="Unsaved Changes"
+    //       description="You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost."
+    //       confirmLabel="Discard Changes"
+    //       cancelLabel="Stay on Page"
+    //       onConfirm={handleDiscardChanges}
+    //       onCancel={handleStayOnPage}
+    //       variant="destructive"
+    //     />
+    //   </form>
+    // </AdminFixedMain>
   );
 }
 
@@ -125,7 +168,6 @@ function ObstetricSummarySection() {
   };
 
   return (
-   
     <DetailPanelCard>
       <DetailPanelHeader>
         <div className="flex justify-between items-center">
@@ -146,8 +188,8 @@ function ObstetricSummarySection() {
       <DetailPanelContent className="p-4">
         <Observer>
           {() => (
-        <div className="flex gap-6 ">
-              <TextField
+            <div className="flex gap-6">
+              <TextFormField
                 label="Gravida"
                 field={store.gravida}
                 placeholder="0"
@@ -156,7 +198,7 @@ function ObstetricSummarySection() {
                 disabled={store.submitState.isLoading}
               />
 
-              <TextField
+              <TextFormField
                 label="Para"
                 field={store.para}
                 placeholder="0"
@@ -165,7 +207,7 @@ function ObstetricSummarySection() {
                 disabled={store.submitState.isLoading}
               />
 
-              <TextField
+              <TextFormField
                 label="Full-term"
                 field={store.totalTermBirths}
                 placeholder="0"
@@ -174,7 +216,7 @@ function ObstetricSummarySection() {
                 disabled={store.submitState.isLoading}
               />
 
-              <TextField
+              <TextFormField
                 label="Pre-term Birth"
                 field={store.totalPretermBirths}
                 placeholder="0"
@@ -183,7 +225,7 @@ function ObstetricSummarySection() {
                 disabled={store.submitState.isLoading}
               />
 
-              <TextField
+              <TextFormField
                 label="Miscarriages"
                 field={store.totalMiscarriages}
                 placeholder="0"
@@ -192,7 +234,7 @@ function ObstetricSummarySection() {
                 disabled={store.submitState.isLoading}
               />
 
-              <TextField
+              <TextFormField
                 label="Abortions"
                 field={store.totalAbortions}
                 placeholder="0"
@@ -201,7 +243,7 @@ function ObstetricSummarySection() {
                 disabled={store.submitState.isLoading}
               />
 
-              <TextField
+              <TextFormField
                 label="Living Children"
                 field={store.totalLivingChildren}
                 placeholder="0"
@@ -210,17 +252,17 @@ function ObstetricSummarySection() {
                 disabled={store.submitState.isLoading}
               />
             </div>
-            
           )}
         </Observer>
       </DetailPanelContent>
     </DetailPanelCard>
-   
   );
 }
 
+
 function ObstetricHistorySection() {
   const store = useObstetricHistoryStore();
+  const { patientId } = useParams<{ patientId: string }>();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [viewModalData, setViewModalData] = useState<{ 
     title: string; 
@@ -228,53 +270,77 @@ function ObstetricHistorySection() {
     pregnancyNo: number 
   } | null>(null);
 
+  // Add retry handler
+  const handleRetry = () => {
+    if (patientId) {
+      store.loadObstetricHistory(Number(patientId));
+    }
+  };
+
+  const truncateText = (text: string, maxLength: number = 19) => {
+    if (!text) return "";
+    const trimmed = text.trim();
+    if (trimmed.length <= maxLength) return trimmed;
+    return { text: trimmed.substring(0, maxLength), isTruncated: true };
+  };
+
   const columns = useMemo<ColumnDef<ObstetricHistoryRow>[]>(() => [
     {
       id: "pregnancyNo",
       headerRenderFn: () => "Pregnancy No",
       cellRenderFn: (row: ObstetricHistoryRow) => row.pregnancyNo.value || "-",
-      // width: { kind: "flex", weight: 1, min: 120 },
     },
     {
       id: "year",
       headerRenderFn: () => "Year",
-      cellRenderFn: (row: ObstetricHistoryRow) => row.pregnancyYear.value || "-",
-      // width: { kind: "flex", weight: 1, min: 100 },
+      cellRenderFn: (row: ObstetricHistoryRow) => {
+        const val = row.pregnancyYear.value;
+        if (!val) return "-";
+        // If it's a string, prefer a 4-digit prefix (handles "YYYY-MM-DD" or ISO)
+        if (typeof val === "string") {
+          const s = val.trim();
+          // If already a 4-digit year
+          if (/^\d{4}$/.test(s)) return s;
+          // If YYYY-MM-DD or similar, take first 4 chars
+          if (s.length >= 4 && /^\d{4}/.test(s.substring(0,4))) {
+            return s.substring(0,4);
+          }
+          // fallback
+          return s;
+        }
+        // other types: stringify fallback
+        return String(val);
+      },
     },
     {
       id: "outcome",
       headerRenderFn: () => "Outcome",
       cellRenderFn: (row: ObstetricHistoryRow) => row.pregnancyOutcome.value || "-",
-      // width: { kind: "flex", weight: 1, min: 120 },
     },
     {
       id: "gestationalAge",
       headerRenderFn: () => "Gest Age",
       cellRenderFn: (row: ObstetricHistoryRow) => row.gestationalAge.value || "-",
-      // width: { kind: "flex", weight: 1, min: 100 },
     },
     {
       id: "deliveryMode",
       headerRenderFn: () => "Delivery Mode",
       cellRenderFn: (row: ObstetricHistoryRow) => row.modeOfDelivery.value || "-",
-      // width: { kind: "flex", weight: 1, min: 140 },
     },
     {
       id: "babyGender",
       headerRenderFn: () => "Baby Gender",
       cellRenderFn: (row: ObstetricHistoryRow) => row.babyGender.value || "-",
-      // width: { kind: "flex", weight: 1, min: 120 },
     },
     {
       id: "babyWeight",
       headerRenderFn: () => "Baby Weight (Grams)",
       cellRenderFn: (row: ObstetricHistoryRow) => row.babyWeight.value || "-",
-      // width: { kind: "flex", weight: 1, min: 160 },
     },
     {
       id: "risks",
       headerRenderFn: () => "Risks",
-      cellRenderFn: (row: ObstetricHistoryRow, index: number) => {
+      cellRenderFn: (row: ObstetricHistoryRow) => {
         const risksValue = row.risks.value;
         const truncated = truncateText(risksValue, 19);
         
@@ -292,7 +358,7 @@ function ObstetricHistorySection() {
                 setViewModalData({ 
                   title: "Risks", 
                   content: risksValue || "No risks", 
-                  pregnancyNo: index + 1 
+                  pregnancyNo: Number(row.pregnancyNo.value) || 0
                 });
               }}
             >
@@ -301,12 +367,11 @@ function ObstetricHistorySection() {
           </span>
         );
       },
-      // width: { kind: "flex", weight: 1.5, min: 180 },
     },
     {
       id: "remarks",
       headerRenderFn: () => "Remarks",
-      cellRenderFn: (row: ObstetricHistoryRow, index: number) => {
+      cellRenderFn: (row: ObstetricHistoryRow) => {
         const remarksValue = row.remarks.value;
         const truncated = truncateText(remarksValue, 19);
         
@@ -324,7 +389,7 @@ function ObstetricHistorySection() {
                 setViewModalData({ 
                   title: "Remarks", 
                   content: remarksValue || "No remarks", 
-                  pregnancyNo: index + 1 
+                  pregnancyNo: Number(row.pregnancyNo.value) || 0
                 });
               }}
             >
@@ -333,23 +398,15 @@ function ObstetricHistorySection() {
           </span>
         );
       },
-      // width: { kind: "flex", weight: 1.5, min: 180 },
     },
   ], []);
 
-  const truncateText = (text: string, maxLength: number = 19) => {
-    if (!text) return "";
-    const trimmed = text.trim();
-    if (trimmed.length <= maxLength) return trimmed;
-    return { text: trimmed.substring(0, maxLength), isTruncated: true };
-  };
-
   return (
     <>
-      <DetailPanelCard>
+      <DetailPanelCard className="pb-8">
         <DetailPanelHeader>
-          <div className="flex justify-between items-center ">
-            <DetailPanelTitle>Obstetric History</DetailPanelTitle>
+          <div className="flex justify-between items-center">
+            <DetailPanelTitle>Obstetric History Outcome</DetailPanelTitle>
             <CreateButton
               type="button"
               variant="default"
@@ -361,19 +418,29 @@ function ObstetricHistorySection() {
           </div>
         </DetailPanelHeader>
 
-        <AdminDataTableContainer>
+        <AdminDataTableContainer >
           <Observer>
             {() => (
               <DataTable
                 columns={columns}
                 isInit={() => store.loadState.isInit}
                 isLoading={() => store.loadState.isLoading}
-                isError={() => false}
-                isLoaded={() => store.loadState.isLoaded || store.ObstetricHistory.length > 0}
-                getError={() => null}
+                isError={() => store.loadState.isError}
+                 isLoaded={() => store.loadState.isLoaded} 
+                getError={() => store.loadState.error}
                 getData={() => store.ObstetricHistory}
+                errorRenderFn={(error) => {
+                  const appError = toAppError(error);
+                  return (
+                    <DataTableError
+                      message={appError.message}
+                      description={appError.description}
+                      retryOptions={{ onRetry: handleRetry }}
+                    />
+                  );
+                }}
                 emptyRenderFn={() => (
-                  <DataTableEmpty description="No obstetric history records found. Click 'Add' to create a new record." />
+                  <DataTableEmpty description="No obstetric history records yet. Add a new record to get started." />
                 )}
               />
             )}
@@ -411,7 +478,6 @@ function ObstetricHistorySection() {
     </>
   );
 }
-
 // Modal Component for Adding Obstetric History
 function AddObstetricHistoryModal({
   open,
@@ -477,86 +543,105 @@ function AddObstetricHistoryModal({
             {() => (
               <ActionDialogBody className="p-6">
                 <div className="grid grid-cols-3 gap-4">
-                  <TextField
-                    id="input-pregnancy-no"
-                    label="Pregnancy No"
-                    placeholder="Pregnancy No"
-                    field={store.modalFields.pregnancyNo}
-                    disabled={true}
-                  />
+                  {store.modalFields.pregnancyNo && (
+                    <TextFormField
+                      id="input-pregnancy-no"
+                      label="Pregnancy No"
+                      placeholder="Pregnancy No"
+                      field={store.modalFields.pregnancyNo}
+                      disabled={true}
+                    />
+                  )}
 
-                 
-            <DateField
-                    id="input-year"
-                    label="Year"
-                    type="date"
-                    placeholder="Year"
-                    field={store.modalFields.yearField}
-                    // inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(4)]}
-                    disabled={store.modalSaveState.isLoading}
-          />
-                  <TextField
-                    id="input-outcome"
-                    label="Outcome"
-                    placeholder="Outcome"
-                    field={store.modalFields.outcomeField}
-                    disabled={store.modalSaveState.isLoading}
-                  />
-
-                  <TextField
-                    id="input-gestational-age"
-                    label="Gestational Age"
-                    placeholder="Gestational Age"
-                    field={store.modalFields.gestationalAgeField}
-                    disabled={store.modalSaveState.isLoading}
-                  />
-
-                  <TextField
-                    id="input-delivery-mode"
-                    label="Delivery Mode"
-                    placeholder="Delivery Mode"
-                    field={store.modalFields.deliveryModeField}
-                    disabled={store.modalSaveState.isLoading}
-                  />
-
-                  <TextField
-                    id="input-baby-gender"
-                    label="Baby Gender"
-                    placeholder="Baby Gender"
-                    field={store.modalFields.babyGenderField}
-                    disabled={store.modalSaveState.isLoading}
-                  />
-
-                  <TextField
-                    id="input-baby-weight"
-                    label="Baby Weight (Grams)"
-                    placeholder="Baby Weight"
-                    field={store.modalFields.babyWeightField}
-                    inputFormatters={[decimalNumberFormatter(), lengthLimitingFormatter(9)]}
-                    disabled={store.modalSaveState.isLoading}
-                  />
-
-                  <div className="col-span-3">
-                    <TextAreaField
-                      id="input-risks"
-                      label="Risks"
-                      placeholder="Risks"
-                      field={store.modalFields.risksField}
-                      rows={3}
+                  {store.modalFields.yearField && (
+                    <YearPicker
+                      id="input-year"
+                      label="Year"
+                      placeholder="Year"
+                      field={store.modalFields.yearField}
                       disabled={store.modalSaveState.isLoading}
                     />
-                  </div>
+                  )}
 
-                  <div className="col-span-3">
-                    <TextAreaField
-                      id="input-remarks"
-                      label="Remarks"
-                      placeholder="Remarks"
-                      field={store.modalFields.remarksField}
-                      rows={3}
+                  {store.modalFields.outcomeField && (
+                    <TextFormField
+                      id="input-outcome"
+                      label="Outcome"
+                      placeholder="Outcome"
+                      field={store.modalFields.outcomeField}
                       disabled={store.modalSaveState.isLoading}
                     />
-                  </div>
+                  )}
+
+                  {store.modalFields.gestationalAgeField && (
+                    <TextFormField
+                      id="input-gestational-age"
+                      label="Gestational Age"
+                      placeholder="Gestational Age"
+                      field={store.modalFields.gestationalAgeField}
+                      disabled={store.modalSaveState.isLoading}
+                    />
+                  )}
+
+                  {store.modalFields.deliveryModeField && (
+                    <TextFormField
+                      id="input-delivery-mode"
+                      label="Delivery Mode"
+                      placeholder="Delivery Mode"
+                      field={store.modalFields.deliveryModeField}
+                      disabled={store.modalSaveState.isLoading}
+                    />
+                  )}
+
+                  {store.modalFields.babyGenderField && (
+                    <SelectFormField
+                      id="input-baby-gender"
+                      label="Baby Gender"
+                      placeholder="Select gender"
+                      field={store.modalFields.babyGenderField}
+                      options={Gender.values}
+                      optionValue={(g: Gender) => g.value}
+                      optionLabel={(g: Gender) => g.label}
+                      disabled={store.modalSaveState.isLoading}
+                    />
+                  )}
+
+                  {store.modalFields.babyWeightField && (
+                    <TextFormField
+                      id="input-baby-weight"
+                      label="Baby Weight (Grams)"
+                      placeholder="Baby Weight"
+                      field={store.modalFields.babyWeightField}
+                      inputFormatters={[decimalNumberFormatter(), lengthLimitingFormatter(9)]}
+                      disabled={store.modalSaveState.isLoading}
+                    />
+                  )}
+
+                  {store.modalFields.risksField && (
+                    <div className="col-span-3">
+                      <TextareaFormField
+                        id="input-risks"
+                        label="Risks"
+                        placeholder="Risks"
+                        field={store.modalFields.risksField}
+                        rows={3}
+                        disabled={store.modalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
+
+                  {store.modalFields.remarksField && (
+                    <div className="col-span-3">
+                      <TextareaFormField
+                        id="input-remarks"
+                        label="Remarks"
+                        placeholder="Remarks"
+                        field={store.modalFields.remarksField}
+                        rows={3}
+                        disabled={store.modalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
                 </div>
               </ActionDialogBody>
             )}
@@ -599,7 +684,3 @@ function AddObstetricHistoryModal({
     </>
   );
 }
-
-
-
-

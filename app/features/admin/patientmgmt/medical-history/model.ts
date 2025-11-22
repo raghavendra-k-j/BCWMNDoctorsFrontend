@@ -105,3 +105,4 @@ export const MedicalHistoryCreateReqSchema = z.object({
 });
 
 export type MedicalHistoryCreateReq = z.infer<typeof MedicalHistoryCreateReqSchema>;
+
