@@ -2,7 +2,7 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
-import { addDoctorFeeAdminEndpoint, addDoctorFeeEndpoint, createStaffEndpoint, deactivateDoctorFeeEndpoint, deactivateStaffEndpoint, getStaffDetailByIdEndpoint, listDoctorFeesEndpoint, queryStaffsEndpoint, updateDigitalSignatureEndpoint, updateProfilePictureEndpoint, updateRegistrationCertificateEndpoint, updateStaffEndpoint } from "@/features/shared/endpoints/staff-mgmt";
+import { addDoctorFeeAdminEndpoint, addDoctorFeeEndpoint, createStaffEndpoint, deactivateDoctorFeeEndpoint, deactivateStaffEndpoint, getStaffDetailByIdEndpoint, listDoctorFeesEndpoint, queryStaffsEndpoint, updateDigitalSignatureEndpoint, updateProfilePictureEndpoint, updateRegistrationCertificateEndpoint, updateStaffEndpoint, generateSlotsEndpoint, listDoctorSlotsEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import type { CreateDoctorFeeReq } from "../models/create-doctor-fee-req";
@@ -13,6 +13,10 @@ import type { QueryStaffReq } from "../models/query-staff-models";
 import { parseStaffDetails, type StaffDetails } from "../models/staff-details";
 import type { StaffListItem } from "../models/staff-list-item";
 import { StaffListItemSchema } from "../models/staff-list-item";
+import type { GenerateSlotsReq } from '@/domain/appt/models/generate-slots-req';
+import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
+import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
+import { SlotInfoSchema, type SlotInfo } from '@/domain/appt/models/doctor-slot';
 import type { UploadStaffPictureReq, UploadStaffRegistrationCertificateReq, UploadStaffSignatureReq } from "../models/upsert-staff-media";
 import type { StaffUpsertReq } from "../models/upsert-user-models";
 
@@ -173,6 +177,41 @@ export async function deactivateDoctorFee(feeId: string, reason: string): Promis
     }
     catch (error) {
         logger.error("Error deactivating doctor fee:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function generateSlots(staffId: string, req: GenerateSlotsReq): Promise<ResEither<AppError, DoctorSlotListItem>> {
+    try {
+        if (!req.doctorId) {
+            req.doctorId = staffId;
+        }
+        const response = await api.client.post(generateSlotsEndpoint(staffId), req);
+        return ResEither.data(DoctorSlotListItemSchema.parse(response.data));
+    }
+    catch (error) {
+        logger.error("Error generating slots for staff:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function listDoctorSlots(staffId: string, startDate?: Date, endDate?: Date): Promise<ResEither<AppError, SlotInfo[]>> {
+    try {
+        const params = new URLSearchParams();
+        if (startDate) {
+            params.append('startDate', startDate.toISOString().split('T')[0]);
+        }
+        if (endDate) {
+            params.append('endDate', endDate.toISOString().split('T')[0]);
+        }
+        const response = await api.client.get(`${listDoctorSlotsEndpoint(staffId)}?${params.toString()}`);
+        const result = response.data.map((item: any) => SlotInfoSchema.parse(item));
+        return ResEither.data(result);
+    }
+    catch (error) {
+        logger.error("Error listing doctor slots:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

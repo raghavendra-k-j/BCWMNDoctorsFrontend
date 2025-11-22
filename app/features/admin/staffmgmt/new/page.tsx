@@ -25,7 +25,7 @@ export default function AdminNewUserPage() {
         storeRef.current = new StaffUpsertStore({
             staffDetails: null,
             onSave: (staffDetails) => {
-                navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: staffDetails.id.toString() }));
+                navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: staffDetails.staffId }));
             },
         });
     }
