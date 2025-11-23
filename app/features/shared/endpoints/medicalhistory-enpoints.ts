@@ -6,6 +6,6 @@ export const getMedicalHistoryEndpoint = (patientId: number) =>
 export const createMedicalHistoryEndpoint = () => 
     `/dev/api/patients/medicalhistory`;
 
-// PATCH/POST - Update medical history for a patient
+// POST - Update medical history for a patient
 export const updateMedicalHistoryEndpoint = (patientId: number) =>
     `/dev/api/patients/medicalhistory/${patientId}/update`;

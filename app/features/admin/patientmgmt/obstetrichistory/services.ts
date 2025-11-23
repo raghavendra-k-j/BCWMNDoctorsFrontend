@@ -4,10 +4,11 @@ import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { 
+      createObstetricHistoryEndpoint,
     getObstetricSummaryEndpoint, 
-    createObstetricSummaryEndpoint,
+    updateObstetricSummaryEndpoint,
     getObstetricHistoryEndpoint,
-    createObstetricHistoryEndpoint
+  
 } from "./endpoints";
 import { 
     ObstetricSummaryResponse,
@@ -35,7 +36,7 @@ export async function getObstetricSummary(patientId: number): Promise<ResEither<
 }
 
 /**
- * POST - Create  obstetric summary for a patient
+ * PUT - Update obstetric summary for a patient
  */
 export async function updateObstetricSummary(
     patientId: number, 
@@ -54,15 +55,15 @@ export async function updateObstetricSummary(
             totalLivingChildren: req.totalLivingChildren ?? null,
             totalMiscarriages: req.totalMiscarriages ?? null,
         };
-        logger.info("💾 Creating obstetric summary:", payload);
-        const response = await api.client.post(
-            createObstetricSummaryEndpoint(),
+        logger.info("💾 Updating obstetric summary:", payload);
+        const response = await api.client.put(
+            updateObstetricSummaryEndpoint(patientId),
             payload
         );
-        logger.info("✅ Obstetric summary saved:", response.data);
+        logger.info("✅ Obstetric summary updated:", response.data);
         return ResEither.data(ObstetricSummaryResponse.fromJson(response.data));
     } catch (error: any) {
-        logger.error("❌ Error saving obstetric summary:", error);
+        logger.error("❌ Error updating obstetric summary:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

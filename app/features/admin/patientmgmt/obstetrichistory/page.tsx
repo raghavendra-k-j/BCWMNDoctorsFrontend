@@ -12,40 +12,53 @@ import { Button } from "@/ui/components/button";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { Gender } from "@/domain/common/models/gender";
-import { Baby } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useBlocker, useParams } from "react-router-dom";
 import { ObstetricHistoryContext, useObstetricHistoryStore } from "./context";
 import { ObstetricHistoryStore, type ObstetricHistoryRow } from "./store";
-import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
+import {
+  digitsOnlyFormatter,
+  lengthLimitingFormatter
+} from "@/ui/input-formatters";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { decimalNumberFormatter } from "@/ui/input-formatters/base-formatters";
-import { 
-  ActionDialog, 
-  ActionDialogBody, 
-  ActionDialogCloseButton, 
-  ActionDialogContent, 
-  ActionDialogFooter, 
-  ActionDialogHeader, 
-  ActionDialogTitle 
+import {
+  ActionDialog,
+  ActionDialogBody,
+  ActionDialogCloseButton,
+  ActionDialogContent,
+  ActionDialogFooter,
+  ActionDialogHeader,
+  ActionDialogTitle
 } from "@/ui/components/dialog/action-dialog";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { type ColumnDef, DataTable } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
-import { DateField } from "@/ui/components/date-field/date-field";
-import { cn } from "@/ui/utils/cn";
+import {
+  type ColumnDef,
+  DataTable,
+  DataTableFooter
+} from "@/features/shared/components/datatable";
+import {
+  DataTableEmpty,
+  DataTableError
+} from "@/features/shared/components/datatable/data-table-state-views";
 import { YearPicker } from "@/ui/components/date-field/year-picker";
-import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { cn } from "@/ui/utils/cn";
 import { toAppError } from "@/core/error/app-error-factory";
+import { Edit, Trash2 } from "lucide-react";
+import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { useTranslation } from "react-i18next";
+import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 
 export default function ObstetricHistoryPage() {
+  const { t } = useTranslation([obstetricHistoryNamespace]);
   const storeRef = useRef<ObstetricHistoryStore | null>(null);
+
   if (!storeRef.current) {
-    storeRef.current = new ObstetricHistoryStore();
+    storeRef.current = new ObstetricHistoryStore({ t });
   }
+
   return (
     <ObstetricHistoryContext.Provider value={storeRef.current}>
       <PageInner />
@@ -54,9 +67,11 @@ export default function ObstetricHistoryPage() {
 }
 
 function PageInner() {
+  const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
   const { patientId } = useParams<{ patientId: string }>();
-  const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
+  const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] =
+    useState(false);
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -93,95 +108,128 @@ function PageInner() {
 
   return (
     <AdminFixedMain asChild>
-  <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
-    <AdminPageHeaderBar>
-      <AdminTitleGroup>
-        <AdminPageCrumb
-          title=" Saved Data"
-          variant="active"
-       
+      <form onSubmit={handleSubmit} autoComplete="off" >
+        <AdminScrollableContainer>
+          <Observer>
+            {() => (
+              <div className={cn("space-y-5 p-5")}>
+                <ObstetricSummarySection />
+                <ObstetricHistorySection />
+              </div>
+            )}
+          </Observer>
+        </AdminScrollableContainer>
+
+        <ConfirmationDialog
+          open={showUnsavedChangesDialog}
+          onOpenChange={setShowUnsavedChangesDialog}
+          title={t("dialog_unsaved_changes_title")}
+          description={t("dialog_unsaved_changes_description")}
+          confirmLabel={t("button_discard_changes")}
+          cancelLabel={t("button_stay_on_page")}
+          onConfirm={handleDiscardChanges}
+          onCancel={handleStayOnPage}
+          variant="destructive"
         />
-      </AdminTitleGroup>
-    </AdminPageHeaderBar>
-
-    <AdminScrollableContainer>
-      <Observer>
-        {() => (
-          <div className={cn("space-y-5 p-5")}>
-            <ObstetricSummarySection />
-            <ObstetricHistorySection />
-          </div>
-        )}
-      </Observer>
-    </AdminScrollableContainer>
-
-    <ConfirmationDialog
-      open={showUnsavedChangesDialog}
-      onOpenChange={setShowUnsavedChangesDialog}
-      title="Unsaved Changes"
-      description="You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost."
-      confirmLabel="Discard Changes"
-      cancelLabel="Stay on Page"
-      onConfirm={handleDiscardChanges}
-      onCancel={handleStayOnPage}
-      variant="destructive"
-    />
-  </form>
-</AdminFixedMain>
-    
-    // <AdminFixedMain asChild>
-  
-    //   <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
-
-    //     <AdminScrollableContainer>
-    //       <Observer>
-    //         {() => (
-    //           <div className={cn("space-y-5 p-5")}>
-    //             <ObstetricSummarySection />
-    //             <ObstetricHistorySection />
-    //           </div>
-    //         )}
-    //       </Observer>
-    //     </AdminScrollableContainer>
-
-    //     <ConfirmationDialog
-    //       open={showUnsavedChangesDialog}
-    //       onOpenChange={setShowUnsavedChangesDialog}
-    //       title="Unsaved Changes"
-    //       description="You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost."
-    //       confirmLabel="Discard Changes"
-    //       cancelLabel="Stay on Page"
-    //       onConfirm={handleDiscardChanges}
-    //       onCancel={handleStayOnPage}
-    //       variant="destructive"
-    //     />
-    //   </form>
-    // </AdminFixedMain>
+      </form>
+    </AdminFixedMain>
   );
 }
 
 function ObstetricSummarySection() {
+  const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
+  const [isEditingSummary, setIsEditingSummary] = useState(false);
 
-  const handleSaveSummary = () => {
-    store.submitForm();
+  useEffect(() => {
+    if (!store.loadState.isLoaded) return;
+    setIsEditingSummary(!store.hasSummaryData);
+  }, [store.loadState.isLoaded, store.hasSummaryData]);
+
+  const handleSaveSummary = async () => {
+    const ok = await store.submitForm();
+    if (ok !== false) {
+      setIsEditingSummary(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    store.revertToInitialValues();
+    setIsEditingSummary(false);
+  };
+
+  const handleSaveChanges = async () => {
+    if (!store.validateSummaryFields()) return;
+    const ok = await store.submitForm();
+    if (ok !== false) {
+      setIsEditingSummary(false);
+    }
   };
 
   return (
     <DetailPanelCard>
       <DetailPanelHeader>
         <div className="flex justify-between items-center">
-          <DetailPanelTitle>Obstetric Summary</DetailPanelTitle>
+          <DetailPanelTitle>{t("section_summary_title")}</DetailPanelTitle>
           <Observer>
-            {() => (
-              <SaveButton
-                text={store.submitState.isLoading ? "Saving..." : "Save"}
-                type="button"
-                onClick={handleSaveSummary}
-                loading={store.submitState.isLoading}
-                disabled={store.submitState.isLoading}
-              />
-            )}
+            {() => {
+              if (store.hasSummaryData && !isEditingSummary) {
+                return (
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={() => setIsEditingSummary(true)}
+                    disabled={store.submitState.isLoading}
+                  >
+                    {t("button_edit")}
+                  </Button>
+                );
+              }
+
+              if (isEditingSummary && store.hasSummaryData) {
+                return (
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      type="button"
+                      onClick={handleCancelEdit}
+                      disabled={store.submitState.isLoading}
+                    >
+                      {t("button_cancel")}
+                    </Button>
+                    <SaveButton
+                      text={
+                        store.submitState.isLoading
+                          ? t("button_saving")
+                          : t("button_save_changes")
+                      }
+                      type="button"
+                      onClick={handleSaveChanges}
+                      loading={store.submitState.isLoading}
+                      disabled={store.submitState.isLoading}
+                    />
+                  </div>
+                );
+              }
+
+              if (!store.hasSummaryData) {
+                return (
+                  <SaveButton
+                    text={
+                      store.submitState.isLoading
+                        ? t("button_saving")
+                        : t("button_save")
+                    }
+                    type="button"
+                    onClick={handleSaveSummary}
+                    loading={store.submitState.isLoading}
+                    disabled={store.submitState.isLoading}
+                  />
+                );
+              }
+
+              return null;
+            }}
           </Observer>
         </div>
       </DetailPanelHeader>
@@ -190,66 +238,108 @@ function ObstetricSummarySection() {
           {() => (
             <div className="flex gap-6">
               <TextFormField
-                label="Gravida"
+                label={t("field_gravida_label")}
                 field={store.gravida}
-                placeholder="0"
+                placeholder={t("field_gravida_placeholder")}
                 className="col-span-1"
-                inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(3)]}
-                disabled={store.submitState.isLoading}
+                inputFormatters={[
+                  digitsOnlyFormatter(),
+                  lengthLimitingFormatter(3)
+                ]}
+                disabled={
+                  (store.hasSummaryData && !isEditingSummary) ||
+                  store.submitState.isLoading
+                }
               />
 
               <TextFormField
-                label="Para"
+                label={t("field_para_label")}
                 field={store.para}
-                placeholder="0"
+                placeholder={t("field_para_placeholder")}
                 className="col-span-1"
-                inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(3)]}
-                disabled={store.submitState.isLoading}
+                inputFormatters={[
+                  digitsOnlyFormatter(),
+                  lengthLimitingFormatter(3)
+                ]}
+                disabled={
+                  (store.hasSummaryData && !isEditingSummary) ||
+                  store.submitState.isLoading
+                }
               />
 
               <TextFormField
-                label="Full-term"
+                label={t("field_full_term_label")}
                 field={store.totalTermBirths}
-                placeholder="0"
+                placeholder={t("field_full_term_placeholder")}
                 className="col-span-1"
-                inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(3)]}
-                disabled={store.submitState.isLoading}
+                inputFormatters={[
+                  digitsOnlyFormatter(),
+                  lengthLimitingFormatter(3)
+                ]}
+                disabled={
+                  (store.hasSummaryData && !isEditingSummary) ||
+                  store.submitState.isLoading
+                }
               />
 
               <TextFormField
-                label="Pre-term Birth"
+                label={t("field_preterm_birth_label")}
                 field={store.totalPretermBirths}
-                placeholder="0"
+                placeholder={t("field_preterm_birth_placeholder")}
                 className="col-span-1"
-                inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(3)]}
-                disabled={store.submitState.isLoading}
+                inputFormatters={[
+                  digitsOnlyFormatter(),
+                  lengthLimitingFormatter(3)
+                ]}
+                disabled={
+                  (store.hasSummaryData && !isEditingSummary) ||
+                  store.submitState.isLoading
+                }
               />
 
               <TextFormField
-                label="Miscarriages"
+                label={t("field_miscarriages_label")}
                 field={store.totalMiscarriages}
-                placeholder="0"
+                placeholder={t("field_miscarriages_placeholder")}
                 className="col-span-1"
-                inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(3)]}
-                disabled={store.submitState.isLoading}
+                inputFormatters={[
+                  digitsOnlyFormatter(),
+                  lengthLimitingFormatter(3)
+                ]}
+                disabled={
+                  (store.hasSummaryData && !isEditingSummary) ||
+                  store.submitState.isLoading
+                }
               />
 
               <TextFormField
-                label="Abortions"
+                label={t("field_abortions_label")}
                 field={store.totalAbortions}
-                placeholder="0"
+                placeholder={t("field_abortions_placeholder")}
                 className="col-span-1"
-                inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(3)]}
-                disabled={store.submitState.isLoading}
+                inputFormatters={[
+                  digitsOnlyFormatter(),
+                  lengthLimitingFormatter(3)
+                ]}
+                disabled={
+                  (store.hasSummaryData && !isEditingSummary) ||
+                  store.submitState.isLoading
+                }
               />
 
               <TextFormField
-                label="Living Children"
+                label={t("field_living_children_label")}
                 field={store.totalLivingChildren}
-                placeholder="0"
+                placeholder={t("field_living_children_placeholder")}
                 className="col-span-1"
-                inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(3)]}
-                disabled={store.submitState.isLoading}
+                inputFormatters={[
+                  digitsOnlyFormatter(),
+                  lengthLimitingFormatter(3)
+                ]}
+                disabled={
+                  (store.hasSummaryData && !isEditingSummary) ||
+                  store.submitState.isLoading
+                }
               />
             </div>
           )}
@@ -259,21 +349,41 @@ function ObstetricSummarySection() {
   );
 }
 
-
 function ObstetricHistorySection() {
+  const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
   const { patientId } = useParams<{ patientId: string }>();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [viewModalData, setViewModalData] = useState<{ 
-    title: string; 
-    content: string; 
-    pregnancyNo: number 
+  const [editingRowIndex, setEditingRowIndex] = useState<number | null>(null);
+  const [viewModalData, setViewModalData] = useState<{
+    title: string;
+    content: string;
+    pregnancyNo: number;
   } | null>(null);
 
-  // Add retry handler
   const handleRetry = () => {
     if (patientId) {
       store.loadObstetricHistory(Number(patientId));
+    }
+  };
+
+  const handleEdit = (index: number, row: ObstetricHistoryRow) => {
+    const resolvedIndex =
+      typeof index === "number" && index >= 0
+        ? index
+        : store.ObstetricHistory.findIndex(
+            (r) =>
+              (r.pregnancyNo?.value ?? "") === (row.pregnancyNo?.value ?? "")
+          );
+    const idx = resolvedIndex >= 0 ? resolvedIndex : -1;
+    if (idx >= 0) store.openModalForEdit(idx);
+    setEditingRowIndex(idx >= 0 ? idx : null);
+    setIsAddModalOpen(true);
+  };
+
+  const handleDelete = (index: number) => {
+    if (confirm(t("dialog_delete_confirm_message"))) {
+      store.deleteObstetricHistoryRow(index);
     }
   };
 
@@ -284,165 +394,217 @@ function ObstetricHistorySection() {
     return { text: trimmed.substring(0, maxLength), isTruncated: true };
   };
 
-  const columns = useMemo<ColumnDef<ObstetricHistoryRow>[]>(() => [
-    {
-      id: "pregnancyNo",
-      headerRenderFn: () => "Pregnancy No",
-      cellRenderFn: (row: ObstetricHistoryRow) => row.pregnancyNo.value || "-",
-    },
-    {
-      id: "year",
-      headerRenderFn: () => "Year",
-      cellRenderFn: (row: ObstetricHistoryRow) => {
-        const val = row.pregnancyYear.value;
-        if (!val) return "-";
-        // If it's a string, prefer a 4-digit prefix (handles "YYYY-MM-DD" or ISO)
-        if (typeof val === "string") {
-          const s = val.trim();
-          // If already a 4-digit year
-          if (/^\d{4}$/.test(s)) return s;
-          // If YYYY-MM-DD or similar, take first 4 chars
-          if (s.length >= 4 && /^\d{4}/.test(s.substring(0,4))) {
-            return s.substring(0,4);
+  const columns = useMemo<ColumnDef<ObstetricHistoryRow>[]>(
+    () => [
+      {
+        id: "pregnancyNo",
+        headerRenderFn: () => t("table_column_pregnancy_no"),
+        cellRenderFn: (row: ObstetricHistoryRow) => row.pregnancyNo.value || "-"
+      },
+      {
+        id: "year",
+        headerRenderFn: () => t("table_column_year"),
+        cellRenderFn: (row: ObstetricHistoryRow) => {
+          const val = row.pregnancyYear.value;
+          if (!val) return "-";
+          if (typeof val === "string") {
+            const s = val.trim();
+            if (/^\d{4}$/.test(s)) return s;
+            if (s.length >= 4 && /^\d{4}/.test(s.substring(0, 4))) {
+              return s.substring(0, 4);
+            }
+            return s;
           }
-          // fallback
-          return s;
+          return String(val);
         }
-        // other types: stringify fallback
-        return String(val);
       },
-    },
-    {
-      id: "outcome",
-      headerRenderFn: () => "Outcome",
-      cellRenderFn: (row: ObstetricHistoryRow) => row.pregnancyOutcome.value || "-",
-    },
-    {
-      id: "gestationalAge",
-      headerRenderFn: () => "Gest Age",
-      cellRenderFn: (row: ObstetricHistoryRow) => row.gestationalAge.value || "-",
-    },
-    {
-      id: "deliveryMode",
-      headerRenderFn: () => "Delivery Mode",
-      cellRenderFn: (row: ObstetricHistoryRow) => row.modeOfDelivery.value || "-",
-    },
-    {
-      id: "babyGender",
-      headerRenderFn: () => "Baby Gender",
-      cellRenderFn: (row: ObstetricHistoryRow) => row.babyGender.value || "-",
-    },
-    {
-      id: "babyWeight",
-      headerRenderFn: () => "Baby Weight (Grams)",
-      cellRenderFn: (row: ObstetricHistoryRow) => row.babyWeight.value || "-",
-    },
-    {
-      id: "risks",
-      headerRenderFn: () => "Risks",
-      cellRenderFn: (row: ObstetricHistoryRow) => {
-        const risksValue = row.risks.value;
-        const truncated = truncateText(risksValue, 19);
-        
-        if (typeof truncated === "string") {
-          return truncated || "-";
-        }
-        
-        return (
-          <span>
-            {truncated.text}
-            <span
-              className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
-              onClick={(e) => {
-                e.stopPropagation();
-                setViewModalData({ 
-                  title: "Risks", 
-                  content: risksValue || "No risks", 
-                  pregnancyNo: Number(row.pregnancyNo.value) || 0
-                });
-              }}
-            >
-              ...
+      {
+        id: "outcome",
+        headerRenderFn: () => t("table_column_outcome"),
+        cellRenderFn: (row: ObstetricHistoryRow) =>
+          row.pregnancyOutcome.value || "-"
+      },
+      {
+        id: "gestationalAge",
+        headerRenderFn: () => t("table_column_gestational_age"),
+        cellRenderFn: (row: ObstetricHistoryRow) =>
+          row.gestationalAge.value || "-"
+      },
+      {
+        id: "deliveryMode",
+        headerRenderFn: () => t("table_column_delivery_mode"),
+        cellRenderFn: (row: ObstetricHistoryRow) =>
+          row.modeOfDelivery.value || "-"
+      },
+      {
+        id: "babyGender",
+        headerRenderFn: () => t("table_column_baby_gender"),
+        cellRenderFn: (row: ObstetricHistoryRow) => row.babyGender.value || "-"
+      },
+      {
+        id: "babyWeight",
+        headerRenderFn: () => t("table_column_baby_weight"),
+        cellRenderFn: (row: ObstetricHistoryRow) => row.babyWeight.value || "-"
+      },
+      {
+        id: "risks",
+        headerRenderFn: () => t("table_column_risks"),
+        cellRenderFn: (row: ObstetricHistoryRow) => {
+          const risksValue = row.risks.value;
+          const truncated = truncateText(risksValue, 19);
+
+          if (typeof truncated === "string") {
+            return truncated || "-";
+          }
+
+          return (
+            <span>
+              {truncated.text}
+              <span
+                className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setViewModalData({
+                    title: t("table_column_risks"),
+                    content: risksValue || t("table_no_risks"),
+                    pregnancyNo: Number(row.pregnancyNo.value) || 0
+                  });
+                }}
+              >
+                ...
+              </span>
             </span>
-          </span>
-        );
-      },
-    },
-    {
-      id: "remarks",
-      headerRenderFn: () => "Remarks",
-      cellRenderFn: (row: ObstetricHistoryRow) => {
-        const remarksValue = row.remarks.value;
-        const truncated = truncateText(remarksValue, 19);
-        
-        if (typeof truncated === "string") {
-          return truncated || "-";
+          );
         }
-        
-        return (
-          <span>
-            {truncated.text}
-            <span
-              className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
-              onClick={(e) => {
-                e.stopPropagation();
-                setViewModalData({ 
-                  title: "Remarks", 
-                  content: remarksValue || "No remarks", 
-                  pregnancyNo: Number(row.pregnancyNo.value) || 0
-                });
-              }}
-            >
-              ...
-            </span>
-          </span>
-        );
       },
-    },
-  ], []);
+      {
+        id: "remarks",
+        headerRenderFn: () => t("table_column_remarks"),
+        cellRenderFn: (row: ObstetricHistoryRow) => {
+          const remarksValue = row.remarks.value;
+          const truncated = truncateText(remarksValue, 19);
+
+          if (typeof truncated === "string") {
+            return truncated || "-";
+          }
+
+          return (
+            <span>
+              {truncated.text}
+              <span
+                className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setViewModalData({
+                    title: t("table_column_remarks"),
+                    content: remarksValue || t("table_no_remarks"),
+                    pregnancyNo: Number(row.pregnancyNo.value) || 0
+                  });
+                }}
+              >
+                ...
+              </span>
+            </span>
+          );
+        }
+      },
+      {
+        id: "actions",
+        headerRenderFn: () => t("table_column_actions"),
+        cellRenderFn: (row: ObstetricHistoryRow) => (
+          <ActionCell
+            actions={[
+              {
+                label: t("table_action_edit"),
+                icon: Edit,
+                onClick: () => {
+                  const idx = store.ObstetricHistory.findIndex(
+                    (r) =>
+                      (r.pregnancyNo?.value ?? "") ===
+                      (row.pregnancyNo?.value ?? "")
+                  );
+                  handleEdit(idx >= 0 ? idx : -1, row);
+                }
+              },
+              {
+                label: t("table_action_delete"),
+                icon: Trash2,
+                onClick: () => {
+                  const idx = store.ObstetricHistory.findIndex(
+                    (r) =>
+                      (r.pregnancyNo?.value ?? "") ===
+                      (row.pregnancyNo?.value ?? "")
+                  );
+                  if (idx >= 0) handleDelete(idx);
+                },
+                variant: "destructive"
+              }
+            ]}
+          />
+        )
+      }
+    ],
+    [store, t]
+  );
 
   return (
     <>
       <DetailPanelCard className="pb-8">
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
-            <DetailPanelTitle>Obstetric History Outcome</DetailPanelTitle>
+            <DetailPanelTitle>{t("section_history_title")}</DetailPanelTitle>
             <CreateButton
               type="button"
               variant="default"
               size="default"
               onClick={() => setIsAddModalOpen(true)}
               disabled={store.submitState.isLoading}
-              text="Add"
+              text={t("button_add")}
             />
           </div>
         </DetailPanelHeader>
 
-        <AdminDataTableContainer >
+        <AdminDataTableContainer>
           <Observer>
             {() => (
-              <DataTable
-                columns={columns}
-                isInit={() => store.loadState.isInit}
-                isLoading={() => store.loadState.isLoading}
-                isError={() => store.loadState.isError}
-                 isLoaded={() => store.loadState.isLoaded} 
-                getError={() => store.loadState.error}
-                getData={() => store.ObstetricHistory}
-                errorRenderFn={(error) => {
-                  const appError = toAppError(error);
-                  return (
-                    <DataTableError
-                      message={appError.message}
-                      description={appError.description}
-                      retryOptions={{ onRetry: handleRetry }}
-                    />
-                  );
-                }}
-                emptyRenderFn={() => (
-                  <DataTableEmpty description="No obstetric history records yet. Add a new record to get started." />
-                )}
-              />
+              <>
+                <DataTable
+                  columns={columns}
+                  isInit={() => store.loadState.isInit}
+                  isLoading={() => store.loadState.isLoading}
+                  isError={() => store.loadState.isError}
+                  isLoaded={() => store.loadState.isLoaded}
+                  getError={() => store.loadState.error}
+                  getData={() => store.pagedObstetricHistory}
+                  errorRenderFn={(error) => {
+                    const appError = toAppError(error);
+                    return (
+                      <DataTableError
+                        message={appError.message}
+                        description={appError.description}
+                        retryOptions={{ onRetry: handleRetry }}
+                      />
+                    );
+                  }}
+                  emptyRenderFn={() => (
+                    <DataTableEmpty description={t("table_empty_message")} />
+                  )}
+                />
+
+                <Observer>
+                  {() =>
+                    store.loadState.isLoaded ? (
+                      <DataTableFooter
+                        currentPage={store.currentPage}
+                        pageSize={store.pageSize}
+                        totalItems={store.totalHistoryItems}
+                        onPageChange={(page) => store.changePage(page)}
+                        onPageSizeChange={(size) => store.changePageSize(size)}
+                      />
+                    ) : null
+                  }
+                </Observer>
+              </>
             )}
           </Observer>
         </AdminDataTableContainer>
@@ -453,7 +615,8 @@ function ObstetricHistorySection() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl shadow-lg p-6 w-[500px] max-h-[600px] overflow-auto">
             <h2 className="text-lg font-semibold mb-4 border-b pb-3">
-              {viewModalData.title} - Pregnancy {viewModalData.pregnancyNo}
+              {viewModalData.title} - {t("table_column_pregnancy_no")}{" "}
+              {viewModalData.pregnancyNo}
             </h2>
             <div className="p-4 bg-gray-50 rounded-lg">
               <div className="text-gray-800 whitespace-pre-wrap break-words">
@@ -462,41 +625,50 @@ function ObstetricHistorySection() {
             </div>
             <div className="mt-6 flex justify-end">
               <Button variant="outline" onClick={() => setViewModalData(null)}>
-                Close
+                {t("button_close")}
               </Button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Add Modal */}
-      <AddObstetricHistoryModal 
-        open={isAddModalOpen} 
-        onClose={() => setIsAddModalOpen(false)}
-        store={store}
+      {/* Add/Edit Modal */}
+      <AddObstetricHistoryModal
+        open={isAddModalOpen}
+        onClose={() => {
+          setEditingRowIndex(null);
+          store.resetModalFields();
+          setIsAddModalOpen(false);
+        }}
+        isEditing={editingRowIndex !== null}
+        editingIndex={editingRowIndex}
       />
     </>
   );
 }
-// Modal Component for Adding Obstetric History
+
+// Modal Component for Adding/Editing Obstetric History
 function AddObstetricHistoryModal({
   open,
   onClose,
-  store,
+  isEditing,
+  // editingIndex
 }: {
   open: boolean;
   onClose: () => void;
-  store: ObstetricHistoryStore;
+  isEditing?: boolean;
+  editingIndex?: number | null;
 }) {
+  const { t } = useTranslation([obstetricHistoryNamespace]);
+  const store = useObstetricHistoryStore();
   const [showCancelWarning, setShowCancelWarning] = useState(false);
 
-  // Initialize modal fields when opening
   useEffect(() => {
-    if (open) {
+    if (open && !isEditing) {
       const nextPregnancyNo = store.ObstetricHistory.length + 1;
       store.initializeModalFields(nextPregnancyNo.toString());
     }
-  }, [open, store, store.ObstetricHistory.length]);
+  }, [open, store, store.ObstetricHistory.length, isEditing]);
 
   const handleSave = async () => {
     try {
@@ -528,14 +700,19 @@ function AddObstetricHistoryModal({
 
   return (
     <>
-      <ActionDialog open={open} onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          handleCancelClick();
-        }
-      }}>
+      <ActionDialog
+        open={open}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            handleCancelClick();
+          }
+        }}
+      >
         <ActionDialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <ActionDialogHeader>
-            <ActionDialogTitle>Add Obstetric History</ActionDialogTitle>
+            <ActionDialogTitle>
+              {isEditing ? t("modal_edit_title") : t("modal_add_title")}
+            </ActionDialogTitle>
             <ActionDialogCloseButton onClose={handleCancelClick} />
           </ActionDialogHeader>
 
@@ -546,8 +723,8 @@ function AddObstetricHistoryModal({
                   {store.modalFields.pregnancyNo && (
                     <TextFormField
                       id="input-pregnancy-no"
-                      label="Pregnancy No"
-                      placeholder="Pregnancy No"
+                      label={t("field_pregnancy_no_label")}
+                      placeholder={t("field_pregnancy_no_placeholder")}
                       field={store.modalFields.pregnancyNo}
                       disabled={true}
                     />
@@ -556,8 +733,8 @@ function AddObstetricHistoryModal({
                   {store.modalFields.yearField && (
                     <YearPicker
                       id="input-year"
-                      label="Year"
-                      placeholder="Year"
+                      label={t("field_year_label")}
+                      placeholder={t("field_year_placeholder")}
                       field={store.modalFields.yearField}
                       disabled={store.modalSaveState.isLoading}
                     />
@@ -566,8 +743,8 @@ function AddObstetricHistoryModal({
                   {store.modalFields.outcomeField && (
                     <TextFormField
                       id="input-outcome"
-                      label="Outcome"
-                      placeholder="Outcome"
+                      label={t("field_outcome_label")}
+                      placeholder={t("field_outcome_placeholder")}
                       field={store.modalFields.outcomeField}
                       disabled={store.modalSaveState.isLoading}
                     />
@@ -576,8 +753,8 @@ function AddObstetricHistoryModal({
                   {store.modalFields.gestationalAgeField && (
                     <TextFormField
                       id="input-gestational-age"
-                      label="Gestational Age"
-                      placeholder="Gestational Age"
+                      label={t("field_gestational_age_label")}
+                      placeholder={t("field_gestational_age_placeholder")}
                       field={store.modalFields.gestationalAgeField}
                       disabled={store.modalSaveState.isLoading}
                     />
@@ -586,8 +763,8 @@ function AddObstetricHistoryModal({
                   {store.modalFields.deliveryModeField && (
                     <TextFormField
                       id="input-delivery-mode"
-                      label="Delivery Mode"
-                      placeholder="Delivery Mode"
+                      label={t("field_delivery_mode_label")}
+                      placeholder={t("field_delivery_mode_placeholder")}
                       field={store.modalFields.deliveryModeField}
                       disabled={store.modalSaveState.isLoading}
                     />
@@ -596,8 +773,8 @@ function AddObstetricHistoryModal({
                   {store.modalFields.babyGenderField && (
                     <SelectFormField
                       id="input-baby-gender"
-                      label="Baby Gender"
-                      placeholder="Select gender"
+                      label={t("field_baby_gender_label")}
+                      placeholder={t("field_baby_gender_placeholder")}
                       field={store.modalFields.babyGenderField}
                       options={Gender.values}
                       optionValue={(g: Gender) => g.value}
@@ -609,10 +786,13 @@ function AddObstetricHistoryModal({
                   {store.modalFields.babyWeightField && (
                     <TextFormField
                       id="input-baby-weight"
-                      label="Baby Weight (Grams)"
-                      placeholder="Baby Weight"
+                      label={t("field_baby_weight_label")}
+                      placeholder={t("field_baby_weight_placeholder")}
                       field={store.modalFields.babyWeightField}
-                      inputFormatters={[decimalNumberFormatter(), lengthLimitingFormatter(9)]}
+                      inputFormatters={[
+                        decimalNumberFormatter(),
+                        lengthLimitingFormatter(9)
+                      ]}
                       disabled={store.modalSaveState.isLoading}
                     />
                   )}
@@ -621,8 +801,8 @@ function AddObstetricHistoryModal({
                     <div className="col-span-3">
                       <TextareaFormField
                         id="input-risks"
-                        label="Risks"
-                        placeholder="Risks"
+                        label={t("field_risks_label")}
+                        placeholder={t("field_risks_placeholder")}
                         field={store.modalFields.risksField}
                         rows={3}
                         disabled={store.modalSaveState.isLoading}
@@ -634,8 +814,8 @@ function AddObstetricHistoryModal({
                     <div className="col-span-3">
                       <TextareaFormField
                         id="input-remarks"
-                        label="Remarks"
-                        placeholder="Remarks"
+                        label={t("field_remarks_label")}
+                        placeholder={t("field_remarks_placeholder")}
                         field={store.modalFields.remarksField}
                         rows={3}
                         disabled={store.modalSaveState.isLoading}
@@ -650,15 +830,23 @@ function AddObstetricHistoryModal({
           <Observer>
             {() => (
               <ActionDialogFooter>
-                <Button 
-                  variant="outline" 
-                  onClick={handleCancelClick} 
+                <Button
+                  variant="outline"
+                  onClick={handleCancelClick}
                   disabled={store.modalSaveState.isLoading}
                 >
-                  Cancel
+                  {t("button_cancel")}
                 </Button>
                 <SaveButton
-                  text={store.modalSaveState.isLoading ? "Adding..." : "Save"}
+                  text={
+                    isEditing
+                      ? store.modalSaveState.isLoading
+                        ? t("button_saving")
+                        : t("button_save_changes")
+                      : store.modalSaveState.isLoading
+                        ? t("button_adding")
+                        : t("button_save")
+                  }
                   onClick={handleSave}
                   loading={store.modalSaveState.isLoading}
                   disabled={store.modalSaveState.isLoading}
@@ -673,10 +861,10 @@ function AddObstetricHistoryModal({
       <ConfirmationDialog
         open={showCancelWarning}
         onOpenChange={setShowCancelWarning}
-        title="Unsaved Changes"
-        description="You have unsaved changes in this form. Are you sure you want to cancel? Your changes will be lost."
-        confirmLabel="Discard Changes"
-        cancelLabel="Stay on Page"
+        title={t("dialog_unsaved_changes_title")}
+        description={t("dialog_unsaved_modal_changes_description")}
+        confirmLabel={t("button_discard_changes")}
+        cancelLabel={t("button_stay_on_page")}
         onConfirm={handleDiscardModalChanges}
         onCancel={handleStayInModal}
         variant="destructive"
