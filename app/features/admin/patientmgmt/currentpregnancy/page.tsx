@@ -245,6 +245,7 @@ import { Baby, Edit } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
 import type { PregnancyListItem } from "../currentpregnancy/model";
 import { PregnancyUpsertView } from "../currentpregnancy/modal/view";
 import {
@@ -290,6 +291,11 @@ export default function PregnanciesListPage() {
                         />
                     </AdminActionsGroup>
                 </AdminPageHeaderBar>
+
+                {/* Temporary development banner */}
+                <div className="mb-4">
+                    <UnderDevelopmentBanner />
+                </div>
 
                 {/* Table */}
                 <PregnanciesTable />
