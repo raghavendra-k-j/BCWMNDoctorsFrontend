@@ -2,7 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { PermissionGroup } from "@/domain/common/models/permission";
 import { StaffRoleType } from "@/domain/common/models/staff-role-type";
-import type { RoleDetails, UpsertRoleReq } from "@/domain/usermgmt/models/role-mgmt-models";
+import type { RoleDetails, RoleUpsertReq } from "@/domain/usermgmt/models/role-mgmt-models";
 import { getAllPermissionGroups, getRoleById, upsertRole } from "@/domain/usermgmt/services/roles-services";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -185,8 +185,8 @@ export class RoleUpsertStore {
                 this.saveState = DataState.init();
             });
             const formStore = this.formStore;
-            const upsertReq: UpsertRoleReq = {
-                id: this.roleId,
+            const upsertReq: RoleUpsertReq = {
+                roleId: this.roleId,
                 type: formStore.type.value!.value,
                 name: formStore.name.value,
                 description: formStore.description.value,

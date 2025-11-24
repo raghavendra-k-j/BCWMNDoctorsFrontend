@@ -5,27 +5,37 @@ import z from "zod";
 import { DoctorDetailsSchema } from "./doctor-details";
 
 export const StaffDetailsSchema = z.object({
+    // IDs
     staffId: z.string(),
     facilityId: z.string(),
-    branchId: z.string(),
+
+    // Role
     role: z.any().transform(val => StaffRoleBase.fromJson(val)),
+
+    // Personal Info
     username: z.string(),
     firstName: z.string(),
     lastName: z.string().nullable(),
     email: z.string(),
     phone: z.string().nullable(),
     gender: z.string().transform(val => Gender.fromValue(val)),
+
+    // Profile Picture
     profilePictureUrl: z.string().nullable(),
-    showProfilePicture: z.boolean(),
-    tacAccept: z.boolean(),
-    tacAcceptedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
-    isActive: z.boolean(),
+    showProfilePicture: z.boolean().nullable(),
+
+    // Status
+    isActive: z.boolean().nullable(),
     inactivatedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
     inactivatedReason: z.string().nullable(),
+
+    // Audit
     createdAt: z.string().transform(val => new Date(val)),
     creator: z.any().nullable().transform(val => val ? StaffActor.fromJson(val) : null),
     updatedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
     updater: z.any().nullable().transform(val => val ? StaffActor.fromJson(val) : null),
+
+    // Doctor Details
     doctorDetails: DoctorDetailsSchema.nullable(),
 });
 

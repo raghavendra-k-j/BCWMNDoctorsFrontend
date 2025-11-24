@@ -229,7 +229,7 @@ function PermissionsListGroup() {
     return (
         <div key={store.permissionsLoadState.instanceId} className="divide-y divide-default">
             {store.permissionGroups.map((item) => (
-                <PermissionGroupItem key={item.id} item={item} />
+                <PermissionGroupItem key={item.permissionGroupId} item={item} />
             ))}
         </div>
     );
@@ -246,9 +246,9 @@ function PermissionGroupItem({ item }: { item: PermissionGroup }) {
             <Observer>
                 {() => (
                     <PermissionCheckbox
-                        onChange={() => permissionsStore.toggleGroupPermissions(item.id)}
-                        checked={permissionsStore.groupSelectionState(item.id)}
-                        id={`checkbox-group-${item.id}`}
+                        onChange={() => permissionsStore.toggleGroupPermissions(item.permissionGroupId)}
+                        checked={permissionsStore.groupSelectionState(item.permissionGroupId)}
+                        id={`checkbox-group-${item.permissionGroupId}`}
                         label={item.name}
                         className="font-semibold text-sm"
                     />
@@ -259,7 +259,7 @@ function PermissionGroupItem({ item }: { item: PermissionGroup }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-6">
                 {permissions.map((permission) => (
                     <PermissionItem
-                        key={permission.id}
+                        key={permission.permissionId}
                         item={permission}
                         store={store}
                     />
@@ -275,12 +275,12 @@ function PermissionItem({ item, store }: { item: Permission; store: RoleUpsertSt
     return (
         <Observer>
             {() => {
-                const isImplicit = store.permissionsStore.isPermissionImplicit(item.id);
+                const isImplicit = store.permissionsStore.isPermissionImplicit(item.permissionId);
                 return (
                     <PermissionCheckbox
-                        onChange={() => store.permissionsStore.togglePermission(item.id)}
-                        checked={store.permissionsStore.isPermissionSelected(item.id) ? Bool3.TRUE : Bool3.FALSE}
-                        id={`checkbox-permission-${item.id}`}
+                        onChange={() => store.permissionsStore.togglePermission(item.permissionId)}
+                        checked={store.permissionsStore.isPermissionSelected(item.permissionId) ? Bool3.TRUE : Bool3.FALSE}
+                        id={`checkbox-permission-${item.permissionId}`}
                         label={item.name}
                         isImplicit={isImplicit}
                     />

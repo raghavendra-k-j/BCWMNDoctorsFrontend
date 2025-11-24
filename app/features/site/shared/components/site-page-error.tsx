@@ -14,7 +14,7 @@ export function SitePageError({ appError, onRetry }: { appError: AppError, onRet
     return (
         <Empty>
             <EmptyHeader>
-                <EmptyMedia variant="icon">
+                <EmptyMedia variant="icon" className="rounded-full">
                     <AlertCircle className="size-10 text-destructive" />
                 </EmptyMedia>
                 <EmptyTitle className="font-semibold">{appError.message}</EmptyTitle>

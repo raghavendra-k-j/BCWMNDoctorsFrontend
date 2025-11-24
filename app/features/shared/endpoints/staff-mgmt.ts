@@ -16,6 +16,8 @@ export const deactivateStaffEndpoint = (staffId: string) => `dev/api/staff/${sta
 export const updateProfilePictureEndpoint = (staffId: string) => `dev/api/staff/${staffId}/update-profile-picture`;
 export const updateRegistrationCertificateEndpoint = (staffId: string) => `dev/api/staff/${staffId}/update-registration-certificate`;
 export const updateDigitalSignatureEndpoint = (staffId: string) => `dev/api/staff/${staffId}/update-digital-signature`;
+export const generateSlotsEndpoint = (staffId: string) => `dev/api/staff/${staffId}/generate-slots`;
+export const listDoctorSlotsEndpoint = (staffId: string) => `dev/api/staff/${staffId}/slots`;
 
 // Doctor fee endpoints
 export const addDoctorFeeEndpoint = (staffId: string) => `dev/api/staff/${staffId}/fees`;

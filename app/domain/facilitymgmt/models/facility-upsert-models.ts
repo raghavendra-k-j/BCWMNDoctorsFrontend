@@ -13,6 +13,7 @@ export const FacilityUpdateReqSchema = z.object({
     country: z.string(),
     phone: z.string(),
     website: optionalString,
+    teleconsultationPhone: optionalString,
     email: optionalString,
 });
 

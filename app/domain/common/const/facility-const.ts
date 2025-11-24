@@ -25,3 +25,4 @@ export const INACTIVE_REASON_MAX_LENGTH = 200;
 // Facility Logo
 export const LOGO_PICTURE_MAX_SIZE_IN_BYTES = 5 * 1024 * 1024; // 5 MB
 export const LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS = ["jpg", "jpeg", "png"];
+export const LOGO_PICTURE_ALLOWED_TYPES = ["JPEG", "PNG"];

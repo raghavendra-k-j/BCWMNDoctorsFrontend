@@ -12,8 +12,8 @@ export class StaffSessionRole {
         this.permissions = permissions;
     }
 
-    get id(): number {
-        return this.role.id;
+    get roleId(): string {
+        return this.role.roleId;
     }
 
     get type(): StaffRoleType {

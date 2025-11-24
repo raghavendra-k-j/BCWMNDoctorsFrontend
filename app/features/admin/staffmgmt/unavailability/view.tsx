@@ -3,6 +3,7 @@ import { useRef } from "react";
 import DoctorUnavailabilityPage from "../../user-details/unavailability/page";
 import { StaffUnavailabilityContext } from "./context";
 import { StaffUnavailabilityStore } from "./store";
+import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
 
 export default function StaffUnavailabilityView() {
     const storeRef = useRef<StaffUnavailabilityStore | null>(null);
@@ -20,6 +21,9 @@ export default function StaffUnavailabilityView() {
 
 function PageInner() {
     return (
-        <DoctorUnavailabilityPage userId={1 as StaffId} />
+        <div>
+            <UnderDevelopmentBanner />
+            <DoctorUnavailabilityPage userId={1 as StaffId} />
+        </div>
     );
 }
