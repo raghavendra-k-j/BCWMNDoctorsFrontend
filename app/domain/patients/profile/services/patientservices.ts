@@ -108,8 +108,8 @@ export async function fetchObstetricSummary(
   patientId: string
 ): Promise<ResEither<AppError, ObstetricSummary>> {
   try {
-    const response = await api.client.get(
-      `/dev/api/patients/obstetricsummary/${patientId}/`
+    const response = await api.client.post(
+      `/dev/api/patients/obstetricsummary/${patientId}/query`
     );
     
     // Validate and parse the response

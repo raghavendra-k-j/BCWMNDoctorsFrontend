@@ -105,7 +105,8 @@ export type ObstetricHistory = z.infer<typeof ObstetricHistorySchema>;
 -------------------------------------------------- */
 export const ObstetricSummarySchema = z.object({
   obsSummaryId: z.number().nullable().optional(),
-  branachId: z.number(),
+  //branachId: z.number(),
+  branchId: z.number(),
   patientId: z.number(),
   gravida: z.number().nullable().optional(),
   para: z.number().nullable().optional(),
