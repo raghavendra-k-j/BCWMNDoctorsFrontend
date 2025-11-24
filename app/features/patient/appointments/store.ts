@@ -93,6 +93,26 @@ export class AppointmentStore {
     })
   }
 
+  clearFilters() {
+    runInAction(() => {
+      this.searchText = ""
+      this.statusFilter = []
+      this.paymentFilter = []
+      this.fromDate = null
+      this.toDate = null
+    })
+
+    this.applyFilters()
+  }
+
+  setFromDate(date: Date | null) {
+    this.fromDate = date
+  }
+
+  setToDate(date: Date | null) {
+    this.toDate = date
+  }
+
   get currentAppointments() {
     const start = (this.currentPage - 1) * this.entriesPerPage
     const end = this.currentPage * this.entriesPerPage
