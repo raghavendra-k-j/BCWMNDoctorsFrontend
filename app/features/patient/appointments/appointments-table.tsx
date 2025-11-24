@@ -12,7 +12,6 @@ import {
 } from "@/features/shared/components/datatable/data-table-state-views";
 
 import { useAppointmentStore } from "./context";
-import type { AppointmentApi } from "@/domain/patients/appointments/models/appointszod";
 
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
@@ -41,19 +40,9 @@ import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badg
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 
-function mapPaymentStatus(value: string): ApptPaymentStatus {
-  return (
-    Object.values(ApptPaymentStatus).find((s) => s.value === value) ??
-    ApptPaymentStatus.INITIATED
-  );
-}
+import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 
-function mapApptStatus(value: string) {
-  return (
-    Object.values(ApptStatus).find((s) => s.value === value) ??
-    ApptStatus.DRAFT
-  );
-}
+// mapping not needed anymore — status & paymentStatus already parsed into model instances
 
 export function AppointmentsTable() {
   return <AppointmentsTableInner />;
@@ -61,31 +50,31 @@ export function AppointmentsTable() {
 
 function AppointmentsTableInner() {
   const store = useAppointmentStore();
-  const [preview, setPreview] = useState<AppointmentApi | null>(null);
+  const [preview, setPreview] = useState<ApptListItem | null>(null);
   const navigate = useNavigate();
   const { t } = useTranslation(patientNamespace);
 
-  const handleUploadReport = (appointment: AppointmentApi) => {
+  const handleUploadReport = (appointment: ApptListItem) => {
     navigate(PatientUploadReportsRoute.replace(":id", String(appointment.apptId)));
   };
 
   // -------------------------------------
-  // COLUMNS (UPDATED TO REAL API DATA)
+  // COLUMNS (MATCHING NEW API SHAPE)
   // -------------------------------------
-  const columns = useMemo<ColumnDef<AppointmentApi>[]>(() => [
+  const columns = useMemo<ColumnDef<ApptListItem>[]>(() => [
     {
       id: "doctor",
       headerRenderFn: () => t("doctor_label"),
       cellRenderFn: (a) => (
         <div className="flex items-center gap-2">
           <Avatar
-            id={String(a.doctorInfo.doctorId)}
-            name={`${a.doctorInfo.firstName} ${a.doctorInfo.lastName}`}
+            id={a.apptId}
+            name={`${a.doctorFirstName} ${a.doctorLastName}`}
             sizeClass="w-8 h-8"
             textSizeClass="text-sm"
           />
           <span>
-            {a.doctorInfo.firstName} {a.doctorInfo.lastName}
+            {a.doctorFirstName} {a.doctorLastName}
           </span>
         </div>
       ),
@@ -95,30 +84,28 @@ function AppointmentsTableInner() {
     {
       id: "speciality",
       headerRenderFn: () => t("visit_type_label"),
-      cellRenderFn: (a) => a.doctorInfo.speciality ?? "-",
+      cellRenderFn: () => "-",
       width: { kind: "fixed", value: 180, min: 140 },
     },
 
     {
       id: "date",
       headerRenderFn: () => t("date_label"),
-      cellRenderFn: (a) => formatDate(new Date(a.slotInfo.startsAt)),
+      cellRenderFn: (a) => formatDate(a.slotStartsAt),
       width: { kind: "fixed", value: 140, min: 120 },
     },
 
     {
       id: "time",
       headerRenderFn: () => t("time_label"),
-      cellRenderFn: (a) => formatTime(new Date(a.slotInfo.startsAt)),
+      cellRenderFn: (a) => formatTime(a.slotStartsAt),
       width: { kind: "fixed", value: 140, min: 120 },
     },
 
     {
       id: "status",
       headerRenderFn: () => t("status_label"),
-      cellRenderFn: (a) => (
-        <AppointmentStatusBadge status={mapApptStatus(a.status)} />
-      ),
+      cellRenderFn: (a) => <AppointmentStatusBadge status={a.status} />,
       width: { kind: "fixed", value: 130, min: 100 },
     },
 
@@ -127,7 +114,7 @@ function AppointmentsTableInner() {
       headerRenderFn: () => t("payment_label"),
       cellRenderFn: (a) => (
         <AppointmentPaymentStatusBadge
-          status={mapPaymentStatus(a.paymentInfo.status)}
+          status={a.paymentStatus}
           variant="outline"
           showIcon
         />
@@ -162,7 +149,7 @@ function AppointmentsTableInner() {
   // -------------------------------------
   return (
     <div className="flex flex-col min-h-0 flex-1">
-      {/* DESKTOP VIEW */}
+      {/* DESKTOP */}
       <div className="hidden sm:flex flex-col min-h-0 flex-1">
         <Observer>
           {() => (
@@ -186,80 +173,73 @@ function AppointmentsTableInner() {
         </Observer>
       </div>
 
-      {/* MOBILE VIEW */}
+      {/* MOBILE */}
       <div className="block sm:hidden flex-1 overflow-hidden">
         <Observer>
           {() => (
-            <div className="h-full flex flex-col">
-              <div className="overflow-y-auto flex-1 p-2 space-y-3">
-                {store.currentAppointments.length > 0 ? (
-                  store.currentAppointments.map((a) => (
-                    <div
-                      key={a.apptId}
-                      className="bg-white p-4 rounded-xl shadow-sm border"
-                    >
-                      <div className="flex items-center gap-2 font-semibold text-lg">
-                        <Avatar
-                          id={String(a.doctorInfo.doctorId)}
-                          name={`${a.doctorInfo.firstName} ${a.doctorInfo.lastName}`}
-                          sizeClass="w-8 h-8"
-                          textSizeClass="text-sm"
-                        />
-                        <span>
-                          {a.doctorInfo.firstName} {a.doctorInfo.lastName}
-                        </span>
-                      </div>
-
-                      <div className="text-sm text-gray-600">
-                        {t("visit_type_label")}: {a.doctorInfo.speciality}
-                      </div>
-
-                      <div className="text-sm text-gray-600">
-                        {t("date_label")}: {formatDate(new Date(a.slotInfo.startsAt))}
-                      </div>
-
-                      <div className="text-sm text-gray-600">
-                        {t("time_label")}: {formatTime(new Date(a.slotInfo.startsAt))}
-                      </div>
-
-                      <div className="flex justify-between items-center mt-3">
-                        <div className="flex gap-2">
-                          <AppointmentStatusBadge status={mapApptStatus(a.status)} />
-                          <AppointmentPaymentStatusBadge
-                            status={mapPaymentStatus(a.paymentInfo.status)}
-                            variant="outline"
-                            showIcon
-                          />
-                        </div>
-
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => handleUploadReport(a)}>
-                              {t("upload_report_action")}
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
+            <div className="h-full flex flex-col p-2 space-y-3 overflow-y-auto">
+              {store.currentAppointments.length > 0 ? (
+                store.currentAppointments.map((a) => (
+                  <div key={a.apptId} className="bg-white p-4 rounded-xl shadow-sm border">
+                    <div className="flex items-center gap-2 font-semibold text-lg">
+                      <Avatar
+                        id={a.apptId}
+                        name={`${a.doctorFirstName} ${a.doctorLastName}`}
+                        sizeClass="w-8 h-8"
+                        textSizeClass="text-sm"
+                      />
+                      <span>{a.doctorFirstName} {a.doctorLastName}</span>
                     </div>
-                  ))
-                ) : (
-                  <div className="text-center text-gray-500 py-4">
-                    {t("no_appointments")}
+
+                    <div className="text-sm text-gray-600">
+                      {t("visit_type_label")}: -
+                    </div>
+
+                    <div className="text-sm text-gray-600">
+                      {t("date_label")}: {formatDate(a.slotStartsAt)}
+                    </div>
+
+                    <div className="text-sm text-gray-600">
+                      {t("time_label")}: {formatTime(a.slotStartsAt)}
+                    </div>
+
+                    <div className="flex justify-between items-center mt-3">
+                      <div className="flex gap-2">
+                        <AppointmentStatusBadge status={a.status} />
+                        <AppointmentPaymentStatusBadge
+                          status={a.paymentStatus}
+                          variant="outline"
+                          showIcon
+                        />
+                      </div>
+
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleUploadReport(a)}>
+                            {t("upload_report_action")}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </div>
-                )}
-              </div>
+                ))
+              ) : (
+                <div className="text-center text-gray-500 py-4">
+                  {t("no_appointments")}
+                </div>
+              )}
             </div>
           )}
         </Observer>
       </div>
 
-      {/* DESKTOP FOOTER */}
+      {/* FOOTERS */}
       <div className="hidden sm:block">
         <Observer>
           {() => (
@@ -274,7 +254,6 @@ function AppointmentsTableInner() {
         </Observer>
       </div>
 
-      {/* MOBILE FOOTER */}
       <div className="block sm:hidden">
         <Observer>
           {() => (

@@ -83,30 +83,34 @@ export const filterAppointments = (
   });
 };
 
+// appointment_service.ts - Update to parse the wrapper
 import {
-  AppointmentApiSchema,
-  type AppointmentApi,
+  ApptListResponseSchema,
+  type ApptListItem,
 } from "../models/appointszod";
 import { ResEither } from "@/core/utils/res-either";
 import { logger } from "@/core/utils/logger";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { AppError } from "@/core/error/app-error";
+
 export async function getAppointmentById(
   apptId: string
-): Promise<ResEither<AppError, AppointmentApi>> {
+): Promise<ResEither<AppError, ApptListItem[]>> {
   try {
-    const response = await api.client.get(
-      `/dev/api/v2/appointments/${apptId}`
+    const response = await api.client.post(
+      `/dev/api/v2/appointments/query`, 
+      {}
     );
 
-    const parsed = AppointmentApiSchema.parse(response.data);
+    // Parse the full response including the wrapper
+    const parsed = ApptListResponseSchema.parse(response.data);
 
-    return ResEither.data(parsed); // return as-is
+    // Return just the content array
+    return ResEither.data(parsed.content);
   } catch (error) {
     logger.error("Error fetching appointment by ID:", error);
     const appError = parseApiError(error);
     return ResEither.error(appError);
   }
 }
-

@@ -27,7 +27,7 @@ export const fetchWomanData = async (
       occupation: d.occupation,
       phonePrimary: d.phone,
       phoneSecondary: d.phoneSecondary,
-      whatsappNo: d.whatsappNumber,
+      whatsappNo: d.whatsappNo,
       email: d.email,
       addressLine1: d.addressLine1,
       addressLine2: d.addressLine2,
@@ -46,7 +46,7 @@ export const fetchWomanData = async (
       allergies: d.allergies,
       regRiskFactors: d.riskFactors,
       planOfManagement: d.planOfManagement,
-      basicComments: d.comments,
+      basicComments: d.basicComments,
       pregnancyStatus: d.pregnancyStatus,
       height: d.height,
       weight: d.weight,
@@ -109,7 +109,7 @@ export async function fetchObstetricSummary(
 ): Promise<ResEither<AppError, ObstetricSummary>> {
   try {
     const response = await api.client.get(
-      `/dev/api/patients/obstetricsummary/${patientId}`
+      `/dev/api/patients/obstetricsummary/${patientId}/`
     );
     
     // Validate and parse the response

@@ -1,53 +1,29 @@
-/* --------------------------------------------------
-   APPOINTMENT DETAILS (ZOD)
--------------------------------------------------- */
+// appointszod.ts - Add a response wrapper schema
 import { z } from "zod";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
+import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 
-export const AppointmentApiSchema = z.object({
-  apptId: z.coerce.number(),
-  apptCode: z.string(),
-  apptUid: z.string(),
-  status: z.string(),
-
-  patientInfo: z.object({
-    patientId: z.coerce.number(),
-    hospitalNo: z.string(),
-    name: z.string(),
-    profilePictureUrl: z.string().nullable(),
-    phone: z.string(),
-    email: z.string(),
-  }),
-
-  doctorInfo: z.object({
-    doctorId: z.coerce.number(),
-    firstName: z.string(),
-    lastName: z.string(),
-    profilePictureUrl: z.string().nullable(),
-    showProfilePicture: z.boolean(),
-    email: z.string(),
-    phone: z.string(),
-    speciality: z.string(),
-  }),
-
-  slotInfo: z.object({
-    slotId: z.coerce.number(),
-    startsAt: z.string(),
-    endsAt: z.string(),
-  }),
-
-  paymentInfo: z.object({
-    apptPaymentId: z.coerce.number(),
-    apptPaymentUid: z.string(),
-    apptId: z.coerce.number(),
-    status: z.string(),
-    totalAmount: z.coerce.number(),
-    pgRefId: z.string().nullable(),   // FIX: API returns null
-  }),
-
-  consultationType: z.string(),
-  reason: z.string(),
-  symptoms: z.string().nullable(),    // FIX: API returns null
+export const ApptListItemSchema = z.object({
+    apptId: z.string(),
+    apptCode: z.string(),
+    apptUid: z.string(),
+    patientName: z.string(),
+    doctorFirstName: z.string(),
+    doctorLastName: z.string(),
+    slotStartsAt: z.string().transform(val => new Date(val)),
+    slotEndsAt: z.string().transform(val => new Date(val)),
+    status: z.string().transform((s) => ApptStatus.requireFromValue(s)),
+    paymentStatus: z.string().transform((s) => ApptPaymentStatus.requireFromValue(s)),
+    createdAt: z.string().transform(val => new Date(val)),
 });
 
+// Add this new schema for the paginated response
+export const ApptListResponseSchema = z.object({
+    content: z.array(ApptListItemSchema),
+    totalElements: z.number(),
+    pageNumber: z.number(),
+    pageSize: z.number(),
+});
 
-export type AppointmentApi = z.infer<typeof AppointmentApiSchema>;
+export type ApptListItem = z.infer<typeof ApptListItemSchema>;
+export type ApptListResponse = z.infer<typeof ApptListResponseSchema>;

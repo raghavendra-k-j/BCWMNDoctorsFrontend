@@ -192,10 +192,6 @@ export default function ProfileContent() {
               value={w.pregnancyStatus || "-"}
             />
             <InfoItem
-              label={t("allergies_label")}
-              value={w.allergies || t("no_known_allergies")}
-            />
-            <InfoItem
               label={t("plan_of_management_label")}
               value={w.planOfManagement || "-"}
             />
@@ -209,10 +205,7 @@ export default function ProfileContent() {
               label={t("registered_risk_factors_label")}
               value={w.regRiskFactors || "-"}
             />
-            <InfoItem
-              label={t("woman_all_risks_label")}
-              value={w.womanAllRisks || "-"}
-            />
+
             <InfoItem
               label={t("comments_label")}
               value={w.basicComments || "-"}
