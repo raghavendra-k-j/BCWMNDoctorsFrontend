@@ -1,0 +1,115 @@
+{
+  "page_title": "Obstetric History",
+  "page_title_edit": "Edit",
+  
+  "section_summary_title": "Obstetric Summary",
+  "section_history_title": "Pregrancy  Outcome",
+  
+  "field_gravida_label": "Gravida",
+  "field_gravida_placeholder": "Enter Value",
+  
+  "field_para_label": "Para",
+  "field_para_placeholder": "Enter Value",
+  
+  "field_full_term_label": "Full-term",
+  "field_full_term_placeholder": "Enter Value",
+  
+  "field_preterm_birth_label": "Pre-term Birth",
+  "field_preterm_birth_placeholder": "Enter Value",
+  
+  "field_miscarriages_label": "Miscarriages",
+  "field_miscarriages_placeholder": "Enter Value",
+  
+  "field_abortions_label": "Abortions",
+  "field_abortions_placeholder": "Enter Value",
+  
+  "field_living_children_label": "Living Children",
+  "field_living_children_placeholder": "Enter Value",
+  
+  "field_pregnancy_no_label": "Pregnancy No",
+  "field_pregnancy_no_placeholder": "Pregnancy No",
+  
+  "field_year_label": "Year",
+  "field_year_placeholder": "Year",
+  
+  "field_outcome_label": "Outcome",
+  "field_outcome_placeholder": "Outcome",
+  
+  "field_gestational_age_label": "Gestational Age",
+  "field_gestational_age_placeholder": "Gestational Age",
+  
+  "field_delivery_mode_label": "Delivery Mode",
+  "field_delivery_mode_placeholder": "Delivery Mode",
+  
+  "field_baby_gender_label": "Baby Gender",
+  "field_baby_gender_placeholder": "Select gender",
+  
+  "field_baby_weight_label": "Baby Weight (Grams)",
+  "field_baby_weight_placeholder": "Baby Weight",
+  
+  "field_risks_label": "Risks",
+  "field_risks_placeholder": "Risks",
+  
+  "field_remarks_label": "Remarks",
+  "field_remarks_placeholder": "Remarks",
+  
+  "button_edit": "Edit",
+  "button_cancel": "Cancel",
+  "button_save": "Save",
+  "button_save_changes": "Save Changes",
+  "button_saving": "Saving...",
+  "button_add": "Add",
+  "button_adding": "Adding...",
+  "button_close": "Close",
+  "button_discard_changes": "Discard Changes",
+  "button_stay_on_page": "Stay on Page",
+  
+  "modal_add_title": "Add Obstetric History",
+  "modal_edit_title": "Edit Obstetric History",
+  "modal_view_risks_title": "Risks - Pregnancy {{pregnancyNo}}",
+  "modal_view_remarks_title": "Remarks - Pregnancy {{pregnancyNo}}",
+  
+  "table_column_pregnancy_no": "Pregnancy No",
+  "table_column_year": "Year",
+  "table_column_outcome": "Outcome",
+  "table_column_gestational_age": "Gest Age(Weeks)",
+  "table_column_delivery_mode": "Delivery Mode",
+  "table_column_baby_gender": "Baby Gender",
+  "table_column_baby_weight": "Baby Weight (Grams)",
+  "table_column_risks": "Risks",
+  "table_column_remarks": "Remarks",
+  "table_column_actions": "Actions",
+  
+  "table_action_edit": "Edit",
+  "table_action_delete": "Delete",
+  
+  "table_empty_message": "No obstetric history records yet. Add a new record to get started.",
+  "table_no_risks": "No risks",
+  "table_no_remarks": "No remarks",
+  
+  "dialog_unsaved_changes_title": "Unsaved Changes",
+  "dialog_unsaved_changes_description": "You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost.",
+  "dialog_unsaved_modal_changes_description": "You have unsaved changes in this form. Are you sure you want to cancel? Your changes will be lost.",
+  
+  "dialog_delete_confirm_message": "Are you sure you want to delete this obstetric history record?",
+  
+  "validation_at_least_one_field": "Please fill in at least one field before saving.",
+  "validation_fix_errors": "Please fix validation errors before saving.",
+  "validation_gtpal_warning": "GTPAL consistency check: {{message}}",
+  
+  "load_error_message": "Failed to load obstetric history. Please try again.",
+  "load_error_unexpected": "An unexpected error occurred while loading obstetric history.",
+  
+  "submit_success_summary": "Obstetric summary saved!",
+  "submit_success_history_added": "Obstetric history added successfully!",
+  "submit_success_history_updated": "Obstetric history updated successfully!",
+  "submit_error_message": "Failed to save obstetric history.",
+  "submit_error_missing_patient_id": "Patient ID is missing. Please reload.",
+  
+  "delete_success_message": "Obstetric history record deleted successfully.",
+  "delete_error_message": "Failed to delete obstetric history record.",
+  "delete_error_at_least_one_row": "At least one row is required",
+   "dialog_delete_title": "Delete Obstetric History",
+  "dialog_delete_item_name": "this obstetric history record",
+  "button_delete": "Delete"
+}

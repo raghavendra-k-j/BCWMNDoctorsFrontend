@@ -3,14 +3,20 @@ export const getObstetricSummaryEndpoint = (patientId: number) =>
     `/dev/api/patients/obstetricsummary/${patientId}`;
 
 
-// POST - Createe obstetric summary
+// POST - Create obstetric summary
 export const createObstetricSummaryEndpoint = () => 
     `/dev/api/patients/obstetricsummary`;
+
+
+// PUT - Update obstetric summary
+export const updateObstetricSummaryEndpoint = (patientId: number) => 
+    `/dev/api/patients/obstetricsummary/${patientId}/update`;
 
 // GET - Fetch obstetric history by patientId
 export const getObstetricHistoryEndpoint = (patientId: number) => 
     `/dev/api/patients/obstetrichistory/${patientId}`;
 
-// POST - Createe obstetric history
+
+// POST - Create obstetric history
 export const createObstetricHistoryEndpoint = () => 
     `/dev/api/patients/obstetrichistory`;

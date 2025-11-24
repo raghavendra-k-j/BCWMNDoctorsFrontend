@@ -1,6 +1,26 @@
 {
-  "current_pregnancy_page_title": "Current Pregnancy",
+  "pregnancies_page_title": "Current Pregnancies",
+  "pregnancies_btn_create": "Add Pregnancy",
+
+  "pregnancies_table_col_patient_id": "Patient ID",
+  "pregnancies_table_col_patient_name": "Patient Name",
+  "pregnancies_table_col_lmp_date": "LMP Date",
+  "pregnancies_table_col_edd_date": "EDD Date",
+  "pregnancies_table_col_scan_edd": "Scan EDD",
+  "pregnancies_table_col_end_date": "End Date",
+  "pregnancies_table_col_outcome": "Outcome",
+  "pregnancies_table_col_created_at": "Created At",
+  "pregnancies_table_col_actions": "Actions",
+
+  "pregnancies_empty_no_data": "No pregnancy records found",
+
+  "pregnancy_modal_title_create": "Add New Pregnancy",
+  "pregnancy_modal_title_update": "Edit Pregnancy",
+
   "section_pregnancy_dates": "Pregnancy Dates",
+
+  "field_patient_id_label": "Patient ID",
+  "field_patient_id_placeholder": "Enter patient ID",
 
   "field_lmp_date_label": "Last Menstrual Period (LMP)",
   "field_lmp_date_placeholder": "Select LMP date",
@@ -19,5 +39,8 @@
 
   "save_pregnancy_in_progress": "Saving pregnancy information...",
   "save_pregnancy_success": "Pregnancy information saved successfully",
-  "loading_pregnancy_data": "Loading pregnancy data..."
+  "loading_pregnancy_data": "Loading pregnancy data...",
+  "form_validation_failed_message": "Please correct the errors in the form"
+  
+ 
 }
