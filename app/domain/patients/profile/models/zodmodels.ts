@@ -115,9 +115,7 @@ export const ObstetricSummarySchema = z.object({
   totalAbortions: z.number().nullable().optional(),
   totalLivingChildren: z.number().nullable().optional(),
   totalMiscarriages: z.number().nullable().optional(),
-  createdAt: z.string().nullable().optional(),
-  creator: z.string().nullable().optional(),
-  updatedAt: z.string().nullable().optional(),
+  
 });
 
 export type ObstetricSummary = z.infer<typeof ObstetricSummarySchema>;
