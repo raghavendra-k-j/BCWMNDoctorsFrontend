@@ -1,5 +1,5 @@
 import { required } from "@/core/validation/common";
-import { after, past, validDate } from "@/core/validation/date";
+import { after, before, past, validDate } from "@/core/validation/date";
 import { max, min } from "@/core/validation/string";
 import { composeRules, type Rule } from "@/core/validation/validator";
 import {
@@ -7,36 +7,55 @@ import {
     EMERGENCY_CONTACT_RELATION_MIN_LENGTH,
     PATIENT_HOSPITAL_NO_MAX_LENGTH,
     PATIENT_HOSPITAL_NO_MIN_LENGTH,
+    PATIENT_MAX_AGE,
+    PATIENT_MIN_AGE,
     PATIENT_OCCUPATION_MAX_LENGTH,
     PATIENT_OCCUPATION_MIN_LENGTH
 } from "../common/const/patient-const";
 
-export function buildHospitalNoValidator() {
+export function buildHospitalNoValidator({label = "Hospital Number"}: {label?: string} = {}) {
     return composeRules([
-        min(PATIENT_HOSPITAL_NO_MIN_LENGTH, "Minimum {{min}} characters required."),
-        max(PATIENT_HOSPITAL_NO_MAX_LENGTH, "Maximum {{max}} characters allowed.")
+        min(PATIENT_HOSPITAL_NO_MIN_LENGTH, `${label} must be at least {{min}} characters long.`),
+        max(PATIENT_HOSPITAL_NO_MAX_LENGTH, `${label} cannot exceed {{max}} characters.`)
     ]);
 }
 
-
 export function buildPatientDobValidator({
     required: isRequired = () => true,
-    maxAgeYears = 120,
+    maxAgeYears = PATIENT_MAX_AGE,
+    minAgeYears = PATIENT_MIN_AGE,
+    label = "Date of birth",
+    isUpdate = false,
+    createdAt,
 }: {
     required?: () => boolean;
     maxAgeYears?: number;
+    minAgeYears?: number;
+    label?: string;
+    isUpdate?: boolean;
+    createdAt?: Date;
 } = {}) {
     const rules: Rule<Date | null | undefined>[] = [];
+
     if (isRequired()) {
-        rules.push(required("Date of birth is required"));
+        rules.push(required(`${label} is required`));
     }
-    rules.push(validDate("Enter a valid date"));
-    rules.push(past("Date of birth must be in the past"));
-    const maxAgeDate = new Date();
+
+    rules.push(validDate(`Enter a valid ${label}`));
+    rules.push(past(`${label} must be in the past`));
+
+    const baseDate = isUpdate && createdAt ? createdAt : new Date();
+
+    const maxAgeDate = new Date(baseDate);
     maxAgeDate.setFullYear(maxAgeDate.getFullYear() - maxAgeYears);
+    rules.push(after(maxAgeDate, `${label} cannot be more than ${maxAgeYears} years ago`));
+
+    const minAgeDate = new Date(baseDate);
+    minAgeDate.setFullYear(minAgeDate.getFullYear() - minAgeYears);
     rules.push(
-        after(maxAgeDate, `Date of birth cannot be more than ${maxAgeYears} years ago`)
+        before(minAgeDate, `${label} cannot be less than ${minAgeYears} years ago`)
     );
+
     return composeRules<Date | null | undefined>(rules);
 }
 
@@ -47,9 +66,10 @@ export function buildEmergencyContactRelationValidator() {
     ]);
 }
 
-export function buildOccupationValidator() {
+
+export function buildOccupationValidator({ label = "Occupation" }: { label?: string } = {}) {
     return composeRules([
-        min(PATIENT_OCCUPATION_MIN_LENGTH, "Minimum {{min}} characters required."),
-        max(PATIENT_OCCUPATION_MAX_LENGTH, "Maximum {{max}} characters allowed.")
+        min(PATIENT_OCCUPATION_MIN_LENGTH, `${label} must be at least {{min}} characters long.`),
+        max(PATIENT_OCCUPATION_MAX_LENGTH, `${label} cannot exceed {{max}} characters.`)
     ]);
 }

@@ -3,7 +3,7 @@ import { z } from "zod";
 export const LoginReqSchema = z.object({
     identifier: z.string(),
     password: z.string(),
-    facilityId: z.number(),
+    facilityId: z.string(),
     branchId: z.number()
 });
 

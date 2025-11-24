@@ -93,12 +93,12 @@ function SelectFormFieldInner<T>(
               disabled={disabled || field.isDisabled}
             >
               <SelectTrigger ref={ref} id={id} onBlur={handleBlur}>
-                <SelectValue placeholder={placeholder} />
+                <SelectValue placeholder={<div className="text-(--input-placeholder-color)">{placeholder}</div>} />
               </SelectTrigger>
 
               <SelectContent>
                 {clearable && (
-                  <SelectItem key={CLEAR_VALUE} value={CLEAR_VALUE} className="text-secondary">
+                  <SelectItem key={CLEAR_VALUE} value={CLEAR_VALUE} className="text-(--input-placeholder-color)">
                     {placeholder}
                   </SelectItem>
                 )}

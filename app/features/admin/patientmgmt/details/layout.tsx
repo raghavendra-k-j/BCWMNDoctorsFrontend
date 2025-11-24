@@ -6,9 +6,11 @@ import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { adminPatientDetailsOverviewRoute, adminPatientDetailsProfileRoute, adminPatientsListRoute } from "@/features/shared/routes/admin-routes";
+import { patientManagementNamespace } from '@/i18n/namespaces';
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
+import { useTranslation } from 'react-i18next';
 import { Outlet } from "react-router";
 import { PatientDetailsContext, usePatientDetailsStore } from "./context";
 import { PatientDetailsStore } from "./store";
@@ -17,11 +19,13 @@ import { patientDetailsTabRoute, usePatientIdFromPath } from "./utils";
 export default function PatientDetailsLayout() {
     const patientId = usePatientIdFromPath();
     const sessionStore = useSessionStore();
+    const { t } = useTranslation([patientManagementNamespace]);
     const storeRef = useRef<PatientDetailsStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new PatientDetailsStore({
             patientId: patientId,
             sessionStore: sessionStore,
+            t: t,
         });
     }
     const store = storeRef.current;
@@ -60,11 +64,12 @@ export default function PatientDetailsLayout() {
 export function Header() {
     const store = usePatientDetailsStore();
     const patientDetails = store.patientDetails;
+    const t = store.t;
     return (
         <AdminTabbedPageHeaderBar>
             <AdminTitleGroup>
                 <AdminPageCrumb
-                    title="All Patients"
+                    title={t('all_patients_page_title', { ns: patientManagementNamespace })}
                     variant="inactive"
                     to={adminPatientsListRoute}
                     icon={Users}
@@ -74,25 +79,39 @@ export function Header() {
                     title={patientDetails.name}
                     variant="active"
                 />
+                <PatientDetailsInfo />
             </AdminTitleGroup>
             <NavigationSection />
         </AdminTabbedPageHeaderBar>
     );
 }
 
+function PatientDetailsInfo() {
+    const store = usePatientDetailsStore();
+    const patientDetails = store.patientDetails;
+    return (
+        <div className="flex items-center gap-6 text-sm text-secondary ml-4">
+            <span>Age: {patientDetails.age}</span>
+            <span>Phone: {patientDetails.phone}</span>
+            <span>Hospital No: {patientDetails.hospitalNo || 'N/A'}</span>
+        </div>
+    );
+}
+
 function NavigationSection() {
     const store = usePatientDetailsStore();
+    const t = store.t;
     return (
         <AdminNavTabs>
             <AdminNavTabsList>
                 <AdminNavTabsTrigger
                     to={patientDetailsTabRoute(adminPatientDetailsOverviewRoute, store.patientId)}>
-                    Overview
+                    {t('patient_details_tab_overview', { ns: patientManagementNamespace })}
                 </AdminNavTabsTrigger>
 
                 <AdminNavTabsTrigger
                     to={patientDetailsTabRoute(adminPatientDetailsProfileRoute, store.patientId)}>
-                    Profile
+                    {t('patient_details_tab_profile', { ns: patientManagementNamespace })}
                 </AdminNavTabsTrigger>
             </AdminNavTabsList>
         </AdminNavTabs>

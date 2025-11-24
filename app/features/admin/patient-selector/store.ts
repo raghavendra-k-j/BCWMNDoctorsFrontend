@@ -10,6 +10,7 @@ import { debounce } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import type { TFunction } from 'i18next';
 
 //region Context and Hooks
 export const PatientSelectorContext = createContext<PatientSelectorStore | null>(null);
@@ -27,6 +28,7 @@ export const usePatientSelectorStore = (): PatientSelectorStore => {
 export type PatientSelectorProps = {
     onPatientSelect: (patient: PatientListItem) => void;
     onClose: () => void;
+    t?: TFunction;
 };
 //endregion
 
@@ -44,13 +46,15 @@ export class PatientSelectorStore {
 
     // State
     patientsListState: DataState<PagedRes<PatientListItem>> = DataState.init();
+    t?: TFunction;
 
     private debouncedLoadPatients: () => void;
 
-    constructor({ onPatientSelect, onClose }: PatientSelectorProps) {
+    constructor({ onPatientSelect, onClose, t }: PatientSelectorProps) {
         // Input Callbacks
         this.onPatientSelect = onPatientSelect;
         this.onClose = onClose;
+        this.t = t;
 
 
         makeObservable(this, {

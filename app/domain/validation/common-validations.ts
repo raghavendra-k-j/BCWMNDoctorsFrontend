@@ -1,5 +1,5 @@
 import { required } from "@/core/validation/common";
-import { email, max, min, noConsecutiveChars, noConsecutiveSpaces, phone, pincode } from "@/core/validation/string";
+import { email, max, min, noConsecutiveChars, noConsecutiveSpaces, phone } from "@/core/validation/string";
 import { composeRules, type Rule } from "@/core/validation/validator";
 import type { CountryCode } from "libphonenumber-js";
 import {
@@ -16,14 +16,22 @@ import {
     PASSWORD_MIN_LENGTH,
     PERSON_FULL_NAME_MAX_LENGTH,
     PERSON_FULL_NAME_MIN_LENGTH,
+    PINCODE_MAX_LENGTH,
+    PINCODE_MIN_LENGTH,
     STATE_MAX_LENGTH, STATE_MIN_LENGTH
 } from "../common/const/common-entity-const";
 
-export function buildEmailValidator({ required: isRequired = () => true }: { required?: () => boolean } = {}) {
+export function buildEmailValidator({
+    label = "Email",
+    required: isRequired = () => true
+}: {
+    label?: string;
+    required?: () => boolean;
+} = {}) {
     return composeRules<string>([
-        isRequired() ? required('Email is required') : () => null,
-        email('Invalid email address'),
-        max(EMAIL_MAX_LENGTH, `Email must be at most {{max}} characters`)
+        isRequired() ? required(`${label} is required`) : () => null,
+        email(`Enter a valid ${label}`),
+        max(EMAIL_MAX_LENGTH, `${label} must be at most {{max}} characters`)
     ]);
 }
 
@@ -80,15 +88,15 @@ export function buildFullNameValidator({
 } = {}) {
     const rules: Rule<string>[] = [];
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is required.`));
     }
     rules.push(
-        noConsecutiveSpaces("Multiple spaces not allowed"),
-        noConsecutiveChars('.', "Multiple dots not allowed"),
-        noConsecutiveChars('-', "Multiple hyphens not allowed"),
-        noConsecutiveChars("'", "Multiple apostrophes not allowed"),
-        min(PERSON_FULL_NAME_MIN_LENGTH, `${label} must be at least {{min}} characters`),
-        max(PERSON_FULL_NAME_MAX_LENGTH, `${label} is too long (max {{max}} characters)`)
+        noConsecutiveSpaces(`${label} cannot contain consecutive spaces.`),
+        noConsecutiveChars('.', `${label} cannot contain consecutive dots.`),
+        noConsecutiveChars('-', `${label} cannot contain consecutive hyphens.`),
+        noConsecutiveChars("'", `${label} cannot contain consecutive apostrophes.`),
+        min(PERSON_FULL_NAME_MIN_LENGTH, `${label} must be at least {{min}} characters long.`),
+        max(PERSON_FULL_NAME_MAX_LENGTH, `${label} cannot exceed {{max}} characters.`)
     );
     return composeRules<string>(rules);
 }
@@ -99,7 +107,6 @@ export function buildDateOfBirthValidator() {
     // empty compose rules
     return composeRules<Date | null>([]);
 }
-
 
 export function buildAddressLine1Validator({
     label = "Address line 1",
@@ -114,7 +121,7 @@ export function buildAddressLine1Validator({
     }
     rules.push(
         min(ADDRESS_LINE_MIN_LENGTH, `${label} must be at least {{min}} characters`),
-        max(ADDRESS_LINE_MAX_LENGTH, `${label} is too long (max {{max}} characters)`)
+        max(ADDRESS_LINE_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
     return composeRules<string>(rules);
 }
@@ -131,7 +138,7 @@ export function buildAddressLine2Validator({
         rules.push(required(`${label} is required`));
     }
     rules.push(
-        max(ADDRESS_LINE_MAX_LENGTH, `${label} is too long (max {{max}} characters)`)
+        max(ADDRESS_LINE_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
     return composeRules<string>(rules);
 }
@@ -157,11 +164,12 @@ export function buildLocationValidator({
 
     rules.push(
         min(minLength, `${label} must be at least {{min}} characters`),
-        max(maxLength, `${label} is too long (max {{max}} characters)`)
+        max(maxLength, `${label} must not exceed {{max}} characters`)
     );
 
     return composeRules<string>(rules);
 }
+
 
 export function buildCityValidator({
     required: isRequired = () => true
@@ -202,21 +210,6 @@ export function buildCountryValidator({
     });
 }
 
-export function buildPincodeValidator({
-    label = "Pincode",
-    required: isRequired = () => true
-}: {
-    label?: string;
-    required?: () => boolean;
-} = {}) {
-    const rules: Rule<string>[] = [];
-    if (isRequired()) {
-        rules.push(required(`${label} is required`));
-    }
-    rules.push(pincode(`Enter a valid ${label.toLowerCase()}`));
-    return composeRules<string>(rules);
-}
-
 
 export function buildStringValidator({
     label = "Field",
@@ -231,11 +224,57 @@ export function buildStringValidator({
 } = {}) {
     const rules: Rule<string>[] = [];
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is required.`));
     }
     rules.push(
-        min(minLength, `${label} must be at least {{min}} characters`),
-        max(maxLength, `${label} is too long (max {{max}} characters)`)
+        min(minLength, `${label} must be at least {{min}} characters.`),
+        max(maxLength, `${label} must not exceed {{max}} characters.`)
     );
+    return composeRules<string>(rules);
+}
+
+
+
+
+
+export function buildPincodeValidator({
+    label = "Pincode",
+    required: isRequired = () => true,
+    minLength = PINCODE_MIN_LENGTH,
+    maxLength = PINCODE_MAX_LENGTH
+}: {
+    label?: string;
+    required?: () => boolean;
+    minLength?: number;
+    maxLength?: number;
+} = {}) {
+    const rules: Rule<string>[] = [];
+
+    if (isRequired()) {
+        rules.push(required(`${label} is required`));
+    }
+
+    rules.push((value: string | null | undefined) => {
+        const str = value?.trim() || '';
+        if (str.length === 0) return null;
+
+        if (minLength === maxLength && str.length !== minLength) {
+            return `${label} must be exactly ${minLength} digits`;
+        }
+        if (str.length < minLength) {
+            return `${label} must be at least ${minLength} digits`;
+        }
+        if (str.length > maxLength) {
+            return `${label} must not exceed ${maxLength} digits`;
+        }
+
+        // Numeric validation only
+        const numericRegex = /^[0-9]+$/;
+        if (!numericRegex.test(str)) {
+            return `${label} must contain only digits`;
+        }
+
+        return null;
+    });
     return composeRules<string>(rules);
 }

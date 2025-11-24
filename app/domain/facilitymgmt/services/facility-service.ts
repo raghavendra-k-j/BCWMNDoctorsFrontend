@@ -1,0 +1,69 @@
+import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
+import { ResEither } from "@/core/utils/res-either";
+import type { FacilityType } from "@/domain/common/models/facilitytypes";
+import { parseFacilityDetails, type FacilityDetails } from "@/domain/facilitymgmt/models/facility-details";
+import type { FacilityUpdateReq } from "@/domain/facilitymgmt/models/facility-upsert-models";
+import { getFacilityDetailsEndpoint, updateFacilityDetailsEndpoint, updateFacilityLogoEndpoint } from "@/features/shared/endpoints/facility-mgmt";
+import { api } from "@/infra/api/api";
+import { parseApiError } from "@/infra/api/api-error-utils";
+
+// Get the current facility details
+export async function getFacilityDetailsById(facilityId: string): Promise<ResEither<AppError, FacilityDetails>> {
+    try {
+        const response = await api.client.get(getFacilityDetailsEndpoint(facilityId));
+        const facilityDetail = parseFacilityDetails(response.data);
+        return ResEither.data(facilityDetail);
+    }
+    catch (error) {
+        logger.error("Error fetching facility details:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+// Update facility details
+export async function updateFacilityDetails(facilityId: string, req: FacilityUpdateReq): Promise<ResEither<AppError, FacilityDetails>> {
+    try {
+        const response = await api.client.put(updateFacilityDetailsEndpoint(facilityId), req);
+        const facilityDetails = parseFacilityDetails(response.data);
+        return ResEither.data(facilityDetails);
+    }
+    catch (error) {
+        logger.error("Error updating facility details:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+
+// Upload facility logo
+export async function uploadFacilityLogo(facilityId: string, logoFile: File | null): Promise<ResEither<AppError, FacilityDetails>> {
+    try {
+        const formData = new FormData();
+        if (logoFile) {
+            formData.append('file', logoFile);
+        }
+        const endpoint = updateFacilityLogoEndpoint(facilityId);
+        const response = await api.client.post(endpoint, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        const facilityDetails = parseFacilityDetails(response.data);
+        return ResEither.data(facilityDetails);
+    }
+    catch (error) {
+        logger.error("Error uploading facility logo:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function getFacilityTypeOptions(): Promise<ResEither<AppError, Array<FacilityType>>> {
+    const mockFacilityTypes: FacilityType[] = [
+        { value: "hospital", label: "Hospital" },
+        { value: "clinic", label: "Clinic" },
+    ];
+    return Promise.resolve(ResEither.data(mockFacilityTypes));
+}

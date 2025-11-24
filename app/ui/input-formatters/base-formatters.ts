@@ -120,6 +120,41 @@ export function lowerCaseFormatter(): InputFormatter {
   }
 }
 
+
+/**
+ * Create a formatter that allows standard sentence text
+ * Blocks only emojis
+ * Allows: letters, numbers, punctuation, special characters, symbols
+ */
+export function sentenceTextFormatter(options?: { 
+  replacementString?: string 
+  allowNewlines?: boolean
+}): InputFormatter {
+  return (oldValue: TextEditingValue, newValue: TextEditingValue): TextEditingValue => {
+    const replacementString = options?.replacementString ?? ""
+    const allowNewlines = options?.allowNewlines ?? false
+    
+    // Block only emojis and emoji-related sequences
+    const invalidPattern = /\p{Emoji_Presentation}|\p{Extended_Pictographic}/gu
+    
+    const filtered = newValue.text.replace(invalidPattern, replacementString)
+    
+    if (filtered === newValue.text) {
+      return newValue
+    }
+    
+    const diff = newValue.text.length - filtered.length
+    const cursorPosition = Math.max(0, newValue.selectionStart - diff)
+    
+    return {
+      text: filtered,
+      selectionStart: cursorPosition,
+      selectionEnd: cursorPosition,
+    }
+  }
+}
+
+
 /**
  * Removes leading and trailing whitespace
  */
