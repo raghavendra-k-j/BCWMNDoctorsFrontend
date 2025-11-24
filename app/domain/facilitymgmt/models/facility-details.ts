@@ -14,23 +14,13 @@ export const FacilityDetailsSchema = z.object({
     pincode: z.string(),
     country: z.string(),
     phone: z.string(),
-    website: z.string().nullable(),
     email: z.string().nullable(),
+    website: z.string().nullable(),
+    teleconsultationPhone: z.string().nullable(),
 });
 
 export type FacilityDetails = z.infer<typeof FacilityDetailsSchema>;
 
 export function parseFacilityDetails(json: JsonObject): FacilityDetails {
     return FacilityDetailsSchema.parse(json);
-}
-
-export const FacilityTypeSchema = z.object({
-    value: z.string(),
-    label: z.string(),
-});
-
-export type FacilityType = z.infer<typeof FacilityTypeSchema>;
-
-export function parseFacilityType(json: JsonObject): FacilityType {
-    return FacilityTypeSchema.parse(json);
 }

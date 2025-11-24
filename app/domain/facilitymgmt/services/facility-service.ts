@@ -1,12 +1,12 @@
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
-import type { FacilityType } from "@/domain/common/models/facilitytypes";
-import { parseFacilityDetails, type FacilityDetails } from "@/domain/facilitymgmt/models/facility-details";
+import { parseFacilityDetails, type FacilityDetails, } from "@/domain/facilitymgmt/models/facility-details";
 import type { FacilityUpdateReq } from "@/domain/facilitymgmt/models/facility-upsert-models";
 import { getFacilityDetailsEndpoint, updateFacilityDetailsEndpoint, updateFacilityLogoEndpoint } from "@/features/shared/endpoints/facility-mgmt";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
+import { parseFacilityType, type FacilityType } from "../models/facility-type";
 
 // Get the current facility details
 export async function getFacilityDetailsById(facilityId: string): Promise<ResEither<AppError, FacilityDetails>> {
@@ -61,9 +61,16 @@ export async function uploadFacilityLogo(facilityId: string, logoFile: File | nu
 }
 
 export async function getFacilityTypeOptions(): Promise<ResEither<AppError, Array<FacilityType>>> {
-    const mockFacilityTypes: FacilityType[] = [
-        { value: "hospital", label: "Hospital" },
-        { value: "clinic", label: "Clinic" },
+    const rawData = [
+        {
+            value: "hospital",
+            label: "Hospital"
+        },
+        {
+            value: "clinic",
+            label: "Clinic"
+        },
     ];
-    return Promise.resolve(ResEither.data(mockFacilityTypes));
+    const facilityTypes = rawData.map(item => parseFacilityType(item));
+    return ResEither.data(facilityTypes);
 }
