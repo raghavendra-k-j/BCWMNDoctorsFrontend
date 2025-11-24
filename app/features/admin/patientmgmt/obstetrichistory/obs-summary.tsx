@@ -17,12 +17,14 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { useObstetricHistoryStore } from "./context";
+import { ConfirmationDialog } from "@/ui/components/alert-dialog";
 // import { useObstetricHistoryStore } from "../context";
 
 export function ObstetricSummarySection() {
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
   const [isEditingSummary, setIsEditingSummary] = useState(false);
+  const [showCancelWarning, setShowCancelWarning] = useState(false);
 
   useEffect(() => {
     if (!store.loadState.isLoaded) return;
@@ -35,11 +37,29 @@ export function ObstetricSummarySection() {
       setIsEditingSummary(false);
     }
   };
-
   const handleCancelEdit = () => {
+    if (store.hasUnsavedChanges) {
+      setShowCancelWarning(true);
+    } else {
+      store.revertToInitialValues();
+      setIsEditingSummary(false);
+    }
+  };
+
+  const handleDiscardChanges = () => {
+    setShowCancelWarning(false);
     store.revertToInitialValues();
     setIsEditingSummary(false);
   };
+
+  const handleStayEditing = () => {
+    setShowCancelWarning(false);
+  };
+
+  // const handleCancelEdit = () => {
+  //   store.revertToInitialValues();
+  //   setIsEditingSummary(false);
+  // };
 
   const handleSaveChanges = async () => {
     if (!store.validateSummaryFields()) return;
@@ -50,6 +70,7 @@ export function ObstetricSummarySection() {
   };
 
   return (
+    <>
     <DetailPanelCard>
       <DetailPanelHeader>
         <div className="flex justify-between items-center">
@@ -228,7 +249,21 @@ export function ObstetricSummarySection() {
           )}
         </Observer>
       </DetailPanelContent>
+
     </DetailPanelCard>
+        <ConfirmationDialog
+      open={showCancelWarning}
+      onOpenChange={setShowCancelWarning}
+      title={t("dialog_unsaved_changes_title")}
+      description={t("dialog_unsaved_summary_changes_description")}
+      confirmLabel={t("button_discard_changes")}
+      cancelLabel={t("button_keep_editing")}
+      onConfirm={handleDiscardChanges}
+      onCancel={handleStayEditing}
+      variant="destructive"
+    />
+
+    </>
   );
 }
 
