@@ -3,28 +3,28 @@
   "page_title_edit": "Edit",
   
   "section_summary_title": "Obstetric Summary",
-  "section_history_title": "Obstetric History Outcome",
+  "section_history_title": "Pregrancy  Outcome",
   
   "field_gravida_label": "Gravida",
-  "field_gravida_placeholder": "0",
+  "field_gravida_placeholder": "Enter Value",
   
   "field_para_label": "Para",
-  "field_para_placeholder": "0",
+  "field_para_placeholder": "Enter Value",
   
   "field_full_term_label": "Full-term",
-  "field_full_term_placeholder": "0",
+  "field_full_term_placeholder": "Enter Value",
   
   "field_preterm_birth_label": "Pre-term Birth",
-  "field_preterm_birth_placeholder": "0",
+  "field_preterm_birth_placeholder": "Enter Value",
   
   "field_miscarriages_label": "Miscarriages",
-  "field_miscarriages_placeholder": "0",
+  "field_miscarriages_placeholder": "Enter Value",
   
   "field_abortions_label": "Abortions",
-  "field_abortions_placeholder": "0",
+  "field_abortions_placeholder": "Enter Value",
   
   "field_living_children_label": "Living Children",
-  "field_living_children_placeholder": "0",
+  "field_living_children_placeholder": "Enter Value",
   
   "field_pregnancy_no_label": "Pregnancy No",
   "field_pregnancy_no_placeholder": "Pregnancy No",
@@ -72,7 +72,7 @@
   "table_column_pregnancy_no": "Pregnancy No",
   "table_column_year": "Year",
   "table_column_outcome": "Outcome",
-  "table_column_gestational_age": "Gest Age",
+  "table_column_gestational_age": "Gest Age(Weeks)",
   "table_column_delivery_mode": "Delivery Mode",
   "table_column_baby_gender": "Baby Gender",
   "table_column_baby_weight": "Baby Weight (Grams)",
@@ -108,5 +108,8 @@
   
   "delete_success_message": "Obstetric history record deleted successfully.",
   "delete_error_message": "Failed to delete obstetric history record.",
-  "delete_error_at_least_one_row": "At least one row is required"
+  "delete_error_at_least_one_row": "At least one row is required",
+   "dialog_delete_title": "Delete Obstetric History",
+  "dialog_delete_item_name": "this obstetric history record",
+  "button_delete": "Delete"
 }

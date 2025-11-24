@@ -1,5 +1,3 @@
-
-
 import { DataState } from "@/ui/utils/data-state";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
@@ -13,7 +11,8 @@ import {
   getObstetricSummary,
   updateObstetricSummary,
   getObstetricHistory,
-  createObstetricHistory
+  createObstetricHistory,
+    createObstetricSummary,
 } from "./services";
 
 // Import validators
@@ -105,9 +104,7 @@ export class ObstetricHistoryStore {
   private initialExistingValues: any[] | null = null;
   hasSummaryData = false;
 
-  // pagination state (client-side)
-  currentPage: number = 1;
-  pageSize: number = 10;
+  
 
   constructor({ t }: ObstetricHistoryStoreProps) {
     this.t = t;
@@ -325,44 +322,98 @@ export class ObstetricHistoryStore {
     });
   }
 
+ 
   /**
-   * Open modal for editing an existing ObstetricHistory row.
-   */
-  openModalForEdit(index: number) {
-    if (index < 0 || index >= this.ObstetricHistory.length) {
-      this.modalEditingIndex = null;
-      return;
-    }
-    const row = this.ObstetricHistory[index];
-    runInAction(() => {
-      if (!this.modalFields.pregnancyNo) {
-        this.initializeModalFields(row.pregnancyNo.value ?? "");
-      }
-      
-      if (this.modalFields.yearField) {
-        const yearVal = row.pregnancyYear.value;
-        let parsed: Date | null = null;
-        if (yearVal) {
-          const maybeIso = new Date(yearVal);
-          parsed = isNaN(maybeIso.getTime()) ? ( /^\d{4}$/.test(yearVal) ? new Date(Number(yearVal),0,1) : null ) : maybeIso;
-        }
-        this.modalFields.yearField.value = parsed;
-      }
-      if (this.modalFields.outcomeField) this.modalFields.outcomeField.value = row.pregnancyOutcome.value ?? "";
-      if (this.modalFields.gestationalAgeField) this.modalFields.gestationalAgeField.value = row.gestationalAge.value ?? "";
-      if (this.modalFields.deliveryModeField) this.modalFields.deliveryModeField.value = row.modeOfDelivery.value ?? "";
-      if (this.modalFields.babyGenderField) {
-        const match = (Gender.values || []).find((g: any) => g.value === row.babyGender.value);
-        this.modalFields.babyGenderField.value = match ?? null;
-      }
-      if (this.modalFields.babyWeightField) this.modalFields.babyWeightField.value = row.babyWeight.value ?? "";
-      if (this.modalFields.risksField) this.modalFields.risksField.value = row.risks.value ?? "";
-      if (this.modalFields.remarksField) this.modalFields.remarksField.value = row.remarks.value ?? "";
-
-      this.modalEditingIndex = index;
-      this.modalSaveState = DataState.init();
-    });
+ * Open modal for editing an existing ObstetricHistory row.
+ */
+openModalForEdit(index: number) {
+  if (index < 0 || index >= this.ObstetricHistory.length) {
+    this.modalEditingIndex = null;
+    return;
   }
+  
+  const row = this.ObstetricHistory[index];
+  
+  runInAction(() => {
+    // Always initialize modal fields with the current pregnancy number
+    const pregnancyNo = row.pregnancyNo.value ?? "";
+    this.initializeModalFields(pregnancyNo);
+    
+    // Explicitly set pregnancy number after initialization
+    if (this.modalFields.pregnancyNo) {
+      this.modalFields.pregnancyNo.value = pregnancyNo;
+    }
+    
+    // Parse and set year field
+    if (this.modalFields.yearField) {
+      const yearVal = row.pregnancyYear.value;
+      let parsed: Date | null = null;
+      if (yearVal) {
+        // Try parsing as ISO date first
+        const maybeIso = new Date(yearVal);
+        if (!isNaN(maybeIso.getTime())) {
+          parsed = maybeIso;
+        } else if (/^\d{4}$/.test(yearVal)) {
+          // If it's just a year like "2025", create January 1st of that year
+          parsed = new Date(Number(yearVal), 0, 1);
+        }
+      }
+      this.modalFields.yearField.value = parsed;
+    }
+    
+    // Set other text fields
+    if (this.modalFields.outcomeField) {
+      this.modalFields.outcomeField.value = row.pregnancyOutcome.value ?? "";
+    }
+    if (this.modalFields.gestationalAgeField) {
+      this.modalFields.gestationalAgeField.value = row.gestationalAge.value ?? "";
+    }
+    if (this.modalFields.deliveryModeField) {
+      this.modalFields.deliveryModeField.value = row.modeOfDelivery.value ?? "";
+    }
+    
+    // Set baby gender - find matching Gender enum value
+    if (this.modalFields.babyGenderField) {
+      const genderValue = row.babyGender.value;
+      console.log("🔍 Editing - Gender value from row:", genderValue);
+      console.log("🔍 Available Gender.values:", Gender.values);
+      
+      if (genderValue) {
+        // Find matching Gender object from Gender.values
+        const match = Gender.values.find((g: Gender) => {
+          const matches = 
+            g.value === genderValue || 
+            g.label === genderValue ||
+            g.value?.toLowerCase() === genderValue?.toLowerCase() ||
+            g.label?.toLowerCase() === genderValue?.toLowerCase();
+          return matches;
+        });
+        
+        console.log("🔍 Found gender match:", match);
+        this.modalFields.babyGenderField.value = match ?? null;
+      } else {
+        this.modalFields.babyGenderField.value = null;
+      }
+    }
+    
+    // Set remaining fields
+    if (this.modalFields.babyWeightField) {
+      this.modalFields.babyWeightField.value = row.babyWeight.value ?? "";
+    }
+    if (this.modalFields.risksField) {
+      this.modalFields.risksField.value = row.risks.value ?? "";
+    }
+    if (this.modalFields.remarksField) {
+      this.modalFields.remarksField.value = row.remarks.value ?? "";
+    }
+
+    // Set editing index and reset save state
+    this.modalEditingIndex = index;
+    this.modalSaveState = DataState.init();
+    
+    console.log("✅ Modal fields populated for editing index:", index);
+  });
+}
 
   resetModalFields() {
     this.modalFields.pregnancyNo = null;
@@ -581,8 +632,7 @@ export class ObstetricHistoryStore {
             this.ObstetricHistory = [];
           }
           
-          this.currentPage = 1;
-          this.pageSize = this.pageSize || 10;
+       
 
           this.loadState = DataState.data(undefined);
           this.captureInitialValues();
@@ -603,72 +653,138 @@ export class ObstetricHistoryStore {
       toast.error(this.t("load_error_message", { ns: obstetricHistoryNamespace }));
     }
   }
+async submitForm(): Promise<boolean> {
+  if (this.patientId === null) {
+    toast.error(this.t("submit_error_missing_patient_id", { ns: obstetricHistoryNamespace }));
+    return false;
+  }
 
-  async submitForm(): Promise<boolean> {
-    if (this.patientId === null) {
-      toast.error(this.t("submit_error_missing_patient_id", { ns: obstetricHistoryNamespace }));
-      return false;
+  if (!this.hasAnySummaryData()) {
+    toast.error(this.t("validation_at_least_one_field", { ns: obstetricHistoryNamespace }));
+    return false;
+  }
+
+  if (!this.validateSummaryFields()) {
+    toast.error(this.t("validation_fix_errors", { ns: obstetricHistoryNamespace }));
+    return false;
+  }
+
+  logger.info("=== 🚀 Submitting obstetric summary ===");
+
+  runInAction(() => {
+    this.submitState = DataState.loading();
+  });
+
+  try {
+    const summaryPayload = {
+      gravida: this.gravida.value ? Number(this.gravida.value) : null,
+      para: this.para.value ? Number(this.para.value) : null,
+      totalTermBirths: this.totalTermBirths.value ? Number(this.totalTermBirths.value) : null,
+      totalPretermBirths: this.totalPretermBirths.value ? Number(this.totalPretermBirths.value) : null,
+      totalAbortions: this.totalAbortions.value ? Number(this.totalAbortions.value) : null,
+      totalLivingChildren: this.totalLivingChildren.value ? Number(this.totalLivingChildren.value) : null,
+      totalMiscarriages: this.totalMiscarriages.value ? Number(this.totalMiscarriages.value) : null,
+    };
+
+    // Use CREATE endpoint if no summary data exists, otherwise use UPDATE
+    const summaryResult = this.hasSummaryData
+      ? await updateObstetricSummary(this.patientId, summaryPayload)
+      : await createObstetricSummary(this.patientId, summaryPayload);
+
+    if (!summaryResult.isData()) {
+      throw summaryResult.getError();
     }
-
-    if (!this.hasAnySummaryData()) {
-      toast.error(this.t("validation_at_least_one_field", { ns: obstetricHistoryNamespace }));
-      return false;
-    }
-
-    if (!this.validateSummaryFields()) {
-      toast.error(this.t("validation_fix_errors", { ns: obstetricHistoryNamespace }));
-      return false;
-    }
-
-    logger.info("=== 🚀 Submitting obstetric summary ===");
 
     runInAction(() => {
-      this.submitState = DataState.loading();
+      this.populateSummaryFields(summaryResult.data);
+      this.submitState = DataState.data(undefined);
+      this.captureInitialValues();
     });
 
-    try {
-      const summaryPayload = {
-        gravida: this.gravida.value ? Number(this.gravida.value) : null,
-        para: this.para.value ? Number(this.para.value) : null,
-        totalTermBirths: this.totalTermBirths.value ? Number(this.totalTermBirths.value) : null,
-        totalPretermBirths: this.totalPretermBirths.value ? Number(this.totalPretermBirths.value) : null,
-        totalAbortions: this.totalAbortions.value ? Number(this.totalAbortions.value) : null,
-        totalLivingChildren: this.totalLivingChildren.value ? Number(this.totalLivingChildren.value) : null,
-        totalMiscarriages: this.totalMiscarriages.value ? Number(this.totalMiscarriages.value) : null,
-      };
-
-      const summaryResult = await updateObstetricSummary(this.patientId, summaryPayload);
-
-      if (!summaryResult.isData()) {
-        throw summaryResult.getError();
-      }
-
-      runInAction(() => {
-        this.populateSummaryFields(summaryResult.data);
-        this.submitState = DataState.data(undefined);
-        this.captureInitialValues();
-      });
-
-      toast.success(this.t("submit_success_summary", { ns: obstetricHistoryNamespace }));
-      return true;
-    } catch (error) {
-      logger.error("❌ Failed:", error);
-      runInAction(() => {
-        this.submitState = DataState.error(error as any);
-      });
-      toast.error(this.t("submit_error_message", { ns: obstetricHistoryNamespace }));
-      return false;
-    }
+    toast.success(this.t("submit_success_summary", { ns: obstetricHistoryNamespace }));
+    return true;
+  } catch (error) {
+    logger.error("❌ Failed:", error);
+    runInAction(() => {
+      this.submitState = DataState.error(error as any);
+    });
+    toast.error(this.t("submit_error_message", { ns: obstetricHistoryNamespace }));
+    return false;
   }
+}
+  // async submitForm(): Promise<boolean> {
+  //   if (this.patientId === null) {
+  //     toast.error(this.t("submit_error_missing_patient_id", { ns: obstetricHistoryNamespace }));
+  //     return false;
+  //   }
+
+  //   if (!this.hasAnySummaryData()) {
+  //     toast.error(this.t("validation_at_least_one_field", { ns: obstetricHistoryNamespace }));
+  //     return false;
+  //   }
+
+  //   if (!this.validateSummaryFields()) {
+  //     toast.error(this.t("validation_fix_errors", { ns: obstetricHistoryNamespace }));
+  //     return false;
+  //   }
+
+  //   logger.info("=== 🚀 Submitting obstetric summary ===");
+
+  //   runInAction(() => {
+  //     this.submitState = DataState.loading();
+  //   });
+
+  //   try {
+  //     const summaryPayload = {
+  //       gravida: this.gravida.value ? Number(this.gravida.value) : null,
+  //       para: this.para.value ? Number(this.para.value) : null,
+  //       totalTermBirths: this.totalTermBirths.value ? Number(this.totalTermBirths.value) : null,
+  //       totalPretermBirths: this.totalPretermBirths.value ? Number(this.totalPretermBirths.value) : null,
+  //       totalAbortions: this.totalAbortions.value ? Number(this.totalAbortions.value) : null,
+  //       totalLivingChildren: this.totalLivingChildren.value ? Number(this.totalLivingChildren.value) : null,
+  //       totalMiscarriages: this.totalMiscarriages.value ? Number(this.totalMiscarriages.value) : null,
+  //     };
+
+  //     const summaryResult = await updateObstetricSummary(this.patientId, summaryPayload);
+
+  //     if (!summaryResult.isData()) {
+  //       throw summaryResult.getError();
+  //     }
+
+  //     runInAction(() => {
+  //       this.populateSummaryFields(summaryResult.data);
+  //       this.submitState = DataState.data(undefined);
+  //       this.captureInitialValues();
+  //     });
+
+  //     toast.success(this.t("submit_success_summary", { ns: obstetricHistoryNamespace }));
+  //     return true;
+  //   } catch (error) {
+  //     logger.error("❌ Failed:", error);
+  //     runInAction(() => {
+  //       this.submitState = DataState.error(error as any);
+  //     });
+  //     toast.error(this.t("submit_error_message", { ns: obstetricHistoryNamespace }));
+  //     return false;
+  //   }
+  // }
 
   deleteObstetricHistoryRow(index: number) {
-    if (this.ObstetricHistory.length > 1) {
-      this.ObstetricHistory.splice(index, 1);
-      toast.success(this.t("delete_success_message", { ns: obstetricHistoryNamespace }));
-    } else {
-      toast.error(this.t("delete_error_at_least_one_row", { ns: obstetricHistoryNamespace }));
-    }
+  // Validate index bounds
+  if (index < 0 || index >= this.ObstetricHistory.length) {
+    toast.error(this.t("delete_error_invalid_index", { ns: obstetricHistoryNamespace }));
+    return;
   }
+
+  // Allow deletion even if it's the last entry
+  runInAction(() => {
+    this.ObstetricHistory.splice(index, 1);
+    this.captureInitialValues(); // Update initial values after deletion
+  });
+
+  toast.success(this.t("delete_success_message", { ns: obstetricHistoryNamespace }));
+}
+
 
   revertToInitialValues() {
     runInAction(() => {
@@ -712,26 +828,7 @@ export class ObstetricHistoryStore {
     });
   }
 
-  get totalHistoryItems(): number {
-    return this.ObstetricHistory.length;
-  }
 
-  get pagedObstetricHistory(): ObstetricHistoryRow[] {
-    if (this.pageSize <= 0) return this.ObstetricHistory;
-    const start = (this.currentPage - 1) * this.pageSize;
-    return this.ObstetricHistory.slice(start, start + this.pageSize);
-  }
-
-  changePage(page: number) {
-    if (page < 1) return;
-    this.currentPage = page;
-  }
-
-  changePageSize(size: number) {
-    if (size <= 0) return;
-    this.pageSize = size;
-    this.currentPage = 1;
-  }
 }
 
 

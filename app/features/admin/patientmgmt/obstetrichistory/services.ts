@@ -4,11 +4,11 @@ import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { 
-      createObstetricHistoryEndpoint,
+    createObstetricHistoryEndpoint,
     getObstetricSummaryEndpoint, 
+    createObstetricSummaryEndpoint,
     updateObstetricSummaryEndpoint,
     getObstetricHistoryEndpoint,
-  
 } from "./endpoints";
 import { 
     ObstetricSummaryResponse,
@@ -36,7 +36,41 @@ export async function getObstetricSummary(patientId: number): Promise<ResEither<
 }
 
 /**
- * PUT - Update obstetric summary for a patient
+ * POST - Create obstetric summary for a patient (when no data exists)
+ */
+export async function createObstetricSummary(
+    patientId: number, 
+    req: Omit<ObstetricSummaryCreateReq, 'patientId' | 'pageNumber' | 'pageSize'>
+): Promise<ResEither<AppError, ObstetricSummaryResponse>> {
+    try {
+        const payload: ObstetricSummaryCreateReq = {
+            pageNumber: 0,
+            pageSize: 10,
+            patientId: patientId,
+            gravida: req.gravida ?? null,
+            para: req.para ?? null,
+            totalTermBirths: req.totalTermBirths ?? null,
+            totalPretermBirths: req.totalPretermBirths ?? null,
+            totalAbortions: req.totalAbortions ?? null,
+            totalLivingChildren: req.totalLivingChildren ?? null,
+            totalMiscarriages: req.totalMiscarriages ?? null,
+        };
+        logger.info("💾 Creating obstetric summary:", payload);
+        const response = await api.client.post(
+            createObstetricSummaryEndpoint(),
+            payload
+        );
+        logger.info("✅ Obstetric summary created:", response.data);
+        return ResEither.data(ObstetricSummaryResponse.fromJson(response.data));
+    } catch (error: any) {
+        logger.error("❌ Error creating obstetric summary:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+/**
+ * PUT - Update obstetric summary for a patient (when data already exists)
  */
 export async function updateObstetricSummary(
     patientId: number, 
