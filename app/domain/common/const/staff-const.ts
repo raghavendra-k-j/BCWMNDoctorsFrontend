@@ -15,10 +15,14 @@ export const CAREER_START_DATE_MIN_YEARS_AGO = 70;
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 20;
 
-export const PROFILE_PICTURE_MAX_SIZE_IN_BYTES = 5 * 1024 * 1024; // 5 MB
+export const PROFILE_PICTURE_MAX_SIZE_IN_BYTES = 1 * 1024 * 1024; // 1 MB
+export const PROFILE_PICTURE_ALLOWED_FILE_TYPES = ["JPG", "PNG"];
 export const PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS = ["jpg", "jpeg", "png",];
 
 export const MEDICAL_CERT_ALLOWED_EXTENSIONS = [".pdf", ".jpg", ".png"];
-export const MEDICAL_CERT_MAX_SIZE = 2 * 1024 * 1024; // 2MB
+export const MEDICAL_CERT_MAX_SIZE = 2 * 1024 * 1024; // 2M
+export const MEDICAL_CERT_ALLOWED_FILE_TYPES = ["PDF", "JPG", "PNG"];
+
 export const SIGNATURE_ALLOWED_EXTENSIONS = [".png", ".jpg"];
 export const SIGNATURE_MAX_SIZE = 500 * 1024; // 500KB
+export const SIGNATURE_ALLOWED_FILE_TYPES = ["PNG", "JPG"];

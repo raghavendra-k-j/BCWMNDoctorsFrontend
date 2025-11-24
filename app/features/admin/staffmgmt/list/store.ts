@@ -153,14 +153,14 @@ export class StaffListStore {
             const rolesRes = (await lookupRoles({
                 searchQuery: null,
                 isActive: null,
-                types: this.isDoctorsListPage ? [StaffRoleType.DOCTOR.value] : [],
+                roleTypes: this.isDoctorsListPage ? [StaffRoleType.DOCTOR.value] : [],
             })).getOrThrow();
 
             runInAction(() => {
                 this.roles = rolesRes;
                 this.initLoadStatus = DataState.data(undefined);
                 if (this.isDoctorsListPage) {
-                    this.filterSelectedRoles = new Set(rolesRes.map(r => r.id));
+                    this.filterSelectedRoles = new Set(rolesRes.map(r => r.roleId));
                 }
             });
         }

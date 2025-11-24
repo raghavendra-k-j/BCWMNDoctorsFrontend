@@ -3,7 +3,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import type { QueryRolesReq, RoleListItem } from "@/domain/usermgmt/models/role-mgmt-models";
-import { queryRoles, updateRoleStatus } from "@/domain/usermgmt/services/roles-services";
+import { queryRoles, deactivateRole } from "@/domain/usermgmt/services/roles-services";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
@@ -182,7 +182,7 @@ export class RolesListStore {
 
     async deactivateRole(roleId: number, reason: string): Promise<ResEither<AppError, void>> {
         try {
-            await updateRoleStatus({
+            await deactivateRole({
                 id: roleId,
                 isActive: false,
                 inactivatedReason: reason,

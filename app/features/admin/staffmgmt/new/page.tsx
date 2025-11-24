@@ -6,7 +6,7 @@ import { AdminPageError } from "@/features/shared/components/states/admin-page-e
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { adminDoctorListRoute, adminStaffDetailsRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
-import { commonNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
+import { commonNamespace, staffMgmtNamespace, staffManagementNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Stethoscope, UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -21,16 +21,17 @@ import { StaffUpsertForm } from "../upsert/view";
 export default function AdminNewUserPage() {
     const navigate = useNavigate();
     const storeRef = useRef<StaffUpsertStore | null>(null);
+    const { t } = useTranslation([staffMgmtNamespace, staffManagementNamespace, commonNamespace]);
     if (!storeRef.current) {
         storeRef.current = new StaffUpsertStore({
             staffDetails: null,
             onSave: (staffDetails) => {
                 navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: staffDetails.staffId }));
             },
+            t,
         });
     }
     const upsertStore = storeRef.current;
-    const { t } = useTranslation([staffMgmtNamespace, commonNamespace]);
     const location = useLocation();
     const routeType = findRouteTypeFromPath(location.pathname);
 

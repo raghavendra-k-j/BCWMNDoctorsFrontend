@@ -10,11 +10,12 @@ import { canViewFacilitySettings } from "@/features/shared/permission/facilitymg
 import { commonNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { Building } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { Button } from "@/ui/components/button";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import FacilitySettingsEditView from "./edit-view";
-import FacilitySettingsReadView from "./read-view";
-import { FacilitySettingsContext, FacilitySettingsStore, SettingsViewMode } from "./store";
+import FacilitySettingsEditView from "../settings-old/edit-view";
+import { FacilitySettingsEditStore } from "../settings-old/edit-store";
+import { FacilitySettingsContext, FacilitySettingsStore } from "./store";
 
 export default function Page() {
     const sessionStore = useSessionStore();
@@ -24,6 +25,7 @@ export default function Page() {
     if (!storeRef.current) {
         storeRef.current = new FacilitySettingsStore({ sessionStore: sessionStore, t: t });
     }
+    const editStoreRef = useRef<FacilitySettingsEditStore | null>(null);
 
     if (!canViewFacilitySettings(sessionStore.adminUser)) {
         return (<AdminPageForbidden />);
@@ -46,6 +48,17 @@ export default function Page() {
                             icon={Building}
                         />
                     </AdminTitleGroup>
+                    <Observer>
+                        {() => store.initDataState.isLoaded ? (
+                            <Button
+                                onClick={async () => { await editStoreRef.current?.saveFacilitySettings(); }}
+                                loading={editStoreRef.current?.saveState.isLoading}
+                                disabled={!editStoreRef.current}
+                            >
+                                {t('action_save', { ns: commonNamespace })}
+                            </Button>
+                        ) : null}
+                    </Observer>
                 </AdminPageHeaderBar>
                 <Observer>
                     {() => {
@@ -60,11 +73,17 @@ export default function Page() {
                             />);
                         }
                         else if (store.initDataState.isLoaded) {
+                            
+                            if (!editStoreRef.current) {
+                                editStoreRef.current = new FacilitySettingsEditStore({ parentStore: store, t: t });
+                                
+                                editStoreRef.current.loadInitData().then(() => {
+                                    editStoreRef.current?.populateFormFromParent();
+                                }).catch(() => {
+                                });
+                            }
                             return (<AdminScrollableContainer className="p-4 lg:p-6">
-                                {store.settingsViewMode === SettingsViewMode.VIEW ?
-                                    <FacilitySettingsReadView /> :
-                                    <FacilitySettingsEditView parentStore={store} t={t} />
-                                }
+                                <FacilitySettingsEditView editStore={editStoreRef.current!} />
                             </AdminScrollableContainer>);
                         }
                         return null;

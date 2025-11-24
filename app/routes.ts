@@ -149,5 +149,6 @@ export default [
             route("*", "./features/site/not-found/page.tsx")
         ]),
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
+        route("pg-testing", "./features/pgtesting/page.tsx")
     ]),
 ] satisfies RouteConfig;

@@ -1,5 +1,4 @@
 import { makeObservable, observable, runInAction } from "mobx";
-import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { generateSlots as generateSlotsSvc } from '@/domain/usermgmt/services/staffs-service';
 import type { GenerateSlotsReq } from '@/domain/appt/models/generate-slots-req';
 import { toast } from 'sonner';
@@ -22,7 +21,6 @@ export class StaffCalendarStore {
     staffId: string;
     selectedDate: Date | null = null;
     isLoading: boolean = false;
-    generatedSlots: DoctorSlotListItem | null = null;
     slotsList: SlotInfo[] | null = null;
     isListing: boolean = false;
 
@@ -31,7 +29,6 @@ export class StaffCalendarStore {
         makeObservable(this, {
             selectedDate: observable,
             isLoading: observable,
-            generatedSlots: observable,
             slotsList: observable,
             isListing: observable,
         });
@@ -49,10 +46,9 @@ export class StaffCalendarStore {
             const req: GenerateSlotsReq = { doctorId: this.staffId, date };
             const res = await generateSlotsSvc(this.staffId, req);
             const slots = res.getOrThrow();
-            runInAction(() => {
-                this.generatedSlots = slots;
-            });
+            // Do not store generated slots in the UI; just show a success toast and reload the listed slots
             toast.success('Slots generated successfully');
+            try { await this.listSlots(); } catch (e) { /* ignore errors while auto-refreshing */ }
         }
         catch (error) {
             toast.error("Failed to generate slots");

@@ -14,8 +14,8 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { FacilitySettingsStore } from "./store";
-import { SettingsViewMode } from "./store";
+import type { FacilitySettingsStore } from "../settings/store";
+import { SettingsViewMode } from "../settings/store";
 
 //region Context and Hook
 export const FacilitySettingsEditContext = createContext<FacilitySettingsEditStore | null>(null);
@@ -43,17 +43,17 @@ export class FacilitySettingsEditStore {
     parentStore: FacilitySettingsStore;
     t: TFunction;
 
-    // Save State
+    
     initDataLoadState: DataState<void> = DataState.init();
     facilityTypeOptions: FacilityType[] = [];
     saveState: DataState<void> = DataState.init();
     uploadLogoState: DataState<void> = DataState.init();
 
 
-    // Form Controller
+    
     form: FieldsController;
 
-    // Form Fields
+    
     name!: FieldState<string>;
     type!: FieldState<FacilityType | null>;
     phone!: FieldState<string>;
@@ -74,7 +74,7 @@ export class FacilitySettingsEditStore {
         this.t = props.t;
         this.form = new FieldsController();
         this.initFormFields();
-        this.populateFormFromParent();
+        
     }
     //endregion
 
@@ -120,7 +120,10 @@ export class FacilitySettingsEditStore {
 
     //region Populate Form Fields
     populateFormFromParent() {
-        const facilityDetails = this.parentStore.facilityDetails;
+        const facilityDetails = (this.parentStore as any)._facilityDetails;
+        if (!facilityDetails) {
+            return;
+        }
         this.name.set(facilityDetails.name);
         const facilityType = this.facilityTypeOptions.find(ft => ft.value === facilityDetails.type) || null;
         this.type.set(facilityType);

@@ -28,7 +28,7 @@ export function FilterByRolePopover() {
             onOptionsConfirmed={(keys) => {
                 store.changeRoleFilters(new Set(Array.from(keys).map(k => Number(k))));
             }}
-            keyExtractor={(r) => r.id}
+            keyExtractor={(r) => r.roleId}
             itemRenderer={(role, isSelected, toggle) => (
                 <MultipleSelectListItem
                     label={role.name}
@@ -44,7 +44,7 @@ export function FilterByRolePopover() {
                     <Observer>
                         {() => {
                             const selectedRoleIds = Array.from(store.filterSelectedRoles);
-                            const selectedRoles = store.roles.filter(r => selectedRoleIds.includes(r.id));
+                            const selectedRoles = store.roles.filter(r => selectedRoleIds.includes(r.roleId));
                             let displayText = t('role_filter_all_roles');
                             if (selectedRoles.length === 1) {
                                 displayText = selectedRoles[0].name;

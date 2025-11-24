@@ -5,7 +5,7 @@ export const optionalString = z
     .nullable()
     .optional()
     .transform(val => {
-        if (!val || typeof val !== 'string') return null;
+        if (val === undefined || val === null) return null;
         const trimmed = val.trim();
         return trimmed === '' ? null : trimmed;
     });

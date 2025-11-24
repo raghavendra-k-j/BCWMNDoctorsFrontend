@@ -14,3 +14,4 @@ export const facilityMgmtNamespace = 'facility-mgmt';
 export const pregnancyNamespace = 'pregnancy';
 export const medicalHistoryNamespace = "medicalhistory";
 export const obshistoryNamespace = "obshistory";
+export const staffManagementNamespace = "staff-mgmt";

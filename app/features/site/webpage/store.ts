@@ -1,18 +1,36 @@
-import { AppError } from "@/core/error/app-error";
-import { WebPage } from "@/domain/site/models/web-page";
+import { facilityConfig } from "@/core/config/facility-config";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import type { WebPageDetails } from "@/domain/site/models/webpage-details";
+import { getWebPageBySlug } from "@/domain/site/services/webpage-service";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
-import { promises as fs } from "fs";
-import * as path from "path";
+import { createContext, useContext } from "react";
 
+//region Context and Hook
+export const WebpageContext = createContext<WebpageStore | null>(null);
+export const useWebpageStore = () => {
+    const store = useContext(WebpageContext);
+    if (!store) {
+        throw new Error("useWebpageStore must be used within a WebpageContext.Provider");
+    }
+    return store;
+};
+//endregion
+
+
+//region Type
 export type WebpageStoreProps = {
     slug: string;
 }
+//endregion
 
+
+//region Store
 export class WebpageStore {
 
     slug: string;
-    webPageState: DataState<WebPage> = DataState.init();
+    webPageState: DataState<WebPageDetails> = DataState.init();
 
     constructor({ slug }: WebpageStoreProps) {
         this.slug = slug;
@@ -21,42 +39,25 @@ export class WebpageStore {
         });
     }
 
+    //region Webpage Loading
     async loadWebpage() {
         try {
             runInAction(() => {
                 this.webPageState = DataState.loading();
             });
-
-            const publicDir = path.join(process.cwd(), "public");
-
-            const [metadataPath, contentPath] = [
-                path.join(publicDir, "webpages", `${this.slug}.json`),
-                path.join(publicDir, "webpages", `${this.slug}.html.txt`)
-            ];
-
-            const [metadataContent, contentText] = await Promise.all([
-                fs.readFile(metadataPath, "utf-8"),
-                fs.readFile(contentPath, "utf-8")
-            ]);
-
-            const metadataJson = JSON.parse(metadataContent);
-            const webpageData = {
-                ...metadataJson,
-                content: contentText.trim()
-            };
-
-            const webpage = WebPage.fromJson(webpageData);
-
+            const result = (await getWebPageBySlug(facilityConfig.facilityId.toString(), this.slug)).getOrThrow();
             runInAction(() => {
-                this.webPageState = DataState.data(webpage);
+                this.webPageState = DataState.data(result);
             });
         }
         catch (error) {
-            console.error('Webpage loading error:', error);
-            const appError = AppError.fromAny(error);
+            logger.error('Webpage loading error:', error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.webPageState = DataState.error(appError);
             });
         }
     }
+    //endregion
 }
+//endregion
