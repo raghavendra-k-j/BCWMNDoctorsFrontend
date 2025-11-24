@@ -24,7 +24,7 @@ export const StaffUpsertReqSchema = z.object({
         speciality: optionalString,
         registrationNo: optionalString,
         careerStartDate: z.date().nullable(),
-    }).nullable(),
+    }).nullish(),
 });
 
 export type StaffUpsertReq = z.infer<typeof StaffUpsertReqSchema>;

@@ -115,7 +115,6 @@ function BasicInformationView() {
                 placeholder={store.t('field_phone_placeholder', { ns: staffManagementNamespace })}
                 field={store.formStore.phone}
                 className="col-span-4"
-                required={true}
               />
 
               <SelectFormField

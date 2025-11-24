@@ -1,4 +1,4 @@
-import React, { Activity, useState } from "react";
+import React, { act, Activity, useState } from "react";
 import {
   CalendarDays,
   ClipboardList,
@@ -32,6 +32,7 @@ import {
   AreaChart,
 } from "recharts";
 import { useNavigate } from "react-router-dom";
+import { useSessionStore } from "@/features/session/context";
 
 type TabType = "week" | "month" | "date";
 
@@ -39,6 +40,8 @@ const TempDoctorDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabType>("week");
   const [selectedDate, setSelectedDate] = useState<string>("");
+  const sessionStore = useSessionStore();
+  const actor = sessionStore.adminUser;
 
   // Dummy data
   const appointments = [
@@ -218,7 +221,7 @@ const TempDoctorDashboard: React.FC = () => {
             />
             <div className="text-center sm:text-left">
               <h2 className="text-xl font-semibold text-white">
-                Welcome Dr. Rajesh Kumar
+                Welcome Dr. {actor.fullName}
               </h2>
               <p className="text-sm text-white/90">
                 MBBS, MD (General Medicine)
