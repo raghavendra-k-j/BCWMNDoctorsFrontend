@@ -120,6 +120,7 @@ export function AddObstetricHistoryModal({
                       placeholder={t("field_year_placeholder")}
                       field={store.modalFields.yearField}
                       disabled={store.modalSaveState.isLoading}
+                    
                     />
                   )}
 

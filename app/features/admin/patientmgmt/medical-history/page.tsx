@@ -27,6 +27,7 @@ import { medicalHistoryNamespace } from "@/i18n/namespaces";
 import { AdminPageCrumbSeparator } from "@/features/shared/components/patient-containers/patient-page-title";
 import { AutoTextareaFormField } from "@/ui/components/textarea-field/AutoTextareaFormField";
 
+import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
 export default function MedicalHistoryPage() {
   const { t } = useTranslation([medicalHistoryNamespace]);
   const storeRef = useRef<MedicalHistoryStore | null>(null);
@@ -358,6 +359,7 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
                   field={store.presentMedication}
                   rows={3}
                   disabled={isDisabled}
+                    inputFormatters={[locationFormatter()]}
                 />
 
                 {/* Allergies */}
