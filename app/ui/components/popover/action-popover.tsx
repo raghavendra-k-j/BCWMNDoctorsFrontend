@@ -1,10 +1,10 @@
+import { cn } from "@/ui/utils/cn"
 import * as React from "react"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "./popover-view"
-import { cn } from "@/ui/utils/cn"
 
 type ActionPopoverContextType = { close: () => void }
 
@@ -29,7 +29,7 @@ export function ActionPopoverItem({ label, children, icon: Icon, onClick, disabl
     try {
       const res = onClick && onClick(e)
       if (res && typeof (res as any).then === "function") {
-        ;(res as Promise<any>).then(() => ctx?.close())
+        ; (res as Promise<any>).then(() => ctx?.close())
       } else {
         ctx?.close()
       }
@@ -44,13 +44,13 @@ export function ActionPopoverItem({ label, children, icon: Icon, onClick, disabl
       onClick={(e) => { e.stopPropagation(); handleClick(e); }}
       disabled={disabled}
       className={cn(
-        "flex w-full items-center gap-2 rounded-[var(--dropdown-border-radius)] px-[var(--dropdown-item-padding-x)] py-[var(--dropdown-item-padding-y)] text-left text-sm transition-colors hover:bg-[var(--dropdown-item-hover-bg)] focus:bg-[var(--dropdown-item-focus-bg)] focus:outline-none disabled:pointer-events-none disabled:opacity-50",
+        "flex w-full items-center gap-2 rounded-(--dropdown-border-radius) px-(--dropdown-item-padding-x) py-(--dropdown-item-padding-y) text-left text-sm transition-colors hover:bg-(--dropdown-item-hover-bg) focus:bg-(--dropdown-item-focus-bg) focus:outline-none disabled:pointer-events-none disabled:opacity-50",
         variant === "destructive" && "text-destructive",
         !disabled && "hover:cursor-pointer",
         className
       )}
     >
-  {Icon && <Icon className="size-4 flex-shrink-0" />}
+      {Icon && <Icon className="size-4 shrink-0" />}
       {children ? children : <span className="flex-1">{label}</span>}
     </button>
   )
@@ -100,5 +100,5 @@ export function ActionPopoverGroup({
 }
 
 export function ActionPopoverDivider({ className }: { className?: string }) {
-  return <div className={cn("h-px bg-[var(--color-border-default)] my-1 mx-1", className)} />
+  return <div className={cn("h-px bg-(--color-border-default) my-1 mx-1", className)} />
 }

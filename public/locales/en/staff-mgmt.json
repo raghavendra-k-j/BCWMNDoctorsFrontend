@@ -1,0 +1,69 @@
+{
+	"upsert_section_basic_info": "Basic Information",
+	"upsert_section_professional_info": "Professional Information",
+
+	"field_first_name_label": "First name",
+	"field_first_name_placeholder": "Enter first name",
+	"field_last_name_label": "Last name",
+	"field_last_name_placeholder": "Enter last name",
+	"field_username_label": "Username",
+	"field_username_placeholder": "Enter username",
+	"field_gender_label": "Gender",
+	"field_gender_placeholder": "Select gender",
+	"field_email_label": "Email",
+	"field_email_placeholder": "Enter email address",
+	"field_phone_label": "Phone",
+	"field_phone_placeholder": "Enter phone number",
+	"field_role_label": "Role",
+	"field_role_placeholder": "Select role",
+	"field_password_label": "Password",
+	"field_password_placeholder": "Create password",
+
+	"field_qualification_label": "Qualification",
+	"field_qualification_placeholder": "Enter qualification",
+	"field_speciality_label": "Speciality",
+	"field_speciality_placeholder": "Enter speciality",
+	"field_registration_no_label": "Registration Number",
+	"field_registration_no_placeholder": "Enter registration number",
+	"field_career_start_date_label": "Career Start Date",
+	"field_career_start_date_placeholder": "Select career start date",
+	"field_experience_label": "Experience",
+	"field_experience_placeholder": "Experience",
+
+	"field_profile_picture_label": "Profile Picture",
+	"field_profile_picture_upload_title": "Upload profile picture",
+	"field_profile_picture_upload_placeholder": "Drag and drop or click to browse",
+	"field_profile_picture_choose_file": "Choose File",
+	"field_profile_picture_remove": "Remove",
+
+	"field_registration_certificate_label": "Registration Certificate",
+	"field_registration_certificate_delete": "Delete Certificate",
+	"field_registration_certificate_change": "Change Certificate",
+	"field_registration_certificate_upload": "Click to upload registration certificate",
+	"field_registration_certificate_view_download": "View / Download Certificate",
+
+	"field_digital_signature_label": "Digital Signature",
+	"field_digital_signature_delete": "Delete Signature",
+	"field_digital_signature_change": "Change Signature",
+	"field_digital_signature_upload": "Drag and drop or click to upload signature",
+
+	"staff_create_loading_message": "Creating staff...",
+	"staff_create_success_message": "Staff created successfully",
+	"staff_updated_loading_message": "Updating staff details...",
+	"staff_updated_success_message": "Staff details updated successfully",
+
+	"profile_picture_upload_loading": "Uploading profile picture...",
+	"profile_picture_upload_success": "Profile picture uploaded successfully",
+	"profile_picture_upload_error": "Profile picture upload failed",
+
+	"certificate_upload_loading": "Uploading registration certificate...",
+	"certificate_upload_success": "Registration certificate uploaded successfully",
+	"certificate_upload_error": "Registration certificate upload failed",
+
+	"digital_signature_upload_loading": "Uploading digital signature...",
+	"digital_signature_upload_success": "Digital signature uploaded successfully",
+	"digital_signature_upload_error": "Digital signature upload failed",
+
+	"field_role_required": "Role is required",
+	"field_gender_required": "Gender is required"
+}

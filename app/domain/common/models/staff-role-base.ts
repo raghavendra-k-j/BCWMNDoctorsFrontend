@@ -5,19 +5,19 @@ import { StaffRoleType } from "./staff-role-type";
  * Base class to hold the minimal details about role of the staff user.
  */
 export class StaffRoleBase {
-    public readonly id: number;
+    public readonly roleId: string;
     public readonly type: StaffRoleType;
     public readonly name: string;
 
-    constructor({ id, type, name }: { id: number; type: StaffRoleType; name: string }) {
-        this.id = id;
+    constructor({ roleId, type, name }: { roleId: string; type: StaffRoleType; name: string; }) {
+        this.roleId = roleId;
         this.type = type;
         this.name = name;
     }
 
     static fromJson(json: JsonObject): StaffRoleBase {
         return new StaffRoleBase({
-            id: json.id,
+            roleId: json.roleId,
             type: StaffRoleType.fromValue(json.type),
             name: json.name
         });
@@ -25,7 +25,7 @@ export class StaffRoleBase {
 
     toJson(): JsonObject {
         return {
-            id: this.id,
+            roleId: this.roleId,
             name: this.name,
             type: this.type.value
         };

@@ -59,9 +59,8 @@ const StatCard = ({ title, value, icon: Icon, color = "blue", subtitle, onClick 
 
     return (
         <CardComponent
-            className={`p-4 rounded-lg border ${colorClasses[color as keyof typeof colorClasses]} bg-surface transition-all duration-200 ${
-                onClick ? 'cursor-pointer hover:shadow-md hover:scale-[1.02] hover:border-opacity-80' : ''
-            }`}
+            className={`p-4 rounded-lg border ${colorClasses[color as keyof typeof colorClasses]} bg-surface transition-all duration-200 ${onClick ? 'cursor-pointer hover:shadow-md hover:scale-[1.02] hover:border-opacity-80' : ''
+                }`}
             onClick={onClick}
         >
             <div className="flex items-center justify-between">
@@ -450,7 +449,7 @@ const TodaysSlotsCard = observer(() => {
 
 const ResponsiveTestCard = () => {
     return (
-        <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-6 rounded-lg border">
+        <div className="bg-linear-to-r from-purple-500 to-pink-500 text-white p-6 rounded-lg border">
             <div className="flex items-center justify-between">
                 <div>
                     <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
@@ -461,8 +460,8 @@ const ResponsiveTestCard = () => {
                         Test the dashboard across different screen sizes
                     </p>
                     <div className="flex gap-2">
-                        <Button 
-                            size="sm" 
+                        <Button
+                            size="sm"
                             variant="outline"
                             onClick={() => window.open(window.location.href + '?responsive=mobile', '_blank')}
                             className="text-purple-700 hover:text-purple-800"
@@ -470,8 +469,8 @@ const ResponsiveTestCard = () => {
                             <Smartphone className="w-4 h-4 mr-1" />
                             Mobile View
                         </Button>
-                        <Button 
-                            size="sm" 
+                        <Button
+                            size="sm"
                             variant="outline"
                             onClick={() => window.open(window.location.href + '?responsive=tablet', '_blank')}
                             className="text-purple-700 hover:text-purple-800"
@@ -498,15 +497,15 @@ const MonthlyReportsCard = observer(() => {
                     <BarChart3 className="w-5 h-5 text-purple-600" />
                     Monthly Performance
                 </h2>
-                <Button 
-                    variant="outline" 
-                    size="sm" 
+                <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => navigate('/admin/reports')}
                 >
                     View Reports
                 </Button>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 bg-emerald-50 rounded-lg border border-emerald-100">
                     <div className="flex items-center justify-between mb-2">
@@ -516,7 +515,7 @@ const MonthlyReportsCard = observer(() => {
                     <p className="text-2xl font-bold text-emerald-600">₹{store.monthlyStats.revenue.toLocaleString()}</p>
                     <p className="text-xs text-emerald-600">+12% from last month</p>
                 </div>
-                
+
                 <div className="p-4 bg-blue-50 rounded-lg border border-blue-100">
                     <div className="flex items-center justify-between mb-2">
                         <p className="text-sm font-medium text-blue-800">Patients Treated</p>
@@ -525,7 +524,7 @@ const MonthlyReportsCard = observer(() => {
                     <p className="text-2xl font-bold text-blue-600">{store.monthlyStats.patientsCount}</p>
                     <p className="text-xs text-blue-600">+8% from last month</p>
                 </div>
-                
+
                 <div className="p-4 bg-orange-50 rounded-lg border border-orange-100">
                     <div className="flex items-center justify-between mb-2">
                         <p className="text-sm font-medium text-orange-800">Avg. Session Duration</p>
@@ -534,7 +533,7 @@ const MonthlyReportsCard = observer(() => {
                     <p className="text-2xl font-bold text-orange-600">{store.monthlyStats.avgDuration} min</p>
                     <p className="text-xs text-orange-600">Optimal range</p>
                 </div>
-                
+
                 <div className="p-4 bg-purple-50 rounded-lg border border-purple-100">
                     <div className="flex items-center justify-between mb-2">
                         <p className="text-sm font-medium text-purple-800">Success Rate</p>
@@ -576,7 +575,7 @@ const DoctorDashboard = observer(() => {
     return (
         <div className="space-y-6">
             {/* Clean Welcome Banner with Gradient */}
-            <div className="bg-gradient-to-r from-primary-600 via-primary-700 to-primary-800 text-on-primary p-6 rounded-lg shadow-lg">
+            <div className="bg-linear-to-r from-primary-600 via-primary-700 to-primary-800 text-on-primary p-6 rounded-lg shadow-lg">
                 <div className="flex items-center gap-3">
                     <Stethoscope className="w-8 h-8 text-primary-200" />
                     <div>
@@ -703,7 +702,7 @@ const StaffDashboard = observer(() => {
     return (
         <div className="space-y-6">
             {/* Welcome Message */}
-            <div className="bg-gradient-to-r from-success-600 to-success-700 text-on-success p-6 rounded-lg">
+            <div className="bg-linear-to-r from-success-600 to-success-700 text-on-success p-6 rounded-lg">
                 <div className="flex items-center gap-3">
                     <UserCog className="w-8 h-8 text-success-200" />
                     <div>
@@ -852,7 +851,7 @@ const HospitalAdminDashboard = observer(() => {
     return (
         <div className="space-y-6">
             {/* Welcome Message */}
-            <div className="bg-gradient-to-r from-purple-600 to-purple-700 text-white p-6 rounded-lg">
+            <div className="bg-linear-to-r from-purple-600 to-purple-700 text-white p-6 rounded-lg">
                 <div className="flex items-center gap-3">
                     <Building2 className="w-8 h-8 text-purple-200" />
                     <div>

@@ -1,139 +1,130 @@
 import ReactDOM from "react-dom";
-import React, { useEffect, useState, useRef } from "react";
-import { Lock, Unlock } from "lucide-react";
-import { useNavigate } from "react-router";
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { Unlock } from "lucide-react";
+import { Button } from "@/ui/components/button/button";
+import { Input } from "@/ui/components/input/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/ui/components/card/card";
 
-function Page() {
-  const [showOverlay, setShowOverlay] = useState(false);
-  const [pin, setPin] = useState("");
-  const [error, setError] = useState("");
-  const inactivityTimer = useRef<NodeJS.Timeout | null>(null);
-  const navigate = useNavigate();
+const PIN = "1234";
+const AUTO_LOCK_MS = 60 * 60 * 1000;
 
-  const correctPin = "1234";
-  const AUTO_LOCK_TIME = 60 * 60 * 1000; // ⏱️ 1 hour
-
-  // Handle unlock manually
-  const handleUnlock = () => {
-    if (pin === correctPin) {
-      setShowOverlay(false);
-      setPin("");
-      setError("");
-      resetInactivityTimer(); // restart timer after unlock
-      window.onpopstate = null; // restore normal navigation
-    } else {
-      setError("Incorrect PIN. Please try again.");
-    }
-  };
-
-  // Reset inactivity timer on user activity
-  const resetInactivityTimer = () => {
-    if (inactivityTimer.current) clearTimeout(inactivityTimer.current);
-    inactivityTimer.current = setTimeout(() => {
-      setShowOverlay(true);
-    }, AUTO_LOCK_TIME);
-  };
-
-  // Watch for user activity
-  useEffect(() => {
-    const events = ["mousemove", "keydown", "click", "scroll"];
-    const handleActivity = () => resetInactivityTimer();
-
-    events.forEach((event) => window.addEventListener(event, handleActivity));
-    resetInactivityTimer();
-
-    return () => {
-      events.forEach((event) =>
-        window.removeEventListener(event, handleActivity)
-      );
-      if (inactivityTimer.current) clearTimeout(inactivityTimer.current);
-    };
-  }, []);
-
-  // Disable navigation when overlay is on
-  useEffect(() => {
-    if (showOverlay) {
-      // Prevent browser back/forward
-      const handlePopState = (event: PopStateEvent) => {
-        event.preventDefault();
-        window.history.pushState(null, "", window.location.href);
-      };
-
-      window.history.pushState(null, "", window.location.href);
-      window.addEventListener("popstate", handlePopState);
-
-      return () => {
-        window.removeEventListener("popstate", handlePopState);
-      };
-    }
-  }, [showOverlay]);
-
-  // Disable scroll behind overlay
-  useEffect(() => {
-    document.body.style.overflow = showOverlay ? "hidden" : "auto";
-  }, [showOverlay]);
-
+function LockButton({ onOpen }: { onOpen: () => void }) {
   return (
-    <div className="p-4">
-      {/* Unlock icon (only visible when overlay is off) */}
-      {!showOverlay && (
-        <button
-          onClick={() => setShowOverlay(true)}
-          className="p-3 rounded-full text-white transition"
-        >
-          <Unlock size={20} />
-        </button>
-      )}
-
-      {/* Overlay */}
-      {showOverlay &&
-        ReactDOM.createPortal(
-          <div
-            className="fixed top-0 left-0 w-screen h-screen z-[9999] flex flex-col items-center justify-center space-y-4 bg-cover bg-center"
-            style={{
-              backgroundImage:
-                "url('https://cdn.pixabay.com/photo/2017/08/04/05/49/newborn-2579144_1280.jpg')",
-            }}
-          >
-            <div className="backdrop-blur-md bg-black/50 p-8 rounded-2xl flex flex-col items-center space-y-4 shadow-lg">
-              <div className="w-[150px]">
-                <img src="/branding/logo.png" alt="Logo" />
-                <h1 className="text-white text-lg font-bold text-center">
-                  Aryamba
-                </h1>
-              </div>
-
-              <p className="text-white text-lg font-medium text-center">
-                Your app is locked. Enter PIN to unlock.
-              </p>
-
-              <input
-                type="password"
-                value={pin}
-                onChange={(e) => {
-                  setPin(e.target.value);
-                  setError("");
-                }}
-                maxLength={4}
-                className="w-40 text-center p-2 rounded bg-white outline-none border border-gray-300 focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter PIN"
-              />
-
-              {error && <p className="text-destructive text-sm">{error}</p>}
-
-              <button
-                type="button"
-                onClick={handleUnlock}
-                className="mt-2 px-4 py-2 text-white rounded transition"
-              >
-                Unlock App
-              </button>
-            </div>
-          </div>,
-          document.body
-        )}
-    </div>
+    <Button variant="ghost" size="icon" onClick={onOpen} aria-label="Open lock">
+      <Unlock />
+    </Button>
   );
 }
 
-export default Page;
+function LockOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setValue("");
+      setError("");
+      inputRef.current?.focus();
+    }
+  }, [isOpen]);
+
+  const handleUnlock = useCallback(() => {
+    if (value === PIN) {
+      onClose();
+      setValue("");
+      setError("");
+    } else {
+      setError("Incorrect PIN. Please try again.");
+    }
+  }, [value, onClose]);
+
+  const onKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (e) => {
+    if (e.key === "Enter") handleUnlock();
+  };
+
+  return isOpen
+    ? ReactDOM.createPortal(
+        <div className="fixed inset-0 z-50 bg-white/10 backdrop-blur-xl flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <Card className="w-full max-w-sm bg-surface/80 backdrop-blur-sm border border-white/10 shadow-lg">
+            <CardHeader className="text-center">
+              <div className="flex flex-col items-center space-y-2">
+                <img src="/branding/logo.png" alt="Aryamba logo" className="w-12 h-12" />
+                <CardTitle>Aryamba</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-secondary text-center">Your app is locked. Enter PIN to unlock.</p>
+              <Input
+                ref={inputRef as any}
+                type="password"
+                value={value}
+                onChange={(e) => {
+                  setValue(e.target.value);
+                  setError("");
+                }}
+                maxLength={4}
+                placeholder="PIN"
+                onKeyDown={onKeyDown}
+                className="text-center"
+                aria-label="Enter PIN"
+              />
+              {error && <p className="text-destructive text-sm text-center">{error}</p>}
+              <Button onClick={handleUnlock} className="w-full">
+                Unlock App
+              </Button>
+            </CardContent>
+          </Card>
+        </div>,
+        document.body
+      )
+    : null;
+}
+
+export default function LockScreen() {
+  const [open, setOpen] = useState(false);
+  const timer = useRef<NodeJS.Timeout | null>(null);
+
+  const resetTimer = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(true), AUTO_LOCK_MS);
+  }, []);
+
+  useEffect(() => {
+    const events = ["mousemove", "keydown", "click", "scroll"] as const;
+    const handler = () => resetTimer();
+    events.forEach((ev) => window.addEventListener(ev, handler));
+    resetTimer();
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+      events.forEach((ev) => window.removeEventListener(ev, handler));
+    };
+  }, [resetTimer]);
+
+  useEffect(() => {
+    if (open) {
+      const handlePopState = (e: PopStateEvent) => {
+        e.preventDefault();
+        window.history.pushState(null, "", window.location.href);
+      };
+      window.history.pushState(null, "", window.location.href);
+      window.addEventListener("popstate", handlePopState);
+      return () => window.removeEventListener("popstate", handlePopState);
+    }
+    return undefined;
+  }, [open]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "auto";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [open]);
+
+  return (
+    <div className="p-4">
+      {!open && <LockButton onOpen={() => setOpen(true)} />}
+      <LockOverlay isOpen={open} onClose={() => { setOpen(false); resetTimer(); }} />
+    </div>
+  );
+}

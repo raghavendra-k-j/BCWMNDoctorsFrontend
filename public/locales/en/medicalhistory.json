@@ -1,0 +1,36 @@
+{
+  "field_past_history_label": "Past History",
+  "field_past_history_placeholder": "Enter past history",
+  
+  "field_personal_history_label": "Personal History",
+  "field_personal_history_placeholder": "Enter personal history",
+  
+  "field_family_history_label": "Family History",
+  "field_family_history_placeholder": "Enter family history",
+  
+  "field_present_medication_label": "Present Medication",
+  "field_present_medication_placeholder": "Enter current medication",
+  
+  "field_allergies_label": "Allergies",
+  "field_allergies_placeholder": "Enter allergies",
+  
+  "field_surgical_history_label": "Surgical History",
+  "field_surgical_history_placeholder": "Enter surgical history",
+  
+  "field_mark_as_risk_label": "Mark as Risk",
+  
+  "load_error_message": "Failed to load medical history. Please refresh the page.",
+  "load_error_not_found_message": "Medical History Not Found",
+  "load_error_not_found_description": "Unable to load medical history data. Please try again.",
+  "load_error_unexpected": "An unexpected error occurred. Please refresh the page.",
+  
+  "submit_error_message": "Failed to save medical history. Please try again.",
+  "submit_error_missing_patient_id": "Patient ID is missing. Please reload the page.",
+  "submit_error_failed_message": "Update Failed",
+  "submit_error_failed_description": "Failed to update medical history. Please try again.",
+  
+  "submit_success_message": "Medical history saved successfully! 🎉",
+  
+  "risk_checkbox_error_empty_field": "Cannot mark as risk. Please enter {{field}} first."
+
+}

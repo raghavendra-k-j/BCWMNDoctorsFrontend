@@ -1,4 +1,4 @@
-import { FormCard, FormCardSection, FormSectionContent } from "@/features/shared/components/card/form-card";
+import { DetailPanelCard, DetailPanelHeader, DetailPanelTitle, DetailPanelContent } from "@/features/shared/components/card/detail-panel-card";
 import FormDataItem from "@/features/shared/components/form/form-data-item";
 import { canEditFacilitySettings } from "@/features/shared/permission/facilitymgmt";
 import { commonNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
@@ -13,10 +13,12 @@ export default function FacilitySettingsReadView() {
     return (
         <Observer>
             {() => (
-                <FormCard>
-                    <FormCardSection>
-                        <FormSectionContent className="p-6 lg:p-8">
-                            <div className="flex justify-between mb-8 pb-6">
+                <DetailPanelCard>
+                    <DetailPanelHeader>
+                        <DetailPanelTitle>{store.t('facility_settings_page_title', { ns: facilityMgmtNamespace })}</DetailPanelTitle>
+                    </DetailPanelHeader>
+                    <DetailPanelContent className="p-6 lg:p-8">
+                        <div className="flex justify-between mb-8 pb-6">
                                 <div>
                                     {store.facilityDetails.logoUrl ? (
                                         <img
@@ -87,9 +89,8 @@ export default function FacilitySettingsReadView() {
                                     }
                                 />
                             </div>
-                        </FormSectionContent>
-                    </FormCardSection>
-                </FormCard>
+                    </DetailPanelContent>
+                </DetailPanelCard>
             )}
         </Observer>
     );

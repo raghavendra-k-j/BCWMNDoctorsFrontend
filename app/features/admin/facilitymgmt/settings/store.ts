@@ -36,12 +36,10 @@ export type FacilitySettingsStoreProps = {
 //region Store
 export class FacilitySettingsStore {
 
-    // Input Properties
     sessionStore: SessionStore;
     t: TFunction;
 
-    // States
-    settingsViewMode: SettingsViewMode = SettingsViewMode.VIEW;
+    settingsViewMode: SettingsViewMode = SettingsViewMode.EDIT;
     initDataState: DataState<void> = DataState.init();
     _facilityDetails: FacilityDetails | null = null;
 

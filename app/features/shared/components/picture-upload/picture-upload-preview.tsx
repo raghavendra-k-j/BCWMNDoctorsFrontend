@@ -32,6 +32,8 @@ export type ImageUploadContainerProps = {
     className?: string;
     onFileSelected: (file: File) => void;
     render: ({ open, getInputProps }: { open: () => void; getInputProps: () => any }) => React.ReactNode;
+    accept?: Record<string, string[]>;
+    maxSize?: number;
 }
 
 export function ImageUploadContainer(props: ImageUploadContainerProps) {
@@ -44,6 +46,8 @@ export function ImageUploadContainer(props: ImageUploadContainerProps) {
         onDrop: onFileDrop,
         maxFiles: 1,
         multiple: false,
+        accept: props.accept,
+        maxSize: props.maxSize,
     });
     return props.render({ open, getInputProps });
 }

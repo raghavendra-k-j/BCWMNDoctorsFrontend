@@ -31,7 +31,7 @@ const DetailPanelHeader = React.forwardRef<HTMLDivElement, PanelCardProps>(
             <Comp
                 ref={ref}
                 className={cn(
-                    "flex flex-col rounded-t border-b border-default px-4 py-3 bg-neutral-50",
+                    "flex flex-col rounded-t border-b border-default px-4 py-3 bg-primary-50/20",
                     className
                 )}
                 {...props}
@@ -49,7 +49,7 @@ const DetailPanelTitle = React.forwardRef<HTMLHeadingElement, PanelCardProps>(
             <Comp
                 ref={ref}
                 className={cn(
-                    "text-base-p font-semibold leading-none tracking-tight text-strong",
+                    "text-base-p font-semibold leading-none tracking-tight text-strong text-primary",
                     className
                 )}
                 {...props}

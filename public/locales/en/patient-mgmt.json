@@ -122,6 +122,9 @@
 
   "patient_details_tab_overview": "Overview",
   "patient_details_tab_profile": "Profile",
+  "patient_details_tab_obstetric_history": "Obstetric History",
+  "patient_details_tab_medical_history": "Medical History",
+  "patient_details_tab_current_pregnancy": "Current Pregnancy",
 
   "patient_selector_title": "Select Patient",
   "patient_selector_search_placeholder": "Search patients...",

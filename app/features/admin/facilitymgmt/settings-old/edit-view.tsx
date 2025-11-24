@@ -2,18 +2,19 @@ import {
     AdminFixedContainer,
     AdminScrollableContainer
 } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import {
     AdminSubAppBar,
     AdminSubAppBarActions,
     AdminSubAppBarTitle
 } from "@/features/shared/components/admin-containers/admin-subappbar";
 import {
-    FormCard,
     FormCardSection,
     FormSectionContent,
     FormSectionHeader,
     FormSectionTitle
 } from "@/features/shared/components/card/form-card";
+import { DetailPanelCard, DetailPanelHeader, DetailPanelTitle, DetailPanelContent } from '@/features/shared/components/card/detail-panel-card';
 import {
     ImagePickerWithCropper,
     useImagePickerWithCropper
@@ -46,23 +47,27 @@ import {
 import {
     SettingsViewMode,
     useFacilitySettingsStore
-} from "./store";
+} from "../settings/store";
 
 
-export type FacilitySettingsEditViewProps = FacilitySettingsEditStoreProps & {}
+export type FacilitySettingsEditViewProps = Partial<FacilitySettingsEditStoreProps> & { editStore?: FacilitySettingsEditStore }
 
 
 export default function FacilitySettingsEditView(props: FacilitySettingsEditViewProps) {
     const parentStore = useFacilitySettingsStore();
     const { t } = useTranslation([facilityMgmtNamespace, commonNamespace]);
     
-    const storeRef = useRef<FacilitySettingsEditStore | null>(null);
+    const storeRef = useRef<FacilitySettingsEditStore | null>(props.editStore ?? null);
     
     if (!storeRef.current) {
-        storeRef.current = new FacilitySettingsEditStore({ ...props });
+        storeRef.current = new FacilitySettingsEditStore({ parentStore, t });
     }
     
     const store = storeRef.current;
+
+    if (!parentStore._facilityDetails) {
+        return (<AdminPageLoader />);
+    }
 
     useEffect(() => {
         if (store.initDataLoadState.isInit) {
@@ -95,27 +100,18 @@ export default function FacilitySettingsEditView(props: FacilitySettingsEditView
                         >
                             {t('action_cancel', { ns: commonNamespace })}
                         </Button>
-                        
-                        <Observer>
-                            {() => (
-                                <Button
-                                    size="sm"
-                                    loading={store.saveState.isLoading}
-                                    onClick={handleSaveClick}
-                                >
-                                    {t('action_save_changes', { ns: commonNamespace })}
-                                </Button>
-                            )}
-                        </Observer>
                     </AdminSubAppBarActions>
                 </AdminSubAppBar>
 
-                <AdminScrollableContainer>
-                    <Observer>
-                        {() => (
-                            <FormCard>
-                                <FormCardSection>
-                                    <FormSectionContent className="p-6 lg:p-8">
+                <Observer>
+                    {() => (
+                        <DetailPanelCard>
+                                <DetailPanelHeader>
+                                    <DetailPanelTitle>{t('edit_facility_page_title', { ns: facilityMgmtNamespace })}</DetailPanelTitle>
+                                </DetailPanelHeader>
+                                <DetailPanelContent>
+                                    <FormCardSection>
+                                        <FormSectionContent className="p-6 lg:p-8">
                                         <div className="flex gap-6 items-start">
                                             
                                             <div>
@@ -150,10 +146,10 @@ export default function FacilitySettingsEditView(props: FacilitySettingsEditView
                                         <AddressFields store={store} t={t} />
                                     </FormSectionContent>
                                 </FormCardSection>
-                            </FormCard>
+                        </DetailPanelContent>
+                    </DetailPanelCard>
                         )}
                     </Observer>
-                </AdminScrollableContainer>
                 
             </AdminFixedContainer>
         </FacilitySettingsEditContext.Provider>
@@ -273,7 +269,7 @@ function LogoUploadContent({
         }
     }, [open]);
 
-    const logoUrl = serverFileUrlSafe(parentStore._facilityDetails.logoUrl);
+    const logoUrl = serverFileUrlSafe(parentStore._facilityDetails?.logoUrl || "");
     const facilityName = parentStore._facilityDetails?.name || "Facility Logo";
     const hasLogo = !!parentStore._facilityDetails?.logoUrl;
 

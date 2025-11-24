@@ -2,9 +2,11 @@ import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared
 import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { commonNamespace, staffManagementNamespace, staffMgmtNamespace } from '@/i18n/namespaces';
 import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
+import { useTranslation } from 'react-i18next';
 import { useStaffDetailsStore } from "../details/context";
 import { StaffUpsertStore } from "../upsert/store";
 import { StaffUpsertForm } from "../upsert/view";
@@ -14,6 +16,7 @@ export function StaffProfileEditView() {
   const staffDetailsStore = useStaffDetailsStore();
   const upsertStoreRef = useRef<StaffUpsertStore | null>(null);
 
+  const { t } = useTranslation([staffMgmtNamespace, staffManagementNamespace, commonNamespace]);
   if (!upsertStoreRef.current) {
     upsertStoreRef.current = new StaffUpsertStore({
       staffDetails: staffDetailsStore.staffDetails,
@@ -24,6 +27,7 @@ export function StaffProfileEditView() {
       onStaffDetailsLoaded: (staffDetails) => {
         staffDetailsStore.updateStaffDetails(staffDetails);
       }
+      , t
     });
   }
   const upsertStore = upsertStoreRef.current;
@@ -45,7 +49,6 @@ export function StaffProfileEditView() {
 
             <AdminSubAppBarActions>
               <Button
-                size="sm"
                 variant="outline"
                 onClick={() => staffDetailsStore.enterViewMode()}
               >
@@ -54,7 +57,6 @@ export function StaffProfileEditView() {
               <Observer>
                 {() => (<Button
                   loading={upsertStore.saveState.isLoading}
-                  size="sm"
                   onClick={() => upsertStore.saveStaffDetails()}
                 >
                   Save

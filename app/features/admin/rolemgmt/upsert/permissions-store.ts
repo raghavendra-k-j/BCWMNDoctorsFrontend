@@ -60,9 +60,9 @@ export class PermissionsStore {
         this.permissionById.clear();
 
         for (const group of groups) {
-            this.groupsById.set(group.id, group);
+            this.groupsById.set(group.permissionGroupId, group);
             for (const permission of group.permissions) {
-                this.permissionById.set(permission.id, permission);
+                this.permissionById.set(permission.permissionId, permission);
             }
         }
     }
@@ -132,7 +132,7 @@ export class PermissionsStore {
 
         let selectedCount = 0;
         for (const permission of group.permissions) {
-            if (this.selectedPermissionIds.has(permission.id)) {
+            if (this.selectedPermissionIds.has(permission.permissionId)) {
                 selectedCount++;
             }
         }
@@ -161,14 +161,14 @@ export class PermissionsStore {
 
         if (state.isTrue) {
             for (const permission of group.permissions) {
-                if (this.selectedPermissionIds.has(permission.id)) {
-                    this.handleUncheck(permission.id);
+                if (this.selectedPermissionIds.has(permission.permissionId)) {
+                    this.handleUncheck(permission.permissionId);
                 }
             }
         } else {
             for (const permission of group.permissions) {
-                if (!this.selectedPermissionIds.has(permission.id)) {
-                    this.handleCheck(permission.id);
+                if (!this.selectedPermissionIds.has(permission.permissionId)) {
+                    this.handleCheck(permission.permissionId);
                 }
             }
         }
@@ -287,10 +287,10 @@ export class PermissionsStore {
         const dependentPermissions = this.getPermissionsThatDependOn(permissionId);
 
         for (const dependent of dependentPermissions) {
-            if (this.selectedPermissionIds.has(dependent.id)) {
-                this.removeDependentPermissions(dependent.id);
-                this.selectedPermissionIds.delete(dependent.id);
-                this.removeImplicitPermissions(dependent.id);
+            if (this.selectedPermissionIds.has(dependent.permissionId)) {
+                this.removeDependentPermissions(dependent.permissionId);
+                this.selectedPermissionIds.delete(dependent.permissionId);
+                this.removeImplicitPermissions(dependent.permissionId);
             }
         }
     }
@@ -302,10 +302,10 @@ export class PermissionsStore {
         const collectAffected = (id: string) => {
             const dependents = this.getPermissionsThatDependOn(id);
             for (const dependent of dependents) {
-                if (this.selectedPermissionIds.has(dependent.id) && !visited.has(dependent.id)) {
-                    visited.add(dependent.id);
+                if (this.selectedPermissionIds.has(dependent.permissionId) && !visited.has(dependent.permissionId)) {
+                    visited.add(dependent.permissionId);
                     affected.push(dependent);
-                    collectAffected(dependent.id);
+                    collectAffected(dependent.permissionId);
                 }
             }
         };

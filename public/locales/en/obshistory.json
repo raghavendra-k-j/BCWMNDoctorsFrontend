@@ -1,0 +1,99 @@
+{
+  "obstetric_summary_title": "Obstetric Summary",
+  "obstetric_history_title": "Obstetric History",
+  
+  "field_gravida_label": "Gravida",
+  "field_gravida_placeholder": "0",
+  
+  "field_para_label": "Para",
+  "field_para_placeholder": "0",
+  
+  "field_full_term_label": "Full-term",
+  "field_full_term_placeholder": "0",
+  
+  "field_preterm_birth_label": "Pre-term Birth",
+  "field_preterm_birth_placeholder": "0",
+  
+  "field_miscarriages_label": "Miscarriages",
+  "field_miscarriages_placeholder": "0",
+  
+  "field_abortions_label": "Abortions",
+  "field_abortions_placeholder": "0",
+  
+  "field_living_children_label": "Living Children",
+  "field_living_children_placeholder": "0",
+  
+  "field_pregnancy_no_label": "Pregnancy No",
+  "field_pregnancy_no_placeholder": "Pregnancy No",
+  
+  "field_year_label": "Year",
+  "field_year_placeholder": "Year",
+  
+  "field_outcome_label": "Outcome",
+  "field_outcome_placeholder": "Outcome",
+  
+  "field_gestational_age_label": "Gestational Age",
+  "field_gestational_age_placeholder": "Gestational Age",
+  
+  "field_delivery_mode_label": "Delivery Mode",
+  "field_delivery_mode_placeholder": "Delivery Mode",
+  
+  "field_baby_gender_label": "Baby Gender",
+  "field_baby_gender_placeholder": "Baby Gender",
+  
+  "field_baby_weight_label": "Baby Weight (Grams)",
+  "field_baby_weight_placeholder": "Baby Weight",
+  
+  "field_risks_label": "Risks",
+  "field_risks_placeholder": "Risks",
+  
+  "field_remarks_label": "Remarks",
+  "field_remarks_placeholder": "Remarks",
+  
+  "table_header_pregnancy_no": "Pregnancy No",
+  "table_header_year": "Year",
+  "table_header_outcome": "Outcome",
+  "table_header_gest_age": "Gest Age",
+  "table_header_delivery_mode": "Delivery Mode",
+  "table_header_baby_gender": "Baby Gender",
+  "table_header_baby_weight": "Baby Weight (Grams)",
+  "table_header_risks": "Risks",
+  "table_header_remarks": "Remarks",
+  
+  "button_save": "Save",
+  "button_saving": "Saving...",
+  "button_add": "Add",
+  "button_adding": "Adding...",
+  "button_cancel": "Cancel",
+  "button_close": "Close",
+  "button_retry": "Retry",
+  
+  "modal_add_title": "Add Obstetric History",
+  "modal_view_title_risks": "Risks - Pregnancy {{pregnancyNo}}",
+  "modal_view_title_remarks": "Remarks - Pregnancy {{pregnancyNo}}",
+  
+  "dialog_unsaved_changes_title": "Unsaved Changes",
+  "dialog_unsaved_changes_description": "You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost.",
+  "dialog_unsaved_changes_confirm": "Discard Changes",
+  "dialog_unsaved_changes_cancel": "Stay on Page",
+  
+  "dialog_unsaved_modal_changes_title": "Unsaved Changes",
+  "dialog_unsaved_modal_changes_description": "You have unsaved changes in this form. Are you sure you want to cancel? Your changes will be lost.",
+  "dialog_unsaved_modal_changes_confirm": "Discard Changes",
+  "dialog_unsaved_modal_changes_cancel": "Stay on Page",
+  
+  "empty_state_description": "No obstetric history records found. Click 'Add' to create a new record.",
+  "empty_view_risks": "No risks",
+  "empty_view_remarks": "No remarks",
+  
+  "load_error_title": "Failed to load obstetric history",
+  "load_error_unknown": "An unknown error occurred",
+  
+  "success_summary_saved": "Obstetric summary saved successfully!",
+  "success_history_added": "Obstetric history added successfully!",
+  
+  "error_patient_id_missing": "Patient ID is missing. Please reload.",
+  "error_save_summary_failed": "Failed to save obstetric summary. Please try again.",
+  "error_add_history_failed": "Failed to add obstetric history. Please try again.",
+  "error_load_history_failed": "Failed to load obstetric history. Please try again."
+}

@@ -110,7 +110,7 @@ export default function RolesListPage() {
                             const role = store.deactivatingRole;
                             return (<DeactivateDialog
                                 title="Deactivate Role"
-                                onConfirm={(reason) => store.deactivateRole(role.id, reason)}
+                                onConfirm={(reason) => store.deactivateRole(role.roleId, reason)}
                                 onCancel={() => store.closeDeactivateRoleModal()}
                                 successMessage="Role deactivated successfully."
                                 onSuccess={() => {
@@ -185,7 +185,7 @@ function RolesTable() {
                             ...(canEditRole(store.currentActor) ? [{
                                 label: t('action_edit', { ns: commonNamespace }),
                                 icon: Edit,
-                                onClick: () => store.openRoleUpsertModal({ roleId: role.id, })
+                                onClick: () => store.openRoleUpsertModal({ roleId: role.roleId, })
                             }] : []),
                             ...(role.isActive && canDeactivateRole(store.currentActor) ? [
                                 {
@@ -214,7 +214,7 @@ function RolesTable() {
                 isLoaded={() => store.rolesListState.isLoaded}
                 getError={() => store.rolesListState.error}
                 getData={() => store.rolesList}
-                onRowClick={(role: RoleListItem) => store.openRoleUpsertModal({ roleId: role.id })}
+                onRowClick={(role: RoleListItem) => store.openRoleUpsertModal({ roleId: role.roleId })}
                 errorRenderFn={(error) => {
                     const appError = toAppError(error);
                     return (

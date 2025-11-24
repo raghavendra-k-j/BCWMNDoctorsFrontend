@@ -71,11 +71,11 @@ export function buildNotNullValidator<T>(message: string) {
 }
 
 
-export function buildPasswordValidator({ required: isRequired = () => true }: { required?: () => boolean } = {}) {
+export function buildPasswordValidator({ label = "Password", required: isRequired = () => true }: { label?: string; required?: () => boolean } = {}) {
     return composeRules<string>([
-        isRequired() ? required('Password is required') : () => null,
-        min(PASSWORD_MIN_LENGTH, `Password must be at least {{min}} characters`),
-        max(PASSWORD_MAX_LENGTH, `Password must be at most {{max}} characters`)
+        isRequired() ? required(`${label} is required`) : () => null,
+        min(PASSWORD_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+        max(PASSWORD_MAX_LENGTH, `${label} must be at most {{max}} characters`)
     ]);
 }
 

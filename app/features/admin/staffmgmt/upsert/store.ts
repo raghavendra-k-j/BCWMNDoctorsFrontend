@@ -1,573 +1,232 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_MAX_SIZE_IN_BYTES ,MEDICAL_CERT_ALLOWED_EXTENSIONS,
-    MEDICAL_CERT_MAX_SIZE,
-    SIGNATURE_ALLOWED_EXTENSIONS,
-    SIGNATURE_MAX_SIZE} from "@/domain/common/const/staff-const";
-import { Gender } from "@/domain/common/models/gender";
+import { MEDICAL_CERT_ALLOWED_EXTENSIONS, MEDICAL_CERT_ALLOWED_FILE_TYPES, MEDICAL_CERT_MAX_SIZE, PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_ALLOWED_FILE_TYPES, PROFILE_PICTURE_MAX_SIZE_IN_BYTES, SIGNATURE_ALLOWED_EXTENSIONS, SIGNATURE_ALLOWED_FILE_TYPES, SIGNATURE_MAX_SIZE } from "@/domain/common/const/staff-const";
 import type { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import type { LookupRolesReq } from "@/domain/usermgmt/models/role-mgmt-models";
 import type { StaffDetails } from "@/domain/usermgmt/models/staff-details";
-import type { UploadStaffPictureReq ,  UploadStaffSignatureReq } from "@/domain/usermgmt/models/upsert-staff-media";
-import { type StaffUpsertReq } from "@/domain/usermgmt/models/upsert-user-models";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import { getStaffDetailsById, uploadStaffProfilePicture, upsertStaff ,  uploadStaffDigitalSignature,} from "@/domain/usermgmt/services/staffs-service";
-import { buildEmailValidator, buildNamePartValidator, buildNotNullValidator, buildPasswordValidator, buildPhoneValidator } from "@/domain/validation/common-validations";
-import { buildCareerStartDateValidator, buildQualificationValidator, buildRegistrationNoValidator, buildUsernameValidator } from "@/domain/validation/staff-validations";
-import { serverFileUrl } from "@/infra/api/server-file";
-import { toast } from "@/ui/components/toast";
-import { FieldState } from "@/ui/forms/field-state";
-import { FieldsController } from "@/ui/forms/fields-controller";
+import type { TFunction } from 'i18next';
+import { staffManagementNamespace, commonNamespace } from '@/i18n/namespaces';
+import { getStaffDetailsById, uploadStaffProfilePicture, uploadStaffRegistrationCertificate, uploadStaffDigitalSignature, upsertStaff } from "@/domain/usermgmt/services/staffs-service";
+import { toast, type ToastId } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
-import { computed, makeObservable, observable, reaction, runInAction } from "mobx";
+import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import { StaffFormStore } from "./form-store";
 
-//#region Context and Hook
+//region Context and Hook
 export const StaffUpsertContext = createContext<StaffUpsertStore | null>(null);
 export const useStaffUpsertStore = () => {
     const store = useContext(StaffUpsertContext);
-    if (!store) {
-        throw new Error("useStaffUpsertStore must be used within a StaffUpsertContext.Provider");
-    }
+    if (!store) throw new Error("useStaffUpsertStore must be used within a StaffUpsertContext.Provider");
     return store;
 };
-//#endregion
+//endregion
 
 
-//#region Types
+//region Types
 export type StaffUpsertStoreParams = {
     staffDetails: StaffDetails | null;
     onSave: (staffDetails: StaffDetails) => void;
     onStaffDetailsLoaded?: (staffDetails: StaffDetails) => void;
+    t: TFunction;
 };
-//#endregion
+//endregion
 
-
-//#region Store
 export class StaffUpsertStore {
 
-    // Initial Data
-    staffDetails: StaffDetails | null;
+    _staffDetails: StaffDetails | null;
     onSave: (staffDetails: StaffDetails) => void;
     onStaffDetailsLoaded?: (staffDetails: StaffDetails) => void;
+    isUpdate: boolean;
+    t!: TFunction;
 
-    // Form Fields - Common
-    form = new FieldsController();
-    firstName!: FieldState<string>;
-    lastName!: FieldState<string>;
-    username!: FieldState<string>;
-    gender!: FieldState<Gender | null>;
-    phone!: FieldState<string>;
-    email!: FieldState<string>;
-    role!: FieldState<StaffRoleBase | null>;
-    password!: FieldState<string>;
-    showProfilePicture!: FieldState<boolean>;
 
-    // Doctor Specific Fields
-    doctorQualification!: FieldState<string>;
-    doctorSpeciality!: FieldState<string>;
-    doctorRegistrationNo!: FieldState<string>;
-    doctorCareerStartDate!: FieldState<Date | null>;
-    doctorYearsOfExperience!: FieldState<string>;
+    // Form Store
+    formStore: StaffFormStore;
 
     // Data States
-    isUpdate: boolean;
-    saveState: DataState<void> = DataState.init();
     initDataLoadState: DataState<void> = DataState.init();
+    saveState: DataState<void> = DataState.init();
+
+    // Upload States
     profilePictureUploadState: DataState<void> = DataState.init();
-    regCertUploadState: DataState<void> = DataState.init();
-    signatureUploadState: DataState<void> = DataState.init();
-    roles: Array<StaffRoleBase> = [];
+    registrationCertificateUploadState: DataState<void> = DataState.init();
+    digitalSignatureUploadState: DataState<void> = DataState.init();
 
-    selectedProfilePicture: File | null = null;
-    isProfilePictureRemoved: boolean = false;
+    // Roles
+    roles: StaffRoleBase[] = [];
 
-     // Medical Certificate
-    selectedMedicalCertificate: File | null = null;
-    isMedicalCertificateRemoved: boolean = false;
-
-    // Digital Signature
-    selectedDigitalSignature: File | null = null;
-    isDigitalSignatureRemoved: boolean = false;
-  
-
-
-    constructor({ staffDetails, onSave, onStaffDetailsLoaded }: StaffUpsertStoreParams) {
-        this.staffDetails = staffDetails;
+    constructor({ staffDetails, onSave, onStaffDetailsLoaded, t }: StaffUpsertStoreParams) {
+        // Input Properties
+        this._staffDetails = staffDetails;
         this.onSave = onSave;
         this.onStaffDetailsLoaded = onStaffDetailsLoaded;
-        this.isUpdate = staffDetails !== null;
+
+        this.isUpdate = !!staffDetails;
+        this.t = t;
+        this.formStore = new StaffFormStore({ parentStore: this });
 
         makeObservable(this, {
-            // Data States
+            _staffDetails: observable.ref,
             initDataLoadState: observable.ref,
             saveState: observable.ref,
             profilePictureUploadState: observable.ref,
-            regCertUploadState: observable.ref,
-            signatureUploadState: observable.ref,
-
-            // Profile Picture
-            selectedProfilePicture: observable.ref,
-            isProfilePictureRemoved: observable,
-
-  // Medical Certificate
-            selectedMedicalCertificate: observable.ref,
-            isMedicalCertificateRemoved: observable,
-
-            // Digital Signature
-            selectedDigitalSignature: observable.ref,
-            isDigitalSignatureRemoved: observable,
-            // Computed
-            isDoctorRoleSelected: computed,
-              currentMedicalCertificate: computed,
-            currentDigitalSignature: computed,
-            hasMedicalCertificate: computed,
-            hasDigitalSignature: computed,
+            registrationCertificateUploadState: observable.ref,
+            digitalSignatureUploadState: observable.ref,
         });
-
-        this.initFields();
     }
 
 
-    // region Form Fields Setup
-    private initFields() {
-        // Common Fields
-        this.firstName = this.form.field<string>("firstName", "", {
-            validator: buildNamePartValidator("First name", { required: () => true }),
-        });
-
-        this.lastName = this.form.field<string>("lastName", "", {
-            validator: buildNamePartValidator("Last name", { required: () => false }),
-        });
-
-        this.username = this.form.field<string>("username", "", {
-            validator: buildUsernameValidator(),
-        });
-        this.username.setDisabled(this.isUpdate);
-
-        this.gender = this.form.field<Gender | null>("gender", null, {
-            validator: buildNotNullValidator("Gender is required"),
-        });
-
-        this.email = this.form.field<string>("email", "", {
-            validator: buildEmailValidator({ required: () => true }),
-        });
-
-        this.phone = this.form.field<string>("phone", "", {
-            validator: buildPhoneValidator({ required: () => false }),
-        });
-
-        this.role = this.form.field<StaffRoleBase | null>("role", null, {
-            validator: buildNotNullValidator("Role is required"),
-        });
-        this.role.setDisabled(this.isUpdate);
-
-        this.password = this.form.field<string>("password", "", {
-            validator: buildPasswordValidator({ required: () => !this.isUpdate }),
-        });
-
-        this.showProfilePicture = this.form.field<boolean>("showProfilePicture", true, {});
-
-        // Doctor Specific Fields
-        this.doctorQualification = this.form.field<string>("doctorQualification", "", {
-            validator: buildQualificationValidator(),
-        });
-        this.doctorSpeciality = this.form.field<string>("doctorSpeciality", "", {
-            validator: buildQualificationValidator(),
-        });
-        this.doctorRegistrationNo = this.form.field<string>("doctorRegistrationNumber", "", {
-            validator: buildRegistrationNoValidator(),
-        });
-        this.doctorCareerStartDate = this.form.field<Date | null>("doctorCareerStartDate", null as Date | null, {
-            validator: buildCareerStartDateValidator(this.isUpdate, this.staffDetails?.doctorDetails?.careerStartDate || null),
-        });
-        this.doctorYearsOfExperience = this.form.field<string>("doctorYearsOfExperience", "", {});
-
-        // Setup Reactions for the role
-        reaction(() => this.role.value, (role) => {
-            this.form.setFieldsActiveState([
-                "doctorQualification",
-                "doctorSpeciality",
-                "doctorRegistrationNumber",
-                "doctorCareerStartDate",
-            ], role?.type.isDoctor || false);
-        });
-
-    }
+    //region Common Getters
+    get staffDetails(): StaffDetails { return this._staffDetails!; }
 
     get hasUnsavedChanges(): boolean {
-        if (this.saveState.isSuccess) {
-            return false;
-        }
-        const formHasChanges = this.form.hasChanges;
-        logger.info(`Checking unsaved changes: formHasChanges=${formHasChanges}`);
-        return formHasChanges;
-    }
-
-    private populateFormFields(staffDetails: StaffDetails) {
-        // Common Fields
-        this.firstName.set(staffDetails.firstName);
-        this.lastName.set(staffDetails.lastName || "");
-        this.username.set(staffDetails.username);
-        this.email.set(staffDetails.email);
-        this.phone.set(staffDetails.phone || "");
-        this.gender.set(staffDetails.gender);
-        const role = this.roles.find(r => r.id === staffDetails.role.id);
-        this.role.set(role || null);
-
-        // Doctor Specific Fields
-        const doctorDetails = staffDetails.doctorDetails;
-        if (doctorDetails) {
-            this.doctorQualification.set(doctorDetails.qualification || "");
-            this.doctorSpeciality.set(doctorDetails.speciality || "");
-            this.doctorRegistrationNo.set(doctorDetails.registrationNo || "");
-            this.doctorCareerStartDate.set(doctorDetails.careerStartDate);
-        }
-
-        this.form.captureInitialState();
-    }
-    // endregion
-
-
-    //region UI Getters
-    get isDoctorRoleSelected(): boolean {
-        return this.role.value?.type.isDoctor || false;
+        return !this.saveState.isSuccess && this.formStore.form.hasChanges;
     }
     //endregion
 
+    get isDoctorRoleSelected(): boolean { return !!this.formStore?.role?.value?.type?.isDoctor; }
 
-
-
-
-
-    //region Init Data Load
     async loadInitData() {
         try {
-            runInAction(() => {
-                this.initDataLoadState = DataState.loading();
-            });
-
-            // Load all the roles
-            const rolesLookUpReq: LookupRolesReq = {
-                searchQuery: null,
-                isActive: null,
-                types: [],
-            };
-            const rolesLookUpRes = (await lookupRoles(rolesLookUpReq)).getOrThrow();
-
-            // Load Staff Details if in Edit Mode
-            let staffDetails: StaffDetails | null = null;
+            runInAction(() => this.initDataLoadState = DataState.loading());
+            const lookupReq: LookupRolesReq = { searchQuery: null, isActive: null, roleTypes: [] };
+            const roles = (await lookupRoles(lookupReq)).getOrThrow();
+            let details: StaffDetails | null = null;
             if (this.isUpdate) {
-                staffDetails = (await getStaffDetailsById(this.staffDetails!.staffId)).getOrThrow();
+                details = (await getStaffDetailsById(this._staffDetails!.staffId)).getOrThrow();
             }
-
-            // Update the Initial Data
-            this.roles = rolesLookUpRes;
-            this.staffDetails = staffDetails;
-            this.onStaffDetailsLoaded?.(staffDetails!);
-            if (this.isUpdate) {
-                this.populateFormFields(this.staffDetails!);
-            }
-
-            // Mark Data Load as Successful
-            runInAction(() => { this.initDataLoadState = DataState.data(undefined); });
+            runInAction(() => { this.roles = roles; this._staffDetails = details; this.onStaffDetailsLoaded?.(details!); });
+            if (details) this.formStore.populateForm(details);
+            runInAction(() => this.initDataLoadState = DataState.data(undefined));
         }
-        catch (error) {
-            logger.error("Error loading staff upsert init data", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.initDataLoadState = DataState.error(appError);
-            });
+        catch (err) {
+            logger.error("Error loading staff data", err);
+            const appErr = toAppError(err);
+            runInAction(() => this.initDataLoadState = DataState.error(appErr));
         }
     }
-    //endregion
 
-
-
-    //#region Save Staff Details
     async saveStaffDetails(): Promise<StaffId | null> {
-        if (!this.form.validateForm()) {
-            toast.error("Please fix the errors in the form");
-            return null;
-        }
-        let toastId = toast.loading(this.isUpdate ? "Updating staff details..." : "Creating staff...");
+        let toastId: ToastId | undefined;
         try {
+            // Validate Form
+            if (!this.formStore.form.validateForm()) {
+                toastId = toast.error(this.t("form_validation_failed_message", { ns: commonNamespace }));
+                return null;
+            }
+            const staffId = this.isUpdate ? this._staffDetails!.staffId : null;
+            toastId = toast.loading(this.isUpdate ? this.t('staff_updated_loading_message', { ns: staffManagementNamespace }) : this.t('staff_create_loading_message', { ns: staffManagementNamespace }));
             runInAction(() => {
-                this.saveState = DataState.loading();
+                return this.saveState = DataState.loading();
             });
-            let staffDetails = (await upsertStaff(this.buildUpsertReq())).getOrThrow();
-            let message: string;
-            if (this.isUpdate) {
-                message = "Staff details updated successfully";
-            }
-            else {
-                message = "Staff created successfully";
-            }
-            toastId = toast.success(message, { id: toastId });
-            await new Promise(resolve => setTimeout(resolve, 500));
-            if (this.needProfileUpdate) {
-                let pictureMessage = this.isProfilePictureRemoved ? "Removing profile picture..." : "Uploading profile picture...";
-                toast.loading(pictureMessage, { id: toastId });
-                const req: UploadStaffPictureReq = {
-                    staffId: staffDetails.id,
-                    file: this.isProfilePictureRemoved ? null : this.selectedProfilePicture,
-                };
-                staffDetails = (await uploadStaffProfilePicture(req)).getOrThrow();
-                pictureMessage = this.isProfilePictureRemoved ? "Profile picture removed successfully" : "Profile picture uploaded successfully";
-                toastId = toast.success(pictureMessage, { id: toastId });
-                await new Promise(resolve => setTimeout(resolve, 500));
-            }
-
-// Upload Medical Certificate (only for doctors)
-            if (this.isDoctorRoleSelected && this.needMedicalCertificateUpdate) {
-                const certMessage = this.isMedicalCertificateRemoved ? "Removing medical certificate..." : "Uploading medical certificate...";
-                toast.loading(certMessage, { id: toastId });
-                
-                // TODO: Call your API service to upload medical certificate
-                // Example:
-                // const certReq = {
-                //     staffId: staffDetails.id,
-                //     file: this.isMedicalCertificateRemoved ? null : this.selectedMedicalCertificate,
-                // };
-                // staffDetails = (await uploadMedicalCertificate(certReq)).getOrThrow();
-                
-                const certSuccessMessage = this.isMedicalCertificateRemoved ? "Medical certificate removed successfully" : "Medical certificate uploaded successfully";
-                toastId = toast.success(certSuccessMessage, { id: toastId });
-                await new Promise(resolve => setTimeout(resolve, 500));
-            }
-
-          
-// Upload Digital Signature (only for doctors)
-if (this.isDoctorRoleSelected && this.needDigitalSignatureUpdate) {
-    const signMessage = this.isDigitalSignatureRemoved ? "Removing digital signature..." : "Uploading digital signature...";
-    toast.loading(signMessage, { id: toastId });
-    
-    const signReq: UploadStaffSignatureReq = {
-        staffId: staffDetails.id,
-        file: this.isDigitalSignatureRemoved ? null : this.selectedDigitalSignature,
-    };
-    staffDetails = (await uploadStaffDigitalSignature(signReq)).getOrThrow();
-    
-    const signSuccessMessage = this.isDigitalSignatureRemoved ? "Digital signature removed successfully" : "Digital signature uploaded successfully";
-    toastId = toast.success(signSuccessMessage, { id: toastId });
-    await new Promise(resolve => setTimeout(resolve, 500));
-}
-
-
-
-
+            let staffDetails = (await upsertStaff(staffId, this.formStore.getUpsertRequest())).getOrThrow();
+            toastId = toast.success(this.isUpdate ? this.t('staff_updated_success_message', { ns: staffManagementNamespace }) : this.t('staff_create_success_message', { ns: staffManagementNamespace }), { id: toastId });
             runInAction(() => {
-                this.saveState = DataState.data(undefined);
+                return this.saveState = DataState.data(undefined);
             });
-
             this.onSave(staffDetails);
-            return staffDetails.id;
+            return staffDetails.staffId;
         }
-        catch (error) {
-            logger.error("Error saving staff details", error);
-            const appError = toAppError(error);
-            toast.error(appError.message, {
-                description: appError.description,
-                id: toastId,
-            });
-            runInAction(() => {
-                this.saveState = DataState.error(appError);
-            });
+        catch (err) {
+            logger.error("Error saving staff", err);
+            const appErr = toAppError(err);
+            runInAction(() => this.saveState = DataState.error(appErr));
+            toast.error(appErr.message, { description: appErr.description, id: toastId });
             return null;
         }
     }
-
-
-    buildUpsertReq(): StaffUpsertReq {
-        return {
-            staffId: this.isUpdate ? this.staffDetails!.staffId : null,
-            firstName: this.firstName.value,
-            lastName: this.lastName.value,
-            username: this.username.value,
-            email: this.email.value,
-            phone: this.phone.value,
-            gender: this.gender.value!.value,
-            roleId: this.role.value!.id,
-            password: this.password.value,
-            showProfilePicture: this.showProfilePicture.value,
-            doctorDetails: this.isDoctorRoleSelected ? {
-                qualification: this.doctorQualification.value,
-                speciality: this.doctorSpeciality.value,
-                registrationNo: this.doctorRegistrationNo.value,
-                careerStartDate: this.doctorCareerStartDate.value,
-            } : null
-        };
-    }
-    //#endregion
 
 
     //region Profile Picture Handling
-    handleFileSelect(file: File | null) {
-        // TODO: Human coder will implement this
-        runInAction(() => {
-            this.selectedProfilePicture = file;
+    async handleProfilePictureSelect(file: File | null) {
+        await this._uploadAndSetState({
+            file,
+            uploadFn: uploadStaffProfilePicture,
+            setState: (s: DataState<void>) => this.profilePictureUploadState = s,
+            loadingText: this.t('profile_picture_upload_loading', { ns: staffManagementNamespace }),
+            successText: this.t('profile_picture_upload_success', { ns: staffManagementNamespace }),
+            errorLogPrefix: "Profile upload failed",
         });
     }
 
-    removeProfilePicture() {
-        runInAction(() => {
-            this.selectedProfilePicture = null;
-            this.isProfilePictureRemoved = true;
-        });
-    }
-
-    get hasProfilePicture(): boolean {
-        return this.currentProfilePicture !== null;
-    }
-
-    get currentProfilePicture(): string | File | null {
-        if (this.selectedProfilePicture !== null) {
-            return this.selectedProfilePicture;
-        }
-        if (this.isUpdate && this.staffDetails!.profilePictureUrl && !this.isProfilePictureRemoved) {
-            
-            return serverFileUrl(this.staffDetails!.profilePictureUrl);
-        }
-        return null;
-    }
-
-    get maxProfilePictureSize(): number {
-        return PROFILE_PICTURE_MAX_SIZE_IN_BYTES;
-    }
-
-    get profilePictureAllowedExtensions(): string[] {
-        return PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS;
-    }
-
-    get needProfileUpdate(): boolean {
-        return this.selectedProfilePicture !== null || this.isProfilePictureRemoved;
-    }
+    get profilePictureMaxFileSize(): number { return PROFILE_PICTURE_MAX_SIZE_IN_BYTES; }
+    get profilePictureAllowedExtensions(): string[] { return PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS; }
+    get profilePictureAllowedFileTypes(): string[] { return PROFILE_PICTURE_ALLOWED_FILE_TYPES; }
     //endregion
 
-handleMedicalCertificateSelect(file: File | null) {
-        if (file) {
-            const allowedExtensions = MEDICAL_CERT_ALLOWED_EXTENSIONS.map(ext => ext.replace('.', ''));
-            const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
-            
-            if (file.size > MEDICAL_CERT_MAX_SIZE) {
-                toast.error("Medical certificate must be under 2MB");
-                return;
-            }
-            
-            if (!allowedExtensions.includes(fileExtension)) {
-                toast.error("Only PDF, JPG, and PNG files are allowed");
-                return;
-            }
-        }
-        
-        runInAction(() => {
-            this.selectedMedicalCertificate = file;
-            this.isMedicalCertificateRemoved = false;
+    //region Registration Certificate Handling
+    async handleRegistrationCertificateSelect(file: File | null) {
+        await this._uploadAndSetState({
+            file,
+            uploadFn: uploadStaffRegistrationCertificate,
+            setState: (s: DataState<void>) => this.registrationCertificateUploadState = s,
+            loadingText: this.t('certificate_upload_loading', { ns: staffManagementNamespace }),
+            successText: this.t('certificate_upload_success', { ns: staffManagementNamespace }),
+            errorLogPrefix: "Registration certificate upload failed",
         });
     }
 
-    removeMedicalCertificate() {
-        runInAction(() => {
-            this.selectedMedicalCertificate = null;
-            this.isMedicalCertificateRemoved = true;
-        });
-    }
-
-    get currentMedicalCertificate(): string | File | null {
-        if (this.selectedMedicalCertificate !== null) {
-            return this.selectedMedicalCertificate;
-        }
-        if (this.isUpdate && this.staffDetails?.doctorDetails?.registrationCertificateUrl && !this.isMedicalCertificateRemoved) {
-            return serverFileUrl(this.staffDetails.doctorDetails.registrationCertificateUrl);
-        }
-        return null;
-    }
-
-    get hasMedicalCertificate(): boolean {
-        return this.currentMedicalCertificate !== null;
-    }
-
-    get medicalCertAllowedExtensions(): string[] {
-        return MEDICAL_CERT_ALLOWED_EXTENSIONS;
-    }
-
-    get maxMedicalCertSize(): number {
-        return MEDICAL_CERT_MAX_SIZE;
-    }
-
-    get needMedicalCertificateUpdate(): boolean {
-        return this.selectedMedicalCertificate !== null || this.isMedicalCertificateRemoved;
-    }
+    get registrationCertificateMaxFileSize(): number { return MEDICAL_CERT_MAX_SIZE; }
+    get registrationCertificateAllowedExtensions(): string[] { return MEDICAL_CERT_ALLOWED_EXTENSIONS; }
+    get registrationCertificateAllowedFileTypes(): string[] { return MEDICAL_CERT_ALLOWED_FILE_TYPES; }
     //endregion
 
-//region Digital Signature Handling
-handleDigitalSignatureSelect(file: File | null) {
-    if (file) {
-        const allowedExtensions = SIGNATURE_ALLOWED_EXTENSIONS.map(ext => ext.replace('.', ''));
-        const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
 
-        if (file.size > SIGNATURE_MAX_SIZE) {
-            toast.error(`Digital signature must be under ${Math.round(SIGNATURE_MAX_SIZE / 1024)}KB`);
-            return;
+    //region Digital Signature Handling
+    async handleDigitalSignatureSelect(file: File | null) {
+        await this._uploadAndSetState({
+            file,
+            uploadFn: uploadStaffDigitalSignature,
+            setState: (s: DataState<void>) => this.digitalSignatureUploadState = s,
+            loadingText: this.t('digital_signature_upload_loading', { ns: staffManagementNamespace }),
+            successText: this.t('digital_signature_upload_success', { ns: staffManagementNamespace }),
+            errorLogPrefix: "Digital signature upload failed",
+        });
+    }
+
+    get digitalSignatureMaxFileSize(): number { return SIGNATURE_MAX_SIZE; }
+    get digitalSignatureAllowedExtensions(): string[] { return SIGNATURE_ALLOWED_EXTENSIONS; }
+    get digitalSignatureAllowedFileTypes(): string[] { return SIGNATURE_ALLOWED_FILE_TYPES; }
+    //endregion
+
+
+    //region Upload Generic Method
+    private async _uploadAndSetState({
+        file,
+        uploadFn,
+        setState,
+        loadingText,
+        successText,
+        errorLogPrefix,
+    }: {
+        file: File | null;
+        uploadFn: (staffId: StaffId, file: File | null) => Promise<any>;
+        setState: (state: DataState<void>) => void;
+        loadingText: string;
+        successText: string;
+        errorLogPrefix: string;
+    }) {
+        let toastId: ToastId;
+        try {
+            toastId = toast.loading(loadingText);
+            runInAction(() => setState(DataState.loading()));
+            const staffDetails = (await uploadFn(this.staffDetails.staffId, file)).getOrThrow();
+            runInAction(() => {
+                this._staffDetails = staffDetails;
+                setState(DataState.data(undefined));
+            });
+            toast.success(successText, { id: toastId });
         }
-
-        if (!allowedExtensions.includes(fileExtension)) {
-            toast.error(`Only ${SIGNATURE_ALLOWED_EXTENSIONS.join(", ")} files are allowed`);
-            return;
+        catch (error) {
+            logger.error(errorLogPrefix, error);
+            const appErr = toAppError(error);
+            runInAction(() => setState(DataState.error(appErr)));
+            toast.error(appErr.message, { description: appErr.description, id: toastId });
         }
     }
-
-    runInAction(() => {
-        this.selectedDigitalSignature = file;
-        this.isDigitalSignatureRemoved = false;
-    });
+    //endregion
 }
 
-removeDigitalSignature() {
-    runInAction(() => {
-        this.selectedDigitalSignature = null;
-        this.isDigitalSignatureRemoved = true;
-    });
-}
-
-get currentDigitalSignature(): string | File | null {
-    // 🟢 New file (just selected)
-    if (this.selectedDigitalSignature !== null) {
-        return this.selectedDigitalSignature;
-    }
-
-    // 🟡 Existing file (from server)
-    if (
-        this.isUpdate &&
-        this.staffDetails?.doctorDetails?.digitalSignatureUrl &&
-        !this.isDigitalSignatureRemoved
-    ) {
-        return serverFileUrl(this.staffDetails.doctorDetails.digitalSignatureUrl);
-    }
-
-    return null;
-}
-
-get hasDigitalSignature(): boolean {
-    return this.currentDigitalSignature !== null;
-}
-
-get signatureAllowedExtensions(): string[] {
-    return SIGNATURE_ALLOWED_EXTENSIONS;
-}
-
-get maxSignatureSize(): number {
-    return SIGNATURE_MAX_SIZE;
-}
-
-get needDigitalSignatureUpdate(): boolean {
-    return this.selectedDigitalSignature !== null || this.isDigitalSignatureRemoved;
-}
-//endregion
-
-   
-
-
-}
-//#endregion

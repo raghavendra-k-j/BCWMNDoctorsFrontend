@@ -1,0 +1,18 @@
+// Medical History Field Length Constants
+export const PAST_HISTORY_MIN_LENGTH = 10;
+export const PAST_HISTORY_MAX_LENGTH = 2000;
+
+export const PERSONAL_HISTORY_MIN_LENGTH = 10;
+export const PERSONAL_HISTORY_MAX_LENGTH = 2000;
+
+export const FAMILY_HISTORY_MIN_LENGTH = 10;
+export const FAMILY_HISTORY_MAX_LENGTH = 2000;
+
+export const PRESENT_MEDICATION_MIN_LENGTH = 5;
+export const PRESENT_MEDICATION_MAX_LENGTH = 1000;
+
+export const ALLERGIES_MIN_LENGTH = 3;
+export const ALLERGIES_MAX_LENGTH = 500;
+
+export const SURGICAL_HISTORY_MIN_LENGTH = 10;
+export const SURGICAL_HISTORY_MAX_LENGTH = 1500;
