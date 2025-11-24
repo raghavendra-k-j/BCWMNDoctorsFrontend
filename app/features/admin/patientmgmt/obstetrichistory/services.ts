@@ -23,7 +23,7 @@ import {
 export async function getObstetricSummary(patientId: number): Promise<ResEither<AppError, ObstetricSummaryResponse>> {
     try {
         logger.info("📡 Fetching obstetric summary for patient:", patientId);
-        const response = await api.client.get(
+        const response = await api.client.post(
             getObstetricSummaryEndpoint(patientId)
         );
         logger.info("✅ Obstetric summary fetch response:", response.data);

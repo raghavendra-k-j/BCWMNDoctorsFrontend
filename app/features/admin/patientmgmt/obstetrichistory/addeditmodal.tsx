@@ -102,7 +102,7 @@ export function AddObstetricHistoryModal({
           <Observer>
             {() => (
               <ActionDialogBody className="p-6">
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 gap-4">
                   {store.modalFields.pregnancyNo && (
                     <TextFormField
                       id="input-pregnancy-no"

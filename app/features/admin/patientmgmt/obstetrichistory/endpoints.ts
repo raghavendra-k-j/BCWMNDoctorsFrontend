@@ -1,6 +1,6 @@
 // GET - Fetch obstetric summary by patientId
 export const getObstetricSummaryEndpoint = (patientId: number) => 
-    `/dev/api/patients/obstetricsummary/${patientId}`;
+    `/dev/api/patients/obstetricsummary/${patientId}/query`;
 
 
 // POST - Create obstetric summary

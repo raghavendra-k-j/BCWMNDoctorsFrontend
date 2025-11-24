@@ -653,121 +653,121 @@ openModalForEdit(index: number) {
       toast.error(this.t("load_error_message", { ns: obstetricHistoryNamespace }));
     }
   }
-async submitForm(): Promise<boolean> {
-  if (this.patientId === null) {
-    toast.error(this.t("submit_error_missing_patient_id", { ns: obstetricHistoryNamespace }));
-    return false;
-  }
+// async submitForm(): Promise<boolean> {
+//   if (this.patientId === null) {
+//     toast.error(this.t("submit_error_missing_patient_id", { ns: obstetricHistoryNamespace }));
+//     return false;
+//   }
 
-  if (!this.hasAnySummaryData()) {
-    toast.error(this.t("validation_at_least_one_field", { ns: obstetricHistoryNamespace }));
-    return false;
-  }
+//   if (!this.hasAnySummaryData()) {
+//     toast.error(this.t("validation_at_least_one_field", { ns: obstetricHistoryNamespace }));
+//     return false;
+//   }
 
-  if (!this.validateSummaryFields()) {
-    toast.error(this.t("validation_fix_errors", { ns: obstetricHistoryNamespace }));
-    return false;
-  }
+//   if (!this.validateSummaryFields()) {
+//     toast.error(this.t("validation_fix_errors", { ns: obstetricHistoryNamespace }));
+//     return false;
+//   }
 
-  logger.info("=== 🚀 Submitting obstetric summary ===");
+//   logger.info("=== 🚀 Submitting obstetric summary ===");
 
-  runInAction(() => {
-    this.submitState = DataState.loading();
-  });
+//   runInAction(() => {
+//     this.submitState = DataState.loading();
+//   });
 
-  try {
-    const summaryPayload = {
-      gravida: this.gravida.value ? Number(this.gravida.value) : null,
-      para: this.para.value ? Number(this.para.value) : null,
-      totalTermBirths: this.totalTermBirths.value ? Number(this.totalTermBirths.value) : null,
-      totalPretermBirths: this.totalPretermBirths.value ? Number(this.totalPretermBirths.value) : null,
-      totalAbortions: this.totalAbortions.value ? Number(this.totalAbortions.value) : null,
-      totalLivingChildren: this.totalLivingChildren.value ? Number(this.totalLivingChildren.value) : null,
-      totalMiscarriages: this.totalMiscarriages.value ? Number(this.totalMiscarriages.value) : null,
-    };
+//   try {
+//     const summaryPayload = {
+//       gravida: this.gravida.value ? Number(this.gravida.value) : null,
+//       para: this.para.value ? Number(this.para.value) : null,
+//       totalTermBirths: this.totalTermBirths.value ? Number(this.totalTermBirths.value) : null,
+//       totalPretermBirths: this.totalPretermBirths.value ? Number(this.totalPretermBirths.value) : null,
+//       totalAbortions: this.totalAbortions.value ? Number(this.totalAbortions.value) : null,
+//       totalLivingChildren: this.totalLivingChildren.value ? Number(this.totalLivingChildren.value) : null,
+//       totalMiscarriages: this.totalMiscarriages.value ? Number(this.totalMiscarriages.value) : null,
+//     };
 
-    // Use CREATE endpoint if no summary data exists, otherwise use UPDATE
-    const summaryResult = this.hasSummaryData
-      ? await updateObstetricSummary(this.patientId, summaryPayload)
-      : await createObstetricSummary(this.patientId, summaryPayload);
+//     // Use CREATE endpoint if no summary data exists, otherwise use UPDATE
+//     const summaryResult = this.hasSummaryData
+//       ? await updateObstetricSummary(this.patientId, summaryPayload)
+//       : await createObstetricSummary(this.patientId, summaryPayload);
 
-    if (!summaryResult.isData()) {
-      throw summaryResult.getError();
+//     if (!summaryResult.isData()) {
+//       throw summaryResult.getError();
+//     }
+
+//     runInAction(() => {
+//       this.populateSummaryFields(summaryResult.data);
+//       this.submitState = DataState.data(undefined);
+//       this.captureInitialValues();
+//     });
+
+//     toast.success(this.t("submit_success_summary", { ns: obstetricHistoryNamespace }));
+//     return true;
+//   } catch (error) {
+//     logger.error("❌ Failed:", error);
+//     runInAction(() => {
+//       this.submitState = DataState.error(error as any);
+//     });
+//     toast.error(this.t("submit_error_message", { ns: obstetricHistoryNamespace }));
+//     return false;
+//   }
+// }
+  async submitForm(): Promise<boolean> {
+    if (this.patientId === null) {
+      toast.error(this.t("submit_error_missing_patient_id", { ns: obstetricHistoryNamespace }));
+      return false;
     }
 
+    if (!this.hasAnySummaryData()) {
+      toast.error(this.t("validation_at_least_one_field", { ns: obstetricHistoryNamespace }));
+      return false;
+    }
+
+    if (!this.validateSummaryFields()) {
+      toast.error(this.t("validation_fix_errors", { ns: obstetricHistoryNamespace }));
+      return false;
+    }
+
+    logger.info("=== 🚀 Submitting obstetric summary ===");
+
     runInAction(() => {
-      this.populateSummaryFields(summaryResult.data);
-      this.submitState = DataState.data(undefined);
-      this.captureInitialValues();
+      this.submitState = DataState.loading();
     });
 
-    toast.success(this.t("submit_success_summary", { ns: obstetricHistoryNamespace }));
-    return true;
-  } catch (error) {
-    logger.error("❌ Failed:", error);
-    runInAction(() => {
-      this.submitState = DataState.error(error as any);
-    });
-    toast.error(this.t("submit_error_message", { ns: obstetricHistoryNamespace }));
-    return false;
+    try {
+      const summaryPayload = {
+        gravida: this.gravida.value ? Number(this.gravida.value) : null,
+        para: this.para.value ? Number(this.para.value) : null,
+        totalTermBirths: this.totalTermBirths.value ? Number(this.totalTermBirths.value) : null,
+        totalPretermBirths: this.totalPretermBirths.value ? Number(this.totalPretermBirths.value) : null,
+        totalAbortions: this.totalAbortions.value ? Number(this.totalAbortions.value) : null,
+        totalLivingChildren: this.totalLivingChildren.value ? Number(this.totalLivingChildren.value) : null,
+        totalMiscarriages: this.totalMiscarriages.value ? Number(this.totalMiscarriages.value) : null,
+      };
+
+      const summaryResult = await updateObstetricSummary(this.patientId, summaryPayload);
+
+      if (!summaryResult.isData()) {
+        throw summaryResult.getError();
+      }
+
+      runInAction(() => {
+        this.populateSummaryFields(summaryResult.data);
+        this.submitState = DataState.data(undefined);
+        this.captureInitialValues();
+      });
+
+      toast.success(this.t("submit_success_summary", { ns: obstetricHistoryNamespace }));
+      return true;
+    } catch (error) {
+      logger.error("❌ Failed:", error);
+      runInAction(() => {
+        this.submitState = DataState.error(error as any);
+      });
+      toast.error(this.t("submit_error_message", { ns: obstetricHistoryNamespace }));
+      return false;
+    }
   }
-}
-  // async submitForm(): Promise<boolean> {
-  //   if (this.patientId === null) {
-  //     toast.error(this.t("submit_error_missing_patient_id", { ns: obstetricHistoryNamespace }));
-  //     return false;
-  //   }
-
-  //   if (!this.hasAnySummaryData()) {
-  //     toast.error(this.t("validation_at_least_one_field", { ns: obstetricHistoryNamespace }));
-  //     return false;
-  //   }
-
-  //   if (!this.validateSummaryFields()) {
-  //     toast.error(this.t("validation_fix_errors", { ns: obstetricHistoryNamespace }));
-  //     return false;
-  //   }
-
-  //   logger.info("=== 🚀 Submitting obstetric summary ===");
-
-  //   runInAction(() => {
-  //     this.submitState = DataState.loading();
-  //   });
-
-  //   try {
-  //     const summaryPayload = {
-  //       gravida: this.gravida.value ? Number(this.gravida.value) : null,
-  //       para: this.para.value ? Number(this.para.value) : null,
-  //       totalTermBirths: this.totalTermBirths.value ? Number(this.totalTermBirths.value) : null,
-  //       totalPretermBirths: this.totalPretermBirths.value ? Number(this.totalPretermBirths.value) : null,
-  //       totalAbortions: this.totalAbortions.value ? Number(this.totalAbortions.value) : null,
-  //       totalLivingChildren: this.totalLivingChildren.value ? Number(this.totalLivingChildren.value) : null,
-  //       totalMiscarriages: this.totalMiscarriages.value ? Number(this.totalMiscarriages.value) : null,
-  //     };
-
-  //     const summaryResult = await updateObstetricSummary(this.patientId, summaryPayload);
-
-  //     if (!summaryResult.isData()) {
-  //       throw summaryResult.getError();
-  //     }
-
-  //     runInAction(() => {
-  //       this.populateSummaryFields(summaryResult.data);
-  //       this.submitState = DataState.data(undefined);
-  //       this.captureInitialValues();
-  //     });
-
-  //     toast.success(this.t("submit_success_summary", { ns: obstetricHistoryNamespace }));
-  //     return true;
-  //   } catch (error) {
-  //     logger.error("❌ Failed:", error);
-  //     runInAction(() => {
-  //       this.submitState = DataState.error(error as any);
-  //     });
-  //     toast.error(this.t("submit_error_message", { ns: obstetricHistoryNamespace }));
-  //     return false;
-  //   }
-  // }
 
   deleteObstetricHistoryRow(index: number) {
   // Validate index bounds
