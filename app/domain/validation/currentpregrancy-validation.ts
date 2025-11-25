@@ -153,100 +153,100 @@ export function buildScanEddDateValidator(
 }
 
 
-// export function buildPregnancyEndDateValidator(
-//     isRequired: boolean = false,
-//     lmpDate?: Date | null,
-//     eddDate?: Date | null
-// ) {
-//     const rules: any[] = [];
-
-//     if (isRequired) {
-//         rules.push(required('Pregnancy end date is required'));
-//     }
-
-//     rules.push(validDate('Pregnancy end date must be a valid date'));
-
-//     // Must be in the past
-//     rules.push((value: Date | null) => {
-//         if (value === null) return null;
-//         const today = new Date();
-//         today.setHours(23, 59, 59, 999);
-        
-//         if (value > today) {
-//             return 'Pregnancy end date cannot be in the future';
-//         }
-//         return null;
-//     });
-
-//     // Cross-validation with LMP
-//     if (lmpDate) {
-//         // End date must be after LMP
-//         rules.push((value: Date | null) => {
-//             if (value === null) return null;
-//             if (value < lmpDate) {
-//                 return `Pregnancy end date must be after LMP date (${formatDate(lmpDate)})`;
-//             }
-//             return null;
-//         });
-
-//         // End date should be within reasonable pregnancy duration from LMP
-//         // Minimum: ~22 weeks (viability threshold)
-//         const minEndDate = new Date(lmpDate);
-//         minEndDate.setDate(minEndDate.getDate() + EXTENDED_MIN_PREGNANCY_DURATION_DAYS);
-
-//         // Maximum: ~44 weeks (extended post-term)
-//         const maxEndDate = new Date(lmpDate);
-//         maxEndDate.setDate(maxEndDate.getDate() + EXTENDED_MAX_PREGNANCY_DURATION_DAYS);
-
-//         rules.push((value: Date | null) => {
-//             if (value === null) return null;
-
-//             const durationInMs = value.getTime() - lmpDate.getTime();
-//             const durationInDays = Math.floor(durationInMs / (1000 * 60 * 60 * 24));
-//             const durationInWeeks = Math.floor(durationInDays / 7);
-
-//             if (value < minEndDate) {
-//                 return `Pregnancy duration is too short (${durationInWeeks} weeks). Minimum viable duration is ${Math.floor(EXTENDED_MIN_PREGNANCY_DURATION_DAYS / 7)} weeks from LMP`;
-//             }
-
-//             if (value > maxEndDate) {
-//                 return `Pregnancy duration is too long (${durationInWeeks} weeks). Maximum expected duration is ${Math.floor(EXTENDED_MAX_PREGNANCY_DURATION_DAYS / 7)} weeks from LMP`;
-//             }
-
-//             return null;
-//         });
-//     }
-
-//     // Cross-validation with EDD
-//     if (eddDate) {
-//         // End date should be reasonably close to EDD (±3 weeks is normal variation)
-//         const minEndDate = new Date(eddDate);
-//         minEndDate.setDate(minEndDate.getDate() - 21); // 3 weeks before EDD
-
-//         const maxEndDate = new Date(eddDate);
-//         maxEndDate.setDate(maxEndDate.getDate() + 21); // 3 weeks after EDD
-
-//         rules.push((value: Date | null) => {
-//             if (value === null) return null;
-
-//             if (value < minEndDate || value > maxEndDate) {
-//                 const diffInMs = Math.abs(value.getTime() - eddDate.getTime());
-//                 const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-                
-//                 return `Pregnancy end date (${formatDate(value)}) is ${diffInDays} days from EDD (${formatDate(eddDate)}). Expected within 3 weeks of EDD`;
-//             }
-
-//             return null;
-//         });
-//     }
-
-//     return composeRules<Date | null>(rules);
-// }
 export function buildPregnancyEndDateValidator(
-    isRequired: boolean = false
+    isRequired: boolean = false,
+    lmpDate?: Date | null,
+    eddDate?: Date | null
 ) {
-    return composeRules<string>([]);
+    const rules: any[] = [];
+
+    if (isRequired) {
+        rules.push(required('Pregnancy end date is required'));
+    }
+
+    rules.push(validDate('Pregnancy end date must be a valid date'));
+
+    // Must be in the past
+    rules.push((value: Date | null) => {
+        if (value === null) return null;
+        const today = new Date();
+        today.setHours(23, 59, 59, 999);
+        
+        if (value > today) {
+            return 'Pregnancy end date cannot be in the future';
+        }
+        return null;
+    });
+
+    // Cross-validation with LMP
+    if (lmpDate) {
+        // End date must be after LMP
+        rules.push((value: Date | null) => {
+            if (value === null) return null;
+            if (value < lmpDate) {
+                return `Pregnancy end date must be after LMP date (${formatDate(lmpDate)})`;
+            }
+            return null;
+        });
+
+        // End date should be within reasonable pregnancy duration from LMP
+        // Minimum: ~22 weeks (viability threshold)
+        const minEndDate = new Date(lmpDate);
+        minEndDate.setDate(minEndDate.getDate() + EXTENDED_MIN_PREGNANCY_DURATION_DAYS);
+
+        // Maximum: ~44 weeks (extended post-term)
+        const maxEndDate = new Date(lmpDate);
+        maxEndDate.setDate(maxEndDate.getDate() + EXTENDED_MAX_PREGNANCY_DURATION_DAYS);
+
+        rules.push((value: Date | null) => {
+            if (value === null) return null;
+
+            const durationInMs = value.getTime() - lmpDate.getTime();
+            const durationInDays = Math.floor(durationInMs / (1000 * 60 * 60 * 24));
+            const durationInWeeks = Math.floor(durationInDays / 7);
+
+            if (value < minEndDate) {
+                return `Pregnancy duration is too short (${durationInWeeks} weeks). Minimum viable duration is ${Math.floor(EXTENDED_MIN_PREGNANCY_DURATION_DAYS / 7)} weeks from LMP`;
+            }
+
+            if (value > maxEndDate) {
+                return `Pregnancy duration is too long (${durationInWeeks} weeks). Maximum expected duration is ${Math.floor(EXTENDED_MAX_PREGNANCY_DURATION_DAYS / 7)} weeks from LMP`;
+            }
+
+            return null;
+        });
+    }
+
+    // Cross-validation with EDD
+    if (eddDate) {
+        // End date should be reasonably close to EDD (±3 weeks is normal variation)
+        const minEndDate = new Date(eddDate);
+        minEndDate.setDate(minEndDate.getDate() - 21); // 3 weeks before EDD
+
+        const maxEndDate = new Date(eddDate);
+        maxEndDate.setDate(maxEndDate.getDate() + 21); // 3 weeks after EDD
+
+        rules.push((value: Date | null) => {
+            if (value === null) return null;
+
+            if (value < minEndDate || value > maxEndDate) {
+                const diffInMs = Math.abs(value.getTime() - eddDate.getTime());
+                const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+                
+                return `Pregnancy end date (${formatDate(value)}) is ${diffInDays} days from EDD (${formatDate(eddDate)}). Expected within 3 weeks of EDD`;
+            }
+
+            return null;
+        });
+    }
+
+    return composeRules<Date | null>(rules);
 }
+// export function buildPregnancyEndDateValidator(
+//     isRequired: boolean = false
+// ) {
+//     return composeRules<string>([]);
+// }
 
 
 export function buildPregnancyOutcomeValidator(
