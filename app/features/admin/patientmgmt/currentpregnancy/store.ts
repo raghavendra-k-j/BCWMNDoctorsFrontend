@@ -4,7 +4,7 @@ import { toast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
-import { makeAutoObservable, reaction, runInAction } from "mobx";
+import { makeAutoObservable, reaction, runInAction, computed } from "mobx";
 import type { TFunction } from "i18next";
 import { pregnancyNamespace } from "@/i18n/namespaces";
 import type { PregnancyDetailsDto } from "./service";
@@ -44,30 +44,39 @@ export class CurrentPregnancyStore {
     // Mode tracking
     mode: "create" | "view" | "edit" = "create";
 
-// Add this to your store's makeAutoObservable call
-constructor({ t }: CurrentPregnancyStoreProps) {
-    this.t = t;
+    // Store initial values for unsaved changes detection
+    private initialValues: {
+        lmpDate: Date | null;
+        eddDate: Date | null;
+        scanEddDate: Date | null;
+        pregnancyEndDate: Date | null;
+        pregnancyOutcome: string;
+    } | null = null;
 
-    // ✅ FIX: Make all fields observable
-    makeAutoObservable(this, {
-        t: false,
-        form: false,
-        loadState: true,
-        submitState: true,
-        // ✅ Make these observable
-        lmpDate: true,
-        eddDate: true,
-        scanEddDate: true,
-        pregnancyEndDate: true,
-        patientId: true,
-        patientPregId: true,
-        pregnancyData: true,
-        mode: true,
-    });
+    constructor({ t }: CurrentPregnancyStoreProps) {
+        this.t = t;
 
-    this.initFields();
-    this.setupReactions();
-}
+        makeAutoObservable(this, {
+            t: false,
+            form: false,
+            loadState: true,
+            submitState: true,
+            lmpDate: true,
+            eddDate: true,
+            scanEddDate: true,
+            pregnancyEndDate: true,
+            pregnancyOutcome: true,
+            patientId: true,
+            patientPregId: true,
+            pregnancyData: true,
+            mode: true,
+            
+            hasUnsavedChanges: computed,
+        });
+
+        this.initFields();
+        this.setupReactions();
+    }
 
     // Initialize form fields
     private initFields() {
@@ -90,7 +99,6 @@ constructor({ t }: CurrentPregnancyStoreProps) {
         this.pregnancyOutcome = this.form.field<string>("pregnancyOutcome", "", {
             validator: buildPregnancyOutcomeValidator(false),
         });
-        // this.pregnancyOutcome.set("Some outcome");
     }
 
     // Setup field reactions for dependent validations
@@ -126,6 +134,37 @@ constructor({ t }: CurrentPregnancyStoreProps) {
         );
     }
 
+    /**
+     * Capture current values as initial baseline for unsaved changes detection
+     */
+    private captureInitialValues() {
+        this.initialValues = {
+            lmpDate: this.lmpDate.value,
+            eddDate: this.eddDate.value,
+            scanEddDate: this.scanEddDate.value,
+            pregnancyEndDate: this.pregnancyEndDate.value,
+            pregnancyOutcome: this.pregnancyOutcome.value,
+        };
+    }
+
+    /**
+     * Check if there are unsaved changes
+     */
+    get hasUnsavedChanges(): boolean {
+        if (!this.initialValues || this.mode === "view") {
+            return false;
+        }
+
+        // Compare dates using getTime() for accurate comparison
+        const lmpChanged = this.initialValues.lmpDate?.getTime() !== this.lmpDate.value?.getTime();
+        const eddChanged = this.initialValues.eddDate?.getTime() !== this.eddDate.value?.getTime();
+        const scanEddChanged = this.initialValues.scanEddDate?.getTime() !== this.scanEddDate.value?.getTime();
+        const endDateChanged = this.initialValues.pregnancyEndDate?.getTime() !== this.pregnancyEndDate.value?.getTime();
+        const outcomeChanged = this.initialValues.pregnancyOutcome !== this.pregnancyOutcome.value;
+
+        return lmpChanged || eddChanged || scanEddChanged || endDateChanged || outcomeChanged;
+    }
+
     // Format date for API
     private formatDateForAPI(date: Date | null): string | null {
         if (!date) return null;
@@ -140,67 +179,67 @@ constructor({ t }: CurrentPregnancyStoreProps) {
         if (!dateStr) return null;
         return new Date(dateStr);
     }
-async loadPregnancyData(patientId: number) {
-    this.patientId = patientId;
-    logger.info("🔍 Loading pregnancy for patient:", patientId);
 
-    runInAction(() => {
-        this.loadState = DataState.loading();
-    });
+    async loadPregnancyData(patientId: number) {
+        this.patientId = patientId;
+        logger.info("🔍 Loading pregnancy for patient:", patientId);
 
-    try {
-        const data = (await getPregnancyByPatientId(patientId)).getOrThrow();
-        
-        
-        
-        logger.info("📦 Received data from API:", data);
-        
         runInAction(() => {
-            if (data) {
-                this.pregnancyData = data;
-                this.patientPregId = data.patientPregId ?? null;
-                
-                // Parse and set field values
-                this.lmpDate.value = this.parseDate(data.lmpDate);
-                this.eddDate.value = this.parseDate(data.eddDate);
-                this.scanEddDate.value = this.parseDate(data.scanEDD);
-                this.pregnancyEndDate.value = this.parseDate(data.endDate);
-                this.pregnancyOutcome.set(data.outCome||"") ;
-                
-                // ✅ Remove the setTouched calls - not needed when loading data
-                
-                logger.info("✅ Field values set:", {
-                    lmpDate: this.lmpDate.value,
-                    eddDate: this.eddDate.value,
-                    scanEddDate: this.scanEddDate.value,
-                    pregnancyEndDate: this.pregnancyEndDate.value,
-                    outcome: this.pregnancyOutcome.value
-                });
-                
-                this.mode = "view";
-                logger.info("✅ Loaded existing data, mode: view");
-            } else {
-                this.pregnancyData = null;
-                this.patientPregId = null;
-                this.mode = "create";
-                logger.info("ℹ️ No data found, mode: create");
-            }
+            this.loadState = DataState.loading();
+        });
+
+        try {
+            const data = (await getPregnancyByPatientId(patientId)).getOrThrow();
             
-            this.loadState = DataState.data(undefined);
-        });
-    } catch (error: any) {
-        logger.error("❌ Load failed:", error);
-        runInAction(() => {
-            this.loadState = DataState.error(toAppError(error));
-        });
-        toast.error("Failed to load pregnancy data");
+            logger.info("📦 Received data from API:", data);
+            
+            runInAction(() => {
+                if (data) {
+                    this.pregnancyData = data;
+                    this.patientPregId = data.patientPregId ?? null;
+                    
+                    // Parse and set field values
+                    this.lmpDate.value = this.parseDate(data.lmpDate);
+                    this.eddDate.value = this.parseDate(data.eddDate);
+                    this.scanEddDate.value = this.parseDate(data.scanEDD);
+                    this.pregnancyEndDate.value = this.parseDate(data.endDate);
+                    this.pregnancyOutcome.set(data.outCome || "");
+                    
+                    logger.info("✅ Field values set:", {
+                        lmpDate: this.lmpDate.value,
+                        eddDate: this.eddDate.value,
+                        scanEddDate: this.scanEddDate.value,
+                        pregnancyEndDate: this.pregnancyEndDate.value,
+                        outcome: this.pregnancyOutcome.value
+                    });
+                    
+                    this.mode = "view";
+                    this.captureInitialValues(); // Capture after loading
+                    logger.info("✅ Loaded existing data, mode: view");
+                } else {
+                    this.pregnancyData = null;
+                    this.patientPregId = null;
+                    this.mode = "create";
+                    this.captureInitialValues(); // Capture empty state
+                    logger.info("ℹ️ No data found, mode: create");
+                }
+                
+                this.loadState = DataState.data(undefined);
+            });
+        } catch (error: any) {
+            logger.error("❌ Load failed:", error);
+            runInAction(() => {
+                this.loadState = DataState.error(toAppError(error));
+            });
+            toast.error("Failed to load pregnancy data");
+        }
     }
-    
-}
+
     // Switch to edit mode
     enterEditMode() {
         runInAction(() => {
             this.mode = "edit";
+            this.captureInitialValues(); // Capture state when entering edit mode
             logger.info("✏️ Entered edit mode");
         });
     }
@@ -217,7 +256,15 @@ async loadPregnancyData(patientId: number) {
             this.pregnancyEndDate.value = this.parseDate(this.pregnancyData!.endDate);
             this.pregnancyOutcome.value = this.pregnancyData!.outCome || "";
             
+            // Clear validation errors
+            this.lmpDate.clearError();
+            this.eddDate.clearError();
+            this.scanEddDate.clearError();
+            this.pregnancyEndDate.clearError();
+            this.pregnancyOutcome.clearError();
+            
             this.mode = "view";
+            this.captureInitialValues(); // Update initial values after revert
             logger.info("🚫 Cancelled edit, reverted to view mode");
         });
     }
@@ -280,6 +327,7 @@ async loadPregnancyData(patientId: number) {
                 this.pregnancyOutcome.value = savedData.outCome || "";
                 
                 this.mode = "view";
+                this.captureInitialValues(); // Capture after successful save
                 this.submitState = DataState.data(undefined);
             });
 
@@ -350,6 +398,7 @@ async loadPregnancyData(patientId: number) {
                 this.pregnancyOutcome.value = savedData.outCome || "";
                 
                 this.mode = "view";
+                this.captureInitialValues(); // Capture after successful save
                 this.submitState = DataState.data(undefined);
             });
 
