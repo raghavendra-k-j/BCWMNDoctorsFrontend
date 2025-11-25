@@ -6,6 +6,11 @@ export function formatDate(date: Date): string {
     return dayjs(date).format(facilityConfig.dateFormat);
 }
 
+export function formatDateSafe(date: Date | null | undefined): string | null {
+    if (!date) return null;
+    return formatDate(date);
+}
+
 export function formatDateTime(date: Date): string {
     return dayjs(date).format(facilityConfig.dateTimeFormat);
 }
