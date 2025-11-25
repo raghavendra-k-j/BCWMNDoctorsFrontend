@@ -34,7 +34,7 @@ export class SessionStore {
     get patientUser(): PatientUser{
          //return this.currentUser as PatientUser;
         return new PatientUser({
-        id: 4,
+        id: 30,
         userType: UserType.PATIENT,
         fullName: "Prem Kumari",
     });
