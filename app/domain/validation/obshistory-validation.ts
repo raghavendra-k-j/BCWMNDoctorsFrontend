@@ -32,17 +32,7 @@ import {
 } from '../common/const/obshistory';
 
 
-// ============================================================================
-// GTPAL SUMMARY VALIDATORS
-// ============================================================================
 
-/**
- * Validator for Gravida (total number of pregnancies)
- * Medical Context:
- * - Includes current pregnancy if applicable
- * - Includes all pregnancies regardless of outcome
- * - Multiple gestations (twins/triplets) count as ONE pregnancy
- */
 export function buildGravidaValidator(isRequired: boolean = false) {
   const rules: any[] = [];
   if (isRequired) {
@@ -310,25 +300,6 @@ export function buildPregnancyYearValidator(isRequired: boolean = false) {
   });
   return composeRules<Date | null>(rules);
 }
-// export function buildPregnancyYearValidator(isRequired: boolean = false) {
-//   const rules: any[] = [];
-//   if (isRequired) {
-//     rules.push(required('Pregnancy year is required'));
-//   }
-//   rules.push((value: Date | null) => {
-//     if (value === null) return null;
-//     const year = value.getFullYear();
-//     const currentYear = new Date().getFullYear();
-//     if (year < MIN_PREGNANCY_YEAR) {
-//       return `Year cannot be before ${MIN_PREGNANCY_YEAR}`;
-//     }
-//     if (year > currentYear + MAX_YEARS_IN_FUTURE) {
-//       return `Year cannot be more than ${MAX_YEARS_IN_FUTURE} year(s) in the future`;
-//     }
-//     return null;
-//   });
-//   return composeRules<Date | null>(rules);
-// }
 
 /**
  * Validator for Pregnancy Outcome
@@ -497,21 +468,21 @@ export function getGestationalAgeClassification(weeks: number): string {
 /**
  * Check if outcome indicates a viable delivery
  */
-export function isViableDeliveryOutcome(outcome: string): boolean {
-  const lowerOutcome = outcome.toLowerCase();
-  return lowerOutcome.includes('live birth') ||
-         lowerOutcome.includes('stillbirth') ||
-         lowerOutcome.includes('term') ||
-         lowerOutcome.includes('preterm');
-}
+// export function isViableDeliveryOutcome(outcome: string): boolean {
+//   const lowerOutcome = outcome.toLowerCase();
+//   return lowerOutcome.includes('live birthSpontaneous AbortionSpontaneous AbortionSpontaneous Abortion') ||
+//          lowerOutcome.includes('stillbirth') ||
+//          lowerOutcome.includes('term') ||
+//          lowerOutcome.includes('preterm');
+// }
 
-/**
- * Check if outcome indicates pregnancy loss before viability
- */
-export function isPreViabilityLoss(outcome: string): boolean {
-  const lowerOutcome = outcome.toLowerCase();
-  return lowerOutcome.includes('miscarriage') ||
-         lowerOutcome.includes('abortion') ||
-         lowerOutcome.includes('ectopic') ||
-         lowerOutcome.includes('molar');
-}
+// /**
+//  * Check if outcome indicates pregnancy loss before viability
+//  */
+// export function isPreViabilityLoss(outcome: string): boolean {
+//   const lowerOutcome = outcome.toLowerCase();
+//   return lowerOutcome.includes('miscarriage') ||
+//          lowerOutcome.includes('abortion') ||
+//          lowerOutcome.includes('ectopic') ||
+//          lowerOutcome.includes('molar');
+// }
