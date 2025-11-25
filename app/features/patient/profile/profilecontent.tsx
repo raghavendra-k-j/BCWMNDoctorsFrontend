@@ -1,16 +1,40 @@
-import React, { useContext } from "react"
-import { WomanProfileContext } from "./context"
-import { Icon } from "@iconify/react"
-import { calculateAge } from "../utils/dateutils"
-import { formatDate } from "@/core/utils/date-fmt"
-import { useTranslation } from "react-i18next"
-import { patientMgmtNamespace } from "@/i18n/namespaces"
+import React, { useContext } from "react";
+import { WomanProfileContext } from "./context";
+import { Icon } from "@iconify/react";
+import { calculateAge } from "../utils/dateutils";
+import { formatDate } from "@/core/utils/date-fmt";
+import { useTranslation } from "react-i18next";
+import { patientMgmtNamespace } from "@/i18n/namespaces";
+
+import {
+  DetailPanelCard,
+  DetailPanelHeader,
+  DetailPanelTitle,
+  DetailPanelContent,
+  DetailPanelItem,
+} from "@/features/shared/components/card/detail-panel-card";
+
+import { Avatar } from "@/ui/components/avatar/avatar";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
+
+// ---------------- PROFILE IMAGE VIEW ----------------
+function ProfilePictureView({ woman }: any) {
+  return (
+    <Avatar
+      id={woman.womanId}
+      name={woman.womanName}
+      imageUrl={serverFileUrlSafe(woman.profilePictureUrl)}
+      className="size-56 rounded-lg border-2 border-default object-cover"
+      textSizeClass="text-7xl"
+    />
+  );
+}
 
 export default function ProfileContent() {
-  const store = useContext(WomanProfileContext)
-  const { t } = useTranslation(patientMgmtNamespace)
+  const store = useContext(WomanProfileContext);
+  const { t } = useTranslation(patientMgmtNamespace);
 
-  if (!store) return null
+  if (!store) return null;
 
   if (store.loading)
     return (
@@ -20,7 +44,7 @@ export default function ProfileContent() {
           <p className="text-muted-foreground text-sm">{t("loading_profile")}</p>
         </div>
       </div>
-    )
+    );
 
   if (store.error || !store.woman)
     return (
@@ -31,170 +55,130 @@ export default function ProfileContent() {
           <p className="text-sm text-muted-foreground">{store.error || t("data_not_available")}</p>
         </div>
       </div>
-    )
+    );
 
-  const w = store.woman!
-  const formattedDOB = w.dob ? formatDate(new Date(w.dob)) : "-"
-  const age = w.dob ? calculateAge(w.dob) : w.age ?? "-"
+  const w = store.woman;
 
-  // Default Same-line layout
-  const InfoItem = ({ label, value }: { label: string; value: string | React.ReactNode }) => (
-    <div className="flex items-start justify-between py-1 gap-4">
-      <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-        {label}
-      </span>
-      <p className="text-sm font-semibold text-foreground text-right max-w-[60%]">
-        {value || "-"}
-      </p>
-    </div>
-  )
+  const formattedDOB = w.dob ? formatDate(new Date(w.dob)) : "-";
+  const age = w.dob ? calculateAge(w.dob) : w.age ?? "-";
 
-  // NEW: Multi-line layout for long text fields
-  const MultiLineInfoItem = ({ label, value }: { label: string; value: string | React.ReactNode }) => (
-    <div className="py-1">
-      <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-        {label}
-      </span>
-      <p className="text-sm font-semibold text-foreground mt-1 whitespace-pre-line">
-        {value || "-"}
-      </p>
-    </div>
-  )
-
-  const Card = ({ title, icon, children }: { title: string; icon?: string; children: React.ReactNode }) => (
-    <div className="bg-card rounded-lg border border-border shadow-xs overflow-hidden">
-      <div className="bg-primary px-4 py-2.5 border-b border-border">
-        <div className="flex items-center gap-2">
-          {icon && <Icon icon={icon} className="text-on-primary text-base" />}
-          <h3 className="text-sm font-semibold text-on-primary uppercase tracking-wide">{title}</h3>
-        </div>
-      </div>
-      <div className="p-4">{children}</div>
-    </div>
-  )
+  const renderAddress = () =>
+    [w.addressLine1, w.addressLine2, w.city, w.state, w.country].filter(Boolean).join(", ");
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-6">
-      <div className="max-w-6xl mx-auto space-y-4">
+    <div className="min-h-screen bg-background p-4 lg:p-6">
+      <div className="space-y-4 lg:space-y-6">
 
-        {/* PATIENT PROFILE */}
-        <div className="bg-card rounded-lg border border-border shadow-xs overflow-hidden">
-          <div className="bg-primary px-5 py-3 border-b border-border">
-            <h2 className="text-base font-bold text-on-primary">Patient Profile</h2>
-          </div>
+        {/* ---------------- BASIC INFORMATION + PROFILE IMAGE ---------------- */}
+        <DetailPanelCard>
+          <DetailPanelContent className="p-4 lg:p-6 flex flex-col md:flex-row gap-4 lg:gap-6">
+            
+            {/* Profile Image */}
+            <div className="shrink-0 flex justify-center md:justify-start">
+              <ProfilePictureView woman={w} />
+            </div>
 
-          <div className="p-5">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0">
-                <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 overflow-hidden flex items-center justify-center">
-                  {w.photoUrl ? (
-                    <img src={w.photoUrl} alt={w.womanName} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-lg font-bold text-primary">
-                      {w.womanName.split(" ").map(n => n[0]).join("").toUpperCase()}
-                    </span>
-                  )}
-                </div>
-              </div>
+            {/* Basic Details */}
+            <div className="flex-1 min-w-0 flex flex-col gap-6">
+           
 
-              <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div>
-                  <span className="text-xs font-medium text-muted-foreground uppercase">{t("field_patient_name_label")}</span>
-                  <p className="text-sm font-semibold">{w.womanName}</p>
-                </div>
-                <div>
-                  <span className="text-xs font-medium text-muted-foreground uppercase">{t("patients_list_column_age")}</span>
-                  <p className="text-sm font-semibold">{age} {t("years_abbr")}</p>
-                </div>
-                <div>
-                  <span className="text-xs font-medium text-muted-foreground uppercase">{t("field_hospital_number_label")}</span>
-                  <p className="text-sm font-semibold">{w.hospitalNo || "-"}</p>
-                </div>
-                <div>
-                  <span className="text-xs font-medium text-muted-foreground uppercase">{t("field_dob_label")}</span>
-                  <p className="text-sm font-semibold">{formattedDOB}</p>
-                </div>
-
-                <div>
-                  <span className="text-xs font-medium text-muted-foreground uppercase">{t("height_label")}</span>
-                  <p className="text-sm font-semibold">{w.height ? `${w.height} cm` : "-"}</p>
-                </div>
-                <div>
-                  <span className="text-xs font-medium text-muted-foreground uppercase">{t("weight_label")}</span>
-                  <p className="text-sm font-semibold">{w.weight ? `${w.weight} kg` : "-"}</p>
-                </div>
-                <div>
-                  <span className="text-xs font-medium text-muted-foreground uppercase">{t("blood_group_label")}</span>
-                  <p className="text-sm font-semibold">{w.bloodGroup || "-"}</p>
-                </div>
-                <div>
-                  <span className="text-xs font-medium text-muted-foreground uppercase">{t("occupation_label")}</span>
-                  <p className="text-sm font-semibold">{w.occupation || "-"}</p>
-                </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <DetailPanelItem label={t("field_patient_name_label")} value={w.womanName} />
+                <DetailPanelItem label={t("patients_list_column_age")} value={`${age} ${t("years_abbr")}`} />
+                <DetailPanelItem label={t("field_hospital_number_label")} value={w.hospitalNo} />
+                <DetailPanelItem label={t("field_dob_label")} value={formattedDOB} />
+                <DetailPanelItem label={t("height_label")} value={w.height ? `${w.height} cm` : "-"} />
+                <DetailPanelItem label={t("weight_label")} value={w.weight ? `${w.weight} kg` : "-"} />
+                <DetailPanelItem label={t("blood_group_label")} value={w.bloodGroup} />
+                <DetailPanelItem label={t("occupation_label")} value={w.occupation} />
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* OTHER CARDS */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          </DetailPanelContent>
+        </DetailPanelCard>
 
-          {/* CONTACT INFORMATION */}
-          <Card title={t("contact_info_title")} icon="mdi:phone">
-            <InfoItem label={t("field_phone_label")} value={w.phonePrimary || "-"} />
-            <InfoItem label={t("field_whatsapp_label")} value={w.whatsappNo || "-"} />
-            <InfoItem label={t("field_email_label")} value={w.email || "-"} />
+        {/* ---------------- CONTACT INFORMATION ---------------- */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>{t("contact_info_title")}</DetailPanelTitle>
+          </DetailPanelHeader>
 
-            {/* MULTI-LINE ADDRESS */}
-            <MultiLineInfoItem
+          <DetailPanelContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4 lg:p-6">
+            <DetailPanelItem label={t("field_phone_label")} value={w.phonePrimary} />
+            <DetailPanelItem label={t("field_whatsapp_label")} value={w.whatsappNo} />
+            <DetailPanelItem label={t("field_email_label")} value={w.email} />
+
+            <DetailPanelItem
+              className="col-span-full"
               label={t("field_address_label")}
-              value={[w.addressLine1, w.addressLine2, w.city, w.state, w.country].filter(Boolean).join(", ") || "-"}
+              value={<div className="whitespace-pre-line">{renderAddress() || "-"}</div>}
             />
-          </Card>
+          </DetailPanelContent>
+        </DetailPanelCard>
 
-          {/* HUSBAND INFO */}
-          <Card title={t("husband_info_title")} icon="mdi:account-male">
-            <InfoItem label={t("field_patient_name_label")} value={w.husbandName || "-"} />
-            <InfoItem label={t("occupation_label")} value={w.husbandOccupation || "-"} />
-            <InfoItem label={t("blood_group_label")} value={w.husbandBloodGroup || "-"} />
-          </Card>
+        {/* ---------------- HUSBAND INFORMATION ---------------- */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>{t("husband_info_title")}</DetailPanelTitle>
+          </DetailPanelHeader>
 
-          {/* MEDICAL INFO */}
-          <Card title={t("medical_info_title")} icon="mdi:medical-bag">
-            <InfoItem label={t("pregnancy_status_label")} value={w.pregnancyStatus || "-"} />
+          <DetailPanelContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4 lg:p-6">
+            <DetailPanelItem label={t("field_patient_name_label")} value={w.husbandName} />
+            <DetailPanelItem label={t("occupation_label")} value={w.husbandOccupation} />
+            <DetailPanelItem label={t("blood_group_label")} value={w.husbandBloodGroup} />
+          </DetailPanelContent>
+        </DetailPanelCard>
 
-            {/* MULTI-LINE PLAN OF MANAGEMENT */}
-            <MultiLineInfoItem
+        {/* ---------------- MEDICAL INFORMATION ---------------- */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>{t("medical_info_title")}</DetailPanelTitle>
+          </DetailPanelHeader>
+
+          <DetailPanelContent className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 lg:p-6">
+            <DetailPanelItem label={t("pregnancy_status_label")} value={w.pregnancyStatus} />
+
+            <DetailPanelItem
+              className="col-span-full"
               label={t("plan_of_management_label")}
-              value={w.planOfManagement || "-"}
+              value={<div className="whitespace-pre-line">{w.planOfManagement || "-"}</div>}
             />
-          </Card>
+          </DetailPanelContent>
+        </DetailPanelCard>
 
-          {/* RISK FACTORS */}
-          <Card title={t("risk_factors_title")} icon="mdi:alert">
+        {/* ---------------- RISK FACTORS ---------------- */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>{t("risk_factors_title")}</DetailPanelTitle>
+          </DetailPanelHeader>
 
-            {/* MULTI-LINE REGISTERED RISK FACTORS */}
-            <MultiLineInfoItem
+          <DetailPanelContent className="grid grid-cols-1 gap-4 p-4 lg:p-6">
+            <DetailPanelItem
               label={t("registered_risk_factors_label")}
-              value={w.regRiskFactors || "-"}
+              value={<div className="whitespace-pre-line">{w.regRiskFactors || "-"}</div>}
             />
 
-            {/* MULTI-LINE COMMENTS */}
-            <MultiLineInfoItem
+            <DetailPanelItem
               label={t("comments_label")}
-              value={w.basicComments || "-"}
+              value={<div className="whitespace-pre-line">{w.basicComments || "-"}</div>}
             />
-          </Card>
+          </DetailPanelContent>
+        </DetailPanelCard>
 
-          {/* EMERGENCY CONTACT */}
-          <Card title={t("emergency_contact_title")} icon="mdi:phone-alert">
-            <InfoItem label={t("field_emergency_contact_name_label")} value={w.emergencyContactName || "-"} />
-            <InfoItem label={t("field_emergency_contact_phone_label")} value={w.emergencyContactNo || "-"} />
-            <InfoItem label={t("field_emergency_contact_relation_label")} value={w.emergencyRelationship || "-"} />
-          </Card>
+        {/* ---------------- EMERGENCY CONTACT ---------------- */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>{t("emergency_contact_title")}</DetailPanelTitle>
+          </DetailPanelHeader>
 
-        </div>
+          <DetailPanelContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4 lg:p-6">
+            <DetailPanelItem label={t("field_emergency_contact_name_label")} value={w.emergencyContactName} />
+            <DetailPanelItem label={t("field_emergency_contact_phone_label")} value={w.emergencyContactNo} />
+            <DetailPanelItem label={t("field_emergency_contact_relation_label")} value={w.emergencyRelationship} />
+          </DetailPanelContent>
+        </DetailPanelCard>
+
       </div>
     </div>
-  )
+  );
 }
