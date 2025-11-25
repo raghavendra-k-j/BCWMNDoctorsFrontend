@@ -26,16 +26,16 @@ const patientRoutes = [
         route("home", "./features/patient/home/page.tsx"),
         route("appointments", "./features/patient/appointments/page.tsx"),
         route("profile", "./features/patient/profile/page.tsx", [
-            
-  route("overview", "./features/patient/profile/profilecontent.tsx"),
-  route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx"),
-  route("obstetric-history", "./features/patient/profile/obstrichistory.tsx")
-]),
+
+            route("overview", "./features/patient/profile/profilecontent.tsx"),
+            route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx"),
+            route("obstetric-history", "./features/patient/profile/obstrichistory.tsx")
+        ]),
 
         route("visits", "./features/patient/visits/page.tsx"),
         route("lab-records", "./features/patient/lab-records/page.tsx"),
         //route("upload-report", "./features/patient/uploadreports/page.tsx")
-         route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
+        route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
         route("me", "./features/patient/my-profile/page.tsx"),
     ])
 ];
@@ -80,7 +80,6 @@ const adminStaffManagementRoutes = [
             route("availability", "./features/admin/staffmgmt/availability/view.tsx", { id: "staff-availability" }),
             route("unavailability", "./features/admin/staffmgmt/unavailability/view.tsx", { id: "staff-unavailability" }),
             route("calendar", "./features/admin/staffmgmt/calendar/view.tsx", { id: "staff-calendar" }),
-            route("fees", "./features/admin/staffmgmt/details/doctor-fee/page.tsx", { id: "staff-fees" }),
         ]),
     ]),
 
@@ -149,6 +148,7 @@ export default [
             route("*", "./features/site/not-found/page.tsx")
         ]),
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
-        route("pg-testing", "./features/pgtesting/page.tsx")
+        route("pg-testing", "./features/pgtesting/page.tsx"),
+        route("videocall", "./features/videocall/page.tsx")
     ]),
 ] satisfies RouteConfig;

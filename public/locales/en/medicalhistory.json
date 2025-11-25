@@ -31,6 +31,7 @@
   
   "submit_success_message": "Medical history saved successfully! 🎉",
   
-  "risk_checkbox_error_empty_field": "Cannot mark as risk. Please enter {{field}} first."
+  "risk_checkbox_error_empty_field": "Cannot mark as risk. Please enter {{field}} first.",
+  "submit_error_empty_form": "Please fill in at least one field before saving"
 
 }
