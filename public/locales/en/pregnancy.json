@@ -40,7 +40,19 @@
   "save_pregnancy_in_progress": "Saving pregnancy information...",
   "save_pregnancy_success": "Pregnancy information saved successfully",
   "loading_pregnancy_data": "Loading pregnancy data...",
-  "form_validation_failed_message": "Please correct the errors in the form"
-  
- 
+  "form_validation_failed_message": "Please correct the errors in the form",
+  "section_current_pregnancy_title": "Current Pregnancies",
+  "button_save": "Save",
+  "button_saving": "Saving...",
+  "button_edit": "Edit",
+  "button_cancel": "Cancel",
+  "button_save_changes": "Save Changes",
+  "button_discard_changes": "Discard Changes",
+  "button_keep_editing": "Keep Editing",
+  "button_stay_on_page": "Stay on Page",
+
+  "dialog_unsaved_changes_title": "Unsaved Changes",
+  "dialog_unsaved_changes_description": "You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost.",
+  "dialog_unsaved_pregnancy_changes_description": "You have unsaved changes in this form. Are you sure you want to cancel? Your changes will be lost.",
+  "dialog_unsaved_modal_changes_description": "You have unsaved changes in this form. Are you sure you want to cancel? Your changes will be lost."
 }

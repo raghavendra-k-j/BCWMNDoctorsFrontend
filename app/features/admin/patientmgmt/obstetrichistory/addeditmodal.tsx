@@ -101,113 +101,241 @@ export function AddObstetricHistoryModal({
 
           <Observer>
             {() => (
-              <ActionDialogBody className="p-6">
-                <div className="grid grid-cols-1 gap-4">
-                  {store.modalFields.pregnancyNo && (
-                    <TextFormField
-                      id="input-pregnancy-no"
-                      label={t("field_pregnancy_no_label")}
-                      placeholder={t("field_pregnancy_no_placeholder")}
-                      field={store.modalFields.pregnancyNo}
-                      disabled={true}
-                    />
-                  )}
+<ActionDialogBody className="p-6">
+  <div className="grid grid-cols-12 gap-4">
+ 
+    {store.modalFields.pregnancyNo && (
+      <div className="col-span-4">
+        <TextFormField
+          id="input-pregnancy-no"
+          label={t("field_pregnancy_no_label")}
+          placeholder={t("field_pregnancy_no_placeholder")}
+          field={store.modalFields.pregnancyNo}
+          disabled={true}
+        />
+      </div>
+    )}
 
-                  {store.modalFields.yearField && (
-                    <YearPicker
-                      id="input-year"
-                      label={t("field_year_label")}
-                      placeholder={t("field_year_placeholder")}
-                      field={store.modalFields.yearField}
-                      disabled={store.modalSaveState.isLoading}
+    {store.modalFields.yearField && (
+      <div className="col-span-4">
+        <YearPicker
+          id="input-year"
+          label={t("field_year_label")}
+          placeholder={t("field_year_placeholder")}
+          field={store.modalFields.yearField}
+          disabled={store.modalSaveState.isLoading}
+        />
+      </div>
+    )}
+
+    {store.modalFields.outcomeField && (
+      <div className="col-span-4">
+        <TextFormField
+          id="input-outcome"
+          label={t("field_outcome_label")}
+          placeholder={t("field_outcome_placeholder")}
+          field={store.modalFields.outcomeField}
+          disabled={store.modalSaveState.isLoading}
+        />
+      </div>
+    )}
+
+    {store.modalFields.gestationalAgeField && (
+      <div className="col-span-3">
+        <TextFormField
+          id="input-gestational-age"
+          label={t("field_gestational_age_label")}
+          placeholder={t("field_gestational_age_placeholder")}
+          field={store.modalFields.gestationalAgeField}
+          disabled={store.modalSaveState.isLoading}
+           inputFormatters={[
+            decimalNumberFormatter(),
+            lengthLimitingFormatter(9)
+          ]}
+        />
+      </div>
+    )}
+
+    {store.modalFields.deliveryModeField && (
+      <div className="col-span-3">
+        <TextFormField
+          id="input-delivery-mode"
+          label={t("field_delivery_mode_label")}
+          placeholder={t("field_delivery_mode_placeholder")}
+          field={store.modalFields.deliveryModeField}
+          disabled={store.modalSaveState.isLoading}
+        />
+      </div>
+    )}
+
+    {store.modalFields.babyGenderField && (
+      <div className="col-span-3">
+        <SelectFormField
+          id="input-baby-gender"
+          label={t("field_baby_gender_label")}
+          placeholder={t("field_baby_gender_placeholder")}
+          field={store.modalFields.babyGenderField}
+          options={Gender.values}
+          optionValue={(g: Gender) => g.value}
+          optionLabel={(g: Gender) => g.label}
+          disabled={store.modalSaveState.isLoading}
+        />
+      </div>
+    )}
+
+    {store.modalFields.babyWeightField && (
+      <div className="col-span-3">
+        <TextFormField
+          id="input-baby-weight"
+          label={t("field_baby_weight_label")}
+          placeholder={t("field_baby_weight_placeholder")}
+          field={store.modalFields.babyWeightField}
+          inputFormatters={[
+            decimalNumberFormatter(),
+            lengthLimitingFormatter(9)
+          ]}
+          disabled={store.modalSaveState.isLoading}
+        />
+      </div>
+    )}
+
+    {store.modalFields.risksField && (
+      <div className="col-span-12">
+        <TextareaFormField
+          id="input-risks"
+          label={t("field_risks_label")}
+          placeholder={t("field_risks_placeholder")}
+          field={store.modalFields.risksField}
+          rows={3}
+          disabled={store.modalSaveState.isLoading}
+        />
+      </div>
+    )}
+
+    {store.modalFields.remarksField && (
+      <div className="col-span-12">
+        <TextareaFormField
+          id="input-remarks"
+          label={t("field_remarks_label")}
+          placeholder={t("field_remarks_placeholder")}
+          field={store.modalFields.remarksField}
+          rows={3}
+          disabled={store.modalSaveState.isLoading}
+        />
+      </div>
+    )}
+  </div>
+</ActionDialogBody>
+              // <ActionDialogBody className="p-6">
+              //   <div className="grid grid-cols-3 gap-4">
+               
+              //     {store.modalFields.pregnancyNo && (
+              //       <div className="col-span-1">
+              //       <TextFormField
+              //         id="input-pregnancy-no"
+              //         label={t("field_pregnancy_no_label")}
+              //         placeholder={t("field_pregnancy_no_placeholder")}
+              //         field={store.modalFields.pregnancyNo}
+              //         disabled={true}
+              //       />
+              //       </div>
+              //     )}
+
+              //     {store.modalFields.yearField && (
+              //       <YearPicker
+              //         id="input-year"
+              //         label={t("field_year_label")}
+              //         placeholder={t("field_year_placeholder")}
+              //         field={store.modalFields.yearField}
+              //         disabled={store.modalSaveState.isLoading}
                     
-                    />
-                  )}
+              //       />
+              //     )}
 
-                  {store.modalFields.outcomeField && (
-                    <TextFormField
-                      id="input-outcome"
-                      label={t("field_outcome_label")}
-                      placeholder={t("field_outcome_placeholder")}
-                      field={store.modalFields.outcomeField}
-                      disabled={store.modalSaveState.isLoading}
-                    />
-                  )}
+              //     {store.modalFields.outcomeField && (
+              //       <TextFormField
+              //         id="input-outcome"
+              //         label={t("field_outcome_label")}
+              //         placeholder={t("field_outcome_placeholder")}
+              //         field={store.modalFields.outcomeField}
+              //         disabled={store.modalSaveState.isLoading}
+              //       />
+              //     )}
 
-                  {store.modalFields.gestationalAgeField && (
-                    <TextFormField
-                      id="input-gestational-age"
-                      label={t("field_gestational_age_label")}
-                      placeholder={t("field_gestational_age_placeholder")}
-                      field={store.modalFields.gestationalAgeField}
-                      disabled={store.modalSaveState.isLoading}
-                    />
-                  )}
+              //     {store.modalFields.gestationalAgeField && (
+              //       <TextFormField
+              //         id="input-gestational-age"
+              //         label={t("field_gestational_age_label")}
+              //         placeholder={t("field_gestational_age_placeholder")}
+              //         field={store.modalFields.gestationalAgeField}
+              //         disabled={store.modalSaveState.isLoading}
+              //       />
+              //     )}
 
-                  {store.modalFields.deliveryModeField && (
-                    <TextFormField
-                      id="input-delivery-mode"
-                      label={t("field_delivery_mode_label")}
-                      placeholder={t("field_delivery_mode_placeholder")}
-                      field={store.modalFields.deliveryModeField}
-                      disabled={store.modalSaveState.isLoading}
-                    />
-                  )}
+              //     {store.modalFields.deliveryModeField && (
+              //       <TextFormField
+              //         id="input-delivery-mode"
+              //         label={t("field_delivery_mode_label")}
+              //         placeholder={t("field_delivery_mode_placeholder")}
+              //         field={store.modalFields.deliveryModeField}
+              //         disabled={store.modalSaveState.isLoading}
+              //       />
+              //     )}
 
-                  {store.modalFields.babyGenderField && (
-                    <SelectFormField
-                      id="input-baby-gender"
-                      label={t("field_baby_gender_label")}
-                      placeholder={t("field_baby_gender_placeholder")}
-                      field={store.modalFields.babyGenderField}
-                      options={Gender.values}
-                      optionValue={(g: Gender) => g.value}
-                      optionLabel={(g: Gender) => g.label}
-                      disabled={store.modalSaveState.isLoading}
-                    />
-                  )}
+              //     {store.modalFields.babyGenderField && (
+              //       <SelectFormField
+              //         id="input-baby-gender"
+              //         label={t("field_baby_gender_label")}
+              //         placeholder={t("field_baby_gender_placeholder")}
+              //         field={store.modalFields.babyGenderField}
+              //         options={Gender.values}
+              //         optionValue={(g: Gender) => g.value}
+              //         optionLabel={(g: Gender) => g.label}
+              //         disabled={store.modalSaveState.isLoading}
+              //       />
+              //     )}
 
-                  {store.modalFields.babyWeightField && (
-                    <TextFormField
-                      id="input-baby-weight"
-                      label={t("field_baby_weight_label")}
-                      placeholder={t("field_baby_weight_placeholder")}
-                      field={store.modalFields.babyWeightField}
-                      inputFormatters={[
-                        decimalNumberFormatter(),
-                        lengthLimitingFormatter(9)
-                      ]}
-                      disabled={store.modalSaveState.isLoading}
-                    />
-                  )}
+              //     {store.modalFields.babyWeightField && (
+              //       <TextFormField
+              //         id="input-baby-weight"
+              //         label={t("field_baby_weight_label")}
+              //         placeholder={t("field_baby_weight_placeholder")}
+              //         field={store.modalFields.babyWeightField}
+              //         inputFormatters={[
+              //           decimalNumberFormatter(),
+              //           lengthLimitingFormatter(9)
+              //         ]}
+              //         disabled={store.modalSaveState.isLoading}
+              //       />
+              //     )}
 
-                  {store.modalFields.risksField && (
-                    <div className="col-span-3">
-                      <TextareaFormField
-                        id="input-risks"
-                        label={t("field_risks_label")}
-                        placeholder={t("field_risks_placeholder")}
-                        field={store.modalFields.risksField}
-                        rows={3}
-                        disabled={store.modalSaveState.isLoading}
-                      />
-                    </div>
-                  )}
+              //     {store.modalFields.risksField && (
+              //       <div className="col-span-3">
+              //         <TextareaFormField
+              //           id="input-risks"
+              //           label={t("field_risks_label")}
+              //           placeholder={t("field_risks_placeholder")}
+              //           field={store.modalFields.risksField}
+              //           rows={3}
+              //           disabled={store.modalSaveState.isLoading}
+              //         />
+              //       </div>
+              //     )}
 
-                  {store.modalFields.remarksField && (
-                    <div className="col-span-3">
-                      <TextareaFormField
-                        id="input-remarks"
-                        label={t("field_remarks_label")}
-                        placeholder={t("field_remarks_placeholder")}
-                        field={store.modalFields.remarksField}
-                        rows={3}
-                        disabled={store.modalSaveState.isLoading}
-                      />
-                    </div>
-                  )}
-                </div>
-              </ActionDialogBody>
+              //     {store.modalFields.remarksField && (
+              //       <div className="col-span-3">
+              //         <TextareaFormField
+              //           id="input-remarks"
+              //           label={t("field_remarks_label")}
+              //           placeholder={t("field_remarks_placeholder")}
+              //           field={store.modalFields.remarksField}
+              //           rows={3}
+              //           disabled={store.modalSaveState.isLoading}
+              //         />
+              //       </div>
+              //     )}
+              //   </div>
+              // </ActionDialogBody>
             )}
           </Observer>
 

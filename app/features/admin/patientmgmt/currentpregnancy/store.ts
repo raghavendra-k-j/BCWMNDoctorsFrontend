@@ -1,147 +1,369 @@
-import { AppError } from "@/core/error/app-error";
-import { PagedRes } from "@/domain/common/models/paged-res";
-import type { SessionStore } from "@/features/session/store";
-import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import { toast } from "@/ui/components/toast";
+import { FieldState } from "@/ui/forms/field-state";
+import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
-import { createContext, useContext } from "react";
-import type { PregnancyListItem, QueryPregnanciesReq } from "./model";
-import { queryPregnancies } from "./service";
-// import type { PregnancyListItem, QueryPregnanciesReq } from "../models/pregnancy-models";
-// import { queryPregnancies } from "../services/pregnancy-services";
+import { makeAutoObservable, reaction, runInAction } from "mobx";
+import type { TFunction } from "i18next";
+import { pregnancyNamespace } from "@/i18n/namespaces";
+import type { PregnancyDetailsDto } from "./service";
+import { getPregnancyByPatientId, createPregnancy, updatePregnancy } from "./service";
+import { 
+    buildLmpDateValidator, 
+    buildEddDateValidator, 
+    buildScanEddDateValidator, 
+    buildPregnancyEndDateValidator, 
+    buildPregnancyOutcomeValidator 
+} from "@/domain/validation/currentpregrancy-validation";
 
-//region Context and Hook
-export const PregnanciesListContext = createContext<PregnanciesListStore | null>(null);
-
-export const usePregnanciesListStore = () => {
-    const store = useContext(PregnanciesListContext);
-    if (!store) {
-        throw new Error("usePregnanciesListStore must be used within a PregnanciesListContext.Provider");
-    }
-    return store;
-};
-//endregion
-
-//region Types
-export type UpsertPregnancyModalState = {
-    isOpen: boolean;
-    patientPregId: number | null;
-    patientId: number | null;
-    mode: PregnancyUpsertMode;
+export interface CurrentPregnancyStoreProps {
+    t: TFunction;
 }
 
-export enum PregnancyUpsertMode {
-    CREATE = "CREATE",
-    UPDATE = "UPDATE",
-}
-//endregion
+export class CurrentPregnancyStore {
+    t: TFunction;
+    form = new FieldsController();
 
-//region Store
-export class PregnanciesListStore {
-    // Pagination
-    currentPage: number = DEFAULT_PAGE_NUMBER;
-    pageSize: number = DEFAULT_PAGE_SIZE;
+    // Form Fields
+    lmpDate!: FieldState<Date | null>;
+    eddDate!: FieldState<Date | null>;
+    scanEddDate!: FieldState<Date | null>;
+    pregnancyEndDate!: FieldState<Date | null>;
+    pregnancyOutcome!: FieldState<string>;
 
+    // Data
+    patientId: number | null = null;
+    patientPregId: number | null = null;
+    pregnancyData: PregnancyDetailsDto | null = null;
+    
     // States
-    pregnanciesListState: DataState<PagedRes<PregnancyListItem>> = DataState.init();
-    upsertModalState?: UpsertPregnancyModalState;
+    loadState: DataState<void> = DataState.init();
+    submitState: DataState<void> = DataState.init();
 
-    sessionStore: SessionStore;
+    // Mode tracking
+    mode: "create" | "view" | "edit" = "create";
 
-    constructor({ sessionStore }: { sessionStore: SessionStore }) {
-        this.sessionStore = sessionStore;
-        makeObservable(this, {
-            // Pagination
-            currentPage: observable,
-            pageSize: observable,
+// Add this to your store's makeAutoObservable call
+constructor({ t }: CurrentPregnancyStoreProps) {
+    this.t = t;
 
-            // State
-            pregnanciesListState: observable.ref,
-            upsertModalState: observable.ref,
+    // ✅ FIX: Make all fields observable
+    makeAutoObservable(this, {
+        t: false,
+        form: false,
+        loadState: true,
+        submitState: true,
+        // ✅ Make these observable
+        lmpDate: true,
+        eddDate: true,
+        scanEddDate: true,
+        pregnancyEndDate: true,
+        patientId: true,
+        patientPregId: true,
+        pregnancyData: true,
+        mode: true,
+    });
+
+    this.initFields();
+    this.setupReactions();
+}
+
+    // Initialize form fields
+    private initFields() {
+        this.lmpDate = this.form.field<Date | null>("lmpDate", null, {
+            validator: buildLmpDateValidator(false),
         });
+
+        this.eddDate = this.form.field<Date | null>("eddDate", null, {
+            validator: buildEddDateValidator(false, null),
+        });
+
+        this.scanEddDate = this.form.field<Date | null>("scanEddDate", null, {
+            validator: buildScanEddDateValidator(false, null),
+        });
+
+        this.pregnancyEndDate = this.form.field<Date | null>("pregnancyEndDate", null, {
+            validator: buildPregnancyEndDateValidator(false, null, null),
+        });
+
+        this.pregnancyOutcome = this.form.field<string>("pregnancyOutcome", "", {
+            validator: buildPregnancyOutcomeValidator(false),
+        });
+        // this.pregnancyOutcome.set("Some outcome");
     }
 
-    get pregnanciesRes(): PagedRes<PregnancyListItem> {
-        return this.pregnanciesListState.value!;
+    // Setup field reactions for dependent validations
+    private setupReactions() {
+        reaction(
+            () => this.lmpDate.value,
+            (lmpValue) => {
+                this.eddDate.validator = buildEddDateValidator(false, lmpValue);
+                this.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
+                    false,
+                    lmpValue,
+                    this.eddDate.value
+                );
+
+                if (this.eddDate.value) this.eddDate.validate();
+                if (this.pregnancyEndDate.value) this.pregnancyEndDate.validate();
+            }
+        );
+
+        reaction(
+            () => this.eddDate.value,
+            (eddValue) => {
+                this.scanEddDate.validator = buildScanEddDateValidator(false, eddValue);
+                this.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
+                    false,
+                    this.lmpDate.value,
+                    eddValue
+                );
+
+                if (this.scanEddDate.value) this.scanEddDate.validate();
+                if (this.pregnancyEndDate.value) this.pregnancyEndDate.validate();
+            }
+        );
     }
 
-    get pregnanciesList() {
-        return this.pregnanciesRes.content;
+    // Format date for API
+    private formatDateForAPI(date: Date | null): string | null {
+        if (!date) return null;
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
     }
 
-    get currentActor() {
-        return this.sessionStore.adminUser;
+    // Parse date from API
+    private parseDate(dateStr: string | null | undefined): Date | null {
+        if (!dateStr) return null;
+        return new Date(dateStr);
     }
+async loadPregnancyData(patientId: number) {
+    this.patientId = patientId;
+    logger.info("🔍 Loading pregnancy for patient:", patientId);
 
-    //region Pagination
-    changePageSize(pageSize: number) {
+    runInAction(() => {
+        this.loadState = DataState.loading();
+    });
+
+    try {
+        const data = (await getPregnancyByPatientId(patientId)).getOrThrow();
+        
+        
+        
+        logger.info("📦 Received data from API:", data);
+        
         runInAction(() => {
-            this.pageSize = pageSize;
-            this.currentPage = DEFAULT_PAGE_NUMBER;
+            if (data) {
+                this.pregnancyData = data;
+                this.patientPregId = data.patientPregId ?? null;
+                
+                // Parse and set field values
+                this.lmpDate.value = this.parseDate(data.lmpDate);
+                this.eddDate.value = this.parseDate(data.eddDate);
+                this.scanEddDate.value = this.parseDate(data.scanEDD);
+                this.pregnancyEndDate.value = this.parseDate(data.endDate);
+                this.pregnancyOutcome.set(data.outCome||"") ;
+                
+                // ✅ Remove the setTouched calls - not needed when loading data
+                
+                logger.info("✅ Field values set:", {
+                    lmpDate: this.lmpDate.value,
+                    eddDate: this.eddDate.value,
+                    scanEddDate: this.scanEddDate.value,
+                    pregnancyEndDate: this.pregnancyEndDate.value,
+                    outcome: this.pregnancyOutcome.value
+                });
+                
+                this.mode = "view";
+                logger.info("✅ Loaded existing data, mode: view");
+            } else {
+                this.pregnancyData = null;
+                this.patientPregId = null;
+                this.mode = "create";
+                logger.info("ℹ️ No data found, mode: create");
+            }
+            
+            this.loadState = DataState.data(undefined);
         });
-        this.loadPregnanciesList();
-    }
-
-    changePage(page: number) {
+    } catch (error: any) {
+        logger.error("❌ Load failed:", error);
         runInAction(() => {
-            this.currentPage = page;
+            this.loadState = DataState.error(toAppError(error));
         });
-        this.loadPregnanciesList();
+        toast.error("Failed to load pregnancy data");
     }
-    //endregion
+    
+}
+    // Switch to edit mode
+    enterEditMode() {
+        runInAction(() => {
+            this.mode = "edit";
+            logger.info("✏️ Entered edit mode");
+        });
+    }
 
-    //region List Loading
-    async loadPregnanciesList() {
+    // Cancel edit and revert
+    cancelEdit() {
+        if (!this.pregnancyData) return;
+
+        runInAction(() => {
+            // Revert to saved data
+            this.lmpDate.value = this.parseDate(this.pregnancyData!.lmpDate);
+            this.eddDate.value = this.parseDate(this.pregnancyData!.eddDate);
+            this.scanEddDate.value = this.parseDate(this.pregnancyData!.scanEDD);
+            this.pregnancyEndDate.value = this.parseDate(this.pregnancyData!.endDate);
+            this.pregnancyOutcome.value = this.pregnancyData!.outCome || "";
+            
+            this.mode = "view";
+            logger.info("🚫 Cancelled edit, reverted to view mode");
+        });
+    }
+
+    // Validate form
+    validateForm(): boolean {
+        const isValid = this.form.validateForm();
+        if (!isValid) {
+            toast.error("Please fix the errors before saving");
+        }
+        return isValid;
+    }
+
+    // Create new pregnancy
+    async createNewPregnancy(): Promise<boolean> {
+        if (!this.patientId) {
+            toast.error("Patient ID is missing. Cannot save pregnancy data.");
+            return false;
+        }
+
+        if (!this.validateForm()) return false;
+
+        logger.info("🆕 Creating new pregnancy");
+
+        runInAction(() => {
+            this.submitState = DataState.loading();
+        });
+
         try {
-            runInAction(() => {
-                this.pregnanciesListState = DataState.loading();
-            });
-            
-            const req: QueryPregnanciesReq = {
-                pageNumber: this.currentPage,
-                pageSize: this.pageSize,
+            const payload: PregnancyDetailsDto = {
+                patientId: this.patientId,
+                lmpDate: this.formatDateForAPI(this.lmpDate.value),
+                eddDate: this.formatDateForAPI(this.eddDate.value),
+                scanEDD: this.formatDateForAPI(this.scanEddDate.value),
+                endDate: this.formatDateForAPI(this.pregnancyEndDate.value),
+                outCome: this.pregnancyOutcome.value || null,
             };
-            
-            const res = (await queryPregnancies(req)).getOrThrow();
-            
+
+            const result = await createPregnancy(payload);
+
+            if (result.isError()) {
+                throw result.error;
+            }
+
+            const savedData = result.data;
+
+            if (!savedData) {
+                throw new Error("No data returned from create operation");
+            }
+
             runInAction(() => {
-                this.pregnanciesListState = DataState.data(res);
+                this.pregnancyData = savedData;
+                this.patientPregId = savedData.patientPregId ?? null;
+                
+                // Update fields with saved data
+                this.lmpDate.value = this.parseDate(savedData.lmpDate);
+                this.eddDate.value = this.parseDate(savedData.eddDate);
+                this.scanEddDate.value = this.parseDate(savedData.scanEDD);
+                this.pregnancyEndDate.value = this.parseDate(savedData.endDate);
+                this.pregnancyOutcome.value = savedData.outCome || "";
+                
+                this.mode = "view";
+                this.submitState = DataState.data(undefined);
             });
-        } catch (error) {
-            const appError = AppError.fromAny(error);
+
+            toast.success("Pregnancy data created successfully");
+            logger.info("✅ Created successfully, patientPregId:", this.patientPregId);
+            
+            return true;
+        } catch (error: any) {
+            logger.error("❌ Create failed:", error);
             runInAction(() => {
-                this.pregnanciesListState = DataState.error(appError);
+                this.submitState = DataState.error(toAppError(error));
             });
+            toast.error(toAppError(error).message);
+            return false;
         }
     }
 
-    async resetAndLoadPregnanciesList() {
-        runInAction(() => {
-            this.currentPage = DEFAULT_PAGE_NUMBER;
-        });
-        await this.loadPregnanciesList();
-    }
-    //endregion
+    // Update existing pregnancy
+    async updateExistingPregnancy(): Promise<boolean> {
+        if (!this.patientId || !this.patientPregId) {
+            toast.error("Patient ID or Pregnancy ID is missing. Cannot save.");
+            return false;
+        }
 
-    //region Modals
-    closeUpsertModal(): void {
-        runInAction(() => {
-            this.upsertModalState = undefined;
-        });
-    }
+        if (!this.validateForm()) return false;
 
-    openPregnancyUpsertModal({ patientPregId, patientId }: { patientPregId?: number; patientId?: number } = {}): void {
+        logger.info("🔄 Updating pregnancy, ID:", this.patientPregId);
+
         runInAction(() => {
-            this.upsertModalState = {
-                isOpen: true,
-                patientPregId: patientPregId ?? null,
-                patientId: patientId ?? null,
-                mode: patientPregId ? PregnancyUpsertMode.UPDATE : PregnancyUpsertMode.CREATE,
+            this.submitState = DataState.loading();
+        });
+
+        try {
+            const payload: PregnancyDetailsDto = {
+                patientId: this.patientId,
+                patientPregId: this.patientPregId,
+                lmpDate: this.formatDateForAPI(this.lmpDate.value),
+                eddDate: this.formatDateForAPI(this.eddDate.value),
+                scanEDD: this.formatDateForAPI(this.scanEddDate.value),
+                endDate: this.formatDateForAPI(this.pregnancyEndDate.value),
+                outCome: this.pregnancyOutcome.value || null,
             };
-        });
+
+            const result = await updatePregnancy(
+                this.patientId,
+                this.patientPregId,
+                payload
+            );
+
+            if (result.isError()) {
+                throw result.error;
+            }
+
+            const savedData = result.data;
+
+            if (!savedData) {
+                throw new Error("No data returned from update operation");
+            }
+
+            runInAction(() => {
+                this.pregnancyData = savedData;
+                
+                // Update fields with saved data
+                this.lmpDate.value = this.parseDate(savedData.lmpDate);
+                this.eddDate.value = this.parseDate(savedData.eddDate);
+                this.scanEddDate.value = this.parseDate(savedData.scanEDD);
+                this.pregnancyEndDate.value = this.parseDate(savedData.endDate);
+                this.pregnancyOutcome.value = savedData.outCome || "";
+                
+                this.mode = "view";
+                this.submitState = DataState.data(undefined);
+            });
+
+            toast.success("Pregnancy data updated successfully");
+            logger.info("✅ Updated successfully");
+            
+            return true;
+        } catch (error: any) {
+            logger.error("❌ Update failed:", error);
+            runInAction(() => {
+                this.submitState = DataState.error(toAppError(error));
+            });
+            toast.error(toAppError(error).message);
+            return false;
+        }
     }
-    //endregion
 }
-//endregion
-
-
