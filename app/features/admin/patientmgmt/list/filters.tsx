@@ -28,18 +28,6 @@ const riskOptions = [
   { label: "Risk: No", value: "N" },
 ];
 
-const booleanToStatusString = (val: boolean | null): string | null => {
-  if (val === true) return "active";
-  if (val === false) return "inactive";
-  return null;
-};
-
-const statusStringToBoolean = (val: string | null): boolean | null => {
-  if (val === "active") return true;
-  if (val === "inactive") return false;
-  return null;
-};
-
 export function PatientListFilters() {
   const store = usePatientListStore();
   const navigate = useNavigate();
@@ -57,18 +45,19 @@ export function PatientListFilters() {
   // Sync UI state when popover opens
   useEffect(() => {
     if (open) {
-      // STATUS
-      const mapped = booleanToStatusString(store.statusFilter);
-      setSelectedStatuses(mapped ? [mapped] : []);
+      // STATUS - multiple selections
+      setSelectedStatuses(
+        store.statusFilters.map(status => (status ? "active" : "inactive"))
+      );
 
       // AGE RANGE
       setAgeFrom(store.ageFrom?.toString() ?? "");
       setAgeTo(store.ageTo?.toString() ?? "");
 
-      // RISK
-      if (store.riskFilter === true) setRiskSelected(["Y"]);
-      else if (store.riskFilter === false) setRiskSelected(["N"]);
-      else setRiskSelected([]);
+      // RISK - multiple selections
+      setRiskSelected(
+        store.riskFilters.map(risk => (risk ? "Y" : "N"))
+      );
 
       // DATE RANGE
       setDateFrom(
@@ -82,24 +71,28 @@ export function PatientListFilters() {
           : ""
       );
     }
-  }, [open, store.statusFilter, store.ageFrom, store.ageTo, store.riskFilter, store.dateFrom, store.dateTo]);
+  }, [open, store.statusFilters, store.ageFrom, store.ageTo, store.riskFilters, store.dateFrom, store.dateTo]);
 
   const toggleStatus = (value: string) => {
     setSelectedStatuses(prev =>
-      prev.includes(value) ? [] : [value]
+      prev.includes(value)
+        ? prev.filter(v => v !== value)
+        : [...prev, value]
     );
   };
 
   const toggleRisk = (value: string) => {
     setRiskSelected(prev =>
-      prev.includes(value) ? [] : [value]
+      prev.includes(value)
+        ? prev.filter(v => v !== value)
+        : [...prev, value]
     );
   };
 
   const applyFilter = () => {
-    // Apply STATUS
-    const selectedStatus = selectedStatuses.length ? selectedStatuses[0] : null;
-    store.changeStatusFilter(statusStringToBoolean(selectedStatus));
+    // Apply STATUS - convert selected status strings to booleans
+    const statusBooleans = selectedStatuses.map(s => s === "active");
+    store.changeStatusFilters(statusBooleans);
 
     // Apply AGE
     const fromNum = ageFrom ? Number(ageFrom) : null;
@@ -107,9 +100,9 @@ export function PatientListFilters() {
     store.changeAgeFrom(fromNum);
     store.changeAgeTo(toNum);
 
-    // Apply RISK
-    if (riskSelected.length === 0) store.changeRiskFilter(null);
-    else store.changeRiskFilter(riskSelected[0] === "Y");
+    // Apply RISK - convert selected risk strings to booleans
+    const riskBooleans = riskSelected.map(r => r === "Y");
+    store.changeRiskFilters(riskBooleans);
 
     // Apply DATE RANGE
     store.changeDateFrom(dateFrom ? new Date(dateFrom) : null);
@@ -135,15 +128,23 @@ export function PatientListFilters() {
   const getFilterTitle = () => {
     const parts: string[] = [];
 
-    if (store.statusFilter === true) parts.push("Active");
-    else if (store.statusFilter === false) parts.push("Inactive");
+    // Display status filters (only if not empty)
+    if (store.statusFilters.length > 0) {
+      const statuses = store.statusFilters.map(s => s ? "Active" : "Inactive");
+      parts.push(statuses.join(" + "));
+    }
 
+    // Display age range
     if (store.ageFrom !== null || store.ageTo !== null)
       parts.push(`Age ${store.ageFrom ?? ''}-${store.ageTo ?? ''}`);
 
-    if (store.riskFilter === true) parts.push("Risk: Y");
-    else if (store.riskFilter === false) parts.push("Risk: N");
+    // Display risk filters (only if not empty)
+    if (store.riskFilters.length > 0) {
+      const risks = store.riskFilters.map(r => r ? "Yes" : "No");
+      parts.push(`Risk: ${risks.join(" + ")}`);
+    }
 
+    // Display date range
     if (store.dateFrom !== null || store.dateTo !== null)
       parts.push("Date");
 

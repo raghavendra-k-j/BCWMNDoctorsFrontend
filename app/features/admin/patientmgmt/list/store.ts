@@ -47,18 +47,15 @@ export class PatientListPageStore {
     currentPage: number = DEFAULT_PAGE_NUMBER;
     pageSize: number = DEFAULT_PAGE_SIZE;
 
-    // Existing Filter
-    statusFilter: boolean | null = true;
+    // Filters - both support multiple selections
+    statusFilters: boolean[] = [true];
+    riskFilters: boolean[] = [];
 
-    // NEW FILTERS -------------------------
+    // Date and Age filters
     ageFrom: number | null = null;
     ageTo: number | null = null;
-
-    riskFilter: boolean | null = null;
-
     dateFrom: Date | null = null;
     dateTo: Date | null = null;
-    // -------------------------------------
 
     // List State
     patientListState: DataState<PagedRes<PatientListItem>> = DataState.init();
@@ -79,18 +76,18 @@ export class PatientListPageStore {
             currentPage: observable,
             pageSize: observable,
 
-            statusFilter: observable,
+            statusFilters: observable,
             ageFrom: observable,
             ageTo: observable,
-            riskFilter: observable,
+            riskFilters: observable,
             dateFrom: observable,
             dateTo: observable,
 
             changeSearchQuery: action,
-            changeStatusFilter: action,
+            changeStatusFilters: action,
             changeAgeFrom: action,
             changeAgeTo: action,
-            changeRiskFilter: action,
+            changeRiskFilters: action,
             changeDateFrom: action,
             changeDateTo: action,
 
@@ -117,8 +114,8 @@ export class PatientListPageStore {
     get hasSearchOrFilters() {
         return (
             !!this.searchQuery ||
-            this.statusFilter !== null ||
-            this.riskFilter !== null ||
+            this.statusFilters.length > 0 ||
+            this.riskFilters.length > 0 ||
             this.ageFrom !== null ||
             this.ageTo !== null ||
             this.dateFrom !== null ||
@@ -133,9 +130,9 @@ export class PatientListPageStore {
         }, true);
     }
 
-    changeStatusFilter(status: boolean | null) {
+    changeStatusFilters(statuses: boolean[]) {
         this.resetPageAndLoad(() => {
-            this.statusFilter = status;
+            this.statusFilters = statuses;
         });
     }
 
@@ -151,9 +148,9 @@ export class PatientListPageStore {
         });
     }
 
-    changeRiskFilter(value: boolean | null) {
+    changeRiskFilters(values: boolean[]) {
         this.resetPageAndLoad(() => {
-            this.riskFilter = value;
+            this.riskFilters = values;
         });
     }
 
@@ -170,10 +167,10 @@ export class PatientListPageStore {
     }
 
     clearAllFilters() {
-        this.statusFilter = null;
+        this.statusFilters = [true];
         this.ageFrom = null;
         this.ageTo = null;
-        this.riskFilter = null;
+        this.riskFilters = [];
         this.dateFrom = null;
         this.dateTo = null;
         this.searchQuery = "";
@@ -202,71 +199,74 @@ export class PatientListPageStore {
         return this.patientListState.value.content;
     }
 
-    
     async loadPatientsList() {
-    try {
-        runInAction(() => {
-            this.patientListState = DataState.loading();
-        });
+        try {
+            runInAction(() => {
+                this.patientListState = DataState.loading();
+            });
 
-        const req: QueryPatientsReq = {
-            pageNumber: this.currentPage,
-            pageSize: this.pageSize,
-            searchQuery: this.searchQuery,
-            isActive: this.statusFilter,
-            // REMOVED: hasRisks from server request - we'll filter client-side
-        };
+            // Handle multiple status filters - if all are selected, don't filter
+            const allStatusValues = [true, false];
+            const hasAllStatuses = allStatusValues.every(val => this.statusFilters.includes(val));
+            
+            // Handle multiple risk filters - if all are selected, don't filter
+            const allRiskValues = [true, false];
+            const hasAllRisks = allRiskValues.every(val => this.riskFilters.includes(val));
+            
+            const req: QueryPatientsReq = {
+                pageNumber: this.currentPage,
+                pageSize: this.pageSize,
+                searchQuery: this.searchQuery,
+                // Only send a specific value if not all are selected
+                isActive: hasAllStatuses ? null : (this.statusFilters.length === 1 ? this.statusFilters[0] : null),
+                // Same logic for risk filter
+                hasRisks: hasAllRisks || this.riskFilters.length === 0 ? null : (this.riskFilters.length === 1 ? this.riskFilters[0] : null),
+            };
 
-        const res = (await queryPatients(req)).getOrThrow();
+            const res = (await queryPatients(req)).getOrThrow();
 
-        // Apply client-side filters for age, date, and risk
-        let filteredContent = res.content;
+            // Apply client-side filters for age and date
+            let filteredContent = res.content;
 
-        // Filter by age range
-        if (this.ageFrom !== null || this.ageTo !== null) {
-            filteredContent = filteredContent.filter(patient => {
-                const age = patient.age;
-                if (this.ageFrom !== null && age < this.ageFrom) return false;
-                if (this.ageTo !== null && age > this.ageTo) return false;
-                return true;
+            // Filter by age range
+            if (this.ageFrom !== null || this.ageTo !== null) {
+                filteredContent = filteredContent.filter(patient => {
+                    const age = patient.age;
+                    if (this.ageFrom !== null && age < this.ageFrom) return false;
+                    if (this.ageTo !== null && age > this.ageTo) return false;
+                    return true;
+                });
+            }
+
+            // Filter by date range (createdAt)
+            if (this.dateFrom !== null || this.dateTo !== null) {
+                filteredContent = filteredContent.filter(patient => {
+                    const createdAt = new Date(patient.createdAt);
+                    if (this.dateFrom !== null && createdAt < this.dateFrom) return false;
+                    if (this.dateTo !== null && createdAt > this.dateTo) return false;
+                    return true;
+                });
+            }
+
+            // Update the response with filtered content
+            const filteredRes = {
+                ...res,
+                content: filteredContent,
+                totalElements: filteredContent.length,
+            };
+
+            runInAction(() => {
+                this.patientListState = DataState.data(filteredRes);
+            });
+        } catch (error) {
+            logger.error("Failed to load patients list", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.patientListState = DataState.error(appError);
             });
         }
-
-        // Filter by date range (createdAt)
-        if (this.dateFrom !== null || this.dateTo !== null) {
-            filteredContent = filteredContent.filter(patient => {
-                const createdAt = new Date(patient.createdAt);
-                if (this.dateFrom !== null && createdAt < this.dateFrom) return false;
-                if (this.dateTo !== null && createdAt > this.dateTo) return false;
-                return true;
-            });
-        }
-
-        // Filter by risk (client-side only)
-        if (this.riskFilter !== null) {
-            filteredContent = filteredContent.filter(patient => {
-                return patient.hasRisks === this.riskFilter;
-            });
-        }
-
-        // Update the response with filtered content
-        const filteredRes = {
-            ...res,
-            content: filteredContent,
-            totalElements: filteredContent.length,
-        };
-
-        runInAction(() => {
-            this.patientListState = DataState.data(filteredRes);
-        });
-    } catch (error) {
-        logger.error("Failed to load patients list", error);
-        const appError = toAppError(error);
-        runInAction(() => {
-            this.patientListState = DataState.error(appError);
-        });
     }
-}
+
     private resetPageAndLoad(callback: () => void, useDebounce: boolean = false) {
         callback();
         this.currentPage = DEFAULT_PAGE_NUMBER;
@@ -279,11 +279,11 @@ export class PatientListPageStore {
         runInAction(() => {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.searchQuery = "";
-            this.statusFilter = true;
+            this.statusFilters = [true];
 
             this.ageFrom = null;
             this.ageTo = null;
-            this.riskFilter = null;
+            this.riskFilters = [];
             this.dateFrom = null;
             this.dateTo = null;
         });
