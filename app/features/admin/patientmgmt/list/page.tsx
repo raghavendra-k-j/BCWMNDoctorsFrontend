@@ -21,6 +21,7 @@ import { useNavigate } from "react-router";
 import { PatientListContext, PatientListPageStore, usePatientListStore } from "./store";
 import { PatientTableView } from "./table-view";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { PatientListFilters } from "./filters";
 
 
 export default function PatientListPage() {
@@ -86,33 +87,21 @@ export default function PatientListPage() {
 
 function Header() {
     const store = usePatientListStore();
-    const navigate = useNavigate();
+
     return (
         <AdminPageHeaderBar>
             <AdminTitleGroup>
                 <AdminPageCrumb
-                    title={store.t('all_patients_page_title', { ns: patientManagementNamespace })}
+                    title={store.t('all_patients_page_title')}
                     icon={Users}
                 />
             </AdminTitleGroup>
-            <AdminActionsGroup className="flex-1 justify-end">
-                <SearchInput
-                    className="w-full max-w-lg"
-                    placeholder={store.t('patients_list_page_search_placeholder', { ns: patientManagementNamespace })}
-                    onTextChanged={(text) => { store.changeSearchQuery(text) }}
-                />
-                <FilterByStatusPopover
-                    isActive={() => store.statusFilter}
-                    onChange={(status) => store.changeStatusFilter(status)}
-                />
-                {canCreatePatient(store.sessionStore.adminUser) && <CreateButton
-                    onClick={() => navigate(adminNewPatientRoute)}
-                    text={store.t('patients_list_btn_create', { ns: patientManagementNamespace })}
-                />}
-            </AdminActionsGroup>
+
+            <PatientListFilters />
         </AdminPageHeaderBar>
     );
 }
+
 
 
 function PatientPreview({ patient }: { patient: PatientListItem }) {

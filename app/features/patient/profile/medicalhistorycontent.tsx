@@ -143,6 +143,7 @@ export const MedicalHistoryContent = observer(() => {
         </DetailPanelCard>
       </div>
     </div>
+    
   );
 });
 
