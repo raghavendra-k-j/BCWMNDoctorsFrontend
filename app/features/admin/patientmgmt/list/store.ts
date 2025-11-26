@@ -214,12 +214,12 @@ export class PatientListPageStore {
             pageSize: this.pageSize,
             searchQuery: this.searchQuery,
             isActive: this.statusFilter,
-            hasRisks: this.riskFilter,
+            // REMOVED: hasRisks from server request - we'll filter client-side
         };
 
         const res = (await queryPatients(req)).getOrThrow();
 
-        // Apply client-side filters for age, date, and risk if needed
+        // Apply client-side filters for age, date, and risk
         let filteredContent = res.content;
 
         // Filter by age range
@@ -242,7 +242,7 @@ export class PatientListPageStore {
             });
         }
 
-        // Filter by risk (client-side fallback)
+        // Filter by risk (client-side only)
         if (this.riskFilter !== null) {
             filteredContent = filteredContent.filter(patient => {
                 return patient.hasRisks === this.riskFilter;

@@ -11,6 +11,7 @@ import { AdminActionsGroup } from "@/features/shared/components/admin-containers
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Button } from "@/ui/components/button";
+import { Input } from "@/ui/components/input";
 
 import { Filter } from "lucide-react";
 import { useNavigate } from "react-router";
@@ -50,6 +51,8 @@ export function PatientListFilters() {
   const [ageFrom, setAgeFrom] = useState<string>("");
   const [ageTo, setAgeTo] = useState<string>("");
   const [riskSelected, setRiskSelected] = useState<string[]>([]);
+  const [dateFrom, setDateFrom] = useState<string>("");
+  const [dateTo, setDateTo] = useState<string>("");
 
   // Sync UI state when popover opens
   useEffect(() => {
@@ -66,8 +69,20 @@ export function PatientListFilters() {
       if (store.riskFilter === true) setRiskSelected(["Y"]);
       else if (store.riskFilter === false) setRiskSelected(["N"]);
       else setRiskSelected([]);
+
+      // DATE RANGE
+      setDateFrom(
+        store.dateFrom
+          ? store.dateFrom.toISOString().split("T")[0]
+          : ""
+      );
+      setDateTo(
+        store.dateTo
+          ? store.dateTo.toISOString().split("T")[0]
+          : ""
+      );
     }
-  }, [open, store.statusFilter, store.ageFrom, store.ageTo, store.riskFilter]);
+  }, [open, store.statusFilter, store.ageFrom, store.ageTo, store.riskFilter, store.dateFrom, store.dateTo]);
 
   const toggleStatus = (value: string) => {
     setSelectedStatuses(prev =>
@@ -96,6 +111,10 @@ export function PatientListFilters() {
     if (riskSelected.length === 0) store.changeRiskFilter(null);
     else store.changeRiskFilter(riskSelected[0] === "Y");
 
+    // Apply DATE RANGE
+    store.changeDateFrom(dateFrom ? new Date(dateFrom) : null);
+    store.changeDateTo(dateTo ? new Date(dateTo) : null);
+
     setOpen(false);
   };
 
@@ -104,6 +123,8 @@ export function PatientListFilters() {
     setAgeFrom("");
     setAgeTo("");
     setRiskSelected([]);
+    setDateFrom("");
+    setDateTo("");
 
     store.clearAllFilters();
 
@@ -122,6 +143,9 @@ export function PatientListFilters() {
 
     if (store.riskFilter === true) parts.push("Risk: Y");
     else if (store.riskFilter === false) parts.push("Risk: N");
+
+    if (store.dateFrom !== null || store.dateTo !== null)
+      parts.push("Date");
 
     return parts.length ? parts.join(", ") : "Filter";
   };
@@ -160,6 +184,29 @@ export function PatientListFilters() {
                   <span className="text-sm">{s.label}</span>
                 </label>
               ))}
+            </div>
+          </div>
+
+          {/* DATE RANGE */}
+          <div>
+            <h4 className="text-sm font-medium mb-2">Date Range (Created)</h4>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  placeholder="From"
+                />
+              </div>
+              <div>
+                <Input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  placeholder="To"
+                />
+              </div>
             </div>
           </div>
 
@@ -202,7 +249,7 @@ export function PatientListFilters() {
 
           {/* FOOTER */}
           <div className="flex justify-between border-t pt-3">
-            <Button variant="ghost" size="sm" onClick={clearAll}>Clear</Button>
+            <Button variant="ghost" size="sm" onClick={clearAll}>Clear All</Button>
             <Button size="sm" onClick={applyFilter}>Apply</Button>
           </div>
 
