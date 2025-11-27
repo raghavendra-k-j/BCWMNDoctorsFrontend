@@ -1,5 +1,5 @@
 import { cn } from "@/ui/utils/cn";
-import { Mic, MicOff, MonitorUp, PhoneOff, PictureInPicture, Settings, Users, Video, VideoOff } from "lucide-react";
+import { MessageSquare, Mic, MicOff, MonitorUp, PhoneOff, PictureInPicture, Settings, Users, Video, VideoOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMeetingStore } from "../context";
 
@@ -33,6 +33,7 @@ export function MeetingControls({ className }: MeetingControlsProps) {
             <ControlsGroup>
                 <ScreenShareButton />
                 <PipButton />
+                <ChatButton />
                 <ParticipantsButton />
                 <SettingsButton />
             </ControlsGroup>
@@ -124,13 +125,51 @@ function PipButton() {
     );
 }
 
-function ParticipantsButton() {
+function ChatButton() {
+    const store = useMeetingStore();
+
     return (
-        <ControlButton
-            icon={Users}
-            label="Participants"
-            onClick={() => { }}
-        />
+        <Observer>
+            {() => {
+                const isOpen = store.isChatOpen;
+                const unreadCount = store.unreadChatCount;
+                return (
+                    <div className="relative">
+                        <ControlButton
+                            icon={MessageSquare}
+                            label={isOpen ? "Close Chat" : "Chat"}
+                            onClick={() => store.toggleChat()}
+                            className={isOpen ? "bg-stone-700 text-white border-white/20" : ""}
+                        />
+                        {unreadCount > 0 && !isOpen && (
+                            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-orange-600 text-[10px] font-bold text-white ring-2 ring-[#1c1917]">
+                                {unreadCount > 9 ? "9+" : unreadCount}
+                            </span>
+                        )}
+                    </div>
+                );
+            }}
+        </Observer>
+    );
+}
+
+function ParticipantsButton() {
+    const store = useMeetingStore();
+
+    return (
+        <Observer>
+            {() => {
+                const isOpen = store.isParticipantsOpen;
+                return (
+                    <ControlButton
+                        icon={Users}
+                        label={isOpen ? "Close Participants" : "Participants"}
+                        onClick={() => store.toggleParticipants()}
+                        className={isOpen ? "bg-stone-700 text-white border-white/20" : ""}
+                    />
+                );
+            }}
+        </Observer>
     );
 }
 

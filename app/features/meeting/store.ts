@@ -3,7 +3,7 @@ import { logger } from "@/core/utils/logger";
 import type { MeetingDetails } from "@/domain/appt/models/meeting-details";
 import { getMeetingDetails } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
-import { ConnectionState, VideoQuality, type ConnectionChangePayload, type NetworkQuality, type Participant, type VideoClient, type VideoPlayer } from "@zoom/videosdk";
+import { ConnectionState, VideoQuality, type ChatClient, type ChatMessage, type ConnectionChangePayload, type NetworkQuality, type Participant, type VideoClient, type VideoPlayer } from "@zoom/videosdk";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { type MediaPermissionState } from "./media-permission-util";
 import { PreSessionStore } from "./pre-session-store";
@@ -49,6 +49,15 @@ export class MeetingStore {
     pipWindow: Window | null = null;
     isPiPActive: boolean = false;
 
+    // Chat State
+    chatClient: ChatClient | null = null;
+    chatMessages: ChatMessage[] = [];
+    isChatOpen: boolean = false;
+    unreadChatCount: number = 0;
+
+    // Participants List State
+    isParticipantsOpen: boolean = false;
+
     // Zoom Client
     isZoomClientInitialized: boolean = false;
     zoomClient: typeof VideoClient | null = null;
@@ -92,6 +101,14 @@ export class MeetingStore {
             pipWindow: observable.ref,
             isPiPActive: observable.ref,
 
+            // Chat
+            chatMessages: observable.shallow,
+            isChatOpen: observable.ref,
+            unreadChatCount: observable.ref,
+
+            // Participants List
+            isParticipantsOpen: observable.ref,
+
             currentParticipant: computed,
             pinnedParticipant: computed,
             unpinnedParticipants: computed,
@@ -132,6 +149,8 @@ export class MeetingStore {
             this.zoomClient.on('peer-video-state-change', this.onPeerVideoStateChange.bind(this));
             this.zoomClient.on('passively-stop-share', this.onPassivelyStopShare.bind(this));
             this.zoomClient.on('active-share-change', this.onActiveShareChange.bind(this));
+            this.zoomClient.on('chat-on-message', this.onChatMessage.bind(this));
+
             this.isZoomClientInitialized = true;
         }
         catch (error) {
@@ -206,6 +225,7 @@ export class MeetingStore {
             await zoomClient.join(sessionId, sessionToken, userName,);
             logger.debug("Joined meeting session successfully");
             currentParticipant = zoomClient.getCurrentUserInfo();
+            this.chatClient = zoomClient.getChatClient();
         }
         catch (error) {
             logger.error("Failed to join meeting session", error);
@@ -244,6 +264,11 @@ export class MeetingStore {
                     this.pipWindow = null;
                     this.isPiPActive = false;
                 }
+                this.chatMessages = [];
+                this.isChatOpen = false;
+                this.unreadChatCount = 0;
+                this.chatClient = null;
+                this.isParticipantsOpen = false;
             });
             logger.debug("Left meeting successfully");
         }
@@ -459,17 +484,18 @@ export class MeetingStore {
         try {
             logger.debug("Starting screen share");
             const mediaStream = this.zoomClient.getMediaStream();
-            const video = this.getElement("share-video") as HTMLVideoElement;
-            if (!video) {
-                throw new Error("Share video element not found");
-            }
-            await mediaStream.startShareScreen(video);
-            logger.debug("Started screen share successfully");
-        } catch (error) {
+
+            // Start screen share
+            await mediaStream.startShareScreen(this.getElement("share-video") as HTMLVideoElement);
+
+            logger.debug("Screen share started successfully");
+        }
+        catch (error) {
             logger.error("Failed to start screen share", error);
             runInAction(() => {
                 this.isSharingScreen = false;
             });
+            return;
         }
     }
 
@@ -486,8 +512,10 @@ export class MeetingStore {
                 this.isSharingScreen = false;
             });
             logger.debug("Stopped screen share successfully");
-        } catch (error) {
+        }
+        catch (error) {
             logger.error("Failed to stop screen share", error);
+            return;
         }
     }
 
@@ -500,51 +528,36 @@ export class MeetingStore {
     }
 
     async attachShareView(userId: number, elementId: string) {
-        if (!this.zoomClient) {
-            logger.error("Zoom Client is not initialized. Cannot attach share view.");
-            return;
-        }
-        try {
-            logger.debug(`Attaching share view for user ${userId} to element ${elementId}`);
-            const mediaStream = this.zoomClient.getMediaStream();
-            const shareViewElement = this.getElement(elementId);
-            if (shareViewElement) {
-                const player = await mediaStream.startShareView(userId, shareViewElement);
-                shareViewElement.setHTMLUnsafe('');
-                shareViewElement.appendChild(player as VideoPlayer);
-                logger.debug(`Attached share view for user ${userId}`);
-            } else {
-                logger.warn(`Element with ID ${elementId} not found for share view.`);
+        if (!this.zoomClient) return;
+
+        const mediaStream = this.zoomClient.getMediaStream();
+        logger.debug(`Attaching share view for user ${userId} to ${elementId}`);
+
+        const shareViewElement = this.getElement(elementId);
+        if (shareViewElement) {
+            const canvas = this.getElement(elementId) as HTMLCanvasElement;
+            if (canvas) {
+                await mediaStream.startShareView(canvas, userId);
             }
-        } catch (error) {
-            logger.error(`Failed to attach share view for user ${userId}`, error);
         }
     }
 
     async detachShareView(userId: number) {
-        if (!this.zoomClient) {
-            logger.error("Zoom Client is not initialized. Cannot detach share view.");
-            return;
-        }
-        try {
-            logger.debug(`Detaching share view for user ${userId}`);
-            const mediaStream = this.zoomClient.getMediaStream();
-            await mediaStream.stopShareView(userId);
-            logger.debug(`Detached share view for user ${userId}`);
-        } catch (error) {
-            logger.error(`Failed to detach share view for user ${userId}`, error);
-        }
+        if (!this.zoomClient) return;
+        const mediaStream = this.zoomClient.getMediaStream();
+        logger.debug(`Detaching share view for user ${userId}`);
+        await mediaStream.stopShareView();
     }
 
     onPassivelyStopShare(payload: any) {
-        logger.info("Passively stopped screen share", payload);
+        logger.info("Passively stop share event received", payload);
         runInAction(() => {
-            this.isSharingScreen = false;
+            this.activeShareUserId = null;
         });
     }
 
-    onActiveShareChange(payload: { state: 'Active' | 'Inactive', userId: number }) {
-        logger.info("Active share change", payload);
+    onActiveShareChange(payload: { state: 'Active' | 'Inactive'; userId: number }) {
+        logger.info("Active share change event received", payload);
         runInAction(() => {
             if (payload.state === 'Active') {
                 this.activeShareUserId = payload.userId;
@@ -555,100 +568,102 @@ export class MeetingStore {
     }
     //endregion
 
-    //region Picture-in-Picture
-    async togglePiP() {
-        if (this.isPiPActive && this.pipWindow) {
-            this.pipWindow.close();
-            return;
-        }
-
-        if (!('documentPictureInPicture' in window)) {
-            logger.warn("Document Picture-in-Picture API is not supported. Falling back to standard PiP.");
-            await this.toggleStandardPiP();
-            return;
-        }
-
-        try {
-            // @ts-ignore - Document PiP API
-            const pipWindow = await window.documentPictureInPicture.requestWindow({
-                width: 800,
-                height: 600,
-            });
-
-            // Copy styles
-            [...document.styleSheets].forEach((styleSheet) => {
-                try {
-                    const cssRules = [...styleSheet.cssRules].map((rule) => rule.cssText).join('');
-                    const style = document.createElement('style');
-                    style.textContent = cssRules;
-                    pipWindow.document.head.appendChild(style);
-                } catch (e) {
-                    const link = document.createElement('link');
-                    link.rel = 'stylesheet';
-                    link.type = styleSheet.type;
-                    link.media = styleSheet.media.toString();
-                    link.href = styleSheet.href!;
-                    pipWindow.document.head.appendChild(link);
-                }
-            });
-
+    //region PiP
+    togglePiP() {
+        if (this.isPiPActive) {
+            if (this.pipWindow) {
+                this.pipWindow.close();
+                this.pipWindow = null;
+            }
             runInAction(() => {
-                this.pipWindow = pipWindow;
-                this.isPiPActive = true;
+                this.isPiPActive = false;
             });
-
-            pipWindow.addEventListener('pagehide', () => {
-                runInAction(() => {
-                    this.pipWindow = null;
-                    this.isPiPActive = false;
-                });
-            });
-
-        } catch (error) {
-            logger.error("Failed to open PiP window", error);
-            // Fallback if requestWindow fails
-            await this.toggleStandardPiP();
+        } else {
+            this.toggleStandardPiP();
         }
     }
 
     async toggleStandardPiP() {
         try {
-            if (document.pictureInPictureElement) {
-                await document.exitPictureInPicture();
-                return;
-            }
-
             // Priority: Screen Share -> Pinned Participant -> Self
-            let targetId = "";
-            if (this.isSharingScreen) {
-                targetId = "share-video";
-            } else if (this.pinnedParticipantId) {
-                targetId = this.participantVideoElementId(this.pinnedParticipantId);
-            } else {
-                // Default to self or first participant
-                // Note: This is a simplification. Ideally we'd track the active speaker.
-                targetId = this.participantVideoElementId(this.currentParticipantId);
-            }
-
-            const video = this.getElement(targetId);
-
             let videoElement: HTMLVideoElement | null = null;
 
-            if (video instanceof HTMLVideoElement) {
-                videoElement = video;
-            } else if (video) {
-                videoElement = video.querySelector('video');
+            if (this.activeShareUserId) {
+                // Remote share (Canvas) - Standard PiP might not work on Canvas directly unless we capture stream
+                // Local share (Video)
+                if (this.isSharingScreen) {
+                    videoElement = this.getElement("share-video") as HTMLVideoElement;
+                }
+            } else if (this.pinnedParticipantId) {
+                videoElement = this.getElement(this.participantVideoElementId(this.pinnedParticipantId))?.querySelector('video') as HTMLVideoElement;
+            } else {
+                // Self video
+                videoElement = this.getElement(this.participantVideoElementId(this.currentParticipantId))?.querySelector('video') as HTMLVideoElement;
             }
 
-            if (videoElement && videoElement.readyState >= 1) {
+            if (videoElement && videoElement.requestPictureInPicture) {
                 await videoElement.requestPictureInPicture();
             } else {
-                logger.warn("No suitable video element found for standard PiP", { targetId });
+                logger.warn("No suitable video element found for PiP");
             }
         } catch (error) {
-            logger.error("Failed to toggle standard PiP", error);
+            logger.error("Failed to enter Picture-in-Picture", error);
         }
     }
     //endregion
 
+    //region Chat
+    toggleChat() {
+        runInAction(() => {
+            this.isChatOpen = !this.isChatOpen;
+            if (this.isChatOpen) {
+                this.unreadChatCount = 0;
+                this.isParticipantsOpen = false;
+            }
+        });
+    }
+
+    async sendChat(text: string, userId?: number) {
+        if (!this.chatClient) return;
+
+        try {
+            if (userId) {
+                await this.chatClient.send(text, userId);
+            } else {
+                await this.chatClient.sendToAll(text);
+            }
+        } catch (error) {
+            logger.error("Failed to send chat message", error);
+        }
+    }
+
+    onChatMessage(payload: any) {
+        logger.info("Chat message received", payload);
+        this.loadChatHistory();
+        if (!this.isChatOpen) {
+            runInAction(() => {
+                this.unreadChatCount++;
+            });
+        }
+    }
+
+    loadChatHistory() {
+        if (!this.chatClient) return;
+        const history = this.chatClient.getHistory();
+        runInAction(() => {
+            this.chatMessages = history;
+        });
+    }
+    //endregion
+
+    //region Participants List
+    toggleParticipants() {
+        runInAction(() => {
+            this.isParticipantsOpen = !this.isParticipantsOpen;
+            if (this.isParticipantsOpen) {
+                this.isChatOpen = false;
+            }
+        });
+    }
+    //endregion
 }
