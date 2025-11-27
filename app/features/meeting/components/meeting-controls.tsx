@@ -85,22 +85,42 @@ function CameraButton() {
 }
 
 function ScreenShareButton() {
+    const store = useMeetingStore();
+
     return (
-        <ControlButton
-            icon={MonitorUp}
-            label="Share Screen"
-            onClick={() => { }}
-        />
+        <Observer>
+            {() => {
+                const isSharing = store.isSharingScreen;
+                return (
+                    <ControlButton
+                        icon={MonitorUp}
+                        label={isSharing ? "Stop Sharing" : "Share Screen"}
+                        onClick={() => store.toggleScreenShare()}
+                        variant={isSharing ? "danger" : "active"}
+                    />
+                );
+            }}
+        </Observer>
     );
 }
 
 function PipButton() {
+    const store = useMeetingStore();
+
     return (
-        <ControlButton
-            icon={PictureInPicture}
-            label="Picture in Picture"
-            onClick={() => { }}
-        />
+        <Observer>
+            {() => {
+                const isPiP = store.isPiPActive;
+                return (
+                    <ControlButton
+                        icon={PictureInPicture}
+                        label={isPiP ? "Exit PiP" : "Picture in Picture"}
+                        onClick={() => store.togglePiP()}
+                        className={isPiP ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : ""}
+                    />
+                );
+            }}
+        </Observer>
     );
 }
 

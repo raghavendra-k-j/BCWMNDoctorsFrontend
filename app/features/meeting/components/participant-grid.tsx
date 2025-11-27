@@ -2,6 +2,7 @@
 
 import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
+import { useEffect } from "react";
 import { useMeetingStore } from "../context";
 import { ParticipantTile } from "./participant-tile";
 
@@ -19,7 +20,17 @@ export function ParticipantGrid({ className }: ParticipantGridProps) {
     return (
         <Observer>
             {() => {
+                const activeShareUserId = store.activeShareUserId;
+                const isSharingScreen = store.isSharingScreen;
                 const hasPinned = store.pinnedParticipant !== null;
+
+                if (activeShareUserId || isSharingScreen) {
+                    return (
+                        <div className={cn("relative w-full h-full p-2 sm:p-4 lg:p-6", className)}>
+                            <ShareLayout />
+                        </div>
+                    );
+                }
 
                 return (
                     <div className={cn("relative w-full h-full p-2 sm:p-4 lg:p-6", className)}>
@@ -125,6 +136,58 @@ function MainStage({ participant, hasOthers }: { participant: any; hasOthers: bo
             />
         </div>
     );
+}
+
+/**
+ * Layout for screen sharing
+ */
+function ShareLayout() {
+    const store = useMeetingStore();
+
+    return (
+        <Observer>
+            {() => {
+                const activeShareUserId = store.activeShareUserId;
+                const isLocalSharing = store.isSharingScreen;
+                const participants = store.participants;
+
+                return (
+                    <div className="flex flex-col lg:flex-row gap-3 sm:gap-4 w-full h-full overflow-hidden">
+                        {/* Main Stage - Screen Share */}
+                        <div className={cn(
+                            "flex-1 min-h-0 min-w-0 rounded-2xl sm:rounded-3xl overflow-hidden",
+                            "shadow-2xl ring-1 ring-white/5 bg-neutral-900 relative"
+                        )}>
+                            {isLocalSharing ? (
+                                <video id="share-video" className="w-full h-full object-contain" />
+                            ) : (
+                                <RemoteShareView userId={activeShareUserId} />
+                            )}
+                        </div>
+
+                        {/* Sidebar - Participants */}
+                        <ThumbnailStrip participants={participants} />
+                    </div>
+                );
+            }}
+        </Observer>
+    );
+}
+
+function RemoteShareView({ userId }: { userId: number | null }) {
+    const store = useMeetingStore();
+    const containerId = "share-view-container";
+
+    useEffect(() => {
+        if (userId) {
+            store.attachShareView(userId, containerId);
+            return () => {
+                store.detachShareView(userId);
+            };
+        }
+    }, [userId, store]);
+
+    return <div id={containerId} className="w-full h-full" />;
 }
 
 /**
