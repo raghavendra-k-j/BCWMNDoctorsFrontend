@@ -156,6 +156,14 @@ function PaymentStatusView() {
                                 </Button>
                             )}
                         </Observer>
+                        <Observer>
+                            {() => {
+                                if (store.apptDetails.status.isTenative) {
+                                    return (<Button onClick={() => store.confirmAppointment()}>Confirm Appointment</Button>);
+                                }
+                                return null;
+                            }}
+                        </Observer>
                     </div>
                     <div className={cn("mt-3 pt-3 border-t", config.borderColor)}>
                         <p className={cn("text-xs", config.textColor)}>

@@ -15,7 +15,7 @@ import { Calendar, ChevronDown, Copy } from "lucide-react";
 import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
-import { Outlet } from "react-router";
+import { Outlet, useNavigate } from "react-router";
 import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
 import { copyPatientApptLink } from "../utils/copy-patient-link";
 import { ApptDetailsStore } from "./store";
@@ -28,10 +28,12 @@ Appointment Details Layout component
 
 export default function ApptDetailsLayout() {
     const apptId = useApptId();
+    const navigate = useNavigate();
     const storeRef = useRef<ApptDetailsStore | null>(null);
     if (!storeRef.current || storeRef.current.apptId !== apptId) {
         storeRef.current = new ApptDetailsStore({
-            apptId: apptId
+            apptId: apptId,
+            navigate: navigate
         });
     }
     const store = storeRef.current;
