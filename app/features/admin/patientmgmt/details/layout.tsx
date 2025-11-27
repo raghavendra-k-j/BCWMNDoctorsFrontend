@@ -128,14 +128,7 @@ function NavigationSection() {
                     to={patientDetailsTabRoute(adminPatientDetailsCurrentPregnancyRoute, store.patientId)}>
                     {t('patient_details_tab_current_pregnancy', { ns: patientManagementNamespace })}
                 </AdminNavTabsTrigger>
-                 <AdminNavTabsTrigger
-                    to={patientDetailsTabRoute(adminPatientDetailsAppointmentDetailsRoute, store.patientId)}>
-                    {t('patient_details_tab_appoinment_details', { ns: patientManagementNamespace })}
-                </AdminNavTabsTrigger>
-                <AdminNavTabsTrigger
-  to={patientDetailsTabRoute(adminPatientDetailsLastVisitRoute, store.patientId)}>
-  {t('patient_details_tab_last_visit', { ns: patientManagementNamespace })}
-</AdminNavTabsTrigger>
+
 <AdminNavTabsTrigger
   to={patientDetailsTabRoute(adminPatientDetailsConsultationFormRoute, store.patientId)}>
   {t('patient_details_tab_consultation_form', { ns: patientManagementNamespace })}

@@ -12,11 +12,11 @@ import { DataTable, DataTableFooter } from "@/features/shared/components/datatab
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import {
   AdminPageHeaderBar,
-  AdminTitleGroup
+  AdminTitleGroup,
+  AdminActionsGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { AdminPageCrumbSeparator } from "@/features/shared/components/patient-containers/patient-page-title";
 
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Button } from "@/ui/components/button";
@@ -35,14 +35,21 @@ import { DataTableError, DataTableEmpty } from "@/features/shared/components/dat
 import { FileText } from "lucide-react";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { useConsultationColumns } from "./columtable";
+import LastVisitStatus from "./lastvisit";
+import AppointmentDetails from "./appointment";
+import { SearchInput } from "@/ui/components/search-input";
+import { useSessionStore } from "@/features/session/context";
+import { GenericFilterPopover } from "./fliter";
+import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 
 // Main component
 export default function ConsultationFormPage() {
   const { patientId } = useParams<{ patientId: string }>();
   const storeRef = useRef<ConsultationFormStore | null>(null);
+  const sessionStore = useSessionStore();
 
   if (!storeRef.current) {
-    storeRef.current = new ConsultationFormStore();
+    storeRef.current = new ConsultationFormStore(sessionStore);
   }
 
   useEffect(() => {
@@ -94,33 +101,31 @@ function PageInner() {
     <AdminFixedMain asChild>
       <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
         <AdminPageHeaderBar>
-       
-              <AdminTitleGroup>
-  <Observer>
-    {() => (
-      <>
-        {store.isViewMode && (
-          <AdminPageCrumb title="Consultation History" variant="active" icon={FileText} />
-        )}
-        
-        {store.isAddMode && (
-          <AdminPageCrumb title="Add Consultation" variant="active" icon={FileText} />
-        )}
-        
-        {store.isEditMode && (
-          <AdminPageCrumb title="Edit Consultation" variant="active" icon={FileText} />
-        )}
-      </>
-    )}
-  </Observer>
-</AdminTitleGroup>
-
+          <AdminTitleGroup>
+            <Observer>
+              {() => (
+                <>
+                  {store.isViewMode && (
+                    <AdminPageCrumb title="Consultation History" variant="active" icon={FileText} />
+                  )}
+                  
+                  {store.isAddMode && (
+                    <AdminPageCrumb title="Add Consultation" variant="active" icon={FileText} />
+                  )}
+                  
+                  {store.isEditMode && (
+                    <AdminPageCrumb title="Edit Consultation" variant="active" icon={FileText} />
+                  )}
+                </>
+              )}
+            </Observer>
+          </AdminTitleGroup>
 
           <Observer>
             {() => {
               if (store.isFormOpen) {
                 return (
-                  <div className="flex gap-2">
+                  <AdminActionsGroup>
                     <Button 
                       variant="outline"
                       type="button"
@@ -142,46 +147,70 @@ function PageInner() {
                       loading={store.submitState.isLoading}
                       disabled={store.submitState.isLoading}
                     />
-                  </div>
+                  </AdminActionsGroup>
                 );
               }
 
               return (
-                <Button
-                  variant="default"
-                  onClick={() => store.enterAddMode()}
-                >
-                  Add Consultation
-                </Button>
+                <AdminActionsGroup className="flex-1 justify-end">
+                  <SearchInput
+                    className="w-full max-w-sm"
+                    placeholder="Search by doctor name..."
+                    onTextChanged={(text) => store.changeSearchQuery(text)}
+                  />
+                  <GenericFilterPopover
+    store={store}
+    filterConfig={{
+        enableDate: true,
+      
+        // statusList: [
+        //     { label: "Completed", value: "completed" },
+        //     { label: "Cancelled", value: "cancelled" },
+        //     { label: "Follow-up Required", value: "followup" },
+        // ]
+    }}
+/>
+
+                  <Button
+                    variant="default"
+                    onClick={() => store.enterAddMode()}
+                  >
+                    Add Consultation
+                  </Button>
+                </AdminActionsGroup>
               );
             }}
           </Observer>
         </AdminPageHeaderBar>
 
-        <AdminScrollableContainer className="px-6 py-6">
-          <Observer>
-            {() =>
-              store.loadState.isLoading ? (
-                <p>Loading...</p>
-              ) : store.isFormOpen ? (
-                <ConsultationFormContent />
-              ) : (
-                <ConsultationTableContent 
-                  handleEdit={handleEdit}
-                  handleRetry={handleRetry}
-                />
-              )
-            }
-          </Observer>
-        </AdminScrollableContainer>
+<AdminScrollableContainer className="px-6 py-6">
+  <Observer>
+    {() =>
+      store.loadState.isLoading ? (
+        <p>Loading...</p>
+      ) : store.isFormOpen ? (
+        <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
+          <ConsultationFormContent />
+        </UnsavedChangesGuard>
+      ) : (
+        <ConsultationTableContent 
+          handleEdit={handleEdit}
+          handleRetry={handleRetry}
+        />
+      )
+    }
+  </Observer>
+</AdminScrollableContainer>
+
+    
 
         <ConfirmationDialog
           open={showUnsavedChangesDialog}
           onOpenChange={setShowUnsavedChangesDialog}
-          title="Unsaved Changes"
-          description="You have unsaved changes. Discard them?"
-          confirmLabel="Discard Changes"
-          cancelLabel="Continue Editing"
+          title="Leave without saving?"
+          description="Your unsaved changes will be lost. Are you sure you want to leave?"
+          confirmLabel="Leave without Saving"
+          cancelLabel="Stay on Page"
           onConfirm={handleDiscardChanges}
           variant="destructive"
         />
@@ -252,15 +281,43 @@ function ConsultationTableContent({
 // Form component
 function ConsultationFormContent() {
   return (
-   
-      <form autoComplete="off" className={cn("flex flex-col p-4 lg:p-6")}>
+//     <div className="w-full p-4">
+
+//   {/* Two column layout */}
+//   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+//     {/* FORM COLUMN (big) */}
+//     <div className="lg:col-span-2 bg-white rounded-md shadow p-4">
+//       <form autoComplete="off" className="flex flex-col space-y-4">
+//         <VisitInformationSection />
+//         <PatientComplaintsSection />
+//         <ClinicalAssessmentSection />
+//         <TestsScansSection />
+//         <FollowUpSection />
+//       </form>
+//     </div>
+
+//     {/* ACCORDIONS COLUMN (small) */}
+//     <div className="space-y-3 lg:col-span-1">
+//       <AppointmentDetails />
+//       <LastVisitStatus />
+//     </div>
+
+//   </div>
+// </div>
+
+    <form autoComplete="off" className={cn("flex flex-col  lg:p-6")}>
+      {/* Add the accordions at the top */}
+      <div className="space-y-1 mb-1">
+        <AppointmentDetails />
+        <LastVisitStatus />
+      </div>
       <VisitInformationSection />
       <PatientComplaintsSection />
       <ClinicalAssessmentSection />
       <TestsScansSection />
       <FollowUpSection />
-      </form>
-  
+    </form>
   );
 }
 
@@ -398,25 +455,25 @@ function ClinicalAssessmentSection() {
                 rows={4}
               />
               
-              <TextareaFormField
-                id="input-doctor-notes"
-                label="Doctor Notes"
-                placeholder="Enter additional observations"
-                field={store.doctorNotes}
-                rows={4}
-              />
-              
-              <div className="flex items-center gap-2 pt-8">
-                <Checkbox
-                  id="visible-to-patient"
-                  checked={store.visibleToPatient.value}
-                  onCheckedChange={(checked) =>
-                    store.visibleToPatient.set(!!checked)
-                  }
+              <div className="pt-8 space-y-2">
+                <TextareaFormField
+                  id="input-doctor-notes"
+                  label="Doctor Notes"
+                  placeholder="Enter additional observations"
+                  field={store.doctorNotes}
+                  rows={4}
                 />
-                <Label htmlFor="visible-to-patient" className="text-sm cursor-pointer">
-                  Visible to patient
-                </Label>
+
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="visible-to-patient"
+                    checked={store.visibleToPatient.value}
+                    onCheckedChange={(checked) => store.visibleToPatient.set(!!checked)}
+                  />
+                  <Label htmlFor="visible-to-patient" className="text-sm cursor-pointer">
+                    Visible to patient
+                  </Label>
+                </div>
               </div>
             </div>
           )}

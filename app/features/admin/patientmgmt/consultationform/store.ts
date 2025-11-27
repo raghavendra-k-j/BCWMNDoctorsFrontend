@@ -1,6 +1,7 @@
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import { makeAutoObservable } from "mobx";
+import type { SessionStore } from "@/features/session/store";
 
 export interface ConsultationRecord {
   id: string;
@@ -25,6 +26,7 @@ type FormMode = "view" | "add" | "edit";
 
 export class ConsultationFormStore {
   form = new FieldsController();
+  sessionStore: SessionStore;
   
   // Form Fields
   visitNumber!: FieldState<string>;
@@ -44,7 +46,9 @@ export class ConsultationFormStore {
   
   // Data
   consultations: ConsultationRecord[] = [];
+  allConsultations: ConsultationRecord[] = []; // Store unfiltered data
   currentPatientId: number | null = null;
+  searchQuery: string = "";
   
   // Pagination
   currentPage = 1;
@@ -61,7 +65,7 @@ export class ConsultationFormStore {
     isLoading: false,
     isError: false,
     isLoaded: false,
-   error: new Error("No error")
+    error: new Error("No error")
   };
   
   // Submit State
@@ -71,7 +75,8 @@ export class ConsultationFormStore {
     error: null as Error | null
   };
   
-  constructor() {
+  constructor(sessionStore: SessionStore) {
+    this.sessionStore = sessionStore;
     makeAutoObservable(this);
     this.initFields();
   }
@@ -115,6 +120,8 @@ export class ConsultationFormStore {
     this.mode = "add";
     this.editingConsultationId = null;
     this.resetForm();
+    // Prefill seenBy with logged-in user's name
+    this.seenBy.set(this.sessionStore.adminUser.fullName);
   }
   
   enterEditMode(consultationId: string) {
@@ -158,7 +165,7 @@ export class ConsultationFormStore {
   resetForm() {
     this.visitNumber.set("");
     this.visitType.set("Online");
-    this.seenBy.set("");
+    this.seenBy.set(this.sessionStore.adminUser.fullName); // Prefill with logged-in user
     this.chiefComplaints.set("");
     this.symptoms.set("");
     this.diagnosis.set("");
@@ -177,6 +184,26 @@ export class ConsultationFormStore {
     return this.form.hasChanges;
   }
   
+  // ============ SEARCH & FILTER ============
+  
+  changeSearchQuery(query: string) {
+    this.searchQuery = query;
+    this.filterConsultations();
+  }
+  
+  private filterConsultations() {
+    if (!this.searchQuery.trim()) {
+      this.consultations = [...this.allConsultations];
+    } else {
+      const lowerQuery = this.searchQuery.toLowerCase();
+      this.consultations = this.allConsultations.filter(consultation =>
+        consultation.seenBy.toLowerCase().includes(lowerQuery)
+      );
+    }
+    this.totalItems = this.consultations.length;
+    this.currentPage = 1; // Reset to first page after search
+  }
+  
   // ============ DATA OPERATIONS ============
   
   async loadConsultations(patientId: number) {
@@ -188,11 +215,11 @@ export class ConsultationFormStore {
     try {
       // TODO: Replace with actual API call
       // const response = await consultationApi.getConsultations(patientId, this.currentPage, this.pageSize);
-      // this.consultations = response.data;
+      // this.allConsultations = response.data;
       // this.totalItems = response.totalElements;
       
       // Mock data for development
-      this.consultations = [
+      this.allConsultations = [
         {
           id: "1",
           visitNumber: "V-2024-001",
@@ -210,8 +237,28 @@ export class ConsultationFormStore {
           scansImaging: "CT scan if symptoms persist beyond 2 weeks",
           followUpDate: new Date(2024, 11, 15),
           createdAt: new Date(2024, 10, 20)
-        }
+        },
+        {
+          id: "2",
+          visitNumber: "V-2024-002",
+          visitType: "Online",
+          seenBy: "Dr. Michael Chen",
+          chiefComplaints: "Chest pain and shortness of breath",
+          symptoms: "Intermittent chest pain, difficulty breathing during exertion",
+          diagnosis: "Suspected angina, requires further cardiac evaluation",
+          risks: "Risk of myocardial infarction if left untreated",
+          planOfManagement: "Immediate ECG, stress test, lifestyle modifications, medication",
+          prescriptions: "Aspirin 81mg daily, Nitroglycerin as needed",
+          doctorNotes: "Patient has family history of heart disease. Urgent follow-up required.",
+          visibleToPatient: true,
+          labTests: "Cardiac enzymes, Lipid panel, ECG",
+          scansImaging: "Echocardiogram, Stress test",
+          followUpDate: new Date(2024, 11, 5),
+          createdAt: new Date(2024, 10, 15)
+        },
+        
       ];
+      this.consultations = [...this.allConsultations];
       this.totalItems = this.consultations.length;
       
       this.loadState.isLoaded = true;
@@ -264,7 +311,8 @@ export class ConsultationFormStore {
       // TODO: Replace with actual API call
       // const response = await consultationApi.createConsultation(this.currentPatientId, newConsultation);
       
-      // Add to top of list
+      // Add to top of both lists
+      this.allConsultations.unshift(newConsultation);
       this.consultations.unshift(newConsultation);
       this.totalItems = this.consultations.length;
       
@@ -318,10 +366,15 @@ export class ConsultationFormStore {
       // TODO: Replace with actual API call
       // await consultationApi.updateConsultation(this.editingConsultationId, updatedConsultation);
       
-      // Update in local state
+      // Update in both lists
       const index = this.consultations.findIndex(c => c.id === this.editingConsultationId);
       if (index !== -1) {
         this.consultations[index] = updatedConsultation;
+      }
+      
+      const allIndex = this.allConsultations.findIndex(c => c.id === this.editingConsultationId);
+      if (allIndex !== -1) {
+        this.allConsultations[allIndex] = updatedConsultation;
       }
       
       this.submitState.isLoading = false;
@@ -336,7 +389,17 @@ export class ConsultationFormStore {
       throw error;
     }
   }
-  
+  //filter
+  statusFilters: string[] = [];
+fromDate: string = "";
+toDate: string = "";
+
+setStatusFilters(values: string[]) { this.statusFilters = values }
+setDateFilters(from: string, to: string) {
+    this.fromDate = from;
+    this.toDate = to;
+}
+
   // ============ PAGINATION ============
   
   changePage(page: number) {
