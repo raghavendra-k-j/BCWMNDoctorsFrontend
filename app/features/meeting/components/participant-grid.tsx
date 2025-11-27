@@ -22,7 +22,7 @@ export function ParticipantGrid({ className }: ParticipantGridProps) {
                 const hasPinned = store.pinnedParticipant !== null;
 
                 return (
-                    <div className={cn("relative w-full h-full p-4", className)}>
+                    <div className={cn("relative w-full h-full p-2 sm:p-4 lg:p-6", className)}>
                         {hasPinned ? <SpotlightLayout /> : <GridLayout />}
                     </div>
                 );
@@ -42,23 +42,37 @@ function GridLayout() {
             {() => {
                 const participants = store.participants;
                 const count = participants.length;
+                const { cols, rows, gap } = getGridConfig(count);
 
                 return (
                     <div
                         className={cn(
-                            "grid gap-4 w-full h-full content-center",
-                            getGridConfig(count)
+                            "grid w-full h-full",
+                            cols,
+                            rows,
+                            gap
                         )}
                     >
                         {participants.map((p) => (
-                            <div key={p.userId} className="w-full h-full min-h-0">
-                                <ParticipantTile participant={p} />
-                            </div>
+                            <GridTile key={p.userId} participant={p} />
                         ))}
                     </div>
                 );
             }}
         </Observer>
+    );
+}
+
+/**
+ * Individual grid tile wrapper with proper sizing
+ */
+function GridTile({ participant }: { participant: any }) {
+    return (
+        <div className="w-full h-full min-h-0 min-w-0 flex items-center justify-center">
+            <div className="w-full h-full max-h-full">
+                <ParticipantTile participant={participant} />
+            </div>
+        </div>
     );
 }
 
@@ -76,35 +90,15 @@ function SpotlightLayout() {
 
                 if (!pinned) return null;
 
+                const hasOthers = others.length > 0;
+
                 return (
-                    <div className="flex flex-col lg:flex-row gap-4 w-full h-full">
+                    <div className="flex flex-col lg:flex-row gap-3 sm:gap-4 w-full h-full overflow-hidden">
                         {/* Main Stage */}
-                        <div className="flex-1 min-h-0 min-w-0 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/5">
-                            <ParticipantTile
-                                participant={pinned}
-                                isSpotlight
-                                className="h-full w-full"
-                            />
-                        </div>
+                        <MainStage participant={pinned} hasOthers={hasOthers} />
 
                         {/* Sidebar / Bottom Strip */}
-                        {others.length > 0 && (
-                            <div className={cn(
-                                "flex gap-3",
-                                "lg:flex-col lg:w-64 lg:h-full lg:overflow-y-auto", // Desktop sidebar
-                                "flex-row w-full h-32 overflow-x-auto", // Mobile bottom strip
-                                "scrollbar-hide"
-                            )}>
-                                {others.map((p) => (
-                                    <div
-                                        key={p.userId}
-                                        className="shrink-0 aspect-video lg:w-full lg:h-auto rounded-xl overflow-hidden ring-1 ring-white/5"
-                                    >
-                                        <ParticipantTile participant={p} />
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                        {hasOthers && <ThumbnailStrip participants={others} />}
                     </div>
                 );
             }}
@@ -112,11 +106,232 @@ function SpotlightLayout() {
     );
 }
 
-function getGridConfig(count: number): string {
-    if (count === 1) return "grid-cols-1 max-w-4xl mx-auto aspect-video";
-    if (count === 2) return "grid-cols-1 sm:grid-cols-2 aspect-[32/9] sm:aspect-auto";
-    if (count <= 4) return "grid-cols-2 aspect-square sm:aspect-video";
-    if (count <= 6) return "grid-cols-2 lg:grid-cols-3";
-    if (count <= 9) return "grid-cols-3";
-    return "grid-cols-3 lg:grid-cols-4";
+/**
+ * Main spotlight stage for pinned participant
+ */
+function MainStage({ participant, hasOthers }: { participant: any; hasOthers: boolean }) {
+    return (
+        <div
+            className={cn(
+                "min-h-0 min-w-0 rounded-2xl sm:rounded-3xl overflow-hidden",
+                "shadow-2xl ring-1 ring-white/5 bg-neutral-900",
+                hasOthers ? "flex-1" : "w-full h-full"
+            )}
+        >
+            <ParticipantTile
+                participant={participant}
+                isSpotlight
+                className="h-full w-full"
+            />
+        </div>
+    );
+}
+
+/**
+ * Thumbnail strip for non-pinned participants
+ */
+function ThumbnailStrip({ participants }: { participants: any[] }) {
+    const count = participants.length;
+    const stripConfig = getThumbnailStripConfig(count);
+
+    return (
+        <div
+            className={cn(
+                "flex shrink-0",
+                // Desktop: Vertical sidebar
+                "lg:flex-col lg:w-64 xl:w-80 lg:h-full lg:overflow-y-auto",
+                // Mobile/Tablet: Horizontal bottom strip
+                "flex-row w-full overflow-x-auto",
+                stripConfig.heightClass,
+                stripConfig.gapClass,
+                "scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent",
+                "hover:scrollbar-thumb-white/20"
+            )}
+        >
+            {participants.map((p) => (
+                <ThumbnailTile
+                    key={p.userId}
+                    participant={p}
+                    count={count}
+                />
+            ))}
+        </div>
+    );
+}
+
+/**
+ * Individual thumbnail tile in the strip
+ */
+function ThumbnailTile({ participant, count }: { participant: any; count: number }) {
+    const sizeConfig = getThumbnailSize(count);
+
+    return (
+        <div
+            className={cn(
+                "shrink-0 rounded-xl sm:rounded-2xl overflow-hidden",
+                "ring-1 ring-white/5 bg-neutral-800",
+                // Desktop sizing
+                "lg:w-full lg:aspect-video",
+                // Mobile/Tablet sizing
+                sizeConfig.widthClass,
+                sizeConfig.heightClass
+            )}
+        >
+            <ParticipantTile participant={participant} />
+        </div>
+    );
+}
+
+// ========================================
+// Configuration Helpers
+// ========================================
+
+type GridConfig = {
+    cols: string;
+    rows: string;
+    gap: string;
+};
+
+function getGridConfig(count: number): GridConfig {
+    // 1 participant - Full screen
+    if (count === 1) {
+        return {
+            cols: "grid-cols-1",
+            rows: "grid-rows-1",
+            gap: "gap-0"
+        };
+    }
+
+    // 2 participants - Side by side on desktop, stacked on mobile
+    if (count === 2) {
+        return {
+            cols: "grid-cols-1 sm:grid-cols-2",
+            rows: "auto-rows-fr",
+            gap: "gap-2 sm:gap-3 lg:gap-4"
+        };
+    }
+
+    // 3-4 participants - 2x2 grid
+    if (count <= 4) {
+        return {
+            cols: "grid-cols-2",
+            rows: "auto-rows-fr",
+            gap: "gap-2 sm:gap-3 lg:gap-4"
+        };
+    }
+
+    // 5-6 participants - 2x3 on mobile, 3x2 on desktop
+    if (count <= 6) {
+        return {
+            cols: "grid-cols-2 lg:grid-cols-3",
+            rows: "auto-rows-fr",
+            gap: "gap-2 sm:gap-3 lg:gap-4"
+        };
+    }
+
+    // 7-9 participants - 3x3 grid
+    if (count <= 9) {
+        return {
+            cols: "grid-cols-2 sm:grid-cols-3",
+            rows: "auto-rows-fr",
+            gap: "gap-2 sm:gap-3"
+        };
+    }
+
+    // 10-12 participants - 3x4 on mobile, 4x3 on desktop
+    if (count <= 12) {
+        return {
+            cols: "grid-cols-3 lg:grid-cols-4",
+            rows: "auto-rows-fr",
+            gap: "gap-2 sm:gap-3"
+        };
+    }
+
+    // 13-16 participants - 4x4 grid
+    if (count <= 16) {
+        return {
+            cols: "grid-cols-3 sm:grid-cols-4",
+            rows: "auto-rows-fr",
+            gap: "gap-2"
+        };
+    }
+
+    // 17-25 participants - 5x5 grid
+    if (count <= 25) {
+        return {
+            cols: "grid-cols-4 sm:grid-cols-5",
+            rows: "auto-rows-fr",
+            gap: "gap-1.5 sm:gap-2"
+        };
+    }
+
+    // 25+ participants - Dense 6 column grid
+    return {
+        cols: "grid-cols-4 sm:grid-cols-5 lg:grid-cols-6",
+        rows: "auto-rows-fr",
+        gap: "gap-1 sm:gap-1.5"
+    };
+}
+
+type ThumbnailStripConfig = {
+    heightClass: string;
+    gapClass: string;
+};
+
+function getThumbnailStripConfig(count: number): ThumbnailStripConfig {
+    // Adjust strip height based on number of thumbnails
+    if (count <= 2) {
+        return {
+            heightClass: "h-28 sm:h-36",
+            gapClass: "gap-2 sm:gap-3"
+        };
+    }
+
+    if (count <= 4) {
+        return {
+            heightClass: "h-32 sm:h-40",
+            gapClass: "gap-2 sm:gap-3"
+        };
+    }
+
+    // Many thumbnails - smaller strip
+    return {
+        heightClass: "h-28 sm:h-32",
+        gapClass: "gap-1.5 sm:gap-2"
+    };
+}
+
+type ThumbnailSize = {
+    widthClass: string;
+    heightClass: string;
+};
+
+function getThumbnailSize(count: number): ThumbnailSize {
+    // Larger thumbnails for fewer participants
+    if (count <= 2) {
+        return {
+            widthClass: "w-48 sm:w-56",
+            heightClass: "h-full"
+        };
+    }
+
+    if (count <= 4) {
+        return {
+            widthClass: "w-40 sm:w-48",
+            heightClass: "h-full"
+        };
+    }
+
+    if (count <= 8) {
+        return {
+            widthClass: "w-36 sm:w-40",
+            heightClass: "h-full"
+        };
+    }
+
+    // Many thumbnails - compact size
+    return {
+        widthClass: "w-32 sm:w-36",
+        heightClass: "h-full"
+    };
 }

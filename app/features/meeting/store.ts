@@ -108,6 +108,7 @@ export class MeetingStore {
             this.zoomClient.on('user-updated', this.onUserUpdated.bind(this));
             this.zoomClient.on('user-network-quality-change', this.onUserNetworkQualityChange.bind(this));
             this.zoomClient.on('speaking-while-muted', this.onSpeakingWhileMuted.bind(this));
+            this.zoomClient.on('peer-video-state-change', this.onPeerVideoStateChange.bind(this));
             this.isZoomClientInitialized = true;
         }
         catch (error) {
@@ -263,7 +264,10 @@ export class MeetingStore {
                 mediaStream.stopVideo();
             }
             else {
-                mediaStream.startVideo();
+                mediaStream.startVideo({
+                    hd: true,
+                    originalRatio: true,
+                });
             }
             runInAction(() => {
                 this.isVideoMuted = resolvedIsMuted;
@@ -341,7 +345,7 @@ export class MeetingStore {
             logger.debug(`Setting up video for participant ${participant.userId}, Video On: ${participant.bVideoOn}`);
             if (participant.bVideoOn) {
                 logger.debug(`Attaching video for participant ${participant.userId}`);
-                const player = await mediaStream.attachVideo(participant.userId, VideoQuality.Video_90P);
+                const player = await mediaStream.attachVideo(participant.userId, VideoQuality.Video_1080P);
                 videoElement?.setHTMLUnsafe('');
                 videoElement?.appendChild(player as VideoPlayer);
             }
@@ -353,49 +357,6 @@ export class MeetingStore {
     }
     //endregion
 
-
-
-
-
-
-    // {
-    //   /**
-    //    * Connection state.
-    //    */
-    //   state: ConnectionState;
-    //   /**
-    //    * Reason for the change.
-    //    */
-    //   reason?: ReconnectReason | ClosedReason;
-    //   /**
-    //    * If the reason is `JoinSubsession` or `MoveToSubsession`, this is the subsession name.
-    //    */
-    //   subsessionName?: string;
-    //   /**
-    //   * Error code if the state is 'Fail'
-    //   */
-    //   errorCode?:number; 
-    // }
-
-
-    // enum ConnectionState {
-    //   /**
-    //    * Connected.
-    //    */
-    //   Connected = 'Connected',
-    //   /**
-    //    * Reconnecting (usually occurs in failover).
-    //    */
-    //   Reconnecting = 'Reconnecting',
-    //   /**
-    //    * Closed.
-    //    */
-    //   Closed = 'Closed',
-    //   /**
-    //    * Failed.
-    //    */
-    //   Fail = 'Fail',
-    // }
 
     //region Connection Change Event Listeners
     connectionChangeListener(payload: ConnectionChangePayload) {
@@ -443,119 +404,9 @@ export class MeetingStore {
         logger.debug("Current participant is speaking while muted");
     }
 
-    // async loadParticipants() {
-    //     if (!this.zoomClient) {
-    //         logger.error("Zoom Client is not initialized. Cannot load participants.");
-    //         return;
-    //     }
-    //     const participants = this.zoomClient.getAllUser();
-    //     runInAction(() => {
-    //         this.participants = participants;
-    //     });
-    //     for (const participant of participants) {
-    //         const mediaStream = this.zoomClient.getMediaStream();
-    //         const videoElement = document.getElementById(`participant-video-${participant.userId}`);
-    //         logger.info(`Setting up video for participant ${participant.userId}, Video On: ${participant.bVideoOn}`);
-    //         logger.info(`Video Element for participant ${participant.userId}:`);
-    //         if (participant.bVideoOn) {
-    //             logger.info(`Attaching video for participant ${participant.userId}`);
-    //             const player = await mediaStream.attachVideo(participant.userId, VideoQuality.Video_90P);
-    //             videoElement?.setHTMLUnsafe('');
-    //             videoElement?.appendChild(player as VideoPlayer);
-    //         } else {
-    //             logger.info(`Detaching video for participant ${participant.userId}`);
-    //             mediaStream.detachVideo(participant.userId);
-    //         }
-    //     }
-    //     logger.info("Loaded participants", { participantCount: participants.length });
-    // }
-
-
-    // onPeerVideoStateChange(payload: { userId: number; action: 'Start' | 'Stop' }) {
-    //     logger.info(`Peer video state change: User ${payload.userId} ${payload.action}`);
-    //     // The React component's useEffect will handle video attachment/detachment
-    //     // Just reload participants to update the UI state
-    //     this.loadParticipants();
-    // }
-
-    // onUserAdded(payload: Array<{ userId: number }>) {
-    //     logger.info("User added event received", { userCount: payload.length });
-    //     payload.forEach((item) => {
-    //         logger.info(`User ${item.userId} joined the session.`);
-    //     });
-    //     // Reload participants list
-    //     this.loadParticipants();
-    // }
-
-    // onUserRemoved(payload: Array<{ userId: number }>) {
-    //     logger.info("User removed event received", { userCount: payload.length });
-    //     payload.forEach((item) => {
-    //         logger.info(`User ${item.userId} left the session.`);
-    //     });
-    //     // Reload participants list
-    //     this.loadParticipants();
-    // }
-
-
-
-    // onUserUpdated(payload: Array<{ userId: number }>) {
-    //     logger.info("User updated event received", payload);
-    //     payload.forEach((item) => {
-    //         logger.info(`User ${item.userId} properties were updated.`);
-    //     });
-    //     this.loadParticipants();
-    // }
-
-    // setupRemoteVideoEventListeners() {
-    //     if (!this.zoomClient) {
-    //         logger.error("Zoom Client is not initialized. Cannot setup remote video event listeners.");
-    //         return;
-    //     }
-    //     this.zoomClient.on('user-added', this.onUserAdded.bind(this));
-    //     this.zoomClient.on('user-removed', this.onUserRemoved.bind(this));
-    //     this.zoomClient.on('peer-video-state-change', this.onPeerVideoStateChange.bind(this));
-    //     this.zoomClient.on('user-updated', this.onUserUpdated.bind(this));
-    // }
-
-
-    // async loadMediaDevices() {
-    //     logger.info("Loading media devices");
-    //     try {
-    //         runInAction(() => {
-    //             this.mediaDeviceLoadingState = DataState.loading();
-    //         });
-    //         const devices = await ZoomVideoSDK.getDevices(false);
-    //         const cameraList = devices.filter(device => device.kind === 'videoinput');
-    //         const micList = devices.filter(device => device.kind === 'audioinput');
-    //         const speakerList = devices.filter(device => device.kind === 'audiooutput');
-    //         runInAction(() => {
-    //             this.cameraList = cameraList;
-    //             this.microphoneList = micList;
-    //             this.speakerList = speakerList;
-    //             this.mediaDeviceLoadingState = DataState.data(undefined);
-    //         });
-    //         logger.info("Media devices loaded", { cameraCount: cameraList.length, micCount: micList.length, speakerCount: speakerList.length });
-    //     }
-    //     catch (error) {
-    //         logger.error("Failed to load media devices", error);
-    //         const appError = toAppError(error);
-    //         runInAction(() => {
-    //             this.mediaDeviceLoadingState = DataState.error(appError);
-    //         });
-    //     }
-    // }
-
-
-    // async updatePermissionStates() {
-    //     logger.debug("Updating media permission states");
-    //     const cameraPermission = await getCameraPermissionState();
-    //     const microphonePermission = await getMicrophonePermission();
-    //     runInAction(() => {
-    //         this.cameraPermissionState = cameraPermission;
-    //         this.microphonePermissionState = microphonePermission;
-    //     });
-    //     logger.debug("Media permission states updated", { cameraPermission, microphonePermission });
-    // }
-
+    onPeerVideoStateChange(payload: { userId: number; action: 'Start' | 'Stop' }) {
+        logger.info(`Peer video state change: User ${payload.userId} ${payload.action}`);
+        this.loadParticipants();
+    }
 
 }

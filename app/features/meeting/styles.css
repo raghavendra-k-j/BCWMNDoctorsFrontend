@@ -1,6 +1,3 @@
-/* Meeting Feature Styles */
-
-/* Ensure the custom video player element behaves like a block container */
 video-player-container {
     display: block;
     width: 100%;
@@ -8,14 +5,12 @@ video-player-container {
     overflow: hidden;
 }
 
-/* Ensure the internal video element fills the container and covers it */
 video-player-container video {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-/* Hide scrollbars for the participant strip */
 .scrollbar-hide::-webkit-scrollbar {
     display: none;
 }
