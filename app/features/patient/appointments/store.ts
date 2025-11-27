@@ -3,6 +3,8 @@ import { AppError } from "@/core/error/app-error";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 import { DataState } from "@/ui/utils/data-state";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
+import { PatientAppointmentDetailsRoute } from "@/features/shared/routes/patient-routes";
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 
 export class AppointmentStore {
   appointments: ApptListItem[] = [];
@@ -18,39 +20,49 @@ export class AppointmentStore {
   entriesPerPage = 5;
 
   appointmentsState = DataState.init();
+  navigate!: (path: string) => void;
 
   constructor() {
     makeAutoObservable(this);
   }
 
-  // store.ts - Update the return type handling
-async loadAppointments(patientId: string) {
-  runInAction(() => {
-    this.appointmentsState = DataState.loading();
-  });
-
-  try {
-    const res = await getAppointmentById(patientId);
-
-    runInAction(() => {
-      if (res.isData()) {
-        const appointments = res.getData(); // Already an array now
-
-        this.appointments = appointments;
-        this.filteredAppointments = appointments;
-        this.currentPage = 1;
-        this.appointmentsState = DataState.data(appointments);
-      } else {
-        this.appointmentsState = DataState.error(res.getError());
-      }
-    });
-  } catch (error) {
-    const appError = AppError.fromAny(error);
-    runInAction(() => {
-      this.appointmentsState = DataState.error(appError);
-    });
+  setNavigator(navigateFn: (path: string) => void) {
+    this.navigate = navigateFn;
   }
-}
+
+  navigateToAppointmentDetails(apptId: string) {
+    if (!this.navigate) return;
+    this.navigate(
+      replaceRouteParams(PatientAppointmentDetailsRoute, { apptId })
+    );
+  }
+
+  async loadAppointments(patientId: string) {
+    runInAction(() => {
+      this.appointmentsState = DataState.loading();
+    });
+
+    try {
+      const res = await getAppointmentById(patientId);
+
+      runInAction(() => {
+        if (res.isData()) {
+          const appointments = res.getData();
+          this.appointments = appointments;
+          this.filteredAppointments = appointments;
+          this.currentPage = 1;
+          this.appointmentsState = DataState.data(appointments);
+        } else {
+          this.appointmentsState = DataState.error(res.getError());
+        }
+      });
+    } catch (error) {
+      const appError = AppError.fromAny(error);
+      runInAction(() => {
+        this.appointmentsState = DataState.error(appError);
+      });
+    }
+  }
 
   applyFilters() {
     const filtered = this.appointments.filter((a) => {
