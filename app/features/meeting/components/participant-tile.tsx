@@ -30,7 +30,7 @@ export function ParticipantTile(props: ParticipantTileProps) {
                 return (
                     <div
                         className={cn(
-                            "group relative w-full h-full bg-[#292524] overflow-hidden",
+                            "group relative w-full h-full bg-meeting-tile overflow-hidden",
                             "transition-all duration-300 border border-white/5",
                             isSpotlight ? "rounded-[2rem]" : "rounded-3xl",
                             props.className
@@ -88,7 +88,7 @@ function AvatarFallback({
     isSpotlight?: boolean;
 }) {
     return (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#292524]">
+        <div className="absolute inset-0 flex items-center justify-center bg-meeting-tile">
             <Avatar
                 id={String(participant.userId)}
                 name={participant.displayName}
@@ -116,7 +116,7 @@ function InfoBar({
     return (
         <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between z-10">
             <div className="flex items-center gap-2">
-                <span className="px-3 py-1.5 rounded-xl bg-[#1c1917]/60 backdrop-blur-md text-stone-200 text-sm font-medium border border-white/10 shadow-lg flex items-center gap-2">
+                <span className="px-3 py-1.5 rounded-xl bg-meeting-surface-glass-light backdrop-blur-md text-stone-200 text-sm font-medium border border-white/10 shadow-lg flex items-center gap-2">
                     {displayName}
                     <MicOff className={cn(
                         "w-3.5 h-3.5 transition-colors",
@@ -159,7 +159,7 @@ function PinButton({
                 "p-2.5 rounded-xl backdrop-blur-md transition-all border border-white/10 shadow-lg",
                 isPinned
                     ? "bg-orange-600 text-white"
-                    : "bg-[#1c1917]/60 text-stone-200 hover:bg-[#1c1917]/80"
+                    : "bg-meeting-surface-glass-light text-stone-200 hover-bg-meeting-surface-glass-medium"
             )}
             title={isPinned ? "Unpin" : "Pin"}
         >

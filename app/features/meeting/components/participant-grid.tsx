@@ -125,7 +125,7 @@ function MainStage({ participant, hasOthers }: { participant: any; hasOthers: bo
         <div
             className={cn(
                 "min-h-0 min-w-0 rounded-2xl sm:rounded-3xl overflow-hidden",
-                "shadow-2xl ring-1 ring-white/5 bg-neutral-900",
+                "shadow-2xl ring-1 ring-white/5 bg-meeting-main",
                 hasOthers ? "flex-1" : "w-full h-full"
             )}
         >
@@ -156,7 +156,7 @@ function ShareLayout() {
                         {/* Main Stage - Screen Share */}
                         <div className={cn(
                             "flex-1 min-h-0 min-w-0 rounded-2xl sm:rounded-3xl overflow-hidden",
-                            "shadow-2xl ring-1 ring-white/5 bg-neutral-900 relative"
+                            "shadow-2xl ring-1 ring-white/5 bg-meeting-main relative"
                         )}>
                             {isLocalSharing ? (
                                 <video id="share-video" className="w-full h-full object-contain" />
@@ -232,7 +232,7 @@ function ThumbnailTile({ participant, count }: { participant: any; count: number
         <div
             className={cn(
                 "shrink-0 rounded-xl sm:rounded-2xl overflow-hidden",
-                "ring-1 ring-white/5 bg-neutral-800",
+                "ring-1 ring-white/5 bg-meeting-tile",
                 // Desktop sizing
                 "lg:w-full lg:aspect-video",
                 // Mobile/Tablet sizing

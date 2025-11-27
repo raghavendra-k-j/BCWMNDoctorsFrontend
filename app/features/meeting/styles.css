@@ -19,3 +19,109 @@ video-player-container video {
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
+
+:root {
+    --meeting-bg-main: #0c0a09;
+    --meeting-bg-surface: #1c1917;
+    --meeting-bg-tile: #292524;
+    --meeting-bg-active: #44403c;
+    --meeting-bg-hover: #57534e;
+
+    --meeting-primary: var(--color-primary);
+    --meeting-primary-hover: var(--color-primary-500);
+
+    --meeting-danger: #dc2626;
+    /* red-600 */
+    --meeting-danger-hover: #ef4444;
+    /* red-500 */
+}
+
+.bg-meeting-main {
+    background-color: var(--meeting-bg-main);
+}
+
+.bg-meeting-surface {
+    background-color: var(--meeting-bg-surface);
+}
+
+.bg-meeting-surface-glass {
+    background-color: #1c1917f2;
+    /* 95% opacity */
+    backdrop-filter: blur(24px);
+}
+
+.bg-meeting-surface-glass-light {
+    background-color: #1c191799;
+    /* 60% opacity */
+    backdrop-filter: blur(12px);
+}
+
+.hover-bg-meeting-surface-glass-medium:hover {
+    background-color: #1c1917cc;
+    /* 80% opacity */
+}
+
+.bg-meeting-tile {
+    background-color: var(--meeting-bg-tile);
+}
+
+.bg-meeting-tile-dim {
+    background-color: #29252480;
+    /* 50% opacity */
+}
+
+.bg-meeting-active {
+    background-color: var(--meeting-bg-active);
+}
+
+.hover-bg-meeting-active:hover {
+    background-color: var(--meeting-bg-active);
+}
+
+.bg-meeting-active-glass {
+    background-color: #44403c99;
+    /* 60% opacity */
+}
+
+.bg-meeting-hover {
+    background-color: var(--meeting-bg-hover);
+}
+
+.bg-meeting-hover-glass {
+    background-color: #57534ecc;
+    /* 80% opacity */
+}
+
+.bg-meeting-primary {
+    background-color: var(--meeting-primary);
+}
+
+.hover-bg-meeting-primary:hover {
+    background-color: var(--meeting-primary-hover);
+}
+
+.border-meeting-primary {
+    border-color: var(--meeting-primary);
+}
+
+.bg-meeting-danger {
+    background-color: var(--meeting-danger);
+}
+
+.hover-bg-meeting-danger:hover {
+    background-color: var(--meeting-danger-hover);
+}
+
+.text-meeting-danger {
+    color: var(--meeting-danger);
+}
+
+.bg-meeting-danger-dim {
+    background-color: #dc26261a;
+    /* 10% opacity */
+}
+
+.border-meeting-danger-dim {
+    border-color: #dc26261a;
+    /* 10% opacity */
+}

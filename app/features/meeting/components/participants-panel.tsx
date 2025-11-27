@@ -13,11 +13,11 @@ export function ParticipantsPanel({ className }: { className?: string }) {
 
                 return (
                     <div className={cn(
-                        "flex flex-col h-full bg-[#1c1917] border-l border-white/5 shadow-2xl w-80 sm:w-96",
+                        "flex flex-col h-full bg-meeting-surface border-l border-white/5 shadow-2xl w-80 sm:w-96",
                         className
                     )}>
                         {/* Header */}
-                        <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-[#1c1917]/95 backdrop-blur-xl">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-meeting-surface-glass">
                             <h3 className="text-stone-200 font-medium">Participants ({store.participants.length})</h3>
                             <button
                                 onClick={() => store.toggleParticipants()}

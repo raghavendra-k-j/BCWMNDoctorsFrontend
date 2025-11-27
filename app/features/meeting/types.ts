@@ -2,6 +2,11 @@ import ZoomVideoSDKClient from "@zoom/videosdk";
 
 export { ZoomVideoSDKClient as ZoomVideoSDK };
 
+
+export type MeetingViewProps = {
+    meetingLink: string;
+}
+
 export type MeetingStartOptions = {
     meetingLink: string;
 }
