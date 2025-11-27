@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useMemo, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import {
   DataTable,
@@ -17,19 +17,7 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 
 import { useNavigate } from "react-router-dom";
-import { MoreHorizontal, MoreVertical } from "lucide-react";
-
 import { Avatar } from "@/ui/components/avatar";
-
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/ui/components/dropdown-menu";
-
-import { Button } from "@/ui/components/button/button";
-
 import { useTranslation } from "react-i18next";
 import { patientNamespace } from "@/i18n/namespaces";
 
@@ -37,6 +25,7 @@ import { AppointmentStatusBadge } from "@/features/shared/components/badges/appo
 import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
 
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
+import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 
 export function AppointmentsTable() {
   return <AppointmentsTableInner />;
@@ -69,13 +58,6 @@ function AppointmentsTableInner() {
         </div>
       ),
       width: { kind: "fixed", value: 200, min: 160 },
-    },
-
-    {
-      id: "speciality",
-      headerRenderFn: () => t("visit_type_label"),
-      cellRenderFn: () => "-",
-      width: { kind: "fixed", value: 180, min: 140 },
     },
 
     {
@@ -112,27 +94,26 @@ function AppointmentsTableInner() {
       width: { kind: "fixed", value: 150, min: 120 },
     },
 
+    // ✅ UPDATED ACTION CELL WITH TWO ACTIONS
     {
       id: "actions",
       headerRenderFn: () => t("actions_label"),
+      sticky: "right",
+      width: { kind: "fixed", value: 160, min: 140 },
       cellRenderFn: (a) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
-              <MoreVertical className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              onClick={() => store.navigateToAppointmentDetails(a.apptId)}
-            >
-              {t("view_details")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ActionCell
+          actions={[
+            {
+              label: t("upload_report_action"),
+              onClick: () => store.navigateToPatientUploadReportsRoute(a.apptId),
+            },
+            {
+              label: t("view_details_action"),
+              onClick: () => store.navigateToAppointmentDetails(a.apptId),
+            },
+          ]}
+        />
       ),
-      width: { kind: "fixed", value: 120, min: 100 },
     },
   ], [t, store]);
 
@@ -158,7 +139,9 @@ function AppointmentsTableInner() {
               emptyRenderFn={() => (
                 <DataTableEmpty description={t("no_appointments")} />
               )}
-              onRowClick={(appt) => store.navigateToAppointmentDetails(appt.apptId)}
+              onRowClick={(appt) =>
+                store.navigateToAppointmentDetails(appt.apptId)
+              }
             />
           )}
         </Observer>
@@ -173,20 +156,46 @@ function AppointmentsTableInner() {
                 store.currentAppointments.map((a) => (
                   <div
                     key={a.apptId}
-                    className="bg-white p-4 rounded-xl shadow-sm border cursor-pointer"
-                    onClick={() => store.navigateToAppointmentDetails(a.apptId)}
+                    className="bg-white p-4 rounded-xl shadow-sm border"
                   >
-                    <div className="flex items-center gap-2 font-semibold text-lg">
-                      <Avatar
-                        id={a.apptId}
-                        name={`${a.doctorFirstName} ${a.doctorLastName}`}
-                        sizeClass="w-8 h-8"
-                        textSizeClass="text-sm"
+                    {/* Top section */}
+                    <div className="flex items-center justify-between">
+                      <div
+                        className="flex items-center gap-2 cursor-pointer"
+                        onClick={() =>
+                          store.navigateToAppointmentDetails(a.apptId)
+                        }
+                      >
+                        <Avatar
+                          id={a.apptId}
+                          name={`${a.doctorFirstName} ${a.doctorLastName}`}
+                          sizeClass="w-8 h-8"
+                          textSizeClass="text-sm"
+                        />
+                        <span className="font-semibold text-lg">
+                          {a.doctorFirstName} {a.doctorLastName}
+                        </span>
+                      </div>
+
+                      {/* MOBILE ACTIONS */}
+                      <ActionCell
+                        actions={[
+                          {
+                            label: t("upload_report_action"),
+                            onClick: () =>
+                              store.navigateToPatientUploadReportsRoute(a.apptId),
+                          },
+                          {
+                            label: t("view_details_action"),
+                            onClick: () =>
+                              store.navigateToAppointmentDetails(a.apptId),
+                          },
+                        ]}
                       />
-                      <span>{a.doctorFirstName} {a.doctorLastName}</span>
                     </div>
 
-                    <div className="text-sm text-gray-600">
+                    {/* Details */}
+                    <div className="text-sm text-gray-600 mt-2">
                       {t("visit_type_label")}: -
                     </div>
 
@@ -198,15 +207,13 @@ function AppointmentsTableInner() {
                       {t("time_label")}: {formatTime(a.slotStartsAt)}
                     </div>
 
-                    <div className="flex justify-between items-center mt-3">
-                      <div className="flex gap-2">
-                        <AppointmentStatusBadge status={a.status} />
-                        <AppointmentPaymentStatusBadge
-                          status={a.paymentStatus}
-                          variant="outline"
-                          showIcon
-                        />
-                      </div>
+                    <div className="flex gap-2 mt-3">
+                      <AppointmentStatusBadge status={a.status} />
+                      <AppointmentPaymentStatusBadge
+                        status={a.paymentStatus}
+                        variant="outline"
+                        showIcon
+                      />
                     </div>
                   </div>
                 ))
@@ -238,7 +245,7 @@ function AppointmentsTableInner() {
       {/* MOBILE FOOTER */}
       <div className="block sm:hidden">
         <Observer>
-          {(() => (
+          {() => (
             <DataTableFooterMobile
               currentPage={store.currentPage}
               pageSize={store.entriesPerPage}
@@ -246,7 +253,7 @@ function AppointmentsTableInner() {
               onPageChange={(p) => (store.currentPage = p)}
               onPageSizeChange={(s) => (store.entriesPerPage = s)}
             />
-          ))}
+          )}
         </Observer>
       </div>
 

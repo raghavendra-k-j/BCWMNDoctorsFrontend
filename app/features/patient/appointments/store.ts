@@ -3,7 +3,7 @@ import { AppError } from "@/core/error/app-error";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 import { DataState } from "@/ui/utils/data-state";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
-import { PatientAppointmentDetailsRoute } from "@/features/shared/routes/patient-routes";
+import { PatientAppointmentDetailsRoute,PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 
 export class AppointmentStore {
@@ -34,6 +34,12 @@ export class AppointmentStore {
     if (!this.navigate) return;
     this.navigate(
       replaceRouteParams(PatientAppointmentDetailsRoute, { apptId })
+    );
+  }
+  navigateToPatientUploadReportsRoute(id: string) {
+    if (!this.navigate) return;
+    this.navigate(
+      replaceRouteParams(PatientUploadReportsRoute, { id })
     );
   }
 
