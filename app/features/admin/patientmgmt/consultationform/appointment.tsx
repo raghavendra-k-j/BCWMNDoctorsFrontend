@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Calendar, Clock, FileText, CreditCard, Paperclip, MessageSquare } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
-// import { formatDate } from "@/lib/date-utils";
 
 interface AppointmentDetailsProps {
   className?: string;
@@ -78,54 +77,40 @@ export default function AppointmentDetails({ className }: AppointmentDetailsProp
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {/* Left Column - Appointment Details */}
               <div className="space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  {/* Date and Time */}
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-1 pb-0.5 border-b border-blue-200">
-                      <Calendar className="h-3 w-3 text-blue-600" />
-                      <label className="text-[10px] font-semibold text-blue-700 uppercase tracking-wide">Date</label>
-                    </div>
-                    <span className="text-xs text-gray-800 pl-4 block mt-1">{data.appointmentDate}</span>
-                  </div>
+                {/* Date and Time - Single Line */}
+                <div className="flex items-center gap-1.5 text-xs">
+                  <Calendar className="h-3 w-3 text-blue-600 flex-shrink-0" />
+                  <span className="font-semibold text-blue-700">Date:</span>
+                  <span className="text-gray-800">{data.appointmentDate},</span>
+                  <Clock className="h-3 w-3 text-blue-600 flex-shrink-0" />
+                  <span className="font-semibold text-blue-700">Time:</span>
+                  <span className="text-gray-800">{data.appointmentTime}</span>
+                </div>
 
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-1 pb-0.5 border-b border-blue-200">
-                      <Clock className="h-3 w-3 text-blue-600" />
-                      <label className="text-[10px] font-semibold text-blue-700 uppercase tracking-wide">Time</label>
-                    </div>
-                    <span className="text-xs text-gray-800 pl-4 block mt-1">{data.appointmentTime}</span>
-                  </div>
+                {/* Type - Single Line */}
+                <div className="flex items-center gap-1.5 text-xs">
+                  <FileText className="h-3 w-3 text-blue-600 flex-shrink-0" />
+                  <span className="font-semibold text-blue-700">Type:</span>
+                  <span className="text-gray-800">{data.appointmentType}</span>
+                </div>
 
-                  {/* Type and Payment */}
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-1 pb-0.5 border-b border-blue-200">
-                      <FileText className="h-3 w-3 text-blue-600" />
-                      <label className="text-[10px] font-semibold text-blue-700 uppercase tracking-wide">Type</label>
-                    </div>
-                    <span className="text-xs text-gray-800 pl-4 block mt-1">{data.appointmentType}</span>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-1 pb-0.5 border-b border-blue-200">
-                      <CreditCard className="h-3 w-3 text-blue-600" />
-                      <label className="text-[10px] font-semibold text-blue-700 uppercase tracking-wide">Payment</label>
-                    </div>
-                    <div className="pl-4 mt-1">
-                      <span className={cn("inline-flex px-2 py-0.5 rounded text-[10px] font-semibold border", getPaymentStatusColor(data.paymentStatus))}>
-                        {data.paymentStatus}
-                      </span>
-                    </div>
-                  </div>
+                {/* Payment - Single Line */}
+                <div className="flex items-center gap-1.5 text-xs">
+                  <CreditCard className="h-3 w-3 text-blue-600 flex-shrink-0" />
+                  <span className="font-semibold text-blue-700">Payment:</span>
+                  <span className={cn("inline-flex px-2 py-0.5 rounded text-[10px] font-semibold border", getPaymentStatusColor(data.paymentStatus))}>
+                    {data.paymentStatus}
+                  </span>
                 </div>
               </div>
 
               {/* Middle Column - Reason */}
-              <div>
+              <div className="-ml-45">
                 <div className="flex items-center gap-1.5 mb-1.5 pb-0.5 border-b border-blue-200">
                   <MessageSquare className="h-3 w-3 text-blue-600" />
                   <label className="text-[10px] font-semibold text-blue-700 uppercase tracking-wide">Reason</label>
                 </div>
-                <div className="pl-4 mt-1">
+                <div className="pl-1 mt-1">
                   <p className="text-gray-800 text-xs leading-relaxed">{data.reasonForConsultation}</p>
                 </div>
               </div>
