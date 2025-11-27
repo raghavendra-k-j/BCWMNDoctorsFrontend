@@ -5,7 +5,7 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { adminPatientDetailsOverviewRoute, adminPatientDetailsProfileRoute, adminPatientDetailsObstetricHistoryRoute, adminPatientDetailsMedicalHistoryRoute, adminPatientDetailsCurrentPregnancyRoute, adminPatientsListRoute, adminPatientDetailsAppointmentDetailsRoute, adminPatientDetailsLastVisitRoute, adminPatientDetailsConsultationFormRoute } from "@/features/shared/routes/admin-routes";
+import { adminPatientDetailsOverviewRoute, adminPatientDetailsProfileRoute, adminPatientDetailsObstetricHistoryRoute, adminPatientDetailsMedicalHistoryRoute, adminPatientDetailsCurrentPregnancyRoute, adminPatientsListRoute,   adminPatientDetailsConsultationFormRoute } from "@/features/shared/routes/admin-routes";
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -128,7 +128,7 @@ function NavigationSection() {
                     to={patientDetailsTabRoute(adminPatientDetailsCurrentPregnancyRoute, store.patientId)}>
                     {t('patient_details_tab_current_pregnancy', { ns: patientManagementNamespace })}
                 </AdminNavTabsTrigger>
-
+   
 <AdminNavTabsTrigger
   to={patientDetailsTabRoute(adminPatientDetailsConsultationFormRoute, store.patientId)}>
   {t('patient_details_tab_consultation_form', { ns: patientManagementNamespace })}
