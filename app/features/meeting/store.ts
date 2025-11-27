@@ -36,6 +36,8 @@ export class MeetingStore {
     participants: Participant[] = [];
     _currentParticipant: Participant | null = null;
 
+    // Pinned Participant
+    pinnedParticipantId: number | null = null;
 
     // MediaStates
     isAudioMuted: boolean = true;
@@ -78,8 +80,11 @@ export class MeetingStore {
             connectionState: observable.ref,
             participants: observable.shallow,
             _currentParticipant: observable.ref,
+            pinnedParticipantId: observable.ref,
 
             currentParticipant: computed,
+            pinnedParticipant: computed,
+            unpinnedParticipants: computed,
             isAudioMuted: observable.ref,
             isVideoMuted: observable.ref,
         });
@@ -269,6 +274,40 @@ export class MeetingStore {
             logger.error("Failed to toggle camera", error);
             return;
         }
+    }
+    //endregion
+
+    //region Pin/Unpin Participant
+    pinParticipant(participantId: number) {
+        runInAction(() => {
+            this.pinnedParticipantId = participantId;
+        });
+        logger.debug("Pinned participant:", participantId);
+    }
+
+    unpinParticipant() {
+        runInAction(() => {
+            this.pinnedParticipantId = null;
+        });
+        logger.debug("Unpinned participant");
+    }
+
+    togglePinParticipant(participantId: number) {
+        if (this.pinnedParticipantId === participantId) {
+            this.unpinParticipant();
+        } else {
+            this.pinParticipant(participantId);
+        }
+    }
+
+    get pinnedParticipant(): Participant | null {
+        if (this.pinnedParticipantId === null) return null;
+        return this.participants.find(p => p.userId === this.pinnedParticipantId) ?? null;
+    }
+
+    get unpinnedParticipants(): Participant[] {
+        if (this.pinnedParticipantId === null) return this.participants;
+        return this.participants.filter(p => p.userId !== this.pinnedParticipantId);
     }
     //endregion
 
