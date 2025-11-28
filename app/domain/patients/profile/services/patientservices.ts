@@ -5,8 +5,8 @@ import type { WomanRegistration } from "../models/patientmodel";
 import { getuserprofiledetailsEndpoint,getMedicalHistoryEndpoint } from "@/features/shared/endpoints/patient";
 import { ResEither } from "@/core/utils/res-either";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { MedicalHistorySchema } from "../models/zodmodels";
-import type { MedicalHistory, ObstetricSummary,ObstetricHistory} from "../models/zodmodels";
+import { CurrentPregnancySchema, MedicalHistorySchema } from "../models/zodmodels";
+import type { MedicalHistory, ObstetricSummary,ObstetricHistory, CurrentPregnancy} from "../models/zodmodels";
 import { ObstetricSummarySchema,ObstetricHistoryListSchema } from "@/domain/patients/profile/models/zodmodels";
 export const fetchWomanData = async (
   patientId: string
@@ -117,6 +117,25 @@ export async function fetchObstetricSummary(
     return ResEither.data(summary);
   } catch (error) {
     logger.error("Error fetching obstetric summary:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
+}
+
+export async function fetchCurrentPregnancy(
+  patientId: string
+): Promise<ResEither<AppError, CurrentPregnancy>> {
+  try {
+    // Always use patientPregId = 0 to fetch the latest pregnancy
+    const response = await api.client.get(
+      `/dev/api/patients/currentpregnancy/${patientId}/0`
+    );
+    
+    // Validate and parse the response
+    const pregnancy = CurrentPregnancySchema.parse(response.data);
+    return ResEither.data(pregnancy);
+  } catch (error) {
+    logger.error("Error fetching current pregnancy:", error);
     const appError = parseApiError(error);
     return ResEither.error(appError);
   }

@@ -3,10 +3,10 @@ import { fetchWomanData } from "@/domain/patients/profile/services/patientservic
 import { fetchMedicalHistory } from "@/domain/patients/profile/services/patientservices"
 import { fetchObstetricHistory } from "@/domain/patients/profile/services/patientservices"
 import { fetchObstetricSummary } from "@/domain/patients/profile/services/patientservices"
+import { fetchCurrentPregnancy } from "@/domain/patients/profile/services/patientservices"
 import type { WomanRegistration } from "@/domain/patients/profile/models/patientmodel"
 import type { MedicalHistory } from "@/domain/patients/profile/models/patientmodel"
-import type { ObstetricHistory } from "@/domain/patients/profile/models/zodmodels"
-import type { ObstetricSummary } from "@/domain/patients/profile/models/zodmodels"
+import type { ObstetricHistory, ObstetricSummary, CurrentPregnancy } from "@/domain/patients/profile/models/zodmodels"
 import { AppError } from "@/core/error/app-error"
 import { logger } from "@/core/utils/logger"
 import { DataState } from "@/ui/utils/data-state"
@@ -28,6 +28,10 @@ export class WomanProfileStore {
   obstetricSummary: ObstetricSummary | null = null
   obstetricSummaryState = DataState.init()
 
+  // Current pregnancy
+  currentPregnancy: CurrentPregnancy | null = null
+  currentPregnancyState = DataState.init()
+
   constructor() {
     makeObservable(this, {
       // Observables
@@ -39,12 +43,15 @@ export class WomanProfileStore {
       obstetricHistoryState: observable,
       obstetricSummary: observable,
       obstetricSummaryState: observable,
+      currentPregnancy: observable,
+      currentPregnancyState: observable,
 
       // Actions
       fetchWomanProfile: action,
       fetchMedicalHistoryData: action,
       fetchObstetricHistoryData: action,
       fetchObstetricSummaryData: action,
+      fetchCurrentPregnancyData: action,
 
       // Computed properties
       loading: computed,
@@ -55,6 +62,8 @@ export class WomanProfileStore {
       obstetricHistoryError: computed,
       obstetricSummaryLoading: computed,
       obstetricSummaryError: computed,
+      currentPregnancyLoading: computed,
+      currentPregnancyError: computed,
     })
   }
 
@@ -151,6 +160,30 @@ export class WomanProfileStore {
     }
   }
 
+  // Fetch Current Pregnancy
+  async fetchCurrentPregnancyData(patientId: string) {
+    runInAction(() => {
+      this.currentPregnancyState = DataState.loading()
+    })
+
+    try {
+      const res = await fetchCurrentPregnancy(patientId)
+      const data = res.getOrThrow()
+      
+      runInAction(() => {
+        this.currentPregnancy = data
+        this.currentPregnancyState = DataState.data(data)
+      })
+    } catch (error) {
+      const appError = AppError.fromAny(error)
+      logger.error("Failed to fetch current pregnancy", appError)
+      runInAction(() => {
+        this.currentPregnancy = null
+        this.currentPregnancyState = DataState.error(appError)
+      })
+    }
+  }
+
   // COMPUTED GETTERS
 
   get loading() {
@@ -183,5 +216,13 @@ export class WomanProfileStore {
 
   get obstetricSummaryError() {
     return this.obstetricSummaryState.error?.message || null
+  }
+
+  get currentPregnancyLoading() {
+    return this.currentPregnancyState.isLoading
+  }
+
+  get currentPregnancyError() {
+    return this.currentPregnancyState.error?.message || null
   }
 }

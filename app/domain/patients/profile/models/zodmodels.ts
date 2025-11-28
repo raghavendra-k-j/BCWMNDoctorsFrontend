@@ -119,3 +119,14 @@ export const ObstetricSummarySchema = z.object({
 });
 
 export type ObstetricSummary = z.infer<typeof ObstetricSummarySchema>;
+
+export const CurrentPregnancySchema = z.object({
+  lmpDate: z.string().nullable().optional(),
+  eddDate: z.string().nullable().optional(),
+  scanEDD: z.string().nullable().optional(),
+  endDate: z.string().nullable().optional(),
+  outCome: z.string().nullable().optional(),
+});
+
+export type CurrentPregnancy = z.infer<typeof CurrentPregnancySchema>;
+
