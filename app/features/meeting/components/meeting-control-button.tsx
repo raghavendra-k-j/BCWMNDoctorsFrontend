@@ -5,13 +5,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 //region Control Button
 export const meetingButtonVariants = cva(
     [
-        "relative group",
+        "relative group cursor-pointer",
         "flex items-center justify-center",
         "w-10 h-10 sm:w-12 sm:h-12",
         "rounded-xl sm:rounded-2xl",
         "transition-all duration-200",
         "focus:outline-none focus-visible:ring-2",
-        "active:scale-95",
         "border",
         "shadow-lg"
     ],
@@ -26,10 +25,10 @@ export const meetingButtonVariants = cva(
                     "focus-visible:ring-[var(--meeting-btn-focus-ring)]"
                 ],
                 "default-active": [
-                    "bg-[var(--meeting-btn-default-active-bg)]",
-                    "text-[var(--meeting-btn-default-active-text)]",
-                    "border-[var(--meeting-btn-default-active-border)]",
-                    "shadow-[var(--meeting-btn-default-active-shadow)]",
+                    "bg-[var(--meeting-btn-default-active-bg)] hover:bg-[var(--meeting-btn-default-active-bg-hover)]",
+                    "text-[var(--meeting-btn-default-active-text)] hover:text-[var(--meeting-btn-default-active-text-hover)]",
+                    "border-[var(--meeting-btn-default-active-border)] hover:border-[var(--meeting-btn-default-active-border-hover)]",
+                    "shadow-[var(--meeting-btn-default-active-shadow)] hover:shadow-xl hover:shadow-[var(--meeting-btn-default-active-shadow-hover)]",
                     "focus-visible:ring-[var(--meeting-btn-focus-ring)]"
                 ],
                 "destructive-soft": [
@@ -41,7 +40,7 @@ export const meetingButtonVariants = cva(
                 ],
                 "destructive": [
                     "bg-[var(--meeting-btn-destructive-bg)] hover:bg-[var(--meeting-btn-destructive-bg-hover)]",
-                    "text-[var(--meeting-btn-destructive-text)]",
+                    "text-[var(--meeting-btn-destructive-text)] hover:text-[var(--meeting-btn-destructive-text-hover)]",
                     "border-[var(--meeting-btn-destructive-border)] hover:border-[var(--meeting-btn-destructive-border-hover)]",
                     "shadow-[var(--meeting-btn-destructive-shadow)] hover:shadow-xl hover:shadow-[var(--meeting-btn-destructive-shadow-hover)]",
                     "focus-visible:ring-[var(--meeting-btn-focus-ring)]"
@@ -107,7 +106,7 @@ export function MeetingControlsDivider() {
 //region Menu Button
 const menuButtonVariants = cva(
     [
-        "flex items-center gap-3 w-full px-4 py-3 rounded-xl",
+        "flex items-center gap-3 w-full px-4 py-3 rounded-xl cursor-pointer",
         "text-sm font-medium",
         "transition-all duration-200",
         "border",
@@ -117,20 +116,25 @@ const menuButtonVariants = cva(
     {
         variants: {
             variant: {
-                default: [
+                "default": [
                     "bg-[var(--meeting-menu-btn-default-bg)] hover:bg-[var(--meeting-menu-btn-default-bg-hover)]",
                     "text-[var(--meeting-menu-btn-default-text)] hover:text-[var(--meeting-menu-btn-default-text-hover)]",
                     "border-[var(--meeting-menu-btn-default-border)] hover:border-[var(--meeting-menu-btn-default-border-hover)]"
                 ],
-                active: [
-                    "bg-[var(--meeting-menu-btn-active-bg)] hover:bg-[var(--meeting-menu-btn-active-bg-hover)]",
-                    "text-[var(--meeting-menu-btn-active-text)]",
-                    "border-[var(--meeting-menu-btn-active-border)]"
+                "default-active": [
+                    "bg-[var(--meeting-menu-btn-default-active-bg)] hover:bg-[var(--meeting-menu-btn-default-active-bg-hover)]",
+                    "text-[var(--meeting-menu-btn-default-active-text)] hover:text-[var(--meeting-menu-btn-default-active-text-hover)]",
+                    "border-[var(--meeting-menu-btn-default-active-border)] hover:border-[var(--meeting-menu-btn-default-active-border-hover)]"
                 ],
                 "destructive-soft": [
-                    "bg-[var(--meeting-btn-destructive-soft-bg)] hover:bg-[var(--meeting-btn-destructive-soft-bg-hover)]",
-                    "text-[var(--meeting-btn-destructive-soft-text)] hover:text-[var(--meeting-btn-destructive-soft-text-hover)]",
-                    "border-[var(--meeting-btn-destructive-soft-border)] hover:border-[var(--meeting-btn-destructive-soft-border-hover)]"
+                    "bg-[var(--meeting-menu-btn-destructive-soft-bg)] hover:bg-[var(--meeting-menu-btn-destructive-soft-bg-hover)]",
+                    "text-[var(--meeting-menu-btn-destructive-soft-text)] hover:text-[var(--meeting-menu-btn-destructive-soft-text-hover)]",
+                    "border-[var(--meeting-menu-btn-destructive-soft-border)] hover:border-[var(--meeting-menu-btn-destructive-soft-border-hover)]"
+                ],
+                "destructive": [
+                    "bg-[var(--meeting-menu-btn-destructive-bg)] hover:bg-[var(--meeting-menu-btn-destructive-bg-hover)]",
+                    "text-[var(--meeting-menu-btn-destructive-text)] hover:text-[var(--meeting-menu-btn-destructive-text-hover)]",
+                    "border-[var(--meeting-menu-btn-destructive-border)] hover:border-[var(--meeting-menu-btn-destructive-border-hover)]"
                 ]
             }
         },

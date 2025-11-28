@@ -49,10 +49,6 @@ video-player-container video {
     --meeting-btn-backdrop-filter: 12px;
     --meeting-btn-focus-ring: #73737380;
 
-    --meeting-surface-glass-bg: #1c1917d9;
-    --meeting-surface-glass-border: #ffffff1a;
-    --meeting-surface-glass-shadow: #00000066;
-
     --meeting-divider-color: #ffffff1a;
 
     --meeting-popover-bg: #292524f2;
@@ -74,4 +70,29 @@ video-player-container video {
     --meeting-chat-badge-bg: #ea580c;
     --meeting-chat-badge-text: #ffffff;
     --meeting-chat-badge-ring: #1c1917;
+}
+
+.meeting-main-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: #000000;
+}
+
+/* 
+<video id="screen-share-content-video" height="1080" width="1920"></video>
+                <canvas id="screen-share-content-canvas" height="1080" width="1920"></canvas>
+*/
+
+/* 
+#my-screen-share-content-video, #my-screen-share-content-canvas {
+  width: 100%;
+  height: auto;
+}
+*/
+
+#screen-share-content-video, #screen-share-content-canvas {
+    width: 100%;
+    height: auto;
 }

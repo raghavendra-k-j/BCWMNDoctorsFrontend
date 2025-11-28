@@ -3,183 +3,167 @@ import { logger } from "@/core/utils/logger";
 import type { MeetingDetails } from "@/domain/appt/models/meeting-details";
 import { getMeetingDetails } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
-import { ConnectionState, VideoQuality, type ChatClient, type ChatMessage, type ConnectionChangePayload, type NetworkQuality, type Participant, type VideoClient, type VideoPlayer } from "@zoom/videosdk";
 import { computed, makeObservable, observable, runInAction } from "mobx";
-import { type MediaPermissionState } from "./media-permission-util";
-import { PreSessionStore } from "./pre-session-store";
-import { CurrentState, ZoomVideoSDK, type MeetingStartOptions } from "./types";
+import type { ActiveShareChangePayload, MeetingClient, MeetingUser, PeerStateChangePayload } from "./client/meeting-client";
+import { CurrentState, MeetingOpendedPanel, type MeetingStartOptions, type PiPState } from "./types";
 
 export type MeetingStoreProps = {
     startOptions: MeetingStartOptions;
+    meetingClient: MeetingClient;
 };
 
 export class MeetingStore {
-
     // Properties
     startOptions: MeetingStartOptions;
 
-    // Current Screen State
-    currentState: CurrentState = CurrentState.PRE_SESSION;
-
-    // Media Device
-    mediaDeviceLoadingState: DataState<void> = DataState.init();
-    cameraPermissionState: MediaPermissionState | null = null;
-    microphonePermissionState: MediaPermissionState | null = null;
-    cameraList: MediaDeviceInfo[] = [];
-    microphoneList: MediaDeviceInfo[] = [];
-    speakerList: MediaDeviceInfo[] = [];
-
-    // Sub Stores
-    preSessionStore: PreSessionStore;
+    meetingClient: MeetingClient;
+    isMeetingClientInitialized: boolean = false;
 
     // Session Properties
-    participants: Participant[] = [];
-    _currentParticipant: Participant | null = null;
-
-    // Pinned Participant
-    pinnedParticipantId: number | null = null;
-
-    // MediaStates
+    meetingUsers: MeetingUser[] = [];
+    _currentMeetingUser: MeetingUser | null = null;
+    pinnedMeetingUserId: number | null = null;
     isAudioMuted: boolean = true;
     isVideoMuted: boolean = true;
-    isSharingScreen: boolean = false;
+
+    isScreenSharing: boolean = false;
     activeShareUserId: number | null = null;
 
-    // PiP State
-    pipWindow: Window | null = null;
-    isPiPActive: boolean = false;
+    pipState: PiPState = {
+        pipWindow: null,
+        isPiPActive: false,
+    }
+    openedPanel: MeetingOpendedPanel = MeetingOpendedPanel.NONE;
+    chatUnreadCount: number = 0;
 
-    // Chat State
-    chatClient: ChatClient | null = null;
-    chatMessages: ChatMessage[] = [];
-    isChatOpen: boolean = false;
-    unreadChatCount: number = 0;
+    // Bound callbacks for meeting client events
+    private _boundOnUsersJoined: ((users: MeetingUser[]) => void) | null = null;
+    private _boundOnUsersLeft: ((users: MeetingUser[]) => void) | null = null;
+    private _boundOnPassivelyStopShare: (() => void) | null = null;
+    private _boundOnPeerShareStateChange: ((payload: PeerStateChangePayload) => void) | null = null;
+    private _boundOnActiveShareChange: ((payload: ActiveShareChangePayload) => void) | null = null;
 
-    // Participants List State
-    isParticipantsOpen: boolean = false;
+    // States
+    currentState: CurrentState = CurrentState.PRE_SESSION;
 
-    // Zoom Client
-    isZoomClientInitialized: boolean = false;
-    zoomClient: typeof VideoClient | null = null;
 
     initLoadState: DataState<void> = DataState.init();
     _meetingDetails: MeetingDetails | null = null;
     joinState: DataState<void> = DataState.init();
-    connectionState: ConnectionState | null = null;
 
     constructor(props: MeetingStoreProps) {
         // Initialize Properties
         this.startOptions = props.startOptions;
-        this.currentState = CurrentState.PRE_SESSION;
-
-        // Sub Stores
-        this.preSessionStore = new PreSessionStore();
+        this.meetingClient = props.meetingClient;
 
         makeObservable(this, {
 
-            // Current State
+            // Store Properties
             currentState: observable.ref,
             initLoadState: observable.ref,
             _meetingDetails: observable.ref,
 
-            // Media Device
-            mediaDeviceLoadingState: observable.ref,
-            cameraPermissionState: observable.ref,
-            microphonePermissionState: observable.ref,
-            cameraList: observable.shallow,
-            microphoneList: observable.shallow,
-            speakerList: observable.shallow,
 
             // Session Properties
             joinState: observable.ref,
-            connectionState: observable.ref,
-            participants: observable.shallow,
-            _currentParticipant: observable.ref,
-            pinnedParticipantId: observable.ref,
+            meetingUsers: observable.shallow,
+            _currentMeetingUser: observable.ref,
+            pinnedMeetingUserId: observable,
+            isAudioMuted: observable,
+            isVideoMuted: observable,
+            isScreenSharing: observable,
+            activeShareUserId: observable,
+            pipState: observable.ref,
+            chatUnreadCount: observable,
 
-            // PiP
-            pipWindow: observable.ref,
-            isPiPActive: observable.ref,
+            isChatPanelOpen: computed,
+            isParticipantsPanelOpen: computed,
+            isSettingsPanelOpen: computed,
 
-            // Chat
-            chatMessages: observable.shallow,
-            isChatOpen: observable.ref,
-            unreadChatCount: observable.ref,
-
-            // Participants List
-            isParticipantsOpen: observable.ref,
-
-            currentParticipant: computed,
-            pinnedParticipant: computed,
-            unpinnedParticipants: computed,
-            isAudioMuted: observable.ref,
-            isVideoMuted: observable.ref,
-            isSharingScreen: observable.ref,
-            activeShareUserId: observable.ref,
+            // Computed Properties
+            meetingDetails: computed,
+            currentMeetingUser: computed,
+            currentMeetingUserId: computed,
+            pinnedMeetingUser: computed,
         });
-    }
 
-    //region DOM Helper
-    private getElement(id: string): HTMLElement | null {
-        if (this.pipWindow && this.pipWindow.document) {
-            const el = this.pipWindow.document.getElementById(id);
-            if (el) return el;
-        }
-        return document.getElementById(id);
+        // Bind event handlers once and reuse the bound function references
+        this._boundOnUsersJoined = this.onUsersJoined.bind(this);
+        this._boundOnUsersLeft = this.onUsersLeft.bind(this);
+        this._boundOnPassivelyStopShare = this.onPassivelyStopShare.bind(this);
+        this._boundOnPeerShareStateChange = this.onPeerShareStateChange.bind(this);
+        this._boundOnActiveShareChange = this.onActiveShareChange.bind(this);
     }
-    //endregion
-
-    //region Zoom Client Intialization
-    private async ensureZoomClientInitialized(): Promise<void> {
-        if (this.isZoomClientInitialized) {
-            return;
-        }
-        try {
-            logger.debug("Initializing Zoom Video SDK Client");
-            const zoomClient = ZoomVideoSDK.createClient();
-            await zoomClient.init("en-IN", "CDN", { patchJsMedia: true });
-            logger.debug("Zoom Video SDK Client initialized");
-            this.zoomClient = zoomClient;
-            this.zoomClient.on('connection-change', this.connectionChangeListener.bind(this));
-            this.zoomClient.on('user-added', this.onUserAdded.bind(this));
-            this.zoomClient.on('user-removed', this.onUserRemoved.bind(this));
-            this.zoomClient.on('user-updated', this.onUserUpdated.bind(this));
-            this.zoomClient.on('user-network-quality-change', this.onUserNetworkQualityChange.bind(this));
-            this.zoomClient.on('speaking-while-muted', this.onSpeakingWhileMuted.bind(this));
-            this.zoomClient.on('peer-video-state-change', this.onPeerVideoStateChange.bind(this));
-            this.zoomClient.on('passively-stop-share', this.onPassivelyStopShare.bind(this));
-            this.zoomClient.on('active-share-change', this.onActiveShareChange.bind(this));
-            this.zoomClient.on('chat-on-message', this.onChatMessage.bind(this));
-
-            this.isZoomClientInitialized = true;
-        }
-        catch (error) {
-            logger.error("Failed to initialize Zoom Video SDK Client", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.isZoomClientInitialized = false;
-            });
-            return;
-        }
-    }
-    //endregion
 
     //region Common Getters
     get meetingDetails(): MeetingDetails {
         return this._meetingDetails!;
     }
 
-    get currentParticipant(): Participant {
-        return this._currentParticipant!;
+    get currentMeetingUser(): MeetingUser {
+        return this._currentMeetingUser!;
     }
 
-    get currentParticipantId(): number {
-        return this.currentParticipant.userId;
+    get currentMeetingUserId(): number {
+        return this.currentMeetingUser.id;
+    }
+
+    get pinnedMeetingUser(): MeetingUser | null {
+        if (this.pinnedMeetingUserId === null) return null;
+        return this.meetingUsers.find(p => p.id === this.pinnedMeetingUserId) || null;
+    }
+
+    get isChatPanelOpen(): boolean {
+        return this.openedPanel === MeetingOpendedPanel.CHAT;
+    }
+
+    get isParticipantsPanelOpen(): boolean {
+        return this.openedPanel === MeetingOpendedPanel.USERS;
+    }
+
+    get isSettingsPanelOpen(): boolean {
+        return this.openedPanel === MeetingOpendedPanel.SETTINGS;
     }
 
     //endregion
 
-    //region Load Meeting Details
+    //region Zoom Client Intialization
+    private async ensureMeetingClientInitialized(): Promise<void> {
+        if (this.isMeetingClientInitialized) return;
+        try {
+            logger.debug("Initializing Meeting Client");
+            await this.meetingClient.initialize();
+            logger.debug("Meeting Client initialized successfully");
+            this.addMeetingClientEventListeners();
+            this.isMeetingClientInitialized = true;
+        }
+        catch (error) {
+            logger.error("Failed to initialize Meeting Client", error);
+            return;
+        }
+    }
+    //endregion
+
+
+    // Meeting Client Event Listeners
+    private addMeetingClientEventListeners() {
+        if (this._boundOnUsersJoined) this.meetingClient.on("users-joined", this._boundOnUsersJoined);
+        if (this._boundOnUsersLeft) this.meetingClient.on("users-left", this._boundOnUsersLeft);
+        if (this._boundOnPassivelyStopShare) this.meetingClient.on("passively-stop-share", this._boundOnPassivelyStopShare);
+        if (this._boundOnPeerShareStateChange) this.meetingClient.on("peer-share-state-change", this._boundOnPeerShareStateChange);
+        if (this._boundOnActiveShareChange) this.meetingClient.on("active-share-change", this._boundOnActiveShareChange);
+    }
+
+    private removeMeetingClientEventListeners() {
+        if (this._boundOnUsersJoined) this.meetingClient.off("users-joined", this._boundOnUsersJoined);
+        if (this._boundOnUsersLeft) this.meetingClient.off("users-left", this._boundOnUsersLeft);
+        if (this._boundOnPassivelyStopShare) this.meetingClient.off("passively-stop-share", this._boundOnPassivelyStopShare);
+        if (this._boundOnPeerShareStateChange) this.meetingClient.off("peer-share-state-change", this._boundOnPeerShareStateChange);
+        if (this._boundOnActiveShareChange) this.meetingClient.off("active-share-change", this._boundOnActiveShareChange);
+    }
+    //endregion
+
+    //#region Load Meeting Details
     async loadMeetingDetails() {
         try {
             logger.debug("Fetching meeting details for link:", this.startOptions.meetingLink);
@@ -201,7 +185,7 @@ export class MeetingStore {
             });
         }
     }
-    //endregion
+    //#endregion
 
 
 
@@ -210,22 +194,17 @@ export class MeetingStore {
         runInAction(() => {
             this.joinState = DataState.loading();
         });
-
-        await this.ensureZoomClientInitialized();
-
-        if (!this.zoomClient) return;
-        const zoomClient = this.zoomClient;
-
-        const { sessionId, userName, sessionToken } = this.meetingDetails;
-
-        // Join Meeting Session
-        let currentParticipant: Participant | null = null;
+        await this.ensureMeetingClientInitialized();
         try {
             logger.debug("Joining meeting session:", this.startOptions.meetingLink);
-            await zoomClient.join(sessionId, sessionToken, userName,);
+            await this.meetingClient.join({
+                sessionId: this.meetingDetails.sessionId,
+                sessionToken: this.meetingDetails.sessionToken,
+                userName: this.meetingDetails.userName,
+            });
+            this._currentMeetingUser = await this.meetingClient.getCurrentUser();
             logger.debug("Joined meeting session successfully");
-            currentParticipant = zoomClient.getCurrentUserInfo();
-            this.chatClient = zoomClient.getChatClient();
+            this.loadMeetingUsers();
         }
         catch (error) {
             logger.error("Failed to join meeting session", error);
@@ -235,40 +214,21 @@ export class MeetingStore {
             });
             return;
         }
+
         runInAction(() => {
             this.joinState = DataState.data(undefined);
-            this._currentParticipant = currentParticipant;
             this.currentState = CurrentState.IN_SESSION;
         });
-        await this.loadParticipants();
     }
     //endregion
 
     //region Leave Meeting
-    leaveMeeting({ endMeeting = false }: { endMeeting?: boolean } = {}) {
-        if (!this.zoomClient) {
-            logger.error("Zoom Client is not initialized. Cannot leave meeting.");
-            return;
-        }
+    async leaveMeeting({ endMeeting = false }: { endMeeting?: boolean } = {}) {
         try {
             logger.debug("Leaving meeting. End meeting:", endMeeting);
-            this.zoomClient.leave(endMeeting);
+            await this.meetingClient.leave({ endMeeting: endMeeting });
             runInAction(() => {
                 this.currentState = CurrentState.POST_SESSION;
-                this._currentParticipant = null;
-                this.participants = [];
-                this.isSharingScreen = false;
-                this.activeShareUserId = null;
-                if (this.pipWindow) {
-                    this.pipWindow.close();
-                    this.pipWindow = null;
-                    this.isPiPActive = false;
-                }
-                this.chatMessages = [];
-                this.isChatOpen = false;
-                this.unreadChatCount = 0;
-                this.chatClient = null;
-                this.isParticipantsOpen = false;
             });
             logger.debug("Left meeting successfully");
         }
@@ -281,19 +241,15 @@ export class MeetingStore {
 
 
     //region Toggle Mic and Camera
-    toggleMic() {
-        if (!this.zoomClient) {
-            logger.error("Zoom Client is not initialized. Cannot toggle mic.");
-            return;
-        }
+    async toggleMic() {
         try {
             logger.debug("Toggling mic, Current state:", this.isAudioMuted ? "Muted" : "Unmuted");
-            const mediaStream = this.zoomClient.getMediaStream();
+            const mediaStream = this.meetingClient.getMediaStream();
             if (this.isAudioMuted) {
-                mediaStream.startAudio();
+                await mediaStream.startAudio();
             }
             else {
-                mediaStream.stopAudio();
+                await mediaStream.stopAudio();
             }
             runInAction(() => {
                 this.isAudioMuted = !this.isAudioMuted;
@@ -306,26 +262,19 @@ export class MeetingStore {
         }
     }
 
-    toggleCamera() {
-        if (!this.zoomClient) {
-            logger.error("Zoom Client is not initialized. Cannot toggle camera.");
-            return;
-        }
+    async toggleCamera() {
+        // TODO: Toggling camera needs some delay to reflect the actual state from SDK
         try {
-            const mediaStream = this.zoomClient.getMediaStream();
-            const resolvedIsMuted = mediaStream.isCapturingVideo();
-            logger.debug("Resolved camera state from SDK:", resolvedIsMuted ? "Unmuted" : "Muted");
-            if (resolvedIsMuted) {
-                mediaStream.stopVideo();
+            const mediaStream = this.meetingClient.getMediaStream();
+            logger.debug("Resolved camera state from SDK:", this.isVideoMuted ? "Muted" : "Unmuted");
+            if (!this.isVideoMuted) {
+                await mediaStream.stopVideo();
             }
             else {
-                mediaStream.startVideo({
-                    hd: true,
-                    originalRatio: true,
-                });
+                await mediaStream.startVideo();
             }
             runInAction(() => {
-                this.isVideoMuted = resolvedIsMuted;
+                this.isVideoMuted = !this.isVideoMuted;
             });
             logger.debug("Toggled camera. New state:", this.isVideoMuted ? "Muted" : "Unmuted");
         }
@@ -336,334 +285,216 @@ export class MeetingStore {
     }
     //endregion
 
-    //region Pin/Unpin Participant
-    pinParticipant(participantId: number) {
-        runInAction(() => {
-            this.pinnedParticipantId = participantId;
-        });
-        logger.debug("Pinned participant:", participantId);
-    }
-
-    unpinParticipant() {
-        runInAction(() => {
-            this.pinnedParticipantId = null;
-        });
-        logger.debug("Unpinned participant");
-    }
-
-    togglePinParticipant(participantId: number) {
-        if (this.pinnedParticipantId === participantId) {
-            this.unpinParticipant();
-        } else {
-            this.pinParticipant(participantId);
+    //#region Screen Share
+    async toggleScreenShare(): Promise<void> {
+        try {
+            logger.debug("Toggling screen share, Current state:", this.isScreenSharing ? "Sharing" : "Not Sharing");
+            if (this.isScreenSharing) {
+                await this.meetingClient.stopScreenShare();
+                runInAction(() => {
+                    this.isScreenSharing = false;
+                });
+            }
+            else {
+                let screenShareElement: HTMLVideoElement | HTMLCanvasElement;
+                if (this.meetingClient.isScreenSharingWithVideoElement()) {
+                    screenShareElement = document.querySelector('#screen-share-content-video') as HTMLVideoElement;
+                }
+                else {
+                    screenShareElement = document.querySelector('#screen-share-content-canvas') as HTMLCanvasElement;
+                }
+                if (!screenShareElement) {
+                    logger.error("Screen share element not found");
+                    return;
+                }
+                await this.meetingClient.startScreenShare(screenShareElement);
+                runInAction(() => {
+                    this.isScreenSharing = true;
+                });
+            }
+            logger.debug("Toggled screen share. New state:", this.isScreenSharing ? "Sharing" : "Not Sharing");
+        }
+        catch (error) {
+            logger.error("Failed to toggle screen share", error);
+            return;
         }
     }
 
-    get pinnedParticipant(): Participant | null {
-        if (this.pinnedParticipantId === null) return null;
-        return this.participants.find(p => p.userId === this.pinnedParticipantId) ?? null;
+    //#endregion
+
+    //#region PiP
+    togglePiP(): void {
+        logger.debug("Toggling PiP, Current state:", this.pipState.isPiPActive ? "Active" : "Inactive");
+        if (this.pipState.isPiPActive) {
+            runInAction(() => {
+                this.pipState = {
+                    pipWindow: null,
+                    isPiPActive: false,
+                };
+            });
+        }
+        else {
+            runInAction(() => {
+                this.pipState = {
+                    pipWindow: null,
+                    isPiPActive: true,
+                }
+            });
+        }
+        logger.debug("Toggled PiP. New state:", this.pipState.isPiPActive ? "Active" : "Inactive");
+    }
+    //#endregion
+
+    toggleSettings(): void {
+        logger.debug("Toggling settings panel, Current state:", this.isSettingsPanelOpen ? "Open" : "Closed");
+        runInAction(() => {
+            this.openedPanel = this.isSettingsPanelOpen ? MeetingOpendedPanel.NONE : MeetingOpendedPanel.SETTINGS;
+        });
+        logger.debug("Toggled settings panel. New state:", this.isSettingsPanelOpen ? "Open" : "Closed");
     }
 
-    get unpinnedParticipants(): Participant[] {
-        if (this.pinnedParticipantId === null) return this.participants;
-        return this.participants.filter(p => p.userId !== this.pinnedParticipantId);
+
+    //#region Toggle Chat
+    toggleChat(): void {
+        logger.debug("Toggling chat panel, Current state:", this.isChatPanelOpen ? "Open" : "Closed");
+        runInAction(() => {
+            this.openedPanel = this.isChatPanelOpen ? MeetingOpendedPanel.NONE : MeetingOpendedPanel.CHAT;
+        });
+        logger.debug("Toggled chat panel. New state:", this.isChatPanelOpen ? "Open" : "Closed");
+    }
+    //#endregion
+
+    //#region Toggle Participants
+    toggleParticipants(): void {
+        logger.debug("Toggling participants panel, Current state:", this.isParticipantsPanelOpen ? "Open" : "Closed");
+        runInAction(() => {
+            this.openedPanel = this.isParticipantsPanelOpen ? MeetingOpendedPanel.NONE : MeetingOpendedPanel.USERS;
+        });
+        logger.debug("Toggled participants panel. New state:", this.isParticipantsPanelOpen ? "Open" : "Closed");
+    }
+    //#endregion
+
+    //region Pin/Unpin Meeting User
+    setPinnedParticipantId(meetingUserId: number | null) {
+        runInAction(() => {
+            this.pinnedMeetingUserId = meetingUserId;
+        });
+        logger.debug("Set pinned meeting user ID:", meetingUserId);
     }
     //endregion
 
-    async loadParticipants() {
-        if (!this.zoomClient) {
-            logger.error("Zoom Client is not initialized. Cannot load participants.");
-            return;
-        }
-        const participants = this.zoomClient.getAllUser();
+    async loadMeetingUsers() {
+        const meetingUsers = await this.meetingClient.getAllUsers();
         runInAction(() => {
-            this.participants = participants;
+            this.meetingUsers = meetingUsers;
         });
-        logger.debug("Loaded participants", { participantCount: participants });
-        await this.setupVideoElements();
+        logger.debug("Loaded meeting users successfully", meetingUsers);
     }
 
     participantVideoElementId(participantId: number): string {
         return `participant-video-${participantId}`;
     }
 
-
-    //region Setup Video Elements
-    async setupVideoElements() {
-        if (!this.zoomClient) {
-            logger.error("Zoom Client is not initialized. Cannot setup video elements.");
-            return;
-        }
-        const mediaStream = this.zoomClient.getMediaStream();
-        for (const participant of this.participants) {
-            const videoElement = this.getElement(this.participantVideoElementId(participant.userId));
-            logger.debug(`Setting up video for participant ${participant.userId}, Video On: ${participant.bVideoOn}`);
-            if (participant.bVideoOn) {
-                logger.debug(`Attaching video for participant ${participant.userId}`);
-                const player = await mediaStream.attachVideo(participant.userId, VideoQuality.Video_1080P);
-                if (videoElement) {
-                    videoElement.setHTMLUnsafe('');
-                    videoElement.appendChild(player as VideoPlayer);
-                }
-            }
-            else {
-                logger.debug(`Detaching video for participant ${participant.userId}`);
-                mediaStream.detachVideo(participant.userId);
-            }
-        }
+    //#region User Add/Removed Event Listeners
+    onUsersJoined(users: Array<MeetingUser>) {
+        logger.debug("Users joined event received", users);
+        this.loadMeetingUsers();
     }
-    //endregion
 
+    onUsersLeft(users: Array<MeetingUser>) {
+        logger.debug("Users left event received", users);
+        this.loadMeetingUsers();
+    }
 
-    //region Connection Change Event Listeners
-    connectionChangeListener(payload: ConnectionChangePayload) {
-        logger.debug("Connection state changed", payload);
-        const { state, reason } = payload;
+    onPassivelyStopShare() {
+        logger.debug("Passively stop share event received");
         runInAction(() => {
-            this.connectionState = state;
+            this.isScreenSharing = false;
         });
-        if (state === ConnectionState.Connected) {
-            logger.info("Connection established successfully");
+    }
+    //#endregion
+
+
+
+    // Handle when someone starts sharing
+    async onPeerShareStateChange(payload: PeerStateChangePayload) {
+        logger.debug("Peer share state change", payload);
+        const { action, userId } = payload;
+        if (action === "Start") {
+            // Someone started sharing
+            await this.attachOtherUserShare(userId);
+        } else if (action === "Stop") {
+            // Someone stopped sharing
+            await this.detachOtherUserShare(userId);
         }
-        else if (state === ConnectionState.Reconnecting) {
-            logger.warn("Connection lost. Attempting to reconnect...", { reason });
-        }
-        else if (state === ConnectionState.Closed) {
-            logger.info("Connection closed.", { reason });
-        }
-        else if (state === ConnectionState.Fail) {
-            logger.error("Connection failed.", { reason });
-        }
-    }
-    //endregion
-
-    //region User Add/Removed/Updated Event Listeners
-    onUserAdded(payload: any) {
-        logger.info("User added event received", payload);
-        this.loadParticipants();
     }
 
-    onUserRemoved(payload: any) {
-        logger.info("User removed event received", payload);
-        this.loadParticipants();
-    }
+    // Handle active share changes (when you join late)
+    async onActiveShareChange(payload: ActiveShareChangePayload) {
+        logger.debug("Active share change", payload);
+        const { state, userId } = payload;
 
-    onUserUpdated(payload: any) {
-        logger.info("User updated event received", payload);
-        this.loadParticipants();
-    }
+        if (state === "Active" && this.activeShareUserId !== userId) {
+            // Detach previous share if exists
+            if (this.activeShareUserId !== null) {
+                await this.detachOtherUserShare(this.activeShareUserId);
+            }
 
-    onUserNetworkQualityChange(payload: NetworkQuality) {
-        logger.debug("User network quality changed", payload);
-    }
-
-    onSpeakingWhileMuted() {
-        logger.debug("Current participant is speaking while muted");
-    }
-
-    onPeerVideoStateChange(payload: { userId: number; action: 'Start' | 'Stop' }) {
-        logger.info(`Peer video state change: User ${payload.userId} ${payload.action}`);
-        this.loadParticipants();
-    }
-    //endregion
-
-    //region Screen Share
-    async startScreenShare() {
-        if (!this.zoomClient) {
-            logger.error("Zoom Client is not initialized. Cannot start screen share.");
-            return;
-        }
-
-        runInAction(() => {
-            this.isSharingScreen = true;
-        });
-
-        // Allow time for the video element to be rendered
-        await new Promise(resolve => setTimeout(resolve, 200));
-
-        try {
-            logger.debug("Starting screen share");
-            const mediaStream = this.zoomClient.getMediaStream();
-
-            // Start screen share
-            await mediaStream.startShareScreen(this.getElement("share-video") as HTMLVideoElement);
-
-            logger.debug("Screen share started successfully");
-        }
-        catch (error) {
-            logger.error("Failed to start screen share", error);
+            // Attach new active share
+            await this.attachOtherUserShare(userId);
             runInAction(() => {
-                this.isSharingScreen = false;
+                this.activeShareUserId = userId;
             });
-            return;
-        }
-    }
-
-    async stopScreenShare() {
-        if (!this.zoomClient) {
-            logger.error("Zoom Client is not initialized. Cannot stop screen share.");
-            return;
-        }
-        try {
-            logger.debug("Stopping screen share");
-            const mediaStream = this.zoomClient.getMediaStream();
-            await mediaStream.stopShareScreen();
+        } else if (state === "Inactive") {
+            await this.detachOtherUserShare(userId);
             runInAction(() => {
-                this.isSharingScreen = false;
-            });
-            logger.debug("Stopped screen share successfully");
-        }
-        catch (error) {
-            logger.error("Failed to stop screen share", error);
-            return;
-        }
-    }
-
-    toggleScreenShare() {
-        if (this.isSharingScreen) {
-            this.stopScreenShare();
-        } else {
-            this.startScreenShare();
-        }
-    }
-
-    async attachShareView(userId: number, elementId: string) {
-        if (!this.zoomClient) return;
-
-        const mediaStream = this.zoomClient.getMediaStream();
-        logger.debug(`Attaching share view for user ${userId} to ${elementId}`);
-
-        const shareViewElement = this.getElement(elementId);
-        if (shareViewElement) {
-            const canvas = this.getElement(elementId) as HTMLCanvasElement;
-            if (canvas) {
-                await mediaStream.startShareView(canvas, userId);
-            }
-        }
-    }
-
-    async detachShareView(userId: number) {
-        if (!this.zoomClient) return;
-        const mediaStream = this.zoomClient.getMediaStream();
-        logger.debug(`Detaching share view for user ${userId}`);
-        await mediaStream.stopShareView();
-    }
-
-    onPassivelyStopShare(payload: any) {
-        logger.info("Passively stop share event received", payload);
-        runInAction(() => {
-            this.activeShareUserId = null;
-        });
-    }
-
-    onActiveShareChange(payload: { state: 'Active' | 'Inactive'; userId: number }) {
-        logger.info("Active share change event received", payload);
-        runInAction(() => {
-            if (payload.state === 'Active') {
-                this.activeShareUserId = payload.userId;
-            } else {
                 this.activeShareUserId = null;
-            }
-        });
-    }
-    //endregion
-
-    //region PiP
-    togglePiP() {
-        if (this.isPiPActive) {
-            if (this.pipWindow) {
-                this.pipWindow.close();
-                this.pipWindow = null;
-            }
-            runInAction(() => {
-                this.isPiPActive = false;
-            });
-        } else {
-            this.toggleStandardPiP();
-        }
-    }
-
-    async toggleStandardPiP() {
-        try {
-            // Priority: Screen Share -> Pinned Participant -> Self
-            let videoElement: HTMLVideoElement | null = null;
-
-            if (this.activeShareUserId) {
-                // Remote share (Canvas) - Standard PiP might not work on Canvas directly unless we capture stream
-                // Local share (Video)
-                if (this.isSharingScreen) {
-                    videoElement = this.getElement("share-video") as HTMLVideoElement;
-                }
-            } else if (this.pinnedParticipantId) {
-                videoElement = this.getElement(this.participantVideoElementId(this.pinnedParticipantId))?.querySelector('video') as HTMLVideoElement;
-            } else {
-                // Self video
-                videoElement = this.getElement(this.participantVideoElementId(this.currentParticipantId))?.querySelector('video') as HTMLVideoElement;
-            }
-
-            if (videoElement && videoElement.requestPictureInPicture) {
-                await videoElement.requestPictureInPicture();
-            } else {
-                logger.warn("No suitable video element found for PiP");
-            }
-        } catch (error) {
-            logger.error("Failed to enter Picture-in-Picture", error);
-        }
-    }
-    //endregion
-
-    //region Chat
-    toggleChat() {
-        runInAction(() => {
-            this.isChatOpen = !this.isChatOpen;
-            if (this.isChatOpen) {
-                this.unreadChatCount = 0;
-                this.isParticipantsOpen = false;
-            }
-        });
-    }
-
-    async sendChat(text: string, userId?: number) {
-        if (!this.chatClient) return;
-
-        try {
-            if (userId) {
-                await this.chatClient.send(text, userId);
-            } else {
-                await this.chatClient.sendToAll(text);
-            }
-        } catch (error) {
-            logger.error("Failed to send chat message", error);
-        }
-    }
-
-    onChatMessage(payload: any) {
-        logger.info("Chat message received", payload);
-        this.loadChatHistory();
-        if (!this.isChatOpen) {
-            runInAction(() => {
-                this.unreadChatCount++;
             });
         }
     }
 
-    loadChatHistory() {
-        if (!this.chatClient) return;
-        const history = this.chatClient.getHistory();
-        runInAction(() => {
-            this.chatMessages = history;
-        });
-    }
-    //endregion
-
-    //region Participants List
-    toggleParticipants() {
-        runInAction(() => {
-            this.isParticipantsOpen = !this.isParticipantsOpen;
-            if (this.isParticipantsOpen) {
-                this.isChatOpen = false;
+    // Helper: Attach other user's share view
+    private async attachOtherUserShare(userId: number) {
+        try {
+            const container = document.querySelector('.share-view-container');
+            if (!container) {
+                logger.error("Share view container not found");
+                return;
             }
-        });
+
+            const element = await this.meetingClient.attachShareView(userId);
+            container.appendChild(element);
+            logger.debug(`Attached share view for user ${userId}`);
+        } catch (error) {
+            logger.error(`Failed to attach share view for user ${userId}`, error);
+        }
     }
-    //endregion
+
+    // Helper: Detach other user's share view
+    private async detachOtherUserShare(userId: number) {
+        try {
+            const element = await this.meetingClient.detachShareView(userId);
+
+            if (Array.isArray(element)) {
+                element.forEach(el => el.remove());
+            } else {
+                element.remove();
+            }
+            logger.debug(`Detached share view for user ${userId}`);
+        } catch (error) {
+            logger.error(`Failed to detach share view for user ${userId}`, error);
+        }
+    }
+
+
+    async loadExistingScreenShares() {
+        const users = await this.meetingClient.getAllUsers();
+        for (const user of users) {
+            if (user.sharerOn && user.id !== this.currentMeetingUserId) {
+                await this.attachOtherUserShare(user.id);
+            }
+        }
+    }
+
+
 }

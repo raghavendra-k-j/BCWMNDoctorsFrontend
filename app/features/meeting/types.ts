@@ -14,3 +14,13 @@ export type MeetingStartOptions = {
 export enum CurrentState {
     PRE_SESSION, IN_SESSION, POST_SESSION
 }
+
+export enum MeetingOpendedPanel {
+    NONE, CHAT, USERS, SETTINGS
+}
+
+
+export type PiPState = {
+    pipWindow: Window | null;
+    isPiPActive: boolean;
+}

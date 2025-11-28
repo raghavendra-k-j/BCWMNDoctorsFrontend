@@ -1,22 +1,24 @@
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
+import MockMeetingClient from "./client/mock-meeting-client";
 import { MeetingContext, useMeetingStore } from "./context";
 import { InSessionView } from "./in-session-view";
-import "./meeting-styles.css";
 import { PostSessionView } from "./post-session-view";
 import { PreSessionView } from "./pre-session-view";
 import { MeetingStore } from "./store";
-import { TestInSessionView } from "./test-in-session-view";
 import { CurrentState, type MeetingViewProps } from "./types";
+import { ZoomMeetingClient } from "./client/zoom-meeting-client";
 
 
 export default function MeetingView(props: MeetingViewProps) {
     const storeRef = useRef<MeetingStore | null>(null);
     if (!storeRef.current || storeRef.current.startOptions.meetingLink !== props.meetingLink) {
+        const meetingClient = new ZoomMeetingClient();
         storeRef.current = new MeetingStore({
             startOptions: {
                 meetingLink: props.meetingLink,
-            }
+            },
+            meetingClient: meetingClient,
         });
     }
     const store = storeRef.current;
@@ -53,10 +55,6 @@ function LoadedView() {
     return (
         <Observer>
             {() => {
-                // if(true) {
-                //     return <TestInSessionView />;
-                // }
-
                 switch (store.currentState) {
                     case CurrentState.PRE_SESSION:
                         return <PreSessionView />;

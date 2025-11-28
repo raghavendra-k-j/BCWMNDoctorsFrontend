@@ -1,7 +1,0 @@
-export class PreSessionStore {
-
-
-    constructor() {
-
-    }
-}
