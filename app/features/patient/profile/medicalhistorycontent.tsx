@@ -1,8 +1,8 @@
 import React, { useContext, useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import { WomanProfileContext } from "./context";
+import { Icon } from "@iconify/react";
 import { useSessionStore } from "@/features/session/context";
-
 import {
   DetailPanelCard,
   DetailPanelHeader,
@@ -23,20 +23,19 @@ export const MedicalHistoryContent = observer(() => {
 
   if (store.medicalHistoryLoading) {
     return (
-      <div className="min-h-[200px] flex flex-col items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full mb-3"></div>
-        <p className="text-muted-foreground text-sm">Loading medical history…</p>
+      <div className="flex items-center justify-center py-8">
+        <div className="text-gray-500">Loading medical history…</div>
       </div>
     );
   }
 
   if (store.medicalHistoryError) {
     return (
-      <div className="bg-destructive/10 p-4 rounded-lg border border-destructive/20">
-        <p className="font-semibold text-destructive">Unable to load medical history</p>
-        <p className="text-sm mt-1 text-destructive/80">
-          {store.medicalHistoryError || "Data not available"}
-        </p>
+      <div className="text-center text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 text-xs">
+       
+          <Icon icon="mdi:alert-circle-outline" className="text-lg mb-1 mx-auto" />
+          {store.medicalHistoryError}
+        
       </div>
     );
   }
@@ -45,29 +44,22 @@ export const MedicalHistoryContent = observer(() => {
 
   const RiskBadge = ({ show }: { show?: boolean }) =>
     show ? (
-      <span className="text-red-600 text-xs font-semibold bg-red-100 px-2 py-1 rounded-full">
+      <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
         Risk Identified
       </span>
     ) : null;
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className="space-y-4">
       {/* Responsive Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* ------------ PAST HISTORY ------------ */}
         <DetailPanelCard>
           <DetailPanelHeader>
-            <div className="flex items-center justify-between w-full">
-              <DetailPanelTitle>Past History</DetailPanelTitle>
-              <RiskBadge show={mh?.pastHistoryHasRisk} />
-            </div>
+            <DetailPanelTitle>Past History</DetailPanelTitle>
           </DetailPanelHeader>
-
-          <DetailPanelContent className="p-4 lg:p-6">
-            <div className="whitespace-pre-line text-sm text-muted-foreground">
-              {mh?.pastHistory || "No past history recorded"}
-            </div>
+          <DetailPanelContent>
+            {mh?.pastHistory || "No past history recorded"}
           </DetailPanelContent>
         </DetailPanelCard>
 
@@ -76,11 +68,8 @@ export const MedicalHistoryContent = observer(() => {
           <DetailPanelHeader>
             <DetailPanelTitle>Allergies</DetailPanelTitle>
           </DetailPanelHeader>
-
-          <DetailPanelContent className="p-4 lg:p-6">
-            <div className="whitespace-pre-line text-sm text-muted-foreground">
-              {mh?.allergies || "No known allergies"}
-            </div>
+          <DetailPanelContent>
+            {mh?.allergies || "No known allergies"}
           </DetailPanelContent>
         </DetailPanelCard>
 
@@ -89,11 +78,8 @@ export const MedicalHistoryContent = observer(() => {
           <DetailPanelHeader>
             <DetailPanelTitle>Surgical History</DetailPanelTitle>
           </DetailPanelHeader>
-
-          <DetailPanelContent className="p-4 lg:p-6">
-            <div className="whitespace-pre-line text-sm text-muted-foreground">
-              {mh?.surgicalHistory || "No surgical history recorded"}
-            </div>
+          <DetailPanelContent>
+            {mh?.surgicalHistory || "No surgical history recorded"}
           </DetailPanelContent>
         </DetailPanelCard>
 
@@ -102,48 +88,32 @@ export const MedicalHistoryContent = observer(() => {
           <DetailPanelHeader>
             <DetailPanelTitle>Present Medication</DetailPanelTitle>
           </DetailPanelHeader>
-
-          <DetailPanelContent className="p-4 lg:p-6">
-            <div className="whitespace-pre-line text-sm text-muted-foreground">
-              {mh?.presentMedication || "No current medications"}
-            </div>
+          <DetailPanelContent>
+            {mh?.presentMedication || "No current medications"}
           </DetailPanelContent>
         </DetailPanelCard>
 
         {/* ------------ PERSONAL HISTORY ------------ */}
         <DetailPanelCard>
           <DetailPanelHeader>
-            <div className="flex items-center justify-between w-full">
-              <DetailPanelTitle>Personal History</DetailPanelTitle>
-              <RiskBadge show={mh?.personalHistoryHasRisk} />
-            </div>
+            <DetailPanelTitle>Personal History</DetailPanelTitle>
           </DetailPanelHeader>
-
-          <DetailPanelContent className="p-4 lg:p-6">
-            <div className="whitespace-pre-line text-sm text-muted-foreground">
-              {mh?.personalHistory || "No personal history recorded"}
-            </div>
+          <DetailPanelContent>
+            {mh?.personalHistory || "No personal history recorded"}
           </DetailPanelContent>
         </DetailPanelCard>
 
         {/* ------------ FAMILY HISTORY ------------ */}
         <DetailPanelCard>
           <DetailPanelHeader>
-            <div className="flex items-center justify-between w-full">
-              <DetailPanelTitle>Family History</DetailPanelTitle>
-              <RiskBadge show={mh?.familyHistoryHasRisk} />
-            </div>
+            <DetailPanelTitle>Family History</DetailPanelTitle>
           </DetailPanelHeader>
-
-          <DetailPanelContent className="p-4 lg:p-6">
-            <div className="whitespace-pre-line text-sm text-muted-foreground">
-              {mh?.familyHistory || "No family history recorded"}
-            </div>
+          <DetailPanelContent>
+            {mh?.familyHistory || "No family history recorded"}
           </DetailPanelContent>
         </DetailPanelCard>
       </div>
     </div>
-    
   );
 });
 

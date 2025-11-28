@@ -12,6 +12,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover
 import { Checkbox } from "@/ui/components/checkbox";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
+import { commonNamespace, patientManagementNamespace } from '@/i18n/namespaces';
 
 import { Filter } from "lucide-react";
 import { useNavigate } from "react-router";
@@ -156,10 +157,11 @@ export function PatientListFilters() {
 
       {/* SEARCH */}
       <SearchInput
-        className="w-full max-w-lg"
-        placeholder={store.t('patients_list_page_search_placeholder', { ns: 'patientManagement' })}
-        onTextChanged={(text) => store.changeSearchQuery(text)}
-      />
+  className="w-full max-w-lg"
+  placeholder={store.t('patients_list_page_search_placeholder', { ns: patientManagementNamespace })}
+  onTextChanged={(text) => store.changeSearchQuery(text)}
+/>
+
 
       {/* FILTER POPOVER */}
       <Popover open={open} onOpenChange={setOpen}>
@@ -260,9 +262,10 @@ export function PatientListFilters() {
       {/* CREATE PATIENT */}
       {canCreatePatient(store.sessionStore.adminUser) && (
         <CreateButton
-          onClick={() => navigate(adminNewPatientRoute)}
-          text={store.t('patients_list_btn_create', { ns: 'patientManagement' })}
-        />
+  onClick={() => navigate(adminNewPatientRoute)}
+  text={store.t('patients_list_btn_create', { ns: patientManagementNamespace })}
+/>
+
       )}
     </AdminActionsGroup>
   );
