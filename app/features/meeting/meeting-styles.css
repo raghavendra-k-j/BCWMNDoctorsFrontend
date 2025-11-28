@@ -1,0 +1,77 @@
+video-player-container {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+video-player-container video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+:root {
+    --meeting-controls-bg: #1c1917e6;
+
+    --meeting-btn-default-bg: #29252480;
+    --meeting-btn-default-bg-hover: #44403ccc;
+    --meeting-btn-default-text: #ffffffe6;
+    --meeting-btn-default-text-hover: #ffffff;
+    --meeting-btn-default-border: #ffffff1a;
+    --meeting-btn-default-border-hover: #ffffff33;
+    --meeting-btn-default-shadow: #00000033;
+    --meeting-btn-default-shadow-hover: #0000004d;
+
+    --meeting-btn-default-active-bg: #44403c;
+    --meeting-btn-default-active-text: #ffffff;
+    --meeting-btn-default-active-border: #ffffff33;
+    --meeting-btn-default-active-shadow: #00000033;
+
+    --meeting-btn-destructive-soft-bg: #ef444426;
+    --meeting-btn-destructive-soft-bg-hover: #ef444440;
+    --meeting-btn-destructive-soft-text: #f87171;
+    --meeting-btn-destructive-soft-text-hover: #fca5a5;
+    --meeting-btn-destructive-soft-border: #ef444433;
+    --meeting-btn-destructive-soft-border-hover: #ef44444d;
+    --meeting-btn-destructive-soft-shadow: #7f1d1d1a;
+    --meeting-btn-destructive-soft-shadow-hover: #7f1d1d33;
+
+    --meeting-btn-destructive-bg: #dc2626;
+    --meeting-btn-destructive-bg-hover: #ef4444;
+    --meeting-btn-destructive-text: #ffffff;
+    --meeting-btn-destructive-border: #b91c1c;
+    --meeting-btn-destructive-border-hover: #dc2626;
+    --meeting-btn-destructive-shadow: #7f1d1d4d;
+    --meeting-btn-destructive-shadow-hover: #7f1d1d66;
+
+    --meeting-btn-backdrop-filter: 12px;
+    --meeting-btn-focus-ring: #73737380;
+
+    --meeting-surface-glass-bg: #1c1917d9;
+    --meeting-surface-glass-border: #ffffff1a;
+    --meeting-surface-glass-shadow: #00000066;
+
+    --meeting-divider-color: #ffffff1a;
+
+    --meeting-popover-bg: #292524f2;
+    --meeting-popover-border: #ffffff33;
+    --meeting-popover-backdrop: 24px;
+
+    --meeting-menu-btn-default-bg: #44403c80;
+    --meeting-menu-btn-default-bg-hover: #44403c;
+    --meeting-menu-btn-default-text: var(--meeting-btn-default-text);
+    --meeting-menu-btn-default-text-hover: var(--meeting-btn-default-text-hover);
+    --meeting-menu-btn-default-border: #ffffff1a;
+    --meeting-menu-btn-default-border-hover: #ffffff33;
+
+    --meeting-menu-btn-active-bg: #ea580c33;
+    --meeting-menu-btn-active-bg-hover: #ea580c4d;
+    --meeting-menu-btn-active-text: #fb923c;
+    --meeting-menu-btn-active-border: #f972164d;
+
+    --meeting-chat-badge-bg: #ea580c;
+    --meeting-chat-badge-text: #ffffff;
+    --meeting-chat-badge-ring: #1c1917;
+}

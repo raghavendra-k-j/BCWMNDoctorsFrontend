@@ -2,6 +2,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { MeetingContext, useMeetingStore } from "./context";
 import { InSessionView } from "./in-session-view";
+import "./meeting-styles.css";
 import { PostSessionView } from "./post-session-view";
 import { PreSessionView } from "./pre-session-view";
 import { MeetingStore } from "./store";
@@ -52,6 +53,10 @@ function LoadedView() {
     return (
         <Observer>
             {() => {
+                // if(true) {
+                //     return <TestInSessionView />;
+                // }
+
                 switch (store.currentState) {
                     case CurrentState.PRE_SESSION:
                         return <PreSessionView />;

@@ -1,10 +1,9 @@
-import { Button } from "@/ui/components/button";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { MeetingControls } from "./components";
 
 export function TestInSessionView() {
     return (
         <div>
-            <h1>Test In Session View</h1>
+            <MeetingControls />
         </div>
     );
 }
