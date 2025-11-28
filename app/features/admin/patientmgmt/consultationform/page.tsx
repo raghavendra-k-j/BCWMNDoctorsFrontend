@@ -1,552 +1,3 @@
-// import { useState, useRef, useEffect } from "react";
-// import { useParams } from "react-router-dom";
-// import { Observer } from "mobx-react-lite";
-// import { ConsultationFormStore } from "./store";
-// import { ConsultationFormContext, useConsultationFormStore } from "./context";
-
-// import { TextFormField } from "@/ui/components/text-field/text-form-field";
-// import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-// import { DateFormField } from "@/ui/components/date-field/date-form-field";
-// import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
-
-// import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-// import {
-//   AdminPageHeaderBar,
-//   AdminTitleGroup,
-//   AdminActionsGroup
-// } from "@/features/shared/components/admin-containers/admin-page-header-container";
-// import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-// import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-
-// import { SaveButton } from "@/features/shared/components/button/save-button";
-// import { Button } from "@/ui/components/button";
-// import {
-//   DetailPanelCard,
-//   DetailPanelContent,
-//   DetailPanelHeader,
-//   DetailPanelTitle
-// } from "@/features/shared/components/card/detail-panel-card";
-// import { cn } from "@/ui/utils/cn";
-// import { Checkbox } from "@/ui/components/checkbox";
-// import { Label } from "@/ui/components/label";
-// import { toAppError } from "@/core/error/app-error-factory";
-// import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-// import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/data-table-state-views";
-// import { FileText } from "lucide-react";
-// import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
-// import { useConsultationColumns } from "./columtable";
-// import LastVisitStatus from "./lastvisit";
-// import AppointmentDetails from "./appointment";
-// import { SearchInput } from "@/ui/components/search-input";
-// import { useSessionStore } from "@/features/session/context";
-// import { GenericFilterPopover } from "./fliter";
-// import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
-
-// // Main component
-// export default function ConsultationFormPage() {
-//   const { patientId } = useParams<{ patientId: string }>();
-//   const storeRef = useRef<ConsultationFormStore | null>(null);
-//   const sessionStore = useSessionStore();
-
-//   if (!storeRef.current) {
-//     storeRef.current = new ConsultationFormStore(sessionStore);
-//   }
-
-//   useEffect(() => {
-//     if (patientId && storeRef.current) {
-//       storeRef.current.loadConsultations(Number(patientId));
-//     }
-//   }, [patientId]);
-
-//   return (
-//     <ConsultationFormContext.Provider value={storeRef.current}>
-//       <PageInner />
-//     </ConsultationFormContext.Provider>
-//   );
-// }
-
-// function PageInner() {
-//   const store = useConsultationFormStore();
-//   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
-
-//   const handleEdit = (consultationId: string) => {
-//     store.enterEditMode(consultationId);
-//   };
-
-//   const handleCancel = () => {
-//     if (store.hasUnsavedChanges) {
-//       setShowUnsavedChangesDialog(true);
-//     } else {
-//       store.exitFormMode();
-//     }
-//   };
-
-//   const handleDiscardChanges = () => {
-//     setShowUnsavedChangesDialog(false);
-//     store.exitFormMode();
-//   };
-
-//   const handleSubmit = async (e: React.FormEvent) => {
-//     e.preventDefault();
-//     await store.saveConsultation();
-//   };
-
-//   const handleRetry = () => {
-//     if (store.currentPatientId) {
-//       store.loadConsultations(store.currentPatientId);
-//     }
-//   };
-
-//   return (
-//     <AdminFixedMain asChild>
-//       <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
-//         <AdminPageHeaderBar>
-//           <AdminTitleGroup>
-//             <Observer>
-//               {() => (
-//                 <>
-//                   {store.isViewMode && (
-//                     <AdminPageCrumb title="Consultation History" variant="active" icon={FileText} />
-//                   )}
-                  
-//                   {store.isAddMode && (
-//                     <AdminPageCrumb title="Add Consultation" variant="active" icon={FileText} />
-//                   )}
-                  
-//                   {store.isEditMode && (
-//                     <AdminPageCrumb title="Edit Consultation" variant="active" icon={FileText} />
-//                   )}
-//                 </>
-//               )}
-//             </Observer>
-//           </AdminTitleGroup>
-
-//           <Observer>
-//             {() => {
-//               if (store.isFormOpen) {
-//                 return (
-//                   <AdminActionsGroup>
-//                     <Button 
-//                       variant="outline"
-//                       type="button"
-//                       onClick={handleCancel}
-//                       disabled={store.submitState.isLoading}
-//                     >
-//                       Cancel
-//                     </Button>
-
-//                     <SaveButton
-//                       text={
-//                         store.submitState.isLoading
-//                           ? "Saving..."
-//                           : store.isEditMode
-//                           ? "Update Consultation"
-//                           : "Save Consultation"
-//                       }
-//                       type="submit"
-//                       loading={store.submitState.isLoading}
-//                       disabled={store.submitState.isLoading}
-//                     />
-//                   </AdminActionsGroup>
-//                 );
-//               }
-
-//               return (
-//                 <AdminActionsGroup className="flex-1 justify-end">
-//                   <SearchInput
-//                     className="w-full max-w-sm"
-//                     placeholder="Search by doctor name..."
-//                     onTextChanged={(text) => store.changeSearchQuery(text)}
-//                   />
-//                   <GenericFilterPopover
-//     store={store}
-//     filterConfig={{
-//         enableDate: true,
-      
-//         // statusList: [
-//         //     { label: "Completed", value: "completed" },
-//         //     { label: "Cancelled", value: "cancelled" },
-//         //     { label: "Follow-up Required", value: "followup" },
-//         // ]
-//     }}
-// />
-
-//                   <Button
-//                     variant="default"
-//                     onClick={() => store.enterAddMode()}
-//                   >
-//                     Add Consultation
-//                   </Button>
-//                 </AdminActionsGroup>
-//               );
-//             }}
-//           </Observer>
-//         </AdminPageHeaderBar>
-
-// <AdminScrollableContainer className="px-6 py-6">
-//   <Observer>
-//     {() =>
-//       store.loadState.isLoading ? (
-//         <p>Loading...</p>
-//       ) : store.isFormOpen ? (
-//         <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
-//           <ConsultationFormContent />
-//         </UnsavedChangesGuard>
-//       ) : (
-//         <ConsultationTableContent 
-//           handleEdit={handleEdit}
-//           handleRetry={handleRetry}
-//         />
-//       )
-//     }
-//   </Observer>
-// </AdminScrollableContainer>
-
-    
-
-//         <ConfirmationDialog
-//           open={showUnsavedChangesDialog}
-//           onOpenChange={setShowUnsavedChangesDialog}
-//           title="Leave without saving?"
-//           description="Your unsaved changes will be lost. Are you sure you want to leave?"
-//           confirmLabel="Leave without Saving"
-//           cancelLabel="Stay on Page"
-//           onConfirm={handleDiscardChanges}
-//           variant="destructive"
-//         />
-//       </form>
-//     </AdminFixedMain>
-//   );
-// }
-
-// // Table component
-// function ConsultationTableContent({ 
-//   handleEdit,
-//   handleRetry
-// }: {
-//   handleEdit: (consultationId: string) => void;
-//   handleRetry: () => void;
-// }) {
-//   const store = useConsultationFormStore();
-  
-//   const columns = useConsultationColumns({
-//     onEdit: handleEdit, 
-//     store
-//   });
-
-//   return (
-//     <AdminDataTableContainer>
-//       <Observer>
-//         {() => (
-//           <DataTable
-//             columns={columns}
-//             isInit={() => false}
-//             isLoading={() => store.loadState.isLoading}
-//             isError={() => store.loadState.isError}
-//             isLoaded={() => store.loadState.isLoaded}
-//             getError={() => store.loadState.error}
-//             getData={() => store.consultations}
-//             errorRenderFn={(error) => {
-//               const appError = toAppError(error);
-//               return (
-//                 <DataTableError
-//                   message={appError.message}
-//                   description={appError.description}
-//                   retryOptions={{ onRetry: handleRetry }}
-//                 />
-//               );
-//             }}
-//             emptyRenderFn={() => (
-//               <DataTableEmpty description="No consultation records found. Click 'Add Consultation' to create a new record." />
-//             )}
-//           />
-//         )}
-//       </Observer>
-
-//       <Observer>
-//         {() => store.loadState.isLoaded ? (
-//           <DataTableFooter
-//             currentPage={store.currentPage}
-//             pageSize={store.pageSize}
-//             totalItems={store.totalItems}
-//             onPageChange={(page) => store.changePage(page)}
-//             onPageSizeChange={(size) => store.changePageSize(size)}
-//           />
-//         ) : null}
-//       </Observer>
-//     </AdminDataTableContainer>
-//   );
-// }
-
-// // Form component
-// function ConsultationFormContent() {
-//   return (
-// //     <div className="w-full p-4">
-
-// //   {/* Two column layout */}
-// //   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-// //     {/* FORM COLUMN (big) */}
-// //     <div className="lg:col-span-2 bg-white rounded-md shadow p-4">
-// //       <form autoComplete="off" className="flex flex-col space-y-4">
-// //         <VisitInformationSection />
-// //         <PatientComplaintsSection />
-// //         <ClinicalAssessmentSection />
-// //         <TestsScansSection />
-// //         <FollowUpSection />
-// //       </form>
-// //     </div>
-
-// //     {/* ACCORDIONS COLUMN (small) */}
-// //     <div className="space-y-3 lg:col-span-1">
-// //       <AppointmentDetails />
-// //       <LastVisitStatus />
-// //     </div>
-
-// //   </div>
-// // </div>
-
-//     <form autoComplete="off" className={cn("flex flex-col  lg:p-6")}>
-//       {/* Add the accordions at the top */}
-//       <div className="space-y-1 mb-1">
-//         <AppointmentDetails />
-//         <LastVisitStatus />
-//       </div>
-//       <VisitInformationSection />
-//       <PatientComplaintsSection />
-//       <ClinicalAssessmentSection />
-//       <TestsScansSection />
-//       <FollowUpSection />
-//     </form>
-//   );
-// }
-
-// // Visit Information Section
-// function VisitInformationSection() {
-//   const store = useConsultationFormStore();
-  
-//   return (
-//     <DetailPanelCard>
-//       <DetailPanelHeader>
-//         <DetailPanelTitle>Visit Information</DetailPanelTitle>
-//       </DetailPanelHeader>
-      
-//       <DetailPanelContent className="p-6">
-//         <Observer>
-//           {() => (
-//             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-//               <TextFormField
-//                 id="input-visit-number"
-//                 label="Visit Number"
-//                 placeholder="Enter visit number"
-//                 field={store.visitNumber}
-//                 required
-//               />
-              
-//               <TextFormField
-//                 id="input-visit-type"
-//                 label="Visit Type"
-//                 placeholder="Visit type"
-//                 field={store.visitType}
-//                 disabled
-//               />
-              
-//               <TextFormField
-//                 id="input-seen-by"
-//                 label="Seen By (Doctor)"
-//                 placeholder="Enter doctor name"
-//                 field={store.seenBy}
-//                 required
-//               />
-//             </div>
-//           )}
-//         </Observer>
-//       </DetailPanelContent>
-//     </DetailPanelCard>
-//   );
-// }
-
-// // Patient Complaints & Symptoms Section
-// function PatientComplaintsSection() {
-//   const store = useConsultationFormStore();
-  
-//   return (
-//     <DetailPanelCard>
-//       <DetailPanelHeader>
-//         <DetailPanelTitle>Patient Complaints & Symptoms</DetailPanelTitle>
-//       </DetailPanelHeader>
-      
-//       <DetailPanelContent className="p-6">
-//         <Observer>
-//           {() => (
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-//               <TextareaFormField
-//                 id="input-chief-complaints"
-//                 label="Chief Complaints"
-//                 placeholder="Enter chief complaints"
-//                 field={store.chiefComplaints}
-//                 required
-//                 rows={4}
-//               />
-              
-//               <TextareaFormField
-//                 id="input-symptoms"
-//                 label="Symptoms"
-//                 placeholder="Enter symptoms"
-//                 field={store.symptoms}
-//                 required
-//                 rows={4}
-//               />
-//             </div>
-//           )}
-//         </Observer>
-//       </DetailPanelContent>
-//     </DetailPanelCard>
-//   );
-// }
-
-// // Clinical Assessment Section
-// function ClinicalAssessmentSection() {
-//   const store = useConsultationFormStore();
-  
-//   return (
-//     <DetailPanelCard>
-//       <DetailPanelHeader>
-//         <DetailPanelTitle>Clinical Assessment</DetailPanelTitle>
-//       </DetailPanelHeader>
-      
-//       <DetailPanelContent className="p-6">
-//         <Observer>
-//           {() => (
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-//               <TextareaFormField
-//                 id="input-diagnosis"
-//                 label="Diagnosis"
-//                 placeholder="Enter diagnosis"
-//                 field={store.diagnosis}
-//                 required
-//                 rows={4}
-//               />
-              
-//               <TextareaFormField
-//                 id="input-risks"
-//                 label="Risks"
-//                 placeholder="Enter risks"
-//                 field={store.risks}
-//                 required
-//                 rows={4}
-//               />
-              
-//               <TextareaFormField
-//                 id="input-plan-of-management"
-//                 label="Plan of Management"
-//                 placeholder="Enter plan of management"
-//                 field={store.planOfManagement}
-//                 required
-//                 rows={4}
-//               />
-              
-//               <TextareaFormField
-//                 id="input-prescriptions"
-//                 label="Prescriptions"
-//                 placeholder="Enter prescriptions"
-//                 field={store.prescriptions}
-//                 required
-//                 rows={4}
-//               />
-              
-//               <div className="pt-8 space-y-2">
-//                 <TextareaFormField
-//                   id="input-doctor-notes"
-//                   label="Doctor Notes"
-//                   placeholder="Enter additional observations"
-//                   field={store.doctorNotes}
-//                   rows={4}
-//                 />
-
-//                 <div className="flex items-center gap-2">
-//                   <Checkbox
-//                     id="visible-to-patient"
-//                     checked={store.visibleToPatient.value}
-//                     onCheckedChange={(checked) => store.visibleToPatient.set(!!checked)}
-//                   />
-//                   <Label htmlFor="visible-to-patient" className="text-sm cursor-pointer">
-//                     Visible to patient
-//                   </Label>
-//                 </div>
-//               </div>
-//             </div>
-//           )}
-//         </Observer>
-//       </DetailPanelContent>
-//     </DetailPanelCard>
-//   );
-// }
-
-// // Tests & Scans Section
-// function TestsScansSection() {
-//   const store = useConsultationFormStore();
-  
-//   return (
-//     <DetailPanelCard>
-//       <DetailPanelHeader>
-//         <DetailPanelTitle>Tests & Scans</DetailPanelTitle>
-//       </DetailPanelHeader>
-      
-//       <DetailPanelContent className="p-6">
-//         <Observer>
-//           {() => (
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-//               <TextareaFormField
-//                 id="input-lab-tests"
-//                 label="Lab Tests Prescribed"
-//                 placeholder="Enter lab tests prescribed"
-//                 field={store.labTests}
-//                 rows={4}
-//               />
-              
-//               <TextareaFormField
-//                 id="input-scans-imaging"
-//                 label="Scans/Imaging Prescribed"
-//                 placeholder="Enter scans/imaging prescribed"
-//                 field={store.scansImaging}
-//                 rows={4}
-//               />
-//             </div>
-//           )}
-//         </Observer>
-//       </DetailPanelContent>
-//     </DetailPanelCard>
-//   );
-// }
-
-// // Follow-Up Section
-// function FollowUpSection() {
-//   const store = useConsultationFormStore();
-  
-//   return (
-//     <DetailPanelCard>
-//       <DetailPanelHeader>
-//         <DetailPanelTitle>Follow-Up</DetailPanelTitle>
-//       </DetailPanelHeader>
-      
-//       <DetailPanelContent className="p-6">
-//         <Observer>
-//           {() => (
-//             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-//               <DateFormField
-//                 id="input-follow-up-date"
-//                 label="Follow-up Date"
-//                 placeholder="Select follow-up date"
-//                 field={store.followUpDate}
-//               />
-//             </div>
-//           )}
-//         </Observer>
-//       </DetailPanelContent>
-//     </DetailPanelCard>
-//   );
-// }
 import { useState, useRef, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
@@ -955,7 +406,7 @@ function PatientComplaintsSection() {
                 label="Chief Complaints"
                 placeholder="Enter chief complaints"
                 field={store.chiefComplaints}
-                required
+             
                 rows={4}
               />
               
@@ -964,7 +415,7 @@ function PatientComplaintsSection() {
                 label="Symptoms"
                 placeholder="Enter symptoms"
                 field={store.symptoms}
-                required
+             
                 rows={4}
               />
             </div>
@@ -975,7 +426,8 @@ function PatientComplaintsSection() {
   );
 }
 
-// Clinical Assessment Section
+
+// Clinical Assessment Section - Updated with Fixed Observer
 function ClinicalAssessmentSection() {
   const store = useConsultationFormStore();
   
@@ -994,7 +446,6 @@ function ClinicalAssessmentSection() {
                 label="Diagnosis"
                 placeholder="Enter diagnosis"
                 field={store.diagnosis}
-                required
                 rows={4}
               />
               
@@ -1003,7 +454,6 @@ function ClinicalAssessmentSection() {
                 label="Risks"
                 placeholder="Enter risks"
                 field={store.risks}
-                required
                 rows={4}
               />
               
@@ -1012,7 +462,6 @@ function ClinicalAssessmentSection() {
                 label="Plan of Management"
                 placeholder="Enter plan of management"
                 field={store.planOfManagement}
-                required
                 rows={4}
               />
               
@@ -1021,7 +470,6 @@ function ClinicalAssessmentSection() {
                 label="Prescriptions"
                 placeholder="Enter prescriptions"
                 field={store.prescriptions}
-                required
                 rows={4}
               />
               
@@ -1038,12 +486,35 @@ function ClinicalAssessmentSection() {
                   <Checkbox
                     id="visible-to-patient"
                     checked={store.visibleToPatient.value}
-                    onCheckedChange={(checked) => store.visibleToPatient.set(!!checked)}
+                    disabled={store.isVisibleToPatientDisabled}
+                    onCheckedChange={(checked) => {
+                      store.visibleToPatient.set(!!checked);
+                      // Trigger validation when checkbox changes
+                      store.visibleToPatient.validate();
+                    }}
                   />
-                  <Label htmlFor="visible-to-patient" className="text-sm cursor-pointer">
+                  <Label 
+                    htmlFor="visible-to-patient" 
+                    className={cn(
+                      "text-sm cursor-pointer",
+                      store.isVisibleToPatientDisabled && "opacity-50 cursor-not-allowed"
+                    )}
+                  >
                     Visible to patient
+                    {store.isVisibleToPatientDisabled && (
+                      <span className="text-xs text-muted-foreground ml-1">
+                        (Fill Doctor Notes first)
+                      </span>
+                    )}
                   </Label>
                 </div>
+                
+                {/* Display validation error for checkbox if any */}
+                {store.visibleToPatient.error && (
+                  <p className="text-sm text-destructive mt-1">
+                    {store.visibleToPatient.error}
+                  </p>
+                )}
               </div>
             </div>
           )}
@@ -1052,7 +523,6 @@ function ClinicalAssessmentSection() {
     </DetailPanelCard>
   );
 }
-
 // Tests & Scans Section
 function TestsScansSection() {
   const store = useConsultationFormStore();
