@@ -71,25 +71,30 @@
 }
 
 /* Scrollbar Styling */
-.meeting-panel * {
+.meeting-panel *,
+.meeting-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: var(--meeting-control-btn-bg) transparent;
 }
 
-.meeting-panel *::-webkit-scrollbar {
+.meeting-panel *::-webkit-scrollbar,
+.meeting-scrollbar::-webkit-scrollbar {
     width: 6px;
     height: 6px;
 }
 
-.meeting-panel *::-webkit-scrollbar-track {
+.meeting-panel *::-webkit-scrollbar-track,
+.meeting-scrollbar::-webkit-scrollbar-track {
     background: transparent;
 }
 
-.meeting-panel *::-webkit-scrollbar-thumb {
+.meeting-panel *::-webkit-scrollbar-thumb,
+.meeting-scrollbar::-webkit-scrollbar-thumb {
     background: var(--meeting-control-btn-bg);
     border-radius: 3px;
 }
 
-.meeting-panel *::-webkit-scrollbar-thumb:hover {
+.meeting-panel *::-webkit-scrollbar-thumb:hover,
+.meeting-scrollbar::-webkit-scrollbar-thumb:hover {
     background: var(--meeting-control-btn-bg-hover);
 }

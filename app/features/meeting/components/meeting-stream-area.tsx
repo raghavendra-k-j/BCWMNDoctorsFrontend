@@ -124,7 +124,7 @@ function SpotlightLayout({
                 </div>
             </div>
             {stripUsers.length > 0 && (
-                <div className="flex lg:flex-col gap-4 overflow-x-auto lg:overflow-y-auto lg:overflow-x-hidden p-1 max-h-[150px] lg:max-h-full lg:w-[250px] shrink-0">
+                <div className="meeting-scrollbar flex lg:flex-col gap-4 overflow-x-auto lg:overflow-y-auto lg:overflow-x-hidden p-1 max-h-[150px] lg:max-h-full lg:w-[250px] shrink-0">
                     {stripUsers.map(user => (
                         <div key={user.id} className="flex-shrink-0 w-[200px] h-[120px] lg:w-full lg:h-[150px]">
                             <MeetingUserVideo user={user} className="w-full h-full" />
