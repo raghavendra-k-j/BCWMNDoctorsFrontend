@@ -22,5 +22,11 @@ export const adminPatientRoutes = [
 route("consultation-form", "./features/admin/patientmgmt/consultationform/page.tsx", { 
   id: "patient-consultation-form" 
 }),
+route("consultation-form/add", "./features/admin/patientmgmt/consultationform/page.tsx", { 
+  id: "patient-consultation-form-add" 
+}),
+route("consultation-form/edit/:consultationId", "./features/admin/patientmgmt/consultationform/page.tsx", { 
+  id: "patient-consultation-form-edit" 
+}),
     ]),
 ];
