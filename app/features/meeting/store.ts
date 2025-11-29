@@ -33,7 +33,7 @@ export class MeetingStore {
     pinnedMeetingUserId: number | null = null;
 
     openedPanel: MeetingOpendedPanel = MeetingOpendedPanel.NONE;
-    chatUnreadCount: number = 0;
+    chatUnreadCount: number = 10;
 
     // Bound callbacks for meeting client events
     private _boundOnUsersJoined: ((users: MeetingUser[]) => void) | null = null;
