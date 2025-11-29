@@ -35,12 +35,11 @@ export class MeetingMediaStore {
     async toggleMic() {
         try {
             logger.debug("Toggling mic, Current state:", this.isAudioMuted ? "Muted" : "Unmuted");
-            const mediaStream = this.meetingClient.getMediaStream();
             if (this.isAudioMuted) {
-                await mediaStream.startAudio();
+                await this.meetingClient.startAudio();
             }
             else {
-                await mediaStream.stopAudio();
+                await this.meetingClient.stopAudio();
             }
             runInAction(() => {
                 this.isAudioMuted = !this.isAudioMuted;
@@ -56,13 +55,12 @@ export class MeetingMediaStore {
     async toggleCamera() {
         // TODO: Toggling camera needs some delay to reflect the actual state from SDK
         try {
-            const mediaStream = this.meetingClient.getMediaStream();
             logger.debug("Resolved camera state from SDK:", this.isVideoMuted ? "Muted" : "Unmuted");
             if (!this.isVideoMuted) {
-                await mediaStream.stopVideo();
+                await this.meetingClient.stopVideo();
             }
             else {
-                await mediaStream.startVideo();
+                await this.meetingClient.startVideo();
             }
             runInAction(() => {
                 this.isVideoMuted = !this.isVideoMuted;

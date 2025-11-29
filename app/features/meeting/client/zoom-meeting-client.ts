@@ -1,13 +1,13 @@
 import { logger } from "@/core/utils/logger";
 import type { Participant, ParticipantPropertiesPayload, VideoClient } from "@zoom/videosdk";
 import { ZoomVideoSDK } from "../types";
-import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingClientStream, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
+import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
 
 export class ZoomMeetingClient implements MeetingClient {
 
+
     private isInitialized: boolean = false;
     private _zoomClient: typeof VideoClient | null = null;
-    private _mediaStream: MeetingClientStream | null = null;
 
     // Internal event listener storage
     private _listeners: Map<string, Set<Function>> = new Map();
@@ -23,21 +23,20 @@ export class ZoomMeetingClient implements MeetingClient {
         await zoomClient.init("en-IN", "CDN", { patchJsMedia: true });
         this._zoomClient = zoomClient;
         this.setUpEventListeners();
-        const zoomMediaStream = zoomClient.getMediaStream();
-        this._mediaStream = {
-            startVideo: async () => {
-                zoomMediaStream.startVideo();
-            },
-            stopVideo: async () => {
-                zoomMediaStream.stopVideo();
-            },
-            startAudio: async () => {
-                zoomMediaStream.startAudio();
-            },
-            stopAudio: async () => {
-                zoomMediaStream.stopAudio();
-            }
-        };
+        // this._mediaStream = {
+        //     startVideo: async () => {
+        //         zoomMediaStream.startVideo();
+        //     },
+        //     stopVideo: async () => {
+        //         zoomMediaStream.stopVideo();
+        //     },
+        //     startAudio: async () => {
+        //         zoomMediaStream.startAudio();
+        //     },
+        //     stopAudio: async () => {
+        //         zoomMediaStream.stopAudio();
+        //     }
+        // };
         this.isInitialized = true;
     }
 
@@ -185,11 +184,6 @@ export class ZoomMeetingClient implements MeetingClient {
         return Promise.resolve(this._mapParticipant(user));
     }
 
-    getMediaStream(): MeetingClientStream {
-        this.checkInitialized();
-        return this._mediaStream!;
-    }
-
     isScreenSharingWithVideoElement(): boolean {
         return this.zoomClient.getMediaStream().isStartShareScreenWithVideoElement();
     }
@@ -225,6 +219,23 @@ export class ZoomMeetingClient implements MeetingClient {
         this.zoomClient.getMediaStream().detachVideo(userId);
     }
 
+
+    async startVideo(): Promise<void> {
+        const mediaStream = this.zoomClient.getMediaStream();
+        await mediaStream.startVideo();
+    }
+    async stopVideo(): Promise<void> {
+        const mediaStream = this.zoomClient.getMediaStream();
+        await mediaStream.stopVideo();
+    }
+    async startAudio(): Promise<void> {
+        const mediaStream = this.zoomClient.getMediaStream();
+        await mediaStream.startAudio();
+    }
+    async stopAudio(): Promise<void> {
+        const mediaStream = this.zoomClient.getMediaStream();
+        await mediaStream.stopAudio();
+    }
 
     on(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
     on(event: "users-updated", callback: (users: Array<MeetingUserPropertiesPayload>) => void): void;

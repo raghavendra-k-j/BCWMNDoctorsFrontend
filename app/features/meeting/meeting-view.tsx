@@ -1,13 +1,12 @@
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
-import MockMeetingClient from "./client/mock-meeting-client";
+import { ZoomMeetingClient } from "./client/zoom-meeting-client";
 import { MeetingContext, useMeetingStore } from "./context";
 import { InSessionView } from "./in-session-view";
 import { PostSessionView } from "./post-session-view";
 import { PreSessionView } from "./pre-session-view";
 import { MeetingStore } from "./store";
 import { CurrentMeetingState, type MeetingViewProps } from "./types";
-import { ZoomMeetingClient } from "./client/zoom-meeting-client";
 
 
 export default function MeetingView(props: MeetingViewProps) {

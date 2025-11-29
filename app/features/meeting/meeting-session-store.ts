@@ -11,6 +11,7 @@ export class MeetingSessionStore {
     parentStore: MeetingStore;
 
     joinState: DataState<void> = DataState.init();
+    pinnedUserId: number | null = null;
 
     _isMeetingClientInitialized: boolean = false;
     _currentMeetingUser: MeetingUser | null = null;
@@ -19,6 +20,7 @@ export class MeetingSessionStore {
         this.parentStore = parentStore;
         makeObservable(this, {
             joinState: observable.ref,
+            pinnedUserId: observable,
         });
     }
 
@@ -105,7 +107,7 @@ export class MeetingSessionStore {
     async loadMeetingUsers() {
         const meetingUsers = await this.parentStore.meetingClient.getAllUsers();
         for (const user of meetingUsers) {
-            if(user.sharerOn) {
+            if (user.sharerOn) {
                 logger.debug(`User ${user.id} is sharing the screen`);
             }
         }
@@ -133,5 +135,12 @@ export class MeetingSessionStore {
     }
     //#endregion
 
+    //region Pin User
+    setPinnedUser(userId: number | null) {
+        runInAction(() => {
+            this.pinnedUserId = userId;
+        });
+    }
+    //endregion
 
 }

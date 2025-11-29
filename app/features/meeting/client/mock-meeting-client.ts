@@ -1,142 +1,206 @@
-import type { JoinMeetingParams, MeetingClient, MeetingClientStream, MeetingUser } from "./meeting-client";
+import { logger } from "@/core/utils/logger";
+import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
 
-/**
- * Mock implementation of MeetingClient for testing/local development.
- * This client provides simple in-memory state and event emission for
- * the limited set of features used in the app: users, media stream, etc.
- */
 export class MockMeetingClient implements MeetingClient {
-    
-    private _initialized = false;
+    private isInitialized: boolean = false;
     private _listeners: Map<string, Set<Function>> = new Map();
 
-    private _users: MeetingUser[] = [];
     private _currentUser: MeetingUser | null = null;
+    private _users: Map<number, MeetingUser> = new Map();
+    private _screenShareUserId: number | null = null;
 
-    private _mediaStream: MeetingClientStream = {
-        startVideo: async () => { /* noop */ },
-        stopVideo: async () => { /* noop */ },
-        startAudio: async () => { /* noop */ },
-        stopAudio: async () => { /* noop */ },
-    };
-
-    // Timers used to auto add/remove users for testing
-    private _timers: Array<ReturnType<typeof setTimeout>> = [];
-    // Internal screen share state
-    private _isScreenSharingWithVideoElement = false;
+    // Mock data generation
+    private _mockUsers: MeetingUser[] = [
+        { id: 101, name: "Alice (Host)", sharerOn: false, isInFailover: false, isVideoOn: true, isMicOn: true },
+        { id: 102, name: "Bob", sharerOn: false, isInFailover: false, isVideoOn: false, isMicOn: true },
+        { id: 103, name: "Charlie", sharerOn: false, isInFailover: false, isVideoOn: true, isMicOn: false },
+    ];
 
     async initialize(): Promise<void> {
-        // Simulate a small async initialization for parity with real clients
-        return new Promise((resolve) => {
-            setTimeout(() => {
-                this._initialized = true;
-                resolve();
-            }, 10);
-        });
+        if (this.isInitialized) return;
+        logger.info("[MockMeetingClient] Initializing...");
+        await this._simulateDelay(500);
+        this.isInitialized = true;
+        logger.info("[MockMeetingClient] Initialized");
     }
 
     async join(params: JoinMeetingParams): Promise<void> {
-        this._ensureInitialized();
-        // Create a simple mock meeting user id based on timestamp (unique enough)
-        const id = Date.now();
-        const user: MeetingUser = { id, name: params.userName, sharerOn: false, isInFailover: false, isVideoOn: true, isMicOn: true };
-        this._currentUser = user;
-        this._users.push(user);
-        // Emit "users-joined" event to listeners
-        this._emit("users-joined", [user]);
-        // Schedule some auto-join/leave behavior for testing
-        this._clearTimers();
-        this._scheduleAutoParticipants();
-        return Promise.resolve();
+        this.checkInitialized();
+        logger.info("[MockMeetingClient] Joining meeting...", params);
+        await this._simulateDelay(1000);
+
+        // Set current user
+        this._currentUser = {
+            id: 100, // Fixed ID for current user
+            name: params.userName || "Me",
+            sharerOn: false,
+            isInFailover: false,
+            isVideoOn: false,
+            isMicOn: false
+        };
+        this._users.set(this._currentUser.id, this._currentUser);
+
+        // Add mock users
+        this._mockUsers.forEach(u => this._users.set(u.id, u));
+
+        // Emit users-joined event for existing users (simulating they are already there)
+        // In a real scenario, we might get the list after join. 
+        // For the mock, we can just say they are there.
+
+        logger.info("[MockMeetingClient] Joined successfully");
     }
 
-    async leave({ endMeeting }: { endMeeting: boolean }): Promise<void> {
-        this._ensureInitialized();
-        // Clear any pending auto participants when leaving
-        this._clearTimers();
-        if (!this._currentUser) return Promise.resolve();
-
-        // Remove current user
-        const user = this._currentUser;
-        this._users = this._users.filter(u => u.id !== user.id);
+    async leave({ endMeeting }: { endMeeting: boolean; }): Promise<void> {
+        this.checkInitialized();
+        logger.info(`[MockMeetingClient] Leaving meeting (End: ${endMeeting})...`);
+        await this._simulateDelay(500);
+        this._users.clear();
         this._currentUser = null;
+        this._screenShareUserId = null;
+        logger.info("[MockMeetingClient] Left meeting");
+    }
 
-        // Emit "users-left" event
-        this._emit("users-left", [user]);
-        if (endMeeting) {
-            // Optionally clear all users when meeting is ended
-            this._users = [];
+    getAllUsers(): Promise<MeetingUser[]> {
+        this.checkInitialized();
+        return Promise.resolve(Array.from(this._users.values()));
+    }
+
+    getCurrentUser(): Promise<MeetingUser> {
+        this.checkInitialized();
+        if (!this._currentUser) throw new Error("Not joined");
+        return Promise.resolve({ ...this._currentUser });
+    }
+
+    // Media Controls
+    async startVideo(): Promise<void> {
+        this.checkInitialized();
+        logger.info("[MockMeetingClient] Starting Video...");
+        await this._simulateDelay(300);
+        if (this._currentUser) {
+            this._currentUser.isVideoOn = true;
+            this._emitUserUpdated([this._currentUser]);
         }
+    }
 
+    async stopVideo(): Promise<void> {
+        this.checkInitialized();
+        logger.info("[MockMeetingClient] Stopping Video...");
+        await this._simulateDelay(300);
+        if (this._currentUser) {
+            this._currentUser.isVideoOn = false;
+            this._emitUserUpdated([this._currentUser]);
+        }
+    }
+
+    async startAudio(): Promise<void> {
+        this.checkInitialized();
+        logger.info("[MockMeetingClient] Starting Audio...");
+        await this._simulateDelay(300);
+        if (this._currentUser) {
+            this._currentUser.isMicOn = true;
+            this._emitUserUpdated([this._currentUser]);
+        }
+    }
+
+    async stopAudio(): Promise<void> {
+        this.checkInitialized();
+        logger.info("[MockMeetingClient] Stopping Audio...");
+        await this._simulateDelay(300);
+        if (this._currentUser) {
+            this._currentUser.isMicOn = false;
+            this._emitUserUpdated([this._currentUser]);
+        }
+    }
+
+    // Screen Share
+    isScreenSharingWithVideoElement(): boolean {
+        return false; // Mock implementation usually doesn't use video element for share
+    }
+
+    async startScreenShare(canvas: HTMLCanvasElement | HTMLVideoElement): Promise<void> {
+        this.checkInitialized();
+        logger.info("[MockMeetingClient] Starting Screen Share...");
+        await this._simulateDelay(500);
+        if (this._currentUser) {
+            this._currentUser.sharerOn = true;
+            this._screenShareUserId = this._currentUser.id;
+            this._emitUserUpdated([this._currentUser]);
+            this._emit('active-share-change', { state: 'Active', userId: this._currentUser.id });
+        }
+    }
+
+    async stopScreenShare(): Promise<void> {
+        this.checkInitialized();
+        logger.info("[MockMeetingClient] Stopping Screen Share...");
+        await this._simulateDelay(500);
+        if (this._currentUser) {
+            this._currentUser.sharerOn = false;
+            this._screenShareUserId = null;
+            this._emitUserUpdated([this._currentUser]);
+            this._emit('active-share-change', { state: 'Inactive', userId: this._currentUser.id });
+        }
+    }
+
+    async attachScreenShareView(userId: number): Promise<HTMLElement> {
+        this.checkInitialized();
+        logger.info(`[MockMeetingClient] Attaching screen share view for user ${userId}`);
+        const div = document.createElement('div');
+        div.style.backgroundColor = '#222';
+        div.style.color = 'white';
+        div.style.display = 'flex';
+        div.style.alignItems = 'center';
+        div.style.justifyContent = 'center';
+        div.innerText = `Screen Share of User ${userId}`;
+        div.style.width = '100%';
+        div.style.height = '100%';
+        return Promise.resolve(div);
+    }
+
+    async detachScreenShareView(userId: number): Promise<HTMLElement> {
+        this.checkInitialized();
+        logger.info(`[MockMeetingClient] Detaching screen share view for user ${userId}`);
+        return Promise.resolve(document.createElement('div'));
+    }
+
+    // Video Element Management
+    async attachVideo(userId: number, quality: number): Promise<HTMLElement> {
+        // logger.info(`[MockMeetingClient] Attaching video for user ${userId} (Quality: ${quality})`);
+        const div = document.createElement('div');
+        div.className = 'mock-video-element';
+        div.style.backgroundColor = this._getColorForUser(userId);
+        div.style.width = '100%';
+        div.style.height = '100%';
+        div.style.display = 'flex';
+        div.style.alignItems = 'center';
+        div.style.justifyContent = 'center';
+        div.style.color = 'white';
+        div.style.fontSize = '1.5rem';
+        div.innerText = this._users.get(userId)?.name || `User ${userId}`;
+        return Promise.resolve(div);
+    }
+
+    async detachVideo(userId: number): Promise<void> {
+        // logger.info(`[MockMeetingClient] Detaching video for user ${userId}`);
         return Promise.resolve();
     }
 
-    // Schedule automatic users to join/leave after a small delay to simulate real-world behavior
-    private _scheduleAutoParticipants() {
-        // Add several participants over a few seconds
-        const joinDelays = [2000, 3000, 4000, 5000, 6000];
-        joinDelays.forEach((delay, index) => {
-            const t = setTimeout(() => {
-                this.addMockUser(`AutoUser ${index + 1}`);
-            }, delay);
-            this._timers.push(t);
-        });
-
-        // Schedule a couple of leaves later to test 'users-left' events
-        const removeDelays = [9000, 11000];
-        removeDelays.forEach((delay) => {
-            const t = setTimeout(() => {
-                if (this._users.length > 1) {
-                    // pick a non-current user to remove if possible
-                    const candidate = this._users.find(u => this._currentUser ? u.id !== this._currentUser.id : true);
-                    if (candidate) this.removeMockUser(candidate.id);
-                }
-            }, delay);
-            this._timers.push(t);
-        });
-    }
-
-    private _clearTimers() {
-        this._timers.forEach((t) => clearTimeout(t as unknown as number));
-        this._timers = [];
-    }
-
-    async getAllUsers(): Promise<MeetingUser[]> {
-        this._ensureInitialized();
-        // Return a shallow copy to avoid external mutation
-        return Promise.resolve([...this._users]);
-    }
-
-    async getCurrentUser(): Promise<MeetingUser> {
-        this._ensureInitialized();
-        if (!this._currentUser) {
-            // When current user isn't set, return a default mock
-            const defaultUser: MeetingUser = { id: 0, name: "Guest", sharerOn: false, isInFailover: false, isVideoOn: true, isMicOn: true };
-            return Promise.resolve(defaultUser);
-        }
-        return Promise.resolve(this._currentUser);
-    }
-
-    getMediaStream(): MeetingClientStream {
-        this._ensureInitialized();
-        return this._mediaStream;
-    }
-
-    // Event overloads
+    // Event Handling
     on(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
+    on(event: "users-updated", callback: (users: Array<MeetingUserPropertiesPayload>) => void): void;
     on(event: "passively-stop-share", callback: () => void): void;
-    on(event: "peer-share-state-change", callback: (payload: { action: "Start" | "Stop"; userId: number }) => void): void;
-    on(event: "active-share-change", callback: (payload: { state: "Active" | "Inactive"; userId: number }) => void): void;
+    on(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
+    on(event: "active-share-change", callback: (payload: ActiveShareChangePayload) => void): void;
     on(event: string, callback: Function): void {
-        const set = this._listeners.get(event) ?? new Set<Function>();
+        const set = this._listeners.get(event) ?? new Set();
         set.add(callback);
         this._listeners.set(event, set);
     }
 
     off(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
+    off(event: "users-updated", callback: (users: Array<MeetingUserPropertiesPayload>) => void): void;
     off(event: "passively-stop-share", callback: () => void): void;
-    off(event: "peer-share-state-change", callback: (payload: { action: "Start" | "Stop"; userId: number }) => void): void;
-    off(event: "active-share-change", callback: (payload: { state: "Active" | "Inactive"; userId: number }) => void): void;
+    off(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
+    off(event: "active-share-change", callback: (payload: ActiveShareChangePayload) => void): void;
     off(event: string, callback: Function): void {
         const set = this._listeners.get(event);
         if (!set) return;
@@ -146,77 +210,60 @@ export class MockMeetingClient implements MeetingClient {
         }
     }
 
-    // Internal helper to emit events to registered listeners
+    // Helpers
+    private checkInitialized() {
+        if (!this.isInitialized) {
+            throw new Error("MockMeetingClient is not initialized. Call initialize() before using other methods.");
+        }
+    }
+
+    private _simulateDelay(ms: number): Promise<void> {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
     private _emit(event: string, payload: any) {
         const set = this._listeners.get(event);
         if (!set) return;
-        set.forEach(cb => {
-            try { cb(payload); } catch (_err) { /* swallow */ }
+        set.forEach((cb) => {
+            try { cb(payload); } catch (err) { logger.error('Event callback error', err); }
         });
     }
 
-    // Simple helper methods for tests: add/remove a mock user
-    addMockUser(name = "Participant") {
-        const id = Date.now() + Math.floor(Math.random() * 1000);
-        const user: MeetingUser = { id, name, sharerOn: false, isInFailover: false, isVideoOn: true, isMicOn: true };
-        this._users.push(user);
-        this._emit("users-joined", [user]);
+    private _emitUserUpdated(users: MeetingUser[]) {
+        const payload: MeetingUserPropertiesPayload[] = users.map(u => ({
+            id: u.id,
+            name: u.name,
+            sharerOn: u.sharerOn,
+            isInFailover: u.isInFailover,
+            isVideoOn: u.isVideoOn,
+            isMicOn: u.isMicOn
+        }));
+        this._emit('users-updated', payload);
     }
 
-    removeMockUser(id: number) {
-        const idx = this._users.findIndex(u => u.id === id);
-        if (idx >= 0) {
-            const [user] = this._users.splice(idx, 1);
-            this._emit("users-left", [user]);
-        }
+    private _getColorForUser(userId: number): string {
+        const colors = ['#1E88E5', '#43A047', '#E53935', '#FB8C00', '#8E24AA', '#00ACC1'];
+        return colors[userId % colors.length];
     }
 
-    private _ensureInitialized() {
-        if (!this._initialized) {
-            throw new Error("MockMeetingClient: not initialized. Call initialize() first.");
-        }
+    // Simulation Helpers (for testing)
+    simulateUserJoin(user: MeetingUser) {
+        if (this._users.has(user.id)) return;
+        this._users.set(user.id, user);
+        this._emit('users-joined', [user]);
     }
 
-
-    startScreenShare(canvas: HTMLCanvasElement | HTMLVideoElement): Promise<void> {
-        // Mark state based on element type
-        this._isScreenSharingWithVideoElement = !!(canvas && (canvas as HTMLVideoElement).tagName === 'VIDEO');
-        // Emit peer-share-state-change for current user
-        if (this._currentUser) {
-            this._emit('peer-share-state-change', { action: 'Start', userId: this._currentUser.id });
-            this._emit('active-share-change', { state: 'Active', userId: this._currentUser.id });
-        }
-        // Simulate a passive stop-share after a short delay (useful for tests)
-        const t = setTimeout(() => {
-            // Emit passive stop event
-            this._isScreenSharingWithVideoElement = false;
-            this._emit('passively-stop-share', null);
-            if (this._currentUser) {
-                this._emit('peer-share-state-change', { action: 'Stop', userId: this._currentUser.id });
-                this._emit('active-share-change', { state: 'Inactive', userId: this._currentUser.id });
-            }
-        }, 8000);
-        this._timers.push(t);
-        return Promise.resolve();
+    simulateUserLeave(userId: number) {
+        const user = this._users.get(userId);
+        if (!user) return;
+        this._users.delete(userId);
+        this._emit('users-left', [user]);
     }
 
-    stopScreenShare(): Promise<void> {
-        // Clear any pending passive stop timers and update state
-        this._clearTimers();
-        this._isScreenSharingWithVideoElement = false;
-        // Emit events to notify listeners that the current user stopped sharing
-        if (this._currentUser) {
-            this._emit('peer-share-state-change', { action: 'Stop', userId: this._currentUser.id });
-            this._emit('active-share-change', { state: 'Inactive', userId: this._currentUser.id });
-        }
-        return Promise.resolve();
+    simulateUserUpdate(userId: number, update: Partial<MeetingUser>) {
+        const user = this._users.get(userId);
+        if (!user) return;
+        Object.assign(user, update);
+        this._emitUserUpdated([user]);
     }
-
-    isScreenSharingWithVideoElement(): boolean {
-        return this._isScreenSharingWithVideoElement;
-    }
-
-
 }
-
-export default MockMeetingClient;
