@@ -1,11 +1,10 @@
 // src/pages/upload-file/store.ts
 import { makeObservable, observable, action } from "mobx";
-import type { Appointment } from "@/domain/patients/appointments/models/appointment_model";
-
+import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import { validateCompleteRow } from "@/domain/validation/report-upload-validation";
 
 export class UploadFileStore {
-  appointment: Appointment | null = null;
+  appointment: ApptListItem | null = null;
 
   rows: { id: number; reportType: string; files: File[] }[] = [
     { id: 1, reportType: "", files: [] },
@@ -37,7 +36,7 @@ export class UploadFileStore {
     });
   }
 
-  setAppointment(appt: Appointment | null) {
+  setAppointment(appt: ApptListItem | null) {
     this.appointment = appt;
   }
 
