@@ -1,6 +1,7 @@
 import { useSessionStore } from "@/features/session/context";
 import { Permissions } from "@/domain/auth/models/permissions";
 import {
+    adminAppointmentscalendarRoute,
     adminAppointmentsListRoute,
     adminDoctorListRoute,
     adminHomeRoute,
@@ -160,6 +161,7 @@ function PermissionBasedMenu({ sessionRole, t }: { sessionRole: any; t: TFunctio
                             <NavLinkItem to={adminNewAppointmentRoute} label={t('menu_new_appointment')} icon={CalendarPlus} end />
                         )}
                         <NavLinkItem to={adminAppointmentsListRoute} label={t('menu_all_appointments')} icon={Calendar} />
+                           <NavLinkItem to={adminAppointmentscalendarRoute} label={t('menu_calendar_view')} icon={Calendar} />
                     </NavSection>
                 </>
             )}
