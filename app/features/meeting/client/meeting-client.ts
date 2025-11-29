@@ -67,6 +67,7 @@ export interface MeetingClient {
     selectCamera(deviceId: string): Promise<void>;
     selectSpeaker(deviceId: string): Promise<void>;
 
+
     on(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
     off(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
     on(event: "users-updated", callback: (users: Array<MeetingUserPropertiesPayload>) => void): void;

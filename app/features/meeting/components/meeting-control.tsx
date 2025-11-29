@@ -67,12 +67,14 @@ export function MeetingControlsGroup({ children }: { children: React.ReactNode }
 
 //region Menu Button
 const menuButtonVariants = cva(
-    "flex items-center gap-3 w-full px-4 py-3 rounded-xl cursor-pointer text-sm font-medium transition-all duration-200",
+    "flex items-center gap-3 w-full px-3 py-2 rounded-[var(--meeting-menu-btn-radius)] cursor-pointer text-sm font-medium transition-all duration-200",
     {
         variants: {
             variant: {
-                "default": "text-(--meeting-text-default) hover:bg-(--meeting-surface-overlay-hover)",
-                "default-active": "bg-(--meeting-control-btn-active-bg) text-(--meeting-control-btn-active-text)",
+                "default": "text-(--meeting-text-default) hover:bg-[var(--meeting-menu-btn-hover-bg)]",
+                "default-active": "bg-[var(--meeting-menu-btn-active-bg)] text-(--meeting-text-default)",
+                "destructive": "text-[var(--meeting-menu-btn-destructive-text)] hover:bg-[var(--meeting-menu-btn-destructive-hover-bg)]",
+                "destructive-soft": "text-[var(--meeting-menu-btn-destructive-text)] hover:bg-[var(--meeting-menu-btn-destructive-hover-bg)]",
             }
         },
         defaultVariants: {

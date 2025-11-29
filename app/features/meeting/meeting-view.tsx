@@ -13,7 +13,7 @@ import { MockMeetingClient } from "./client/mock-meeting-client";
 export default function MeetingView(props: MeetingViewProps) {
     const storeRef = useRef<MeetingStore | null>(null);
     if (!storeRef.current || storeRef.current.startOptions.meetingLink !== props.meetingLink) {
-        const meetingClient = new ZoomMeetingClient();
+        const meetingClient = new MockMeetingClient();
         storeRef.current = new MeetingStore({
             startOptions: {
                 meetingLink: props.meetingLink,

@@ -67,7 +67,7 @@ export function MeetingControls({ className }: { className?: string }) {
                 )}
 
                 {/* Chat Button */}
-                <Observer>
+                {/* <Observer>
                     {() => (
                         <ChatButton
                             isOpen={store.isChatPanelOpen}
@@ -75,7 +75,7 @@ export function MeetingControls({ className }: { className?: string }) {
                             onToggle={() => store.toggleChat()}
                         />
                     )}
-                </Observer>
+                </Observer> */}
 
                 {/* Participants Button */}
                 <Observer>
@@ -135,7 +135,7 @@ function MoreOptionsButton() {
                 align="end"
                 side="top"
                 sideOffset={16}
-                className="w-[240px] p-2 bg-(--meeting-surface-overlay) !border-(--meeting-surface-overlay-border) backdrop-blur-2xl rounded-2xl shadow-2xl"
+                className="w-[240px] p-1.5 bg-[var(--meeting-popover-bg)] border !border-[var(--meeting-popover-border)] backdrop-blur-2xl rounded-[var(--meeting-popover-radius)] shadow-2xl"
             >
                 <div className="flex flex-col gap-0.5">
                     <Observer>

@@ -56,7 +56,7 @@ export function ParticipantsPanel() {
                                                         align="end"
                                                         side="left"
                                                         sideOffset={8}
-                                                        className="w-[240px] p-2 bg-(--meeting-surface-overlay) !border-(--meeting-surface-overlay-border) backdrop-blur-2xl rounded-2xl shadow-2xl"
+                                                        className="w-[240px] p-1.5 bg-[var(--meeting-popover-bg)] border !border-[var(--meeting-popover-border)] backdrop-blur-2xl rounded-[var(--meeting-popover-radius)] shadow-2xl"
                                                     >
                                                         <div className="flex flex-col gap-0.5">
                                                             {(isCurrentUser || user.isMicOn) && (
