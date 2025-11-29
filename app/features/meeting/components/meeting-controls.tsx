@@ -27,10 +27,10 @@ export function MeetingControls({ className }: { className?: string }) {
                 <Observer>
                     {() => (
                         <MeetingButton
-                            icon={store.isAudioMuted ? MicOff : Mic}
-                            label={store.isAudioMuted ? "Unmute" : "Mute"}
-                            onClick={() => store.toggleMic()}
-                            variant={store.isAudioMuted ? "destructive-soft" : "default"}
+                            icon={store.mediaStore.isAudioMuted ? MicOff : Mic}
+                            label={store.mediaStore.isAudioMuted ? "Unmute" : "Mute"}
+                            onClick={() => store.mediaStore.toggleMic()}
+                            variant={store.mediaStore.isAudioMuted ? "destructive-soft" : "default"}
                         />
                     )}
                 </Observer>
@@ -39,10 +39,10 @@ export function MeetingControls({ className }: { className?: string }) {
                 <Observer>
                     {() => (
                         <MeetingButton
-                            icon={store.isVideoMuted ? VideoOff : Video}
-                            label={store.isVideoMuted ? "Turn on camera" : "Turn off camera"}
-                            onClick={() => store.toggleCamera()}
-                            variant={store.isVideoMuted ? "destructive-soft" : "default"}
+                            icon={store.mediaStore.isVideoMuted ? VideoOff : Video}
+                            label={store.mediaStore.isVideoMuted ? "Turn on camera" : "Turn off camera"}
+                            onClick={() => store.mediaStore.toggleCamera()}
+                            variant={store.mediaStore.isVideoMuted ? "destructive-soft" : "default"}
                         />
                     )}
                 </Observer>
@@ -58,10 +58,10 @@ export function MeetingControls({ className }: { className?: string }) {
                         <Observer>
                             {() => (
                                 <MeetingButton
-                                    icon={store.isScreenSharing ? MonitorX : MonitorUp}
-                                    label={store.isScreenSharing ? "Stop sharing" : "Share screen"}
-                                    onClick={() => store.toggleScreenShare()}
-                                    variant={store.isScreenSharing ? "default-active" : "default"} />
+                                    icon={store.screenShareStore.isScreenSharing ? MonitorX : MonitorUp}
+                                    label={store.screenShareStore.isScreenSharing ? "Stop sharing" : "Share screen"}
+                                    onClick={() => store.screenShareStore.toggleScreenShare()}
+                                    variant={store.screenShareStore.isScreenSharing ? "default-active" : "default"} />
                             )}
                         </Observer>
 
@@ -69,10 +69,10 @@ export function MeetingControls({ className }: { className?: string }) {
                         <Observer>
                             {() => (
                                 <MeetingButton
-                                    icon={store.pipState.isPiPActive ? PictureInPicture2 : PictureInPicture}
-                                    label={store.pipState.isPiPActive ? "Exit mini player" : "Mini player"}
-                                    onClick={() => store.togglePiP()}
-                                    variant={store.pipState.isPiPActive ? "default-active" : "default"}
+                                    icon={store.mediaStore.pipState.isPiPActive ? PictureInPicture2 : PictureInPicture}
+                                    label={store.mediaStore.pipState.isPiPActive ? "Exit mini player" : "Mini player"}
+                                    onClick={() => store.mediaStore.togglePiP()}
+                                    variant={store.mediaStore.pipState.isPiPActive ? "default-active" : "default"}
                                 />
                             )}
                         </Observer>
@@ -122,7 +122,7 @@ export function MeetingControls({ className }: { className?: string }) {
             <MeetingButton
                 icon={Phone}
                 label="Leave meeting"
-                onClick={() => store.leaveMeeting()}
+                onClick={() => store.sessionStore.leaveMeeting()}
                 variant="destructive"
             />
         </div>
@@ -158,11 +158,11 @@ function MoreOptionsButton() {
                     <Observer>
                         {() => (
                             <MeetingMenuButton
-                                icon={store.isScreenSharing ? MonitorX : MonitorUp}
-                                label={store.isScreenSharing ? "Stop sharing" : "Share screen"}
-                                onClick={() => store.toggleScreenShare()}
-                                isActive={store.isScreenSharing}
-                                variant={store.isScreenSharing ? "destructive-soft" : "default"}
+                                icon={store.screenShareStore.isScreenSharing ? MonitorX : MonitorUp}
+                                label={store.screenShareStore.isScreenSharing ? "Stop sharing" : "Share screen"}
+                                onClick={() => store.screenShareStore.toggleScreenShare()}
+                                isActive={store.screenShareStore.isScreenSharing}
+                                variant={store.screenShareStore.isScreenSharing ? "destructive-soft" : "default"}
                             />
                         )}
                     </Observer>
@@ -170,11 +170,11 @@ function MoreOptionsButton() {
                     <Observer>
                         {() => (
                             <MeetingMenuButton
-                                icon={store.pipState.isPiPActive ? PictureInPicture2 : PictureInPicture}
-                                label={store.pipState.isPiPActive ? "Exit mini player" : "Mini player"}
-                                onClick={() => store.togglePiP()}
-                                isActive={store.pipState.isPiPActive}
-                                variant={store.pipState.isPiPActive ? "default-active" : "default"}
+                                icon={store.mediaStore.pipState.isPiPActive ? PictureInPicture2 : PictureInPicture}
+                                label={store.mediaStore.pipState.isPiPActive ? "Exit mini player" : "Mini player"}
+                                onClick={() => store.mediaStore.togglePiP()}
+                                isActive={store.mediaStore.pipState.isPiPActive}
+                                variant={store.mediaStore.pipState.isPiPActive ? "default-active" : "default"}
                             />
                         )}
                     </Observer>

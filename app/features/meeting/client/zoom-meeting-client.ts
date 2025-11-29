@@ -1,7 +1,7 @@
 import { logger } from "@/core/utils/logger";
 import type { Participant, ParticipantPropertiesPayload, VideoClient } from "@zoom/videosdk";
 import { ZoomVideoSDK } from "../types";
-import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingClientStream, MeetingUser, PeerStateChangePayload } from "./meeting-client";
+import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingClientStream, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
 
 export class ZoomMeetingClient implements MeetingClient {
 
@@ -69,6 +69,19 @@ export class ZoomMeetingClient implements MeetingClient {
         };
     }
 
+
+    private _mapParticipantPayload(user: ParticipantPropertiesPayload): MeetingUserPropertiesPayload {
+        return {
+            id: user.userId,
+            name: user.displayName,
+            sharerOn: user.sharerOn,
+            isInFailover: user.isInFailover,
+            isVideoOn: user.bVideoOn,
+            isMicOn: !user.muted,
+        };
+    }
+
+
     private setUpEventListeners() {
         if (!this._zoomClient) return;
 
@@ -79,6 +92,10 @@ export class ZoomMeetingClient implements MeetingClient {
         const handleUserRemoved = (payload: Array<ParticipantPropertiesPayload>) => {
             this._handleUserChange(payload, 'users-left');
         };
+
+        const handleUserUpdated = (payload: Array<ParticipantPropertiesPayload>) => {
+            this._handleUserUpdate(payload);
+        }
 
         const handlePassivelyStopShare = () => {
             this._emit('passively-stop-share', null);
@@ -95,22 +112,33 @@ export class ZoomMeetingClient implements MeetingClient {
         this._zoomSdkHandlers = {
             'user-added': handleUserAdded,
             'user-removed': handleUserRemoved,
+            'user-updated': handleUserUpdated,
             'passively-stop-share': handlePassivelyStopShare,
             'peer-share-state-change': handlePeerShareStateChange,
             'active-share-change': handleActiveShareChange,
         };
         this._zoomClient.on('user-added', handleUserAdded);
         this._zoomClient.on('user-removed', handleUserRemoved);
+        this._zoomClient.on('user-updated', handleUserUpdated);
         this._zoomClient.on('passively-stop-share', handlePassivelyStopShare);
+        this._zoomClient.on('peer-share-state-change', handlePeerShareStateChange);
+        this._zoomClient.on('active-share-change', handleActiveShareChange);
     }
 
 
 
-    private _handleUserChange(payload: Array<ParticipantPropertiesPayload>, eventName: 'users-joined' | 'users-left') {
+    private _handleUserChange(payload: Array<ParticipantPropertiesPayload>, eventName: 'users-joined' | 'users-left' | 'user-updated') {
         if (!payload) return;
         const participants = payload.map(user => this._mapParticipant(user));
         this._emit(eventName, participants);
     }
+
+    private _handleUserUpdate(payload: Array<ParticipantPropertiesPayload>) {
+        if (!payload) return;
+        const participants = payload.map(user => this._mapParticipantPayload(user));
+        this._emit('users-updated', participants);
+    }
+
 
     private _handlePeerShareStateChange(payload: PeerStateChangePayload, eventName: 'peer-share-state-change') {
         if (!payload) return;
@@ -174,14 +202,14 @@ export class ZoomMeetingClient implements MeetingClient {
         await this.zoomClient.getMediaStream().stopShareScreen();
     }
 
-    async attachShareView(userId: number): Promise<HTMLElement> {
+    async attachScreenShareView(userId: number): Promise<HTMLElement> {
         this.checkInitialized();
         const stream = this.zoomClient.getMediaStream();
         const element = await stream.attachShareView(userId);
         return element as HTMLElement;
     }
 
-    async detachShareView(userId: number): Promise<HTMLElement> {
+    async detachScreenShareView(userId: number): Promise<HTMLElement> {
         this.checkInitialized();
         const stream = this.zoomClient.getMediaStream();
         const element = await stream.detachShareView(userId);
@@ -189,8 +217,17 @@ export class ZoomMeetingClient implements MeetingClient {
     }
 
 
+    async attachVideo(userId: number, quality: number): Promise<HTMLElement> {
+        return await this.zoomClient.getMediaStream().attachVideo(userId, quality) as HTMLElement;
+    }
+
+    async detachVideo(userId: number): Promise<void> {
+        this.zoomClient.getMediaStream().detachVideo(userId);
+    }
+
 
     on(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
+    on(event: "users-updated", callback: (users: Array<MeetingUserPropertiesPayload>) => void): void;
     on(event: "passively-stop-share", callback: () => void): void;
     on(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
     on(event: "active-share-change", callback: (payload: ActiveShareChangePayload) => void): void;
@@ -201,6 +238,7 @@ export class ZoomMeetingClient implements MeetingClient {
     }
 
     off(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
+    off(event: "users-updated", callback: (users: Array<MeetingUserPropertiesPayload>) => void): void;
     off(event: "passively-stop-share", callback: () => void): void;
     off(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
     off(event: "active-share-change", callback: (payload: ActiveShareChangePayload) => void): void;

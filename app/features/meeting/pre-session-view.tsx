@@ -20,8 +20,8 @@ export function PreSessionView() {
 
                 <Observer>
                     {() => (<Button
-                        loading={meetingStore.joinState.isLoading}
-                        onClick={() => meetingStore.joinMeeting()}
+                        loading={meetingStore.sessionStore.joinState.isLoading}
+                        onClick={() => meetingStore.sessionStore.joinMeeting()}
                     >
                         Join Meeting
                     </Button>)}

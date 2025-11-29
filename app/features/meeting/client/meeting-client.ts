@@ -7,6 +7,15 @@ export interface MeetingUser {
     isMicOn: boolean;
 }
 
+export interface MeetingUserPropertiesPayload {
+    id: number;
+    name?: string;
+    sharerOn?: boolean;
+    isInFailover?: boolean;
+    isVideoOn?: boolean;
+    isMicOn?: boolean;
+}
+
 export type JoinMeetingParams = {
     sessionId: string;
     sessionToken: string;
@@ -35,11 +44,15 @@ export interface MeetingClient {
     startScreenShare(canvas: HTMLCanvasElement | HTMLVideoElement): Promise<void>;
     stopScreenShare(): Promise<void>;
     isScreenSharingWithVideoElement(): boolean;
-    attachShareView(userId: number): Promise<HTMLElement>;
-    detachShareView(userId: number): Promise<HTMLElement>;
+    attachScreenShareView(userId: number): Promise<HTMLElement>;
+    detachScreenShareView(userId: number): Promise<HTMLElement>;
+    attachVideo(userId: number, quality: number): Promise<HTMLElement>;
+    detachVideo(userId: number): Promise<void>;
 
     on(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
     off(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
+    on(event: "users-updated", callback: (users: Array<MeetingUserPropertiesPayload>) => void): void;
+    off(event: "users-updated", callback: (users: Array<MeetingUserPropertiesPayload>) => void): void;
 
     on(event: "passively-stop-share", callback: () => void): void;
     off(event: "passively-stop-share", callback: () => void): void;

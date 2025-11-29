@@ -6,7 +6,7 @@ import { InSessionView } from "./in-session-view";
 import { PostSessionView } from "./post-session-view";
 import { PreSessionView } from "./pre-session-view";
 import { MeetingStore } from "./store";
-import { CurrentState, type MeetingViewProps } from "./types";
+import { CurrentMeetingState, type MeetingViewProps } from "./types";
 import { ZoomMeetingClient } from "./client/zoom-meeting-client";
 
 
@@ -55,12 +55,12 @@ function LoadedView() {
     return (
         <Observer>
             {() => {
-                switch (store.currentState) {
-                    case CurrentState.PRE_SESSION:
+                switch (store.currentMeetingState) {
+                    case CurrentMeetingState.PRE_SESSION:
                         return <PreSessionView />;
-                    case CurrentState.IN_SESSION:
+                    case CurrentMeetingState.IN_SESSION:
                         return <InSessionView />;
-                    case CurrentState.POST_SESSION:
+                    case CurrentMeetingState.POST_SESSION:
                         return <PostSessionView />;
                     default:
                         return null;
