@@ -1,11 +1,16 @@
 :root {
     /* Core Backgrounds */
-    --meeting-bg: #000000;
-    --meeting-surface-overlay: #1c1917d9;
+    --meeting-surface-overlay: var(--color-primary-950);
     --meeting-surface-overlay-border: #ffffff0d;
-    --meeting-surface-overlay-hover: #292524f2;
+    --meeting-surface-overlay-hover: var(--color-primary-900);
 
     --meeting-text-default: #ffffff;
+
+    --meeting-surface-divider: #ffffff0d;
+
+    /* Panel */
+    --meeting-panel-bg: var(--color-primary-950);
+    --meeting-panel-divider: var(--color-primary-900);
 
     /* Control Button Commons */
     --meeting-control-btn-focus-ring-color: var(--color-neutral-600);
@@ -35,149 +40,19 @@
     --meeting-control-btn-destructive-soft-border: #991b1b;
 }
 
-
-/* Option 1: Primary-950 with Black */
 .meeting-root {
     background:
         radial-gradient(circle at top left, var(--color-primary-950) 0%, transparent 35%),
         radial-gradient(circle at top right, var(--color-primary-950) 0%, transparent 35%),
-        radial-gradient(circle at bottom, #0a0a0a 0%, transparent 40%),
-        #000000;
+        radial-gradient(circle at bottom, var(--color-primary-950) 0%, transparent 60%),
+        var(--color-zinc-950);
 }
 
-/* Video Grid/Spotlight Area */
-.meeting-stage {
-    width: 100%;
-    height: 100%;
-    padding: 1rem;
-    padding-bottom: var(--meeting-control-bar-height);
-    /* Reserve exact space for flush controls */
-    display: flex;
-    flex-direction: column;
-}
-
-/* Floating Control Bar */
-.meeting-controls-dock {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    /* Removed default gap, controlled by groups */
-    padding: 0.75rem 1rem;
-    background: var(--meeting-surface-overlay);
-    backdrop-filter: blur(var(--meeting-overlay-blur));
-    -webkit-backdrop-filter: blur(var(--meeting-overlay-blur));
-    border-top: 1px solid #ffffff1a;
-    box-shadow: 0 -4px 32px #00000033;
-    z-index: 50;
-    transition: all 0.3s ease;
-    position: relative;
-    border: 1px solid #ffffff1a;
-    transition: border-color 0.2s;
-}
-
-.meeting-user-video:hover {
-    border-color: #ffffff4d;
-}
-
-.meeting-user-video video-player,
-.meeting-user-video video-player video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-.meeting-user-video.is-spotlight video-player video {
-    object-fit: contain;
-}
-
-/* User Name Overlay */
-.meeting-user-name {
-    position: absolute;
-    bottom: 0.75rem;
-    left: 0.75rem;
-    background: #00000099;
-    backdrop-filter: blur(4px);
-    padding: 0.25rem 0.75rem;
-    border-radius: 4px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: white;
-    pointer-events: none;
-}
-
-/* Pin Button */
-.meeting-pin-button {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    opacity: 0;
-    transform: translateY(-4px);
-    transition: all 0.2s ease;
-}
-
-.meeting-user-video:hover .meeting-pin-button {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-/* Layouts */
-.meeting-grid-layout {
-    display: grid;
-    gap: var(--meeting-grid-gap);
-    width: 100%;
-    height: 100%;
-    align-content: center;
-}
-
-.meeting-spotlight-layout {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-    gap: var(--meeting-grid-gap);
-}
-
-.meeting-spotlight-main {
-    flex: 1;
-    min-height: 0;
-    border-radius: var(--meeting-radius-lg);
-    background: #111;
-    overflow: hidden;
-    position: relative;
-}
-
-.meeting-spotlight-strip {
-    height: var(--meeting-strip-height);
-    display: flex;
-    gap: 0.75rem;
-    overflow-x: auto;
-    padding: 0.25rem;
-    scrollbar-width: none;
-    /* Hide scrollbar Firefox */
-}
-
-.meeting-spotlight-strip::-webkit-scrollbar {
-    display: none;
-    /* Hide scrollbar Chrome/Safari */
-}
-
-/* Desktop Spotlight */
-@media (min-width: 1024px) {
-    .meeting-spotlight-layout {
-        flex-direction: row;
-    }
-
-    .meeting-spotlight-strip {
-        height: 100%;
-        width: var(--meeting-strip-width);
-        flex-direction: column;
-        overflow-x: hidden;
-        overflow-y: auto;
-    }
+.meeting-panel {
+    background:
+        radial-gradient(circle at top left, var(--color-primary-950) 0%, transparent 35%),
+        radial-gradient(circle at top right, var(--color-primary-950) 0%, transparent 35%),
+        radial-gradient(circle at bottom, var(--color-primary-950) 0%, transparent 60%),
+        var(--color-zinc-950);
+    border: 1px solid var(--meeting-panel-divider);
 }

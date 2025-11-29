@@ -5,7 +5,7 @@ import React from "react";
 
 //#region Control Button
 export const meetingControlButtonVariants = cva(
-    "flex outline-none items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-pointer size-11 sm:size-12 border focus:ring-4 focus:ring-(--meeting-control-btn-focus-ring-color)",
+    "size-10 sm:size-12 flex outline-none items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-pointer border border-white/10 focus:ring-4 focus:ring-(--meeting-control-btn-focus-ring-color) hover:shadow-[0_0_15px_rgba(255,255,255,0.15)]",
     {
         variants: {
             variant: {
@@ -13,10 +13,10 @@ export const meetingControlButtonVariants = cva(
                 "default-active": "bg-[var(--meeting-control-btn-active-bg)] text-[var(--meeting-control-btn-active-text)] border-[var(--meeting-control-btn-active-border)] hover:bg-[var(--meeting-control-btn-active-bg-hover)]",
                 "destructive-soft": "bg-[var(--meeting-control-btn-destructive-soft-bg)] text-[var(--meeting-control-btn-destructive-soft-text)] border-[var(--meeting-control-btn-destructive-soft-border)] hover:bg-[var(--meeting-control-btn-destructive-soft-bg-hover)]",
                 "destructive": "bg-[var(--meeting-control-btn-destructive-bg)] text-[var(--meeting-control-btn-destructive-text)] border-[var(--meeting-control-btn-destructive-border)] hover:bg-[var(--meeting-control-btn-destructive-bg-hover)]"
-            }
+            },
         },
         defaultVariants: {
-            variant: "default"
+            variant: "default",
         }
     }
 );

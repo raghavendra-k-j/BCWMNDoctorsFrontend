@@ -1,10 +1,10 @@
 import { logger } from "@/core/utils/logger";
 import type { Participant, ParticipantPropertiesPayload, VideoClient } from "@zoom/videosdk";
 import { ZoomVideoSDK } from "../types";
-import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
+import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingUser, MeetingMediaDeviceInfo, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
+
 
 export class ZoomMeetingClient implements MeetingClient {
-
 
     private isInitialized: boolean = false;
     private _zoomClient: typeof VideoClient | null = null;
@@ -23,20 +23,6 @@ export class ZoomMeetingClient implements MeetingClient {
         await zoomClient.init("en-IN", "CDN", { patchJsMedia: true });
         this._zoomClient = zoomClient;
         this.setUpEventListeners();
-        // this._mediaStream = {
-        //     startVideo: async () => {
-        //         zoomMediaStream.startVideo();
-        //     },
-        //     stopVideo: async () => {
-        //         zoomMediaStream.stopVideo();
-        //     },
-        //     startAudio: async () => {
-        //         zoomMediaStream.startAudio();
-        //     },
-        //     stopAudio: async () => {
-        //         zoomMediaStream.stopAudio();
-        //     }
-        // };
         this.isInitialized = true;
     }
 
@@ -172,6 +158,10 @@ export class ZoomMeetingClient implements MeetingClient {
         await this.zoomClient.leave(endMeeting);
     }
 
+    async removeUser(userId: number): Promise<void> {
+        await this.zoomClient.removeUser(userId);
+    }
+
     getAllUsers(): Promise<MeetingUser[]> {
         this.checkInitialized();
         const users = this.zoomClient.getAllUser();
@@ -219,6 +209,42 @@ export class ZoomMeetingClient implements MeetingClient {
         this.zoomClient.getMediaStream().detachVideo(userId);
     }
 
+    // Device Management
+    async getMicrophones(): Promise<MeetingMediaDeviceInfo[]> {
+        const micList = this.zoomClient.getMediaStream().getMicList();
+        return micList.map((mic) => ({
+            deviceId: mic.deviceId,
+            label: mic.label,
+        }));
+    }
+
+    async getCameras(): Promise<MeetingMediaDeviceInfo[]> {
+        const cameraList = this.zoomClient.getMediaStream().getCameraList();
+        return cameraList.map((camera) => ({
+            deviceId: camera.deviceId,
+            label: camera.label,
+        }));
+    }
+
+    async getSpeakers(): Promise<MeetingMediaDeviceInfo[]> {
+        const speakerList = this.zoomClient.getMediaStream().getSpeakerList();
+        return speakerList.map((speaker) => ({
+            deviceId: speaker.deviceId,
+            label: speaker.label,
+        }));
+    }
+
+    async selectMicrophone(deviceId: string): Promise<void> {
+        await this.zoomClient.getMediaStream().switchMicrophone(deviceId);
+    }
+
+    async selectCamera(deviceId: string): Promise<void> {
+        await this.zoomClient.getMediaStream().switchCamera(deviceId);
+    }
+
+    async selectSpeaker(deviceId: string): Promise<void> {
+        await this.zoomClient.getMediaStream().switchSpeaker(deviceId);
+    }
 
     async startVideo(): Promise<void> {
         const mediaStream = this.zoomClient.getMediaStream();

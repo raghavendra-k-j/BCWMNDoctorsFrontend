@@ -15,6 +15,9 @@ export type MeetingStoreProps = {
     meetingClient: MeetingClient;
 };
 
+
+
+
 export class MeetingStore {
     // Properties
     startOptions: MeetingStartOptions;
@@ -74,6 +77,7 @@ export class MeetingStore {
             _currentMeetingUser: observable.ref,
             pinnedMeetingUserId: observable,
             chatUnreadCount: observable,
+            openedPanel: observable,
 
             isChatPanelOpen: computed,
             isParticipantsPanelOpen: computed,

@@ -1,5 +1,5 @@
 import { logger } from "@/core/utils/logger";
-import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
+import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingMediaDeviceInfo, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
 
 export class MockMeetingClient implements MeetingClient {
     private isInitialized: boolean = false;
@@ -12,7 +12,7 @@ export class MockMeetingClient implements MeetingClient {
     // Mock data generation
     private _mockUsers: MeetingUser[] = [
         { id: 101, name: "Alice (Host)", sharerOn: false, isInFailover: false, isVideoOn: true, isMicOn: true },
-        { id: 102, name: "Bob", sharerOn: false, isInFailover: false, isVideoOn: false, isMicOn: true },
+        { id: 102, name: "Bob", sharerOn: false, isInFailover: true, isVideoOn: false, isMicOn: true },
         { id: 103, name: "Charlie", sharerOn: false, isInFailover: false, isVideoOn: true, isMicOn: false },
     ];
 
@@ -112,6 +112,17 @@ export class MockMeetingClient implements MeetingClient {
         }
     }
 
+    async removeUser(userId: number): Promise<void> {
+        this.checkInitialized();
+        logger.info(`[MockMeetingClient] Removing user ${userId}...`);
+        await this._simulateDelay(300);
+        const user = this._users.get(userId);
+        if (user) {
+            this._users.delete(userId);
+            this._emit('users-left', [user]);
+        }
+    }
+
     // Screen Share
     isScreenSharingWithVideoElement(): boolean {
         return false; // Mock implementation usually doesn't use video element for share
@@ -181,6 +192,45 @@ export class MockMeetingClient implements MeetingClient {
 
     async detachVideo(userId: number): Promise<void> {
         // logger.info(`[MockMeetingClient] Detaching video for user ${userId}`);
+        return Promise.resolve();
+    }
+
+    // Device Management
+    async getMicrophones(): Promise<MeetingMediaDeviceInfo[]> {
+        return [
+            { deviceId: "default", label: "Default Microphone" },
+            { deviceId: "mic-1", label: "Built-in Microphone" },
+            { deviceId: "mic-2", label: "Headset Microphone" },
+        ];
+    }
+
+    async getCameras(): Promise<MeetingMediaDeviceInfo[]> {
+        return [
+            { deviceId: "default", label: "Default Camera" },
+            { deviceId: "cam-1", label: "FaceTime HD Camera" },
+        ];
+    }
+
+    async getSpeakers(): Promise<MeetingMediaDeviceInfo[]> {
+        return [
+            { deviceId: "default", label: "Default Speaker" },
+            { deviceId: "speaker-1", label: "Built-in Speakers" },
+            { deviceId: "speaker-2", label: "Headset Earphones" },
+        ];
+    }
+
+    async selectMicrophone(deviceId: string): Promise<void> {
+        logger.info(`[MockMeetingClient] Selected microphone: ${deviceId}`);
+        return Promise.resolve();
+    }
+
+    async selectCamera(deviceId: string): Promise<void> {
+        logger.info(`[MockMeetingClient] Selected camera: ${deviceId}`);
+        return Promise.resolve();
+    }
+
+    async selectSpeaker(deviceId: string): Promise<void> {
+        logger.info(`[MockMeetingClient] Selected speaker: ${deviceId}`);
         return Promise.resolve();
     }
 

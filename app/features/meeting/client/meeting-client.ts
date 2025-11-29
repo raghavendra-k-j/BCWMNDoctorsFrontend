@@ -34,6 +34,13 @@ export type ActiveShareChangePayload = {
 };
 
 
+export type MeetingMediaDeviceInfo = {
+    deviceId: string;
+    label: string;
+}
+
+
+
 export interface MeetingClient {
     initialize(): Promise<void>;
     join(params: JoinMeetingParams): Promise<void>;
@@ -51,6 +58,14 @@ export interface MeetingClient {
     stopVideo(): Promise<void>;
     startAudio(): Promise<void>;
     stopAudio(): Promise<void>;
+    removeUser(userId: number): Promise<void>;
+
+    getMicrophones(): Promise<MeetingMediaDeviceInfo[]>;
+    getCameras(): Promise<MeetingMediaDeviceInfo[]>;
+    getSpeakers(): Promise<MeetingMediaDeviceInfo[]>;
+    selectMicrophone(deviceId: string): Promise<void>;
+    selectCamera(deviceId: string): Promise<void>;
+    selectSpeaker(deviceId: string): Promise<void>;
 
     on(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
     off(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
