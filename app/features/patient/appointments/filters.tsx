@@ -102,27 +102,30 @@ export function FilterPopover({
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-80 p-4 space-y-5">
+      {/* CONTENT */}
+      <PopoverContent className="w-80 p-0">
 
-        {/* Search for mobile */}
-        {includeSearch && (
-          <SearchInput
-            placeholder="Search Doctor or Visit Type"
-            onTextChanged={(text) => {
-              store.searchText = text;
-              store.applyFilters();
-            }}
-          />
-        )}
+        {/* Scrollable main area */}
+        <div className="max-h-96 overflow-y-auto p-4 space-y-5">
 
-        {/* Date range */}
-        <div>
-          <h3 className="text-sm font-semibold mb-2">Date Range</h3>
-          <div className="grid grid-cols-2 gap-3">
-            <Observer>
-              {() => (
-                <>
-                  <div>
+          {/* Search for mobile */}
+          {includeSearch && (
+            <SearchInput
+              placeholder="Search Doctor or Visit Type"
+              onTextChanged={(text) => {
+                store.searchText = text;
+                store.applyFilters();
+              }}
+            />
+          )}
+
+          {/* Date range */}
+          <div>
+            <h3 className="text-sm font-semibold mb-2">Date Range</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <Observer>
+                {() => (
+                  <>
                     <Input
                       type="date"
                       value={
@@ -136,9 +139,7 @@ export function FilterPopover({
                         )
                       }
                     />
-                  </div>
 
-                  <div>
                     <Input
                       type="date"
                       value={
@@ -152,53 +153,47 @@ export function FilterPopover({
                         )
                       }
                     />
-                  </div>
-                </>
-              )}
-            </Observer>
+                  </>
+                )}
+              </Observer>
+            </div>
+          </div>
+
+          {/* Status */}
+          <div>
+            <h4 className="font-medium text-sm mb-1">Status</h4>
+            <div className="space-y-2">
+              {statusOptions.map((s) => (
+                <label key={s.value} className="flex items-center gap-2">
+                  <Checkbox
+                    checked={selectedStatuses.includes(s.value)}
+                    onCheckedChange={() => toggleStatus(s.value)}
+                  />
+                  <span className="text-sm">{s.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Payment */}
+          <div>
+            <h4 className="font-medium text-sm mb-1">Payment Status</h4>
+            <div className="space-y-2">
+              {paymentOptions.map((p) => (
+                <label key={p.value} className="flex items-center gap-2">
+                  <Checkbox
+                    checked={selectedPayments.includes(p.value)}
+                    onCheckedChange={() => togglePayment(p.value)}
+                  />
+                  <span className="text-sm">{p.label}</span>
+                </label>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Status */}
-        <div>
-          <h4 className="font-medium text-sm mb-1">Status</h4>
-          <div className="space-y-2">
-            {statusOptions.map((s) => (
-              <label key={s.value} className="flex items-center gap-2">
-                <Checkbox
-                  checked={selectedStatuses.includes(s.value)}
-                  onCheckedChange={(checked) => {
-                    if (checked === true) toggleStatus(s.value);
-                    if (checked === false) toggleStatus(s.value);
-                  }}
-                />
-                <span className="text-sm">{s.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Payment */}
-        <div>
-          <h4 className="font-medium text-sm mb-1">Payment Status</h4>
-          <div className="space-y-2">
-            {paymentOptions.map((p) => (
-              <label key={p.value} className="flex items-center gap-2">
-                <Checkbox
-                  checked={selectedPayments.includes(p.value)}
-                  onCheckedChange={(checked) => {
-                    if (checked === true) togglePayment(p.value);
-                    if (checked === false) togglePayment(p.value);
-                  }}
-                />
-                <span className="text-sm">{p.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex justify-between border-t pt-3">
+        {/* FIXED FOOTER */}
+        <div className="p-3 border-t bg-white flex justify-between sticky bottom-0">
           <Button variant="ghost" size="sm" onClick={clearAll}>
             Clear All
           </Button>

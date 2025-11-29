@@ -25,7 +25,8 @@ function ProfilePictureView({ woman }: any) {
     <Avatar
       id={woman.womanId}
       name={woman.womanName}
-      imageUrl={serverFileUrlSafe(woman.profilePictureUrl)}
+      //imageUrl={serverFileUrlSafe(woman.profilePictureUrl)}
+      imageUrl={serverFileUrlSafe(woman.photoUrl)}
       className="size-56 rounded-lg border-2 border-default object-cover"
       textSizeClass="text-7xl"
     />
@@ -41,7 +42,7 @@ export default function ProfileContent() {
   useEffect(() => {
     if (store && sessionStore.patientUser.id) {
       const patientId = sessionStore.patientUser.id.toString();
-      store.fetchCurrentPregnancyData(patientId);
+      // store.fetchCurrentPregnancyData(patientId);
     }
   }, [store, sessionStore.patientUser.id]);
 

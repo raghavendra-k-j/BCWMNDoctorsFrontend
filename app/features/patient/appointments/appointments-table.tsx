@@ -62,28 +62,28 @@ function AppointmentsTableInner() {
 
     {
       id: "date",
-      headerRenderFn: () => t("date_label"),
+      headerRenderFn: () => t("appointment_date"),
       cellRenderFn: (a) => formatDate(a.slotStartsAt),
       width: { kind: "fixed", value: 140, min: 120 },
     },
 
     {
       id: "time",
-      headerRenderFn: () => t("time_label"),
+      headerRenderFn: () => t("appointment_time_label"),
       cellRenderFn: (a) => formatTime(a.slotStartsAt),
       width: { kind: "fixed", value: 140, min: 120 },
     },
 
     {
       id: "status",
-      headerRenderFn: () => t("status_label"),
+      headerRenderFn: () => t("appointment_status_label"),
       cellRenderFn: (a) => <AppointmentStatusBadge status={a.status} />,
       width: { kind: "fixed", value: 130, min: 100 },
     },
 
     {
       id: "paymentStatus",
-      headerRenderFn: () => t("payment_label"),
+      headerRenderFn: () => t("appointment_payment_label"),
       cellRenderFn: (a) => (
         <AppointmentPaymentStatusBadge
           status={a.paymentStatus}

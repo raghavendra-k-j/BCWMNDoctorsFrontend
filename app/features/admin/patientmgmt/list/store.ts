@@ -200,72 +200,82 @@ export class PatientListPageStore {
     }
 
     async loadPatientsList() {
-        try {
-            runInAction(() => {
-                this.patientListState = DataState.loading();
-            });
+    try {
+        runInAction(() => {
+            this.patientListState = DataState.loading();
+        });
 
-            // Handle multiple status filters - if all are selected, don't filter
-            const allStatusValues = [true, false];
-            const hasAllStatuses = allStatusValues.every(val => this.statusFilters.includes(val));
-            
-            // Handle multiple risk filters - if all are selected, don't filter
-            const allRiskValues = [true, false];
-            const hasAllRisks = allRiskValues.every(val => this.riskFilters.includes(val));
-            
-            const req: QueryPatientsReq = {
-                pageNumber: this.currentPage,
-                pageSize: this.pageSize,
-                searchQuery: this.searchQuery,
-                // Only send a specific value if not all are selected
-                isActive: hasAllStatuses ? null : (this.statusFilters.length === 1 ? this.statusFilters[0] : null),
-                // Same logic for risk filter
-                hasRisks: hasAllRisks || this.riskFilters.length === 0 ? null : (this.riskFilters.length === 1 ? this.riskFilters[0] : null),
-            };
+        // Handle multiple status filters
+        const allStatusValues = [true, false];
+        const hasAllStatuses = allStatusValues.every(val => this.statusFilters.includes(val));
+        
+        // Handle multiple risk filters - FIXED LOGIC
+        const allRiskValues = [true, false];
+        const hasAllRisks = allRiskValues.every(val => this.riskFilters.includes(val));
+        
+        const req: QueryPatientsReq = {
+            pageNumber: this.currentPage,
+            pageSize: this.pageSize,
+            searchQuery: this.searchQuery,
+            // Only send a specific value if not all are selected
+            isActive: hasAllStatuses ? null : (this.statusFilters.length === 1 ? this.statusFilters[0] : null),
+            // FIXED: Risk filter logic - only filter if we have specific selections
+            hasRisks: hasAllRisks || this.riskFilters.length === 0 ? null : (this.riskFilters.length === 1 ? this.riskFilters[0] : null),
+        };
 
-            const res = (await queryPatients(req)).getOrThrow();
+        const res = (await queryPatients(req)).getOrThrow();
 
-            // Apply client-side filters for age and date
-            let filteredContent = res.content;
+        // Apply client-side filters for age, date, and multiple risk filters
+        let filteredContent = res.content;
 
-            // Filter by age range
-            if (this.ageFrom !== null || this.ageTo !== null) {
-                filteredContent = filteredContent.filter(patient => {
-                    const age = patient.age;
-                    if (this.ageFrom !== null && age < this.ageFrom) return false;
-                    if (this.ageTo !== null && age > this.ageTo) return false;
-                    return true;
-                });
-            }
-
-            // Filter by date range (createdAt)
-            if (this.dateFrom !== null || this.dateTo !== null) {
-                filteredContent = filteredContent.filter(patient => {
-                    const createdAt = new Date(patient.createdAt);
-                    if (this.dateFrom !== null && createdAt < this.dateFrom) return false;
-                    if (this.dateTo !== null && createdAt > this.dateTo) return false;
-                    return true;
-                });
-            }
-
-            // Update the response with filtered content
-            const filteredRes = {
-                ...res,
-                content: filteredContent,
-                totalElements: filteredContent.length,
-            };
-
-            runInAction(() => {
-                this.patientListState = DataState.data(filteredRes);
-            });
-        } catch (error) {
-            logger.error("Failed to load patients list", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.patientListState = DataState.error(appError);
+        // Filter by age range
+        if (this.ageFrom !== null || this.ageTo !== null) {
+            filteredContent = filteredContent.filter(patient => {
+                const age = patient.age;
+                if (this.ageFrom !== null && age < this.ageFrom) return false;
+                if (this.ageTo !== null && age > this.ageTo) return false;
+                return true;
             });
         }
+
+        // Filter by date range (createdAt)
+        if (this.dateFrom !== null || this.dateTo !== null) {
+            filteredContent = filteredContent.filter(patient => {
+                const createdAt = new Date(patient.createdAt);
+                if (this.dateFrom !== null && createdAt < this.dateFrom) return false;
+                if (this.dateTo !== null && createdAt > this.dateTo) return false;
+                return true;
+            });
+        }
+
+        // FIXED: Client-side risk filtering for multiple selections
+        if (this.riskFilters.length > 0 && !hasAllRisks) {
+            filteredContent = filteredContent.filter(patient => {
+                // Handle null risk values - treat as false if not specified
+                const patientHasRisks = patient.hasRisks ?? false;
+                return this.riskFilters.includes(patientHasRisks);
+            });
+        }
+
+        // Update the response with filtered content
+        const filteredRes = {
+            ...res,
+            content: filteredContent,
+            totalElements: filteredContent.length, // This should be the server total, but we're doing client-side filtering
+            // For proper pagination, you might want to remove client-side filtering or adjust totalElements logic
+        };
+
+        runInAction(() => {
+            this.patientListState = DataState.data(filteredRes);
+        });
+    } catch (error) {
+        logger.error("Failed to load patients list", error);
+        const appError = toAppError(error);
+        runInAction(() => {
+            this.patientListState = DataState.error(appError);
+        });
     }
+}
 
     private resetPageAndLoad(callback: () => void, useDebounce: boolean = false) {
         callback();
