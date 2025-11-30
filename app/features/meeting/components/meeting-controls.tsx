@@ -3,14 +3,37 @@ import { TooltipView } from "@/ui/components/tooltip";
 import { BREAKPOINT_SM } from "@/ui/utils/breakpoints";
 import { cn } from "@/ui/utils/cn";
 import { MessageSquare, Mic, MicOff, MonitorUp, MonitorX, MoreVertical, Phone, PictureInPicture, PictureInPicture2, Settings, Users, Video, VideoOff } from "lucide-react";
-import { Observer } from "mobx-react-lite";
-import { useMediaQuery } from "react-responsive";
+import { Observer, observer } from "mobx-react-lite";
+import { useEffect, useState } from "react";
 import { useMeetingStore } from "../context";
+import { EndMeetingModal } from "./end-meeting-modal";
 import { MeetingControl, MeetingControlButton, MeetingControlsGroup, MeetingMenuButton } from "./meeting-control";
 
-export function MeetingControls({ className }: { className?: string }) {
+function useIsSmallScreen() {
     const store = useMeetingStore();
-    const isSmallScreen = useMediaQuery({ maxWidth: BREAKPOINT_SM - 1 });
+    const pipWindow = store.mediaStore.pipState.pipWindow;
+    const [isSmall, setIsSmall] = useState(false);
+
+    useEffect(() => {
+        const targetWindow = pipWindow || window;
+        const query = `(max-width: ${BREAKPOINT_SM - 1}px)`;
+        const mql = targetWindow.matchMedia(query);
+
+        const onChange = () => setIsSmall(mql.matches);
+
+        onChange();
+
+        mql.addEventListener("change", onChange);
+        return () => mql.removeEventListener("change", onChange);
+    }, [pipWindow]);
+
+    return isSmall;
+}
+
+export const MeetingControls = observer(({ className }: { className?: string }) => {
+    const store = useMeetingStore();
+    const isSmallScreen = useIsSmallScreen();
+    const [isEndMeetingModalOpen, setIsEndMeetingModalOpen] = useState(false);
 
     return (
         <div className={cn("flex flex-row justify-center items-center gap-2 px-4 py-3", className)}>
@@ -106,13 +129,22 @@ export function MeetingControls({ className }: { className?: string }) {
                 <MeetingControl
                     icon={Phone}
                     label="Leave meeting"
-                    onClick={() => store.sessionStore.leaveMeeting()}
+                    onClick={() => setIsEndMeetingModalOpen(true)}
                     variant="destructive"
                 />
             </MeetingControlsGroup>
+
+            <EndMeetingModal
+                isOpen={isEndMeetingModalOpen}
+                onOpenChange={setIsEndMeetingModalOpen}
+                onLeave={() => {
+                    setIsEndMeetingModalOpen(false);
+                    store.sessionStore.leaveMeeting();
+                }}
+            />
         </div>
     );
-}
+});
 
 function MoreOptionsButton() {
     const store = useMeetingStore();

@@ -77,28 +77,81 @@ export class MeetingMediaStore {
 
 
     //#region PiP
-    togglePiP(): void {
+    async togglePiP() {
         logger.debug("Toggling PiP, Current state:", this.pipState.isPiPActive ? "Active" : "Inactive");
-        if (this.pipState.isPiPActive) {
-            runInAction(() => {
-                this.pipState = {
-                    pipWindow: null,
-                    isPiPActive: false,
-                };
-            });
+
+        if (this.pipState.isPiPActive && this.pipState.pipWindow) {
+            this.pipState.pipWindow.close();
+            return;
         }
-        else {
-            runInAction(() => {
-                this.pipState = {
-                    pipWindow: null,
-                    isPiPActive: true,
+
+        // Check if Document Picture-in-Picture API is supported
+        if (!("documentPictureInPicture" in window)) {
+            logger.warn("Document Picture-in-Picture API is not supported.");
+            return;
+        }
+
+        try {
+            // Request a new Picture-in-Picture window
+            // @ts-ignore - documentPictureInPicture is not yet in standard types
+            const pipWindow = await window.documentPictureInPicture.requestWindow({
+                width: 360,
+                height: 740,
+            });
+
+            // Copy all stylesheets from the main window to the PiP window
+            [...document.styleSheets].forEach((styleSheet) => {
+                try {
+                    if (styleSheet.href) {
+                        const link = document.createElement("link");
+                        link.rel = "stylesheet";
+                        link.type = styleSheet.type;
+                        link.media = styleSheet.media.toString();
+                        link.href = styleSheet.href;
+                        pipWindow.document.head.appendChild(link);
+                    } else {
+                        const cssRules = [...styleSheet.cssRules].map((rule) => rule.cssText).join("");
+                        const style = document.createElement("style");
+                        style.textContent = cssRules;
+                        pipWindow.document.head.appendChild(style);
+                    }
+                } catch (e) {
+                    logger.warn("Failed to copy stylesheet to PiP window", e);
                 }
             });
+
+            // Handle PiP window close event
+            pipWindow.addEventListener("pagehide", () => {
+                runInAction(() => {
+                    this.pipState = {
+                        pipWindow: null,
+                        isPiPActive: false,
+                    };
+                });
+                logger.debug("PiP window closed");
+            });
+
+            // Update state
+            runInAction(() => {
+                this.pipState = {
+                    pipWindow: pipWindow,
+                    isPiPActive: true,
+                };
+            });
+
+            logger.debug("PiP activated");
+
+        } catch (error) {
+            logger.error("Failed to open PiP window", error);
         }
-        logger.debug("Toggled PiP. New state:", this.pipState.isPiPActive ? "Active" : "Inactive");
+    }
+
+    closePiP() {
+        if (this.pipState.pipWindow) {
+            logger.debug("Closing PiP window");
+            this.pipState.pipWindow.close();
+        }
     }
     //#endregion
-
-
 
 }

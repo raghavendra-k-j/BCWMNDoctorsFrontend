@@ -8,15 +8,13 @@ import type { ActiveShareChangePayload, MeetingClient, MeetingUser, MeetingUserP
 import { MeetingMediaStore } from "./meeting-media-store";
 import { MeetingScreenShareStore } from "./meeting-screen-share-store";
 import { MeetingSessionStore } from "./meeting-session-store";
+import { MeetingTimerStore } from "./meeting-timer-store";
 import { CurrentMeetingState, MeetingOpendedPanel, type MeetingStartOptions } from "./types";
 
 export type MeetingStoreProps = {
     startOptions: MeetingStartOptions;
     meetingClient: MeetingClient;
 };
-
-
-
 
 export class MeetingStore {
     // Properties
@@ -29,6 +27,7 @@ export class MeetingStore {
     mediaStore: MeetingMediaStore;
     sessionStore: MeetingSessionStore;
     screenShareStore: MeetingScreenShareStore;
+    timerStore: MeetingTimerStore;
 
     // Session Properties
     meetingUsers: MeetingUser[] = [];
@@ -63,6 +62,7 @@ export class MeetingStore {
         this.mediaStore = new MeetingMediaStore({ parentStore: this });
         this.sessionStore = new MeetingSessionStore({ parentStore: this });
         this.screenShareStore = new MeetingScreenShareStore({ parentStore: this });
+        this.timerStore = new MeetingTimerStore({ parentStore: this });
 
         makeObservable(this, {
 
@@ -156,6 +156,9 @@ export class MeetingStore {
                 this.initLoadState = DataState.data(undefined);
                 this._meetingDetails = meetingDetails;
             });
+
+            // Start the timer after details are loaded
+            this.timerStore.startTimer();
         }
         catch (error) {
             logger.error("Failed to fetch meeting details", error);
@@ -166,15 +169,6 @@ export class MeetingStore {
         }
     }
     //#endregion
-
-
-
-
-
-
-
-
-
 
     toggleSettings(): void {
         logger.debug("Toggling settings panel, Current state:", this.isSettingsPanelOpen ? "Open" : "Closed");
@@ -219,7 +213,5 @@ export class MeetingStore {
     participantVideoElementId(participantId: number): string {
         return `participant-video-${participantId}`;
     }
-
-
 
 }

@@ -89,6 +89,10 @@ export class MeetingSessionStore {
     async leaveMeeting({ endMeeting = false }: { endMeeting?: boolean } = {}) {
         try {
             logger.debug("Leaving meeting. End meeting:", endMeeting);
+
+            // Close PiP window if active
+            this.parentStore.mediaStore.closePiP();
+
             await this.parentStore.meetingClient.leave({ endMeeting: endMeeting });
             runInAction(() => {
                 this.parentStore.currentMeetingState = CurrentMeetingState.POST_SESSION;
