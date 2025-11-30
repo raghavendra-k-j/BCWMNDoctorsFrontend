@@ -94,7 +94,6 @@ function AppointmentsTableInner() {
       width: { kind: "fixed", value: 150, min: 120 },
     },
 
-    // ✅ UPDATED ACTION CELL WITH TWO ACTIONS
     {
       id: "actions",
       headerRenderFn: () => t("actions_label"),
@@ -227,31 +226,31 @@ function AppointmentsTableInner() {
         </Observer>
       </div>
 
-      {/* DESKTOP FOOTER */}
+      {/* DESKTOP FOOTER - FIXED FOR SERVER-SIDE PAGINATION */}
       <div className="hidden sm:block">
         <Observer>
           {() => (
             <DataTableFooter
-              currentPage={store.currentPage}
+              currentPage={store.currentPage + 1} // Convert 0-based to 1-based for display
               pageSize={store.entriesPerPage}
-              totalItems={store.filteredAppointments.length}
-              onPageChange={(p) => (store.currentPage = p)}
-              onPageSizeChange={(s) => (store.entriesPerPage = s)}
+              totalItems={store.totalElements} // ✅ Use totalElements from server
+              onPageChange={(p) => store.changePageNumber(p - 1)} // Convert back to 0-based
+              onPageSizeChange={(s) => store.changePageSize(s)}
             />
           )}
         </Observer>
       </div>
 
-      {/* MOBILE FOOTER */}
+      {/* MOBILE FOOTER - FIXED FOR SERVER-SIDE PAGINATION */}
       <div className="block sm:hidden">
         <Observer>
           {() => (
             <DataTableFooterMobile
-              currentPage={store.currentPage}
+              currentPage={store.currentPage + 1} // Convert 0-based to 1-based for display
               pageSize={store.entriesPerPage}
-              totalItems={store.filteredAppointments.length}
-              onPageChange={(p) => (store.currentPage = p)}
-              onPageSizeChange={(s) => (store.entriesPerPage = s)}
+              totalItems={store.totalElements} // ✅ Use totalElements from server
+              onPageChange={(p) => store.changePageNumber(p - 1)} // Convert back to 0-based
+              onPageSizeChange={(s) => store.changePageSize(s)}
             />
           )}
         </Observer>

@@ -83,10 +83,9 @@ export const filterAppointments = (
   });
 };
 
-// appointment_service.ts - Update to parse the wrapper
 import {
   ApptListResponseSchema,
-  type ApptListItem,
+  type ApptListResponse,
 } from "../models/appointszod";
 import { ResEither } from "@/core/utils/res-either";
 import { logger } from "@/core/utils/logger";
@@ -95,21 +94,21 @@ import { parseApiError } from "@/infra/api/api-error-utils";
 import { AppError } from "@/core/error/app-error";
 
 export async function getAppointmentById(
-  apptId: string
-): Promise<ResEither<AppError, ApptListItem[]>> {
+  requestBody: any
+): Promise<ResEither<AppError, ApptListResponse>> {
   try {
     const response = await api.client.post(
       `/dev/api/v2/appointments/query`, 
-      {}
+      requestBody
     );
 
-    // Parse the full response including the wrapper
+    // Parse the full paginated response
     const parsed = ApptListResponseSchema.parse(response.data);
 
-    // Return just the content array
-    return ResEither.data(parsed.content);
+    // Return the full response with pagination info
+    return ResEither.data(parsed);
   } catch (error) {
-    logger.error("Error fetching appointment by ID:", error);
+    logger.error("Error fetching appointments:", error);
     const appError = parseApiError(error);
     return ResEither.error(appError);
   }
