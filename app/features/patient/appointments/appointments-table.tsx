@@ -226,31 +226,31 @@ function AppointmentsTableInner() {
         </Observer>
       </div>
 
-      {/* DESKTOP FOOTER - FIXED FOR SERVER-SIDE PAGINATION */}
+      {/* DESKTOP FOOTER */}
       <div className="hidden sm:block">
         <Observer>
           {() => (
             <DataTableFooter
-              currentPage={store.currentPage + 1} // Convert 0-based to 1-based for display
+              currentPage={store.currentPage + 1} // 🔹 Convert 0-based to 1-based
               pageSize={store.entriesPerPage}
-              totalItems={store.totalElements} // ✅ Use totalElements from server
-              onPageChange={(p) => store.changePageNumber(p - 1)} // Convert back to 0-based
-              onPageSizeChange={(s) => store.changePageSize(s)}
+              totalItems={store.totalElements}
+              onPageChange={(p) => (store.currentPage = p - 1)} // 🔹 Convert 1-based to 0-based
+              onPageSizeChange={(s) => (store.entriesPerPage = s)}
             />
           )}
         </Observer>
       </div>
 
-      {/* MOBILE FOOTER - FIXED FOR SERVER-SIDE PAGINATION */}
+      {/* MOBILE FOOTER */}
       <div className="block sm:hidden">
         <Observer>
           {() => (
             <DataTableFooterMobile
-              currentPage={store.currentPage + 1} // Convert 0-based to 1-based for display
+              currentPage={store.currentPage + 1} // 🔹 Convert 0-based to 1-based
               pageSize={store.entriesPerPage}
-              totalItems={store.totalElements} // ✅ Use totalElements from server
-              onPageChange={(p) => store.changePageNumber(p - 1)} // Convert back to 0-based
-              onPageSizeChange={(s) => store.changePageSize(s)}
+              totalItems={store.totalElements}
+              onPageChange={(p) => (store.currentPage = p - 1)} // 🔹 Convert 1-based to 0-based
+              onPageSizeChange={(s) => (store.entriesPerPage = s)}
             />
           )}
         </Observer>

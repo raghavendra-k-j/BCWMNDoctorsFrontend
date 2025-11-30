@@ -1,3 +1,4 @@
+// src/.../appointments/appointment-store.ts
 import { makeAutoObservable, runInAction } from "mobx";
 import { AppError } from "@/core/error/app-error";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
@@ -5,33 +6,32 @@ import { DataState } from "@/ui/utils/data-state";
 import type { ApptListItem, ApptListResponse } from "@/domain/patients/appointments/models/appointszod";
 import { PatientAppointmentDetailsRoute, PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
-import { debounce } from '@/features/shared/utils/debounce';
+import { debounce } from "@/features/shared/utils/debounce";
 
 export class AppointmentStore {
-  // Server-side pagination data
   appointments: ApptListItem[] = [];
   totalElements: number = 0;
-  
-  // Filters - now sent to server
+
+  // Filters (sent to server)
   searchText = "";
   statusFilter: string[] = [];
   paymentFilter: string[] = [];
   fromDate: Date | null = null;
   toDate: Date | null = null;
 
-  // Pagination
-  currentPage = 0; // Server uses 0-based indexing
+  // Pagination (server uses 0-based)
+  currentPage = 0;
   entriesPerPage = 10;
 
   appointmentsState = DataState.init();
   navigate!: (path: string) => void;
-  
+
   private debounceLoadAppts: () => void;
 
   constructor() {
     makeAutoObservable(this);
-    this.debounceLoadAppts = debounce({ 
-      callback: () => this.loadAppointments() 
+    this.debounceLoadAppts = debounce({
+      callback: () => this.loadAppointments()
     });
   }
 
@@ -53,80 +53,66 @@ export class AppointmentStore {
     );
   }
 
+  // ----------------------------------------------------------------------
+  // SERVER-SIDE QUERY
+  // ----------------------------------------------------------------------
   async loadAppointments(patientId?: string) {
     runInAction(() => {
       this.appointmentsState = DataState.loading();
     });
 
     try {
-      // Build request body with filters
-      const requestBody: any = {
+      const body: any = {
         pageNumber: this.currentPage,
         pageSize: this.entriesPerPage,
       };
 
-      // Add filters if present
-      if (this.searchText) {
-        requestBody.searchQuery = this.searchText;
-      }
+      if (this.searchText) body.searchQuery = this.searchText;
+      if (this.statusFilter.length) body.statuses = this.statusFilter;
+      if (this.paymentFilter.length) body.paymentStatuses = this.paymentFilter;
 
-      if (this.statusFilter.length > 0) {
-        requestBody.statuses = this.statusFilter;
-      }
-
-      if (this.paymentFilter.length > 0) {
-        requestBody.paymentStatuses = this.paymentFilter;
-      }
-
-      if (this.fromDate) {
-        requestBody.slotStartsAt = this.fromDate.toISOString();
-      }
-
+      if (this.fromDate) body.slotStartsAt = this.fromDate.toISOString();
       if (this.toDate) {
         const end = new Date(this.toDate);
         end.setHours(23, 59, 59, 999);
-        requestBody.slotEndsAt = end.toISOString();
+        body.slotEndsAt = end.toISOString();
       }
 
-      if (patientId) {
-        requestBody.patientId = patientId;
-      }
+      if (patientId) body.patientId = patientId;
 
-      const res = await getAppointmentById(requestBody);
+      const res = await getAppointmentById(body);
 
       runInAction(() => {
         if (res.isData()) {
-          const response = res.getData();
-          this.appointments = response.content;
-          this.totalElements = response.totalElements;
-          this.appointmentsState = DataState.data(response);
+          const data: ApptListResponse = res.getData();
+          this.appointments = data.content;
+          this.totalElements = data.totalElements;
+          this.appointmentsState = DataState.data(data);
         } else {
           this.appointmentsState = DataState.error(res.getError());
         }
       });
-    } catch (error) {
-      const appError = AppError.fromAny(error);
+    } catch (e) {
       runInAction(() => {
-        this.appointmentsState = DataState.error(appError);
+        this.appointmentsState = DataState.error(AppError.fromAny(e));
       });
     }
   }
 
-  // Called when filters change
+  // ----------------------------------------------------------------------
+  // FILTER ACTIONS - now reload from server
+  // ----------------------------------------------------------------------
   applyFilters() {
-    // Reset to first page when filters change
     this.currentPage = 0;
     this.loadAppointments();
   }
 
-  // Called when search text changes (with debounce)
-  changeSearchText(text: string) {
-    this.searchText = text;
+  changeSearchText(txt: string) {
+    this.searchText = txt;
     this.currentPage = 0;
     this.debounceLoadAppts();
   }
 
-  // Called when filters are cleared
   clearFilters() {
     runInAction(() => {
       this.searchText = "";
@@ -140,31 +126,33 @@ export class AppointmentStore {
     this.loadAppointments();
   }
 
-  setFromDate(date: Date | null) {
-    this.fromDate = date;
+  setFromDate(d: Date | null) {
+    this.fromDate = d;
   }
 
-  setToDate(date: Date | null) {
-    this.toDate = date;
+  setToDate(d: Date | null) {
+    this.toDate = d;
   }
 
-  changePageNumber(pageNumber: number) {
-    this.currentPage = pageNumber;
+  changePageNumber(page: number) {
+    this.currentPage = page;
     this.loadAppointments();
   }
 
-  changePageSize(pageSize: number) {
-    this.entriesPerPage = pageSize;
+  changePageSize(size: number) {
+    this.entriesPerPage = size;
     this.currentPage = 0;
     this.loadAppointments();
   }
 
+  // ----------------------------------------------------------------------
+  // GETTERS
+  // ----------------------------------------------------------------------
   get totalPages() {
     return Math.ceil(this.totalElements / this.entriesPerPage);
   }
 
   get currentAppointments() {
-    // No slicing needed - server returns the correct page
     return this.appointments;
   }
 }

@@ -60,18 +60,26 @@ const UploadFilePageInner: React.FC = observer(() => {
   const { id } = useParams<{ id: string }>();
 
   // Load appointment - FIXED: Use getAppointmentById which returns the correct structure
-  useEffect(() => {
-    if (id) {
-      getAppointmentById(id).then((result) => {
-        if (result.isData()) {
-          const appointments = result.getData();
-          // Find the specific appointment by matching the apptId
-          const appt = appointments.find((a) => a.apptId === id) || null;
-          store.setAppointment(appt);
-        }
-      });
-    }
-  }, [id]);
+  // Load appointment - FIXED: Pass apptId in the request body
+useEffect(() => {
+  if (id) {
+    // Create a request body that filters by the specific appointment ID
+    const requestBody = {
+      apptId: id,  // Add this to filter by specific appointment
+      pageNumber: 0,
+      pageSize: 1,  // We only need 1 result
+    };
+    
+    getAppointmentById(requestBody).then((result) => {
+      if (result.isData()) {
+        const response = result.getData();
+        // The response is ApptListResponse with content array
+        const appt = response.content.length > 0 ? response.content[0] : null;
+        store.setAppointment(appt);
+      }
+    });
+  }
+}, [id]);
 
   const handleUploadClick = async () => {
     if (!store.validateAllRows()) return;
