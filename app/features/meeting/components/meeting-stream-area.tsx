@@ -4,11 +4,16 @@ import { logger } from "@/core/utils/logger";
 import { Avatar } from "@/ui/components/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { cn } from "@/ui/utils/cn";
-import { Mic, MicOff, Pin, PinOff, WifiOff } from "lucide-react";
+import { gsap } from "gsap";
+import { Draggable } from "gsap/Draggable";
+import { ArrowLeftRight, Mic, MicOff, Pin, PinOff, WifiOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import React, { forwardRef, useEffect, useRef } from "react";
+import React, { forwardRef, useEffect, useRef, useState } from "react";
 import type { MeetingUser } from "../client/meeting-client";
 import { useMeetingStore } from "../context";
+
+// Register GSAP plugin
+gsap.registerPlugin(Draggable);
 
 
 export function MeetingStreamArea() {
@@ -21,8 +26,25 @@ export function MeetingStreamArea() {
                 const isScreenSharing = screenShareStore.isScreenSharing;
                 const activeShareUserId = screenShareStore.activeShareUserId;
                 const meetingUsers = store.meetingUsers;
+                const currentUserId = sessionStore.currentMeetingUserId;
 
-                const isSpotlightMode = isScreenSharing || activeShareUserId !== null || pinnedUserId !== null;
+                // Determine if we should use the simple 2-user layout
+                const hasScreenShare = isScreenSharing || activeShareUserId !== null;
+                const hasPin = pinnedUserId !== null;
+                const isSimple2UserMode = meetingUsers.length === 2 && !hasScreenShare && !hasPin;
+
+                if (isSimple2UserMode) {
+                    return (
+                        <div className="flex-1 min-h-0 w-full overflow-hidden flex flex-col">
+                            <Simple2UserLayout
+                                meetingUsers={meetingUsers}
+                                currentUserId={currentUserId}
+                            />
+                        </div>
+                    );
+                }
+
+                const isSpotlightMode = hasScreenShare || hasPin;
 
                 if (isSpotlightMode) {
                     return (
@@ -66,6 +88,224 @@ function GridLayout({ meetingUsers }: { meetingUsers: MeetingUser[] }) {
                     <MeetingUserVideo user={user} className="w-full h-full" />
                 </div>
             ))}
+        </div>
+    );
+}
+
+function Simple2UserLayout({
+    meetingUsers,
+    currentUserId
+}: {
+    meetingUsers: MeetingUser[];
+    currentUserId: number | null;
+}) {
+    // State to track which user is in main view (true = self is main, false = remote is main)
+    const [isSelfInMainView, setIsSelfInMainView] = useState(false);
+
+    // Separate self from remote user
+    const selfUser = meetingUsers.find(u => u.id === currentUserId);
+    const remoteUser = meetingUsers.find(u => u.id !== currentUserId);
+
+    if (!selfUser || !remoteUser) {
+        // Fallback to grid if we can't find both users
+        return <GridLayout meetingUsers={meetingUsers} />;
+    }
+
+    // Determine which user goes where based on state
+    const mainUser = isSelfInMainView ? selfUser : remoteUser;
+    const miniUser = isSelfInMainView ? remoteUser : selfUser;
+
+    const handleSwapViews = () => {
+        setIsSelfInMainView(!isSelfInMainView);
+    };
+
+    return (
+        <div className="relative w-full h-full">
+            {/* Full screen user */}
+            <div className="absolute inset-0 p-4">
+                <MeetingUserVideo
+                    user={mainUser}
+                    className="w-full h-full"
+                    hidePin={true}
+                />
+            </div>
+
+            {/* Draggable mini player */}
+            <DraggableMiniPlayer
+                user={miniUser}
+                onSwapViews={handleSwapViews}
+                isSelfInMini={!isSelfInMainView}
+            />
+        </div>
+    );
+}
+
+function DraggableMiniPlayer({
+    user,
+    onSwapViews,
+    isSelfInMini
+}: {
+    user: MeetingUser;
+    onSwapViews: () => void;
+    isSelfInMini: boolean;
+}) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [isDragging, setIsDragging] = useState(false);
+
+    useEffect(() => {
+        if (!containerRef.current) return;
+
+        const element = containerRef.current;
+        const parent = element.parentElement;
+        if (!parent) return;
+
+        // Responsive sizing based on screen width
+        const getResponsiveSize = () => {
+            const screenWidth = window.innerWidth;
+            if (screenWidth < 640) { // Mobile (sm breakpoint)
+                return { width: 120, height: 90, padding: 8 };
+            } else if (screenWidth < 768) { // Small tablet (md breakpoint)
+                return { width: 160, height: 120, padding: 12 };
+            } else if (screenWidth < 1024) { // Tablet (lg breakpoint)
+                return { width: 200, height: 150, padding: 12 };
+            } else { // Desktop
+                return { width: 280, height: 180, padding: 16 };
+            }
+        };
+
+        const setupDraggable = () => {
+            const { width: miniPlayerWidth, height: miniPlayerHeight, padding } = getResponsiveSize();
+            const parentWidth = parent.clientWidth;
+            const parentHeight = parent.clientHeight;
+
+            // Set initial position (bottom-right with padding)
+            gsap.set(element, {
+                x: parentWidth - miniPlayerWidth - padding,
+                y: parentHeight - miniPlayerHeight - padding
+            });
+
+            // Create GSAP Draggable instance with corner snapping
+            const draggableInstance = Draggable.create(element, {
+                type: "x,y",
+                edgeResistance: 0.65,
+                bounds: parent,
+                inertia: true,
+                onDragStart: () => setIsDragging(true),
+                onDragEnd: function () {
+                    setIsDragging(false);
+
+                    // Snap to nearest corner after drag ends
+                    const { width, height, padding: currentPadding } = getResponsiveSize();
+                    const parentRect = parent.getBoundingClientRect();
+
+                    const currentX = this.x;
+                    const currentY = this.y;
+
+                    // Define 4 corner positions
+                    const corners = [
+                        { x: currentPadding, y: currentPadding, name: 'top-left' },
+                        { x: parentRect.width - width - currentPadding, y: currentPadding, name: 'top-right' },
+                        { x: currentPadding, y: parentRect.height - height - currentPadding, name: 'bottom-left' },
+                        { x: parentRect.width - width - currentPadding, y: parentRect.height - height - currentPadding, name: 'bottom-right' }
+                    ];
+
+                    // Find nearest corner
+                    let nearestCorner = corners[0];
+                    let minDistance = Infinity;
+
+                    corners.forEach(corner => {
+                        const distance = Math.sqrt(
+                            Math.pow(currentX - corner.x, 2) +
+                            Math.pow(currentY - corner.y, 2)
+                        );
+                        if (distance < minDistance) {
+                            minDistance = distance;
+                            nearestCorner = corner;
+                        }
+                    });
+
+                    // Animate to nearest corner
+                    gsap.to(element, {
+                        x: nearestCorner.x,
+                        y: nearestCorner.y,
+                        duration: 0.3,
+                        ease: "power2.out"
+                    });
+                }
+            })[0];
+
+            return draggableInstance;
+        };
+
+        let draggableInstance = setupDraggable();
+
+        // Handle window resize
+        const handleResize = () => {
+            if (!parent) return;
+
+            // Kill existing draggable
+            if (draggableInstance) {
+                draggableInstance.kill();
+            }
+
+            // Recreate with new size
+            draggableInstance = setupDraggable();
+        };
+
+        window.addEventListener('resize', handleResize);
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+            if (draggableInstance) {
+                draggableInstance.kill();
+            }
+        };
+    }, []);
+
+    return (
+        <div
+            ref={containerRef}
+            className="absolute z-50 cursor-grab active:cursor-grabbing
+                       w-[120px] h-[90px]
+                       sm:w-[160px] sm:h-[120px]
+                       md:w-[200px] md:h-[150px]
+                       lg:w-[280px] lg:h-[180px]"
+            style={{
+                touchAction: 'none'
+            }}
+        >
+            <div className={cn(
+                "relative w-full h-full rounded-lg sm:rounded-xl overflow-hidden shadow-2xl ring-1 sm:ring-2 transition-all duration-200",
+                isDragging ? "ring-white/60 shadow-3xl" : "ring-white/20 hover:ring-white/40"
+            )}>
+                <MeetingUserVideo
+                    user={user}
+                    className="w-full h-full"
+                    hidePin={true}
+                    isMiniPlayer={true}
+                />
+
+                {/* Drag indicator - hidden on mobile */}
+                <div className="hidden sm:block absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 bg-white/30 rounded-full pointer-events-none" />
+
+                {/* Swap button */}
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onSwapViews();
+                            }}
+                            className="absolute bottom-2 right-2 flex items-center justify-center size-7 sm:size-8 rounded-full backdrop-blur-md transition-all duration-200 border bg-black/40 text-white border-white/10 hover:bg-white hover:text-black hover:border-transparent hover:shadow-[0_0_10px_rgba(255,255,255,0.2)] z-10"
+                        >
+                            <ArrowLeftRight className="size-3 sm:size-4" />
+                        </button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        {isSelfInMini ? "Show yourself in main view" : "Show remote in main view"}
+                    </TooltipContent>
+                </Tooltip>
+            </div>
         </div>
     );
 }
@@ -246,7 +486,19 @@ export const MeetingUserNameOverlay = ({
     );
 };
 
-function MeetingUserVideo({ user, className, isSpotlight = false }: { user: MeetingUser; className?: string; isSpotlight?: boolean }) {
+function MeetingUserVideo({
+    user,
+    className,
+    isSpotlight = false,
+    hidePin = false,
+    isMiniPlayer = false
+}: {
+    user: MeetingUser;
+    className?: string;
+    isSpotlight?: boolean;
+    hidePin?: boolean;
+    isMiniPlayer?: boolean;
+}) {
     const store = useMeetingStore();
     const containerRef = useRef<HTMLElement>(null);
 
@@ -310,7 +562,8 @@ function MeetingUserVideo({ user, className, isSpotlight = false }: { user: Meet
                                 meetingUserName={user.name}
                                 className={cn(
                                     "shadow-xl ring-4 ring-white/5",
-                                    isSpotlight ? "w-32 h-32 text-4xl" : "w-20 h-20 text-2xl"
+                                    isSpotlight ? "w-32 h-32 text-4xl" :
+                                        isMiniPlayer ? "w-12 h-12 text-lg sm:w-16 sm:h-16 sm:text-xl" : "w-20 h-20 text-2xl"
                                 )}
                             />
                         );
@@ -320,13 +573,15 @@ function MeetingUserVideo({ user, className, isSpotlight = false }: { user: Meet
 
             {user.isInFailover && <FailOverBadge />}
 
-            <VideoTileButton
-                icon={isPinned ? PinOff : Pin}
-                label={isPinned ? "Unpin" : "Pin"}
-                onClick={handlePinToggle}
-                isActive={isPinned}
-                className="absolute top-3 right-3"
-            />
+            {!hidePin && (
+                <VideoTileButton
+                    icon={isPinned ? PinOff : Pin}
+                    label={isPinned ? "Unpin" : "Pin"}
+                    onClick={handlePinToggle}
+                    isActive={isPinned}
+                    className="absolute top-3 right-3"
+                />
+            )}
 
             <MeetingUserNameOverlay
                 name={user.name}
