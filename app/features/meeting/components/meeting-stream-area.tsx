@@ -301,7 +301,7 @@ function DraggableMiniPlayer({
                             <ArrowLeftRight className="size-3 sm:size-4" />
                         </button>
                     </TooltipTrigger>
-                    <TooltipContent>
+                    <TooltipContent className="z-[60]" sideOffset={5}>
                         {isSelfInMini ? "Show yourself in main view" : "Show remote in main view"}
                     </TooltipContent>
                 </Tooltip>
