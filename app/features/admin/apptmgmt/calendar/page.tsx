@@ -1,8 +1,5 @@
-// export default AppointmentCalendar;
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Plus, CalendarDays, Search, Filter, Loader2 } from 'lucide-react';
-import { AdminHeaderContainer } from '@/features/shared/components/admin-containers/admin-page-header-container';
-import { DetailPanelHeader } from '@/features/shared/components/card/detail-panel-card';
 
 const AppointmentCalendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -10,7 +7,9 @@ const AppointmentCalendar = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [paymentStatusFilter, setPaymentStatusFilter] = useState('all');
+  const [doctorFilter, setDoctorFilter] = useState('all');
   const [appointments, setAppointments] = useState([]);
+  const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -53,6 +52,7 @@ const AppointmentCalendar = () => {
           endTime: endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
           patientName: apt.patientName,
           doctorName: `Dr. ${apt.doctorFirstName} ${apt.doctorLastName}`,
+          doctorId: apt.doctorId,
           status: apt.status,
           paymentStatus: apt.paymentStatus,
           uid: apt.apptUid
@@ -60,6 +60,15 @@ const AppointmentCalendar = () => {
       });
 
       setAppointments(transformedAppointments);
+      
+      // Extract unique doctors
+      const uniqueDoctors = Array.from(
+        new Map(
+          transformedAppointments.map(apt => [apt.doctorId, apt.doctorName])
+        ).entries()
+      ).map(([id, name]) => ({ id, name }));
+      
+      setDoctors(uniqueDoctors);
     } catch (err) {
       setError(err.message);
       console.error('Error fetching appointments:', err);
@@ -83,6 +92,8 @@ const AppointmentCalendar = () => {
       'Completed': 'bg-green-600 border-green-500 text-green-100',
       'CANCELLED': 'bg-red-600 border-red-500 text-red-100',
       'Cancelled': 'bg-red-600 border-red-500 text-red-100',
+      //  'DRAFT': 'bg-purple-600 border-purple-500 text-purple-100',
+              // 'Draft': 'bg-purple-600 border-purple-500 text-purple-100',
       'DRAFT': 'bg-yellow-600 border-yellow-500 text-yellow-100',
       'Draft': 'bg-yellow-600 border-yellow-500 text-yellow-100'
     };
@@ -98,8 +109,9 @@ const AppointmentCalendar = () => {
       
       const matchesStatus = statusFilter === 'all' || apt.status === statusFilter;
       const matchesPayment = paymentStatusFilter === 'all' || apt.paymentStatus === paymentStatusFilter;
+      const matchesDoctor = doctorFilter === 'all' || apt.doctorId === doctorFilter;
       
-      return matchesSearch && matchesStatus && matchesPayment;
+      return matchesSearch && matchesStatus && matchesPayment && matchesDoctor;
     });
   };
 
@@ -181,7 +193,7 @@ const AppointmentCalendar = () => {
   // Render Day View
   const renderDayView = () => {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="bg-white rounded-lg border border-gray-200 p-6 max-h-[calc(100vh-400px)] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-100">
         <div className="space-y-2">
           {timeSlots.map((time) => {
             const slotAppointments = getAppointmentsForTimeSlot(currentDate, time);
@@ -232,10 +244,10 @@ const AppointmentCalendar = () => {
     const weekDays = getWeekDays(currentDate);
     
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6 overflow-x-auto">
+      <div className="bg-white rounded-lg border border-gray-200 p-6 overflow-x-auto max-h-[calc(100vh-400px)] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-100">
         <div className="min-w-max">
           {/* Day Headers */}
-          <div className="flex gap-2 mb-4">
+          <div className="flex gap-2 mb-4 sticky top-0 bg-white z-10 pb-2">
             <div className="w-20 flex-shrink-0"></div>
             {weekDays.map((day, index) => {
               const isToday = new Date().toDateString() === day.toDateString();
@@ -294,9 +306,9 @@ const AppointmentCalendar = () => {
     }
 
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="bg-white rounded-lg border border-gray-200 p-6 max-h-[calc(100vh-400px)] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-100">
         {/* Day Headers */}
-        <div className="grid grid-cols-7 gap-4 mb-4">
+        <div className="grid grid-cols-7 gap-4 mb-4 sticky top-0 bg-white z-10 pb-2">
           {dayNames.map((day) => (
             <div key={day} className="text-center text-gray-600 font-semibold py-2">
               {day}
@@ -329,7 +341,7 @@ const AppointmentCalendar = () => {
                 <div className={`text-sm font-semibold mb-2 ${isToday ? 'text-indigo-600' : 'text-gray-700'}`}>
                   {day}
                 </div>
-                <div className="space-y-1 overflow-y-auto max-h-20">
+                <div className="space-y-1 overflow-y-auto max-h-20 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
                   {dayAppointments.slice(0, 3).map((apt) => (
                     <div
                       key={apt.id}
@@ -354,10 +366,47 @@ const AppointmentCalendar = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 !w-full">
-      <DetailPanelHeader/>
+    <div className="min-h-screen bg-gray-50 p-6 w-full">
+      <style>{`
+        /* Custom Scrollbar Styles */
+        .scrollbar-thin::-webkit-scrollbar {
+          width: 8px;
+          height: 8px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 4px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+          background: #94a3b8;
+          border-radius: 4px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+          background: #64748b;
+        }
+        
+        .scrollbar-thumb-gray-400::-webkit-scrollbar-thumb {
+          background: #9ca3af;
+        }
+        
+        .scrollbar-thumb-gray-300::-webkit-scrollbar-thumb {
+          background: #d1d5db;
+        }
+        
+        .scrollbar-track-gray-100::-webkit-scrollbar-track {
+          background: #f3f4f6;
+        }
+        
+        .scrollbar-track-transparent::-webkit-scrollbar-track {
+          background: transparent;
+        }
+      `}</style>
+
       {/* Header */}
-      <div className="!w-full !max-w-none mb-6">
+      <div className="w-full max-w-none mb-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
             <CalendarDays className="w-6 h-6 text-white" />
@@ -366,20 +415,7 @@ const AppointmentCalendar = () => {
             <h1 className="text-3xl font-bold text-gray-900">All Appointments</h1>
             <p className="text-gray-500">View and manage appointments in calendar view</p>
           </div>
-          <button
-            onClick={fetchAppointments}
-            disabled={loading}
-            className="ml-auto flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium text-gray-700 disabled:opacity-50"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Loading...
-              </>
-            ) : (
-              'Refresh'
-            )}
-          </button>
+        
         </div>
 
         {/* Error Message */}
@@ -403,6 +439,20 @@ const AppointmentCalendar = () => {
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               />
             </div>
+
+            {/* Doctor Filter */}
+            <select
+              value={doctorFilter}
+              onChange={(e) => setDoctorFilter(e.target.value)}
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white text-gray-700"
+            >
+              <option value="all">All Doctors</option>
+              {doctors.map((doctor) => (
+                <option key={doctor.id} value={doctor.id}>
+                  {doctor.name}
+                </option>
+              ))}
+            </select>
 
             {/* Status Filter */}
             <select
@@ -435,7 +485,7 @@ const AppointmentCalendar = () => {
       </div>
 
       {/* Controls */}
-      <div className="!w-full !max-w-none bg-white rounded-lg border border-gray-200 p-6 mb-6">
+      <div className="w-full max-w-none bg-white rounded-lg border border-gray-200 p-6 mb-6">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <h2 className="text-xl font-semibold text-gray-900">Calendar View</h2>
 
@@ -492,7 +542,7 @@ const AppointmentCalendar = () => {
       </div>
 
       {/* Calendar View */}
-      <div className="!w-full !max-w-none">
+      <div className="w-full max-w-none">
         {loading ? (
           <div className="bg-white rounded-lg border border-gray-200 p-12 flex items-center justify-center">
             <div className="text-center">
