@@ -1,7 +1,7 @@
 import { logger } from "@/core/utils/logger";
-import type { Participant, ParticipantPropertiesPayload, VideoClient } from "@zoom/videosdk";
+import type { ActiveSpeaker, Participant, ParticipantPropertiesPayload, VideoClient } from "@zoom/videosdk";
 import { ZoomVideoSDK } from "../types";
-import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingUser, MeetingMediaDeviceInfo, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
+import type { ActiveShareChangePayload, MeetingActiveSpeaker, JoinMeetingParams, MeetingClient, MeetingMediaDeviceInfo, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
 
 
 export class ZoomMeetingClient implements MeetingClient {
@@ -94,6 +94,10 @@ export class ZoomMeetingClient implements MeetingClient {
             this._handleActiveShareChange(payload, 'active-share-change');
         };
 
+        const handleActiveSpeaker = (payload: Array<ActiveSpeaker>) => {
+            this._handleActiveSpeaker(payload);
+        };
+
         this._zoomSdkHandlers = {
             'user-added': handleUserAdded,
             'user-removed': handleUserRemoved,
@@ -101,6 +105,7 @@ export class ZoomMeetingClient implements MeetingClient {
             'passively-stop-share': handlePassivelyStopShare,
             'peer-share-state-change': handlePeerShareStateChange,
             'active-share-change': handleActiveShareChange,
+            'active-speaker': handleActiveSpeaker,
         };
         this._zoomClient.on('user-added', handleUserAdded);
         this._zoomClient.on('user-removed', handleUserRemoved);
@@ -108,6 +113,7 @@ export class ZoomMeetingClient implements MeetingClient {
         this._zoomClient.on('passively-stop-share', handlePassivelyStopShare);
         this._zoomClient.on('peer-share-state-change', handlePeerShareStateChange);
         this._zoomClient.on('active-share-change', handleActiveShareChange);
+        this._zoomClient.on('active-speaker', handleActiveSpeaker);
     }
 
 
@@ -133,6 +139,16 @@ export class ZoomMeetingClient implements MeetingClient {
     private _handleActiveShareChange(payload: ActiveShareChangePayload, eventName: 'active-share-change') {
         if (!payload) return;
         this._emit(eventName, payload);
+    }
+
+    private _handleActiveSpeaker(payload: Array<ActiveSpeaker>) {
+        const activeSpeakers: MeetingActiveSpeaker[] = payload.map((user) => {
+            return {
+                userId: user.userId,
+                displayName: user.displayName
+            }
+        });
+        this._emit('active-speaker', activeSpeakers);
     }
 
 
@@ -268,6 +284,7 @@ export class ZoomMeetingClient implements MeetingClient {
     on(event: "passively-stop-share", callback: () => void): void;
     on(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
     on(event: "active-share-change", callback: (payload: ActiveShareChangePayload) => void): void;
+    on(event: "active-speaker", callback: (payload: MeetingActiveSpeaker[]) => void): void;
     on(event: string, callback: Function): void {
         const set = this._listeners.get(event) ?? new Set();
         set.add(callback);
@@ -279,6 +296,7 @@ export class ZoomMeetingClient implements MeetingClient {
     off(event: "passively-stop-share", callback: () => void): void;
     off(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
     off(event: "active-share-change", callback: (payload: ActiveShareChangePayload) => void): void;
+    off(event: "active-speaker", callback: (payload: MeetingActiveSpeaker[]) => void): void;
     off(event: string, callback: Function): void {
         const set = this._listeners.get(event);
         if (!set) return;

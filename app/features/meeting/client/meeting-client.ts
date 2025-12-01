@@ -40,6 +40,9 @@ export type MeetingMediaDeviceInfo = {
 }
 
 
+export type MeetingActiveSpeaker = {
+    userId: number;
+}
 
 export interface MeetingClient {
     initialize(): Promise<void>;
@@ -80,4 +83,7 @@ export interface MeetingClient {
     off(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
     on(event: "active-share-change", listener: (payload: ActiveShareChangePayload) => void): void;
     off(event: "active-share-change", listener: (payload: ActiveShareChangePayload) => void): void;
+
+    on(event: "active-speaker", listener: (payload: MeetingActiveSpeaker[]) => void): void;
+    off(event: "active-speaker", listener: (payload: MeetingActiveSpeaker[]) => void): void;
 }

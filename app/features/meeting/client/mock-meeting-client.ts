@@ -1,5 +1,5 @@
 import { logger } from "@/core/utils/logger";
-import type { ActiveShareChangePayload, JoinMeetingParams, MeetingClient, MeetingMediaDeviceInfo, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
+import type { ActiveShareChangePayload, JoinMeetingParams, MeetingActiveSpeaker, MeetingClient, MeetingMediaDeviceInfo, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
 
 export class MockMeetingClient implements MeetingClient {
     private isInitialized: boolean = false;
@@ -8,6 +8,8 @@ export class MockMeetingClient implements MeetingClient {
     private _currentUser: MeetingUser | null = null;
     private _users: Map<number, MeetingUser> = new Map();
     private _screenShareUserId: number | null = null;
+    private _activeSpeakerInterval: any = null;
+    private _activeSpeakerIndex: number = 0;
 
     // Mock data generation
     private _mockUsers: MeetingUser[] = [
@@ -48,15 +50,18 @@ export class MockMeetingClient implements MeetingClient {
         // For the mock, we can just say they are there.
 
         logger.info("[MockMeetingClient] Joined successfully");
+        this._startActiveSpeakerSimulation();
     }
 
     async leave({ endMeeting }: { endMeeting: boolean; }): Promise<void> {
         this.checkInitialized();
         logger.info(`[MockMeetingClient] Leaving meeting (End: ${endMeeting})...`);
+        this._stopActiveSpeakerSimulation();
         await this._simulateDelay(500);
         this._users.clear();
         this._currentUser = null;
         this._screenShareUserId = null;
+
         logger.info("[MockMeetingClient] Left meeting");
     }
 
@@ -240,6 +245,7 @@ export class MockMeetingClient implements MeetingClient {
     on(event: "passively-stop-share", callback: () => void): void;
     on(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
     on(event: "active-share-change", callback: (payload: ActiveShareChangePayload) => void): void;
+    on(event: "active-speaker", callback: (payload: MeetingActiveSpeaker[]) => void): void;
     on(event: string, callback: Function): void {
         const set = this._listeners.get(event) ?? new Set();
         set.add(callback);
@@ -251,6 +257,7 @@ export class MockMeetingClient implements MeetingClient {
     off(event: "passively-stop-share", callback: () => void): void;
     off(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
     off(event: "active-share-change", callback: (payload: ActiveShareChangePayload) => void): void;
+    off(event: "active-speaker", callback: (payload: MeetingActiveSpeaker[]) => void): void;
     off(event: string, callback: Function): void {
         const set = this._listeners.get(event);
         if (!set) return;
@@ -315,5 +322,40 @@ export class MockMeetingClient implements MeetingClient {
         if (!user) return;
         Object.assign(user, update);
         this._emitUserUpdated([user]);
+    }
+
+    simulateActiveSpeaker(userId: number) {
+        const user = this._users.get(userId);
+        if (user) {
+            const activeSpeaker: MeetingActiveSpeaker = {
+                userId: userId,
+            };
+            this._emit('active-speaker', [activeSpeaker]);
+        }
+    }
+
+    private _startActiveSpeakerSimulation() {
+        if (this._activeSpeakerInterval) return;
+
+        logger.info("[MockMeetingClient] Starting active speaker simulation...");
+
+        this._activeSpeakerInterval = setInterval(() => {
+            const userIds = Array.from(this._users.keys());
+            if (userIds.length === 0) return;
+
+            this._activeSpeakerIndex = (this._activeSpeakerIndex + 1) % userIds.length;
+            const activeUserId = userIds[this._activeSpeakerIndex];
+
+            this.simulateActiveSpeaker(activeUserId);
+
+        }, 1000);
+    }
+
+    private _stopActiveSpeakerSimulation() {
+        if (this._activeSpeakerInterval) {
+            clearInterval(this._activeSpeakerInterval);
+            this._activeSpeakerInterval = null;
+            logger.info("[MockMeetingClient] Stopped active speaker simulation");
+        }
     }
 }

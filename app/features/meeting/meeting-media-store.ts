@@ -2,6 +2,13 @@ import { logger } from "@/core/utils/logger";
 import { makeObservable, observable, runInAction } from "mobx";
 import type { MeetingStore } from "./store";
 import type { PiPState } from "./types";
+import { InternetSpeedTester, type SpeedTestResult } from 'internet-speed-tester';
+
+export type SpeedTestProgress = {
+    type: 'download' | 'upload';
+    speedMbps: number;
+    progress: number;
+};
 
 export class MeetingMediaStore {
 
@@ -15,12 +22,23 @@ export class MeetingMediaStore {
         isPiPActive: false,
     }
 
+    // Speed Test State
+    speedTester: InternetSpeedTester | null = null;
+    isSpeedTestRunning: boolean = false;
+    speedTestProgress: SpeedTestProgress | null = null;
+    speedTestResult: SpeedTestResult | null = null;
+    speedTestError: string | null = null;
+
     constructor({ parentStore }: { parentStore: MeetingStore }) {
         this.parentStore = parentStore;
         makeObservable(this, {
             isAudioMuted: observable.ref,
             isVideoMuted: observable.ref,
             pipState: observable.ref,
+            isSpeedTestRunning: observable,
+            speedTestProgress: observable.ref,
+            speedTestResult: observable.ref,
+            speedTestError: observable,
         });
     }
 
@@ -28,6 +46,67 @@ export class MeetingMediaStore {
         return this.parentStore.meetingClient;
     }
 
+
+    //region Speed Test
+    async startSpeedTest() {
+        if (this.isSpeedTestRunning) return;
+
+        logger.debug("Starting internet speed test");
+
+        runInAction(() => {
+            this.isSpeedTestRunning = true;
+            this.speedTestProgress = null;
+            this.speedTestResult = null;
+            this.speedTestError = null;
+        });
+
+        try {
+            this.speedTester = new InternetSpeedTester({
+                downloadUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/a6/Brandenburger_Tor_abends.jpg',
+                uploadUrl: 'https://httpbin.org/post'
+            });
+
+            this.speedTester.addEventListener('progress', (event: any) => {
+                runInAction(() => {
+                    this.speedTestProgress = event.detail;
+                });
+            });
+
+            const result = await this.speedTester.startTest();
+
+            runInAction(() => {
+                this.speedTestResult = result;
+                this.isSpeedTestRunning = false;
+                this.speedTestProgress = null;
+            });
+            logger.debug("Speed test completed", result);
+
+        } catch (error: any) {
+            // Ignore aborted errors
+            if (error?.code === 'TEST_ABORTED') {
+                logger.debug("Speed test aborted");
+                return;
+            }
+
+            logger.error("Speed test failed", error);
+            runInAction(() => {
+                this.speedTestError = error.message || "Speed test failed";
+                this.isSpeedTestRunning = false;
+                this.speedTestProgress = null;
+            });
+        }
+    }
+
+    stopSpeedTest() {
+        if (this.speedTester && this.isSpeedTestRunning) {
+            logger.debug("Stopping speed test");
+            this.speedTester.stop();
+            runInAction(() => {
+                this.isSpeedTestRunning = false;
+                this.speedTestProgress = null;
+            });
+        }
+    }
     //endregion
 
 

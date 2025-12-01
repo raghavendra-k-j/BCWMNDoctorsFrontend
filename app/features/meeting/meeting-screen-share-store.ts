@@ -1,6 +1,6 @@
 import { logger } from "@/core/utils/logger";
 import { makeObservable, observable, runInAction } from "mobx";
-import type { ActiveShareChangePayload, PeerStateChangePayload } from "./client/meeting-client";
+import type { ActiveShareChangePayload, MeetingActiveSpeaker, PeerStateChangePayload } from "./client/meeting-client";
 import type { MeetingStore } from "./store";
 
 export class MeetingScreenShareStore {
@@ -153,4 +153,8 @@ export class MeetingScreenShareStore {
             logger.error(`Failed to detach share view for user ${userId}`, error);
         }
     }
+
+
+
+
 }

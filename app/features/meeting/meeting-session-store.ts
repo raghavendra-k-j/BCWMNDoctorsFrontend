@@ -2,7 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
-import type { MeetingUser, MeetingUserPropertiesPayload } from "./client/meeting-client";
+import type { MeetingActiveSpeaker, MeetingUser, MeetingUserPropertiesPayload } from "./client/meeting-client";
 import type { MeetingStore } from "./store";
 import { CurrentMeetingState } from "./types";
 
@@ -12,6 +12,7 @@ export class MeetingSessionStore {
 
     joinState: DataState<void> = DataState.init();
     pinnedUserId: number | null = null;
+    activeSpeakerIds: number[] = [];
 
     _isMeetingClientInitialized: boolean = false;
     _currentMeetingUser: MeetingUser | null = null;
@@ -21,6 +22,7 @@ export class MeetingSessionStore {
         makeObservable(this, {
             joinState: observable.ref,
             pinnedUserId: observable,
+            activeSpeakerIds: observable.shallow,
         });
     }
 
@@ -146,5 +148,16 @@ export class MeetingSessionStore {
         });
     }
     //endregion
+
+
+    //#region Active Speaker
+    async onActiveSpeakerChange(payload: MeetingActiveSpeaker[]) {
+        logger.debug("Active speaker change", payload);
+        runInAction(() => {
+            this.activeSpeakerIds = payload.map(speaker => speaker.userId);
+        });
+    }
+    //#endregion
+
 
 }

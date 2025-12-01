@@ -4,7 +4,7 @@ import type { MeetingDetails } from "@/domain/appt/models/meeting-details";
 import { getMeetingDetails } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
 import { computed, makeObservable, observable, runInAction } from "mobx";
-import type { ActiveShareChangePayload, MeetingClient, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./client/meeting-client";
+import type { ActiveShareChangePayload, MeetingActiveSpeaker, MeetingClient, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./client/meeting-client";
 import { MeetingMediaStore } from "./meeting-media-store";
 import { MeetingScreenShareStore } from "./meeting-screen-share-store";
 import { MeetingSessionStore } from "./meeting-session-store";
@@ -44,6 +44,7 @@ export class MeetingStore {
     private _boundOnPassivelyStopShare: (() => void) | null = null;
     private _boundOnPeerShareStateChange: ((payload: PeerStateChangePayload) => void) | null = null;
     private _boundOnActiveShareChange: ((payload: ActiveShareChangePayload) => void) | null = null;
+    private _boundOnActiveSpeakerChange: ((payload: MeetingActiveSpeaker[]) => void) | null = null;
 
     // States
     currentMeetingState: CurrentMeetingState = CurrentMeetingState.PRE_SESSION;
@@ -95,6 +96,7 @@ export class MeetingStore {
         this._boundOnPassivelyStopShare = this.screenShareStore.onPassiveStopScreenShare.bind(this.screenShareStore);
         this._boundOnPeerShareStateChange = this.screenShareStore.onPeerShareStateChange.bind(this.screenShareStore);
         this._boundOnActiveShareChange = this.screenShareStore.onActiveShareChange.bind(this.screenShareStore);
+        this._boundOnActiveSpeakerChange = this.sessionStore.onActiveSpeakerChange.bind(this.sessionStore);
     }
 
     //region Common Getters
@@ -132,6 +134,7 @@ export class MeetingStore {
         if (this._boundOnPassivelyStopShare) this.meetingClient.on("passively-stop-share", this._boundOnPassivelyStopShare);
         if (this._boundOnPeerShareStateChange) this.meetingClient.on("peer-share-state-change", this._boundOnPeerShareStateChange);
         if (this._boundOnActiveShareChange) this.meetingClient.on("active-share-change", this._boundOnActiveShareChange);
+        if (this._boundOnActiveSpeakerChange) this.meetingClient.on("active-speaker", this._boundOnActiveSpeakerChange);
     }
 
     public removeMeetingClientEventListeners() {
@@ -140,6 +143,7 @@ export class MeetingStore {
         if (this._boundOnPassivelyStopShare) this.meetingClient.off("passively-stop-share", this._boundOnPassivelyStopShare);
         if (this._boundOnPeerShareStateChange) this.meetingClient.off("peer-share-state-change", this._boundOnPeerShareStateChange);
         if (this._boundOnActiveShareChange) this.meetingClient.off("active-share-change", this._boundOnActiveShareChange);
+        if (this._boundOnActiveSpeakerChange) this.meetingClient.off("active-speaker", this._boundOnActiveSpeakerChange);
     }
     //endregion
 

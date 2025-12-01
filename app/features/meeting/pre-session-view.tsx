@@ -78,6 +78,77 @@ export function PreSessionView() {
                     </div>
                 </div>
 
+                {/* Speed Test Section */}
+                <div className="w-full rounded-2xl bg-white/5 ring-1 ring-white/10 overflow-hidden text-left mt-4">
+                    <div className="flex items-center justify-between p-4 bg-white/5 border-b border-white/5">
+                        <span className="text-sm font-semibold text-white">Internet Speed</span>
+                        <Observer>
+                            {() => (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 text-xs text-[var(--color-primary-400)] hover:text-[var(--color-primary-300)] hover:bg-white/5"
+                                    onClick={() => meetingStore.mediaStore.startSpeedTest()}
+                                    disabled={meetingStore.mediaStore.isSpeedTestRunning}
+                                >
+                                    {meetingStore.mediaStore.isSpeedTestRunning ? "Testing..." : "Test Speed"}
+                                </Button>
+                            )}
+                        </Observer>
+                    </div>
+                    <Observer>
+                        {() => {
+                            const { isSpeedTestRunning, speedTestProgress, speedTestResult, speedTestError } = meetingStore.mediaStore;
+
+                            if (speedTestError) {
+                                return (
+                                    <div className="p-4 text-xs text-red-400">
+                                        {speedTestError}
+                                    </div>
+                                );
+                            }
+
+                            if (!isSpeedTestRunning && !speedTestResult && !speedTestProgress) {
+                                return (
+                                    <div className="p-4 text-xs text-white/40">
+                                        Check your connection before joining.
+                                    </div>
+                                );
+                            }
+
+                            return (
+                                <div className="flex flex-col gap-3 p-4">
+                                    {/* Download */}
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs text-white/60">Download</span>
+                                        <span className="text-xs font-medium text-white">
+                                            {speedTestResult?.downloadSpeedMbps.toFixed(2) ??
+                                                (speedTestProgress?.type === 'download' ? speedTestProgress.speedMbps.toFixed(2) : '0.00')} Mbps
+                                        </span>
+                                    </div>
+                                    {/* Upload */}
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs text-white/60">Upload</span>
+                                        <span className="text-xs font-medium text-white">
+                                            {speedTestResult?.uploadSpeedMbps.toFixed(2) ??
+                                                (speedTestProgress?.type === 'upload' ? speedTestProgress.speedMbps.toFixed(2) : '0.00')} Mbps
+                                        </span>
+                                    </div>
+
+                                    {isSpeedTestRunning && speedTestProgress && (
+                                        <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+                                            <div
+                                                className="h-full bg-[var(--color-primary-500)] transition-all duration-200"
+                                                style={{ width: `${speedTestProgress.progress}%` }}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        }}
+                    </Observer>
+                </div>
+
                 {/* Actions */}
                 <div className="w-full">
                     <Observer>
