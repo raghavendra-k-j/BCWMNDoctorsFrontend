@@ -37,7 +37,7 @@ export function UnifiedApptFilterPopover() {
             setFromTime(dr?.startDate ? dr.startDate.toTimeString().slice(0, 5) : "");
             setToTime(dr?.endDate ? dr.endDate.toTimeString().slice(0, 5) : "");
         }
-    }, [open]);
+    }, [open, store.apptStatusFilterValues, store.paymentStatusFilterValues, store.dateRangeFilter]);
 
     const buildDateTime = (dateStr: string, timeStr: string) => {
         if (!dateStr) return null;
@@ -46,26 +46,29 @@ export function UnifiedApptFilterPopover() {
     };
 
     const apply = () => {
-        store.changeApptStatusFilter(selectedStatuses);
-        store.changePaymentStatusFilter(selectedPayments);
-
+        // Build date range
         const start = buildDateTime(fromDate, fromTime);
         const end = buildDateTime(toDate, toTime);
+        const dateRange = (start || end) ? {
+            startDate: start ?? new Date(),
+            endDate: end ?? new Date(),
+        } : null;
 
-        if (start || end) {
-            store.changeDateRangeFilter({
-                startDate: start ?? new Date(),
-                endDate: end ?? new Date(),
-            });
-        } else {
-            store.changeDateRangeFilter(null);
-        }
+        // Update all filters at once WITHOUT triggering individual loads
+        store.updateFiltersWithoutLoad({
+            apptStatusFilterValues: selectedStatuses,
+            paymentStatusFilterValues: selectedPayments,
+            dateRangeFilter: dateRange,
+        });
 
-        store.loadAppts();
+        // Now trigger a SINGLE request with all filters applied
+        store.applyFilters();
+
         setOpen(false);
     };
 
     const clearAll = () => {
+        // Clear local state
         setSelectedStatuses([]);
         setSelectedPayments([]);
         setFromDate("");
@@ -73,10 +76,13 @@ export function UnifiedApptFilterPopover() {
         setFromTime("");
         setToTime("");
 
-        store.changeApptStatusFilter([]);
-        store.changePaymentStatusFilter([]);
-        store.changeDateRangeFilter(null);
-        store.loadAppts();
+        // Update store and trigger single request
+        store.updateFiltersWithoutLoad({
+            apptStatusFilterValues: [],
+            paymentStatusFilterValues: [],
+            dateRangeFilter: null,
+        });
+        store.applyFilters();
 
         setOpen(false);
     };
@@ -106,10 +112,8 @@ export function UnifiedApptFilterPopover() {
             </PopoverTrigger>
 
             <PopoverContent className="w-96 p-0 overflow-hidden">
-
                 {/* Scrollable Body */}
                 <div className="max-h-[350px] overflow-y-auto p-4 space-y-6">
-
                     {/* DATE + TIME RANGE */}
                     <div>
                         <h3 className="text-sm font-semibold mb-2">Date & Time Range</h3>
