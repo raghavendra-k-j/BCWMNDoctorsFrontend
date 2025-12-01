@@ -2,11 +2,13 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
-import { getApptDetails, getApptPaymentDetails } from "@/domain/appt/services/apptmgmt-service";
+import { confirmAppointment, getApptDetails, getApptPaymentDetails } from "@/domain/appt/services/apptmgmt-service";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PAYMENT_AUTO_REFRESH_INTERVAL_MS } from "../const";
+import { toast, type ToastId } from "@/ui/components/toast";
+import type { NavigateFunction } from "react-router";
 
 
 
@@ -14,6 +16,7 @@ import { PAYMENT_AUTO_REFRESH_INTERVAL_MS } from "../const";
 
 //region Types and Interfaces
 type ApptDetailsStoreProps = {
+    navigate: NavigateFunction;
     apptId: string;
 };
 //endregion
@@ -22,7 +25,9 @@ type ApptDetailsStoreProps = {
 //region Store
 export class ApptDetailsStore {
 
+
     // Input Props
+    navigate: NavigateFunction;
     apptId: string | null = null;
 
     // States
@@ -39,6 +44,7 @@ export class ApptDetailsStore {
     //region Constructor
     constructor(props: ApptDetailsStoreProps) {
         this.apptId = props.apptId;
+        this.navigate = props.navigate;
         makeObservable(this, {
             // States
             apptDetailsState: observable.ref,
@@ -185,6 +191,24 @@ export class ApptDetailsStore {
         }
     }
     //endregion
+
+
+    async confirmAppointment() {
+        let toastId: ToastId;
+        try {
+            toastId = toast.loading("Confirming appointment...");
+            const res = (await confirmAppointment(this.apptId!)).getOrThrow();
+            toast.success("Appointment confirmed successfully!", {
+                id: toastId,
+            });
+            this.loadAppointmentDetails();
+        }
+        catch (error) {
+            logger.error("Error confirming appointment:", error);
+            const appError = toAppError(error);
+            toast.error(appError.message, { description: appError.description, id: toastId });
+        }
+    }
 
 
 

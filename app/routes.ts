@@ -165,6 +165,7 @@ export default [
         ]),
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
         route("pg-testing", "./features/pgtesting/page.tsx"),
-        route("videocall", "./features/videocall/page.tsx")
+        route("videocall", "./features/videocall/page.tsx"),
+        route("meeting/:meetingLink", "./features/meeting/view.tsx"),
     ]),
 ] satisfies RouteConfig;
