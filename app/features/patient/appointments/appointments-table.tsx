@@ -1,261 +1,280 @@
-import React, { useMemo, useEffect } from "react";
+import { useMemo } from "react";
 import { Observer } from "mobx-react-lite";
-import {
-  DataTable,
-  DataTableFooter,
-  type ColumnDef,
-} from "@/features/shared/components/datatable";
-
-import {
-  DataTableEmpty,
-  DataTableLoader,
-} from "@/features/shared/components/datatable/data-table-state-views";
-
-import { useAppointmentStore } from "./context";
-
+import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
-import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
-
-import { useNavigate } from "react-router-dom";
-import { Avatar } from "@/ui/components/avatar";
-import { useTranslation } from "react-i18next";
-import { patientNamespace } from "@/i18n/namespaces";
-
-import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
-import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
-
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
+import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
+import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
+import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
+import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { patientNamespace } from "@/i18n/namespaces";
+import { Avatar } from "@/ui/components/avatar";
+import { useAppointmentStore } from "./store";
 
 export function AppointmentsTable() {
-  return <AppointmentsTableInner />;
-}
-
-function AppointmentsTableInner() {
   const store = useAppointmentStore();
-  const navigate = useNavigate();
-  const { t } = useTranslation(patientNamespace);
+  const t = store.t;
 
-  useEffect(() => {
-    store.setNavigator(navigate);
-  }, [navigate, store]);
-
-  const columns = useMemo<ColumnDef<ApptListItem>[]>(() => [
-    {
-      id: "doctor",
-      headerRenderFn: () => t("doctor_label"),
-      cellRenderFn: (a) => (
-        <div className="flex items-center gap-2 cursor-pointer">
-          <Avatar
-            id={a.apptId}
-            name={`${a.doctorFirstName} ${a.doctorLastName}`}
-            sizeClass="w-8 h-8"
-            textSizeClass="text-sm"
+  const columns = useMemo<ColumnDef<ApptListItem>[]>(
+    () => [
+      {
+        id: "doctor",
+        headerRenderFn: () => t("doctor_label", { ns: patientNamespace }),
+        cellRenderFn: (appt) => (
+          <div className="flex items-center gap-2">
+            <Avatar
+              id={appt.apptId}
+              name={`${appt.doctorFirstName} ${appt.doctorLastName}`}
+              sizeClass="w-8 h-8"
+              textSizeClass="text-sm"
+            />
+            <span>
+              {appt.doctorFirstName} {appt.doctorLastName}
+            </span>
+          </div>
+        ),
+        width: { kind: "flex", weight: 1, min: 200 },
+      },
+      {
+        id: "apptDate",
+        headerRenderFn: () => t("appointment_date", { ns: patientNamespace }),
+        cellRenderFn: (appt) => formatDate(appt.slotStartsAt),
+        width: { kind: "flex", weight: 1, min: 160 },
+      },
+      {
+        id: "startTime",
+        headerRenderFn: () => t("appointment_time_label", { ns: patientNamespace }),
+        cellRenderFn: (appt) => formatTime(appt.slotStartsAt),
+        width: { kind: "flex", weight: 1, min: 120 },
+      },
+      {
+        id: "status",
+        headerRenderFn: () => t("appointment_status_label", { ns: patientNamespace }),
+        cellRenderFn: (appt) => <AppointmentStatusBadge status={appt.status} />,
+        width: { kind: "flex", weight: 1, min: 120 },
+      },
+      {
+        id: "paymentStatus",
+        headerRenderFn: () => t("appointment_payment_label", { ns: patientNamespace }),
+        cellRenderFn: (appt) => (
+          <AppointmentPaymentStatusBadge status={appt.paymentStatus} />
+        ),
+        width: { kind: "flex", weight: 1, min: 140 },
+      },
+      {
+        id: "actions",
+        headerRenderFn: () => t("actions_label", { ns: patientNamespace }),
+        sticky: "right",
+        width: { kind: "flex", weight: 1, min: 100 },
+        cellRenderFn: (appt) => (
+          <ActionCell
+            actions={[
+              {
+                label: t("upload_report_action", { ns: patientNamespace }),
+                onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
+              },
+              {
+                label: t("view_details_action", { ns: patientNamespace }),
+                onClick: () => store.navigateToAppointmentDetails(appt.apptId),
+              },
+            ]}
           />
-          <span>
-            {a.doctorFirstName} {a.doctorLastName}
-          </span>
-        </div>
-      ),
-      width: { kind: "fixed", value: 200, min: 160 },
-    },
-
-    {
-      id: "date",
-      headerRenderFn: () => t("appointment_date"),
-      cellRenderFn: (a) => formatDate(a.slotStartsAt),
-      width: { kind: "fixed", value: 140, min: 120 },
-    },
-
-    {
-      id: "time",
-      headerRenderFn: () => t("appointment_time_label"),
-      cellRenderFn: (a) => formatTime(a.slotStartsAt),
-      width: { kind: "fixed", value: 140, min: 120 },
-    },
-
-    {
-      id: "status",
-      headerRenderFn: () => t("appointment_status_label"),
-      cellRenderFn: (a) => <AppointmentStatusBadge status={a.status} />,
-      width: { kind: "fixed", value: 130, min: 100 },
-    },
-
-    {
-      id: "paymentStatus",
-      headerRenderFn: () => t("appointment_payment_label"),
-      cellRenderFn: (a) => (
-        <AppointmentPaymentStatusBadge
-          status={a.paymentStatus}
-          variant="outline"
-          showIcon
-        />
-      ),
-      width: { kind: "fixed", value: 150, min: 120 },
-    },
-
-    {
-      id: "actions",
-      headerRenderFn: () => t("actions_label"),
-      sticky: "right",
-      width: { kind: "fixed", value: 160, min: 140 },
-      cellRenderFn: (a) => (
-        <ActionCell
-          actions={[
-            {
-              label: t("upload_report_action"),
-              onClick: () => store.navigateToPatientUploadReportsRoute(a.apptId),
-            },
-            {
-              label: t("view_details_action"),
-              onClick: () => store.navigateToAppointmentDetails(a.apptId),
-            },
-          ]}
-        />
-      ),
-    },
-  ], [t, store]);
+        ),
+      },
+    ],
+    [t, store]
+  );
 
   return (
-    <div className="flex flex-col min-h-0 flex-1">
+    <AdminDataTableContainer>
+      <div className="flex flex-col min-h-0 flex-1">
+        
+        {/* DESKTOP TABLE */}
+        <div className="hidden sm:flex flex-col min-h-0 flex-1">
+          <Observer>
+            {() => (
+              <DataTable
+                columns={columns}
+                isInit={() => store.apptsListState.isInit}
+                isLoading={() => store.apptsListState.isLoading}
+                isError={() => store.apptsListState.isError}
+                isLoaded={() => store.apptsListState.isLoaded}
+                getError={() => store.apptsListState.error}
+                getData={() => store.apptsListState.value.content}
+                errorRenderFn={(error) => {
+                  const appError = toAppError(error);
+                  return (
+                    <DataTableError
+                      message={appError.message}
+                      description={appError.description}
+                      retryOptions={{ onRetry: () => store.loadAppointments() }}
+                    />
+                  );
+                }}
+                emptyRenderFn={() => {
+                  let description: string;
+                  if (store.hasSearchOrFilters) {
+                    description = t("appointments_no_results_description", { ns: patientNamespace });
+                  } else {
+                    description = t("appointments_no_data_description", { ns: patientNamespace });
+                  }
+                  return <DataTableEmpty description={description} />;
+                }}
+                onRowClick={(item) => store.navigateToAppointmentDetails(item.apptId)}
+              />
+            )}
+          </Observer>
+        </div>
 
-      {/* DESKTOP TABLE */}
-      <div className="hidden sm:flex flex-col min-h-0 flex-1">
-        <Observer>
-          {() => (
-            <DataTable
-              columns={columns}
-              isInit={() => false}
-              isLoading={() => store.appointmentsState.isLoading}
-              isError={() => store.appointmentsState.isError}
-              isLoaded={() => store.appointmentsState.isLoaded}
-              getError={() => store.appointmentsState.error}
-              loadingRenderFn={() => <DataTableLoader />}
-              errorRenderFn={(e) => (
-                <div className="p-4 text-red-600">{e.message}</div>
-              )}
-              getData={() => store.currentAppointments}
-              emptyRenderFn={() => (
-                <DataTableEmpty description={t("no_appointments")} />
-              )}
-              onRowClick={(appt) =>
-                store.navigateToAppointmentDetails(appt.apptId)
-              }
-            />
-          )}
-        </Observer>
-      </div>
-
-      {/* MOBILE LIST */}
-      <div className="block sm:hidden flex-1 overflow-hidden">
-        <Observer>
-          {() => (
-            <div className="h-full flex flex-col p-2 space-y-3 overflow-y-auto">
-              {store.currentAppointments.length > 0 ? (
-                store.currentAppointments.map((a) => (
-                  <div
-                    key={a.apptId}
-                    className="bg-white p-4 rounded-xl shadow-sm border"
-                  >
-                    {/* Top section */}
-                    <div className="flex items-center justify-between">
-                      <div
-                        className="flex items-center gap-2 cursor-pointer"
-                        onClick={() =>
-                          store.navigateToAppointmentDetails(a.apptId)
-                        }
-                      >
-                        <Avatar
-                          id={a.apptId}
-                          name={`${a.doctorFirstName} ${a.doctorLastName}`}
-                          sizeClass="w-8 h-8"
-                          textSizeClass="text-sm"
-                        />
-                        <span className="font-semibold text-lg">
-                          {a.doctorFirstName} {a.doctorLastName}
-                        </span>
-                      </div>
-
-                      {/* MOBILE ACTIONS */}
-                      <ActionCell
-                        actions={[
-                          {
-                            label: t("upload_report_action"),
-                            onClick: () =>
-                              store.navigateToPatientUploadReportsRoute(a.apptId),
-                          },
-                          {
-                            label: t("view_details_action"),
-                            onClick: () =>
-                              store.navigateToAppointmentDetails(a.apptId),
-                          },
-                        ]}
-                      />
-                    </div>
-
-                    {/* Details */}
-                    <div className="text-sm text-gray-600 mt-2">
-                      {t("visit_type_label")}: -
-                    </div>
-
-                    <div className="text-sm text-gray-600">
-                      {t("date_label")}: {formatDate(a.slotStartsAt)}
-                    </div>
-
-                    <div className="text-sm text-gray-600">
-                      {t("time_label")}: {formatTime(a.slotStartsAt)}
-                    </div>
-
-                    <div className="flex gap-2 mt-3">
-                      <AppointmentStatusBadge status={a.status} />
-                      <AppointmentPaymentStatusBadge
-                        status={a.paymentStatus}
-                        variant="outline"
-                        showIcon
-                      />
-                    </div>
+        {/* MOBILE CARD VIEW */}
+        <div className="block sm:hidden flex-1 overflow-hidden">
+          <Observer>
+            {() => {
+              if (store.apptsListState.isLoading) {
+                return (
+                  <div className="flex items-center justify-center h-full">
+                    <div className="text-gray-500">Loading...</div>
                   </div>
-                ))
-              ) : (
-                <div className="text-center text-gray-500 py-4">
-                  {t("no_appointments")}
-                </div>
-              )}
-            </div>
-          )}
-        </Observer>
-      </div>
+                );
+              }
 
-      {/* DESKTOP FOOTER */}
-      <div className="hidden sm:block">
-        <Observer>
-          {() => (
-            <DataTableFooter
-              currentPage={store.currentPage + 1} // 🔹 Convert 0-based to 1-based
-              pageSize={store.entriesPerPage}
-              totalItems={store.totalElements}
-              onPageChange={(p) => (store.currentPage = p - 1)} // 🔹 Convert 1-based to 0-based
-              onPageSizeChange={(s) => (store.entriesPerPage = s)}
-            />
-          )}
-        </Observer>
-      </div>
+              if (store.apptsListState.isError) {
+                const appError = toAppError(store.apptsListState.error);
+                return (
+                  <div className="p-4">
+                    <DataTableError
+                      message={appError.message}
+                      description={appError.description}
+                      retryOptions={{ onRetry: () => store.loadAppointments() }}
+                    />
+                  </div>
+                );
+              }
 
-      {/* MOBILE FOOTER */}
-      <div className="block sm:hidden">
-        <Observer>
-          {() => (
-            <DataTableFooterMobile
-              currentPage={store.currentPage + 1} // 🔹 Convert 0-based to 1-based
-              pageSize={store.entriesPerPage}
-              totalItems={store.totalElements}
-              onPageChange={(p) => (store.currentPage = p - 1)} // 🔹 Convert 1-based to 0-based
-              onPageSizeChange={(s) => (store.entriesPerPage = s)}
-            />
-          )}
-        </Observer>
-      </div>
+              if (store.apptsListState.isLoaded) {
+                const appointments = store.apptsListState.value.content;
 
-    </div>
+                if (appointments.length === 0) {
+                  let description: string;
+                  if (store.hasSearchOrFilters) {
+                    description = t("appointments_no_results_description", { ns: patientNamespace });
+                  } else {
+                    description = t("appointments_no_data_description", { ns: patientNamespace });
+                  }
+                  return (
+                    <div className="flex items-center justify-center h-full">
+                      <DataTableEmpty description={description} />
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="h-full flex flex-col p-2 space-y-3 overflow-y-auto">
+                    {appointments.map((appt) => (
+                      <div
+                        key={appt.apptId}
+                        className="bg-white p-4 rounded-xl shadow-sm border"
+                      >
+                        {/* Top section with Doctor and Actions */}
+                        <div className="flex items-center justify-between">
+                          <div
+                            className="flex items-center gap-2 cursor-pointer"
+                            onClick={() => store.navigateToAppointmentDetails(appt.apptId)}
+                          >
+                            <Avatar
+                              id={appt.apptId}
+                              name={`${appt.doctorFirstName} ${appt.doctorLastName}`}
+                              sizeClass="w-8 h-8"
+                              textSizeClass="text-sm"
+                            />
+                            <span className="font-semibold text-lg">
+                              {appt.doctorFirstName} {appt.doctorLastName}
+                            </span>
+                          </div>
+
+                          {/* Action Menu */}
+                          <ActionCell
+                            actions={[
+                              {
+                                label: t("upload_report_action", { ns: patientNamespace }),
+                                onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
+                              },
+                              {
+                                label: t("view_details_action", { ns: patientNamespace }),
+                                onClick: () => store.navigateToAppointmentDetails(appt.apptId),
+                              },
+                            ]}
+                          />
+                        </div>
+
+                        {/* Appointment Details */}
+                        <div className="text-sm text-gray-600 mt-3 space-y-1">
+                          <div>
+                            {t("date_label", { ns: patientNamespace })}: {formatDate(appt.slotStartsAt)}
+                          </div>
+                          <div>
+                            {t("time_label", { ns: patientNamespace })}: {formatTime(appt.slotStartsAt)}
+                          </div>
+                        </div>
+
+                        {/* Status Badges */}
+                        <div className="flex gap-2 mt-3">
+                          <AppointmentStatusBadge status={appt.status} />
+                          <AppointmentPaymentStatusBadge
+                            status={appt.paymentStatus}
+                            variant="outline"
+                            showIcon
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              }
+
+              return null;
+            }}
+          </Observer>
+        </div>
+
+        {/* DESKTOP FOOTER */}
+        <div className="hidden sm:block">
+          <Observer>
+            {() =>
+              store.apptsListState.isLoaded ? (
+                <DataTableFooter
+                  currentPage={store.currentPage}
+                  pageSize={store.pageSize}
+                  totalItems={store.apptListStateValue.totalElements}
+                  onPageChange={(pageNumber) => store.changePageNumber(pageNumber)}
+                  onPageSizeChange={(pageSize) => store.changePageSize(pageSize)}
+                />
+              ) : null
+            }
+          </Observer>
+        </div>
+
+        {/* MOBILE FOOTER */}
+        <div className="block sm:hidden">
+          <Observer>
+            {() =>
+              store.apptsListState.isLoaded ? (
+                <DataTableFooterMobile
+                  currentPage={store.currentPage+1}
+                  pageSize={store.pageSize}
+                  totalItems={store.apptListStateValue.totalElements}
+                  onPageChange={(pageNumber) => store.changePageNumber(pageNumber)}
+                  onPageSizeChange={(pageSize) => store.changePageSize(pageSize)}
+                />
+              ) : null
+            }
+          </Observer>
+        </div>
+
+      </div>
+    </AdminDataTableContainer>
   );
 }

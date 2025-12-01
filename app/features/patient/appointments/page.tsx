@@ -1,31 +1,43 @@
-import { useRef, useEffect } from "react"
-import { AppointmentContext } from "./context"
-import { AppointmentStore } from "./store"
-import { AppointmentHeader } from "./header"
-import { AppointmentsTable } from "./appointments-table"
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main"
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container"
-import { useSessionStore } from "@/features/session/context"
+import { useRef, useEffect } from "react";
+import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
+import { AppointmentContext, AppointmentStore } from "./store";
+import { AppointmentHeader } from "./header";
+import { AppointmentsTable } from "./appointments-table";
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { useSessionStore } from "@/features/session/context";
+import { patientNamespace } from "@/i18n/namespaces";
 
 export default function PatientAppointmentsPage() {
-  const storeRef = useRef<AppointmentStore | null>(null)
-  const sessionStore = useSessionStore()
-  const patientId = sessionStore.patientUser.id.toString()
+  const sessionStore = useSessionStore();
+  const navigate = useNavigate();
+  const { t } = useTranslation([patientNamespace]);
+  const storeRef = useRef<AppointmentStore | null>(null);
 
-  if (!storeRef.current) storeRef.current = new AppointmentStore()
+  const patientId = sessionStore.patientUser.id.toString();
+
+  if (!storeRef.current) {
+    storeRef.current = new AppointmentStore({
+      t,
+      navigate,
+      patientId,
+    });
+  }
+
+  const store = storeRef.current;
 
   useEffect(() => {
-    storeRef.current!.loadAppointments(patientId)
-  }, [patientId])
+    if (store.apptsListState.isInit) {
+      store.loadAppointments();
+    }
+  }, []);
 
   return (
-    <AppointmentContext.Provider value={storeRef.current}>
+    <AppointmentContext.Provider value={store}>
       <AdminFixedMain>
         <AppointmentHeader />
-        <AdminDataTableContainer>
-          <AppointmentsTable />
-        </AdminDataTableContainer>
+        <AppointmentsTable />
       </AdminFixedMain>
     </AppointmentContext.Provider>
-  )
+  );
 }

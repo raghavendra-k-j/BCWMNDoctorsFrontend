@@ -6,79 +6,63 @@ import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import { Filter } from "lucide-react";
 import { SearchInput } from "@/ui/components/search-input";
-import { useAppointmentStore } from "./context";
-
-type Option = {
-  label: string;
-  value: string;
-};
+import { useAppointmentStore } from "./store";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
+import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 
 type Props = {
-  statusOptions: Option[];
-  paymentOptions: Option[];
-  includeSearch?: boolean;
+  includeSearch?: boolean; // enables search inside mobile popover
 };
 
-export function FilterPopover({
-  statusOptions,
-  paymentOptions,
-  includeSearch = false,
-}: Props) {
+export function UnifiedApptFilterPopover({ includeSearch = false }: Props) {
   const store = useAppointmentStore();
 
   const [open, setOpen] = useState(false);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedPayments, setSelectedPayments] = useState<string[]>([]);
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
   // Sync local state when popover opens
   useEffect(() => {
     if (open) {
-      setSelectedStatuses([...store.statusFilter]);
-      setSelectedPayments([...store.paymentFilter]);
+      setSelectedStatuses([...store.apptStatusFilterValues]);
+      setSelectedPayments([...store.paymentStatusFilterValues]);
+
+      const dr = store.dateRangeFilter;
+      setFromDate(dr?.startDate ? dr.startDate.toISOString().split("T")[0] : "");
+      setToDate(dr?.endDate ? dr.endDate.toISOString().split("T")[0] : "");
     }
-  }, [open, store.statusFilter, store.paymentFilter]);
+  }, [open]);
 
-  //----------------------------------------
-  // Toggle helpers
-  //----------------------------------------
-  const toggleStatus = (value: string) => {
-    setSelectedStatuses((prev) =>
-      prev.includes(value)
-        ? prev.filter((v) => v !== value)
-        : [...prev, value]
+  const buildDateTime = (d: string) => (d ? new Date(d) : null);
+
+  const apply = () => {
+    const start = buildDateTime(fromDate);
+    const end = buildDateTime(toDate);
+
+    store.applyAllFilters(
+      selectedStatuses,
+      selectedPayments,
+      start || end
+        ? { startDate: start ?? new Date(), endDate: end ?? new Date() }
+        : null
     );
-  };
 
-  const togglePayment = (value: string) => {
-    setSelectedPayments((prev) =>
-      prev.includes(value)
-        ? prev.filter((v) => v !== value)
-        : [...prev, value]
-    );
-  };
-
-  //----------------------------------------
-  // Actions
-  //----------------------------------------
-  const applyFilter = () => {
-    store.statusFilter = [...selectedStatuses];
-    store.paymentFilter = [...selectedPayments];
-    store.applyFilters();
     setOpen(false);
   };
 
   const clearAll = () => {
     setSelectedStatuses([]);
     setSelectedPayments([]);
-    store.setFromDate(null);
-    store.setToDate(null);
-    store.clearFilters();
+    setFromDate("");
+    setToDate("");
+
+    store.clearAllFilters();
     setOpen(false);
   };
 
-  //----------------------------------------
   // UI
-  //----------------------------------------
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -87,14 +71,14 @@ export function FilterPopover({
 
           <Observer>
             {() => {
-              const sCount = store.statusFilter.length;
-              const pCount = store.paymentFilter.length;
-              const hasDates = !!store.fromDate || !!store.toDate;
-
               const labels: string[] = [];
-              if (sCount) labels.push(`${sCount} status`);
-              if (pCount) labels.push(`${pCount} payment`);
-              if (hasDates) labels.push("date");
+
+              if (store.apptStatusFilterValues.length)
+                labels.push(`${store.apptStatusFilterValues.length} status`);
+              if (store.paymentStatusFilterValues.length)
+                labels.push(`${store.paymentStatusFilterValues.length} payment`);
+              if (store.dateRangeFilter)
+                labels.push("date");
 
               return <span>{labels.length ? labels.join(" · ") : "Filters"}</span>;
             }}
@@ -102,72 +86,51 @@ export function FilterPopover({
         </Button>
       </PopoverTrigger>
 
-      {/* CONTENT */}
       <PopoverContent className="w-80 p-0">
-
-        {/* Scrollable main area */}
         <div className="max-h-96 overflow-y-auto p-4 space-y-5">
 
-          {/* Search for mobile */}
+          {/* MOBILE SEARCH */}
           {includeSearch && (
             <SearchInput
-              placeholder="Search Doctor or Visit Type"
+              placeholder="Search By Doctor Name"
               onTextChanged={(text) => {
-                store.searchText = text;
-                store.applyFilters();
+                store.changeSearchQuery(text);
               }}
             />
           )}
 
-          {/* Date range */}
+          {/* Date Range */}
           <div>
             <h3 className="text-sm font-semibold mb-2">Date Range</h3>
             <div className="grid grid-cols-2 gap-3">
-              <Observer>
-                {() => (
-                  <>
-                    <Input
-                      type="date"
-                      value={
-                        store.fromDate
-                          ? store.fromDate.toISOString().split("T")[0]
-                          : ""
-                      }
-                      onChange={(e) =>
-                        store.setFromDate(
-                          e.target.value ? new Date(e.target.value) : null
-                        )
-                      }
-                    />
-
-                    <Input
-                      type="date"
-                      value={
-                        store.toDate
-                          ? store.toDate.toISOString().split("T")[0]
-                          : ""
-                      }
-                      onChange={(e) =>
-                        store.setToDate(
-                          e.target.value ? new Date(e.target.value) : null
-                        )
-                      }
-                    />
-                  </>
-                )}
-              </Observer>
+              <Input
+                type="date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+              />
+              <Input
+                type="date"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+              />
             </div>
           </div>
 
-          {/* Status */}
+          {/* Appointment Status */}
           <div>
-            <h4 className="font-medium text-sm mb-1">Status</h4>
+            <h4 className="font-medium text-sm mb-1">Appointment Status</h4>
             <div className="space-y-2">
-              {statusOptions.map((s) => (
+              {ApptStatus.list.map((s) => (
                 <label key={s.value} className="flex items-center gap-2">
                   <Checkbox
                     checked={selectedStatuses.includes(s.value)}
-                    onCheckedChange={() => toggleStatus(s.value)}
+                    onCheckedChange={() =>
+                      setSelectedStatuses((prev) =>
+                        prev.includes(s.value)
+                          ? prev.filter((v) => v !== s.value)
+                          : [...prev, s.value]
+                      )
+                    }
                   />
                   <span className="text-sm">{s.label}</span>
                 </label>
@@ -175,15 +138,21 @@ export function FilterPopover({
             </div>
           </div>
 
-          {/* Payment */}
+          {/* Payment Status */}
           <div>
             <h4 className="font-medium text-sm mb-1">Payment Status</h4>
             <div className="space-y-2">
-              {paymentOptions.map((p) => (
+              {ApptPaymentStatus.list.map((p) => (
                 <label key={p.value} className="flex items-center gap-2">
                   <Checkbox
                     checked={selectedPayments.includes(p.value)}
-                    onCheckedChange={() => togglePayment(p.value)}
+                    onCheckedChange={() =>
+                      setSelectedPayments((prev) =>
+                        prev.includes(p.value)
+                          ? prev.filter((v) => v !== p.value)
+                          : [...prev, p.value]
+                      )
+                    }
                   />
                   <span className="text-sm">{p.label}</span>
                 </label>
@@ -192,12 +161,12 @@ export function FilterPopover({
           </div>
         </div>
 
-        {/* FIXED FOOTER */}
-        <div className="p-3 border-t bg-white flex justify-between sticky bottom-0">
+        {/* Footer */}
+        <div className="flex justify-between border-t p-3 bg-white sticky bottom-0">
           <Button variant="ghost" size="sm" onClick={clearAll}>
             Clear All
           </Button>
-          <Button size="sm" onClick={applyFilter}>
+          <Button size="sm" onClick={apply}>
             Apply
           </Button>
         </div>
