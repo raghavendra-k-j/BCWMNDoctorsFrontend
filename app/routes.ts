@@ -70,6 +70,9 @@ const adminDashboardRoutes = [
     route("dashboard", "./features/admin/dashboard/page.tsx"),
 ];
 
+const adminAppConfig = [
+  route("application-config", "./features/admin/application-config/page.tsx"),
+];
 
 const adminStaffManagementRoutes = [
     // route("roles", "./features/admin/rolemgmt/page.tsx", { id: "roles" }),
@@ -146,6 +149,7 @@ const adminRoutes = [
         ...adminPatientRoutes,
         ...adminNotificationRoutes,
         ...adminFacilityRoutes,
+         ...adminAppConfig,
     ])
 ];
 
