@@ -26,28 +26,34 @@ export function useAppointmentStore() {
 }
 //endregion
 
+//region Types
 export type AppointmentStoreProps = {
   t: TFunction;
   navigate: NavigateFunction;
   patientId: string;
 };
+//endregion
 
+//region Store
 export class AppointmentStore {
   t: TFunction;
   navigate: NavigateFunction;
   patientId: string;
 
+  // Search and Pagination
   searchQuery: string = "";
   currentPage: number = DEFAULT_PAGE_NUMBER;
   pageSize: number = DEFAULT_PAGE_SIZE;
   private debounceLoadAppts: () => void;
 
+  // Filters
   apptStatusFilter: ApptStatus[] = [];
   apptStatusFilterValues: string[] = [];
   paymentStatusFilter: ApptPaymentStatus[] = [];
   paymentStatusFilterValues: string[] = [];
   dateRangeFilter: DateRange | null = null;
 
+  // List State
   apptsListState: DataState<ApptListResponse> = DataState.init();
 
   constructor({ t, navigate, patientId }: AppointmentStoreProps) {
@@ -56,6 +62,7 @@ export class AppointmentStore {
     this.patientId = patientId;
 
     makeObservable(this, {
+      // Search and Pagination
       searchQuery: observable,
       currentPage: observable,
       pageSize: observable,
@@ -63,48 +70,24 @@ export class AppointmentStore {
       changePageNumber: action,
       changePageSize: action,
 
+      // Filters
       apptStatusFilter: observable.shallow,
       apptStatusFilterValues: observable.shallow,
       paymentStatusFilter: observable.shallow,
       paymentStatusFilterValues: observable.shallow,
       dateRangeFilter: observable.ref,
       hasSearchOrFilters: computed,
+      
+      // New batch update methods
+      updateFiltersWithoutLoad: action,
+      applyFilters: action,
 
+      // List State
       apptsListState: observable.ref,
       apptListStateValue: computed,
-
-      applyAllFilters: action,
     });
 
     this.debounceLoadAppts = debounce({ callback: () => this.loadAppointments() });
-  }
-
-  // ---------------------------
-  // ONE ACTION TO UPDATE ALL FILTERS
-  // ---------------------------
-  applyAllFilters(statuses: string[], payments: string[], dateRange: DateRange | null) {
-    this.apptStatusFilterValues = statuses;
-    this.apptStatusFilter = statuses.map(v => ApptStatus.requireFromValue(v));
-
-    this.paymentStatusFilterValues = payments;
-    this.paymentStatusFilter = payments.map(v => ApptPaymentStatus.requireFromValue(v));
-
-    this.dateRangeFilter = dateRange;
-
-    this.currentPage = DEFAULT_PAGE_NUMBER;
-    this.loadAppointments(); // only ONE request
-  }
-
-  clearAllFilters() {
-    this.searchQuery = "";
-    this.apptStatusFilterValues = [];
-    this.apptStatusFilter = [];
-    this.paymentStatusFilterValues = [];
-    this.paymentStatusFilter = [];
-    this.dateRangeFilter = null;
-
-    this.currentPage = DEFAULT_PAGE_NUMBER;
-    this.loadAppointments();
   }
 
   //region Search and Pagination
@@ -126,17 +109,86 @@ export class AppointmentStore {
   }
   //endregion
 
+  //region Batch Filter Updates
+  updateFiltersWithoutLoad(updates: {
+    searchQuery?: string;
+    apptStatusFilterValues?: string[];
+    paymentStatusFilterValues?: string[];
+    dateRangeFilter?: DateRange | null;
+  }) {
+    if (updates.searchQuery !== undefined) {
+      this.searchQuery = updates.searchQuery;
+    }
+    
+    if (updates.apptStatusFilterValues !== undefined) {
+      this.apptStatusFilterValues = updates.apptStatusFilterValues;
+      this.apptStatusFilter = updates.apptStatusFilterValues.map(v => 
+        ApptStatus.requireFromValue(v)
+      );
+    }
+
+    if (updates.paymentStatusFilterValues !== undefined) {
+      this.paymentStatusFilterValues = updates.paymentStatusFilterValues;
+      this.paymentStatusFilter = updates.paymentStatusFilterValues.map(v => 
+        ApptPaymentStatus.requireFromValue(v)
+      );
+    }
+
+    if (updates.dateRangeFilter !== undefined) {
+      this.dateRangeFilter = updates.dateRangeFilter;
+    }
+  }
+
+  applyFilters() {
+    this.currentPage = DEFAULT_PAGE_NUMBER;
+    this.loadAppointments();
+  }
+  //endregion
+
+  //region Old individual filter methods (deprecated but kept for compatibility)
+  // Consider removing these or making them use the batch update
+  changeApptStatusFilter(statusValues: string[]) {
+    this.updateFiltersWithoutLoad({
+      apptStatusFilterValues: statusValues
+    });
+    this.applyFilters();
+  }
+
+  changePaymentStatusFilter(statusValues: string[]) {
+    this.updateFiltersWithoutLoad({
+      paymentStatusFilterValues: statusValues
+    });
+    this.applyFilters();
+  }
+
+  changeDateRangeFilter(dateRange: DateRange | null) {
+    this.updateFiltersWithoutLoad({
+      dateRangeFilter: dateRange
+    });
+    this.applyFilters();
+  }
+
+  clearAllFilters() {
+    this.updateFiltersWithoutLoad({
+      searchQuery: "",
+      apptStatusFilterValues: [],
+      paymentStatusFilterValues: [],
+      dateRangeFilter: null,
+    });
+    this.applyFilters();
+  }
+  //endregion
+
   get apptListStateValue() {
     return this.apptsListState.value!;
   }
 
   get hasSearchOrFilters() {
-    return (
-      !!this.searchQuery ||
-      this.apptStatusFilter.length > 0 ||
-      this.paymentStatusFilter.length > 0 ||
-      !!this.dateRangeFilter
-    );
+    if (this.searchQuery) return true;
+    if (this.apptStatusFilter.length > 0) return true;
+    if (this.paymentStatusFilter.length > 0) return true;
+    if (this.dateRangeFilter) return true;
+    return false;
   }
 
   async loadAppointments() {
@@ -166,7 +218,8 @@ export class AppointmentStore {
 
       runInAction(() => {
         if (res.isData()) {
-          this.apptsListState = DataState.data(res.getData());
+          const data: ApptListResponse = res.getData();
+          this.apptsListState = DataState.data(data);
         } else {
           this.apptsListState = DataState.error(res.getError());
         }
@@ -178,6 +231,8 @@ export class AppointmentStore {
       });
     }
   }
+  //endregion
+
   //region Navigation
   navigateToAppointmentDetails(apptId: string) {
     this.navigate(replaceRouteParams(PatientAppointmentDetailsRoute, { apptId }));
@@ -186,6 +241,6 @@ export class AppointmentStore {
   navigateToPatientUploadReportsRoute(apptId: string) {
     this.navigate(replaceRouteParams(PatientUploadReportsRoute, { id: apptId }));
   }
-   //endregion
-
+  //endregion
 }
+//endregion

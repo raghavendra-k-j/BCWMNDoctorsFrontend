@@ -11,21 +11,23 @@ import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 
 type Props = {
-  includeSearch?: boolean; // enables search inside mobile popover
+  includeSearch?: boolean;
 };
 
 export function UnifiedApptFilterPopover({ includeSearch = false }: Props) {
   const store = useAppointmentStore();
 
   const [open, setOpen] = useState(false);
+  const [localSearch, setLocalSearch] = useState("");
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedPayments, setSelectedPayments] = useState<string[]>([]);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
-  // Sync local state when popover opens
+  // sync local state when popover opens
   useEffect(() => {
     if (open) {
+      setLocalSearch(store.searchQuery);
       setSelectedStatuses([...store.apptStatusFilterValues]);
       setSelectedPayments([...store.paymentStatusFilterValues]);
 
@@ -35,34 +37,49 @@ export function UnifiedApptFilterPopover({ includeSearch = false }: Props) {
     }
   }, [open]);
 
-  const buildDateTime = (d: string) => (d ? new Date(d) : null);
-
   const apply = () => {
-    const start = buildDateTime(fromDate);
-    const end = buildDateTime(toDate);
+    // Build date range
+    const start = fromDate ? new Date(fromDate) : null;
+    const end = toDate ? new Date(toDate) : null;
+    const dateRange = (start || end) ? {
+      startDate: start || new Date(),
+      endDate: end || (start || new Date()),
+    } : null;
 
-    store.applyAllFilters(
-      selectedStatuses,
-      selectedPayments,
-      start || end
-        ? { startDate: start ?? new Date(), endDate: end ?? new Date() }
-        : null
-    );
+    // Update all filters at once WITHOUT triggering individual loads
+    store.updateFiltersWithoutLoad({
+      searchQuery: includeSearch ? localSearch : store.searchQuery,
+      apptStatusFilterValues: selectedStatuses,
+      paymentStatusFilterValues: selectedPayments,
+      dateRangeFilter: dateRange,
+    });
+
+    // Now trigger a SINGLE request with all filters applied
+    store.applyFilters();
 
     setOpen(false);
   };
 
   const clearAll = () => {
+    // Clear local state
+    setLocalSearch("");
     setSelectedStatuses([]);
     setSelectedPayments([]);
     setFromDate("");
     setToDate("");
 
-    store.clearAllFilters();
+    // Update store and trigger single request
+    store.updateFiltersWithoutLoad({
+      searchQuery: "",
+      apptStatusFilterValues: [],
+      paymentStatusFilterValues: [],
+      dateRangeFilter: null,
+    });
+    store.applyFilters();
+
     setOpen(false);
   };
 
-  // UI
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -73,6 +90,7 @@ export function UnifiedApptFilterPopover({ includeSearch = false }: Props) {
             {() => {
               const labels: string[] = [];
 
+              if (store.searchQuery) labels.push(`"${store.searchQuery}"`);
               if (store.apptStatusFilterValues.length)
                 labels.push(`${store.apptStatusFilterValues.length} status`);
               if (store.paymentStatusFilterValues.length)
@@ -88,15 +106,15 @@ export function UnifiedApptFilterPopover({ includeSearch = false }: Props) {
 
       <PopoverContent className="w-80 p-0">
         <div className="max-h-96 overflow-y-auto p-4 space-y-5">
-
-          {/* MOBILE SEARCH */}
           {includeSearch && (
-            <SearchInput
-              placeholder="Search By Doctor Name"
-              onTextChanged={(text) => {
-                store.changeSearchQuery(text);
-              }}
-            />
+            <div>
+              <h3 className="text-sm font-semibold mb-2">Search</h3>
+              <Input
+                placeholder="Search appointments..."
+                value={localSearch}
+                onChange={(e) => setLocalSearch(e.target.value)}
+              />
+            </div>
           )}
 
           {/* Date Range */}
