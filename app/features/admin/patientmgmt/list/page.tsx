@@ -21,6 +21,8 @@ import { useNavigate } from "react-router";
 import { PatientListContext, PatientListPageStore, usePatientListStore } from "./store";
 import { PatientTableView } from "./table-view";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { UnifiedPatientFilterPopover } from "./filters";
+
 
 
 export default function PatientListPage() {
@@ -101,10 +103,7 @@ function Header() {
                     placeholder={store.t('patients_list_page_search_placeholder', { ns: patientManagementNamespace })}
                     onTextChanged={(text) => { store.changeSearchQuery(text) }}
                 />
-                <FilterByStatusPopover
-                    isActive={() => store.statusFilter}
-                    onChange={(status) => store.changeStatusFilter(status)}
-                />
+                <UnifiedPatientFilterPopover />
                 {canCreatePatient(store.sessionStore.adminUser) && <CreateButton
                     onClick={() => navigate(adminNewPatientRoute)}
                     text={store.t('patients_list_btn_create', { ns: patientManagementNamespace })}
