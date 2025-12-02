@@ -2,7 +2,7 @@ import { api } from "@/infra/api/api";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import type { WomanRegistration } from "../models/patientmodel";
-import { getuserprofiledetailsEndpoint,getMedicalHistoryEndpoint } from "@/features/shared/endpoints/patient";
+import { getuserprofiledetailsEndpoint,getMedicalHistoryEndpoint, getObstetricHistoryEndpoint, getObstetricSummaryEndpoint } from "@/features/shared/endpoints/patient";
 import { ResEither } from "@/core/utils/res-either";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { CurrentPregnancySchema, MedicalHistorySchema } from "../models/zodmodels";
@@ -87,7 +87,7 @@ export async function fetchObstetricHistory(
 ): Promise<ResEither<AppError, ObstetricHistory[]>> {
     try {
         const response = await api.client.get(
-            `/dev/api/patients/obstetrichistory/${patientId}`
+            getObstetricHistoryEndpoint(Number(patientId))
         );
         //const history = response.data ?? [];
         const summary = ObstetricHistoryListSchema.parse(response.data);
@@ -109,7 +109,7 @@ export async function fetchObstetricSummary(
 ): Promise<ResEither<AppError, ObstetricSummary>> {
   try {
     const response = await api.client.get(
-      `/dev/api/patients/obstetricsummary/${patientId}`
+      getObstetricSummaryEndpoint(Number(patientId))
     );
     
     // Validate and parse the response

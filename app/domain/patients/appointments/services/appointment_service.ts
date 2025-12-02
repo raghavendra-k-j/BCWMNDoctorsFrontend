@@ -91,6 +91,7 @@ import { logger } from "@/core/utils/logger";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { AppError } from "@/core/error/app-error";
 
+
 export async function getAppointmentById(
   requestBody: any
 ): Promise<ResEither<AppError, any>> {
