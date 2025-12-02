@@ -10,115 +10,127 @@ import {
   SelectContent,
   SelectItem,
 } from "@/ui/components/select";
-
-import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { Card, CardContent } from "@/ui/components/card";
 
-import CONFIG_SCHEMA from "./config.json";  // <-- NEW IMPORT
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 
-import { validateField, validateAllFields } from "@/domain/validation/config-validations";
+//import api from "@/lib/api-client"; // 👈 Your axios wrapper
+import { api } from "@/infra/api/api";
+//import { parseApiError } from "@/utils/error-utils";
 
 const ExcelConfigForm: React.FC = () => {
-  const [formValues, setFormValues] = useState<any>({});
+  const [schema, setSchema] = useState<any[]>([]);
+  const [formValues, setFormValues] = useState<Record<string, any>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [loading, setLoading] = useState(true);
 
-  // Load default values from JSON file
-  useEffect(() => {
-    const initialValues: any = {};
+  // --------------------------------------------------
+  // LOAD CONFIG FROM BACKEND
+  // --------------------------------------------------
+  const loadConfig = async () => {
+    try {
+      const res = await api.client.get(`/dev/api/api/config/load`);
+      const loadedSchema = res.data;
 
-    CONFIG_SCHEMA.forEach((section) => {
-      section.fields.forEach((field) => {
-        initialValues[field.name] =
-          field.defaultValue ?? (field.type === "boolean" ? false : "");
+      setSchema(loadedSchema);
+
+      // prepare form values
+      const initialValues: Record<string, any> = {};
+
+      loadedSchema.forEach((section: any) => {
+        section.fields.forEach((f: any) => {
+          initialValues[f.name] =
+            f.selectedValue ??
+            f.defaultValue ??
+            (f.type === "number" ? 0 : "");
+        });
       });
-    });
 
-    setFormValues(initialValues);
+      setFormValues(initialValues);
+    } catch (err) {
+      console.error("Error loading config:", err);
+      alert("Error loading configuration");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // INITIAL LOAD
+  useEffect(() => {
+    loadConfig();
   }, []);
 
+  // --------------------------------------------------
+  // HANDLE VALUE CHANGE + VALIDATION
+  // --------------------------------------------------
   const handleChange = (name: string, value: any) => {
-    setFormValues((prev: any) => {
-      const newValues = { ...prev, [name]: value };
-
-      const validationResult = validateField(name, value, newValues);
-      setErrors((prevErrors) => {
-        const newErrors = { ...prevErrors };
-        if (!validationResult.isValid && validationResult.error) {
-          newErrors[name] = validationResult.error;
-        } else {
-          delete newErrors[name];
-        }
-        return newErrors;
-      });
-
-      return newValues;
-    });
+    setFormValues((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const handleBlur = (name: string) => {
     setTouched((prev) => ({ ...prev, [name]: true }));
-
-    const validationResult = validateField(name, formValues[name], formValues);
-
-    setErrors((prev) => {
-      const newErrors = { ...prev };
-      if (!validationResult.isValid && validationResult.error) {
-        newErrors[name] = validationResult.error!;
-      } else {
-        delete newErrors[name];
-      }
-      return newErrors;
-    });
   };
 
-  const handleSave = () => {
-    const allErrors = validateAllFields(formValues);
-    setErrors(allErrors);
+  const shouldShowError = (name: string) => touched[name] && errors[name];
 
-    const allTouched: Record<string, boolean> = {};
-    CONFIG_SCHEMA.forEach((section) => {
-      section.fields.forEach((field) => (allTouched[field.name] = true));
-    });
-    setTouched(allTouched);
+  // --------------------------------------------------
+  // SAVE CONFIG → BACKEND
+  // --------------------------------------------------
+  const handleSave = async () => {
+    // Build payload in THIS EXACT FORMAT:
+    // [
+    //   { section: "...", fields: [{ name, selectedValue }] }
+    // ]
+    const payload = schema.map((section: any) => ({
+      section: section.section,
+      fields: section.fields.map((f: any) => ({
+        name: f.name,
+        selectedValue: formValues[f.name],
+      })),
+    }));
 
-    if (Object.keys(allErrors).length === 0) {
-      console.log("Saved config:", formValues);
-      alert("Configuration saved successfully!");
-    } else {
-      alert("Fix validation errors before saving.");
+    try {
+      const res = await api.client.post(`/dev/api/api/config/save`, payload);
+
+      alert(res.data || "Configuration saved!");
+
+      // Reload so updated values refresh properly
+      loadConfig();
+    } catch (err) {
+      console.error("Error saving config:", err);
+      alert("Failed to save configuration");
     }
   };
 
-  const shouldShowError = (fieldName: string) =>
-    touched[fieldName] && errors[fieldName];
+  if (loading) return <div className="p-6">Loading configuration...</div>;
 
   return (
     <AdminFixedMain>
       <AdminHeaderContainer>
         <AdminPageTitle title="Application Configuration" />
-        <div className="flex items-center gap-3">
-          <Button onClick={handleSave}>Save Configuration</Button>
-        </div>
+        <Button onClick={handleSave}>Save Configuration</Button>
       </AdminHeaderContainer>
 
       <div className="p-6 space-y-6 overflow-auto h-[calc(100vh-4rem)]">
-        {CONFIG_SCHEMA.map((section, si) => (
+        {schema.map((section: any, si: number) => (
           <Card key={si}>
             <CardContent>
               <h3 className="font-semibold text-lg pb-2">{section.section}</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {section.fields.map((field, fi) => (
+                {section.fields.map((field: any, fi: number) => (
                   <div key={fi} className="space-y-1">
-                    <Label htmlFor={field.name}>{field.label}</Label>
+                    <Label>{field.label}</Label>
 
-                    {/* TEXT */}
+                    {/* TEXT FIELD */}
                     {field.type === "text" && (
                       <Input
-                        id={field.name}
                         value={formValues[field.name] || ""}
                         onChange={(e) =>
                           handleChange(field.name, e.target.value)
@@ -130,7 +142,6 @@ const ExcelConfigForm: React.FC = () => {
                     {/* TEXTAREA */}
                     {field.type === "textarea" && (
                       <Textarea
-                        id={field.name}
                         rows={3}
                         value={formValues[field.name] || ""}
                         onChange={(e) =>
@@ -143,7 +154,6 @@ const ExcelConfigForm: React.FC = () => {
                     {/* NUMBER */}
                     {field.type === "number" && (
                       <Input
-                        id={field.name}
                         type="number"
                         value={formValues[field.name]}
                         onChange={(e) =>
@@ -158,20 +168,19 @@ const ExcelConfigForm: React.FC = () => {
                       <Select
                         value={String(formValues[field.name])}
                         onValueChange={(value) => {
-                          const convertedValue =
+                          const v =
                             typeof field.defaultValue === "number"
                               ? Number(value)
                               : value;
 
-                          handleChange(field.name, convertedValue);
-                          handleBlur(field.name);
+                          handleChange(field.name, v);
                         }}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder={`Select ${field.label}`} />
                         </SelectTrigger>
                         <SelectContent>
-                          {field.options?.map((opt) => (
+                          {field.options?.map((opt: any) => (
                             <SelectItem key={String(opt)} value={String(opt)}>
                               {opt}
                             </SelectItem>
@@ -180,6 +189,7 @@ const ExcelConfigForm: React.FC = () => {
                       </Select>
                     )}
 
+                    {/* ERROR MESSAGE */}
                     {shouldShowError(field.name) && (
                       <p className="text-xs text-red-500">
                         {errors[field.name]}
