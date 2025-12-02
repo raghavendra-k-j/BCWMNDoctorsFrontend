@@ -2,6 +2,7 @@ import { Spinner } from "@/ui/components/spinner";
 import { lazy, Suspense } from "react";
 import { useParams } from "react-router";
 import "./meeting-styles.css";
+import "./styles.css";
 
 /* 
 Wrapper view to hold the meeting view with lazy loading.

@@ -22,13 +22,13 @@ export type JoinMeetingParams = {
     userName: string;
 }
 
-export type PeerStateChangePayload = {
+export type PeerScreenShareStateChangePayload = {
     action: "Start" | "Stop";
     userId: number;
 };
 
 
-export type ActiveShareChangePayload = {
+export type ActiveScreenShareChangePayload = {
     state: "Active" | "Inactive";
     userId: number;
 };
@@ -79,10 +79,10 @@ export interface MeetingClient {
     on(event: "passively-stop-share", callback: () => void): void;
     off(event: "passively-stop-share", callback: () => void): void;
 
-    on(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
-    off(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
-    on(event: "active-share-change", listener: (payload: ActiveShareChangePayload) => void): void;
-    off(event: "active-share-change", listener: (payload: ActiveShareChangePayload) => void): void;
+    on(event: "peer-share-state-change", callback: (payload: PeerScreenShareStateChangePayload) => void): void;
+    off(event: "peer-share-state-change", callback: (payload: PeerScreenShareStateChangePayload) => void): void;
+    on(event: "active-share-change", listener: (payload: ActiveScreenShareChangePayload) => void): void;
+    off(event: "active-share-change", listener: (payload: ActiveScreenShareChangePayload) => void): void;
 
     on(event: "active-speaker", listener: (payload: MeetingActiveSpeaker[]) => void): void;
     off(event: "active-speaker", listener: (payload: MeetingActiveSpeaker[]) => void): void;

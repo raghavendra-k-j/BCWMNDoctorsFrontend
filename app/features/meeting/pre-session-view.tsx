@@ -1,141 +1,163 @@
-import { Observer } from "mobx-react-lite";
-import { useEffect, useState } from "react";
+import { formatDate } from "@/core/utils/date-fmt";
+import { formatFullName, formatMiddleDotSeparated } from "@/core/utils/name";
+import { formatPhoneSafe } from "@/core/utils/phone-fmt";
+import type { MeetingDoctorInfo, MeetingPatientInfo } from "@/domain/appt/models/meeting-details";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { Avatar } from "@/ui/components/avatar";
+import { cn } from "@/ui/utils/cn";
+import { Calendar, Camera, Mic, Settings } from "lucide-react";
+import { BrandLogo } from "../shared/components/branding/brand-logo";
+import { MeetingButton } from "./components/button";
+import { MeetingControl } from "./components/meeting-control";
 import { useMeetingStore } from "./context";
-import { hasCompletedPreJoinChecks, savePreJoinChecksCompleted } from "./pre-join-storage";
-import { AppointmentDetailsView } from "./components/appointment-details-view";
-import { CameraCheckView } from "./components/camera-check-view";
-import { MicrophoneCheckView } from "./components/microphone-check-view";
-import { InternetCheckView } from "./components/internet-check-view";
-
-type ViewState = 'appointment_details' | 'check_camera' | 'check_microphone' | 'check_internet';
-type TestStatus = 'not_started' | 'in_progress' | 'completed';
 
 export function PreSessionView() {
-    const meetingStore = useMeetingStore();
-    const meetingDetails = meetingStore.meetingDetails;
+    return (
+        <div className="bg-surface flex-1 h-full flex flex-col">
+            <AppBar />
+            <main className="container flex flex-col lg:flex-row flex-1 h-full overflow-y-auto items-center justify-start lg:justify-center p-4 sm:p-6 lg:p-8 gap-6 lg:gap-8 xl:gap-12">
+                <CameraPreviewView className="w-full lg:flex-1 max-w-3xl" />
+                <AppointmentDetailsView className="w-full lg:flex-1 max-w-md" />
+            </main>
+        </div>
+    );
+}
 
-    const [viewState, setViewState] = useState<ViewState>('appointment_details');
-    const [testStatus, setTestStatus] = useState<TestStatus>('not_started');
+function AppBar() {
+    return (
+        <header className="bg-surface border-b border-default flex items-center px-4 sm:px-6 py-2 h-14 shrink-0">
+            <BrandLogo
+                imageClassName="h-8 sm:h-10"
+                showImage={true}
+                hideText={true}
+            />
+        </header>
+    );
+}
 
-    const [cameraPermission, setCameraPermission] = useState<'prompt' | 'granted' | 'denied'>('prompt');
-    const [micPermission, setMicPermission] = useState<'prompt' | 'granted' | 'denied'>('prompt');
-    const [isRecording, setIsRecording] = useState(false);
-    const [isPlaying, setIsPlaying] = useState(false);
+function CameraPreviewView({ className }: { className?: string }) {
+    return (
+        <div className={cn(
+            "aspect-video bg-zinc-900 rounded-xl sm:rounded-2xl relative overflow-hidden shadow-lg lg:shadow-2xl flex items-center justify-center",
+            className
+        )}>
+            {/* Placeholder for actual camera feed */}
+            <div className="absolute inset-0 bg-zinc-900" />
 
-    const durationMinutes = Math.round((meetingDetails.endsAt.getTime() - meetingDetails.startsAt.getTime()) / (1000 * 60));
+            {/* Bottom Control Icons */}
+            <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex flex-row gap-3 sm:gap-4">
+                <MeetingControl icon={Mic} label="Mic" />
+                <MeetingControl icon={Camera} label="Camera" />
+                <MeetingControl icon={Settings} label="Settings" />
+            </div>
+        </div>
+    );
+}
 
-    // Check localStorage on mount
-    useEffect(() => {
-        const completed = hasCompletedPreJoinChecks();
-        if (completed) {
-            setTestStatus('completed');
-            setCameraPermission('granted');
-            setMicPermission('granted');
+interface PersonInfoProps {
+    label: string;
+    id: string;
+    name: string;
+    subtext: string;
+    imageUrl?: string | null;
+}
+
+function PersonInfo({ label, id, name, subtext, imageUrl }: PersonInfoProps) {
+    return (
+        <div className="flex items-center gap-3 px-6 py-3">
+            <Avatar
+                id={id}
+                name={name}
+                imageUrl={serverFileUrlSafe(imageUrl)}
+                sizeClass="size-16"
+                textSizeClass="text-sm sm:text-base"
+                className="rounded-2xl"
+            />
+            <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
+                    {label}
+                </p>
+                <p className="font-semibold text-default truncate">
+                    {name}
+                </p>
+                <p className="text-sm text-secondary truncate">
+                    {subtext}
+                </p>
+            </div>
+        </div>
+    );
+}
+
+function AppointmentDetailsView({ className }: { className?: string }) {
+    const store = useMeetingStore();
+    const meetingDetails = store.meetingDetails;
+    const { patientInfo, doctorInfo, startsAt } = meetingDetails;
+    const isParticipant = store.isCurrentUserParticipant;
+    const joiningAs = isParticipant ? patientInfo : doctorInfo;
+    const joiningWith = isParticipant ? doctorInfo : patientInfo;
+
+    const getPersonDisplayInfo = (
+        person: MeetingDoctorInfo | MeetingPatientInfo,
+        isDoctor: boolean
+    ) => {
+        if (isDoctor) {
+            const doctor = person as MeetingDoctorInfo;
+            return {
+                name: formatFullName(doctor.firstName, doctor.lastName),
+                subtext: formatMiddleDotSeparated(
+                    doctor.email,
+                    formatPhoneSafe(doctor.phone)
+                ),
+                imageUrl: doctor.profilePictureUrl,
+                id: doctor.doctorId,
+            };
+        } else {
+            const patient = person as MeetingPatientInfo;
+            return {
+                name: patient.name,
+                subtext: formatMiddleDotSeparated(
+                    patient.email,
+                    formatPhoneSafe(patient.phone)
+                ),
+                imageUrl: patient.profilePictureUrl,
+                id: patient.patientId,
+            };
         }
-    }, []);
-
-    // Handlers
-    const handleStartCheck = () => {
-        setTestStatus('in_progress');
-        setViewState('check_camera');
     };
 
-    const handleRerunCheck = () => {
-        setTestStatus('in_progress');
-        setCameraPermission('prompt');
-        setMicPermission('prompt');
-        setViewState('check_camera');
-    };
-
-    const handleCameraNext = () => {
-        setViewState('check_microphone');
-    };
-
-    const handleCameraBack = () => {
-        setTestStatus('not_started');
-        setViewState('appointment_details');
-    };
-
-    const handleMicNext = () => {
-        setViewState('check_internet');
-    };
-
-    const handleMicBack = () => {
-        setViewState('check_camera');
-    };
-
-    const handleInternetComplete = () => {
-        // Save to localStorage
-        savePreJoinChecksCompleted(
-            cameraPermission === 'granted',
-            micPermission === 'granted',
-            true
-        );
-        setTestStatus('completed');
-        // Directly join meeting
-        meetingStore.sessionStore.joinMeeting();
-    };
-
-    const handleInternetBack = () => {
-        setViewState('check_microphone');
-    };
-
-    const handleJoinMeeting = () => {
-        meetingStore.sessionStore.joinMeeting();
-    };
-
-    const handleToggleRecording = () => {
-        setIsRecording(!isRecording);
-    };
-
-    const handlePlayback = () => {
-        setIsPlaying(true);
-        setTimeout(() => setIsPlaying(false), 2000);
-    };
+    const joiningAsInfo = getPersonDisplayInfo(joiningAs, !isParticipant);
+    const joiningWithInfo = getPersonDisplayInfo(joiningWith, isParticipant);
 
     return (
-        <div className="meeting-root h-screen w-full flex items-center justify-center p-4">
-            {viewState === 'appointment_details' && (
-                <AppointmentDetailsView
-                    meetingDetails={meetingDetails}
-                    durationMinutes={durationMinutes}
-                    testStatus={testStatus}
-                    onStartCheck={handleStartCheck}
-                    onRerunCheck={handleRerunCheck}
-                    onJoinMeeting={handleJoinMeeting}
-                    isJoining={meetingStore.sessionStore.joinState.isLoading}
-                />
-            )}
+        <div className={cn("flex justify-center lg:justify-start", className)}>
+            <div className="w-full bg-surface rounded-xl shadow-lg border border-default overflow-hidden divide-y divide-default">
+                {/* Joining As */}
+                <PersonInfo label="Joining As" {...joiningAsInfo} />
 
-            {viewState === 'check_camera' && (
-                <CameraCheckView
-                    permission={cameraPermission}
-                    onGrantPermission={() => setCameraPermission('granted')}
-                    onNext={handleCameraNext}
-                    onBack={handleCameraBack}
-                />
-            )}
+                {/* Joining With */}
+                <PersonInfo label="Joining With" {...joiningWithInfo} />
 
-            {viewState === 'check_microphone' && (
-                <MicrophoneCheckView
-                    permission={micPermission}
-                    onGrantPermission={() => setMicPermission('granted')}
-                    isRecording={isRecording}
-                    onToggleRecording={handleToggleRecording}
-                    isPlaying={isPlaying}
-                    onPlayback={handlePlayback}
-                    onNext={handleMicNext}
-                    onBack={handleMicBack}
-                />
-            )}
+                {/* Appointment DateTime */}
+                <div className="flex items-center gap-3 px-6 py-3">
+                    <div className="size-16 rounded-2xl bg-yellow-100 flex items-center justify-center text-yellow-700 shrink-0">
+                        <Calendar className="size-10" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-secondary uppercase tracking-wider mb-0.5">
+                            Appointment Date
+                        </p>
+                        <p className="font-semibold text-default text-sm sm:text-base">
+                            {formatDate(startsAt)}
+                        </p>
+                    </div>
+                </div>
 
-            {viewState === 'check_internet' && (
-                <InternetCheckView
-                    meetingStore={meetingStore}
-                    onComplete={handleInternetComplete}
-                    onBack={handleInternetBack}
-                />
-            )}
+
+                <div className="flex flex-col px-6 py-4 gap-2">
+                    <MeetingButton size={"lg"}>Join Meeting</MeetingButton>
+                    <MeetingButton size={"lg"} variant={"ghost"}>Cancel</MeetingButton>
+                </div>
+            </div>
         </div>
     );
 }

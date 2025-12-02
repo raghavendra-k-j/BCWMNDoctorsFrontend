@@ -1,5 +1,5 @@
 import { logger } from "@/core/utils/logger";
-import type { ActiveShareChangePayload, JoinMeetingParams, MeetingActiveSpeaker, MeetingClient, MeetingMediaDeviceInfo, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./meeting-client";
+import type { ActiveScreenShareChangePayload, JoinMeetingParams, MeetingActiveSpeaker, MeetingClient, MeetingMediaDeviceInfo, MeetingUser, MeetingUserPropertiesPayload, PeerScreenShareStateChangePayload } from "./meeting-client";
 
 export class MockMeetingClient implements MeetingClient {
     private isInitialized: boolean = false;
@@ -243,8 +243,8 @@ export class MockMeetingClient implements MeetingClient {
     on(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
     on(event: "users-updated", callback: (users: Array<MeetingUserPropertiesPayload>) => void): void;
     on(event: "passively-stop-share", callback: () => void): void;
-    on(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
-    on(event: "active-share-change", callback: (payload: ActiveShareChangePayload) => void): void;
+    on(event: "peer-share-state-change", callback: (payload: PeerScreenShareStateChangePayload) => void): void;
+    on(event: "active-share-change", callback: (payload: ActiveScreenShareChangePayload) => void): void;
     on(event: "active-speaker", callback: (payload: MeetingActiveSpeaker[]) => void): void;
     on(event: string, callback: Function): void {
         const set = this._listeners.get(event) ?? new Set();
@@ -255,8 +255,8 @@ export class MockMeetingClient implements MeetingClient {
     off(event: "users-joined" | "users-left", callback: (users: Array<MeetingUser>) => void): void;
     off(event: "users-updated", callback: (users: Array<MeetingUserPropertiesPayload>) => void): void;
     off(event: "passively-stop-share", callback: () => void): void;
-    off(event: "peer-share-state-change", callback: (payload: PeerStateChangePayload) => void): void;
-    off(event: "active-share-change", callback: (payload: ActiveShareChangePayload) => void): void;
+    off(event: "peer-share-state-change", callback: (payload: PeerScreenShareStateChangePayload) => void): void;
+    off(event: "active-share-change", callback: (payload: ActiveScreenShareChangePayload) => void): void;
     off(event: "active-speaker", callback: (payload: MeetingActiveSpeaker[]) => void): void;
     off(event: string, callback: Function): void {
         const set = this._listeners.get(event);

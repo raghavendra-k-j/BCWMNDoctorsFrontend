@@ -1,62 +1,64 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { MeetingDetails } from "@/domain/appt/models/meeting-details";
+import { MeetingLinkType, type MeetingDetails } from "@/domain/appt/models/meeting-details";
 import { getMeetingDetails } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
 import { computed, makeObservable, observable, runInAction } from "mobx";
-import type { ActiveShareChangePayload, MeetingActiveSpeaker, MeetingClient, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./client/meeting-client";
+import type {
+    ActiveScreenShareChangePayload,
+    MeetingActiveSpeaker,
+    MeetingClient,
+    MeetingUser,
+    MeetingUserPropertiesPayload,
+    PeerScreenShareStateChangePayload
+} from "./client/meeting-client";
 import { MeetingMediaStore } from "./meeting-media-store";
 import { MeetingScreenShareStore } from "./meeting-screen-share-store";
 import { MeetingSessionStore } from "./meeting-session-store";
 import { MeetingTimerStore } from "./meeting-timer-store";
-import { CurrentMeetingState, MeetingOpendedPanel, type MeetingStartOptions } from "./types";
+import { CurrentMeetingState, MeetingOpendedPanel } from "./types";
 
 export type MeetingStoreProps = {
-    startOptions: MeetingStartOptions;
+    meetingLink: string;
     meetingClient: MeetingClient;
 };
 
 export class MeetingStore {
-    // Properties
-    startOptions: MeetingStartOptions;
-
+    // Input Props
+    meetingLink: string;
     meetingClient: MeetingClient;
-    isMeetingClientInitialized: boolean = false;
 
+    currentMeetingState: CurrentMeetingState = CurrentMeetingState.PRE_SESSION;
 
+    // Init Load State and Data
+    initLoadState: DataState<void> = DataState.init();
+    _meetingDetails: MeetingDetails | null = null;
+
+    // Sub Stores
     mediaStore: MeetingMediaStore;
     sessionStore: MeetingSessionStore;
     screenShareStore: MeetingScreenShareStore;
     timerStore: MeetingTimerStore;
 
-    // Session Properties
-    meetingUsers: MeetingUser[] = [];
-    _currentMeetingUser: MeetingUser | null = null;
-    pinnedMeetingUserId: number | null = null;
-
+    // UI Properties
     openedPanel: MeetingOpendedPanel = MeetingOpendedPanel.NONE;
-    chatUnreadCount: number = 10;
+    chatUnreadCount: number = 0;
 
-    // Bound callbacks for meeting client events
-    private _boundOnUsersJoined: ((users: MeetingUser[]) => void) | null = null;
-    private _boundOnUsersLeft: ((users: MeetingUser[]) => void) | null = null;
-    private _boundOnUserUpdated: ((users: MeetingUserPropertiesPayload[]) => void) | null = null;
-    private _boundOnPassivelyStopShare: (() => void) | null = null;
-    private _boundOnPeerShareStateChange: ((payload: PeerStateChangePayload) => void) | null = null;
-    private _boundOnActiveShareChange: ((payload: ActiveShareChangePayload) => void) | null = null;
-    private _boundOnActiveSpeakerChange: ((payload: MeetingActiveSpeaker[]) => void) | null = null;
+    // Event listeners registry
+    private eventListeners = {
+        'users-joined': null as ((users: MeetingUser[]) => void) | null,
+        'users-left': null as ((users: MeetingUser[]) => void) | null,
+        'users-updated': null as ((users: MeetingUserPropertiesPayload[]) => void) | null,
+        'passively-stop-share': null as (() => void) | null,
+        'peer-share-state-change': null as ((payload: PeerScreenShareStateChangePayload) => void) | null,
+        'active-share-change': null as ((payload: ActiveScreenShareChangePayload) => void) | null,
+        'active-speaker': null as ((payload: MeetingActiveSpeaker[]) => void) | null,
+    };
 
-    // States
-    currentMeetingState: CurrentMeetingState = CurrentMeetingState.PRE_SESSION;
-
-
-    initLoadState: DataState<void> = DataState.init();
-    _meetingDetails: MeetingDetails | null = null;
-
-
+    //#region Constructor
     constructor(props: MeetingStoreProps) {
         // Initialize Properties
-        this.startOptions = props.startOptions;
+        this.meetingLink = props.meetingLink;
         this.meetingClient = props.meetingClient;
 
         // Initialize Sub-Stores
@@ -66,103 +68,83 @@ export class MeetingStore {
         this.timerStore = new MeetingTimerStore({ parentStore: this });
 
         makeObservable(this, {
-
-            // Store Properties
             currentMeetingState: observable.ref,
             initLoadState: observable.ref,
             _meetingDetails: observable.ref,
-
-
-            // Session Properties
-            meetingUsers: observable.shallow,
-            _currentMeetingUser: observable.ref,
-            pinnedMeetingUserId: observable,
             chatUnreadCount: observable,
             openedPanel: observable,
-
-            isChatPanelOpen: computed,
-            isParticipantsPanelOpen: computed,
-            isSettingsPanelOpen: computed,
-
-            // Computed Properties
             meetingDetails: computed,
-            pinnedMeetingUser: computed,
         });
 
-        // Bind event handlers once and reuse the bound function references
-        this._boundOnUsersJoined = this.sessionStore.onUsersJoined.bind(this.sessionStore);
-        this._boundOnUsersLeft = this.sessionStore.onUsersLeft.bind(this.sessionStore);
-        this._boundOnUserUpdated = this.sessionStore.onUsersUpdated.bind(this.sessionStore);
-        this._boundOnPassivelyStopShare = this.screenShareStore.onPassiveStopScreenShare.bind(this.screenShareStore);
-        this._boundOnPeerShareStateChange = this.screenShareStore.onPeerShareStateChange.bind(this.screenShareStore);
-        this._boundOnActiveShareChange = this.screenShareStore.onActiveShareChange.bind(this.screenShareStore);
-        this._boundOnActiveSpeakerChange = this.sessionStore.onActiveSpeakerChange.bind(this.sessionStore);
+        // Bind all event handlers once
+        this.initializeEventListeners();
+    }
+    //#endregion
+
+
+    //#region Event Listeners
+    private initializeEventListeners() {
+        this.eventListeners['users-joined'] = this.sessionStore.onUsersJoined.bind(this.sessionStore);
+        this.eventListeners['users-left'] = this.sessionStore.onUsersLeft.bind(this.sessionStore);
+        this.eventListeners['users-updated'] = this.sessionStore.onUsersUpdated.bind(this.sessionStore);
+        this.eventListeners['passively-stop-share'] = this.screenShareStore.onPassiveStopScreenShare.bind(this.screenShareStore);
+        this.eventListeners['peer-share-state-change'] = this.screenShareStore.onPeerScreenShareStateChange.bind(this.screenShareStore);
+        this.eventListeners['active-share-change'] = this.screenShareStore.onActiveScreenShareChange.bind(this.screenShareStore);
+        this.eventListeners['active-speaker'] = this.sessionStore.updateActiveSpeakers.bind(this.sessionStore);
     }
 
-    //region Common Getters
+    public addMeetingClientEventListeners() {
+        Object.entries(this.eventListeners).forEach(([event, handler]) => {
+            if (handler) {
+                this.meetingClient.on(event as any, handler as any);
+            }
+        });
+    }
+
+    public removeMeetingClientEventListeners() {
+        Object.entries(this.eventListeners).forEach(([event, handler]) => {
+            if (handler) {
+                this.meetingClient.off(event as any, handler as any);
+            }
+        });
+    }
+    //#endregion
+
+
+    //#region Common Getters
+    meetingUserVideoElementId(meetingUserId: number): string {
+        return `meeting-user-video-${meetingUserId}`;
+    }
+
     get meetingDetails(): MeetingDetails {
         return this._meetingDetails!;
     }
 
-    get pinnedMeetingUser(): MeetingUser | null {
-        if (this.pinnedMeetingUserId === null) return null;
-        return this.meetingUsers.find(p => p.id === this.pinnedMeetingUserId) || null;
+    get isCurrentUserParticipant(): boolean {
+        return this.meetingDetails.linkType === MeetingLinkType.PARTICIPANT;
     }
 
-    get isChatPanelOpen(): boolean {
-        return this.openedPanel === MeetingOpendedPanel.CHAT;
+    get isCurrentUserHost(): boolean {
+        return this.meetingDetails.linkType === MeetingLinkType.HOST;
     }
 
-    get isParticipantsPanelOpen(): boolean {
-        return this.openedPanel === MeetingOpendedPanel.USERS;
-    }
 
-    get isSettingsPanelOpen(): boolean {
-        return this.openedPanel === MeetingOpendedPanel.SETTINGS;
-    }
+    //#endregion
 
-    //endregion
-
-
-
-
-    // Meeting Client Event Listeners
-    public addMeetingClientEventListeners() {
-        if (this._boundOnUsersJoined) this.meetingClient.on("users-joined", this._boundOnUsersJoined);
-        if (this._boundOnUsersLeft) this.meetingClient.on("users-left", this._boundOnUsersLeft);
-        if (this._boundOnUserUpdated) this.meetingClient.on("users-updated", this._boundOnUserUpdated);
-        if (this._boundOnPassivelyStopShare) this.meetingClient.on("passively-stop-share", this._boundOnPassivelyStopShare);
-        if (this._boundOnPeerShareStateChange) this.meetingClient.on("peer-share-state-change", this._boundOnPeerShareStateChange);
-        if (this._boundOnActiveShareChange) this.meetingClient.on("active-share-change", this._boundOnActiveShareChange);
-        if (this._boundOnActiveSpeakerChange) this.meetingClient.on("active-speaker", this._boundOnActiveSpeakerChange);
-    }
-
-    public removeMeetingClientEventListeners() {
-        if (this._boundOnUsersJoined) this.meetingClient.off("users-joined", this._boundOnUsersJoined);
-        if (this._boundOnUsersLeft) this.meetingClient.off("users-left", this._boundOnUsersLeft);
-        if (this._boundOnPassivelyStopShare) this.meetingClient.off("passively-stop-share", this._boundOnPassivelyStopShare);
-        if (this._boundOnPeerShareStateChange) this.meetingClient.off("peer-share-state-change", this._boundOnPeerShareStateChange);
-        if (this._boundOnActiveShareChange) this.meetingClient.off("active-share-change", this._boundOnActiveShareChange);
-        if (this._boundOnActiveSpeakerChange) this.meetingClient.off("active-speaker", this._boundOnActiveSpeakerChange);
-    }
-    //endregion
 
     //#region Load Meeting Details
     async loadMeetingDetails() {
         try {
-            logger.debug("Fetching meeting details for link:", this.startOptions.meetingLink);
+            logger.debug("Loading meeting details");
             runInAction(() => {
                 this.initLoadState = DataState.loading();
             });
-            const meetingDetails = (await getMeetingDetails(this.startOptions.meetingLink)).getOrThrow();
-            logger.debug("Fetched meeting details successfully", meetingDetails);
+            const meetingDetails = (await getMeetingDetails(this.meetingLink)).getOrThrow();
             runInAction(() => {
                 this.initLoadState = DataState.data(undefined);
                 this._meetingDetails = meetingDetails;
             });
-
-            // Start the timer after details are loaded
-            this.timerStore.startTimer();
+            logger.debug("Meeting details loaded successfully");
         }
         catch (error) {
             logger.error("Failed to fetch meeting details", error);
@@ -174,48 +156,30 @@ export class MeetingStore {
     }
     //#endregion
 
+
+    //#region UI Panel Toggling
     toggleSettings(): void {
-        logger.debug("Toggling settings panel, Current state:", this.isSettingsPanelOpen ? "Open" : "Closed");
         runInAction(() => {
-            this.openedPanel = this.isSettingsPanelOpen ? MeetingOpendedPanel.NONE : MeetingOpendedPanel.SETTINGS;
+            this.openedPanel = this.openedPanel === MeetingOpendedPanel.SETTINGS
+                ? MeetingOpendedPanel.NONE
+                : MeetingOpendedPanel.SETTINGS;
         });
-        logger.debug("Toggled settings panel. New state:", this.isSettingsPanelOpen ? "Open" : "Closed");
     }
 
-
-    //#region Toggle Chat
     toggleChat(): void {
-        logger.debug("Toggling chat panel, Current state:", this.isChatPanelOpen ? "Open" : "Closed");
         runInAction(() => {
-            this.openedPanel = this.isChatPanelOpen ? MeetingOpendedPanel.NONE : MeetingOpendedPanel.CHAT;
+            this.openedPanel = this.openedPanel === MeetingOpendedPanel.CHAT
+                ? MeetingOpendedPanel.NONE
+                : MeetingOpendedPanel.CHAT;
         });
-        logger.debug("Toggled chat panel. New state:", this.isChatPanelOpen ? "Open" : "Closed");
     }
-    //#endregion
 
-    //#region Toggle Participants
     toggleParticipants(): void {
-        logger.debug("Toggling participants panel, Current state:", this.isParticipantsPanelOpen ? "Open" : "Closed");
         runInAction(() => {
-            this.openedPanel = this.isParticipantsPanelOpen ? MeetingOpendedPanel.NONE : MeetingOpendedPanel.USERS;
+            this.openedPanel = this.openedPanel === MeetingOpendedPanel.USERS
+                ? MeetingOpendedPanel.NONE
+                : MeetingOpendedPanel.USERS;
         });
-        logger.debug("Toggled participants panel. New state:", this.isParticipantsPanelOpen ? "Open" : "Closed");
     }
     //#endregion
-
-    //region Pin/Unpin Meeting User
-    setPinnedParticipantId(meetingUserId: number | null) {
-        runInAction(() => {
-            this.pinnedMeetingUserId = meetingUserId;
-        });
-        logger.debug("Set pinned meeting user ID:", meetingUserId);
-    }
-    //endregion
-
-
-
-    participantVideoElementId(participantId: number): string {
-        return `participant-video-${participantId}`;
-    }
-
 }

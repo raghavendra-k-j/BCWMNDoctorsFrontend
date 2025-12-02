@@ -1,429 +1,475 @@
 import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Camera, Check, CheckCircle2, ChevronDown, Globe, Mic, RefreshCw, Wifi, X } from "lucide-react";
-import { useState } from "react";
+import { Camera, CheckCircle2, ChevronDown, Globe, Mic, Volume2, X, Activity, Loader2, Play, Square } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { savePreJoinChecksCompleted } from "./pre-join-storage";
+import { useMeetingStore } from "./context";
+import { observer } from "mobx-react-lite";
 
-type Step = {
-    id: number;
-    title: string;
-    description: string;
-    icon: any;
-};
-
-const steps: Step[] = [
-    { id: 1, title: "Microphone", description: "Check your audio input", icon: Mic },
-    { id: 2, title: "Camera", description: "Check your video feed", icon: Camera },
-    { id: 3, title: "Connection", description: "Test internet speed", icon: Wifi },
-];
+type CheckStep = 'camera' | 'audio' | 'speaker' | 'network' | 'completed';
 
 interface PreJoinChecksProps {
     onComplete?: () => void;
     onSkip?: () => void;
 }
 
-export const PreJoinChecks = ({ onComplete, onSkip }: PreJoinChecksProps) => {
-    const [currentStep, setCurrentStep] = useState(1);
-    const [micPermission, setMicPermission] = useState<'prompt' | 'granted' | 'denied'>('prompt');
-    const [cameraPermission, setCameraPermission] = useState<'prompt' | 'granted' | 'denied'>('prompt');
-    const [isRecording, setIsRecording] = useState(false);
-    const [isPlaying, setIsPlaying] = useState(false);
-    const [speedTestStatus, setSpeedTestStatus] = useState<'idle' | 'running' | 'completed'>('idle');
+export const PreJoinChecks = observer(({ onComplete, onSkip }: PreJoinChecksProps) => {
+    const { mediaStore } = useMeetingStore();
+    const [currentStep, setCurrentStep] = useState<CheckStep>('camera');
+    const [expandedSteps, setExpandedSteps] = useState<Set<string>>(new Set(['camera']));
 
-    const nextStep = () => {
-        if (currentStep < steps.length) {
-            setCurrentStep(c => c + 1);
+    // Permission States
+    const [camPermission, setCamPermission] = useState<'prompt' | 'granted' | 'denied'>('prompt');
+    const [micPermission, setMicPermission] = useState<'prompt' | 'granted' | 'denied'>('prompt');
+
+    // Audio Test States
+    const [isMicTesting, setIsMicTesting] = useState(false);
+
+    // Speaker Test States
+    const [isSpeakerPlaying, setIsSpeakerPlaying] = useState(false);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+
+    // Auto-advance logic
+    useEffect(() => {
+        if (currentStep === 'camera' && camPermission === 'granted') {
+            const timer = setTimeout(() => {
+                setCurrentStep('audio');
+                setExpandedSteps(new Set(['audio']));
+            }, 500);
+            return () => clearTimeout(timer);
         }
+    }, [currentStep, camPermission]);
+
+    // Auto-advance for network test
+    useEffect(() => {
+        if (mediaStore.speedTestResult && currentStep === 'network') {
+            const timer = setTimeout(() => {
+                handleNetworkTestComplete();
+            }, 1500);
+            return () => clearTimeout(timer);
+        }
+    }, [mediaStore.speedTestResult, currentStep]);
+
+    const handleMicTestComplete = () => {
+        setCurrentStep('speaker');
+        setExpandedSteps(new Set(['speaker']));
     };
 
-    const prevStep = () => {
-        if (currentStep > 1) {
-            setCurrentStep(c => c - 1);
+    const handleSpeakerTestComplete = () => {
+        setCurrentStep('network');
+        setExpandedSteps(new Set(['network']));
+    };
+
+    const handleNetworkTestComplete = () => {
+        setCurrentStep('completed');
+        setExpandedSteps(new Set());
+    };
+
+    const toggleStep = (step: string) => {
+        const newExpanded = new Set(expandedSteps);
+        if (newExpanded.has(step)) {
+            newExpanded.delete(step);
+        } else {
+            newExpanded.add(step);
         }
+        setExpandedSteps(newExpanded);
     };
 
     const handleComplete = () => {
-        // Save to localStorage that checks are completed
         savePreJoinChecksCompleted(
+            camPermission === 'granted',
             micPermission === 'granted',
-            cameraPermission === 'granted',
-            speedTestStatus === 'completed'
+            !!mediaStore.speedTestResult
         );
-
-        // Call the completion callback
         onComplete?.();
     };
 
-    const handleSkip = () => {
-        onSkip?.();
+    const toggleSpeakerTest = () => {
+        if (isSpeakerPlaying) {
+            audioRef.current?.pause();
+            if (audioRef.current) audioRef.current.currentTime = 0;
+            setIsSpeakerPlaying(false);
+        } else {
+            // Create audio element if not exists
+            if (!audioRef.current) {
+                // Using a reliable placeholder sound URL
+                audioRef.current = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+                audioRef.current.loop = true;
+            }
+            audioRef.current.play().catch(e => console.error("Error playing sound:", e));
+            setIsSpeakerPlaying(true);
+        }
     };
 
-    const CurrentStepIcon = steps[currentStep - 1].icon;
+    // Stop sound on unmount
+    useEffect(() => {
+        return () => {
+            if (audioRef.current) {
+                audioRef.current.pause();
+                audioRef.current = null;
+            }
+        };
+    }, []);
+
+    const { isSpeedTestRunning, speedTestProgress, speedTestResult } = mediaStore;
 
     return (
-        <div className="fixed inset-0 meeting-root flex items-center justify-center p-4">
-            <div className="w-full max-w-4xl h-full md:h-[600px] bg-[var(--meeting-panel-bg)]/50 rounded-3xl border border-white/10 flex flex-col md:flex-row overflow-hidden shadow-2xl backdrop-blur-xl">
+        <div className="fixed inset-0 bg-white z-50 flex items-center justify-center p-4">
+            <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-neutral-100 overflow-hidden flex flex-col max-h-[90vh]">
 
-                {/* Skip Button - Top Right */}
-                {onSkip && (
-                    <button
-                        onClick={handleSkip}
-                        className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white transition-all"
-                        title="Skip checks"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
-                )}
-
-                {/* Sidebar / Stepper */}
-                <div className="w-full md:w-64 bg-[var(--meeting-panel-bg)]/80 border-b md:border-b-0 md:border-r border-white/5 p-4 md:p-6 flex flex-col justify-between shrink-0">
+                {/* Header */}
+                <div className="p-6 border-b border-neutral-100 flex items-center justify-between shrink-0">
                     <div>
-                        {/* Mobile Header - Compact */}
-                        <div className="md:hidden mb-4">
-                            <div className="flex items-center justify-between mb-3">
-                                <h2 className="text-base font-bold text-white">System Check</h2>
-                                <span className="text-xs font-medium text-white/60">
-                                    {currentStep}/{steps.length}
-                                </span>
-                            </div>
-
-                            {/* Mobile Progress Bar */}
-                            <div className="space-y-2">
-                                <div className="flex items-center gap-2">
-                                    {CurrentStepIcon && <CurrentStepIcon className="w-4 h-4 text-white/80 shrink-0" />}
-                                    <span className="text-sm font-medium text-white">
-                                        {steps[currentStep - 1].title}
-                                    </span>
-                                </div>
-                                <div className="flex gap-1">
-                                    {steps.map((step) => (
-                                        <div
-                                            key={step.id}
-                                            className={cn(
-                                                "h-1 flex-1 rounded-full transition-all duration-300",
-                                                step.id < currentStep ? "bg-green-500" :
-                                                    step.id === currentStep ? "bg-white" :
-                                                        "bg-white/20"
-                                            )}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Desktop Header */}
-                        <div className="hidden md:block mb-8">
-                            <h2 className="text-lg font-bold text-white mb-1">System Check</h2>
-                            <p className="text-xs text-white/60">Ensure everything is ready before you join.</p>
-                        </div>
-
-                        {/* Desktop Stepper - Full Steps */}
-                        <div className="hidden md:flex flex-col gap-2">
-                            {steps.map((step) => {
-                                const isActive = step.id === currentStep;
-                                const isCompleted = step.id < currentStep;
-                                const StepIcon = step.icon;
-
-                                return (
-                                    <div
-                                        key={step.id}
-                                        className={cn(
-                                            "flex items-center gap-3 p-3 rounded-xl transition-all duration-300",
-                                            isActive ? "bg-white/10 text-white" : "text-white/40",
-                                            isCompleted && "text-green-400"
-                                        )}
-                                    >
-                                        <div className={cn(
-                                            "w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium border transition-all shrink-0",
-                                            isActive ? "border-white/20 bg-white/10" : "border-transparent bg-white/5",
-                                            isCompleted && "bg-green-500/10 border-green-500/20 text-green-400"
-                                        )}>
-                                            {isCompleted ? <Check className="w-4 h-4" /> : StepIcon && <StepIcon className="w-4 h-4" />}
-                                        </div>
-                                        <div className="flex flex-col">
-                                            <span className="text-sm font-medium">{step.title}</span>
-                                            <span className="text-[10px] opacity-60">{step.description}</span>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
+                        <h2 className="text-xl font-bold text-neutral-900">System Check</h2>
+                        <p className="text-sm text-neutral-500">Let's make sure you're ready.</p>
                     </div>
-
-                    <div className="text-xs text-white/30 hidden md:block">
-                        v2.4.0-beta
-                    </div>
+                    {onSkip && (
+                        <button
+                            onClick={onSkip}
+                            className="p-2 rounded-full hover:bg-neutral-100 text-neutral-400 hover:text-neutral-600 transition-colors"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    )}
                 </div>
 
-                {/* Main Content Area */}
-                <div className="flex-1 flex flex-col relative min-h-0">
-                    <div className="flex-1 p-4 md:p-8 overflow-y-auto meeting-scrollbar">
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={currentStep}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                transition={{ duration: 0.2 }}
-                                className="h-full flex flex-col"
-                            >
-                                {currentStep === 1 && (
-                                    <MicCheckStep
-                                        permission={micPermission}
-                                        setPermission={setMicPermission}
-                                        isRecording={isRecording}
-                                        setIsRecording={setIsRecording}
-                                        isPlaying={isPlaying}
-                                        setIsPlaying={setIsPlaying}
-                                    />
-                                )}
-                                {currentStep === 2 && (
-                                    <CameraCheckStep
-                                        permission={cameraPermission}
-                                        setPermission={setCameraPermission}
-                                    />
-                                )}
-                                {currentStep === 3 && (
-                                    <ConnectionCheckStep
-                                        status={speedTestStatus}
-                                        setStatus={setSpeedTestStatus}
-                                    />
-                                )}
-                            </motion.div>
-                        </AnimatePresence>
-                    </div>
+                {/* Content */}
+                <div className="flex-1 overflow-y-auto p-6 space-y-4">
 
-                    {/* Footer Actions */}
-                    <div className="p-4 md:p-6 border-t border-white/5 flex items-center justify-between bg-[var(--meeting-panel-bg)]/50 shrink-0">
-                        <Button
-                            variant="ghost"
-                            onClick={prevStep}
-                            disabled={currentStep === 1}
-                            className="text-white/60 hover:text-white"
-                        >
-                            <ArrowLeft className="w-4 h-4 mr-2" />
-                            Back
-                        </Button>
+                    {/* Step 1: Camera Permission */}
+                    <CheckItem
+                        icon={<Camera className="w-5 h-5" />}
+                        title="Camera Access"
+                        status={
+                            camPermission === 'granted'
+                                ? 'completed'
+                                : currentStep === 'camera' ? 'current' : 'pending'
+                        }
+                        isExpanded={expandedSteps.has('camera')}
+                        onToggle={() => toggleStep('camera')}
+                    >
+                        <div className="mt-3 space-y-4">
+                            <p className="text-sm text-neutral-600">
+                                We need access to your camera to show your video.
+                            </p>
 
-                        <div className="flex gap-2">
-                            {currentStep < steps.length ? (
-                                <Button onClick={nextStep} className="bg-white text-black hover:bg-zinc-200">
-                                    Next Step
-                                    <ArrowRight className="w-4 h-4 ml-2" />
-                                </Button>
+                            {camPermission === 'granted' ? (
+                                <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 p-3 rounded-lg border border-green-100">
+                                    <CheckCircle2 className="w-4 h-4" />
+                                    Camera access granted
+                                </div>
                             ) : (
                                 <Button
-                                    onClick={handleComplete}
-                                    className="bg-green-500 hover:bg-green-600 text-white"
+                                    onClick={() => setCamPermission('granted')}
+                                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
                                 >
-                                    Join Meeting
-                                    <ArrowRight className="w-4 h-4 ml-2" />
+                                    Allow Camera Access
                                 </Button>
                             )}
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
+                    </CheckItem>
 
-// --- Sub-Components for Steps ---
-
-const MicCheckStep = ({ permission, setPermission, isRecording, setIsRecording, isPlaying, setIsPlaying }: any) => {
-    return (
-        <div className="flex flex-col h-full justify-center max-w-lg mx-auto w-full">
-            <div className="text-center mb-6 md:mb-8">
-                <div className="w-12 h-12 md:w-16 md:h-16 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-400 ring-1 ring-blue-500/20">
-                    <Mic className="w-6 h-6 md:w-8 md:h-8" />
-                </div>
-                <h3 className="text-xl md:text-2xl font-bold text-white mb-2">Check Microphone</h3>
-                <p className="text-sm md:text-base text-white/60">We need to check if your microphone is working properly.</p>
-            </div>
-
-            {permission === 'prompt' && (
-                <div className="bg-white/5 rounded-2xl p-6 border border-white/5 text-center">
-                    <p className="text-sm text-white/60 mb-4">Please allow microphone access to continue.</p>
-                    <Button onClick={() => setPermission('granted')} className="w-full bg-blue-600 hover:bg-blue-700">
-                        Allow Microphone Access
-                    </Button>
-                </div>
-            )}
-
-            {permission === 'granted' && (
-                <div className="space-y-4 md:space-y-6">
-                    {/* Audio Visualizer Mock */}
-                    <div className="h-20 md:h-24 bg-black/20 rounded-2xl border border-white/5 flex items-center justify-center gap-1 px-4 md:px-8">
-                        {[...Array(20)].map((_, i) => (
-                            <motion.div
-                                key={i}
-                                className="w-1 md:w-1.5 bg-blue-500 rounded-full"
-                                animate={{ height: [10, Math.random() * 40 + 10, 10] }}
-                                transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.05 }}
-                            />
-                        ))}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 md:gap-4">
-                        <Button
-                            variant="outline"
-                            className={cn("h-11 md:h-12 border-white/10 hover:bg-white/5 text-sm", isRecording && "border-red-500/50 text-red-400")}
-                            onClick={() => setIsRecording(!isRecording)}
-                        >
-                            {isRecording ? (
+                    {/* Step 2: Microphone Check */}
+                    <CheckItem
+                        icon={<Mic className="w-5 h-5" />}
+                        title="Microphone Check"
+                        status={
+                            currentStep === 'speaker' || currentStep === 'network' || currentStep === 'completed'
+                                ? 'completed'
+                                : currentStep === 'audio' ? 'current' : 'pending'
+                        }
+                        isExpanded={expandedSteps.has('audio')}
+                        onToggle={() => toggleStep('audio')}
+                    >
+                        <div className="mt-3 space-y-4">
+                            {micPermission !== 'granted' ? (
                                 <>
-                                    <div className="w-2 h-2 bg-red-500 rounded-full mr-2 animate-pulse" />
-                                    Stop
+                                    <p className="text-sm text-neutral-600">
+                                        We need access to your microphone to ensure others can hear you.
+                                    </p>
+                                    <Button
+                                        onClick={() => setMicPermission('granted')}
+                                        className="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
+                                    >
+                                        Allow Microphone Access
+                                    </Button>
                                 </>
                             ) : (
-                                "Record Test"
+                                <>
+                                    <div className="flex gap-3">
+                                        <Button
+                                            onClick={() => setIsMicTesting(!isMicTesting)}
+                                            variant={isMicTesting ? "destructive" : "outline"}
+                                            size="sm"
+                                            className="flex-1"
+                                        >
+                                            {isMicTesting ? <Square className="w-4 h-4 mr-2" /> : <Mic className="w-4 h-4 mr-2" />}
+                                            {isMicTesting ? "Stop Test" : "Test Mic"}
+                                        </Button>
+                                        <Button
+                                            onClick={handleMicTestComplete}
+                                            size="sm"
+                                            className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white"
+                                        >
+                                            Looks Good
+                                        </Button>
+                                    </div>
+
+                                    {isMicTesting && (
+                                        <div className="h-12 bg-neutral-50 rounded-lg border border-neutral-200 flex items-center justify-center gap-1 px-4 overflow-hidden">
+                                            {[...Array(20)].map((_, i) => (
+                                                <motion.div
+                                                    key={i}
+                                                    className="w-1 bg-indigo-500 rounded-full"
+                                                    animate={{
+                                                        height: [4, Math.random() * 24 + 4, 4]
+                                                    }}
+                                                    transition={{ duration: 0.2, repeat: Infinity, delay: i * 0.02 }}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </>
                             )}
-                        </Button>
-                        <Button
-                            variant="outline"
-                            className="h-11 md:h-12 border-white/10 hover:bg-white/5 text-sm"
-                            disabled={isRecording || isPlaying}
-                            onClick={() => {
-                                setIsPlaying(true);
-                                setTimeout(() => setIsPlaying(false), 3000);
-                            }}
-                        >
-                            {isPlaying ? "Playing..." : "Play Back"}
-                        </Button>
-                    </div>
+                        </div>
+                    </CheckItem>
 
-                    <div className="flex items-center justify-between text-xs text-white/40 px-2">
-                        <span className="truncate">Default - Microphone</span>
-                        <span className="flex items-center text-green-400 whitespace-nowrap ml-2"><CheckCircle2 className="w-3 h-3 mr-1" /> Working</span>
-                    </div>
+                    {/* Step 3: Speaker Check */}
+                    <CheckItem
+                        icon={<Volume2 className="w-5 h-5" />}
+                        title="Speaker Check"
+                        status={
+                            currentStep === 'network' || currentStep === 'completed'
+                                ? 'completed'
+                                : currentStep === 'speaker' ? 'current' : 'pending'
+                        }
+                        isExpanded={expandedSteps.has('speaker')}
+                        onToggle={() => toggleStep('speaker')}
+                    >
+                        <div className="mt-3 space-y-4">
+                            <p className="text-sm text-neutral-600">
+                                Click the button below to play a test sound.
+                            </p>
+                            <div className="flex gap-3">
+                                <Button
+                                    onClick={toggleSpeakerTest}
+                                    variant={isSpeakerPlaying ? "destructive" : "outline"}
+                                    size="sm"
+                                    className="flex-1"
+                                >
+                                    {isSpeakerPlaying ? <Square className="w-4 h-4 mr-2" /> : <Play className="w-4 h-4 mr-2" />}
+                                    {isSpeakerPlaying ? "Stop Sound" : "Test Speaker"}
+                                </Button>
+                                <Button
+                                    onClick={() => {
+                                        if (isSpeakerPlaying) toggleSpeakerTest();
+                                        handleSpeakerTestComplete();
+                                    }}
+                                    size="sm"
+                                    className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white"
+                                >
+                                    I Hear It
+                                </Button>
+                            </div>
+                        </div>
+                    </CheckItem>
+
+                    {/* Step 4: Network Connection */}
+                    <CheckItem
+                        icon={<Globe className="w-5 h-5" />}
+                        title="Network Connection"
+                        status={
+                            currentStep === 'completed'
+                                ? 'completed'
+                                : currentStep === 'network' ? 'current' : 'pending'
+                        }
+                        isExpanded={expandedSteps.has('network')}
+                        onToggle={() => toggleStep('network')}
+                    >
+                        <div className="mt-3 space-y-4">
+                            {!isSpeedTestRunning && !speedTestResult && (
+                                <div className="text-center py-4">
+                                    <p className="text-sm text-neutral-600 mb-4">
+                                        Check your internet speed for the best experience.
+                                    </p>
+                                    <Button
+                                        onClick={() => mediaStore.startSpeedTest()}
+                                        className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                                    >
+                                        Run Speed Test
+                                    </Button>
+                                </div>
+                            )}
+
+                            {isSpeedTestRunning && speedTestProgress && (
+                                <div className="space-y-4">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="bg-neutral-50 p-3 rounded-lg border border-neutral-200 text-center">
+                                            <span className="text-xs text-neutral-500 uppercase tracking-wider">Download</span>
+                                            <div className="flex items-baseline justify-center gap-1 mt-1">
+                                                <span className="text-lg font-bold text-neutral-900">
+                                                    {speedTestProgress.type === 'download'
+                                                        ? speedTestProgress.speedMbps.toFixed(1)
+                                                        : speedTestResult?.downloadSpeedMbps.toFixed(1) || '0.0'}
+                                                </span>
+                                                <span className="text-xs text-neutral-500">Mbps</span>
+                                            </div>
+                                            {speedTestProgress.type === 'download' && <Activity className="w-3 h-3 mx-auto mt-1 text-indigo-500 animate-pulse" />}
+                                        </div>
+                                        <div className="bg-neutral-50 p-3 rounded-lg border border-neutral-200 text-center">
+                                            <span className="text-xs text-neutral-500 uppercase tracking-wider">Upload</span>
+                                            <div className="flex items-baseline justify-center gap-1 mt-1">
+                                                <span className="text-lg font-bold text-neutral-900">
+                                                    {speedTestProgress.type === 'upload'
+                                                        ? speedTestProgress.speedMbps.toFixed(1)
+                                                        : '0.0'}
+                                                </span>
+                                                <span className="text-xs text-neutral-500">Mbps</span>
+                                            </div>
+                                            {speedTestProgress.type === 'upload' && <Activity className="w-3 h-3 mx-auto mt-1 text-indigo-500 animate-pulse" />}
+                                        </div>
+                                    </div>
+                                    <div className="w-full h-1.5 bg-neutral-100 rounded-full overflow-hidden">
+                                        <div
+                                            className="h-full bg-indigo-500 transition-all duration-200"
+                                            style={{ width: `${speedTestProgress.progress}%` }}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            {speedTestResult && (
+                                <div className="space-y-4">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div className="bg-neutral-50 p-3 rounded-lg border border-neutral-200 text-center">
+                                            <span className="text-xs text-neutral-500 uppercase tracking-wider">Download</span>
+                                            <div className="text-lg font-bold text-neutral-900 mt-1">
+                                                {speedTestResult.downloadSpeedMbps.toFixed(1)} <span className="text-xs font-normal text-neutral-500">Mbps</span>
+                                            </div>
+                                        </div>
+                                        <div className="bg-neutral-50 p-3 rounded-lg border border-neutral-200 text-center">
+                                            <span className="text-xs text-neutral-500 uppercase tracking-wider">Upload</span>
+                                            <div className="text-lg font-bold text-neutral-900 mt-1">
+                                                {speedTestResult.uploadSpeedMbps.toFixed(1)} <span className="text-xs font-normal text-neutral-500">Mbps</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 p-3 rounded-lg border border-green-100">
+                                        <CheckCircle2 className="w-4 h-4" />
+                                        Excellent connection
+                                    </div>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="w-full text-neutral-400 hover:text-neutral-600 text-sm"
+                                        onClick={() => mediaStore.startSpeedTest()}
+                                    >
+                                        Test Again
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    </CheckItem>
+
                 </div>
-            )}
+
+                {/* Footer */}
+                <AnimatePresence>
+                    {currentStep === 'completed' && (
+                        <motion.div
+                            initial={{ height: 0 }}
+                            animate={{ height: 'auto' }}
+                            exit={{ height: 0 }}
+                            className="border-t border-neutral-100 bg-neutral-50"
+                        >
+                            <div className="p-6">
+                                <Button
+                                    onClick={handleComplete}
+                                    className="w-full h-12 text-base bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-200"
+                                >
+                                    All Checks Passed - Join Meeting
+                                </Button>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
         </div>
     );
-};
+});
 
-const CameraCheckStep = ({ permission, setPermission }: any) => {
+function CheckItem({
+    icon,
+    title,
+    status,
+    children,
+    isExpanded,
+    onToggle
+}: {
+    icon: React.ReactNode;
+    title: string;
+    status: 'pending' | 'current' | 'completed';
+    children: React.ReactNode;
+    isExpanded: boolean;
+    onToggle: () => void;
+}) {
+    const canExpand = status === 'completed' || status === 'current';
+
     return (
-        <div className="flex flex-col h-full justify-center max-w-lg mx-auto w-full">
-            <div className="text-center mb-6 md:mb-8">
-                <div className="w-12 h-12 md:w-16 md:h-16 bg-purple-500/10 rounded-full flex items-center justify-center mx-auto mb-4 text-purple-400 ring-1 ring-purple-500/20">
-                    <Camera className="w-6 h-6 md:w-8 md:h-8" />
+        <div className={cn(
+            "rounded-xl border transition-all duration-300 overflow-hidden",
+            status === 'current' ? "bg-white border-indigo-100 shadow-sm ring-1 ring-indigo-50" :
+                status === 'completed' ? "bg-neutral-50 border-neutral-200" : "bg-white border-transparent",
+            status === 'pending' && "opacity-50 grayscale"
+        )}>
+            <button
+                onClick={canExpand ? onToggle : undefined}
+                disabled={!canExpand}
+                className={cn(
+                    "w-full p-4 flex items-center gap-4 text-left transition-colors",
+                    canExpand && "cursor-pointer hover:bg-neutral-50",
+                    !canExpand && "cursor-default"
+                )}
+            >
+                <div className={cn(
+                    "w-10 h-10 rounded-full flex items-center justify-center transition-colors shrink-0",
+                    status === 'completed' ? "bg-green-100 text-green-600" :
+                        status === 'current' ? "bg-indigo-100 text-indigo-600" : "bg-neutral-100 text-neutral-400"
+                )}>
+                    {status === 'completed' ? <CheckCircle2 className="w-5 h-5" /> : icon}
                 </div>
-                <h3 className="text-xl md:text-2xl font-bold text-white mb-2">Check Camera</h3>
-                <p className="text-sm md:text-base text-white/60">Ensure you look good and the lighting is perfect.</p>
-            </div>
-
-            {permission === 'prompt' && (
-                <div className="bg-white/5 rounded-2xl p-6 border border-white/5 text-center">
-                    <p className="text-sm text-white/60 mb-4">Please allow camera access to continue.</p>
-                    <Button onClick={() => setPermission('granted')} className="w-full bg-purple-600 hover:bg-purple-700">
-                        Allow Camera Access
-                    </Button>
+                <div className="flex-1 min-w-0">
+                    <h3 className={cn(
+                        "font-semibold text-base transition-colors",
+                        status === 'current' ? "text-indigo-900" :
+                            status === 'completed' ? "text-neutral-700" : "text-neutral-500"
+                    )}>{title}</h3>
                 </div>
-            )}
-
-            {permission === 'granted' && (
-                <div className="space-y-4">
-                    {/* Camera Preview Mock */}
-                    <div className="aspect-video bg-black/40 rounded-2xl border border-white/10 relative overflow-hidden group">
-                        <img
-                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000&auto=format&fit=crop"
-                            alt="Camera Preview"
-                            className="w-full h-full object-cover opacity-80"
-                        />
-                        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Button size="icon" variant="ghost" className="rounded-full w-10 h-10 bg-white/10 backdrop-blur-md border-white/10 hover:bg-white/20 text-white">
-                                <RefreshCw className="w-4 h-4" />
-                            </Button>
+                {canExpand && (
+                    <motion.div
+                        animate={{ rotate: isExpanded ? 180 : 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="shrink-0"
+                    >
+                        <ChevronDown className="w-5 h-5 text-neutral-400" />
+                    </motion.div>
+                )}
+            </button>
+            <AnimatePresence>
+                {isExpanded && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                    >
+                        <div className="px-4 pb-4 pl-[4.5rem]">
+                            {children}
                         </div>
-                    </div>
-
-                    <div className="relative">
-                        <Button variant="outline" className="w-full justify-between border-white/10 hover:bg-white/5 text-white/80 text-sm">
-                            FaceTime HD Camera
-                            <ChevronDown className="w-4 h-4 opacity-50" />
-                        </Button>
-                    </div>
-                </div>
-            )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
-};
-
-const ConnectionCheckStep = ({ status, setStatus }: any) => {
-    return (
-        <div className="flex flex-col h-full justify-center max-w-lg mx-auto w-full">
-            <div className="text-center mb-6 md:mb-8">
-                <div className="w-12 h-12 md:w-16 md:h-16 bg-cyan-500/10 rounded-full flex items-center justify-center mx-auto mb-4 text-cyan-400 ring-1 ring-cyan-500/20">
-                    <Globe className="w-6 h-6 md:w-8 md:h-8" />
-                </div>
-                <h3 className="text-xl md:text-2xl font-bold text-white mb-2">Check Connection</h3>
-                <p className="text-sm md:text-base text-white/60">Testing your internet speed for optimal quality.</p>
-            </div>
-
-            <div className="bg-white/5 rounded-3xl p-6 md:p-8 border border-white/5">
-                {status === 'idle' && (
-                    <div className="text-center py-6 md:py-8">
-                        <Button
-                            size="lg"
-                            className="bg-cyan-600 hover:bg-cyan-700 text-white px-8"
-                            onClick={() => {
-                                setStatus('running');
-                                setTimeout(() => setStatus('completed'), 3000);
-                            }}
-                        >
-                            Run Speed Test
-                        </Button>
-                    </div>
-                )}
-
-                {status === 'running' && (
-                    <div className="py-6 md:py-8 text-center">
-                        <div className="inline-block relative w-20 h-20 md:w-24 md:h-24 mb-6">
-                            <svg className="w-full h-full transform -rotate-90">
-                                <circle cx="40" cy="40" r="32" stroke="currentColor" strokeWidth="6" fill="transparent" className="text-white/10 md:hidden" />
-                                <circle cx="40" cy="40" r="32" stroke="currentColor" strokeWidth="6" fill="transparent" className="text-cyan-500 animate-[dash_1.5s_ease-in-out_infinite] md:hidden" strokeDasharray="201" strokeDashoffset="80" />
-                                <circle cx="48" cy="48" r="40" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-white/10 hidden md:block" />
-                                <circle cx="48" cy="48" r="40" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-cyan-500 animate-[dash_1.5s_ease-in-out_infinite] hidden md:block" strokeDasharray="251.2" strokeDashoffset="100" />
-                            </svg>
-                            <div className="absolute inset-0 flex items-center justify-center text-lg md:text-xl font-bold text-white">
-                                ...
-                            </div>
-                        </div>
-                        <p className="text-sm md:text-base text-white/60 animate-pulse">Testing download speed...</p>
-                    </div>
-                )}
-
-                {status === 'completed' && (
-                    <div className="space-y-4 md:space-y-6">
-                        <div className="grid grid-cols-2 gap-3 md:gap-4">
-                            <div className="bg-black/20 p-3 md:p-4 rounded-2xl border border-white/5 text-center">
-                                <span className="text-[10px] md:text-xs text-white/40 uppercase tracking-wider">Download</span>
-                                <div className="text-xl md:text-2xl font-bold text-white mt-1">124.5 <span className="text-xs md:text-sm font-normal text-white/40">Mbps</span></div>
-                            </div>
-                            <div className="bg-black/20 p-3 md:p-4 rounded-2xl border border-white/5 text-center">
-                                <span className="text-[10px] md:text-xs text-white/40 uppercase tracking-wider">Upload</span>
-                                <div className="text-xl md:text-2xl font-bold text-white mt-1">45.2 <span className="text-xs md:text-sm font-normal text-white/40">Mbps</span></div>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 p-3 md:p-4 bg-green-500/10 border border-green-500/20 rounded-xl text-green-400 text-xs md:text-sm">
-                            <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5 shrink-0" />
-                            <span>Your connection is excellent for video calls.</span>
-                        </div>
-
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="w-full text-white/40 hover:text-white text-sm"
-                            onClick={() => setStatus('running')}
-                        >
-                            Test Again
-                        </Button>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-};
+}

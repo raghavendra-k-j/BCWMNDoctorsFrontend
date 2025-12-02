@@ -1,6 +1,6 @@
 import { logger } from "@/core/utils/logger";
 import { makeObservable, observable, runInAction } from "mobx";
-import type { ActiveShareChangePayload, MeetingActiveSpeaker, PeerStateChangePayload } from "./client/meeting-client";
+import type { ActiveScreenShareChangePayload, MeetingActiveSpeaker, PeerScreenShareStateChangePayload } from "./client/meeting-client";
 import type { MeetingStore } from "./store";
 
 export class MeetingScreenShareStore {
@@ -81,7 +81,7 @@ export class MeetingScreenShareStore {
         }
     }
 
-    async onActiveShareChange(payload: ActiveShareChangePayload) {
+    async onActiveScreenShareChange(payload: ActiveScreenShareChangePayload) {
         logger.debug("Active share change", payload);
         const { state, userId } = payload;
 
@@ -109,7 +109,7 @@ export class MeetingScreenShareStore {
         });
     }
 
-    async onPeerShareStateChange(payload: PeerStateChangePayload) {
+    async onPeerScreenShareStateChange(payload: PeerScreenShareStateChangePayload) {
         logger.debug("Peer share state change", payload);
         const { action, userId } = payload;
 

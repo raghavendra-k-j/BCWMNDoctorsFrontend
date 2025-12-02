@@ -7,10 +7,6 @@ export type MeetingViewProps = {
     meetingLink: string;
 }
 
-export type MeetingStartOptions = {
-    meetingLink: string;
-}
-
 export enum CurrentMeetingState {
     PRE_SESSION, IN_SESSION, POST_SESSION
 }

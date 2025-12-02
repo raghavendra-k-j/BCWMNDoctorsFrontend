@@ -1,0 +1,77 @@
+import { cn } from "@/ui/utils/cn"
+import { Slot } from "@radix-ui/react-slot"
+import { cva, type VariantProps } from "class-variance-authority"
+import { Loader } from "lucide-react"
+import * as React from "react"
+
+
+const meetingButtonVariants = cva(
+    `inline-flex items-center justify-center gap-2 whitespace-nowrap
+  rounded-[var(--button-radius)] text-sm font-medium
+  shadow-[var(--button-shadow)]
+  transition-all
+  hover:cursor-pointer
+  disabled:pointer-events-none
+  disabled:opacity-50
+  [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0
+  outline-none focus-visible:border-ring
+  focus-visible:ring-ring/50 focus-visible:ring-[var(--button-ring-width)]
+  aria-invalid:ring-destructive/20 aria-invalid:border-destructive`,
+    {
+        variants: {
+            variant: {
+                default: "bg-primary text-on-primary hover:bg-primary-700",
+                "primary-outlined": "border border-primary bg-surface text-primary hover:bg-primary-50",
+                destructive: "bg-destructive text-on-destructive hover:bg-destructive-700 focus-visible:ring-destructive/20",
+                "destructive-outline": "border border-destructive bg-surface text-destructive hover:bg-destructive-50 focus-visible:ring-destructive/20",
+                success: "bg-success text-on-success hover:bg-success-700 focus-visible:ring-success/20",
+                outline: "border border-neutral-300/70 bg-surface hover:bg-neutral-300 hover:text-strong",
+                ghost: "hover:bg-primary-50 hover:text-primary shadow-none hover:shadow-none",
+                link: "text-primary underline-offset-4 hover:underline",
+            },
+            size: {
+                default: "h-9 px-4 py-2 has-[>svg]:px-3",
+                sm: "h-8 rounded-[var(--button-radius)] gap-1.5 px-3 has-[>svg]:px-2.5",
+                lg: "h-10 rounded-[var(--button-radius)] px-6 has-[>svg]:px-4",
+                icon: "size-9",
+                "icon-sm": "size-8",
+                "icon-lg": "size-10",
+            },
+        },
+        defaultVariants: {
+            variant: "default",
+            size: "default",
+        },
+    }
+)
+
+function MeetingButton({
+    className,
+    variant,
+    size,
+    asChild = false,
+    loading = false,
+    disabled,
+    children,
+    ...props
+}: React.ComponentProps<"button"> &
+    VariantProps<typeof meetingButtonVariants> & {
+        asChild?: boolean
+        loading?: boolean
+    }) {
+    const Comp = asChild ? Slot : "button"
+
+    return (
+        <Comp
+            data-slot="button"
+            className={cn(meetingButtonVariants({ variant, size, className }))}
+            disabled={loading || disabled}
+            {...props}
+        >
+            {loading && <Loader className="animate-spin size-4" />}
+            {children}
+        </Comp>
+    )
+}
+
+export { MeetingButton, meetingButtonVariants }

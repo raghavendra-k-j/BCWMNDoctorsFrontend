@@ -1,7 +1,10 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { formatFullName } from "@/core/utils/name";
+import { MeetingLinkType } from "@/domain/appt/models/meeting-details";
+import { generateMeetingToken } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
 import type { MeetingActiveSpeaker, MeetingUser, MeetingUserPropertiesPayload } from "./client/meeting-client";
 import type { MeetingStore } from "./store";
 import { CurrentMeetingState } from "./types";
@@ -10,37 +13,47 @@ export class MeetingSessionStore {
 
     parentStore: MeetingStore;
 
+    _isMeetingClientInitialized: boolean = false;
     joinState: DataState<void> = DataState.init();
-    pinnedUserId: number | null = null;
+
+    meetingUsers: MeetingUser[] = [];
+    _currentMeetingUser: MeetingUser | null = null;
+    pinnedMeetingUserId: number | null = null;
     activeSpeakerIds: number[] = [];
 
-    _isMeetingClientInitialized: boolean = false;
-    _currentMeetingUser: MeetingUser | null = null;
+
 
     constructor({ parentStore }: { parentStore: MeetingStore }) {
         this.parentStore = parentStore;
         makeObservable(this, {
             joinState: observable.ref,
-            pinnedUserId: observable,
+            meetingUsers: observable.shallow,
+            _currentMeetingUser: observable.ref,
+            pinnedMeetingUserId: observable,
             activeSpeakerIds: observable.shallow,
+            currentMeetingUser: computed,
+            currentMeetingUserId: computed,
         });
     }
 
-    getCurrentMeetingUser(): MeetingUser {
+    get currentMeetingUser(): MeetingUser {
         return this._currentMeetingUser!;
     }
 
     get currentMeetingUserId(): number {
-        return this.getCurrentMeetingUser().id;
+        return this.currentMeetingUser.id;
     }
 
+    get meetingClient() {
+        return this.parentStore.meetingClient;
+    }
 
     //region Zoom Client Intialization
     private async ensureMeetingClientInitialized(): Promise<void> {
         if (this._isMeetingClientInitialized) return;
         try {
             logger.debug("Initializing Meeting Client");
-            await this.parentStore.meetingClient.initialize();
+            await this.meetingClient.initialize();
             logger.debug("Meeting Client initialized successfully");
             this.parentStore.addMeetingClientEventListeners();
             this._isMeetingClientInitialized = true;
@@ -55,19 +68,36 @@ export class MeetingSessionStore {
 
     //region Join Meeting
     async joinMeeting() {
-        runInAction(() => {
-            this.joinState = DataState.loading();
-        });
-        await this.ensureMeetingClientInitialized();
         try {
-            logger.debug("Joining meeting session:", this.parentStore.startOptions.meetingLink);
-            await this.parentStore.meetingClient.join({
-                sessionId: this.parentStore.meetingDetails.sessionId,
-                sessionToken: this.parentStore.meetingDetails.sessionToken,
-                userName: this.parentStore.meetingDetails.userName,
+            logger.debug("Joining meeting session:", this.parentStore.meetingLink);
+            runInAction(() => {
+                this.joinState = DataState.loading();
+            });
+
+            await this.ensureMeetingClientInitialized();
+            const meetingDetails = this.parentStore.meetingDetails;
+            const doctorInfo = meetingDetails.doctorInfo;
+            const patientInfo = meetingDetails.patientInfo;
+            const meetingToken = (await generateMeetingToken(this.parentStore.meetingLink)).getOrThrow();
+            let userName: string;
+            if (meetingDetails.linkType == MeetingLinkType.HOST) {
+                userName = formatFullName(doctorInfo.firstName, doctorInfo.lastName);
+            }
+            else {
+                userName = patientInfo.name;
+            }
+            await this.meetingClient.join({
+                sessionId: meetingToken.sessionId,
+                sessionToken: meetingToken.token,
+                userName: userName
             });
             this._currentMeetingUser = await this.parentStore.meetingClient.getCurrentUser();
+
             logger.debug("Joined meeting session successfully");
+            runInAction(() => {
+                this.joinState = DataState.data(undefined);
+                this.parentStore.currentMeetingState = CurrentMeetingState.IN_SESSION;
+            });
             this.loadMeetingUsers();
         }
         catch (error) {
@@ -79,22 +109,18 @@ export class MeetingSessionStore {
             return;
         }
 
-        runInAction(() => {
-            this.joinState = DataState.data(undefined);
-            this.parentStore.currentMeetingState = CurrentMeetingState.IN_SESSION;
-        });
+
     }
 
     //endregion
 
     //region Leave Meeting
-    async leaveMeeting({ endMeeting = false }: { endMeeting?: boolean } = {}) {
+    async leaveMeeting() {
+        const meetingDetails = this.parentStore.meetingDetails;
+        const endMeeting = meetingDetails.linkType == MeetingLinkType.HOST;
         try {
             logger.debug("Leaving meeting. End meeting:", endMeeting);
-
-            // Close PiP window if active
             this.parentStore.mediaStore.closePiP();
-
             await this.parentStore.meetingClient.leave({ endMeeting: endMeeting });
             runInAction(() => {
                 this.parentStore.currentMeetingState = CurrentMeetingState.POST_SESSION;
@@ -110,18 +136,15 @@ export class MeetingSessionStore {
 
 
 
+    //#region Meeting Users
     async loadMeetingUsers() {
-        const meetingUsers = await this.parentStore.meetingClient.getAllUsers();
-        for (const user of meetingUsers) {
-            if (user.sharerOn) {
-                logger.debug(`User ${user.id} is sharing the screen`);
-            }
-        }
+        const meetingUsers = await this.meetingClient.getAllUsers();
         runInAction(() => {
-            this.parentStore.meetingUsers = meetingUsers;
+            this.meetingUsers = meetingUsers;
         });
-        logger.debug("Loaded meeting users successfully", meetingUsers);
+        logger.debug("Loaded meeting users", this.meetingUsers);
     }
+    //#endregion
 
 
     //#region User Add/Removed Event Listeners
@@ -143,15 +166,16 @@ export class MeetingSessionStore {
 
     //region Pin User
     setPinnedUser(userId: number | null) {
+        logger.debug("Pinned user changed", userId);
         runInAction(() => {
-            this.pinnedUserId = userId;
+            this.pinnedMeetingUserId = userId;
         });
     }
     //endregion
 
 
     //#region Active Speaker
-    async onActiveSpeakerChange(payload: MeetingActiveSpeaker[]) {
+    async updateActiveSpeakers(payload: MeetingActiveSpeaker[]) {
         logger.debug("Active speaker change", payload);
         runInAction(() => {
             this.activeSpeakerIds = payload.map(speaker => speaker.userId);

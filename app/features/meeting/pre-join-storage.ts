@@ -1,74 +1,47 @@
-// Pre-join checks localStorage management
+const PREJOIN_CHECKS_KEY = 'clinicmgmt_prejoin_checks';
 
-const STORAGE_KEY = 'meeting_prejoin_checks_completed';
-const EXPIRY_DAYS = 30; // Checks are valid for 30 days
-
-interface PreJoinCheckData {
-    completed: boolean;
-    timestamp: number;
-    microphoneGranted: boolean;
+interface PreJoinChecksData {
     cameraGranted: boolean;
-    speedTestPassed: boolean;
+    micGranted: boolean;
+    networkTested: boolean;
+    timestamp: number;
+}
+
+const EXPIRY_TIME = 24 * 60 * 60 * 1000; // 24 hours
+
+export function savePreJoinChecksCompleted(
+    cameraGranted: boolean,
+    micGranted: boolean,
+    networkTested: boolean
+): void {
+    const data: PreJoinChecksData = {
+        cameraGranted,
+        micGranted,
+        networkTested,
+        timestamp: Date.now()
+    };
+    localStorage.setItem(PREJOIN_CHECKS_KEY, JSON.stringify(data));
 }
 
 export function hasCompletedPreJoinChecks(): boolean {
     try {
-        const data = localStorage.getItem(STORAGE_KEY);
-        if (!data) return false;
+        const stored = localStorage.getItem(PREJOIN_CHECKS_KEY);
+        if (!stored) return false;
 
-        const parsed: PreJoinCheckData = JSON.parse(data);
+        const data = JSON.parse(stored) as PreJoinChecksData;
 
-        // Check if data has expired
-        const now = Date.now();
-        const expiryTime = parsed.timestamp + (EXPIRY_DAYS * 24 * 60 * 60 * 1000);
-
-        if (now > expiryTime) {
-            // Clear expired data
-            clearPreJoinChecks();
+        // Check if expired
+        if (Date.now() - data.timestamp > EXPIRY_TIME) {
+            localStorage.removeItem(PREJOIN_CHECKS_KEY);
             return false;
         }
 
-        return parsed.completed;
-    } catch (error) {
-        console.error('Error reading pre-join checks from localStorage:', error);
+        return data.cameraGranted && data.micGranted && data.networkTested;
+    } catch {
         return false;
     }
 }
 
-export function savePreJoinChecksCompleted(
-    microphoneGranted: boolean = true,
-    cameraGranted: boolean = true,
-    speedTestPassed: boolean = true
-): void {
-    try {
-        const data: PreJoinCheckData = {
-            completed: true,
-            timestamp: Date.now(),
-            microphoneGranted,
-            cameraGranted,
-            speedTestPassed,
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (error) {
-        console.error('Error saving pre-join checks to localStorage:', error);
-    }
-}
-
 export function clearPreJoinChecks(): void {
-    try {
-        localStorage.removeItem(STORAGE_KEY);
-    } catch (error) {
-        console.error('Error clearing pre-join checks from localStorage:', error);
-    }
-}
-
-export function getPreJoinCheckData(): PreJoinCheckData | null {
-    try {
-        const data = localStorage.getItem(STORAGE_KEY);
-        if (!data) return null;
-        return JSON.parse(data);
-    } catch (error) {
-        console.error('Error getting pre-join check data:', error);
-        return null;
-    }
+    localStorage.removeItem(PREJOIN_CHECKS_KEY);
 }
