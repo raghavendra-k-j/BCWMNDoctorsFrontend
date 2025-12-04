@@ -1,9 +1,11 @@
-import type { VideoClient } from "@zoom/videosdk";
-import ZoomVideo from "@zoom/videosdk";
-import type { JoinCallParams, MeetingParticipant } from "./modals";
+import { logger } from "@/core/utils/logger";
+import ZoomVideo, { type VideoClient, type VideoPlayer, type VideoQuality } from "@zoom/videosdk";
 import { mapMeetingParticipant } from "./meeting-client-helper";
+import type { JoinCallParams, MeetingParticipant } from "./modals";
 
 export class MeetingClient {
+
+
 
 
 
@@ -17,6 +19,11 @@ export class MeetingClient {
         }
         return this._zoomClient;
     }
+
+    get mediaStream() {
+        return this.zoomClient.getMediaStream();
+    }
+
     //#endregion
 
 
@@ -59,5 +66,53 @@ export class MeetingClient {
         }
         return participant;
     }
+
+
+    async startAudio() {
+        logger.debug("Starting audio stream via MeetingClient");
+        await this.mediaStream.startAudio();
+    }
+
+    async stopAudio() {
+        logger.debug("Stopping audio stream via MeetingClient");
+        await this.mediaStream.stopAudio();
+    }
+
+    async muteAudio() {
+        logger.debug("Muting audio via MeetingClient");
+        await this.mediaStream.muteAudio();
+    }
+
+    async unmuteAudio() {
+        logger.debug("Unmuting audio via MeetingClient");
+        await this.mediaStream.unmuteAudio();
+    }
+
+    async startVideo() {
+        logger.debug("Starting video stream via MeetingClient");
+        await this.mediaStream.startVideo();
+    }
+
+    async stopVideo() {
+        logger.debug("Stopping video stream via MeetingClient");
+        await this.mediaStream.stopVideo();
+    }
+
+    async attachVideo(id: number, videoQuality: VideoQuality): Promise<HTMLElement | Error> {
+        logger.debug(`Attaching video for user ${id} via MeetingClient`);
+        const result = await this.mediaStream.attachVideo(id, videoQuality);
+        if (result instanceof HTMLElement) {
+            return result as VideoPlayer;
+        }
+        const errorMessage = `code: ${result.errorCode}, type: ${result.type}, reason: ${result.reason}`;
+        return new Error(errorMessage);
+    }
+
+    async detachVideo(id: number): Promise<void> {
+        logger.debug(`Detaching video for user ${id} via MeetingClient`);
+        await this.mediaStream.detachVideo(id);
+    }
+
+
 
 }

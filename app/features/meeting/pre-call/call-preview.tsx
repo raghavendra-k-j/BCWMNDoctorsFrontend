@@ -5,7 +5,7 @@ import { Observer } from "mobx-react-lite";
 import { useMeetingStore } from "../context";
 import { useMeetingZone } from "../zone-store";
 import { usePreCallStore } from "./store";
-import { CameraToggleButton, MicToggleButton, SettingsToggleButton } from "../components/call-buttons";
+import { VideoToggleButton, MicToggleButton, SettingsToggleButton } from "../components/call-buttons";
 
 //#region Call Preview Component
 export function CallPreview({ className }: { className?: string }) {
@@ -167,7 +167,7 @@ function CameraButton() {
     return (
         <Observer>
             {() => (
-                <CameraToggleButton
+                <VideoToggleButton
                     actionState={preCallStore.cameraToggleState}
                     onClick={() => preCallStore.toggleCamera()}
                     isOn={preCallStore.isCameraOn}

@@ -1,8 +1,8 @@
 import { cn } from "@/ui/utils/cn";
 import { Slot } from "@radix-ui/react-slot";
 
-export function CallRoomRoot({children}: {children: React.ReactNode}) {
-    return (<div className="call-room-bg flex-1 h-full overflow-y-hidden call-room-text-default">
+export function CallRoomRoot({ children, className }: { children: React.ReactNode, className?: string }) {
+    return (<div className={cn("call-room-bg flex-1 h-full overflow-y-hidden call-room-text-default", className)}>
         {children}
     </div>);
 }

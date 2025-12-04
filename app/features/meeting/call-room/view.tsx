@@ -11,7 +11,7 @@ import { useMeetingStore } from "../context";
 import { MeetingClient } from "../core";
 import type { CallRoomParams } from "../models";
 import { useMeetingZone } from "../zone-store";
-import { CallRoomMain } from "./call-room-main";
+import { CallRoomMain } from "./room-main";
 import { CallRoomCenteredFallback, CallRoomScrollablePageContent } from "./page-components";
 import { CallRoomContext, CallRoomStore, useCallRoomStore } from "./store";
 

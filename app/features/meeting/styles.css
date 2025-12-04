@@ -29,11 +29,16 @@
     --meeting-action-btn-destructive-soft-border: #991b1b;
 
     --call-room-bg: var(--color-zinc-950);
-    --call-room-surface: var(--color-zinc-950);
+    --call-room-surface: var(--color-zinc-900);
 
 
     --call-room-text-default: #ffffff;
     --call-room-text-secondary: #ffffff;
+
+    --call-room-popover-bg: var(--color-neutral-800);
+    --call-room-popover-border: var(--color-neutral-700);
+
+    --call-room-menu-btn-radius: 8px;
 }
 
 .call-room-bg {

@@ -1,0 +1,66 @@
+import { Phone } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { MeetingAction } from "../components/action-button";
+import { MicToggleButton, SettingsToggleButton, VideoToggleButton } from "../components/call-buttons";
+import { MediaDeviceState } from "../core/modals";
+import { OpenedCallPanel } from "./models";
+import { useCallRoomStore } from "./store";
+
+export function CallRoomFooter({ className }: { className?: string }) {
+    const callRoomStore = useCallRoomStore();
+    const t = callRoomStore.t;
+
+    return (
+        <div className="flex justify-center items-center gap-2 p-4 shrink-0">
+            {/* Mic Button */}
+            <Observer>
+                {() => (
+                    <MicToggleButton
+                        actionState={callRoomStore.micToggleState}
+                        isOn={callRoomStore.micState === MediaDeviceState.ON}
+                        onClick={() => callRoomStore.toggleMic()}
+                        permissionState={callRoomStore.meetingZone.microphonePermissionState}
+                        t={t}
+                    />
+                )}
+            </Observer>
+
+            {/* Video Button */}
+            <Observer>
+                {() => (
+                    <VideoToggleButton
+                        actionState={callRoomStore.videoToggleState}
+                        isOn={callRoomStore.videoState === MediaDeviceState.ON}
+                        onClick={() => callRoomStore.toggleVideo()}
+                        permissionState={callRoomStore.meetingZone.cameraPermissionState}
+                        t={t}
+                    />
+                )}
+            </Observer>
+
+            {/* Settings Button */}
+            <Observer>
+                {() => (
+                    <SettingsToggleButton
+                        isActive={callRoomStore.openedPanel === OpenedCallPanel.SETTINGS}
+                        t={t}
+                        onClick={() => callRoomStore.togglePanel(OpenedCallPanel.SETTINGS)}
+                    />
+                )}
+            </Observer>
+
+            {/* Leave Button */}
+            <Observer>
+                {() => (
+                    <MeetingAction
+                        icon={Phone}
+                        label={t("meeting_control_end_call_tooltip")}
+                        onClick={() => callRoomStore.leave()}
+                        variant="destructive"
+                        isLoading={callRoomStore.leaveState.isLoading}
+                    />
+                )}
+            </Observer>
+        </div>
+    );
+}

@@ -12,4 +12,10 @@ export type MediaDeviceInfo = {
 export type MeetingParticipant = {
     id: number;
     name: string;
+    isVideoOn: boolean;
+    isMicOn: boolean;
+}
+
+export enum MediaDeviceState {
+    ON, OFF
 }

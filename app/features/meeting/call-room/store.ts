@@ -5,11 +5,15 @@ import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { MeetingClient } from "../core";
+import { getCameraPref, getMicPref, saveCameraPref, saveMicPref } from "../core/local-prefs";
+import { MediaDeviceState, type MeetingParticipant } from "../core/modals";
 import type { LocalParticipant } from "../models";
 import { MeetingStore } from "../store";
 import { MeetingZoneStore } from "../zone-store";
+import { MiniPlayerStore } from "./mini-player-store";
 import { OpenedCallPanel } from "./models";
-import type { MeetingParticipant } from "../core/modals";
+import { ParticipantManageStore } from "./participants-manage-store";
+import { ScreenShareStore } from "./screen-share-store";
 
 //#region Context and Hook
 export const CallRoomContext = createContext<CallRoomStore | null>(null);
@@ -32,6 +36,10 @@ export class CallRoomStore {
     meetingStore: MeetingStore;
     meetingZone: MeetingZoneStore;
 
+    miniPlayerStore: MiniPlayerStore;
+    shareScreenStore: ScreenShareStore;
+    participantManageStore: ParticipantManageStore;
+
     clientSetupState: DataState<void> = DataState.init();
     joinStatus: DataState<void> = DataState.init();
 
@@ -39,6 +47,16 @@ export class CallRoomStore {
 
     _currentParticipant: MeetingParticipant | null = null;
     participants: MeetingParticipant[] = [];
+
+
+    micState: MediaDeviceState = MediaDeviceState.OFF;
+    videoState: MediaDeviceState = MediaDeviceState.OFF;
+    micToggleState: DataState<void> = DataState.init();
+    videoToggleState: DataState<void> = DataState.init();
+    leaveState: DataState<void> = DataState.init();
+    isAudioStreamStarted: boolean = false;
+    isVideoStreamStarted: boolean = false;
+
 
 
     constructor({ meetingToken, localParticipant, meetingClient, meetingStore, meetingZone }: {
@@ -53,6 +71,10 @@ export class CallRoomStore {
         this.meetingClient = meetingClient;
         this.meetingStore = meetingStore;
         this.meetingZone = meetingZone;
+        this.participantManageStore = new ParticipantManageStore({ callRoomStore: this });
+        this.miniPlayerStore = new MiniPlayerStore({ callRoomStore: this });
+        this.shareScreenStore = new ScreenShareStore({ callRoomStore: this });
+
         makeObservable(this, {
             clientSetupState: observable.ref,
             joinStatus: observable.ref,
@@ -61,6 +83,12 @@ export class CallRoomStore {
 
             _currentParticipant: observable.ref,
             participants: observable.shallow,
+
+            micState: observable.ref,
+            videoState: observable.ref,
+            micToggleState: observable.ref,
+            videoToggleState: observable.ref,
+            leaveState: observable.ref,
         });
     }
 
@@ -133,13 +161,26 @@ export class CallRoomStore {
     //#region Leave Meeting
     async leave() {
         try {
+            logger.debug("Leaving meeting...");
+            runInAction(() => {
+                this.leaveState = DataState.loading();
+            });
             const end = this.localParticipant.role === AttendeeRole.DOCTOR;
             logger.debug("Leaving meeting");
             await this.meetingClient.leave({ end: end });
             logger.debug("Left meeting successfully");
+            runInAction(() => {
+                this.leaveState = DataState.data(undefined);
+            });
         }
         catch (error) {
             logger.error("Failed to leave meeting", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.leaveState = DataState.error(appError);
+            });
+        }
+        finally {
             window.location.reload();
         }
     }
@@ -163,6 +204,8 @@ export class CallRoomStore {
     //#region On Join Successful
     async onJoinSuccessful() {
         await this.syncParticipants();
+        this.updateMicStateOnJoin();
+        this.updateVideoStateOnJoin();
     }
     //#endregion
 
@@ -182,6 +225,124 @@ export class CallRoomStore {
             throw error;
         }
     }
+    //#endregion
+
+
+    //#region Toggle Microphone
+    async maybeStartAudioStream() {
+        logger.debug("Checking if audio stream needs to be started");
+        if (this.meetingZone.isMicrophonePermissionGranted) {
+            if (!this.isAudioStreamStarted) {
+                await this.meetingClient.startAudio();
+                this.isAudioStreamStarted = true;
+            }
+        }
+    }
+
+    async updateMicStateOnJoin() {
+        logger.debug("Updating microphone state on join based on saved preferences");
+        const micPref = getMicPref();
+        if (micPref === true) {
+            await this.toggleMic({ targetState: MediaDeviceState.ON });
+        }
+        else {
+            await this.toggleMic({ targetState: MediaDeviceState.OFF });
+        }
+    }
+
+    async toggleMic({ targetState }: { targetState?: MediaDeviceState } = {}) {
+        if (!(await this.meetingZone.shouldContinueMicrophoneToggle())) {
+            return;
+        }
+        if (this.micToggleState.isLoading) {
+            logger.debug("Microphone toggle is already in progress, skipping duplicate request");
+            return;
+        }
+        try {
+            runInAction(() => {
+                this.micToggleState = DataState.loading();
+            });
+            const currentMicState = this.micState;
+            const targetMicState = targetState !== undefined ? targetState : (currentMicState === MediaDeviceState.ON ? MediaDeviceState.OFF : MediaDeviceState.ON);
+            await this.maybeStartAudioStream();
+            if (targetMicState === MediaDeviceState.ON) {
+                await this.meetingClient.unmuteAudio();
+            }
+            else {
+                await this.meetingClient.muteAudio();
+            }
+            runInAction(() => {
+                this.micState = targetMicState;
+                this.micToggleState = DataState.data(undefined);
+                saveMicPref(targetMicState === MediaDeviceState.ON);
+            });
+        }
+        catch (error) {
+            logger.error("Failed to toggle microphone", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.micToggleState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
+
+    //#region Toggle Video
+    updateVideoStateOnJoin() {
+        logger.debug("Updating video state on join based on saved preferences");
+        const videoPref = getCameraPref();
+        if (videoPref === true) {
+            this.toggleVideo({ targetState: MediaDeviceState.ON });
+        }
+        else {
+            this.toggleVideo({ targetState: MediaDeviceState.OFF });
+        }
+    }
+
+    async toggleVideo({ targetState }: { targetState?: MediaDeviceState } = {}) {
+        if (!(await this.meetingZone.shouldContinueCameraToggle())) {
+            return;
+        }
+        if (this.videoToggleState.isLoading) {
+            logger.debug("Video toggle is already in progress, skipping duplicate request");
+            return;
+        }
+        try {
+            runInAction(() => {
+                this.videoToggleState = DataState.loading();
+            });
+            const currentVideoState = this.videoState;
+            const targetVideoState = targetState !== undefined ? targetState : (currentVideoState === MediaDeviceState.ON ? MediaDeviceState.OFF : MediaDeviceState.ON);
+            if (targetVideoState === MediaDeviceState.ON) {
+                await this.meetingClient.startVideo();
+            }
+            else {
+                await this.meetingClient.stopVideo();
+            }
+            runInAction(() => {
+                this.videoState = targetVideoState;
+                this.videoToggleState = DataState.data(undefined);
+                saveCameraPref(targetVideoState === MediaDeviceState.ON);
+            });
+        }
+        catch (error) {
+            logger.error("Failed to toggle video", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.videoToggleState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
+
+    //#region toggle Screen Share
+    async toggleScreenShare() {
+
+    }
+
+
 
 
 }
