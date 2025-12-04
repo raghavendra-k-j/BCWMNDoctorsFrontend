@@ -121,6 +121,10 @@
 
   /* On Colors */
   --color-on-primary: white;
+  --color-on-primary-secondary: rbga(255, 255, 255, 0.8);
+  --color-on-primary-tertiary: rbga(255, 255, 255, 0.6);
+
+
   --color-on-error: white;
   --color-on-destructive: white;
   --color-on-success: white;

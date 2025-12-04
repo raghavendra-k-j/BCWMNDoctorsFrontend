@@ -23,6 +23,16 @@
   color: var(--color-on-primary);
 }
 
+.text-on-primary-secondary {
+  color: var(--color-on-primary-secondary);
+}
+
+.text-on-primary-tertiary {
+  color: var(--color-on-primary-tertiary);
+}
+
+
+
 .text-on-destructive {
   color: var(--color-on-destructive);
 }

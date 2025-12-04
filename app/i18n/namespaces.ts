@@ -16,3 +16,4 @@ export const medicalHistoryNamespace = "medicalhistory";
 export const obstetricHistoryNamespace = "obstetrichistory";
 export const staffManagementNamespace = "staff-mgmt";
 export const globalNamespace = "global";
+export const meetingNamespace = "meeting";

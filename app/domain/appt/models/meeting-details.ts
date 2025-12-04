@@ -2,9 +2,11 @@ import type { JsonObject } from "@/core/types/json";
 import { z } from "zod";
 import { ApptStatus } from "./appt-status";
 
-export enum MeetingLinkType {
-    HOST = "HOST",
-    PARTICIPANT = "PARTICIPANT"
+export enum AttendeeRole {
+    DOCTOR = "DOCTOR",
+    PATIENT = "PATIENT",
+    CO_HOST = "CO_HOST",
+    CO_PARTICIPANT = "CO_PARTICIPANT",
 }
 
 export const MeetingDoctorInfoSchema = z.object({
@@ -37,7 +39,7 @@ export type MeetingPatientInfo = z.infer<typeof MeetingPatientInfoSchema>;
 export const MeetingDetailsSchema = z.object({
     apptId: z.coerce.string(),
     apptStatus: z.string().transform((val) => ApptStatus.requireFromValue(val)),
-    linkType: z.enum(MeetingLinkType),
+    attendeeRole: z.enum(AttendeeRole),
     sessionId: z.string(),
     doctorInfo: MeetingDoctorInfoSchema,
     patientInfo: MeetingPatientInfoSchema,
