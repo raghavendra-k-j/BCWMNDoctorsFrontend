@@ -6,7 +6,7 @@ import React from "react";
 
 //#region Action Button Variants
 export const meetingActionButtonVariants = cva(
-    "size-10 sm:size-12 flex outline-none items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-pointer border focus:ring-1 focus:ring-[var(--meeting-action-btn-focus-ring-color)] hover:shadow-[0_0_15px_rgba(255,255,255,0.15)]",
+    "flex outline-none items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-pointer border focus:ring-1 focus:ring-[var(--meeting-action-btn-focus-ring-color)] hover:shadow-[0_0_15px_rgba(255,255,255,0.15)]",
     {
         variants: {
             variant: {
@@ -15,9 +15,15 @@ export const meetingActionButtonVariants = cva(
                 "destructive-soft": "bg-[var(--meeting-action-btn-destructive-soft-bg)] text-[var(--meeting-action-btn-destructive-soft-text)] border-[var(--meeting-action-btn-destructive-soft-border)] hover:bg-[var(--meeting-action-btn-destructive-soft-bg-hover)]",
                 "destructive": "bg-[var(--meeting-action-btn-destructive-bg)] text-[var(--meeting-action-btn-destructive-text)] border-[var(--meeting-action-btn-destructive-border)] hover:bg-[var(--meeting-action-btn-destructive-bg-hover)]"
             },
+            size: {
+                "default": "size-10 sm:size-12",
+                "sm": "size-8",
+                "lg": "size-14",
+            },
         },
         defaultVariants: {
             variant: "default",
+            size: "default",
         }
     }
 );
@@ -34,19 +40,26 @@ type MeetingActionButtonProps = {
 //#endregion
 
 //#region Meeting Action Button Base
+const ICON_SIZE_MAP = {
+    sm: "size-4",
+    default: "size-5",
+    lg: "size-6",
+};
+
 export const MeetingActionButton = React.forwardRef<HTMLButtonElement, MeetingActionButtonProps>(
-    ({ icon: Icon, label, onClick, variant, className, isLoading, ...props }, ref) => {
+    ({ icon: Icon, label, onClick, variant, size, className, isLoading, ...props }, ref) => {
+        const iconSize = ICON_SIZE_MAP[size ?? "default"];
         return (
             <button
                 ref={ref}
                 type="button"
                 onClick={onClick}
                 aria-label={label}
-                className={cn(meetingActionButtonVariants({ variant }), className)}
+                className={cn(meetingActionButtonVariants({ variant, size }), className)}
                 disabled={isLoading}
                 {...props}
             >
-                {isLoading ? <Loader className="size-5 animate-spin" /> : <Icon className="size-5" />}
+                {isLoading ? <Loader className={cn(iconSize, "animate-spin")} /> : <Icon className={iconSize} />}
             </button>
         );
     }

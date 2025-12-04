@@ -4,6 +4,10 @@ export enum CallPhase {
     PRE_CALL, CALL_ROOM
 }
 
+export enum MediaDeviceState {
+    ON, OFF
+}
+
 /* 
 A representation of the participant from the link type
 */

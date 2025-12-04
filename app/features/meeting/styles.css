@@ -28,6 +28,9 @@
     --meeting-action-btn-destructive-soft-text: #ffffff;
     --meeting-action-btn-destructive-soft-border: #991b1b;
 
+    /* Active Speaker */
+    --meeting-active-speaker-ring-color: var(--color-emerald-500);
+
     --call-room-bg: var(--color-zinc-950);
     --call-room-surface: var(--color-zinc-900);
 

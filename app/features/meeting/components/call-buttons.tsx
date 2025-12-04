@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { Video, VideoOff, Mic, MicOff, Settings } from "lucide-react";
+import { Video, VideoOff, Mic, MicOff, Settings, ScreenShare, ScreenShareOff } from "lucide-react";
 import { MeetingAction } from "./action-button";
 import type { DataState } from "@/ui/utils/data-state";
 
@@ -112,6 +112,37 @@ export function SettingsToggleButton({
             label={t("meeting_control_settings_tooltip")}
             onClick={onClick}
             variant={isActive ? "default-active" : "default"}
+        />
+    );
+}
+//#endregion
+
+
+//#region Screen Share Toggle Button
+export function ScreenShareToggleButton({
+    actionState,
+    isSharing,
+    onClick,
+    t
+}: {
+    actionState: DataState<void>;
+    isSharing: boolean;
+    onClick: () => void;
+    t: TFunction;
+}) {
+    const Icon = isSharing ? ScreenShareOff : ScreenShare;
+    const tooltip = isSharing
+        ? t("meeting_control_screen_share_stop_tooltip")
+        : t("meeting_control_screen_share_start_tooltip");
+    const variant = isSharing ? "default-active" : "default";
+
+    return (
+        <MeetingAction
+            icon={Icon}
+            label={tooltip}
+            onClick={onClick}
+            variant={variant}
+            isLoading={actionState.isLoading}
         />
     );
 }

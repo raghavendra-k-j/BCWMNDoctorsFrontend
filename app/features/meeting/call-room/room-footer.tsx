@@ -1,8 +1,8 @@
 import { Phone } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { MeetingAction } from "../components/action-button";
-import { MicToggleButton, SettingsToggleButton, VideoToggleButton } from "../components/call-buttons";
-import { MediaDeviceState } from "../core/modals";
+import { MicToggleButton, ScreenShareToggleButton, SettingsToggleButton, VideoToggleButton } from "../components/call-buttons";
+import { MediaDeviceState } from "../models";
 import { OpenedCallPanel } from "./models";
 import { useCallRoomStore } from "./store";
 
@@ -33,6 +33,18 @@ export function CallRoomFooter({ className }: { className?: string }) {
                         isOn={callRoomStore.videoState === MediaDeviceState.ON}
                         onClick={() => callRoomStore.toggleVideo()}
                         permissionState={callRoomStore.meetingZone.cameraPermissionState}
+                        t={t}
+                    />
+                )}
+            </Observer>
+
+            {/* Screen Share Button */}
+            <Observer>
+                {() => (
+                    <ScreenShareToggleButton
+                        actionState={callRoomStore.spotlightStore.toggleScreenShareState}
+                        isSharing={callRoomStore.spotlightStore.isLocalUserSharingScreen}
+                        onClick={() => callRoomStore.spotlightStore.toggleScreenShare()}
                         t={t}
                     />
                 )}

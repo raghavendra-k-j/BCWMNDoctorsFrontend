@@ -1,53 +1,51 @@
 import { Observer } from "mobx-react-lite";
-import { CallRoomStore, useCallRoomStore } from "./store";
-import type { MeetingParticipant } from "../core/modals";
-import { VideoPlayerContainer } from "../components/video-player-container";
-import { useCallback, useEffect, useRef } from "react";
-import { type VideoPlayer, VideoQuality } from "@zoom/videosdk";
+import { useCallRoomStore } from "./store";
+import { GridLayout } from "./stream-area/grid-layout";
+import { SingleParticipantLayout } from "./stream-area/single-participant-layout";
+import { SpotlightLayout } from "./stream-area/spotlight-layout";
+import { TwoParticipantLayout } from "./stream-area/two-participant-layout";
 
 export function CallRoomStreamArea() {
     const callRoomStore = useCallRoomStore();
+
     return (<Observer>
         {() => {
+            const spotlightStore = callRoomStore.spotlightStore;
+            const shouldShowSpotlight = spotlightStore.shouldShowSpotlight;
             const participants = callRoomStore.participants;
+            const count = participants.length;
+
+            // Priority 1: Spotlight mode (pinned user or screen share)
+            if (shouldShowSpotlight) {
+                return (
+                    <SpotlightLayout
+                        callRoomStore={callRoomStore}
+                        participants={participants}
+                    />
+                );
+            }
+
+            // Priority 2: Layout based on participant count
+            if (count === 1) {
+                return (
+                    <SingleParticipantLayout
+                        participant={participants[0]}
+                        callRoomStore={callRoomStore}
+                    />
+                );
+            }
+
+            if (count === 2) {
+                return (
+                    <TwoParticipantLayout
+                        participants={participants}
+                        callRoomStore={callRoomStore}
+                    />
+                );
+            }
+
+            // 3+ participants: Grid layout
             return (<GridLayout participants={participants} />);
         }}
     </Observer>);
-}
-
-
-function GridLayout({ participants }: { participants: MeetingParticipant[] }) {
-    const callRoomStore = useCallRoomStore();
-    return (<div className="flex flex-1 h-full">
-        {participants.map(participant => (
-            <ParticipantVideoTile
-                callRoomStore={callRoomStore}
-                key={participant.id}
-                participant={participant}
-            />
-        ))}
-    </div>);
-}
-
-
-
-function ParticipantVideoTile({ callRoomStore, participant }: { callRoomStore: CallRoomStore, participant: MeetingParticipant }) {
-    const videoPlayerRef = useRef<HTMLDivElement>(null);
-    const attachVideo = useCallback(async (userId: number) => {
-        if (!videoPlayerRef.current) {
-            return;
-        }
-        const streamResult = await callRoomStore.meetingClient.attachVideo(participant.id, VideoQuality.Video_90P);
-        if (streamResult instanceof HTMLElement) {
-            videoPlayerRef.current.appendChild(streamResult);
-        }
-    }, [participant, videoPlayerRef.current]);
-
-    useEffect(() => {
-        attachVideo(participant.id);
-    }, [participant, videoPlayerRef.current]);
-
-    return (<div className="bg-surface size-64">
-        <VideoPlayerContainer ref={videoPlayerRef} />
-    </div>);
 }

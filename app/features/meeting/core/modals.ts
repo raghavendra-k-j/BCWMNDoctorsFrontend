@@ -14,8 +14,37 @@ export type MeetingParticipant = {
     name: string;
     isVideoOn: boolean;
     isMicOn: boolean;
+    isScreenSharing: boolean;
+    isInFailover: boolean;
 }
 
-export enum MediaDeviceState {
-    ON, OFF
+export interface MeetingParticipantPayload {
+    id: number;
+    name?: string;
+    isVideoOn?: boolean;
+    isMicOn?: boolean;
+    isScreenSharing?: boolean;
+    isInFailover?: boolean;
 }
+
+//#region Screen Share Types
+export type PeerScreenShareStateChangePayload = {
+    action: 'Start' | 'Stop';
+    userId: number;
+};
+
+export type ActiveScreenShareChangePayload = {
+    state: 'Active' | 'Inactive';
+    userId: number;
+};
+
+export enum ScreenShareState {
+    IDLE = 'idle',
+    SHARING = 'sharing',
+    VIEWING = 'viewing',
+}
+//#endregion
+
+export type ActiveSpeaker = {
+    userId: number;
+};

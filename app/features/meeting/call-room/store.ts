@@ -6,14 +6,15 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { MeetingClient } from "../core";
 import { getCameraPref, getMicPref, saveCameraPref, saveMicPref } from "../core/local-prefs";
-import { MediaDeviceState, type MeetingParticipant } from "../core/modals";
-import type { LocalParticipant } from "../models";
+import { type MeetingParticipant } from "../core/modals";
+import { MediaDeviceState, type LocalParticipant } from "../models";
 import { MeetingStore } from "../store";
 import { MeetingZoneStore } from "../zone-store";
 import { MiniPlayerStore } from "./mini-player-store";
 import { OpenedCallPanel } from "./models";
 import { ParticipantManageStore } from "./participants-manage-store";
-import { ScreenShareStore } from "./screen-share-store";
+import { MeetingEventsManager } from "./events-manager";
+import { SpotlightStore } from "./spotlight-store";
 
 //#region Context and Hook
 export const CallRoomContext = createContext<CallRoomStore | null>(null);
@@ -37,8 +38,9 @@ export class CallRoomStore {
     meetingZone: MeetingZoneStore;
 
     miniPlayerStore: MiniPlayerStore;
-    shareScreenStore: ScreenShareStore;
+    spotlightStore: SpotlightStore;
     participantManageStore: ParticipantManageStore;
+    eventsManager: MeetingEventsManager;
 
     clientSetupState: DataState<void> = DataState.init();
     joinStatus: DataState<void> = DataState.init();
@@ -47,6 +49,7 @@ export class CallRoomStore {
 
     _currentParticipant: MeetingParticipant | null = null;
     participants: MeetingParticipant[] = [];
+    activeSpeakerIds: Set<number> = new Set();
 
 
     micState: MediaDeviceState = MediaDeviceState.OFF;
@@ -56,8 +59,6 @@ export class CallRoomStore {
     leaveState: DataState<void> = DataState.init();
     isAudioStreamStarted: boolean = false;
     isVideoStreamStarted: boolean = false;
-
-
 
     constructor({ meetingToken, localParticipant, meetingClient, meetingStore, meetingZone }: {
         meetingToken: MeetingToken,
@@ -73,7 +74,8 @@ export class CallRoomStore {
         this.meetingZone = meetingZone;
         this.participantManageStore = new ParticipantManageStore({ callRoomStore: this });
         this.miniPlayerStore = new MiniPlayerStore({ callRoomStore: this });
-        this.shareScreenStore = new ScreenShareStore({ callRoomStore: this });
+        this.spotlightStore = new SpotlightStore({ callRoomStore: this });
+        this.eventsManager = new MeetingEventsManager({ callRoomStore: this });
 
         makeObservable(this, {
             clientSetupState: observable.ref,
@@ -83,6 +85,7 @@ export class CallRoomStore {
 
             _currentParticipant: observable.ref,
             participants: observable.shallow,
+            activeSpeakerIds: observable.shallow,
 
             micState: observable.ref,
             videoState: observable.ref,
@@ -100,6 +103,14 @@ export class CallRoomStore {
 
     get meetingDetails() {
         return this.meetingStore.meetingDetails;
+    }
+
+    get currentParticipant() {
+        return this._currentParticipant!;
+    }
+
+    get currentParticipantId() {
+        return this.currentParticipant.id;
     }
 
     //#endregion
@@ -203,7 +214,9 @@ export class CallRoomStore {
 
     //#region On Join Successful
     async onJoinSuccessful() {
+        this.eventsManager.addEventListeners();
         await this.syncParticipants();
+        this.spotlightStore.syncExistingScreenShares();
         this.updateMicStateOnJoin();
         this.updateVideoStateOnJoin();
     }
@@ -224,6 +237,20 @@ export class CallRoomStore {
             logger.error("Failed to load meeting participants:", error);
             throw error;
         }
+    }
+    //#endregion
+
+
+    //#region Active Speaker
+    updateActiveSpeakers(speakerIds: number[]) {
+        runInAction(() => {
+            this.activeSpeakerIds.clear();
+            speakerIds.forEach(id => this.activeSpeakerIds.add(id));
+        });
+    }
+
+    isActiveSpeaker(userId: number): boolean {
+        return this.activeSpeakerIds.has(userId);
     }
     //#endregion
 
@@ -335,14 +362,4 @@ export class CallRoomStore {
         }
     }
     //#endregion
-
-
-    //#region toggle Screen Share
-    async toggleScreenShare() {
-
-    }
-
-
-
-
 }
