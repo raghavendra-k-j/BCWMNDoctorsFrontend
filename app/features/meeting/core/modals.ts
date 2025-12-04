@@ -48,3 +48,17 @@ export enum ScreenShareState {
 export type ActiveSpeaker = {
     userId: number;
 };
+
+export enum VideoQualityLevel {
+    LOW = "low",
+    MEDIUM = "medium",
+    HIGH = "high",
+    HD = "hd",
+}
+
+export const VIDEO_QUALITY_MAP: Record<VideoQualityLevel, number> = {
+    [VideoQualityLevel.LOW]: 0,    // 90P
+    [VideoQualityLevel.MEDIUM]: 2, // 360P
+    [VideoQualityLevel.HIGH]: 3,   // 720P
+    [VideoQualityLevel.HD]: 4,     // 1080P
+};

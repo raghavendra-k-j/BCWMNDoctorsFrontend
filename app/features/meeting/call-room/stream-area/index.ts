@@ -1,11 +1,15 @@
 export { GridLayout } from "./grid-layout";
-export { SingleParticipantLayout } from "./single-participant-layout";
+export { LocalScreenSharePreview } from "./local-screen-share-preview";
+export { RemoteScreenSharePreview } from "./remote-screen-share-preview";
 export { SpotlightLayout } from "./spotlight-layout";
-export { TwoParticipantLayout } from "./two-participant-layout";
+export { PinButton } from "./pin-button";
+export { ParticipantPlaceholder, ParticipantTile } from "./participant-tile";
+export { ParticipantVideo } from "./participant-video";
+export { VideoQualityLevel } from "../../core/modals";
 export {
-    ParticipantPlaceholder,
-    ParticipantTile,
-    ParticipantVideo,
-    type ParticipantSize,
-    type VideoQualityLevel
-} from "./common";
+    SpotlightContainer,
+    SpotlightBottomOverlay,
+    SpotlightTopRightAction,
+    SpotlightNameBadge,
+    SpotlightStatusBadge,
+} from "./spotlight-container";

@@ -59,3 +59,18 @@
 .call-room-text-secondary {
     color: var(--call-room-text-secondary);
 }
+
+
+
+
+video-player-container.remote-screen-share-container {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.remote-screen-share-container video-player {
+    aspect-ratio: 16/9;
+    object-fit: contain;
+    width: 100% !important;
+    height: 100% !important;
+}
