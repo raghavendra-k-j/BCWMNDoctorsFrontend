@@ -52,38 +52,38 @@ export class StaffFormStore {
     //region Init Fields
     private initFields() {
         this.firstName = this.form.field<string>("firstName", "", {
-            validator: buildNamePartValidator(this.t('field_first_name_label', { ns: staffManagementNamespace }), { required: () => true }),
+            validator: buildNamePartValidator(this.t('first_name_label', { ns: staffManagementNamespace }), { required: () => true }),
         });
 
         this.lastName = this.form.field<string>("lastName", "", {
-            validator: buildNamePartValidator(this.t('field_last_name_label', { ns: staffManagementNamespace }), { required: () => false }),
+            validator: buildNamePartValidator(this.t('last_name_label', { ns: staffManagementNamespace }), { required: () => false }),
         });
 
         this.username = this.form.field<string>("username", "", {
-            validator: buildUsernameValidator({ label: this.t('field_username_label', { ns: staffManagementNamespace }) }),
+            validator: buildUsernameValidator({ label: this.t('username_label', { ns: staffManagementNamespace }) }),
         });
         this.username.setDisabled(this.parentStore.isUpdate);
 
         this.gender = this.form.field<Gender | null>("gender", null, {
-            validator: buildNotNullValidator(this.t('field_gender_required', { ns: staffManagementNamespace })),
+            validator: buildNotNullValidator(this.t('gender_required_err', { ns: staffManagementNamespace })),
         });
 
         this.email = this.form.field<string>("email", "", {
-            validator: buildEmailValidator({ label: this.t('field_email_label', { ns: staffManagementNamespace }), required: () => true }),
+            validator: buildEmailValidator({ label: this.t('email_label', { ns: staffManagementNamespace }), required: () => true }),
         });
 
         this.phone = this.form.field<string>("phone", "", {
-            validator: buildPhoneValidator({ label: this.t('field_phone_label', { ns: staffManagementNamespace }), required: () => false }),
+            validator: buildPhoneValidator({ label: this.t('phone_label', { ns: staffManagementNamespace }), required: () => false }),
         });
 
         this.role = this.form.field<StaffRoleBase | null>("role", null, {
-            validator: buildNotNullValidator(this.t('field_role_required', { ns: staffManagementNamespace })),
+            validator: buildNotNullValidator(this.t('role_required_err', { ns: staffManagementNamespace })),
         });
         this.role.setDisabled(this.parentStore.isUpdate);
 
         this.password = this.form.field<string>("password", "", {
             validator: buildPasswordValidator({
-                label: this.t('field_password_label', { ns: staffManagementNamespace }),
+                label: this.t('password_label', { ns: staffManagementNamespace }),
                 required: () => !this.parentStore.isUpdate
             }),
         });
@@ -92,20 +92,20 @@ export class StaffFormStore {
 
         // Doctor Specific fields
         this.doctorQualification = this.form.field<string>("doctorQualification", "", {
-            validator: buildQualificationValidator({ label: this.t('field_qualification_label', { ns: staffManagementNamespace }) }),
+            validator: buildQualificationValidator({ label: this.t('qualification_label', { ns: staffManagementNamespace }) }),
         });
 
         this.doctorSpeciality = this.form.field<string>("doctorSpeciality", "", {
-            validator: buildQualificationValidator({ label: this.t('field_speciality_label', { ns: staffManagementNamespace }) }),
+            validator: buildQualificationValidator({ label: this.t('speciality_label', { ns: staffManagementNamespace }) }),
         });
 
         this.doctorRegistrationNo = this.form.field<string>("doctorRegistrationNumber", "", {
-            validator: buildRegistrationNoValidator({ label: this.t('field_registration_no_label', { ns: staffManagementNamespace }) }),
+            validator: buildRegistrationNoValidator({ label: this.t('reg_no_label', { ns: staffManagementNamespace }) }),
         });
 
         this.doctorCareerStartDate = this.form.field<Date | null>("doctorCareerStartDate", null as Date | null, {
             validator: buildCareerStartDateValidator({
-                label: this.t('field_career_start_date_label', { ns: staffManagementNamespace }),
+                label: this.t('career_start_label', { ns: staffManagementNamespace }),
                 isUpdate: this.parentStore.isUpdate,
                 previousDate: this.parentStore.staffDetails?.doctorDetails?.careerStartDate
             }),

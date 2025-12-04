@@ -2,7 +2,7 @@ import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared
 import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { commonNamespace, staffManagementNamespace, staffMgmtNamespace } from '@/i18n/namespaces';
+import { commonNamespace, staffManagementNamespace } from '@/i18n/namespaces';
 import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
@@ -10,24 +10,25 @@ import { useTranslation } from 'react-i18next';
 import { useStaffDetailsStore } from "../details/context";
 import { StaffUpsertStore } from "../upsert/store";
 import { StaffUpsertForm } from "../upsert/view";
+import { useStaffProfileStore } from "./store";
 
 
 export function StaffProfileEditView() {
   const staffDetailsStore = useStaffDetailsStore();
+  const staffProfileStore = useStaffProfileStore();
   const upsertStoreRef = useRef<StaffUpsertStore | null>(null);
+  const { t } = useTranslation([staffManagementNamespace, commonNamespace]);
 
-  const { t } = useTranslation([staffMgmtNamespace, staffManagementNamespace, commonNamespace]);
+
   if (!upsertStoreRef.current) {
     upsertStoreRef.current = new StaffUpsertStore({
       staffDetails: staffDetailsStore.staffDetails,
       onSave: (staffDetails) => {
         staffDetailsStore.updateStaffDetails(staffDetails);
-        staffDetailsStore.enterViewMode();
+        staffProfileStore.enterViewMode();
       },
-      onStaffDetailsLoaded: (staffDetails) => {
-        staffDetailsStore.updateStaffDetails(staffDetails);
-      }
-      , t
+      onStaffDetailsLoaded: (staffDetails) => staffDetailsStore.updateStaffDetails(staffDetails),
+      t: t
     });
   }
   const upsertStore = upsertStoreRef.current;
@@ -45,21 +46,21 @@ export function StaffProfileEditView() {
         <AdminFixedContainer>
 
           <AdminSubAppBar>
-            <AdminSubAppBarTitle>Edit Profile</AdminSubAppBarTitle>
+            <AdminSubAppBarTitle>{t('edit_profile_title')}</AdminSubAppBarTitle>
 
             <AdminSubAppBarActions>
               <Button
                 variant="outline"
-                onClick={() => staffDetailsStore.enterViewMode()}
+                onClick={() => staffProfileStore.enterViewMode()}
               >
-                Cancel
+                {t('cancel_btn')}
               </Button>
               <Observer>
                 {() => (<Button
                   loading={upsertStore.saveState.isLoading}
                   onClick={() => upsertStore.saveStaffDetails()}
                 >
-                  Save
+                  {t('save_btn')}
                 </Button>)}
               </Observer>
             </AdminSubAppBarActions>

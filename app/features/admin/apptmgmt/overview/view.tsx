@@ -14,9 +14,9 @@ import { PatientInfoItemView } from "../components/patient-info-item-view";
 import { PaymentsInformation } from "../components/payment-info-card";
 import { useApptDetailsStore } from "../details/context";
 import { copyPatientApptLink } from "../utils/copy-patient-link";
-import { joinMeeting } from "../utils/join-meeting";
 import { AppointmentOverviewContext, useAppointmentOverviewStore } from "./context";
 import { AppointmentOverviewStore } from "./store";
+import { joinMeetingURL } from "@/features/meeting/utils";
 
 export default function AppointmentOverviewView() {
     const detailsStore = useApptDetailsStore();
@@ -110,16 +110,7 @@ function AppointmentDetails({ className }: { className?: string }) {
                 <PatientInfoItemView
                     patientId={patient.patientId}
                     name={patient.name}
-                    trailing={
-                        <Button
-                            variant="outline"
-                            size={"sm"}
-                            onClick={handleCopyPatientLink}
-                        >
-                            <Copy className="size-4" />
-                            Copy Patient's Link
-                        </Button>
-                    }
+                    trailing={<PatientInfoTrailing />}
                 />
                 <DoctorInfoItemView
                     doctorId={doctor.doctorId}
@@ -133,19 +124,38 @@ function AppointmentDetails({ className }: { className?: string }) {
     );
 }
 
-
 function DoctorInfoTrailing() {
     const store = useAppointmentOverviewStore();
-    if (!store.showJoinMeeting) {
+    const meetingDetails = store.details.meetingDetails;
+    if (!meetingDetails) {
         return null;
     }
     return (
         <Button
             size={"sm"}
-            onClick={joinMeeting}
+            onClick={() => window.open(joinMeetingURL(meetingDetails.hostLink), "_blank")}
         >
             <Video className="size-4" />
             Join Meeting
+        </Button>
+    );
+}
+
+function PatientInfoTrailing() {
+    const store = useAppointmentOverviewStore();
+    const details = store.details;
+    const meetingDetails = details.meetingDetails;
+    if (!meetingDetails) {
+        return null;
+    }
+    return (
+        <Button
+            variant="outline"
+            size={"sm"}
+            onClick={() => window.open(joinMeetingURL(meetingDetails.participantLink), "_blank")}
+        >
+            <Copy className="size-4" />
+            Copy Patient's Link
         </Button>
     );
 }

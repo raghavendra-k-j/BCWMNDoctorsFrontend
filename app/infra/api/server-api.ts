@@ -12,7 +12,7 @@ export const serverApi = {
 };
 
 const PRINT_LOGS = true;
-const PRINT_STACK_TRACES = false;
+const PRINT_STACK_TRACES = true;
 
 
 export function createServerApi({ baseURL }: { baseURL: string }) {

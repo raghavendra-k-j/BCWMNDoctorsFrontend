@@ -1,0 +1,100 @@
+:root {
+    /* Core Backgrounds */
+    --meeting-surface-overlay: var(--color-primary-950);
+    --meeting-surface-overlay-border: #ffffff0d;
+    --meeting-surface-overlay-hover: var(--color-primary-900);
+
+    --meeting-text-default: #ffffff;
+
+    --meeting-surface-divider: #ffffff0d;
+
+    /* Panel */
+    --meeting-panel-bg: var(--color-primary-950);
+    --meeting-panel-divider: var(--color-primary-900);
+
+    /* Control Button Commons */
+    --meeting-control-btn-focus-ring-color: var(--color-neutral-600);
+
+    /* Default Control Button */
+    --meeting-control-btn-bg: #ffffff26;
+    --meeting-control-btn-bg-hover: #ffffff32;
+    --meeting-control-btn-text: var(--meeting-text-default);
+    --meeting-control-btn-border: #ffffff0d;
+
+    /* Default Active Control Button */
+    --meeting-control-btn-active-bg: var(--color-primary-700);
+    --meeting-control-btn-active-bg-hover: var(--color-primary-800);
+    --meeting-control-btn-active-text: var(--color-on-primary);
+    --meeting-control-btn-active-border: var(--color-primary-700);
+
+    /* Destructive Control Button */
+    --meeting-control-btn-destructive-bg: var(--color-destructive-500);
+    --meeting-control-btn-destructive-bg-hover: var(--color-destructive-600);
+    --meeting-control-btn-destructive-text: var(--color-on-destructive);
+    --meeting-control-btn-destructive-border: var(--color-destructive-500);
+
+    /* Destructive Soft Control Button */
+    --meeting-control-btn-destructive-soft-bg: #7f1d1d;
+    --meeting-control-btn-destructive-soft-bg-hover: #991b1b;
+    --meeting-control-btn-destructive-soft-text: var(--meeting-text-default);
+    --meeting-control-btn-destructive-soft-border: #991b1b;
+
+    /* Popover */
+    --meeting-popover-bg: var(--color-primary-950);
+    --meeting-popover-border: rgba(255, 255, 255, 0.1);
+    --meeting-popover-radius: 0.75rem;
+
+    /* Menu Button (Popover Items) */
+    --meeting-menu-btn-radius: 0.5rem;
+    --meeting-menu-btn-hover-bg: rgba(255, 255, 255, 0.05);
+    --meeting-menu-btn-active-bg: rgba(255, 255, 255, 0.1);
+
+    --meeting-menu-btn-destructive-text: #ef4444;
+    --meeting-menu-btn-destructive-hover-bg: rgba(239, 68, 68, 0.1);
+}
+
+.meeting-root {
+    background:
+        radial-gradient(circle at top left, var(--color-primary-950) 0%, transparent 35%),
+        radial-gradient(circle at top right, var(--color-primary-950) 0%, transparent 35%),
+        radial-gradient(circle at bottom, var(--color-primary-950) 0%, transparent 60%),
+        var(--color-zinc-950);
+}
+
+.meeting-panel {
+    background:
+        radial-gradient(circle at top left, var(--color-primary-950) 0%, transparent 35%),
+        radial-gradient(circle at top right, var(--color-primary-950) 0%, transparent 35%),
+        radial-gradient(circle at bottom, var(--color-primary-950) 0%, transparent 60%),
+        var(--color-zinc-950);
+    border: 1px solid var(--meeting-panel-divider);
+}
+
+/* Scrollbar Styling */
+.meeting-panel *,
+.meeting-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--meeting-control-btn-bg) transparent;
+}
+
+.meeting-panel *::-webkit-scrollbar,
+.meeting-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.meeting-panel *::-webkit-scrollbar-track,
+.meeting-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.meeting-panel *::-webkit-scrollbar-thumb,
+.meeting-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--meeting-control-btn-bg);
+    border-radius: 3px;
+}
+
+.meeting-panel *::-webkit-scrollbar-thumb:hover,
+.meeting-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--meeting-control-btn-bg-hover);
+}

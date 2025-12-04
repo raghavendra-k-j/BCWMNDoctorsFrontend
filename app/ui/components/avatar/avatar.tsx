@@ -10,7 +10,12 @@ interface AvatarProps {
     className?: string;
 }
 
-const colorOptions = [
+export const getColorForId = (id: string) => {
+    const hash = hashString(String(id));
+    return avatarColorOptions[hash % avatarColorOptions.length];
+}
+
+export const avatarColorOptions = [
     { bg: "bg-emerald-500", text: "text-white" },
     { bg: "bg-blue-500", text: "text-white" },
     { bg: "bg-red-500", text: "text-white" },
@@ -61,7 +66,7 @@ export function Avatar({
     }, [imageUrl, id]);
 
     const hash = hashString(String(id));
-    const { bg, text } = colorOptions[hash % colorOptions.length];
+    const { bg, text } = avatarColorOptions[hash % avatarColorOptions.length];
     const initials = name ? getInitials(name) : String(id).slice(0, 1).toUpperCase();
 
     if (!shouldShowImage) {

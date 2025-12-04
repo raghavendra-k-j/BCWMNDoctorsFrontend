@@ -1,27 +1,25 @@
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import { StaffRoleType } from "@/domain/common/models/staff-role-type";
-import { type QueryStaffReq } from "@/domain/usermgmt/models/query-staff-models";
+import { QueryStaffsReqSchema, type QueryStaffReq } from "@/domain/usermgmt/models/query-staff-models";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import { queryStaff, deactivateStaffById } from "@/domain/usermgmt/services/staffs-service";
+import { deactivateStaffById, queryStaff } from "@/domain/usermgmt/services/staffs-service";
+import type { SessionStore } from "@/features/session/store";
+import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { adminStaffDetailsRoute } from "@/features/shared/routes/admin-routes";
 import { debounce } from "@/features/shared/utils/debounce";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import { StaffListRouteType } from "../../staffmgmt/route-type";
-import type { StaffId } from "@/domain/common/types/staff-id";
-import { toAppError } from "@/core/error/app-error-factory";
-import { DEFAULT_PAGE_NUMBER } from "@/features/shared/const/pagination-const";
-import { createContext, useContext } from "react";
-import type { SessionStore } from "@/features/session/store";
-import { canCreateStaff, canDeactivateStaff, canEditStaff, canViewStaff } from "@/features/shared/permission/staffmgmt";
-
 
 //region Context and Hook
 export const StaffListContext = createContext<StaffListStore | null>(null);
@@ -34,15 +32,14 @@ export const useStaffListStore = () => {
 };
 //endregion
 
-
 //region Types
 type StaffListStoreProps = {
     navigate: NavigateFunction;
     routeType: StaffListRouteType;
     sessionStore: SessionStore;
+    t: TFunction;
 }
 //endregion
-
 
 //region Store
 export class StaffListStore {
@@ -50,106 +47,130 @@ export class StaffListStore {
     navigate: NavigateFunction;
     routeType: StaffListRouteType;
     sessionStore: SessionStore;
+    t: TFunction;
 
-    filterSelectedRoles: Set<number> = new Set();
-    filterIsActive: boolean | null = true;
+    // Search, Pagination, Filters
+    currentPage: number = DEFAULT_PAGE_NUMBER;
+    pageSize: number = DEFAULT_PAGE_SIZE;
     searchQuery: string = '';
+    rolesFilter: Set<string> = new Set();
+    isActiveFilter: boolean | null = true;
     rolesSearchQuery: string = '';
 
-    currentPage: number = 0;
-    pageSize: number = 10;
-    staffListState: DataState<PagedRes<StaffListItem>> = DataState.init();
-    initLoadStatus: DataState<void> = DataState.init();
+    // Data
     roles: StaffRoleBase[] = [];
-
     deactivatingStaffMember: StaffListItem | null = null;
+
+    // Data States
+    initLoadStatus: DataState<void> = DataState.init();
+    staffListState: DataState<PagedRes<StaffListItem>> = DataState.init();
 
     private debouncedLoadUsers: () => void;
 
-    constructor({ navigate, routeType, sessionStore }: StaffListStoreProps) {
+    constructor({ navigate, routeType, sessionStore, t }: StaffListStoreProps) {
         this.navigate = navigate;
         this.routeType = routeType;
         this.sessionStore = sessionStore;
-
+        this.t = t;
 
         makeObservable(this, {
-            filterSelectedRoles: observable.shallow,
-            filterIsActive: observable,
-            searchQuery: observable,
-            rolesSearchQuery: observable,
+            // Search, Pagination, Filters
             currentPage: observable,
             pageSize: observable,
-            staffListState: observable.ref,
+            searchQuery: observable,
+            rolesSearchQuery: observable,
+            rolesFilter: observable.shallow,
+            isActiveFilter: observable,
+
+            // Data States
             initLoadStatus: observable.ref,
+            staffListState: observable.ref,
             deactivatingStaffMember: observable.ref,
         });
 
         this.debouncedLoadUsers = debounce({ callback: () => this.loadUsersList() });
     }
 
-    //region Getters for Permission Based Access
-    get staffQueryRes(): PagedRes<StaffListItem> {
-        return this.staffListState.value!;
-    }
 
-    get staffList() {
-        return this.staffListState.value.content;
-    }
-
-    get currentActor() {
+    //region Common Getters
+    get actor() {
         return this.sessionStore.adminUser;
-    }
-
-
-    changeRoleFilters(roles: Set<number>) {
-        runInAction(() => {
-            this.filterSelectedRoles.clear();
-            roles.forEach(r => this.filterSelectedRoles.add(r));
-            this.currentPage = 0;
-        });
-        this.loadUsersList();
-    }
-
-    changeActiveStatus(status: boolean | null) {
-        runInAction(() => {
-            this.filterIsActive = status;
-            this.currentPage = 0;
-        });
-        this.loadUsersList();
-    }
-
-    changeSearchQuery(searchQuery: string) {
-        runInAction(() => {
-            this.searchQuery = searchQuery;
-            this.currentPage = 0;
-        });
-        this.debouncedLoadUsers();
-    }
-
-    changePageSize(pageSize: number) {
-        runInAction(() => {
-            this.pageSize = pageSize;
-            this.currentPage = 0;
-        });
-        this.loadUsersList();
-    }
-
-    changePage(page: number) {
-        runInAction(() => {
-            this.currentPage = page;
-        });
-        this.loadUsersList();
     }
 
     get isDoctorsListPage() {
         return this.routeType === StaffListRouteType.DOCTORS;
     }
 
+    get staffQueryRes(): PagedRes<StaffListItem> {
+        return this.staffListState.value!;
+    }
+
+    get staffList() {
+        return this.staffListState.value!.content;
+    }
+    //endregion
+
+
+
+    //region Search, Pagination, Filters
+    private _updateFilterAndReload(updateAction: () => void) {
+        runInAction(() => {
+            updateAction();
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+        });
+        this.loadUsersList();
+    }
+
+    changeRoleFilters(roles: Set<number>) {
+        this._updateFilterAndReload(() => {
+            this.rolesFilter.clear();
+            roles.forEach(r => this.rolesFilter.add(r.toString()));
+        });
+    }
+
+    changeActiveStatus(isActive: boolean | null) {
+        this._updateFilterAndReload(() => {
+            this.isActiveFilter = isActive;
+        });
+    }
+
+    changePageSize(pageSize: number) {
+        this._updateFilterAndReload(() => {
+            this.pageSize = pageSize;
+        });
+    }
+
+    changeSearchQuery(searchQuery: string) {
+        runInAction(() => {
+            this.searchQuery = searchQuery;
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+        });
+        this.debouncedLoadUsers();
+    }
+
+    changePage(pageNumber: number) {
+        runInAction(() => {
+            this.currentPage = pageNumber;
+        });
+        this.loadUsersList();
+    }
+
+    hasSearchOrFilters() {
+        if (this.searchQuery.trim() !== '') return true;
+        if (this.isActiveFilter !== null) return true;
+        if (this.rolesFilter.size > 0) return true;
+        return false;
+    }
+    //endregion
+
+
+    //region Data Loading
     async loadInitData() {
         try {
             runInAction(() => {
                 this.initLoadStatus = DataState.loading();
             });
+
             const rolesRes = (await lookupRoles({
                 searchQuery: null,
                 isActive: null,
@@ -159,13 +180,16 @@ export class StaffListStore {
             runInAction(() => {
                 this.roles = rolesRes;
                 this.initLoadStatus = DataState.data(undefined);
+
+                // Pre-filter if on Doctors page
                 if (this.isDoctorsListPage) {
-                    this.filterSelectedRoles = new Set(rolesRes.map(r => r.roleId));
+                    this.rolesFilter = new Set(rolesRes.map(r => r.roleId));
                 }
             });
         }
         catch (error) {
-            const appError = AppError.fromAny(error);
+            logger.error("Error loading staff list init data:", error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.initLoadStatus = DataState.error(appError);
             });
@@ -177,13 +201,13 @@ export class StaffListStore {
             runInAction(() => {
                 this.staffListState = DataState.loading();
             });
-            const req: QueryStaffReq = {
+            const req: QueryStaffReq = QueryStaffsReqSchema.parse({
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
-                isActive: this.filterIsActive,
-                roleIds: this.filterSelectedRoles.size > 0 ? Array.from(this.filterSelectedRoles) : null,
-            };
+                isActive: this.isActiveFilter,
+                roleIds: this.rolesFilter.size > 0 ? Array.from(this.rolesFilter) : null,
+            });
             const res = (await queryStaff(req)).getOrThrow();
             runInAction(() => {
                 this.staffListState = DataState.data(res);
@@ -191,7 +215,7 @@ export class StaffListStore {
         }
         catch (error) {
             logger.error("Error loading users list:", error);
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.staffListState = DataState.error(appError);
             });
@@ -202,42 +226,40 @@ export class StaffListStore {
         runInAction(() => {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.searchQuery = '';
-            this.filterIsActive = true;
-            this.filterSelectedRoles.clear();
+            this.isActiveFilter = true;
+            if (this.isDoctorsListPage) {
+                this.rolesFilter = new Set(this.roles.map(r => r.roleId));
+            }
+            else {
+                this.rolesFilter.clear();
+            }
         });
         this.loadUsersList();
     }
+    //endregion
 
-
-    navigateToStaffDetails(id: number): void {
-        this.navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: id.toString() }));
+    //region User Operations
+    navigateToStaffDetails(staffId: string): void {
+        this.navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: staffId }));
     }
 
-
-    openDeactivateModal({ staffItem }: { staffItem: StaffListItem; }) {
+    setDeactivateModalStaffMember(staffItem: StaffListItem | null) {
         runInAction(() => {
             this.deactivatingStaffMember = staffItem;
         });
     }
 
-    closeDeactivateModal() {
-        runInAction(() => {
-            this.deactivatingStaffMember = null;
-        });
-    }
-
-    async deactivateStaffMember(id: StaffId, reason: string): Promise<ResEither<AppError, void>> {
+    async deactivateStaffMember(staffId: string, reason: string): Promise<ResEither<AppError, void>> {
         try {
-            const res = await deactivateStaffById({
-                id: id,
-                isActive: false,
-                inactivatedReason: reason,
-            });
+            await deactivateStaffById({ staffId: staffId, reason: reason });
             return ResEither.data(undefined);
         }
         catch (error) {
+            logger.error("Error deactivating staff member:", error);
             const appError = toAppError(error);
             return ResEither.error(appError);
         }
     }
+    //endregion
 }
+//endregion
