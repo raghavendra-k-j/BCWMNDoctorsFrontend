@@ -1,4 +1,4 @@
-import { CAMERA_STATE_PREFERENCE_KEY, MICROPHONE_STATE_PREFERENCE_KEY, FIRST_TIME_PERMISSION_MODAL_SHOWN_KEY } from "../constants";
+import { CAMERA_STATE_PREFERENCE_KEY, MICROPHONE_STATE_PREFERENCE_KEY } from "../constants";
 
 export function saveCameraPref(enabled: boolean) {
     saveBooleanPref(CAMERA_STATE_PREFERENCE_KEY, enabled);
@@ -14,14 +14,6 @@ export function getMicPref(): boolean {
 
 export function saveMicPref(enabled: boolean) {
     saveBooleanPref(MICROPHONE_STATE_PREFERENCE_KEY, enabled);
-}
-
-export function getFirstTimePermissionModalShown(): boolean {
-    return getBooleanPref(FIRST_TIME_PERMISSION_MODAL_SHOWN_KEY, false);
-}
-
-export function setFirstTimePermissionModalShown(shown: boolean) {
-    saveBooleanPref(FIRST_TIME_PERMISSION_MODAL_SHOWN_KEY, shown);
 }
 
 //#region Private Helpers

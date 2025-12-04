@@ -1,4 +1,4 @@
-import type { AttendeeRole } from "@/domain/appt/models/meeting-details";
+import type { AttendeeRole, MeetingToken } from "@/domain/appt/models/meeting-details";
 
 export enum CallPhase {
     PRE_CALL, CALL_ROOM
@@ -15,5 +15,10 @@ export type LocalParticipant = {
 }
 
 export enum ActivePermissionModal {
-    CAMERA, MICROPHONE, CAMERA_MICROPHONE
+    CAMERA_DENIED, MICROPHONE_DENIED, CAMERA_MICROPHONE
+}
+
+export type CallRoomParams = {
+    localParticipant: LocalParticipant;
+    meetingToken: MeetingToken;
 }

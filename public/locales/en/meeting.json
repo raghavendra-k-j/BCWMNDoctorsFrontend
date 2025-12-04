@@ -1,28 +1,20 @@
 {
-    
-
-    "media_permission_modal_camera_title": "Allow Camera",
-    "media_permission_modal_camera_description": "Allow camera so others can see you.",
-    "media_permission_modal_btn_allow_camera": "Allow Camera",
     "media_permission_modal_camera_blocked_title": "Camera permission blocked",
-    "media_permission_modal_camera_blocked_description": "Camera access is blocked in your browser. Please enable the camera in your browser's site settings to share video.",
-
-    "media_permission_modal_mic_title": "Allow Microphone",
-    "media_permission_modal_mic_description": "Allow microphone so others can hear you.",
-    "media_permission_modal_btn_allow_mic": "Allow Microphone",
+    "media_permission_modal_camera_blocked_description": "Camera access is blocked in your browser. Click the button below for instructions on how to enable camera access.",
     "media_permission_modal_mic_blocked_title": "Microphone permission blocked",
-    "media_permission_modal_mic_blocked_description": "Microphone access is blocked in your browser. Please enable the microphone in your browser's site settings to speak during calls.",
+    "media_permission_modal_mic_blocked_description": "Microphone access is blocked in your browser. Click the button below for instructions on how to enable microphone access.",
 
     "media_permission_modal_title": "Allow Camera and Microphone",
     "media_permission_modal_description": "We need your camera and microphone for this video call so you can see and talk to each other.",
     "media_permission_modal_btn_allow": "Allow Camera & Microphone",
-
     "media_permission_modal_blocked_title": "Camera & Microphone blocked",
     "media_permission_modal_blocked_description": "Camera and microphone access are blocked. Please enable camera and microphone in your browser's site settings to use audio and video.",
-    "media_permission_modal_btn_open_browser_settings": "Open Browser Settings",
+    "media_permission_modal_btn_open_browser_settings": "View Help",
 
     "meeting_details_loader_msg": "Loading meeting details...",
     "zone_init_loader_msg": "Initializing meeting zone...",
+    "joining_loader_msg": "Joining...",
+
 
     "meeting_cancelled_title": "Appointment Cancelled",
     "meeting_cancelled_description": "This appointment has been cancelled. If this is a mistake, please contact support.",

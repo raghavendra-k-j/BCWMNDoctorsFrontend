@@ -12,7 +12,6 @@ export async function getMicrophonePermissionState(): Promise<PermissionState> {
 
 export async function requestCameraPermission(): Promise<PermissionState> {
     let stream: MediaStream | null = null;
-
     try {
         stream = await navigator.mediaDevices.getUserMedia({ video: true });
         return await getCameraPermissionState();

@@ -10,7 +10,7 @@ import { MeetingButton } from "./components/button";
 import { MeetingErrorView } from "./components/error-view";
 import { MeetingCenteredFallback } from "./components/page-components";
 import { MeetingContext, useMeetingStore } from "./context";
-import { CallPhase } from "./models";
+import { CallPhase, type CallRoomParams } from "./models";
 import { PostCallView } from "./post-call/view";
 import { PreCallView } from "./pre-call/view";
 import { MeetingStore } from "./store";
@@ -173,7 +173,11 @@ function MeetingConfirmedView() {
                     case CallPhase.PRE_CALL:
                         return (<PreCallView />);
                     case CallPhase.CALL_ROOM:
-                        return (<CallRoomView />);
+                        const callParams: CallRoomParams = meetingZone.callRoomParams!;
+                        return (<CallRoomView
+                            localParticipant={callParams.localParticipant}
+                            meetingToken={callParams.meetingToken}
+                        />);
                     default:
                         return null;
                 }

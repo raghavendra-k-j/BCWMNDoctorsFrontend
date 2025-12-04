@@ -27,4 +27,27 @@
     --meeting-action-btn-destructive-soft-bg-hover: #991b1b;
     --meeting-action-btn-destructive-soft-text: #ffffff;
     --meeting-action-btn-destructive-soft-border: #991b1b;
+
+    --call-room-bg: var(--color-zinc-950);
+    --call-room-surface: var(--color-zinc-950);
+
+
+    --call-room-text-default: #ffffff;
+    --call-room-text-secondary: #ffffff;
+}
+
+.call-room-bg {
+    background-color: var(--call-room-bg);
+}
+
+.call-room-surface {
+    background-color: var(--call-room-surface);
+}
+
+.call-room-text-default {
+    color: var(--call-room-text-default);
+}
+
+.call-room-text-secondary {
+    color: var(--call-room-text-secondary);
 }

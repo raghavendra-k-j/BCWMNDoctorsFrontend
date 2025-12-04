@@ -1,11 +1,15 @@
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { generateMeetingToken } from "@/domain/appt/services/meeting-service";
 import { meetingNamespace } from "@/i18n/namespaces";
+import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import { saveCameraPref } from "../core/local-prefs";
+import type { LocalParticipant } from "../models";
 import type { MeetingStore } from "../store";
 import { validateGuestName } from "../ui-utils";
-import { DataState } from "@/ui/utils/data-state";
 import type { MeetingZoneStore } from "../zone-store";
 
 
@@ -35,6 +39,8 @@ export class PreCallStore {
     isCameraOn: boolean = false;
     cameraToggleState: DataState<void> = DataState.init();
     micToggleState: DataState<void> = DataState.init();
+    prepareJoinState: DataState<void> = DataState.init();
+
 
     constructor({ meetingStore, meetingZone }: { meetingStore: MeetingStore; meetingZone: MeetingZoneStore; }) {
         this.meetingStore = meetingStore;
@@ -49,6 +55,7 @@ export class PreCallStore {
             isCameraOn: observable.ref,
             cameraToggleState: observable.ref,
             micToggleState: observable.ref,
+            prepareJoinState: observable.ref,
         });
     }
 
@@ -68,6 +75,7 @@ export class PreCallStore {
         logger.debug("Starting device check...");
     }
 
+    //#region Validate Join Meeting
     validateJoinMeeting(): boolean {
         const localParticipant = this.meetingStore.optLocalParticipant;
         if (localParticipant) {
@@ -83,52 +91,105 @@ export class PreCallStore {
         }
         return false;
     }
+    //#endregion
 
 
-
-
-
-    joinMeeting(): void {
+    //#region Join Meeting
+    async joinMeeting(): Promise<void> {
         if (!this.validateJoinMeeting()) {
             logger.debug("Join meeting validation failed.");
             return;
         }
-    }
+        logger.debug("Joining meeting...");
 
+        // Generate meeting token
+        const meetingToken = await this.generateMeetingToken();
+        if (!meetingToken) {
+            return;
+        }
+
+        const meetingDetails = this.meetingStore.meetingDetails;
+        let localParticipant: LocalParticipant;
+        const existingParticipant = this.meetingStore.optLocalParticipant;
+        if (existingParticipant) {
+            localParticipant = existingParticipant;
+        }
+        else {
+            localParticipant = {
+                id: this.meetingStore._guestParticipantLocalId!,
+                name: this.guestName,
+                role: meetingDetails.attendeeRole,
+                profilePictureUrl: null,
+            };
+        }
+
+        runInAction(() => {
+            this.prepareJoinState = DataState.data(undefined);
+            this.meetingZone.enterCallRoom({
+                localParticipant: localParticipant,
+                meetingToken: meetingToken,
+            });
+        });
+    }
+    //#endregion
+
+    //#region Generate Meeting Token
+    private async generateMeetingToken() {
+        try {
+            logger.debug("Generating meeting token...");
+            runInAction(() => {
+                this.prepareJoinState = DataState.loading();
+            });
+            const meetingToken = (await generateMeetingToken(this.meetingStore.meetingLink)).getOrThrow();
+            runInAction(() => {
+                this.prepareJoinState = DataState.data(undefined);
+            });
+            logger.debug("Meeting token generated successfully.");
+            return meetingToken;
+        }
+        catch (error) {
+            logger.error("Failed to generate meeting token:", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.prepareJoinState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
+
+    //#region Toggle Settings
     toggleSettings(): void {
         runInAction(() => {
             this.isSettingsOpen = !this.isSettingsOpen;
         });
     }
+    //#endregion
 
+
+    //#region Toggle Camera
     async toggleCamera() {
-        if(!this.meetingZone.isCameraPermissionGranted) {
-            // Request camera permission
-            await this.meetingZone.showCameraPermissionModal();
-            if(!this.meetingZone.isCameraPermissionGranted) {
-                // Permission still not granted
-                return;
-            }
+        if (!await this.meetingZone.shouldContinueCameraToggle()) {
+            return;
         }
-
         runInAction(() => {
             this.isCameraOn = !this.isCameraOn;
         });
+        saveCameraPref(this.isCameraOn);
     }
+    //#endregion
 
+
+    //#region Toggle Microphone
     async toggleMic(): Promise<void> {
-        if(!this.meetingZone.isMicrophonePermissionGranted) {
-            // Request microphone permission
-            await this.meetingZone.showMicPermissionModal();
-            if(!this.meetingZone.isMicrophonePermissionGranted) {
-                // Permission still not granted
-                return;
-            }
+        if (!await this.meetingZone.shouldContinueMicrophoneToggle()) {
+            return;
         }
-
         runInAction(() => {
             this.isMicOn = !this.isMicOn;
         });
+        saveCameraPref(this.isCameraOn);
     }
+    //#endregion
 
 }

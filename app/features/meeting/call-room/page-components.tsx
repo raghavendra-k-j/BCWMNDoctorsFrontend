@@ -1,0 +1,29 @@
+import { cn } from "@/ui/utils/cn";
+import { Slot } from "@radix-ui/react-slot";
+
+export function CallRoomRoot({children}: {children: React.ReactNode}) {
+    return (<div className="call-room-bg flex-1 h-full overflow-y-hidden call-room-text-default">
+        {children}
+    </div>);
+}
+
+export function CallRoomScrollablePageContent({ children, asChild = false, className }: { children: React.ReactNode; asChild?: boolean; className?: string }) {
+    const Comp = asChild ? Slot : "main";
+    return (
+        <CallRoomRoot>
+            <Comp className={cn("flex-1 h-full overflow-y-auto", className)}>
+                {children}
+            </Comp>
+        </CallRoomRoot>
+    );
+}
+
+export function CallRoomCenteredFallback({ children, innerClassName }: { children: React.ReactNode; innerClassName?: string }) {
+    return (
+        <CallRoomRoot>
+            <div className={cn("flex flex-col justify-center items-center h-full p-6", innerClassName)}>
+                {children}
+            </div>
+        </CallRoomRoot>
+    );
+}

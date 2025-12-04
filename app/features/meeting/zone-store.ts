@@ -6,9 +6,8 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { MediaDeviceInfo } from "./core/modals";
 import { getCameraPermissionState, getMicrophonePermissionState, requestCameraMicrophonePermission, requestCameraPermission, requestMicrophonePermission } from "./core/permission-utils";
-import { getFirstTimePermissionModalShown, setFirstTimePermissionModalShown } from "./core/local-prefs";
-import { ActivePermissionModal, CallPhase } from "./models";
-
+import { ActivePermissionModal, CallPhase, type CallRoomParams } from "./models";
+import type { MeetingToken } from "@/domain/appt/models/meeting-details";
 
 export const MeetingZoneContext = createContext<MeetingZoneStore | null>(null);
 export const useMeetingZone = () => {
@@ -37,7 +36,10 @@ export class MeetingZoneStore {
     _selectedMicrophoneId: string | null = null;
     _selectedSpeakerId: string | null = null;
     _selectedCameraId: string | null = null;
+
     activePermissionModal: ActivePermissionModal | null = null;
+
+    callRoomParams: CallRoomParams | null = null;
     //#endregion
 
     initState: DataState<void> = DataState.init();
@@ -57,6 +59,7 @@ export class MeetingZoneStore {
             _selectedMicrophoneId: observable,
             _selectedSpeakerId: observable,
             _selectedCameraId: observable,
+
             activePermissionModal: observable.ref,
 
             initState: observable.ref,
@@ -83,9 +86,69 @@ export class MeetingZoneStore {
     get isCameraMicrophonePermissionGranted(): boolean {
         return this.isCameraPermissionGranted && this.isMicrophonePermissionGranted;
     }
+
+    get isCameraAndMicrophonePermissionDenied(): boolean {
+        return this._cameraPermissionState === "denied" && this._microphonePermissionState === "denied";
+    }
     //#endregion
 
-    //#region Private Helpers
+    //#region Initialization
+    async initialize() {
+        try {
+            runInAction(() => {
+                this.initState = DataState.loading();
+            });
+            await this.syncPermissionStates();
+            runInAction(() => {
+                this.initState = DataState.data(undefined);
+            });
+            this.maybeShowPermissionModal();
+        }
+        catch (error) {
+            logger.error("Error initialization meeting zone", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.initState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
+    //#region Permisson Modal Management
+    public closePermissionModal() {
+        runInAction(() => {
+            this.activePermissionModal = null;
+        });
+    }
+
+    public showPermissionModal(type: 'camera_denied' | 'microphone_denied' | 'camera_microphone') {
+        runInAction(() => {
+            switch (type) {
+                case 'camera_denied':
+                    this.activePermissionModal = ActivePermissionModal.CAMERA_DENIED;
+                    break;
+                case 'microphone_denied':
+                    this.activePermissionModal = ActivePermissionModal.MICROPHONE_DENIED;
+                    break;
+                case 'camera_microphone':
+                    this.activePermissionModal = ActivePermissionModal.CAMERA_MICROPHONE;
+                    break;
+            }
+        });
+    }
+
+    private maybeShowPermissionModal() {
+        if (this.cameraPermissionState === 'prompt' && this.microphonePermissionState === 'prompt') {
+            // If both are prompt, show the modal
+            this.showPermissionModal('camera_microphone');
+        }
+    }
+
+    //#endregion
+
+
+
+    //#region Permission State Management
     private updatePermissionStates(camera?: PermissionState, microphone?: PermissionState) {
         runInAction(() => {
             if (camera !== undefined) {
@@ -97,57 +160,6 @@ export class MeetingZoneStore {
         });
     }
 
-    private closePermissionModal() {
-        runInAction(() => {
-            this.activePermissionModal = null;
-        });
-    }
-
-    private async handlePermissionModal(
-        type: 'camera' | 'microphone',
-        getCurrentState: () => Promise<PermissionState>,
-        modalType: ActivePermissionModal
-    ) {
-        const currentState = await getCurrentState();
-        if (currentState === 'granted') {
-            this.updatePermissionStates(
-                type === 'camera' ? currentState : undefined,
-                type === 'microphone' ? currentState : undefined
-            );
-            return;
-        }
-
-        if (currentState === 'denied' || currentState === 'prompt') {
-            runInAction(() => {
-                this.activePermissionModal = modalType;
-            });
-        }
-    }
-    //#endregion
-
-    //#region Initialization
-    async initialize() {
-        try {
-            runInAction(() => {
-                this.initState = DataState.loading();
-            });
-            const cameraPermission = await getCameraPermissionState();
-            const microphonePermission = await getMicrophonePermissionState();
-            this.updatePermissionStates(cameraPermission, microphonePermission);
-            runInAction(() => {
-                this.initState = DataState.data(undefined);
-            });
-            this.maybeShowFirstTimePermissionModal(cameraPermission, microphonePermission);
-        }
-        catch (error) {
-            logger.error("Error initialization meeting zone", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.initState = DataState.error(appError);
-            });
-        }
-    }
-
     async syncPermissionStates() {
         const [camera, microphone] = await Promise.all([
             getCameraPermissionState(),
@@ -155,65 +167,94 @@ export class MeetingZoneStore {
         ]);
         this.updatePermissionStates(camera, microphone);
     }
-    
-    private async maybeShowFirstTimePermissionModal(cameraPermission: PermissionState, microphonePermission: PermissionState) {
-        if (getFirstTimePermissionModalShown()) return;
-        if (cameraPermission !== 'granted' || microphonePermission !== 'granted') {
-            // either camera or microphone or both are not granted
-            runInAction(() => {
-                if (cameraPermission !== 'granted' && microphonePermission !== 'granted') {
-                    // both are not granted
-                    this.activePermissionModal = ActivePermissionModal.CAMERA_MICROPHONE;
-                }
-                else if (cameraPermission !== 'granted') {
-                    // camera is not granted
-                    this.activePermissionModal = ActivePermissionModal.CAMERA;
-                }
-                else if (microphonePermission !== 'granted') {
-                    // microphone is not granted
-                    this.activePermissionModal = ActivePermissionModal.MICROPHONE;
-                }
-            });
-            setFirstTimePermissionModalShown(true);
+    //#endregion
+
+
+    public async shouldContinueCameraToggle(): Promise<boolean> {
+        if (!this.isCameraPermissionGranted) {
+            return await this.requestCameraPermission();
         }
+        return true;
+    }
+
+    public async shouldContinueMicrophoneToggle(): Promise<boolean> {
+        if (!this.isMicrophonePermissionGranted) {
+            return await this.requestMicrophonePermission();
+        }
+        return true;
+    }
+
+
+
+    //#region Permission Request Methods
+    async requestCameraPermission(): Promise<boolean> {
+        return this.requestPermission({
+            permissionType: 'camera',
+            deniedModalType: 'camera_denied',
+            currentState: this.cameraPermissionState,
+            requestFn: requestCameraPermission,
+            updateFn: (state) => this.updatePermissionStates(state, undefined)
+        });
+    }
+
+    async requestMicrophonePermission(): Promise<boolean> {
+        return this.requestPermission({
+            permissionType: 'microphone',
+            deniedModalType: 'microphone_denied',
+            currentState: this.microphonePermissionState,
+            requestFn: requestMicrophonePermission,
+            updateFn: (state) => this.updatePermissionStates(undefined, state)
+        });
+    }
+
+    private async requestPermission(options: {
+        permissionType: 'camera' | 'microphone';
+        deniedModalType: 'camera_denied' | 'microphone_denied';
+        currentState: string;
+        requestFn: () => Promise<PermissionState>;
+        updateFn: (state: PermissionState) => void;
+    }): Promise<boolean> {
+        this.syncPermissionStates();
+        if (options.currentState === 'granted') {
+            return true;
+        }
+        if (options.currentState === 'denied') {
+            this.showPermissionModal(options.deniedModalType);
+            return false;
+        }
+        const newState = await options.requestFn();
+        options.updateFn(newState);
+        if (newState === 'denied') {
+            this.showPermissionModal(options.deniedModalType);
+            return false;
+        }
+        return newState === 'granted';
     }
     //#endregion
 
-    //#region Permission Modals
-    async showCameraPermissionModal() {
-        await this.handlePermissionModal(
-            'camera',
-            getCameraPermissionState,
-            ActivePermissionModal.CAMERA
-        );
-    }
-
-    async showMicPermissionModal() {
-        await this.handlePermissionModal(
-            'microphone',
-            getMicrophonePermissionState,
-            ActivePermissionModal.MICROPHONE
-        );
-    }
-    //#endregion
-
-    //#region Permission Handlers
-    async allowMicrophonePermission() {
-        const state = await requestMicrophonePermission();
-        this.updatePermissionStates(undefined, state);
+    async requestCameraAndMicPermission(): Promise<{ camera: boolean; microphone: boolean }> {
         this.closePermissionModal();
-    }
-
-    async allowCameraPermission() {
-        const state = await requestCameraPermission();
-        this.updatePermissionStates(state, undefined);
-        this.closePermissionModal();
-    }
-
-    async allowCameraAndMicPermission() {
+        this.syncPermissionStates();
+        if (this.isCameraMicrophonePermissionGranted) {
+            return { camera: true, microphone: true };
+        }
         const { camera, microphone } = await requestCameraMicrophonePermission();
         this.updatePermissionStates(camera, microphone);
-        this.closePermissionModal();
+        return { camera: camera === 'granted', microphone: microphone === 'granted' };
     }
     //#endregion
+
+
+    redirectToBrowserSettingsHelp() {
+        window.open("https://support.google.com/chrome/answer/2693767?hl=en", "_blank");
+    }
+
+
+    enterCallRoom(callRoomParams: CallRoomParams): void {
+        runInAction(() => {
+            this.callRoomParams = callRoomParams;
+            this.callPhase = CallPhase.CALL_ROOM;
+        });
+    }
+
 }

@@ -239,14 +239,17 @@ function MeetingActionButtons({
         <div className={cn("gap-3 px-6 py-4", className)}>
 
             {/* Join Meeting */}
-            <MeetingButton
-                onClick={() => preCallStore.joinMeeting()}
-                size="lg"
-                className={cn("shadow-3xl font-bold", joinClassName)}
-            >
-                <Video className="size-5" />
-                {t("join_meeting_btn")}
-            </MeetingButton>
+            <Observer>
+                {() => (<MeetingButton
+                    onClick={() => preCallStore.joinMeeting()}
+                    size="lg"
+                    className={cn("shadow-3xl font-bold", joinClassName)}
+                    loading={preCallStore.prepareJoinState.isLoading}
+                >
+                    <Video className="size-5" />
+                    {t("join_meeting_btn")}
+                </MeetingButton>)}
+            </Observer>
 
             {/* Test Call Setup */}
             <MeetingButton
