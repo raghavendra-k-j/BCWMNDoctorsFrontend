@@ -4,16 +4,16 @@ import { AttendeeRole, type MeetingToken } from "@/domain/appt/models/meeting-de
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { MeetingClient } from "../core";
+import type { MeetingClient } from "../core";
 import { getCameraPref, getMicPref, saveCameraPref, saveMicPref } from "../core/local-prefs";
 import { type MeetingParticipant } from "../core/modals";
 import { MediaDeviceState, type LocalParticipant } from "../models";
 import { MeetingStore } from "../store";
 import { MeetingZoneStore } from "../zone-store";
+import { MeetingEventsManager } from "./events-manager";
 import { MiniPlayerStore } from "./mini-player-store";
 import { OpenedCallPanel } from "./models";
 import { ParticipantManageStore } from "./participants-manage-store";
-import { MeetingEventsManager } from "./events-manager";
 import { SpotlightStore } from "./spotlight-store";
 
 //#region Context and Hook

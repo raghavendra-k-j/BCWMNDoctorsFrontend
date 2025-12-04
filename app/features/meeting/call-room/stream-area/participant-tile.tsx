@@ -17,8 +17,8 @@ export function ParticipantPlaceholder({ participant }: {
                 id={participant.id.toString()}
                 name={participant.name}
                 imageUrl={undefined}
-                className="size-16 md:size-20 lg:size-24"
-                textSizeClass="text-2xl md:text-3xl lg:text-4xl"
+                className="size-10 sm:size-14 md:size-16 lg:size-20 xl:size-24"
+                textSizeClass="text-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl"
             />
         </div>
     );
@@ -33,8 +33,8 @@ function ReconnectingOverlay({ participant }: { participant: MeetingParticipant 
                 id={participant.id.toString()}
                 name={participant.name}
                 imageUrl={undefined}
-                className="size-16 md:size-20 lg:size-24 opacity-50"
-                textSizeClass="text-2xl md:text-3xl lg:text-4xl"
+                className="size-10 sm:size-14 md:size-16 lg:size-20 xl:size-24 opacity-50"
+                textSizeClass="text-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl"
             />
         </div>
     );
@@ -63,8 +63,8 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
 
                 return (
                     <div className={cn(
-                        "relative call-room-surface rounded-xl overflow-hidden transition-all duration-200",
-                        isActiveSpeaker && !isInFailover && "ring-2 ring-(--meeting-active-speaker-ring-color)",
+                        "relative call-room-surface rounded-lg md:rounded-xl overflow-hidden transition-all duration-300",
+                        isActiveSpeaker && !isInFailover && "active-speaker-highlight",
                         className
                     )}>
                         {/* Video, Placeholder, or Reconnecting state */}
@@ -77,31 +77,31 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                         )}
 
                         {/* Bottom overlay with name and mic status */}
-                        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-2 pt-6">
-                            <div className="flex items-center gap-1.5">
+                        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-1.5 pt-4 md:p-2 md:pt-6">
+                            <div className="flex items-center gap-1 md:gap-1.5">
                                 {/* Mic Status Icon */}
                                 <span className={cn(
-                                    "p-1 rounded-md shrink-0",
+                                    "p-0.5 md:p-1 rounded-md shrink-0",
                                     participant.isMicOn
                                         ? "bg-white/20 text-white"
                                         : "bg-red-500 text-white"
                                 )}>
                                     {participant.isMicOn ? (
-                                        <Mic className="size-3" />
+                                        <Mic className="size-2.5 md:size-3" />
                                     ) : (
-                                        <MicOff className="size-3" />
+                                        <MicOff className="size-2.5 md:size-3" />
                                     )}
                                 </span>
                                 {/* Name Badge */}
-                                <span className="text-white text-xs font-medium truncate">
+                                <span className="text-white text-[10px] md:text-xs font-medium truncate">
                                     {participant.name}
                                 </span>
                             </div>
                         </div>
 
-                        {/* Pin Button - Top Right (always visible) */}
+                        {/* Pin Button - Top Right */}
                         {showPinButton && (
-                            <div className="absolute top-2 right-2">
+                            <div className="absolute top-1.5 right-1.5 md:top-2 md:right-2">
                                 <PinButton
                                     isPinned={isPinned}
                                     onClick={() => spotlightStore.togglePinUser(participant.id)}
@@ -111,10 +111,10 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
 
                         {/* Reconnecting indicator - top left */}
                         {isInFailover && (
-                            <div className="absolute top-2 left-2">
-                                <span className="bg-yellow-500 text-black text-xs px-2 py-0.5 rounded-md font-medium flex items-center gap-1">
-                                    <Loader2 className="size-3 animate-spin" />
-                                    Reconnecting
+                            <div className="absolute top-1.5 left-1.5 md:top-2 md:left-2">
+                                <span className="bg-yellow-500 text-black text-[10px] md:text-xs px-1.5 md:px-2 py-0.5 rounded-md font-medium flex items-center gap-1">
+                                    <Loader2 className="size-2.5 md:size-3 animate-spin" />
+                                    <span className="hidden sm:inline">Reconnecting</span>
                                 </span>
                             </div>
                         )}

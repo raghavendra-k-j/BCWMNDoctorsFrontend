@@ -74,3 +74,59 @@ video-player-container.remote-screen-share-container {
     width: 100% !important;
     height: 100% !important;
 }
+
+/* Active Speaker Animated Border Effect */
+.active-speaker-highlight {
+    position: relative;
+}
+
+.active-speaker-highlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 3px;
+    background: linear-gradient(
+        90deg,
+        var(--meeting-active-speaker-ring-color),
+        color-mix(in srgb, var(--meeting-active-speaker-ring-color) 60%, white),
+        var(--meeting-active-speaker-ring-color)
+    );
+    background-size: 200% 100%;
+    animation: active-speaker-border-flow 2s linear infinite;
+    -webkit-mask: 
+        linear-gradient(#fff 0 0) content-box, 
+        linear-gradient(#fff 0 0);
+    mask: 
+        linear-gradient(#fff 0 0) content-box, 
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 10;
+}
+
+@keyframes active-speaker-border-flow {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 200% 50%;
+    }
+}
+
+/* Spotlight active speaker transition */
+@keyframes spotlight-speaker-enter {
+    0% {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.spotlight-speaker-enter {
+    animation: spotlight-speaker-enter 0.25s ease-out forwards;
+}

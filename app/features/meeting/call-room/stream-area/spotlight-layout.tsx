@@ -9,16 +9,19 @@ import { ScreenShareSpotlight } from "./screen-share-spotlight";
 
 //#region Spotlight Layout
 /**
- * Layout with a main spotlight area and a sidebar for other participants
+ * Layout with a main spotlight area and a sidebar/bottom bar for other participants.
+ * Responsive design:
+ * - Mobile: Vertical layout with spotlight on top, horizontal scrolling participants at bottom
+ * - Tablet/Desktop: Horizontal layout with spotlight on left, vertical scrolling sidebar on right
  */
 export function SpotlightLayout({ callRoomStore, participants }: {
     callRoomStore: CallRoomStore;
     participants: MeetingParticipant[];
 }) {
     return (
-        <div className="flex flex-1 h-full gap-3 p-4">
+        <div className="flex flex-col md:flex-row flex-1 h-full gap-2 md:gap-3 p-2 md:p-4">
             {/* Main Spotlight Area */}
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-h-0 md:min-w-0">
                 <Observer>
                     {() => {
                         const spotlightStore = callRoomStore.spotlightStore;
@@ -50,7 +53,7 @@ export function SpotlightLayout({ callRoomStore, participants }: {
                 </Observer>
             </div>
 
-            {/* Sidebar with participant thumbnails (excluding pinned user) */}
+            {/* Participants bar - horizontal on mobile, vertical sidebar on desktop */}
             <Observer>
                 {() => {
                     const spotlightStore = callRoomStore.spotlightStore;
@@ -62,14 +65,33 @@ export function SpotlightLayout({ callRoomStore, participants }: {
                         ? participants.filter(p => p.id !== pinnedUserId)
                         : participants;
 
+                    if (sidebarParticipants.length === 0) {
+                        return null;
+                    }
+
                     return (
-                        <div className="w-48 lg:w-56 flex flex-col gap-2 overflow-y-auto shrink-0">
+                        <div className="
+                            flex md:flex-col gap-2
+                            overflow-x-auto md:overflow-x-visible md:overflow-y-auto
+                            shrink-0
+                            h-24 sm:h-28 md:h-auto
+                            md:w-40 lg:w-48 xl:w-56
+                            pb-1 md:pb-0
+                        ">
                             {sidebarParticipants.map(participant => (
-                                <div key={participant.id} className="group aspect-video shrink-0">
+                                <div 
+                                    key={participant.id} 
+                                    className="
+                                        shrink-0
+                                        aspect-video
+                                        h-full md:h-auto md:w-full
+                                    "
+                                >
                                     <ParticipantTile
                                         participant={participant}
                                         callRoomStore={callRoomStore}
                                         quality={VideoQualityLevel.LOW}
+                                        showPinButton={true}
                                         className="w-full h-full"
                                     />
                                 </div>

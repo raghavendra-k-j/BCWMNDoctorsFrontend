@@ -1,3 +1,4 @@
+import { Observer } from "mobx-react-lite";
 import type { MeetingParticipant } from "../../core/modals";
 import { VideoQualityLevel } from "../../core/modals";
 import type { CallRoomStore } from "../store";
@@ -17,26 +18,34 @@ export function PinnedUserSpotlight({ callRoomStore, participant }: {
     const spotlightStore = callRoomStore.spotlightStore;
 
     return (
-        <SpotlightContainer>
-            {/* Video or Placeholder */}
-            {participant.isVideoOn ? (
-                <ParticipantVideo participant={participant} callRoomStore={callRoomStore} quality={VideoQualityLevel.HIGH} />
-            ) : (
-                <ParticipantPlaceholder participant={participant} />
-            )}
+        <Observer>
+            {() => {
+                const isActiveSpeaker = callRoomStore.isActiveSpeaker(participant.id);
 
-            {/* Bottom overlay with name */}
-            <SpotlightBottomOverlay>
-                <SpotlightNameBadge name={participant.name} />
-            </SpotlightBottomOverlay>
+                return (
+                    <SpotlightContainer isActiveSpeaker={isActiveSpeaker} className="spotlight-speaker-enter">
+                        {/* Video or Placeholder */}
+                        {participant.isVideoOn ? (
+                            <ParticipantVideo participant={participant} callRoomStore={callRoomStore} quality={VideoQualityLevel.HIGH} />
+                        ) : (
+                            <ParticipantPlaceholder participant={participant} />
+                        )}
 
-            {/* Unpin Button - Top Right (always visible) */}
-            <SpotlightTopRightAction>
-                <PinButton
-                    isPinned={true}
-                    onClick={() => spotlightStore.unpinUser()}
-                />
-            </SpotlightTopRightAction>
-        </SpotlightContainer>
+                        {/* Bottom overlay with name */}
+                        <SpotlightBottomOverlay>
+                            <SpotlightNameBadge name={participant.name} />
+                        </SpotlightBottomOverlay>
+
+                        {/* Unpin Button - Top Right (always visible) */}
+                        <SpotlightTopRightAction>
+                            <PinButton
+                                isPinned={true}
+                                onClick={() => spotlightStore.unpinUser()}
+                            />
+                        </SpotlightTopRightAction>
+                    </SpotlightContainer>
+                );
+            }}
+        </Observer>
     );
 }

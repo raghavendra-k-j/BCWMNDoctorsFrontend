@@ -8,11 +8,11 @@ import { useTranslation } from "react-i18next";
 import { MeetingButton } from "../components/button";
 import { MeetingErrorView } from "../components/error-view";
 import { useMeetingStore } from "../context";
-import { MeetingClient } from "../core";
+import { MockMeetingClient } from "../core";
 import type { CallRoomParams } from "../models";
 import { useMeetingZone } from "../zone-store";
-import { CallRoomMain } from "./room-main";
 import { CallRoomCenteredFallback, CallRoomScrollablePageContent } from "./page-components";
+import { CallRoomMain } from "./room-main";
 import { CallRoomContext, CallRoomStore, useCallRoomStore } from "./store";
 
 export function CallRoomView(callRoomParams: CallRoomParams) {
@@ -23,7 +23,7 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
         callRoomStoreRef.current = new CallRoomStore({
             localParticipant: callRoomParams.localParticipant,
             meetingToken: callRoomParams.meetingToken,
-            meetingClient: new MeetingClient(),
+            meetingClient: new MockMeetingClient(),
             meetingStore: meetingStore,
             meetingZone: meetingZone,
         });

@@ -4,16 +4,18 @@ import type { ReactNode } from "react";
 export interface SpotlightContainerProps {
     children: ReactNode;
     className?: string;
+    isActiveSpeaker?: boolean;
 }
 
 /**
  * Common container for spotlight views (pinned user, screen share).
  * Provides consistent styling with rounded corners, overflow handling, and background.
  */
-export function SpotlightContainer({ children, className }: SpotlightContainerProps) {
+export function SpotlightContainer({ children, className, isActiveSpeaker }: SpotlightContainerProps) {
     return (
         <div className={cn(
-            "relative w-full h-full call-room-surface rounded-xl overflow-hidden",
+            "relative w-full h-full call-room-surface rounded-lg md:rounded-xl overflow-hidden transition-all duration-300",
+            isActiveSpeaker && "active-speaker-highlight",
             className
         )}>
             {children}
@@ -33,7 +35,7 @@ export interface SpotlightBottomOverlayProps {
 export function SpotlightBottomOverlay({ children, className }: SpotlightBottomOverlayProps) {
     return (
         <div className={cn(
-            "absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-3 pt-8",
+            "absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-2 pt-6 md:p-3 md:pt-8",
             className
         )}>
             {children}
@@ -52,7 +54,7 @@ export interface SpotlightTopRightActionProps {
  */
 export function SpotlightTopRightAction({ children, className }: SpotlightTopRightActionProps) {
     return (
-        <div className={cn("absolute top-3 right-3", className)}>
+        <div className={cn("absolute top-2 right-2 md:top-3 md:right-3", className)}>
             {children}
         </div>
     );
@@ -68,7 +70,7 @@ export interface SpotlightNameBadgeProps {
  */
 export function SpotlightNameBadge({ name, className }: SpotlightNameBadgeProps) {
     return (
-        <span className={cn("text-white text-sm font-medium", className)}>
+        <span className={cn("text-white text-xs md:text-sm font-medium truncate", className)}>
             {name}
         </span>
     );
@@ -85,7 +87,7 @@ export interface SpotlightStatusBadgeProps {
 export function SpotlightStatusBadge({ children, className }: SpotlightStatusBadgeProps) {
     return (
         <span className={cn(
-            "bg-black/60 backdrop-blur-sm px-3 py-1.5 rounded-lg text-white text-sm font-medium",
+            "bg-black/60 backdrop-blur-sm px-2 py-1 md:px-3 md:py-1.5 rounded-lg text-white text-xs md:text-sm font-medium",
             className
         )}>
             {children}
