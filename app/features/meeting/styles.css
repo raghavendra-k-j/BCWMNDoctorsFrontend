@@ -1,0 +1,30 @@
+:root {
+    /* Action Button Commons */
+    --meeting-action-btn-focus-ring-color: var(--color-neutral-600);
+    --meeting-action-tooltip-bg: var(--color-neutral-900);
+    --meeting-action-tooltip-text: var(--color-neutral-100);
+
+    /* Default Action Button */
+    --meeting-action-btn-bg: #ffffff26;
+    --meeting-action-btn-bg-hover: #ffffff32;
+    --meeting-action-btn-text: #ffffff;
+    --meeting-action-btn-border: #ffffff0d;
+
+    /* Default Active Action Button */
+    --meeting-action-btn-active-bg: var(--color-primary-700);
+    --meeting-action-btn-active-bg-hover: var(--color-primary-800);
+    --meeting-action-btn-active-text: var(--color-on-primary);
+    --meeting-action-btn-active-border: var(--color-primary-700);
+
+    /* Destructive Control Button */
+    --meeting-action-btn-destructive-bg: var(--color-destructive-500);
+    --meeting-action-btn-destructive-bg-hover: var(--color-destructive-600);
+    --meeting-action-btn-destructive-text: var(--color-on-destructive);
+    --meeting-action-btn-destructive-border: var(--color-destructive-500);
+
+    /* Destructive Soft Control Button */
+    --meeting-action-btn-destructive-soft-bg: #7f1d1d;
+    --meeting-action-btn-destructive-soft-bg-hover: #991b1b;
+    --meeting-action-btn-destructive-soft-text: #ffffff;
+    --meeting-action-btn-destructive-soft-border: #991b1b;
+}

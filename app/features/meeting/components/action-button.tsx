@@ -4,17 +4,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { BadgeAlert, Loader } from "lucide-react";
 import React from "react";
 
-
-//#region Action Controls
-export const meetingActionControlVariants = cva(
-    "size-10 sm:size-12 flex outline-none items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-pointer border border-white/10 focus:ring-1 focus:ring-[var(--meeting-action-control-focus-ring)] hover:shadow-[0_0_15px_rgba(255,255,255,0.15)]",
+//#region Action Button Variants
+export const meetingActionButtonVariants = cva(
+    "size-10 sm:size-12 flex outline-none items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-pointer border focus:ring-1 focus:ring-[var(--meeting-action-btn-focus-ring-color)] hover:shadow-[0_0_15px_rgba(255,255,255,0.15)]",
     {
         variants: {
             variant: {
-                "default": "bg-[var(--meeting-action-control-bg)] text-[var(--meeting-action-control-text)] border-[var(--meeting-action-control-border)] hover:bg-[var(--meeting-action-control-bg-hover)]",
-                "active": "bg-[var(--meeting-action-control-active-bg)] text-[var(--meeting-action-control-active-text)] border-[var(--meeting-action-control-active-border)] hover:bg-[var(--meeting-action-control-active-bg-hover)]",
-                "danger-soft": "bg-[var(--meeting-action-control-danger-soft-bg)] text-[var(--meeting-action-control-danger-soft-text)] border-[var(--meeting-action-control-danger-soft-border)] hover:bg-[var(--meeting-action-control-danger-soft-bg-hover)]",
-                "danger": "bg-[var(--meeting-action-control-danger-bg)] text-[var(--meeting-action-control-danger-text)] border-[var(--meeting-action-control-danger-border)] hover:bg-[var(--meeting-action-control-danger-bg-hover)]"
+                "default": "bg-[var(--meeting-action-btn-bg)] text-[var(--meeting-action-btn-text)] border-[var(--meeting-action-btn-border)] hover:bg-[var(--meeting-action-btn-bg-hover)]",
+                "default-active": "bg-[var(--meeting-action-btn-active-bg)] text-[var(--meeting-action-btn-active-text)] border-[var(--meeting-action-btn-active-border)] hover:bg-[var(--meeting-action-btn-active-bg-hover)]",
+                "destructive-soft": "bg-[var(--meeting-action-btn-destructive-soft-bg)] text-[var(--meeting-action-btn-destructive-soft-text)] border-[var(--meeting-action-btn-destructive-soft-border)] hover:bg-[var(--meeting-action-btn-destructive-soft-bg-hover)]",
+                "destructive": "bg-[var(--meeting-action-btn-destructive-bg)] text-[var(--meeting-action-btn-destructive-text)] border-[var(--meeting-action-btn-destructive-border)] hover:bg-[var(--meeting-action-btn-destructive-bg-hover)]"
             },
         },
         defaultVariants: {
@@ -22,18 +21,20 @@ export const meetingActionControlVariants = cva(
         }
     }
 );
+//#endregion
 
-
-type MeetingActionControlProps = {
+//#region Action Button Props
+type MeetingActionButtonProps = {
     icon: React.ComponentType<{ className?: string }>;
     label: string;
     onClick?: (e: React.MouseEvent) => void;
     className?: string;
     isLoading?: boolean;
-} & VariantProps<typeof meetingActionControlVariants>;
+} & VariantProps<typeof meetingActionButtonVariants>;
+//#endregion
 
-
-export const MeetingActionControl = React.forwardRef<HTMLButtonElement, MeetingActionControlProps>(
+//#region Meeting Action Button Base
+export const MeetingActionButton = React.forwardRef<HTMLButtonElement, MeetingActionButtonProps>(
     ({ icon: Icon, label, onClick, variant, className, isLoading, ...props }, ref) => {
         return (
             <button
@@ -41,7 +42,7 @@ export const MeetingActionControl = React.forwardRef<HTMLButtonElement, MeetingA
                 type="button"
                 onClick={onClick}
                 aria-label={label}
-                className={cn(meetingActionControlVariants({ variant }), className)}
+                className={cn(meetingActionButtonVariants({ variant }), className)}
                 disabled={isLoading}
                 {...props}
             >
@@ -50,9 +51,10 @@ export const MeetingActionControl = React.forwardRef<HTMLButtonElement, MeetingA
         );
     }
 );
-MeetingActionControl.displayName = "MeetingActionControl";
+MeetingActionButton.displayName = "MeetingActionButton";
+//#endregion
 
-
+//#region Badge Components
 export function MeetingCountBadge({ count }: { count: number }) {
     if (count <= 0) return null;
     return (
@@ -64,7 +66,6 @@ export function MeetingCountBadge({ count }: { count: number }) {
     );
 }
 
-
 export function MeetingErrorBadge({ className }: { className?: string }) {
     return (
         <div className={cn("absolute cursor-pointer -top-0.75 -right-0.75 flex items-center justify-center size-5 rounded-full bg-[#fa7b17] text-white", className)}>
@@ -72,64 +73,21 @@ export function MeetingErrorBadge({ className }: { className?: string }) {
         </div>
     );
 }
+//#endregion
 
-
-export function MeetingAction(props: MeetingActionControlProps & { badge?: React.ReactNode }) {
+//#region Meeting Action (with Tooltip)
+export function MeetingAction(props: MeetingActionButtonProps & { badge?: React.ReactNode }) {
     return (
         <TooltipView
             trigger={
                 <div className="relative">
-                    <MeetingActionControl {...props} />
+                    <MeetingActionButton {...props} />
                     {props.badge}
                 </div>
             }
             content={props.label}
             contentProps={{ side: "top", sideOffset: 12 }}
         />
-    );
-}
-
-
-//#region Menu Items
-const meetingMenuItemVariants = cva(
-    "flex items-center gap-3 w-full px-3 py-2 rounded-[var(--meeting-menu-item-radius)] cursor-pointer text-sm font-medium transition-all duration-200",
-    {
-        variants: {
-            variant: {
-                "default": "text-[var(--meeting-menu-item-text)] hover:bg-[var(--meeting-menu-item-hover-bg)]",
-                "active": "bg-[var(--meeting-menu-item-active-bg)] text-[var(--meeting-menu-item-text)]",
-                "danger": "text-[var(--meeting-menu-item-danger-text)] hover:bg-[var(--meeting-menu-item-danger-hover-bg)]",
-            }
-        },
-        defaultVariants: {
-            variant: "default"
-        }
-    }
-);
-
-
-export type MeetingMenuItemProps = {
-    icon: React.ComponentType<{ className?: string }>;
-    label: string;
-    onClick: () => void;
-} & VariantProps<typeof meetingMenuItemVariants>;
-
-
-export function MeetingMenuItem({
-    icon: Icon,
-    label,
-    onClick,
-    variant
-}: MeetingMenuItemProps) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            className={meetingMenuItemVariants({ variant })}
-        >
-            <Icon className="size-5 shrink-0" />
-            <span className="flex-1 text-left">{label}</span>
-        </button>
     );
 }
 //#endregion

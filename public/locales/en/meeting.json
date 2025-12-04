@@ -1,57 +1,73 @@
 {
+    
+
+    "media_permission_modal_camera_title": "Allow Camera",
+    "media_permission_modal_camera_description": "Allow camera so others can see you.",
+    "media_permission_modal_btn_allow_camera": "Allow Camera",
+    "media_permission_modal_camera_blocked_title": "Camera permission blocked",
+    "media_permission_modal_camera_blocked_description": "Camera access is blocked in your browser. Please enable the camera in your browser's site settings to share video.",
+
+    "media_permission_modal_mic_title": "Allow Microphone",
+    "media_permission_modal_mic_description": "Allow microphone so others can hear you.",
+    "media_permission_modal_btn_allow_mic": "Allow Microphone",
+    "media_permission_modal_mic_blocked_title": "Microphone permission blocked",
+    "media_permission_modal_mic_blocked_description": "Microphone access is blocked in your browser. Please enable the microphone in your browser's site settings to speak during calls.",
+
     "media_permission_modal_title": "Allow Camera and Microphone",
     "media_permission_modal_description": "We need your camera and microphone for this video call so you can see and talk to each other.",
     "media_permission_modal_btn_allow": "Allow Camera & Microphone",
-    "media_permission_modal_mic_title": "Allow Microphone",
-    "media_permission_modal_mic_description": "Allow microphone so others can hear you.",
-    "media_permission_modal_camera_title": "Allow Camera",
-    "media_permission_modal_camera_description": "Allow camera so others can see you.",
+
+    "media_permission_modal_blocked_title": "Camera & Microphone blocked",
+    "media_permission_modal_blocked_description": "Camera and microphone access are blocked. Please enable camera and microphone in your browser's site settings to use audio and video.",
+    "media_permission_modal_btn_open_browser_settings": "Open Browser Settings",
+
     "meeting_details_loader_msg": "Loading meeting details...",
+    "zone_init_loader_msg": "Initializing meeting zone...",
+
     "meeting_cancelled_title": "Appointment Cancelled",
     "meeting_cancelled_description": "This appointment has been cancelled. If this is a mistake, please contact support.",
-    "meeting_not_found_title": "Meeting Not Found",
-    "meeting_not_found_description": "We couldn't find this meeting. Please check your link and try again.",
+    
     "meeting_unknown_state_title": "Something Went Wrong",
     "meeting_unknown_state_description": "Having trouble loading this meeting. Please refresh the page or try again later.",
     
-    "zone_init_loader_msg": "Initializing meeting zone...",
-    
     "join_meeting_btn": "Join Meeting",
     "test_call_setup_btn": "Test Call Setup",
-    "pre_session_appointment_time_label": "Appointment Time",
-    "participant_badge_doctor": "Doctor",
-    "participant_badge_patient": "Patient",
-    "participant_badge_co_host": "Co-Host",
-    "participant_badge_co_participant": "Co-Participant",
+
+    "guest_name_label": "Your Name",
+    "guest_name_placeholder": "Enter your name",
+    "guest_name_error_empty": "Name cannot be empty.",
+    "guest_name_error_too_short": "Name is too short.",
+    "guest_name_error_too_long": "Name is too long.",
+
+
+    "pre_call_appointment_datetime_label": "Appointment Time",
+
+    "attendee_role_doctor": "Doctor",
+    "attendee_role_patient": "Patient",
+    "attendee_role_co_host": "Co-Host",
+    "attendee_role_co_participant": "Co-Participant",
     "participant_badge_you": "You",
-    "you_are_joining_as": "You are joining as",
     
     "meeting_control_camera_permission_denied_tooltip": "Camera blocked",
-    "meeting_control_camera_permission_prompt_tooltip": "Turn on camera",
     "meeting_control_camera_stop_tooltip": "Turn off camera",
     "meeting_control_camera_start_tooltip": "Turn on camera",
-    "meeting_control_camera_unknown_permission_tooltip": "Camera not available",
     
     "meeting_control_mic_permission_denied_tooltip": "Microphone blocked",
-    "meeting_control_mic_permission_prompt_tooltip": "Turn on microphone",
     "meeting_control_mic_mute_tooltip": "Mute",
     "meeting_control_mic_unmute_tooltip": "Unmute",
-    "meeting_control_mic_unknown_permission_tooltip": "Microphone not available",
+    
+    "meeting_control_screen_share_stop_tooltip": "Stop Screen Share",
+    "meeting_control_screen_share_start_tooltip": "Start Screen Share",
+
+    "meeting_control_mini_player_enter_tooltip": "Enter Mini Player",
+    "meeting_control_mini_player_exit_tooltip": "Exit Mini Player",
     
     "meeting_control_settings_tooltip": "Settings",
-    
-    "meeting_control_screen_share_stop_tooltip": "Stop sharing",
-    "meeting_control_screen_share_start_tooltip": "Share screen",
-    
     "meeting_control_end_call_tooltip": "End call",
-    
-    "meeting_control_mini_player_enter_tooltip": "Minimize",
-    "meeting_control_mini_player_exit_tooltip": "Maximize",
     
     "meeting_control_pin_participant_tooltip": "Pin",
     "meeting_control_unpin_participant_tooltip": "Unpin",
 
-    "pre_session_preview_camera_permission_denied_message": "Camera is blocked. Please allow camera in your browser settings to share video.",
-    "pre_session_preview_camera_permission_required_message": "Please allow camera access to continue with video call.",
-    "pre_session_preview_camera_permission_unknown_message": "Camera not available. Please check if camera is connected and not being used by another app."
+    "call_preview_camera_permission_denied_msg": "Camera is blocked. Please allow camera in your browser settings to share video.",
+    "call_preview_camera_permission_prompt_msg": "Please allow camera access to continue with video call."
 }

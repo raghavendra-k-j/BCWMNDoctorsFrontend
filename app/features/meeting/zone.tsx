@@ -2,11 +2,14 @@ import { globalNamespace, meetingNamespace } from "@/i18n/namespaces";
 import { Spinner } from "@/ui/components/spinner";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
+import { runInAction } from "mobx";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { MeetingButton } from "./components/button";
 import { MeetingErrorView } from "./components/error-view";
 import { MeetingCenteredFallback } from "./components/page-components";
+import { CameraAndMicPermissionModal, CameraPermissionModal, MicPermissionModal } from "./components/permission-modals";
+import { ActivePermissionModal } from "./models";
 import { MeetingZoneContext, MeetingZoneStore } from "./zone-store";
 
 export function MeetingZone({ children }: { children: React.ReactNode }) {
@@ -25,6 +28,38 @@ export function MeetingZone({ children }: { children: React.ReactNode }) {
     }, [zone]);
 
     return (<MeetingZoneContext.Provider value={zone}>
+
+        {/* Permission Modals */}
+        <Observer>
+            {() => {
+                const modal = zone.activePermissionModal;
+                if (modal === null) return null;
+                const onClose = () => runInAction(() => zone.activePermissionModal = null);
+                switch (modal) {
+                    case ActivePermissionModal.MICROPHONE: {
+                        return <MicPermissionModal
+                            onClose={onClose} onClickAllow={() => zone.allowMicrophonePermission()}
+                            isPermanentlyDenied={zone.microphonePermissionState === 'denied'}
+                        />;
+                    }
+                    case ActivePermissionModal.CAMERA: {
+                        return <CameraPermissionModal
+                            onClose={onClose} onClickAllow={() => zone.allowCameraPermission()}
+                            isPermanentlyDenied={zone.cameraPermissionState === 'denied'}
+                        />;
+                    }
+                    case ActivePermissionModal.CAMERA_MICROPHONE: {
+                        return <CameraAndMicPermissionModal
+                            onClose={onClose} onClickAllow={() => zone.allowCameraAndMicPermission()}
+                            isPermanentlyDenied={zone.cameraPermissionState === 'denied' || zone.microphonePermissionState === 'denied'}
+                        />;
+                    }
+                    default:
+                        return null;
+                }
+            }}
+        </Observer>
+
         <Observer>
             {() => {
                 const state = zone.initState.state;

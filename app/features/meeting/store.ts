@@ -7,6 +7,8 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { type LocalParticipant } from "./models";
+import { v4 as uuidv4 } from 'uuid';
+
 
 export type MeetingStoreParams = {
     meetingLink: string;
@@ -24,6 +26,7 @@ export class MeetingStore {
     _doctorParticipant: LocalParticipant | null = null;
     _patientParticipant: LocalParticipant | null = null;
     _localParticipant: LocalParticipant | null = null;
+    _guestParticipantLocalId: string | null = null;
 
     constructor(params: MeetingStoreParams) {
         this.t = params.t;
@@ -109,6 +112,7 @@ export class MeetingStore {
                 break;
             case AttendeeRole.CO_HOST:
             case AttendeeRole.CO_PARTICIPANT:
+                this._guestParticipantLocalId = uuidv4();
                 this._localParticipant = null;
                 break;
             default:

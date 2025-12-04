@@ -16,6 +16,7 @@ import { PreCallView } from "./pre-call/view";
 import { MeetingStore } from "./store";
 import { MeetingZone } from "./zone";
 import { useMeetingZone } from "./zone-store";
+import "./styles.css";
 
 
 //#region Main Meeting View

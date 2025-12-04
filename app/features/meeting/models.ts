@@ -13,3 +13,7 @@ export type LocalParticipant = {
     profilePictureUrl?: string | null;
     role: AttendeeRole;
 }
+
+export enum ActivePermissionModal {
+    CAMERA, MICROPHONE, CAMERA_MICROPHONE
+}
