@@ -46,7 +46,9 @@ export default function AppointmentDetails({ className }: AppointmentDetailsProp
   };
 
   return (
-    <div className={cn("border border-gray-200 rounded-lg bg-white shadow-sm", className)}>
+    <div 
+    // className={cn("border border-gray-200 rounded-lg bg-white shadow-sm", className)}
+    >
       {/* Accordion Header */}
       <button
         type="button"
@@ -74,28 +76,33 @@ export default function AppointmentDetails({ className }: AppointmentDetailsProp
         <div className="px-3 py-2 border-t border-gray-200 bg-gray-50/30">
           <div className="space-y-2">
             {/* Main Grid - 3 Columns Layout */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
               {/* Left Column - Appointment Details */}
-              <div className="space-y-2">
+              <div className="space-y-2 lg:space-y-2">
                 {/* Date and Time - Single Line */}
-                <div className="flex items-center gap-1.5 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   <Calendar className="h-3 w-3 text-blue-600 flex-shrink-0" />
                   <span className="font-semibold text-blue-700">Date:</span>
-                  <span className="text-gray-800">{data.appointmentDate},</span>
+                  <span className="text-gray-800">{data.appointmentDate}</span>
+              
+                </div>
+
+  <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   <Clock className="h-3 w-3 text-blue-600 flex-shrink-0" />
                   <span className="font-semibold text-blue-700">Time:</span>
                   <span className="text-gray-800">{data.appointmentTime}</span>
                 </div>
 
+
                 {/* Type - Single Line */}
-                <div className="flex items-center gap-1.5 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   <FileText className="h-3 w-3 text-blue-600 flex-shrink-0" />
                   <span className="font-semibold text-blue-700">Type:</span>
                   <span className="text-gray-800">{data.appointmentType}</span>
                 </div>
 
                 {/* Payment - Single Line */}
-                <div className="flex items-center gap-1.5 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   <CreditCard className="h-3 w-3 text-blue-600 flex-shrink-0" />
                   <span className="font-semibold text-blue-700">Payment:</span>
                   <span className={cn("inline-flex px-2 py-0.5 rounded text-[10px] font-semibold border", getPaymentStatusColor(data.paymentStatus))}>
@@ -105,7 +112,7 @@ export default function AppointmentDetails({ className }: AppointmentDetailsProp
               </div>
 
               {/* Middle Column - Reason */}
-              <div className="-ml-45">
+              <div>
                 <div className="flex items-center gap-1.5 mb-1.5 pb-0.5 border-b border-blue-200">
                   <MessageSquare className="h-3 w-3 text-blue-600" />
                   <label className="text-[10px] font-semibold text-blue-700 uppercase tracking-wide">Reason</label>
