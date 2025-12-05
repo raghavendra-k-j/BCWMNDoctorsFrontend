@@ -1,4 +1,4 @@
-import { Phone } from "lucide-react";
+import { Phone, PictureInPicture } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { MeetingAction } from "../components/action-button";
 import { MicToggleButton, ScreenShareToggleButton, SettingsToggleButton, VideoToggleButton } from "../components/call-buttons";
@@ -46,6 +46,18 @@ export function CallRoomFooter({ className }: { className?: string }) {
                         isSharing={callRoomStore.spotlightStore.isLocalUserSharingScreen}
                         onClick={() => callRoomStore.spotlightStore.toggleScreenShare()}
                         t={t}
+                    />
+                )}
+            </Observer>
+
+            {/* PIP Button */}
+            <Observer>
+                {() => (
+                    <MeetingAction
+                        icon={PictureInPicture}
+                        label={callRoomStore.miniPlayerStore.isInPipMode ? t("meeting_control_mini_player_exit_tooltip") : t("meeting_control_mini_player_enter_tooltip")}
+                        onClick={() => callRoomStore.miniPlayerStore.togglePip()}
+                        isLoading={callRoomStore.leaveState.isLoading}
                     />
                 )}
             </Observer>

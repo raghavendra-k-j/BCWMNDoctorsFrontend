@@ -175,7 +175,6 @@ export class StaffListStore {
                 searchQuery: null,
                 isActive: null,
                 roleTypes: this.isDoctorsListPage ? [StaffRoleType.DOCTOR.value] : [],
-                roleTypes: this.isDoctorsListPage ? [StaffRoleType.DOCTOR.value] : [],
             })).getOrThrow();
 
             runInAction(() => {

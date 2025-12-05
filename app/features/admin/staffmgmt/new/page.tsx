@@ -30,7 +30,6 @@ export default function AdminNewUserPage() {
                 navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: staffDetails.staffId }));
             },
             t,
-            t,
         });
     }
     const upsertStore = storeRef.current;

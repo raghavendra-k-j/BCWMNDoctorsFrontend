@@ -3,7 +3,7 @@ import { globalNamespace, meetingNamespace } from "@/i18n/namespaces";
 import { Spinner } from "@/ui/components/spinner";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import React, { forwardRef, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { MeetingButton } from "../components/button";
 import { MeetingErrorView } from "../components/error-view";
@@ -38,36 +38,48 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
 
     return (
         <CallRoomContext.Provider value={callRoomStore}>
-            <CallRoomInner />
+            <Observer>
+                {() => {
+                    const miniPlayerStore = callRoomStore.miniPlayerStore;
+                    if (miniPlayerStore.isInPipMode) {
+                        return null;
+                    }
+                    return (<CallRoomInner
+                        ref={callRoomStore.miniPlayerStore.callRoomViewRef}
+                    />);
+                }}
+            </Observer>
         </CallRoomContext.Provider>
     );
 }
 
-function CallRoomInner() {
+const CallRoomInner = forwardRef<HTMLElement, {}>(function CallRoomInner(_props, ref) {
     const callRoomStore = useCallRoomStore();
     return (
-        <Observer>
-            {() => {
-                const setupState = callRoomStore.clientSetupState.state;
-                switch (setupState) {
-                    case DataStatus.INIT:
-                    case DataStatus.LOADING:
-                        return <CallRoomSkelton />;
-                    case DataStatus.ERROR:
-                        const appError = callRoomStore.clientSetupState.error;
-                        return <CallRoomError
-                            appError={appError}
-                            onRetry={() => callRoomStore.initMeetingClient()}
-                        />;
-                    case DataStatus.LOADED:
-                        return <JoinInner />;
-                    default:
-                        return null;
-                }
-            }}
-        </Observer>
+        <section ref={ref as React.RefObject<HTMLElement>}>
+            <Observer>
+                {() => {
+                    const setupState = callRoomStore.clientSetupState.state;
+                    switch (setupState) {
+                        case DataStatus.INIT:
+                        case DataStatus.LOADING:
+                            return <CallRoomSkelton />;
+                        case DataStatus.ERROR:
+                            const appError = callRoomStore.clientSetupState.error;
+                            return <CallRoomError
+                                appError={appError}
+                                onRetry={() => callRoomStore.initMeetingClient()}
+                            />;
+                        case DataStatus.LOADED:
+                            return <JoinInner />;
+                        default:
+                            return null;
+                    }
+                }}
+            </Observer>
+        </section>
     );
-}
+});
 
 function CallRoomSkelton() {
     const { t } = useTranslation([meetingNamespace]);
