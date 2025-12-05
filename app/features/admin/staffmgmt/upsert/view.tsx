@@ -7,33 +7,25 @@ import {
   DetailPanelTitle
 } from "@/features/shared/components/card/detail-panel-card";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
+import { staffManagementNamespace } from '@/i18n/namespaces';
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
-import { StaffProfilePictureView, StaffRegistrationCertificateView, StaffDigitalSignatureView } from "./media-view";
+import { StaffDigitalSignatureView, StaffProfilePictureView, StaffRegistrationCertificateView } from "./media-view";
 import {
   StaffUpsertContext,
   useStaffUpsertStore,
   type StaffUpsertStore
 } from "./store";
-import { staffManagementNamespace } from '@/i18n/namespaces';
 
 
 //region Main
 export function StaffUpsertForm({ store }: { store: StaffUpsertStore }) {
   return (
     <StaffUpsertContext.Provider value={store}>
-      <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
-        <form autoComplete="off" className={cn("flex flex-col gap-4 lg:gap-6 p-4 lg:p-6")}>
-          <BasicInformationView />
-          <Observer>
-            {() => store.isDoctorRoleSelected ? <ProfessionalInformationView /> : null}
-          </Observer>
-        </form>
-      </UnsavedChangesGuard>
       <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
         <form autoComplete="off" className={cn("flex flex-col gap-4 lg:gap-6 p-4 lg:p-6")}>
           <BasicInformationView />
