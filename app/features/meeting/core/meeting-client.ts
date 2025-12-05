@@ -40,6 +40,7 @@ export interface IMeetingClient {
     getAllParticipants(): Promise<MeetingParticipant[]>;
     readonly currentParticipant: MeetingParticipant | null;
     readonly requireCurrentParticipant: MeetingParticipant;
+    removeParticipant(participantId: number): Promise<void>;
     //#endregion
 
     //#region Audio
@@ -62,6 +63,12 @@ export interface IMeetingClient {
     stopScreenShare(): Promise<void>;
     attachShareView(userId: number): Promise<HTMLElement | Error>;
     detachShareView(userId: number): Promise<HTMLElement | HTMLElement[]>;
+    //#endregion
+
+    //#region Device Switching
+    switchCamera(deviceId: string): Promise<void>;
+    switchMicrophone(deviceId: string): Promise<void>;
+    switchSpeaker(deviceId: string): Promise<void>;
     //#endregion
 
     //#region Event Listeners

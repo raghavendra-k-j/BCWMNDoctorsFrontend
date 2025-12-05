@@ -1,5 +1,6 @@
 import { logger } from "@/core/utils/logger";
 import type { ActiveScreenShareChangePayload, ActiveSpeaker, MeetingParticipant, MeetingParticipantPayload, PeerScreenShareStateChangePayload } from "../core/modals";
+import type { DeviceChangePayload } from "../models";
 import type { CallRoomStore } from "./store";
 
 export class MeetingEventsManager {
@@ -15,6 +16,14 @@ export class MeetingEventsManager {
     private _onActiveShareChange = this.onActiveShareChange.bind(this);
     private _onActiveSpeaker = this.onActiveSpeaker.bind(this);
 
+    // Device change handlers
+    private _onMicrophoneChange = this.onMicrophoneChange.bind(this);
+    private _onSpeakerChange = this.onSpeakerChange.bind(this);
+    private _onCameraChange = this.onCameraChange.bind(this);
+
+    // Unsubscribe functions for device change listeners
+    private _deviceChangeUnsubscribers: (() => void)[] = [];
+
     constructor({ callRoomStore }: { callRoomStore: CallRoomStore }) {
         this.callRoomStore = callRoomStore;
     }
@@ -25,6 +34,10 @@ export class MeetingEventsManager {
 
     private get screenShareStore() {
         return this.callRoomStore.spotlightStore;
+    }
+
+    private get meetingZone() {
+        return this.callRoomStore.meetingZone;
     }
 
     //#region Event Subscription
@@ -41,6 +54,13 @@ export class MeetingEventsManager {
 
         // Audio events
         this.meetingClient.on('active-speaker', this._onActiveSpeaker);
+
+        // Device change events from MeetingZoneStore
+        this._deviceChangeUnsubscribers.push(
+            this.meetingZone.on('microphone-change', this._onMicrophoneChange),
+            this.meetingZone.on('speaker-change', this._onSpeakerChange),
+            this.meetingZone.on('camera-change', this._onCameraChange)
+        );
     }
 
     removeEventListeners() {
@@ -56,6 +76,10 @@ export class MeetingEventsManager {
 
         // Audio events
         this.meetingClient.off('active-speaker', this._onActiveSpeaker);
+
+        // Device change events
+        this._deviceChangeUnsubscribers.forEach(unsubscribe => unsubscribe());
+        this._deviceChangeUnsubscribers = [];
     }
     //#endregion
 
@@ -97,6 +121,23 @@ export class MeetingEventsManager {
     private onActiveSpeaker(payload: ActiveSpeaker[]) {
         const speakerIds = payload.map(speaker => speaker.userId);
         this.callRoomStore.updateActiveSpeakers(speakerIds);
+    }
+    //#endregion
+
+    //#region Device Change Handlers
+    private onMicrophoneChange(payload: DeviceChangePayload) {
+        logger.debug("Microphone change event received:", payload.deviceId);
+        this.callRoomStore.switchMicrophone(payload.deviceId);
+    }
+
+    private onSpeakerChange(payload: DeviceChangePayload) {
+        logger.debug("Speaker change event received:", payload.deviceId);
+        this.callRoomStore.switchSpeaker(payload.deviceId);
+    }
+
+    private onCameraChange(payload: DeviceChangePayload) {
+        logger.debug("Camera change event received:", payload.deviceId);
+        this.callRoomStore.switchCamera(payload.deviceId);
     }
     //#endregion
 

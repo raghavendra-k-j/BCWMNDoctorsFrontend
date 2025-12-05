@@ -1,5 +1,6 @@
 import type { Participant, ParticipantPropertiesPayload } from "@zoom/videosdk";
 import type { MeetingParticipant, MeetingParticipantPayload } from "./modals";
+import type { MediaDeviceInfo as MeetingMediaDeviceInfo } from "./modals";
 
 export function mapMeetingParticipant(participant: Participant): MeetingParticipant {
     return {
@@ -20,5 +21,13 @@ export function mapMeetingParticipantPayload(participant: ParticipantPropertiesP
         isMicOn: participant.audio !== undefined ? (participant.audio !== "" && participant.muted === false) : undefined,
         isScreenSharing: participant.sharerOn,
         isInFailover: participant.isInFailover
+    };
+}
+
+
+export function mapMediaDeviceInfo(device: MediaDeviceInfo): MeetingMediaDeviceInfo {
+    return {
+        deviceId: device.deviceId,
+        label: device.label
     };
 }

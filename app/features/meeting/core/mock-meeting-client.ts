@@ -7,14 +7,9 @@ import {
 } from "./modals";
 
 //#region Mock Data
-const MOCK_VIDEO_URLS = [
-    "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-    "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
-    "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
-];
+const MOCK_VIDEO_URLS: string[] = [];
 
-const MOCK_PARTICIPANT_NAMES = [
+const MOCK_PARTICIPANT_NAMES: string[] = [
     "Dr. Alice Johnson",
     "Bob Smith",
     "Dr. Carol Williams",
@@ -35,6 +30,7 @@ function createMockParticipants(): MeetingParticipant[] {
 
 
 export class MockMeetingClient implements IMeetingClient {
+
 
     private _isInitialized: boolean = false;
     private _isJoined: boolean = false;
@@ -505,5 +501,28 @@ export class MockMeetingClient implements IMeetingClient {
         this._emit('active-speaker', [{ userId }]);
     }
     //#endregion
+
+
+
+    removeParticipant(participantId: number): Promise<void> {
+        this.simulateUserLeave(participantId);
+        return Promise.resolve();
+    }
+
+    switchCamera(deviceId: string): Promise<void> {
+        logger.debug(`[MockMeetingClient] Switching camera to device ${deviceId}`);
+        return Promise.resolve();
+    }
+
+    switchMicrophone(deviceId: string): Promise<void> {
+        logger.debug(`[MockMeetingClient] Switching microphone to device ${deviceId}`);
+        return Promise.resolve();
+    }
+
+    switchSpeaker(deviceId: string): Promise<void> {
+        logger.debug(`[MockMeetingClient] Switching speaker to device ${deviceId}`);
+        return Promise.resolve();
+    }
+
 
 }

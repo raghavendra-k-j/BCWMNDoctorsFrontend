@@ -128,6 +128,11 @@ export class ZoomMeetingClient implements IMeetingClient {
         }
         return participant;
     }
+
+    async removeParticipant(participantId: number): Promise<void> {
+        logger.debug(`Removing user ${participantId} via ZoomMeetingClient`);
+        await this.zoomClient.removeUser(participantId);
+    }
     //#endregion
 
 
@@ -212,6 +217,24 @@ export class ZoomMeetingClient implements IMeetingClient {
         logger.debug(`Detaching share view for user ${userId} via ZoomMeetingClient`);
         const element = await this.mediaStream.detachShareView(userId);
         return element as HTMLElement | HTMLElement[];
+    }
+    //#endregion
+
+
+    //#region Device Switching
+    async switchCamera(deviceId: string): Promise<void> {
+        logger.debug(`Switching camera to device ${deviceId} via ZoomMeetingClient`);
+        await this.mediaStream.switchCamera(deviceId);
+    }
+
+    async switchMicrophone(deviceId: string): Promise<void> {
+        logger.debug(`Switching microphone to device ${deviceId} via ZoomMeetingClient`);
+        await this.mediaStream.switchMicrophone(deviceId);
+    }
+
+    async switchSpeaker(deviceId: string): Promise<void> {
+        logger.debug(`Switching speaker to device ${deviceId} via ZoomMeetingClient`);
+        await this.mediaStream.switchSpeaker(deviceId);
     }
     //#endregion
 

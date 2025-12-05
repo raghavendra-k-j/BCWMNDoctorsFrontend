@@ -4,10 +4,10 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import { getMediaDevicesByType, sanitizeDeviceId } from "./core/media-devices";
 import type { MediaDeviceInfo } from "./core/modals";
 import { getCameraPermissionState, getMicrophonePermissionState, requestCameraMicrophonePermission, requestCameraPermission, requestMicrophonePermission } from "./core/permission-utils";
-import { ActivePermissionModal, CallPhase, type CallRoomParams } from "./models";
-import type { MeetingToken } from "@/domain/appt/models/meeting-details";
+import { ActivePermissionModal, CallPhase, type CallRoomParams, type DeviceChangeCallback, type DeviceChangeEvent, type DeviceChangePayload } from "./models";
 
 export const MeetingZoneContext = createContext<MeetingZoneStore | null>(null);
 export const useMeetingZone = () => {
@@ -20,6 +20,7 @@ export const useMeetingZone = () => {
 
 
 export class MeetingZoneStore {
+
 
     t: TFunction;
 
@@ -44,6 +45,10 @@ export class MeetingZoneStore {
 
     initState: DataState<void> = DataState.init();
 
+    //#region Device Change Listeners
+    private _deviceChangeListeners: Map<DeviceChangeEvent, Set<DeviceChangeCallback>> = new Map();
+    //#endregion
+
     constructor(t: TFunction) {
         this.t = t;
         makeObservable(this, {
@@ -64,6 +69,7 @@ export class MeetingZoneStore {
 
             initState: observable.ref,
         });
+        navigator.mediaDevices.addEventListener('devicechange', this.syncDevices.bind(this));
     }
 
     //#region Common Getters
@@ -103,6 +109,7 @@ export class MeetingZoneStore {
                 this.initState = DataState.data(undefined);
             });
             this.maybeShowPermissionModal();
+            this.syncDevices();
         }
         catch (error) {
             logger.error("Error initialization meeting zone", error);
@@ -148,6 +155,22 @@ export class MeetingZoneStore {
 
 
 
+    //#region Sync Devices
+    async syncDevices() {
+        const { microphones, speakers, cameras } = await getMediaDevicesByType();
+        runInAction(() => {
+            this.microphones = microphones;
+            this.speakers = speakers;
+            this.cameras = cameras;
+
+            // Sanitize selected device IDs in case they were set to unsupported values
+            this._selectedMicrophoneId = sanitizeDeviceId(this._selectedMicrophoneId);
+            this._selectedSpeakerId = sanitizeDeviceId(this._selectedSpeakerId);
+            this._selectedCameraId = sanitizeDeviceId(this._selectedCameraId);
+        });
+    }
+
+
     //#region Permission State Management
     private updatePermissionStates(camera?: PermissionState, microphone?: PermissionState) {
         runInAction(() => {
@@ -158,6 +181,7 @@ export class MeetingZoneStore {
                 this._microphonePermissionState = microphone;
             }
         });
+        this.syncDevices();
     }
 
     async syncPermissionStates() {
@@ -257,4 +281,81 @@ export class MeetingZoneStore {
         });
     }
 
+    //#region Test Speaker
+    testSpeaker(): void {
+        const audioURL = "https://www.w3schools.com/html/horse.ogg";
+        const audio = new Audio(audioURL);
+        audio.play().catch((error) => {
+            logger.error("Error playing test speaker audio", error);
+        });
+    }
+    //#endregion
+
+
+    //#region Set Active Devices
+    setSelectedMicrophone(deviceId: string) {
+        runInAction(() => {
+            this._selectedMicrophoneId = deviceId;
+        });
+        this._emit('microphone-change', { deviceId });
+    }
+
+    setSelectedSpeaker(deviceId: string) {
+        runInAction(() => {
+            this._selectedSpeakerId = deviceId;
+        });
+        this._emit('speaker-change', { deviceId });
+    }
+
+    setSelectedCamera(deviceId: string) {
+        runInAction(() => {
+            this._selectedCameraId = deviceId;
+        });
+        this._emit('camera-change', { deviceId });
+    }
+    //#endregion
+
+    //#region Get Active Devices
+    get selectedMicrophone(): MediaDeviceInfo | null {
+        return this.microphones.find(mic => mic.deviceId === this._selectedMicrophoneId) || null;
+    }
+
+    get selectedSpeaker(): MediaDeviceInfo | null {
+        return this.speakers.find(spk => spk.deviceId === this._selectedSpeakerId) || null;
+    }
+
+    get selectedCamera(): MediaDeviceInfo | null {
+        return this.cameras.find(cam => cam.deviceId === this._selectedCameraId) || null;
+    }
+    //#endregion
+
+    //#region Device Change Event System
+    on<E extends DeviceChangeEvent>(event: E, callback: DeviceChangeCallback): () => void {
+        const listeners = this._deviceChangeListeners.get(event) ?? new Set();
+        listeners.add(callback);
+        this._deviceChangeListeners.set(event, listeners);
+        return () => this.off(event, callback);
+    }
+
+    off<E extends DeviceChangeEvent>(event: E, callback: DeviceChangeCallback): void {
+        const listeners = this._deviceChangeListeners.get(event);
+        if (!listeners) return;
+        listeners.delete(callback);
+        if (listeners.size === 0) {
+            this._deviceChangeListeners.delete(event);
+        }
+    }
+
+    private _emit<E extends DeviceChangeEvent>(event: E, payload: DeviceChangePayload): void {
+        const listeners = this._deviceChangeListeners.get(event);
+        if (!listeners) return;
+        listeners.forEach(callback => {
+            try {
+                callback(payload);
+            } catch (error) {
+                logger.error(`Error in ${event} listener`, error);
+            }
+        });
+    }
+    //#endregion
 }

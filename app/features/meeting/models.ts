@@ -26,3 +26,16 @@ export type CallRoomParams = {
     localParticipant: LocalParticipant;
     meetingToken: MeetingToken;
 }
+
+//#region Device Change Events
+export type DeviceChangeEvent =
+    | 'microphone-change'
+    | 'speaker-change'
+    | 'camera-change';
+
+export type DeviceChangePayload = {
+    deviceId: string;
+};
+
+export type DeviceChangeCallback = (payload: DeviceChangePayload) => void;
+//#endregion

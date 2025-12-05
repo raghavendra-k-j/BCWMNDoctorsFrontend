@@ -11,7 +11,7 @@ import { MeetingButton } from "../components/button";
 import { MeetingErrorView } from "../components/error-view";
 import { MiniPlayerNotSupportedModal } from "../components/not-supported-feature-models";
 import { useMeetingStore } from "../context";
-import { MockMeetingClient } from "../core";
+import { MockMeetingClient, ZoomMeetingClient } from "../core";
 import type { CallRoomParams } from "../models";
 import { useMeetingZone } from "../zone-store";
 import { CallRoomCenteredFallback, CallRoomScrollablePageContent } from "./page-components";

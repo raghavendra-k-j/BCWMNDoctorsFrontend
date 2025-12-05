@@ -7,12 +7,11 @@ import type { CallRoomStore } from "../store";
 import { ParticipantVideo } from "./participant-video";
 import { PinButton } from "./pin-button";
 
-//#region Participant Placeholder
 export function ParticipantPlaceholder({ participant }: {
     participant: MeetingParticipant;
 }) {
     return (
-        <div className="w-full h-full flex items-center justify-center bg-(--call-room-tile-bg)">
+        <div className="w-full h-full flex items-center justify-center bg-[var(--call-room-tile-bg)]">
             <Avatar
                 id={participant.id.toString()}
                 name={participant.name}
@@ -23,12 +22,10 @@ export function ParticipantPlaceholder({ participant }: {
         </div>
     );
 }
-//#endregion
 
-//#region Reconnecting Overlay
 function ReconnectingOverlay({ participant }: { participant: MeetingParticipant }) {
     return (
-        <div className="w-full h-full flex flex-col items-center justify-center bg-(--call-room-tile-bg)">
+        <div className="w-full h-full flex flex-col items-center justify-center bg-[var(--call-room-tile-bg)]">
             <Avatar
                 id={participant.id.toString()}
                 name={participant.name}
@@ -39,13 +36,7 @@ function ReconnectingOverlay({ participant }: { participant: MeetingParticipant 
         </div>
     );
 }
-//#endregion
 
-//#region Participant Tile
-/**
- * Reusable participant tile with video/placeholder, name badge, mic status, and pin button.
- * Automatically adapts styling based on container size using responsive classes.
- */
 export function ParticipantTile({ participant, callRoomStore, quality = VideoQualityLevel.MEDIUM, showPinButton = true, className }: {
     participant: MeetingParticipant;
     callRoomStore: CallRoomStore;
@@ -63,11 +54,10 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
 
                 return (
                     <div className={cn(
-                        "relative call-room-tile rounded-lg md:rounded-xl overflow-hidden transition-all duration-300",
+                        "relative call-room-tile rounded-[var(--call-room-radius-lg)] overflow-hidden",
                         isActiveSpeaker && !isInFailover && "active-speaker-highlight",
                         className
                     )}>
-                        {/* Video, Placeholder, or Reconnecting state */}
                         {isInFailover ? (
                             <ReconnectingOverlay participant={participant} />
                         ) : participant.isVideoOn ? (
@@ -76,32 +66,28 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                             <ParticipantPlaceholder participant={participant} />
                         )}
 
-                        {/* Bottom overlay with name and mic status */}
-                        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-1.5 pt-4 md:p-2 md:pt-6">
-                            <div className="flex items-center gap-1 md:gap-1.5">
-                                {/* Mic Status Icon */}
+                        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-2 pt-6">
+                            <div className="flex items-center gap-1.5">
                                 <span className={cn(
-                                    "p-0.5 md:p-1 rounded-md shrink-0",
+                                    "p-1 rounded-[var(--call-room-radius-sm)] shrink-0",
                                     participant.isMicOn
                                         ? "bg-white/20 text-white"
                                         : "bg-red-500 text-white"
                                 )}>
                                     {participant.isMicOn ? (
-                                        <Mic className="size-2.5 md:size-3" />
+                                        <Mic className="size-3" />
                                     ) : (
-                                        <MicOff className="size-2.5 md:size-3" />
+                                        <MicOff className="size-3" />
                                     )}
                                 </span>
-                                {/* Name Badge */}
-                                <span className="text-white text-[10px] md:text-xs font-medium truncate">
+                                <span className="text-white text-xs font-medium truncate">
                                     {participant.name}
                                 </span>
                             </div>
                         </div>
 
-                        {/* Pin Button - Top Right */}
                         {showPinButton && (
-                            <div className="absolute top-1.5 right-1.5 md:top-2 md:right-2">
+                            <div className="absolute top-2 right-2">
                                 <PinButton
                                     isPinned={isPinned}
                                     onClick={() => spotlightStore.togglePinUser(participant.id)}
@@ -109,11 +95,10 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                             </div>
                         )}
 
-                        {/* Reconnecting indicator - top left */}
                         {isInFailover && (
-                            <div className="absolute top-1.5 left-1.5 md:top-2 md:left-2">
-                                <span className="bg-yellow-500 text-black text-[10px] md:text-xs px-1.5 md:px-2 py-0.5 rounded-md font-medium flex items-center gap-1">
-                                    <Loader2 className="size-2.5 md:size-3 animate-spin" />
+                            <div className="absolute top-2 left-2">
+                                <span className="bg-yellow-500 text-black text-xs px-2 py-0.5 rounded-[var(--call-room-radius-sm)] font-medium flex items-center gap-1">
+                                    <Loader2 className="size-3 animate-spin" />
                                     <span className="hidden sm:inline">Reconnecting</span>
                                 </span>
                             </div>
@@ -124,4 +109,3 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
         </Observer>
     );
 }
-//#endregion

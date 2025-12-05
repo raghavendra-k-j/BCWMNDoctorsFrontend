@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import { Video, VideoOff, Mic, MicOff, Settings, ScreenShare, ScreenShareOff } from "lucide-react";
 import { MeetingAction } from "./action-button";
 import type { DataState } from "@/ui/utils/data-state";
+import { Users } from "lucide-react";
 
 //#region Camera Toggle Button
 export function VideoToggleButton({
@@ -110,6 +111,28 @@ export function SettingsToggleButton({
         <MeetingAction
             icon={Settings}
             label={t("meeting_control_settings_tooltip")}
+            onClick={onClick}
+            variant={isActive ? "default-active" : "default"}
+        />
+    );
+}
+//#endregion
+
+
+//#region Participants Toggle Button
+export function ParticipantsToggleButton({
+    isActive,
+    t,
+    onClick
+}: {
+    isActive: boolean;
+    t: TFunction;
+    onClick: () => void;
+}) {
+    return (
+        <MeetingAction
+            icon={Users}
+            label={t("meeting_control_participants_tooltip")}
             onClick={onClick}
             variant={isActive ? "default-active" : "default"}
         />

@@ -113,6 +113,11 @@ export class CallRoomStore {
         return this.currentParticipant.id;
     }
 
+    get isCurrentParticipantHost() {
+        //TODO: Update based on role after backend setup is ready
+        return true;
+    }
+
     //#endregion
 
     //#region Initialize Meeting Client
@@ -359,6 +364,45 @@ export class CallRoomStore {
             runInAction(() => {
                 this.videoToggleState = DataState.error(appError);
             });
+        }
+    }
+    //#endregion
+
+
+    //#region Device Switching
+    async switchCamera(deviceId: string): Promise<void> {
+        try {
+            logger.debug(`Switching camera to device: ${deviceId}`);
+            await this.meetingClient.switchCamera(deviceId);
+            logger.debug("Camera switched successfully");
+        }
+        catch (error) {
+            logger.error("Failed to switch camera", error);
+            throw error;
+        }
+    }
+
+    async switchMicrophone(deviceId: string): Promise<void> {
+        try {
+            logger.debug(`Switching microphone to device: ${deviceId}`);
+            await this.meetingClient.switchMicrophone(deviceId);
+            logger.debug("Microphone switched successfully");
+        }
+        catch (error) {
+            logger.error("Failed to switch microphone", error);
+            throw error;
+        }
+    }
+
+    async switchSpeaker(deviceId: string): Promise<void> {
+        try {
+            logger.debug(`Switching speaker to device: ${deviceId}`);
+            await this.meetingClient.switchSpeaker(deviceId);
+            logger.debug("Speaker switched successfully");
+        }
+        catch (error) {
+            logger.error("Failed to switch speaker", error);
+            throw error;
         }
     }
     //#endregion

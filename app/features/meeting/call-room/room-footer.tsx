@@ -1,7 +1,7 @@
 import { Phone, PictureInPicture } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { MeetingAction } from "../components/action-button";
-import { MicToggleButton, ScreenShareToggleButton, SettingsToggleButton, VideoToggleButton } from "../components/call-buttons";
+import { MicToggleButton, ScreenShareToggleButton, SettingsToggleButton, VideoToggleButton, ParticipantsToggleButton } from "../components/call-buttons";
 import { MediaDeviceState } from "../models";
 import { OpenedCallPanel } from "./models";
 import { useCallRoomStore } from "./store";
@@ -69,6 +69,17 @@ export function CallRoomFooter({ className }: { className?: string }) {
                         isActive={callRoomStore.openedPanel === OpenedCallPanel.SETTINGS}
                         t={t}
                         onClick={() => callRoomStore.togglePanel(OpenedCallPanel.SETTINGS)}
+                    />
+                )}
+            </Observer>
+
+            {/* Participants Button */}
+            <Observer>
+                {() => (
+                    <ParticipantsToggleButton
+                        isActive={callRoomStore.openedPanel === OpenedCallPanel.PARTICIPANTS}
+                        t={t}
+                        onClick={() => callRoomStore.togglePanel(OpenedCallPanel.PARTICIPANTS)}
                     />
                 )}
             </Observer>
