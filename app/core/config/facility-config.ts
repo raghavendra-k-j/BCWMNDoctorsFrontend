@@ -27,7 +27,7 @@ function ensureConfig(): FacilityConfig {
  */
 export const facilityConfig = {
     get facilityId() { return appEnv.facilityId; },
-    get branchId() { return 1; },
+    get branchId() { return 2001; },
     get dateFormat() { return ensureConfig().dateFormat; },
     get dateTimeFormat() { return ensureConfig().dateTimeFormat; },
     get timeFormat() { return ensureConfig().timeFormat; },
