@@ -57,7 +57,7 @@ export function CallRoomFooter({ className }: { className?: string }) {
                         icon={PictureInPicture}
                         label={callRoomStore.miniPlayerStore.isInPipMode ? t("meeting_control_mini_player_exit_tooltip") : t("meeting_control_mini_player_enter_tooltip")}
                         onClick={() => callRoomStore.miniPlayerStore.togglePip()}
-                        isLoading={callRoomStore.leaveState.isLoading}
+                        isLoading={callRoomStore.miniPlayerStore.togglePipState.isLoading}
                     />
                 )}
             </Observer>

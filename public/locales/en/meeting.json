@@ -60,6 +60,10 @@
     "meeting_control_mini_player_not_supported_description": "Your browser or device doesn't support picture-in-picture (mini player). Update your browser or try a different device to use this feature.",
     "meeting_control_mini_player_not_supported_btn_ok": "OK",
     
+    "call_room_pip_mode_title": "Mini Player Active",
+    "call_room_pip_mode_description": "Your meeting is now displayed in a mini player window. You can continue using other apps while staying connected to your call.",
+    "call_room_pip_mode_btn_exit": "Exit Mini Player",
+    
     "meeting_control_settings_tooltip": "Settings",
     "meeting_control_end_call_tooltip": "End call",
     
