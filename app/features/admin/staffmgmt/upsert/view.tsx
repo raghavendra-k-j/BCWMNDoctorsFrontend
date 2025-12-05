@@ -14,14 +14,11 @@ import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
 import { StaffProfilePictureView, StaffRegistrationCertificateView, StaffDigitalSignatureView } from "./media-view";
-import { StaffProfilePictureView, StaffRegistrationCertificateView, StaffDigitalSignatureView } from "./media-view";
 import {
   StaffUpsertContext,
   useStaffUpsertStore,
   type StaffUpsertStore
 } from "./store";
-import { staffManagementNamespace } from '@/i18n/namespaces';
-
 import { staffManagementNamespace } from '@/i18n/namespaces';
 
 
