@@ -17,6 +17,7 @@ import { useNavigate } from "react-router";
 import { AllApptsListContext, AllApptsListStore, useAllApptsListStore } from "./store";
 import { ApptsListTable } from "./table-view";
 import { Button } from "@/ui/components/button";
+import Headernew from "./header";
 
 export default function AllApptsListPage() {
     const sessionStore = useSessionStore();
@@ -62,30 +63,8 @@ function Header() {
             />
         </AdminTitleGroup>
         <AdminActionsGroup className="flex-1 justify-end">
-            <SearchInput
-                className="w-full max-w-sm"
-                placeholder={t("appt_list_search_placeholder", { ns: apptMgmtNamespace })}
-                onTextChanged={(text) => { store.changeSearchQuery(text); }}
-            />
-            <Observer>
-                {() => (
-                    <DateRangePicker
-                        heading={t("appt_list_filter_by_appt_date_heading", { ns: apptMgmtNamespace })}
-                        showTime={true}
-                        selectedRange={store.dateRangeFilter}
-                        onRangeSelected={(range) => store.changeDateRangeFilter(range)}
-                        trigger={<Button variant={"outline"}>
-                            <DateRangeTrigger
-                                range={store.dateRangeFilter}
-                                showTime={true}
-                                placeholder={t("appt_list_filter_by_appt_date_label", { ns: apptMgmtNamespace })}
-                            />
-                        </Button>}
-                    />
-                )}
-            </Observer>
-            <FilterByApptStatusPopover />
-            <FilterByPaymentStatusPopover />
+           
+            <Headernew />
             <CreateButton
                 onClick={() => store.navigate(adminNewAppointmentRoute)}
                 text={t("btn_new_appt", { ns: apptMgmtNamespace })}

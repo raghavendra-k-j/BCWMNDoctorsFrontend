@@ -25,6 +25,22 @@ const patientRoutes = [
         index("./features/patient/home/redirect.tsx"),
         route("home", "./features/patient/home/page.tsx"),
         route("appointments", "./features/patient/appointments/page.tsx"),
+
+         route(
+      "appointments-details",
+      "./features/patient/appointments/details/layout.tsx",
+      [
+        // redirect to overview if needed
+        index("./features/patient/appointments/details/redirect.tsx"),
+
+        route(
+          "overview/:apptId",
+          "./features/patient/appointments/overview/page.tsx"
+        ),
+      ]
+    ),
+
+        
         route("profile", "./features/patient/profile/page.tsx", [
 
             route("overview", "./features/patient/profile/profilecontent.tsx"),
@@ -54,6 +70,9 @@ const adminDashboardRoutes = [
     route("dashboard", "./features/admin/dashboard/page.tsx"),
 ];
 
+const adminAppConfig = [
+  route("application-config", "./features/admin/application-config/page.tsx"),
+];
 
 const adminStaffManagementRoutes = [
     // route("roles", "./features/admin/rolemgmt/page.tsx", { id: "roles" }),
@@ -130,6 +149,7 @@ const adminRoutes = [
         ...adminPatientRoutes,
         ...adminNotificationRoutes,
         ...adminFacilityRoutes,
+         ...adminAppConfig,
     ])
 ];
 
