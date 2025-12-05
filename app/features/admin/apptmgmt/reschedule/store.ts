@@ -2,11 +2,11 @@ import { AppError } from "@/core/error/app-error";
 import { formatDate } from "@/core/utils/date-fmt";
 import { logger } from "@/core/utils/logger";
 import { toUTCDate } from "@/core/utils/utc-date";
-import { AppointmentDetails } from "@/domain/appointment/models/appointment-details";
-import { DoctorWithSlots, SlotItem } from "@/domain/appt/models/doctor-slot";
-import { QueryDoctorSlotsReq, GetDoctorSlotsRes } from "@/domain/appt/models/query-doctor-slots-models";
-import { RescheduleReq } from "@/domain/appointment/models/reschedule-req";
-import { getAppointmentDetailById, getDoctorSlots, rescheduleAppointment } from "@/domain/appointment/services/appointment-service";
+import { ApptDetails } from "@/domain/appt/models/appt-details";
+import type { DoctorSlotListItem, SlotInfo, DoctorInfo } from "@/domain/appt/models/doctor-slot";
+import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
+import type { RescheduleReq } from "@/domain/appt/models/appt-upsert-models";
+import { getApptDetails, queryDoctorSlots, rescheduleAppointment } from "@/domain/appt/services/apptmgmt-service";
 import { debounce } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
@@ -15,7 +15,8 @@ import type { SelectedSlot } from "../models/selected-slot";
 import { RescheduleStep } from "./reshedule-step";
 import { validateInputValues } from "@/ui/utils/input-value-utils";
 import { toast } from "@/ui/components/toast";
-import { validateCancelReason } from "@/domain/validation/appointment-validations";
+import { buildCancelReasonValidator } from "@/domain/validation/appointment-validations";
+import { PagedRes } from "@/domain/common/models/paged-res";
 
 export type RescheduleAppointmentStoreProps = {
     appointmentId: number;
@@ -31,7 +32,7 @@ export class RescheduleAppointmentStore {
 
     currentStep: RescheduleStep = RescheduleStep.SELECT_SLOT;
 
-    _appointmentDetails: AppointmentDetails | null = null;
+    _appointmentDetails: ApptDetails | null = null;
     initDataState: DataState<undefined> = DataState.init();
 
     // Slot selection state
@@ -40,7 +41,7 @@ export class RescheduleAppointmentStore {
     searchQuery: string = '';
     currentPage: number = 1;
     pageSize: number = 10;
-    slotsListState: DataState<GetDoctorSlotsRes> = DataState.init();
+    slotsListState: DataState<PagedRes<DoctorSlotListItem>> = DataState.init();
     reason = new InputValue<string>('');
 
     rescheduleState: DataState<void> = DataState.init();
@@ -68,7 +69,8 @@ export class RescheduleAppointmentStore {
             selectSlot: action,
         });
         this.debouncedLoadSlots = debounce({ callback: () => this.loadDoctors() });
-        this.reason.validator = (value) => validateCancelReason(value);
+        const cancelReasonValidator = buildCancelReasonValidator();
+        this.reason.validator = (value) => cancelReasonValidator(value);
     }
 
 
@@ -91,11 +93,11 @@ export class RescheduleAppointmentStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            const detailsRes = (await getAppointmentDetailById(this.appointmentId)).getOrThrow();
+            const detailsRes = (await getApptDetails(this.appointmentId.toString())).getOrThrow();
 
             this._appointmentDetails = detailsRes;
             runInAction(() => {
-                this.appointmentDate = detailsRes.appointmentSlot.date;
+                this.appointmentDate = detailsRes.slotInfo.startsAt;
             });
 
             // Load slots for the appointment date
@@ -113,16 +115,16 @@ export class RescheduleAppointmentStore {
         }
     }
 
-    get details(): AppointmentDetails {
+    get details(): ApptDetails {
         return this._appointmentDetails!;
     }
 
-    get slotsQueryRes(): GetDoctorSlotsRes {
+    get slotsQueryRes(): PagedRes<DoctorSlotListItem> {
         return this.slotsListState.value!;
     }
 
-    get doctorList(): DoctorWithSlots[] {
-        return this.slotsQueryRes.items;
+    get doctorList(): DoctorSlotListItem[] {
+        return this.slotsQueryRes.content;
     }
 
     maxFutureDate(): Date {
@@ -153,26 +155,26 @@ export class RescheduleAppointmentStore {
         this.loadDoctors();
     }
 
-    selectSlot(item: DoctorWithSlots, slot: SlotItem) {
-        if (this.selectedSlot && this.selectedSlot.item.doctor.id === item.doctor.id && this.selectedSlot.slot.id === slot.id) {
+    selectSlot(item: DoctorSlotListItem, slot: SlotInfo) {
+        if (this.selectedSlot && this.selectedSlot.doctor.doctorId === item.doctor.doctorId && this.selectedSlot.slot.slotId === slot.slotId) {
             this.selectedSlot = null;
         } else {
-            this.selectedSlot = { item, slot };
+            this.selectedSlot = { doctor: item.doctor, slot };
         }
     }
 
-    isSelectedSlot(item: DoctorWithSlots, slot: SlotItem) {
+    isSelectedSlot(item: DoctorSlotListItem, slot: SlotInfo) {
         if (!this.selectedSlot) {
             return false;
         }
-        return this.selectedSlot.item.doctor.id === item.doctor.id && this.selectedSlot.slot.id === slot.id;
+        return this.selectedSlot.doctor.doctorId === item.doctor.doctorId && this.selectedSlot.slot.slotId === slot.slotId;
     }
 
-    isSelectedDoctor(item: DoctorWithSlots) {
+    isSelectedDoctor(item: DoctorSlotListItem) {
         if (!this.selectedSlot) {
             return false;
         }
-        return this.selectedSlot.item.doctor.id === item.doctor.id;
+        return this.selectedSlot.doctor.doctorId === item.doctor.doctorId;
     }
 
     changeSearchQuery(query: string) {
@@ -200,13 +202,13 @@ export class RescheduleAppointmentStore {
             runInAction(() => {
                 this.slotsListState = DataState.loading();
             });
-            const req: QueryDoctorSlotsReq = new GetDoctorSlotsReq({
+            const req: QueryDoctorSlotsReq = {
                 appointmentDate: this.appointmentDate,
                 searchQuery: this.searchQuery,
-                page: this.currentPage,
+                pageNumber: this.currentPage,
                 pageSize: this.pageSize,
-            });
-            const res = (await getDoctorSlots(req)).getOrThrow();
+            };
+            const res = (await queryDoctorSlots(req)).getOrThrow();
             runInAction(() => {
                 this.slotsListState = DataState.data(res);
             });
@@ -236,11 +238,11 @@ export class RescheduleAppointmentStore {
             runInAction(() => {
                 this.rescheduleState = DataState.loading();
             });
-            const req = new RescheduleReq({
-                appointmentId: this.appointmentId,
+            const req: RescheduleReq = {
+                appointmentId: this.appointmentId.toString(),
                 reason: this.reason.value,
-                slotId: this.selectedSlot!.slot.id,
-            });
+                slotId: this.selectedSlot!.slot.slotId,
+            };
             const res = (await rescheduleAppointment(req)).getOrThrow();
             runInAction(() => {
                 this.rescheduleState = DataState.data(undefined);

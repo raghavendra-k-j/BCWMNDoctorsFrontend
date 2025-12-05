@@ -20,8 +20,8 @@ export function GridLayout({ participants }: { participants: MeetingParticipant[
     const { gridClass, itemClass, quality, showPinButton } = getLayoutConfig(count);
 
     return (
-        <div className="h-full w-full p-4 flex items-center justify-center">
-            <div className={`grid ${gridClass} gap-3 w-full max-w-7xl ${count === 1 ? 'max-w-4xl' : ''}`}>
+        <div className="h-full w-full p-2 sm:p-3 md:p-4 flex items-center justify-center">
+            <div className={`grid ${gridClass} gap-2 sm:gap-3 w-full max-w-7xl ${count === 1 ? 'max-w-4xl' : ''}`}>
                 {participants.map(participant => (
                     <div key={participant.id} className={`group ${itemClass}`}>
                         <ParticipantTile

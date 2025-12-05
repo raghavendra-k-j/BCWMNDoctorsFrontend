@@ -1,25 +1,23 @@
-import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
-import type { ResEither } from "@/core/utils/res-either";
 import { required } from "@/core/validation/common";
 import { max, min } from "@/core/validation/string";
 import { composeRules } from "@/core/validation/validator";
+import { ApptDetails } from "@/domain/appt/models/appt-details";
+import type { ApptCancelMetaData, CancellationReq } from "@/domain/appt/models/appt-upsert-models";
+import { cancelAppointment, getApptDetails, getCancellationMetadata } from "@/domain/appt/services/apptmgmt-service";
 import { CANCEL_REASON_MAX_LENGTH, CANCEL_REASON_MIN_LENGTH } from "@/domain/common/const/consulation-const";
 import { Button } from "@/ui/components/button";
 import { ActionDialog, ActionDialogBody, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
-import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { TextField } from "@/ui/components/text-field";
+import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { toast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
+import { InputValue } from '@/ui/utils/input-value';
 import { runInAction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
-import type { ApptCancelMetaData, CancellationReq } from "@/domain/appt/models/appt-upsert-models";
-import { InputValue } from '@/ui/utils/input-value';
-import { ApptDetails } from "@/domain/appt/models/appt-details";
-import { cancelAppointment, getApptDetails, getCancellationMetadata } from "@/domain/appt/services/apptmgmt-service";
 
 // Types
 export type CancelDialogProps = {

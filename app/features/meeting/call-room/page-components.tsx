@@ -11,7 +11,7 @@ export function CallRoomScrollablePageContent({ children, asChild = false, class
     const Comp = asChild ? Slot : "main";
     return (
         <CallRoomRoot>
-            <Comp className={cn("flex-1 h-full overflow-y-auto", className)}>
+            <Comp className={cn("flex-1 h-full overflow-y-auto call-room-scrollbar", className)}>
                 {children}
             </Comp>
         </CallRoomRoot>
@@ -21,7 +21,7 @@ export function CallRoomScrollablePageContent({ children, asChild = false, class
 export function CallRoomCenteredFallback({ children, innerClassName }: { children: React.ReactNode; innerClassName?: string }) {
     return (
         <CallRoomRoot>
-            <div className={cn("flex flex-col justify-center items-center h-full p-6", innerClassName)}>
+            <div className={cn("flex flex-col justify-center items-center h-full p-4 md:p-6", innerClassName)}>
                 {children}
             </div>
         </CallRoomRoot>

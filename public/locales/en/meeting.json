@@ -50,9 +50,15 @@
     
     "meeting_control_screen_share_stop_tooltip": "Stop Screen Share",
     "meeting_control_screen_share_start_tooltip": "Start Screen Share",
+    "meeting_control_screen_share_not_supported_title": "Screen sharing not supported",
+    "meeting_control_screen_share_not_supported_description": "Your device or browser doesn't support screen sharing. Update your browser or use a different device to share your screen.",
+    "meeting_control_screen_share_not_supported_btn_ok": "OK",
 
     "meeting_control_mini_player_enter_tooltip": "Enter Mini Player",
     "meeting_control_mini_player_exit_tooltip": "Exit Mini Player",
+    "meeting_control_mini_player_not_supported_title": "Mini player not supported",
+    "meeting_control_mini_player_not_supported_description": "Your browser or device doesn't support picture-in-picture (mini player). Update your browser or try a different device to use this feature.",
+    "meeting_control_mini_player_not_supported_btn_ok": "OK",
     
     "meeting_control_settings_tooltip": "Settings",
     "meeting_control_end_call_tooltip": "End call",

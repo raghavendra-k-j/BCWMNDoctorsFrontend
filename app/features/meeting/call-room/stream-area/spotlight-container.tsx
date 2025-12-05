@@ -14,7 +14,7 @@ export interface SpotlightContainerProps {
 export function SpotlightContainer({ children, className, isActiveSpeaker }: SpotlightContainerProps) {
     return (
         <div className={cn(
-            "relative w-full h-full call-room-surface rounded-lg md:rounded-xl overflow-hidden transition-all duration-300",
+            "relative w-full h-full call-room-tile rounded-lg md:rounded-xl overflow-hidden transition-all duration-300",
             isActiveSpeaker && "active-speaker-highlight",
             className
         )}>

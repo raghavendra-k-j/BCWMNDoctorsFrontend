@@ -12,7 +12,7 @@ export function ParticipantPlaceholder({ participant }: {
     participant: MeetingParticipant;
 }) {
     return (
-        <div className="w-full h-full flex items-center justify-center call-room-surface">
+        <div className="w-full h-full flex items-center justify-center bg-[var(--call-room-tile-bg)]">
             <Avatar
                 id={participant.id.toString()}
                 name={participant.name}
@@ -28,7 +28,7 @@ export function ParticipantPlaceholder({ participant }: {
 //#region Reconnecting Overlay
 function ReconnectingOverlay({ participant }: { participant: MeetingParticipant }) {
     return (
-        <div className="w-full h-full flex flex-col items-center justify-center call-room-surface">
+        <div className="w-full h-full flex flex-col items-center justify-center bg-[var(--call-room-tile-bg)]">
             <Avatar
                 id={participant.id.toString()}
                 name={participant.name}
@@ -63,7 +63,7 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
 
                 return (
                     <div className={cn(
-                        "relative call-room-surface rounded-lg md:rounded-xl overflow-hidden transition-all duration-300",
+                        "relative call-room-tile rounded-lg md:rounded-xl overflow-hidden transition-all duration-300",
                         isActiveSpeaker && !isInFailover && "active-speaker-highlight",
                         className
                     )}>

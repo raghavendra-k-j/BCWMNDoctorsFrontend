@@ -11,4 +11,14 @@ export class MiniPlayerStore {
         return this.callRoomStore.t;
     }
 
+
+    get isPipSupported() {
+        if ('documentPictureInPicture' in window) {
+            console.log('Document PiP is supported');
+        }
+        else {
+            console.log('Document PiP is not supported');
+        }
+    }
+
 }

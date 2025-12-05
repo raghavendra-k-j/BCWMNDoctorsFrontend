@@ -11,7 +11,7 @@ export function CallRoomFooter({ className }: { className?: string }) {
     const t = callRoomStore.t;
 
     return (
-        <div className="flex justify-center items-center gap-2 p-4 shrink-0">
+        <div className="flex justify-center items-center gap-1.5 sm:gap-2 p-2 sm:p-3 md:p-4 shrink-0 call-room-footer">
             {/* Mic Button */}
             <Observer>
                 {() => (

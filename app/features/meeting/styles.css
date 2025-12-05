@@ -5,10 +5,10 @@
     --meeting-action-tooltip-text: var(--color-neutral-100);
 
     /* Default Action Button */
-    --meeting-action-btn-bg: #ffffff26;
-    --meeting-action-btn-bg-hover: #ffffff32;
+    --meeting-action-btn-bg: #ffffff1a;
+    --meeting-action-btn-bg-hover: #ffffff26;
     --meeting-action-btn-text: #ffffff;
-    --meeting-action-btn-border: #ffffff0d;
+    --meeting-action-btn-border: #ffffff14;
 
     /* Default Active Action Button */
     --meeting-action-btn-active-bg: var(--color-primary-700);
@@ -31,21 +31,66 @@
     /* Active Speaker */
     --meeting-active-speaker-ring-color: var(--color-emerald-500);
 
-    --call-room-bg: var(--color-zinc-950);
-    --call-room-surface: var(--color-zinc-900);
+    /* Call Room Colors - Dark Theme with Gradients */
+    --call-room-bg-from: var(--color-zinc-800);
+    --call-room-bg-via: var(--color-zinc-900);
+    --call-room-bg-to: var(--color-zinc-800);
+    
+    --call-room-surface: #18181b;
+    --call-room-surface-elevated: #1f1f23;
+    --call-room-surface-border: #27272a;
 
+    /* Call Room Text */
+    --call-room-text-default: #fafafa;
+    --call-room-text-secondary: #a1a1aa;
+    --call-room-text-muted: #71717a;
 
-    --call-room-text-default: #ffffff;
-    --call-room-text-secondary: #ffffff;
+    /* Call Room Popover/Panel */
+    --call-room-popover-bg: #1c1c1f;
+    --call-room-popover-border: #2e2e32;
 
-    --call-room-popover-bg: var(--color-neutral-800);
-    --call-room-popover-border: var(--color-neutral-700);
+    /* Call Room Scrollbar */
+    --call-room-scrollbar-track: transparent;
+    --call-room-scrollbar-thumb: #3f3f46;
+    --call-room-scrollbar-thumb-hover: #52525b;
+
+    /* Participant Tile */
+    --call-room-tile-bg: #18181b;
+    --call-room-tile-border: #27272a;
+    --call-room-tile-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.4), 0 2px 6px -2px rgba(0, 0, 0, 0.3);
+
+    /* Footer */
+    --call-room-footer-bg-from: rgba(9, 9, 11, 0.95);
+    --call-room-footer-bg-to: rgba(12, 12, 16, 0.9);
+    --call-room-footer-border: #1f1f23;
 
     --call-room-menu-btn-radius: 8px;
 }
 
+/* Base Classes */
 .call-room-bg {
-    background-color: var(--call-room-bg);
+    background: linear-gradient(
+        180deg,
+        var(--call-room-bg-from) 0%,
+        var(--call-room-bg-via) 50%,
+        var(--call-room-bg-to) 100%
+    );
+}
+
+/* Alternative radial gradient for more depth */
+.call-room-bg-radial {
+    background: 
+        radial-gradient(
+            ellipse at top,
+            #0f0f14 0%,
+            transparent 50%
+        ),
+        linear-gradient(
+            180deg,
+            var(--call-room-bg-from) 0%,
+            var(--call-room-bg-via) 50%,
+            var(--call-room-bg-to) 100%
+        );
 }
 
 .call-room-surface {
@@ -60,9 +105,89 @@
     color: var(--call-room-text-secondary);
 }
 
+/* Participant Tile Styling */
+.call-room-tile {
+    background: linear-gradient(
+        145deg,
+        #1a1a1e 0%,
+        #151518 100%
+    );
+    border: 1px solid var(--call-room-tile-border);
+    box-shadow: var(--call-room-tile-shadow);
+}
 
+/* Footer Styling */
+.call-room-footer {
+    background: linear-gradient(
+        180deg,
+        var(--call-room-footer-bg-from) 0%,
+        var(--call-room-footer-bg-to) 100%
+    );
+    border-top: 1px solid var(--call-room-footer-border);
+    backdrop-filter: blur(16px);
+}
 
+/* Custom Scrollbar for Call Room */
+.call-room-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--call-room-scrollbar-thumb) var(--call-room-scrollbar-track);
+}
 
+.call-room-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.call-room-scrollbar::-webkit-scrollbar-track {
+    background: var(--call-room-scrollbar-track);
+    border-radius: 4px;
+}
+
+.call-room-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--call-room-scrollbar-thumb);
+    border-radius: 4px;
+    border: 2px solid var(--call-room-scrollbar-track);
+}
+
+.call-room-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--call-room-scrollbar-thumb-hover);
+}
+
+/* Thin scrollbar variant for smaller areas */
+.call-room-scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--call-room-scrollbar-thumb) transparent;
+}
+
+.call-room-scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.call-room-scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.call-room-scrollbar-thin::-webkit-scrollbar-thumb {
+    background: var(--call-room-scrollbar-thumb);
+    border-radius: 3px;
+}
+
+.call-room-scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: var(--call-room-scrollbar-thumb-hover);
+}
+
+/* Hide scrollbar but keep functionality */
+.call-room-scrollbar-hidden {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.call-room-scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+}
+
+/* Remote Screen Share Container */
 video-player-container.remote-screen-share-container {
     display: flex;
     flex-wrap: wrap;
