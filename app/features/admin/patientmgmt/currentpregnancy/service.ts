@@ -1,74 +1,124 @@
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
-import { PagedRes } from "@/domain/common/models/paged-res";
 import { api } from "@/infra/api/api";
-import {
-    PregnancyDetailsSchema,
-    PregnancyListItemSchema,
-    type PregnancyDetails,
-    type PregnancyListItem,
-    type QueryPregnanciesReq,
-    type UpsertPregnancyReq
-} from "./model";
-// import type { QueryPregnanciesReq } from "./model";
+import { 
+    createPregnancyEndpoint,
+    updatePregnancyEndpoint,
+    getPregnancyByPatientIdEndpoint,
+} from "./enpoints";
 
-// Endpoints
-const getPregnancyByIdEndpoint = (patientId: number) => 
-    `/dev/api/patients/currentpregnancy/${patientId}`;
-const queryPregnanciesEndpoint = '/dev/api/patients/currentpregnancy/query';
-const createPregnancyEndpoint = '/dev/api/patients/currentpregnancy';
-const updatePregnancyEndpoint = (patientId: number, patientPregId: number) => 
-    `/dev/api/patients/currentpregnancy/${patientId}/${patientPregId}/update`;
+// ============================================================================
+// TYPES
+// ============================================================================
 
-// Get single pregnancy by patient ID
-export async function getPregnancyByPatientId(patientId: number): Promise<ResEither<AppError, PregnancyDetails | null>> {
+export type PregnancyDetailsDto = {
+    patientPregId?: number | null;
+    patientId: number;
+    lmpDate?: string | null;
+    eddDate?: string | null;
+    scanEDD?: string | null;
+    endDate?: string | null;
+    outCome?: string | null;
+};
+
+// ============================================================================
+// SERVICE FUNCTIONS
+// ============================================================================
+
+/**
+ * GET - Fetch pregnancy details by patient ID
+ */
+export async function getPregnancyByPatientId(
+    patientId: number
+): Promise<ResEither<AppError, PregnancyDetailsDto | null>> {
     try {
-        const response = await api.client.get(getPregnancyByIdEndpoint(patientId));
-        // Handle empty/null response
-        if (!response.data) {
+        logger.info("📡 Fetching pregnancy for patient:", patientId);
+
+        const response = await api.client.get(
+            getPregnancyByPatientIdEndpoint(patientId)
+        );
+
+        logger.info("✅ Pregnancy fetch success:", response.data);
+        
+        if (!response.data || Object.keys(response.data).length === 0) {
             return ResEither.data(null);
         }
-        const data = PregnancyDetailsSchema.parse(response.data);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Get pregnancy by patient ID error:", error);
-        const appError = AppError.fromAny(error);
-        return ResEither.error(appError);
-    }
-}
-
-// Query pregnancies with pagination
-export async function queryPregnancies(req: QueryPregnanciesReq): Promise<ResEither<AppError, PagedRes<PregnancyListItem>>> {
-    try {
-        const response = await api.client.post(queryPregnanciesEndpoint, req);
-        const data = PagedRes.fromJson(response.data, PregnancyListItemSchema.parse);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Query pregnancies error:", error);
-        const appError = AppError.fromAny(error);
-        return ResEither.error(appError);
-    }
-}
-
-// Create or Update pregnancy
-export async function upsertPregnancy(req: UpsertPregnancyReq): Promise<ResEither<AppError, number>> {
-    try {
-        let resolvedEndpoint: string;
         
-        if (req.patientPregId) {
-            // Update existing pregnancy
-            resolvedEndpoint = updatePregnancyEndpoint(req.patientId, req.patientPregId);
-        } else {
-            // Create new pregnancy
-            resolvedEndpoint = createPregnancyEndpoint;
+        return ResEither.data(response.data[0] as PregnancyDetailsDto);
+    } catch (error: any) {
+        if (error?.response?.status === 404) {
+            logger.info("ℹ️ No pregnancy found (404)");
+            return ResEither.data(null);
         }
         
-        const response = await api.client.post(resolvedEndpoint, req);
-        return ResEither.data(response.data);
-    } catch (error) {
-        logger.error("Upsert pregnancy error:", error);
-        const appError = AppError.fromAny(error);
-        return ResEither.error(appError);
+        logger.error("❌ Error fetching pregnancy:", error);
+        return ResEither.error(AppError.fromAny(error));
+    }
+}
+
+/**
+ * POST - Create new pregnancy
+ */
+export async function createPregnancy(
+    payload: PregnancyDetailsDto
+): Promise<ResEither<AppError, PregnancyDetailsDto>> {
+    try {
+        const req = {
+            patientId: payload.patientId,
+            lmpDate: payload.lmpDate?.trim() || null,
+            eddDate: payload.eddDate?.trim() || null,
+            scanEDD: payload.scanEDD?.trim() || null,
+            endDate: payload.endDate?.trim() || null,
+            outCome: payload.outCome?.trim() || null,
+        };
+        
+        logger.info("💾 Creating pregnancy for patient:", payload.patientId);
+        logger.info("Request:", req);
+
+        const response = await api.client.post(createPregnancyEndpoint(), req);
+
+        logger.info("✅ Pregnancy created:", response.data);
+        
+        return ResEither.data(response.data as PregnancyDetailsDto);
+    } catch (error: any) {
+        logger.error("❌ Error creating pregnancy:", error);
+        return ResEither.error(AppError.fromAny(error));
+    }
+}
+
+/**
+ * POST - Update existing pregnancy
+ */
+export async function updatePregnancy(
+    patientId: number,
+    patientPregId: number,
+    payload: PregnancyDetailsDto
+): Promise<ResEither<AppError, PregnancyDetailsDto>> {
+    try {
+        const req = {
+            patientId: patientId,
+            patientPregId: patientPregId,
+            lmpDate: payload.lmpDate?.trim() || null,
+            eddDate: payload.eddDate?.trim() || null,
+            scanEDD: payload.scanEDD?.trim() || null,
+            endDate: payload.endDate?.trim() || null,
+            outCome: payload.outCome?.trim() || null,
+        };
+
+        const endpoint = updatePregnancyEndpoint(patientId, patientPregId);
+        
+        logger.info("💾 Updating pregnancy:", { patientId, patientPregId });
+        logger.info("Request:", req);
+        logger.info("Endpoint:", endpoint);
+
+        const response = await api.client.post(endpoint, req);
+
+        logger.info("✅ Pregnancy updated:", response.data);
+        
+        return ResEither.data(response.data as PregnancyDetailsDto);
+    } catch (error: any) {
+        logger.error("❌ Error updating pregnancy:", error);
+        return ResEither.error(AppError.fromAny(error));
     }
 }

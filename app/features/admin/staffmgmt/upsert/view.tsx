@@ -14,11 +14,14 @@ import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
 import { StaffProfilePictureView, StaffRegistrationCertificateView, StaffDigitalSignatureView } from "./media-view";
+import { StaffProfilePictureView, StaffRegistrationCertificateView, StaffDigitalSignatureView } from "./media-view";
 import {
   StaffUpsertContext,
   useStaffUpsertStore,
   type StaffUpsertStore
 } from "./store";
+import { staffManagementNamespace } from '@/i18n/namespaces';
+
 import { staffManagementNamespace } from '@/i18n/namespaces';
 
 
@@ -34,6 +37,14 @@ export function StaffUpsertForm({ store }: { store: StaffUpsertStore }) {
           </Observer>
         </form>
       </UnsavedChangesGuard>
+      <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
+        <form autoComplete="off" className={cn("flex flex-col gap-4 lg:gap-6 p-4 lg:p-6")}>
+          <BasicInformationView />
+          <Observer>
+            {() => store.isDoctorRoleSelected ? <ProfessionalInformationView /> : null}
+          </Observer>
+        </form>
+      </UnsavedChangesGuard>
     </StaffUpsertContext.Provider>
   );
 }
@@ -41,12 +52,15 @@ export function StaffUpsertForm({ store }: { store: StaffUpsertStore }) {
 //endregion
 
 
+
 //region Basic Information
 function BasicInformationView() {
   const store = useStaffUpsertStore();
 
+
   return (
     <DetailPanelCard>
+
 
       <DetailPanelHeader>
         <DetailPanelTitle>{store.t('basic_info_heading', { ns: staffManagementNamespace })}</DetailPanelTitle>
@@ -145,9 +159,12 @@ function BasicInformationView() {
         </div>
       </DetailPanelContent>
 
+
     </DetailPanelCard>
   );
 }
+
+
 
 
 
@@ -204,6 +221,18 @@ function ProfessionalInformationView() {
             disabled
             className="col-span-4"
           />
+
+          {/* Registration Certificate and Signature */}
+          {store.isUpdate && (
+            <>
+              <div className="col-span-12 lg:col-span-6">
+                <StaffRegistrationCertificateView />
+              </div>
+              <div className="col-span-12 lg:col-span-6">
+                <StaffDigitalSignatureView />
+              </div>
+            </>
+          )}
 
           {/* Registration Certificate and Signature */}
           {store.isUpdate && (

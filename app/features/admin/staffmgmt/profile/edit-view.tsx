@@ -7,6 +7,7 @@ import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { useStaffDetailsStore } from "../details/context";
 import { StaffUpsertStore } from "../upsert/store";
 import { StaffUpsertForm } from "../upsert/view";
@@ -19,6 +20,7 @@ export function StaffProfileEditView() {
   const upsertStoreRef = useRef<StaffUpsertStore | null>(null);
   const { t } = useTranslation([staffManagementNamespace, commonNamespace]);
 
+  const { t } = useTranslation([staffMgmtNamespace, staffManagementNamespace, commonNamespace]);
   if (!upsertStoreRef.current) {
     upsertStoreRef.current = new StaffUpsertStore({
       staffDetails: staffDetailsStore.staffDetails,

@@ -9,6 +9,7 @@ export type YearPickerProps = {
     placeholder?: string;
     field: FieldState<Date | null>;
     disabled?: boolean;
+    allowClear?: boolean;
 };
 
 export function YearPicker({
@@ -17,6 +18,7 @@ export function YearPicker({
     placeholder = "Select Year",
     field,
     disabled = false,
+    allowClear = true,
 }: YearPickerProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [displayYear, setDisplayYear] = useState(new Date().getFullYear());
@@ -24,16 +26,24 @@ export function YearPicker({
     const currentYear = field.value ? field.value.getFullYear() : null;
     const startYear = Math.floor(displayYear / 10) * 10;
     const years = Array.from({ length: 10 }, (_, i) => startYear + i);
-const handleYearSelect = (year: number) => {
-    const oldDate = field.value ?? new Date();
-    // Keep month/day, change year
-    const newDate = new Date(oldDate);
-    newDate.setFullYear(year);
-    field.value = newDate;
-    field.validate();
-    setIsOpen(false);
-};
 
+    const handleYearSelect = (year: number) => {
+        // If clicking the same year and allowClear is true, deselect it
+        if (allowClear && currentYear === year) {
+            field.value = null;
+            field.validate();
+            setIsOpen(false);
+            return;
+        }
+
+        const oldDate = field.value ?? new Date();
+        // Keep month/day, change year
+        const newDate = new Date(oldDate);
+        newDate.setFullYear(year);
+        field.value = newDate;
+        field.validate();
+        setIsOpen(false);
+    };
 
     const handlePrevDecade = () => {
         setDisplayYear(displayYear - 10);
@@ -102,25 +112,43 @@ const handleYearSelect = (year: number) => {
                                     className={cn(
                                         "h-10 text-sm font-medium rounded transition-colors",
                                         currentYear === year
-                                            ? "bg-blue-600 text-white"
+                                            ? "bg-blue-600 text-white hover:bg-blue-700"
                                             : "bg-gray-100 text-gray-800 hover:bg-gray-200"
                                     )}
+                                    title={currentYear === year && allowClear ? "Click again to deselect" : ""}
                                 >
                                     {year}
                                 </button>
                             ))}
                         </div>
 
-                        {/* Close button */}
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setIsOpen(false)}
-                            className="w-full text-xs"
-                        >
-                            Done
-                        </Button>
+                        {/* Clear and Close buttons */}
+                        <div className="flex gap-2">
+                            {allowClear && currentYear && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                        field.value = null;
+                                        field.validate();
+                                        setIsOpen(false);
+                                    }}
+                                    className="flex-1 text-xs"
+                                >
+                                    Clear
+                                </Button>
+                            )}
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsOpen(false)}
+                                className="flex-1 text-xs"
+                            >
+                                Done
+                            </Button>
+                        </div>
                     </div>
                 )}
             </div>

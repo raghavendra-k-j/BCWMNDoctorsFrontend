@@ -33,12 +33,51 @@ export function useObstetricHistoryColumns({
     return { text: trimmed.substring(0, maxLength), isTruncated: true };
   };
 
+  const renderTruncatedCell = (
+    value: string,
+    columnTitle: string,
+    pregnancyNo: number,
+    maxLength: number = 19,
+    emptyText: string = "-"
+  ) => {
+    const truncated = truncateText(value, maxLength);
+
+    if (typeof truncated === "string") {
+      return truncated || emptyText;
+    }
+
+    return (
+      <span>
+        {truncated.text}
+        <span
+          className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
+          onClick={(e) => {
+            e.stopPropagation();
+            onViewMore({
+              title: columnTitle,
+              content: value || emptyText,
+              pregnancyNo
+            });
+          }}
+        >
+          ...
+        </span>
+      </span>
+    );
+  };
+
   const columns = useMemo<ColumnDef<ObstetricHistoryRow>[]>(
     () => [
       {
         id: "pregnancyNo",
         headerRenderFn: () => t("table_column_pregnancy_no"),
-        cellRenderFn: (row: ObstetricHistoryRow) => row.pregnancyNo.value || "-"
+        cellRenderFn: (row: ObstetricHistoryRow) =>
+          renderTruncatedCell(
+            row.pregnancyNo.value || "",
+            t("table_column_pregnancy_no"),
+            Number(row.pregnancyNo.value) || 0,
+            19
+          )
       },
       {
         id: "year",
@@ -46,106 +85,107 @@ export function useObstetricHistoryColumns({
         cellRenderFn: (row: ObstetricHistoryRow) => {
           const val = row.pregnancyYear.value;
           if (!val) return "-";
+          
+          let displayVal = "";
           if (typeof val === "string") {
             const s = val.trim();
-            if (/^\d{4}$/.test(s)) return s;
-            if (s.length >= 4 && /^\d{4}/.test(s.substring(0, 4))) {
-              return s.substring(0, 4);
+            if (/^\d{4}$/.test(s)) {
+              displayVal = s;
+            } else if (s.length >= 4 && /^\d{4}/.test(s.substring(0, 4))) {
+              displayVal = s.substring(0, 4);
+            } else {
+              displayVal = s;
             }
-            return s;
+          } else {
+            displayVal = String(val);
           }
-          return String(val);
+
+          return renderTruncatedCell(
+            displayVal,
+            t("table_column_year"),
+            Number(row.pregnancyNo.value) || 0,
+            19
+          );
         }
       },
       {
         id: "outcome",
         headerRenderFn: () => t("table_column_outcome"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
-          row.pregnancyOutcome.value || "-"
+          renderTruncatedCell(
+            row.pregnancyOutcome.value || "",
+            t("table_column_outcome"),
+            Number(row.pregnancyNo.value) || 0,
+            19
+          )
       },
       {
         id: "gestationalAge",
         headerRenderFn: () => t("table_column_gestational_age"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
-          row.gestationalAge.value || "-"
+          renderTruncatedCell(
+            row.gestationalAge.value || "",
+            t("table_column_gestational_age"),
+            Number(row.pregnancyNo.value) || 0,
+            19
+          )
       },
       {
         id: "deliveryMode",
         headerRenderFn: () => t("table_column_delivery_mode"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
-          row.modeOfDelivery.value || "-"
+          renderTruncatedCell(
+            row.modeOfDelivery.value || "",
+            t("table_column_delivery_mode"),
+            Number(row.pregnancyNo.value) || 0,
+            19
+          )
       },
       {
         id: "babyGender",
         headerRenderFn: () => t("table_column_baby_gender"),
-        cellRenderFn: (row: ObstetricHistoryRow) => row.babyGender.value || "-"
+        cellRenderFn: (row: ObstetricHistoryRow) =>
+          renderTruncatedCell(
+            row.babyGender.value || "",
+            t("table_column_baby_gender"),
+            Number(row.pregnancyNo.value) || 0,
+            19
+          )
       },
       {
         id: "babyWeight",
         headerRenderFn: () => t("table_column_baby_weight"),
-        cellRenderFn: (row: ObstetricHistoryRow) => row.babyWeight.value || "-"
+        cellRenderFn: (row: ObstetricHistoryRow) =>
+          renderTruncatedCell(
+            row.babyWeight.value || "",
+            t("table_column_baby_weight"),
+            Number(row.pregnancyNo.value) || 0,
+            19
+          )
       },
       {
         id: "risks",
         headerRenderFn: () => t("table_column_risks"),
-        cellRenderFn: (row: ObstetricHistoryRow) => {
-          const risksValue = row.risks.value;
-          const truncated = truncateText(risksValue, 19);
-
-          if (typeof truncated === "string") {
-            return truncated || "-";
-          }
-
-          return (
-            <span>
-              {truncated.text}
-              <span
-                className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onViewMore({
-                    title: t("table_column_risks"),
-                    content: risksValue || t("table_no_risks"),
-                    pregnancyNo: Number(row.pregnancyNo.value) || 0
-                  });
-                }}
-              >
-                ...
-              </span>
-            </span>
-          );
-        }
+        cellRenderFn: (row: ObstetricHistoryRow) =>
+          renderTruncatedCell(
+            row.risks.value || "",
+            t("table_column_risks"),
+            Number(row.pregnancyNo.value) || 0,
+            19,
+            t("table_no_risks")
+          )
       },
       {
         id: "remarks",
         headerRenderFn: () => t("table_column_remarks"),
-        cellRenderFn: (row: ObstetricHistoryRow) => {
-          const remarksValue = row.remarks.value;
-          const truncated = truncateText(remarksValue, 19);
-
-          if (typeof truncated === "string") {
-            return truncated || "-";
-          }
-
-          return (
-            <span>
-              {truncated.text}
-              <span
-                className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onViewMore({
-                    title: t("table_column_remarks"),
-                    content: remarksValue || t("table_no_remarks"),
-                    pregnancyNo: Number(row.pregnancyNo.value) || 0
-                  });
-                }}
-              >
-                ...
-              </span>
-            </span>
-          );
-        }
+        cellRenderFn: (row: ObstetricHistoryRow) =>
+          renderTruncatedCell(
+            row.remarks.value || "",
+            t("table_column_remarks"),
+            Number(row.pregnancyNo.value) || 0,
+            19,
+            t("table_no_remarks")
+          )
       },
       {
         id: "actions",

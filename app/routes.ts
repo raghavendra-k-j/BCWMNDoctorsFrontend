@@ -171,5 +171,6 @@ export default [
         route("pg-testing", "./features/pgtesting/page.tsx"),
         route("videocall", "./features/videocall/page.tsx"),
         route("meeting/:meetingLink", "./features/meeting/page.tsx"),
+        route("pg-testing", "./features/pgtesting/page.tsx")
     ]),
 ] satisfies RouteConfig;

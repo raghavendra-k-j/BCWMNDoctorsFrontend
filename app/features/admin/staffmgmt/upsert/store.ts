@@ -1,6 +1,7 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { MEDICAL_CERT_ALLOWED_EXTENSIONS, MEDICAL_CERT_ALLOWED_FILE_TYPES, MEDICAL_CERT_MAX_SIZE, PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_ALLOWED_FILE_TYPES, PROFILE_PICTURE_MAX_SIZE_IN_BYTES, SIGNATURE_ALLOWED_EXTENSIONS, SIGNATURE_ALLOWED_FILE_TYPES, SIGNATURE_MAX_SIZE } from "@/domain/common/const/staff-const";
+import { MEDICAL_CERT_ALLOWED_EXTENSIONS, MEDICAL_CERT_ALLOWED_FILE_TYPES, MEDICAL_CERT_MAX_SIZE, PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_ALLOWED_FILE_TYPES, PROFILE_PICTURE_MAX_SIZE_IN_BYTES, SIGNATURE_ALLOWED_EXTENSIONS, SIGNATURE_ALLOWED_FILE_TYPES, SIGNATURE_MAX_SIZE } from "@/domain/common/const/staff-const";
 import type { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import type { LookupRolesReq } from "@/domain/usermgmt/models/role-mgmt-models";
@@ -10,35 +11,54 @@ import type { TFunction } from 'i18next';
 import { staffManagementNamespace, commonNamespace } from '@/i18n/namespaces';
 import { getStaffDetailsById, uploadStaffProfilePicture, uploadStaffRegistrationCertificate, uploadStaffDigitalSignature, upsertStaff } from "@/domain/usermgmt/services/staffs-service";
 import { toast, type ToastId } from "@/ui/components/toast";
+import type { TFunction } from 'i18next';
+import { staffManagementNamespace, commonNamespace } from '@/i18n/namespaces';
+import { getStaffDetailsById, uploadStaffProfilePicture, uploadStaffRegistrationCertificate, uploadStaffDigitalSignature, upsertStaff } from "@/domain/usermgmt/services/staffs-service";
+import { toast, type ToastId } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
+import { makeObservable, observable, runInAction } from "mobx";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { StaffFormStore } from "./form-store";
+import { StaffFormStore } from "./form-store";
 
+//region Context and Hook
 //region Context and Hook
 export const StaffUpsertContext = createContext<StaffUpsertStore | null>(null);
 export const useStaffUpsertStore = () => {
     const store = useContext(StaffUpsertContext);
     if (!store) throw new Error("useStaffUpsertStore must be used within a StaffUpsertContext.Provider");
+    if (!store) throw new Error("useStaffUpsertStore must be used within a StaffUpsertContext.Provider");
     return store;
 };
 //endregion
+//endregion
 
 
+//region Types
 //region Types
 export type StaffUpsertStoreParams = {
     staffDetails: StaffDetails | null;
     onSave: (staffDetails: StaffDetails) => void;
     onStaffDetailsLoaded?: (staffDetails: StaffDetails) => void;
     t: TFunction;
+    t: TFunction;
 };
+//endregion
 //endregion
 
 export class StaffUpsertStore {
 
     _staffDetails: StaffDetails | null;
+    _staffDetails: StaffDetails | null;
     onSave: (staffDetails: StaffDetails) => void;
     onStaffDetailsLoaded?: (staffDetails: StaffDetails) => void;
+    isUpdate: boolean;
+    t!: TFunction;
+
+
+    // Form Store
+    formStore: StaffFormStore;
     isUpdate: boolean;
     t!: TFunction;
 
@@ -51,13 +71,24 @@ export class StaffUpsertStore {
     saveState: DataState<void> = DataState.init();
 
     // Upload States
+    saveState: DataState<void> = DataState.init();
+
+    // Upload States
     profilePictureUploadState: DataState<void> = DataState.init();
     registrationCertificateUploadState: DataState<void> = DataState.init();
     digitalSignatureUploadState: DataState<void> = DataState.init();
 
     // Roles
     roles: StaffRoleBase[] = [];
+    registrationCertificateUploadState: DataState<void> = DataState.init();
+    digitalSignatureUploadState: DataState<void> = DataState.init();
 
+    // Roles
+    roles: StaffRoleBase[] = [];
+
+    constructor({ staffDetails, onSave, onStaffDetailsLoaded, t }: StaffUpsertStoreParams) {
+        // Input Properties
+        this._staffDetails = staffDetails;
     constructor({ staffDetails, onSave, onStaffDetailsLoaded, t }: StaffUpsertStoreParams) {
         // Input Properties
         this._staffDetails = staffDetails;
@@ -68,11 +99,19 @@ export class StaffUpsertStore {
         this.t = t;
         this.formStore = new StaffFormStore({ parentStore: this });
 
+        this.isUpdate = !!staffDetails;
+        this.t = t;
+        this.formStore = new StaffFormStore({ parentStore: this });
+
         makeObservable(this, {
+            _staffDetails: observable.ref,
             _staffDetails: observable.ref,
             initDataLoadState: observable.ref,
             saveState: observable.ref,
             profilePictureUploadState: observable.ref,
+            registrationCertificateUploadState: observable.ref,
+            digitalSignatureUploadState: observable.ref,
+        });
             registrationCertificateUploadState: observable.ref,
             digitalSignatureUploadState: observable.ref,
         });
@@ -81,12 +120,16 @@ export class StaffUpsertStore {
 
     //region Common Getters
     get staffDetails(): StaffDetails { return this._staffDetails!; }
+    //region Common Getters
+    get staffDetails(): StaffDetails { return this._staffDetails!; }
 
     get hasUnsavedChanges(): boolean {
+        return !this.saveState.isSuccess && this.formStore.form.hasChanges;
         return !this.saveState.isSuccess && this.formStore.form.hasChanges;
     }
     //endregion
 
+    get isDoctorRoleSelected(): boolean { return !!this.formStore?.role?.value?.type?.isDoctor; }
     get isDoctorRoleSelected(): boolean { return !!this.formStore?.role?.value?.type?.isDoctor; }
 
     async loadInitData() {
@@ -95,9 +138,17 @@ export class StaffUpsertStore {
             const lookupReq: LookupRolesReq = { searchQuery: null, isActive: null, roleTypes: [] };
             const roles = (await lookupRoles(lookupReq)).getOrThrow();
             let details: StaffDetails | null = null;
+            runInAction(() => this.initDataLoadState = DataState.loading());
+            const lookupReq: LookupRolesReq = { searchQuery: null, isActive: null, roleTypes: [] };
+            const roles = (await lookupRoles(lookupReq)).getOrThrow();
+            let details: StaffDetails | null = null;
             if (this.isUpdate) {
                 details = (await getStaffDetailsById(this._staffDetails!.staffId)).getOrThrow();
+                details = (await getStaffDetailsById(this._staffDetails!.staffId)).getOrThrow();
             }
+            runInAction(() => { this.roles = roles; this._staffDetails = details; this.onStaffDetailsLoaded?.(details!); });
+            if (details) this.formStore.populateForm(details);
+            runInAction(() => this.initDataLoadState = DataState.data(undefined));
             runInAction(() => { this.roles = roles; this._staffDetails = details; this.onStaffDetailsLoaded?.(details!); });
             if (details) this.formStore.populateForm(details);
             runInAction(() => this.initDataLoadState = DataState.data(undefined));
@@ -106,8 +157,13 @@ export class StaffUpsertStore {
             logger.error("Error loading staff data", err);
             const appErr = toAppError(err);
             runInAction(() => this.initDataLoadState = DataState.error(appErr));
+        catch (err) {
+            logger.error("Error loading staff data", err);
+            const appErr = toAppError(err);
+            runInAction(() => this.initDataLoadState = DataState.error(appErr));
         }
     }
+
 
     async saveStaffDetails(): Promise<StaffId | null> {
         let toastId: ToastId | undefined;
@@ -121,15 +177,23 @@ export class StaffUpsertStore {
             toastId = toast.loading(this.isUpdate ? this.t('staff_update_loading_msg', { ns: staffManagementNamespace }) : this.t('staff_create_loading_msg', { ns: staffManagementNamespace }));
             runInAction(() => {
                 return this.saveState = DataState.loading();
+                return this.saveState = DataState.loading();
             });
             let staffDetails = (await upsertStaff(staffId, this.formStore.getUpsertRequest())).getOrThrow();
             toastId = toast.success(this.isUpdate ? this.t('staff_update_success_msg', { ns: staffManagementNamespace }) : this.t('staff_create_success_msg', { ns: staffManagementNamespace }), { id: toastId });
             runInAction(() => {
                 return this.saveState = DataState.data(undefined);
+                return this.saveState = DataState.data(undefined);
             });
             this.onSave(staffDetails);
             return staffDetails.staffId;
+            return staffDetails.staffId;
         }
+        catch (err) {
+            logger.error("Error saving staff", err);
+            const appErr = toAppError(err);
+            runInAction(() => this.saveState = DataState.error(appErr));
+            toast.error(appErr.message, { description: appErr.description, id: toastId });
         catch (err) {
             logger.error("Error saving staff", err);
             const appErr = toAppError(err);
@@ -169,6 +233,9 @@ export class StaffUpsertStore {
         });
     }
 
+    get registrationCertificateMaxFileSize(): number { return MEDICAL_CERT_MAX_SIZE; }
+    get registrationCertificateAllowedExtensions(): string[] { return MEDICAL_CERT_ALLOWED_EXTENSIONS; }
+    get registrationCertificateAllowedFileTypes(): string[] { return MEDICAL_CERT_ALLOWED_FILE_TYPES; }
     get registrationCertificateMaxFileSize(): number { return MEDICAL_CERT_MAX_SIZE; }
     get registrationCertificateAllowedExtensions(): string[] { return MEDICAL_CERT_ALLOWED_EXTENSIONS; }
     get registrationCertificateAllowedFileTypes(): string[] { return MEDICAL_CERT_ALLOWED_FILE_TYPES; }
@@ -226,7 +293,16 @@ export class StaffUpsertStore {
             runInAction(() => setState(DataState.error(appErr)));
             toast.error(appErr.message, { description: appErr.description, id: toastId });
         }
+        catch (error) {
+            logger.error(errorLogPrefix, error);
+            const appErr = toAppError(error);
+            runInAction(() => setState(DataState.error(appErr)));
+            toast.error(appErr.message, { description: appErr.description, id: toastId });
+        }
     }
     //endregion
+}
+
+
 }
 
