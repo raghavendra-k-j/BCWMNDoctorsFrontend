@@ -133,7 +133,7 @@ function DoctorInfoTrailing() {
     return (
         <Button
             size={"sm"}
-            onClick={() => window.open(joinMeetingURL(meetingDetails.hostLink), "_blank")}
+            onClick={() => window.open(joinMeetingURL(meetingDetails.doctorLink), "_blank")}
         >
             <Video className="size-4" />
             Join Meeting
@@ -152,7 +152,7 @@ function PatientInfoTrailing() {
         <Button
             variant="outline"
             size={"sm"}
-            onClick={() => window.open(joinMeetingURL(meetingDetails.participantLink), "_blank")}
+            onClick={() => window.open(joinMeetingURL(meetingDetails.patientLink), "_blank")}
         >
             <Copy className="size-4" />
             Copy Patient's Link

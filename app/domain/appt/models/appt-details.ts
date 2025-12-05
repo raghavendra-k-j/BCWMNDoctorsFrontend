@@ -52,7 +52,7 @@ export class ApptDetails {
 
     static fromJson(json: JsonObject): ApptDetails {
         return new ApptDetails({
-            apptId: json.apptId,
+            apptId: json.apptId.toString(),
             apptCode: json.apptCode,
             apptUid: json.apptUid,
             status: ApptStatus.requireFromValue(json.status),
@@ -65,5 +65,22 @@ export class ApptDetails {
             reason: json.reason,
             symptoms: json.symptoms,
         });
+    }
+
+    toJson(): JsonObject {
+        return {
+            apptId: this.apptId,
+            apptCode: this.apptCode,
+            apptUid: this.apptUid,
+            status: this.status.toJson(),
+            patientInfo: this.patientInfo.toJson(),
+            doctorInfo: this.doctorInfo.toJson(),
+            slotInfo: this.slotInfo.toJson(),
+            paymentInfo: this.paymentInfo.toJson(),
+            meetingDetails: this.meetingDetails?.toJson() ?? null,
+            consultationType: this.consultationType,
+            reason: this.reason,
+            symptoms: this.symptoms,
+        };
     }
 }
