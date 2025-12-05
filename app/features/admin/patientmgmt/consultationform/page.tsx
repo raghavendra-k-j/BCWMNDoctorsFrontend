@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
 
+
 // Import your actual components
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
@@ -14,7 +15,7 @@ import {
   AdminActionsGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Button } from "@/ui/components/button";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
@@ -24,7 +25,7 @@ import { Label } from "@/ui/components/label";
 import { toAppError } from "@/core/error/app-error-factory";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/data-table-state-views";
-import { FileText } from "lucide-react";
+import { Calendar, FileText, Pill, TestTube } from "lucide-react";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import {
   Dialog,
@@ -42,6 +43,7 @@ import { useConsultationColumns } from "./columtable";
 import { PrescriptionSection } from "./presciption";
 import AppointmentDetails from "./appointment";
 import LastVisitStatus from "./lastvisit";
+
 
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => 
@@ -251,7 +253,7 @@ function PageInner() {
           </Observer>
         </AdminPageHeaderBar>
 
-        <AdminScrollableContainer className="px-6 py-6">
+        <AdminScrollableContainer>
           <Observer>
             {() =>
               store.loadState.isLoading ? (
@@ -380,90 +382,122 @@ function ConsultationTableContent({
   );
 }
 
+export function ConsultationFormContent() {
+  const [activeTab, setActiveTab] = useState<'form' | 'prescriptions'|'TestsScansSection'|'Nextappointment'>('form');
 
-function ConsultationFormContent() {
   return (
-    <>
-   
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
- 
-        {/* LEFT SIDE FORM — Scrollable */}
-        <div className="lg:col-span-2">
-          <div className="h-[827px] overflow-y-auto pr-2 scrollbar-thin">
-            <FormCard className="divide-y divide-default">
-              <VisitInformationSection />
-              <PatientComplaintsSection />
-              <ClinicalAssessmentSection />
-              <TestsScansSection />
-              <FollowUpSection />
-            </FormCard>
+    <AdminFixedContainer>
+      {/* Fixed Tabs Navigation */}
+      <div className="bg-white  shadow-sm mb-4">
+        <nav className="flex">
+          <button
+            type="button"
+            onClick={() => setActiveTab('form')}
+            className={cn(
+              "flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors",
+              activeTab === 'form'
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+            )}
+          >
+            <FileText className="w-4 h-4" />
+            Visit Form
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('TestsScansSection')}
+            className={cn(
+              "flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors",
+              activeTab === 'TestsScansSection'
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+            )}
+          >
+            <TestTube className="w-4 h-4" />
+            Labs/Scans
+          </button>
+          
+          <button
+            type="button"
+            onClick={() => setActiveTab('prescriptions')}
+            className={cn(
+              "flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors",
+              activeTab === 'prescriptions'
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+            )}
+          >
+            <Pill className="w-4 h-4" />
+            Prescriptions
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('Nextappointment')}
+            className={cn(
+              "flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors",
+              activeTab === 'Nextappointment'
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+            )}
+          >
+            <Calendar className="w-4 h-4" />
+            Next Appointment
+          </button>
+        </nav>
+      </div>
+
+      {/* Tab Content - Visit Form with Fixed Height Scrollable Panels */}
+      {activeTab === 'form' && (
+        <div className="p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
+            <div className="lg:col-span-2">
+              {/* <div className="h-[calc(100vh-280px)] overflow-y-auto"> */}
+              {/* <FormCard className="divide-y divide-default h-[calc(100vh-280px)] overflow-y-auto" > */}
+              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
+                <VisitInformationSection />
+                <PatientComplaintsSection />
+                <ClinicalAssessmentSection />
+              </FormCard>
+        
+              </div>
+           
+
+            {/* RIGHT SIDE FIXED PANEL — Fixed Height with Scrollbar */}
+            <div className="lg:col-span-1">
+              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
+                <AppointmentDetails />
+                <LastVisitStatus />
+              </FormCard>
+            </div>
           </div>
         </div>
+      )}
 
-        {/* RIGHT SIDE FIXED PANEL */}
-        {/* <div className="flex flex-col gap-4"> */}
-          {/* <FormCard>
-            <AppointmentDetails />
-          </FormCard> */}
-<FormCard className="h-[827px] overflow-y-auto">
-  <AppointmentDetails />
-  <LastVisitStatus />
-</FormCard>
+      {activeTab === 'TestsScansSection' && (
+        <AdminScrollableContainer className="p-6">
+          <FormCard className="divide-y divide-default">
+            <TestsScansSection />
+          </FormCard>
+        </AdminScrollableContainer>
+      )}
 
-          {/* <FormCard >
-              <AppointmentDetails />
-            <LastVisitStatus />
-          </FormCard> */}
-        {/* </div> */}
+      {activeTab === 'prescriptions' && (
+        <AdminScrollableContainer className="p-6">
+          <PrescriptionSection />
+        </AdminScrollableContainer>
+      )}
 
-      </div>
-
-      <div className="mt-5">
-        <PrescriptionSection />
-      </div>
-    </>
+      {activeTab === 'Nextappointment' && (
+        <AdminScrollableContainer className="p-6">
+          <FormCard className="divide-y divide-default">
+            <FollowUpSection />
+          </FormCard>
+        </AdminScrollableContainer>
+      )}
+    </AdminFixedContainer>
   );
 }
-
-// function ConsultationFormContent() {
-//   return (
-//     <>
-//     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 overflow">
-      
-//       {/* LEFT SIDE: Full form */}
-//       <div className="lg:col-span-2">
-//         <FormCard className="divide-y divide-default">
-
-//           <VisitInformationSection />
-//           <PatientComplaintsSection />
-//           <ClinicalAssessmentSection />
-//           <TestsScansSection />
-//           <FollowUpSection />
-
-//         </FormCard>
-//       </div>
-
-//       {/* RIGHT SIDE: Appointment + Last visit */}
-//       <div className="flex flex-col gap-4">
-
-//         <FormCard>
-//           <AppointmentDetails />
-//         </FormCard>
-
-//         <FormCard>
-//           <LastVisitStatus />
-//         </FormCard>
-
-//       </div>
-      
-//     </div>
-//      <div className="mt-5">
-//            <PrescriptionSection />
-//        </div>
-//     </>
-//   );
-// }
-
 
 // Visit Information Section
 function VisitInformationSection() {
@@ -592,7 +626,6 @@ function ClinicalAssessmentSection() {
                 rows={4}
                 className="lg:col-span-6"
               />
-              
               
               <div className="lg:col-span-6 space-y-2">
                 <TextareaFormField
