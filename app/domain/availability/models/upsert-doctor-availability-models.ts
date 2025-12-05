@@ -16,6 +16,9 @@ export type UpsertDoctorAvailabilityReqProps = {
     effectiveFrom: Date;
     effectiveTo: Date;
     isActive: boolean;
+
+    /** ⭐ NEW FIELD */
+    generateSlotsOnHolidays: boolean;
 };
 
 export class UpsertDoctorAvailabilityReq {
@@ -31,6 +34,9 @@ export class UpsertDoctorAvailabilityReq {
     public readonly effectiveTo: Date;
     public readonly isActive: boolean;
 
+    /** ⭐ NEW FIELD */
+    public readonly generateSlotsOnHolidays: boolean;
+
     constructor({
         id,
         userId,
@@ -42,7 +48,8 @@ export class UpsertDoctorAvailabilityReq {
         isRecurring,
         effectiveFrom,
         effectiveTo,
-        isActive
+        isActive,
+        generateSlotsOnHolidays
     }: UpsertDoctorAvailabilityReqProps) {
         this.id = id;
         this.userId = userId;
@@ -55,28 +62,32 @@ export class UpsertDoctorAvailabilityReq {
         this.effectiveFrom = effectiveFrom;
         this.effectiveTo = effectiveTo;
         this.isActive = isActive;
+
+        /** ⭐ ASSIGN NEW FIELD */
+        this.generateSlotsOnHolidays = generateSlotsOnHolidays;
     }
 
     toJson(): JsonObject {
-        return {
-            id: this.id,
-            userId: this.userId,
-            daysOfWeek: this.daysOfWeek.map(d => d.value),
-            startTime: { hours: this.startTime.hours, minutes: this.startTime.minutes },
-            endTime: { hours: this.endTime.hours, minutes: this.endTime.minutes },
-            slotDuration: this.slotDuration,
-            breakSlots: this.breakSlots.map(b => ({
-                dayOfWeek: b.dayOfWeek.value,
-                slots: b.slots.map(s => ({
-                    startTime: { hours: s.startTime.hours, minutes: s.startTime.minutes },
-                    endTime: { hours: s.endTime.hours, minutes: s.endTime.minutes },
-                    label: s.label
-                }))
-            })),
-            isRecurring: this.isRecurring,
-            effectiveFrom: this.effectiveFrom.toISOString().split('T')[0],
-            effectiveTo: this.effectiveTo.toISOString().split('T')[0],
-            isActive: this.isActive
-        };
-    }
+    return {
+        doctorAvailabilityId: this.id,
+        doctorId: this.userId,
+        consultationType: "ONLINE",
+        dayOfWeek: this.daysOfWeek.map(d => d.value.toUpperCase()),
+        startTime: `${this.startTime.hours}:${String(this.startTime.minutes).padStart(2, '0')}`,
+        endTime: `${this.endTime.hours}:${String(this.endTime.minutes).padStart(2, '0')}`,
+        slotDuration: this.slotDuration,
+        breakSlots: this.breakSlots.flatMap(b =>
+            b.slots.map(s => ({
+                day: b.dayOfWeek.value.toUpperCase(),
+                start: `${s.startTime.hours}:${String(s.startTime.minutes).padStart(2, '0')}`,
+                end: `${s.endTime.hours}:${String(s.endTime.minutes).padStart(2, '0')}`
+            }))
+        ),
+        bufferTime: 0,
+        isRecurring: this.isRecurring,
+        effectiveFrom: this.effectiveFrom.toISOString().split('T')[0],
+        effectiveTo: this.effectiveTo.toISOString().split('T')[0]
+    };
+}
+
 }

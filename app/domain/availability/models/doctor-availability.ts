@@ -4,9 +4,9 @@ import { DayOfWeek } from "@/domain/common/models/day-of-week";
 import { TimeValue } from "@/domain/common/models/time-value";
 import { BreakSlot } from "./break-slot";
 
-
 export type DoctorAvailabilityProps = {
     id: number;
+    doctorId: string;
     daysOfWeek: DayOfWeek[];
     startTime: TimeValue;
     endTime: TimeValue;
@@ -16,6 +16,10 @@ export type DoctorAvailabilityProps = {
     effectiveFrom: Date;
     effectiveTo: Date;
     isActive: boolean;
+
+    /** ⭐ NEW FIELD */
+    generateSlotsOnHolidays: boolean;
+
     createdAt: Date;
     creator: StaffActor;
     updatedAt: Date;
@@ -33,6 +37,10 @@ export class DoctorAvailability {
     public readonly effectiveFrom: Date;
     public readonly effectiveTo: Date;
     public readonly isActive: boolean;
+
+    /** ⭐ NEW FIELD */
+    public readonly generateSlotsOnHolidays: boolean;
+
     public readonly createdAt: Date;
     public readonly creator: StaffActor;
     public readonly updatedAt: Date;
@@ -53,6 +61,10 @@ export class DoctorAvailability {
         this.effectiveFrom = props.effectiveFrom;
         this.effectiveTo = props.effectiveTo;
         this.isActive = props.isActive;
+
+        /** ⭐ NEW FIELD */
+        this.generateSlotsOnHolidays = props.generateSlotsOnHolidays;
+
         this.createdAt = props.createdAt;
         this.creator = props.creator;
         this.updatedAt = props.updatedAt;
@@ -62,6 +74,7 @@ export class DoctorAvailability {
     static fromJson(json: JsonObject): DoctorAvailability {
         return new DoctorAvailability({
             id: json.id,
+            doctorId: json.doctorId,
             daysOfWeek: json.daysOfWeek.map((d: string) => DayOfWeek.fromValue(d)),
             startTime: TimeValue.from24Format(json.startTime),
             endTime: TimeValue.from24Format(json.endTime),
@@ -71,6 +84,10 @@ export class DoctorAvailability {
             effectiveFrom: new Date(json.effectiveFrom),
             effectiveTo: new Date(json.effectiveTo),
             isActive: json.isActive,
+
+            /** ⭐ NEW FIELD — default false if missing */
+            generateSlotsOnHolidays: json.generateSlotsOnHolidays ?? false,
+
             createdAt: new Date(json.createdAt),
             creator: StaffActor.fromJson(json.creator),
             updatedAt: new Date(json.updatedAt),

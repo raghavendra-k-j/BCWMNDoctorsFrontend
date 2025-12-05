@@ -1,5 +1,5 @@
 import { AppError } from "@/core/error/app-error";
-import { formatDate, formatTime } from "@/core/utils/date-fmt";
+import { formatDate } from "@/core/utils/date-fmt";
 import type { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
@@ -12,7 +12,7 @@ import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cel
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { Badge } from "@/ui/components/badge";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
-import { Check, Edit, Trash2, X } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { DoctorAvailabilityContext, useDoctorAvailabilityStore } from "./context";
@@ -21,13 +21,13 @@ import { UpsertDoctorAvailabilityView } from "./upsert-view";
 import { formatTimeValue12h } from "@/domain/common/utils/time-value-fmt";
 
 export type DoctorAvailabilityPageProps = {
-    userId: StaffId;
+    staffId: StaffId;
 };
 
-export default function DoctorAvailabilityPage({ userId }: DoctorAvailabilityPageProps) {
+export default function DoctorAvailabilityPage({ staffId }: DoctorAvailabilityPageProps) {
     const storeRef = useRef<DoctorAvailabilityStore | null>(null);
     if (!storeRef.current) {
-        storeRef.current = new DoctorAvailabilityStore({ userId: userId });
+        storeRef.current = new DoctorAvailabilityStore({ staffId: staffId });
     }
     const store = storeRef.current;
     return (
@@ -83,7 +83,6 @@ function PageInner() {
         </PanelCard>
     </AdminScrollableContainer>);
 }
-
 
 function DoctorAvailabilityTable() {
     const store = useDoctorAvailabilityStore();
@@ -255,7 +254,7 @@ function UpsertModal() {
                     >
                         <DrawerContent className="max-w-lg">
                             <UpsertDoctorAvailabilityView
-                                userId={store.userId}
+                                staffId={store.staffId}
                                 id={store.upsertAvailabilityId}
                                 onClose={() => store.closeUpsertDrawer()}
                                 onSave={(id: number) => {

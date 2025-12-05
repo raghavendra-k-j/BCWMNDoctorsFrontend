@@ -10,6 +10,8 @@ import { UpsertDoctorUnavailabilityReq } from "@/domain/availability/models/upse
 import { PageInfo } from "@/domain/common/models/page-info";
 import { doctorAvailabilityJson } from "@/fakedb/doctor-availability";
 import { doctorUnavailabilityJson } from "@/fakedb/doctor-unavailability";
+import { api } from "@/infra/api/api";
+import { parseApiError } from "@/infra/api/api-error-utils";
 
 export async function queryDoctorAvailabilities(req: QueryDoctorAvailabilityReq): Promise<ResEither<AppError, QueryDoctorAvailabilityRes>> {
     try {
@@ -52,16 +54,22 @@ export async function queryDoctorAvailabilities(req: QueryDoctorAvailabilityReq)
     }
 }
 
-export async function upsertDoctorAvailability(req: UpsertDoctorAvailabilityReq): Promise<ResEither<AppError, number>> {
+export async function upsertDoctorAvailability(
+    req: UpsertDoctorAvailabilityReq
+): Promise<ResEither<AppError, number>> {
     try {
-        // For fake implementation, just return the id or generate a new one
-        const maxId = Math.max(...doctorAvailabilityJson.map((item: any) => item.id));
-        const id = req.id ?? maxId + 1;
+    
+
+        const response = await api.client.post('/dev/api/doctor/availability', req.toJson());
+
+        const id = response.data.id;
+
         return ResEither.data(id);
-    }
+    } 
     catch (error) {
-        const apiError = AppError.fromAny(error);
-        return ResEither.error(apiError);
+        logger.error("Error saving doctor availability:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
     }
 }
 
