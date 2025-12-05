@@ -168,7 +168,6 @@ export default [
             route("*", "./features/site/not-found/page.tsx")
         ]),
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
-        route("pg-testing", "./features/pgtesting/page.tsx"),
         route("videocall", "./features/videocall/page.tsx"),
         route("meeting/:meetingLink", "./features/meeting/page.tsx"),
         route("pg-testing", "./features/pgtesting/page.tsx")
