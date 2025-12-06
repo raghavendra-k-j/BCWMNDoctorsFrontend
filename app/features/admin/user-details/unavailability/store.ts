@@ -1,4 +1,4 @@
-import { AppError } from "@/core/error/app-error";
+import { AppError } from "@/core/error/app-error"; 
 import { logger } from "@/core/utils/logger";
 import { QueryDoctorUnavailabilityNewReq, QueryDoctorUnavailabilityNewRes } from "@/domain/availability/models/query-doctor-unavailability-new-models";
 import { deleteDoctorUnavailabilityNew, queryDoctorUnavailabilitiesNew } from "@/domain/availability/services/doctor-unavailability-new-service";
@@ -28,8 +28,8 @@ export class DoctorUnavailabilityStore {
 
     private debouncedLoadList: () => void;
 
-    constructor({ staffId: doctorId }: DoctorUnavailabilityStoreParams) {
-        this.staffId = doctorId;
+    constructor({ staffId }: DoctorUnavailabilityStoreParams) {
+        this.staffId = staffId;
         makeObservable(this, {
             searchQuery: observable,
             currentPage: observable,
@@ -43,7 +43,6 @@ export class DoctorUnavailabilityStore {
             isUpsertDrawerOpen: observable,
             openUpsertDrawer: action,
             closeUpsertDrawer: action,
-
 
             isDeleteConfirmationOpen: observable,
             deletingUnavailabilityId: observable,
@@ -90,7 +89,10 @@ export class DoctorUnavailabilityStore {
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
             });
-             const res = (await queryDoctorUnavailabilitiesNew(Object.assign({ doctorId: String(this.staffId) }, req))).getOrThrow();
+            const res = (await queryDoctorUnavailabilitiesNew({ 
+                doctorId: String(this.staffId), 
+                ...req 
+            })).getOrThrow();
             runInAction(() => {
                 this.unavailabilityListState = DataState.data(res);
             });
@@ -140,7 +142,6 @@ export class DoctorUnavailabilityStore {
             await deleteDoctorUnavailabilityNew(id);
             toast.success("Unavailability deleted successfully");
             this.closeDeleteConfirmation();
-            // Reload the list after successful deletion
             await this.loadUnavailabilityList();
         }
         catch (error) {
@@ -156,5 +157,4 @@ export class DoctorUnavailabilityStore {
             });
         }
     }
-
 }

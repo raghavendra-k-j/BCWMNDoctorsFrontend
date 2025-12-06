@@ -170,11 +170,11 @@ export class UpsertDoctorUnavailabilityStore {
                 id: this.id,
                 doctorId: this.staffId,
                 reason: this.reason.value,
-                startDate: this.startDate.value!,
-                endDate: this.endDate.value!,
-                isFullDate: this.isFullDate,
-                startTime: this.isFullDate ? null : this.startTime.value,
-                endTime: this.isFullDate ? null : this.endTime.value,
+                leaveFromDate: this.startDate.value!,
+                leaveToDate: this.endDate.value!,
+                 isFullDay: this.isFullDate,            // renamed property
+            fromTime: this.isFullDate ? null : this.startTime.value, // renamed
+            toTime: this.isFullDate ? null : this.endTime.value, 
                 notes: this.notes.value || null
             });
             console.log('upsertRequest:', upsertRequest);

@@ -23,9 +23,9 @@ export default function StaffUnavailabilityView() {
 
 function PageInner({ staffId }: { staffId: string }) {
     return (
-        <div>
-            <UnderDevelopmentBanner />
+        
+            
             <DoctorUnavailabilityPage staffId={staffId} />
-        </div>
+       
     );
 }

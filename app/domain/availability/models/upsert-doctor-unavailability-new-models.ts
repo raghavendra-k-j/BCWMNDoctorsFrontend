@@ -5,11 +5,11 @@ export type UpsertDoctorUnavailabilityNewReqProps = {
     id: number | null;
     doctorId: string;
     reason: string;
-    startDate: Date;
-    endDate: Date;
-    isFullDate: boolean;
-    startTime: TimeValue | null;
-    endTime: TimeValue | null;
+    leaveFromDate: Date;
+    leaveToDate: Date;
+    isFullDay: boolean;
+    fromTime: TimeValue | null;
+    toTime: TimeValue | null;
     notes: string | null;
 };
 
@@ -17,22 +17,27 @@ export class UpsertDoctorUnavailabilityNewReq {
     public readonly id: number | null;
     public readonly doctorId: string;
     public readonly reason: string;
-    public readonly startDate: Date;
-    public readonly endDate: Date;
-    public readonly isFullDate: boolean;
-    public readonly startTime: TimeValue | null;
-    public readonly endTime: TimeValue | null;
+    public readonly leaveFromDate: Date;
+    public readonly leaveToDate: Date;
+    public readonly isFullDay: boolean;
+    public readonly fromTime: string | null;  // Changed to string
+    public readonly toTime: string | null;    // Changed to string
     public readonly notes: string | null;
 
     constructor(props: UpsertDoctorUnavailabilityNewReqProps) {
         this.id = props.id;
         this.doctorId = props.doctorId;
         this.reason = props.reason;
-        this.startDate = props.startDate;
-        this.endDate = props.endDate;
-        this.isFullDate = props.isFullDate;
-        this.startTime = props.startTime;
-        this.endTime = props.endTime;
+        this.leaveFromDate = props.leaveFromDate;
+        this.leaveToDate = props.leaveToDate;
+        this.isFullDay = props.isFullDay;
+        // Convert TimeValue to string format "HH:mm"
+        this.fromTime = props.fromTime 
+            ? `${String(props.fromTime.hours).padStart(2, '0')}:${String(props.fromTime.minutes).padStart(2, '0')}` 
+            : null;
+        this.toTime = props.toTime 
+            ? `${String(props.toTime.hours).padStart(2, '0')}:${String(props.toTime.minutes).padStart(2, '0')}` 
+            : null;
         this.notes = props.notes;
     }
 }
