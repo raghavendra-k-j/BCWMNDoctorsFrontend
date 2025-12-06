@@ -3,7 +3,7 @@ import type { TimeValue } from "@/domain/common/models/time-value";
 
 export type UpsertDoctorUnavailabilityNewReqProps = {
     id: number | null;
-    userId: StaffId;
+    doctorId: string;
     reason: string;
     startDate: Date;
     endDate: Date;
@@ -15,7 +15,7 @@ export type UpsertDoctorUnavailabilityNewReqProps = {
 
 export class UpsertDoctorUnavailabilityNewReq {
     public readonly id: number | null;
-    public readonly userId: StaffId;
+    public readonly doctorId: string;
     public readonly reason: string;
     public readonly startDate: Date;
     public readonly endDate: Date;
@@ -26,7 +26,7 @@ export class UpsertDoctorUnavailabilityNewReq {
 
     constructor(props: UpsertDoctorUnavailabilityNewReqProps) {
         this.id = props.id;
-        this.userId = props.userId;
+        this.doctorId = props.doctorId;
         this.reason = props.reason;
         this.startDate = props.startDate;
         this.endDate = props.endDate;

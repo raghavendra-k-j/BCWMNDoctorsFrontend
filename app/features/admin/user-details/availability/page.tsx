@@ -19,6 +19,8 @@ import { DoctorAvailabilityContext, useDoctorAvailabilityStore } from "./context
 import { DoctorAvailabilityStore } from "./store";
 import { UpsertDoctorAvailabilityView } from "./upsert-view";
 import { formatTimeValue12h } from "@/domain/common/utils/time-value-fmt";
+import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+
 
 export type DoctorAvailabilityPageProps = {
     staffId: StaffId;
@@ -145,7 +147,7 @@ function DoctorAvailabilityTable() {
             cellRenderFn: (item: DoctorAvailability) => (
                 <div className="text-center font-medium text-sm">{formatDate(item.effectiveFrom)}</div>
             ),
-            width: { kind: "fixed", value: 120, min: 110 },
+            width: { kind: "fixed", value: 150, min: 110 },
         },
         {
             id: "effectiveTo",
@@ -153,7 +155,7 @@ function DoctorAvailabilityTable() {
             cellRenderFn: (item: DoctorAvailability) => (
                 <div className="text-center font-medium text-sm">{formatDate(item.effectiveTo)}</div>
             ),
-            width: { kind: "fixed", value: 120, min: 110 },
+            width: { kind: "fixed", value: 150, min: 110 },
         },
         {
             id: "recurring",

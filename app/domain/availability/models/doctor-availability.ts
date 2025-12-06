@@ -72,26 +72,37 @@ export class DoctorAvailability {
     }
 
     static fromJson(json: JsonObject): DoctorAvailability {
-        return new DoctorAvailability({
-            id: json.id,
-            doctorId: json.doctorId,
-            daysOfWeek: json.daysOfWeek.map((d: string) => DayOfWeek.fromValue(d)),
-            startTime: TimeValue.from24Format(json.startTime),
-            endTime: TimeValue.from24Format(json.endTime),
-            slotDuration: json.slotDuration,
-            breakSlots: json.breakSlots.map((b: JsonObject) => BreakSlot.fromJson(b)),
-            isRecurring: json.isRecurring,
-            effectiveFrom: new Date(json.effectiveFrom),
-            effectiveTo: new Date(json.effectiveTo),
-            isActive: json.isActive,
+    return new DoctorAvailability({
+        id: json.id,
+        doctorId: json.doctorId,
 
-            /** ⭐ NEW FIELD — default false if missing */
-            generateSlotsOnHolidays: json.generateSlotsOnHolidays ?? false,
+        // SAFE ARRAY HANDLING
+        daysOfWeek: (json.daysOfWeek ?? []).map((d: string) => 
+            DayOfWeek.fromValue(d)
+        ),
 
-            createdAt: new Date(json.createdAt),
-            creator: StaffActor.fromJson(json.creator),
-            updatedAt: new Date(json.updatedAt),
-            updater: StaffActor.fromJson(json.updater),
-        });
-    }
+        startTime: TimeValue.from24Format(json.startTime),
+        endTime: TimeValue.from24Format(json.endTime),
+        slotDuration: json.slotDuration,
+
+        // SAFE ARRAY HANDLING
+        breakSlots: (json.breakSlots ?? []).map((b: JsonObject) =>
+            BreakSlot.fromJson(b)
+        ),
+
+        isRecurring: json.isRecurring,
+        effectiveFrom: new Date(json.effectiveFrom),
+        effectiveTo: new Date(json.effectiveTo),
+        isActive: json.isActive,
+
+        // NEW FIELD
+        generateSlotsOnHolidays: json.generateSlotsOnHolidays ?? false,
+
+        createdAt: new Date(json.createdAt),
+        creator: StaffActor.fromJson(json.creator),
+        updatedAt: new Date(json.updatedAt),
+        updater: StaffActor.fromJson(json.updater),
+    });
+}
+
 }

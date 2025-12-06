@@ -13,46 +13,30 @@ import { doctorUnavailabilityJson } from "@/fakedb/doctor-unavailability";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 
-export async function queryDoctorAvailabilities(req: QueryDoctorAvailabilityReq): Promise<ResEither<AppError, QueryDoctorAvailabilityRes>> {
+export async function queryDoctorAvailabilities(
+    req: { doctorId: string } & QueryDoctorAvailabilityReq
+): Promise<ResEither<AppError, QueryDoctorAvailabilityRes>> {
     try {
-        let data = [...doctorAvailabilityJson];
+        const response = await api.client.get('/dev/api/doctor/availability/' + req.doctorId);
 
-        if (req.searchQuery) {
-            const query = req.searchQuery.toLowerCase();
-            // For availability, search in daysOfWeek or perhaps other fields, but for simplicity, skip or search in effectiveFrom
-            data = data.filter(item => item.effectiveFrom.includes(query) || item.effectiveTo.includes(query));
-        }
-
-        const totalItems = data.length;
-        const startIndex = (req.page - 1) * req.pageSize;
-        const endIndex = Math.min(startIndex + req.pageSize, totalItems);
-        const itemsJson = data.slice(startIndex, endIndex);
-
-        const pageInfo = new PageInfo({
-            totalItems,
-            pageSize: req.pageSize,
-            currentPage: req.page
+        const res = QueryDoctorAvailabilityRes.fromJson({
+            items: response.data,
+            pageInfo: {
+                totalItems: response.data.length,
+                pageSize: response.data.length,
+                currentPage: 1
+            }
         });
 
-        const jsonResponse = {
-            items: itemsJson,
-            pageInfo: {
-                totalItems: pageInfo.totalItems,
-                pageSize: pageInfo.pageSize,
-                currentPage: pageInfo.currentPage
-            }
-        };
-
-        const res = QueryDoctorAvailabilityRes.fromJson(jsonResponse);
-
         return ResEither.data(res);
-    }
-    catch (error) {
+    } catch (error) {
         logger.error("Error querying doctor availabilities", error);
         const apiError = AppError.fromAny(error);
         return ResEither.error(apiError);
     }
 }
+
+
 
 export async function upsertDoctorAvailability(
     req: UpsertDoctorAvailabilityReq

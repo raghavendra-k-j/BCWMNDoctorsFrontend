@@ -89,7 +89,8 @@ export class DoctorAvailabilityStore {
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
             });
-            const res = (await queryDoctorAvailabilities(req)).getOrThrow();
+            const res = (await queryDoctorAvailabilities(Object.assign({ doctorId: String(this.staffId) }, req))).getOrThrow();
+
             runInAction(() => {
                 this.availabilityListState = DataState.data(res);
             });

@@ -86,7 +86,9 @@ export class UpsertDoctorAvailabilityReq {
         bufferTime: 0,
         isRecurring: this.isRecurring,
         effectiveFrom: this.effectiveFrom.toISOString().split('T')[0],
-        effectiveTo: this.effectiveTo.toISOString().split('T')[0]
+        effectiveTo: this.effectiveTo.toISOString().split('T')[0],
+        generateSlotsOnHolidays: this.generateSlotsOnHolidays,
+        isActive: this.isActive
     };
 }
 

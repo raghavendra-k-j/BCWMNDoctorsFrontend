@@ -15,14 +15,14 @@ import { makeObservable, observable, runInAction, reaction } from "mobx";
 
 type UpsertDoctorUnavailabilityStoreProps = {
     id: number | null;
-    userId: StaffId;
+    staffId: string;
     onClose: () => void;
     onSave: (id: number) => void;
 };
 
 export class UpsertDoctorUnavailabilityStore {
     id: number | null = null;
-    userId: StaffId;
+    staffId: StaffId;
     onClose: () => void;
     onSave: (id: number) => void;
 
@@ -43,7 +43,7 @@ export class UpsertDoctorUnavailabilityStore {
     saveState: DataState<number> = DataState.init();
 
     constructor(props: UpsertDoctorUnavailabilityStoreProps) {
-        this.userId = props.userId;
+        this.staffId = props.staffId;
         this.id = props.id;
         this.onClose = props.onClose;
         this.onSave = props.onSave;
@@ -168,7 +168,7 @@ export class UpsertDoctorUnavailabilityStore {
             this.saveState = DataState.loading();
             const upsertRequest = new UpsertDoctorUnavailabilityNewReq({
                 id: this.id,
-                userId: this.userId,
+                doctorId: this.staffId,
                 reason: this.reason.value,
                 startDate: this.startDate.value!,
                 endDate: this.endDate.value!,
@@ -177,6 +177,8 @@ export class UpsertDoctorUnavailabilityStore {
                 endTime: this.isFullDate ? null : this.endTime.value,
                 notes: this.notes.value || null
             });
+            console.log('upsertRequest:', upsertRequest);
+        console.log('upsertRequest.doctorId:', upsertRequest.doctorId);
             const savedId = (await upsertDoctorUnavailabilityNew(upsertRequest)).getOrThrow();
             this.saveState = DataState.data(savedId);
             toast.success("Unavailability saved successfully.");

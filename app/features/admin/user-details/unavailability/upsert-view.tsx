@@ -14,7 +14,7 @@ import { UpsertDoctorUnavailabilityContext, useUpsertDoctorUnavailabilityStore }
 import { UpsertDoctorUnavailabilityStore } from "./upsert-store";
 
 export type UpsertDoctorUnavailabilityViewProps = {
-    userId: number;
+    staffId: string;
     id: number | null;
     onClose: () => void;
     onSave: (id: number) => void;
@@ -25,7 +25,7 @@ export function UpsertDoctorUnavailabilityView(props: UpsertDoctorUnavailability
 
     if (!storeRef.current) {
         storeRef.current = new UpsertDoctorUnavailabilityStore({
-            userId: props.userId,
+            staffId: props.staffId,
             id: props.id,
             onClose: props.onClose,
             onSave: props.onSave

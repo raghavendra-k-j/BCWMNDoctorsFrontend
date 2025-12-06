@@ -6,13 +6,15 @@ import { UpsertDoctorUnavailabilityNewReq } from "../models/upsert-doctor-unavai
 import { PageInfo } from "@/domain/common/models/page-info";
 import { StaffActor } from "@/domain/common/models/staff-actor";
 import { TimeValue } from "@/domain/common/models/time-value";
-
+import { api } from "@/infra/api/api";
+import { parseApiError } from "@/infra/api/api-error-utils";
+import { logger } from "@/core/utils/logger";
 // DUMMY DATA AND SERVICES - TO BE REPLACED WITH ACTUAL API CALLS
 
 let dummyData: DoctorUnavailabilityNew[] = [
     new DoctorUnavailabilityNew({
         id: 1,
-        userId: 1,
+        staffId: 1,
         reason: "Medical Conference",
         startDate: new Date(2025, 10, 15),
         endDate: new Date(2025, 10, 17),
@@ -114,51 +116,20 @@ export async function upsertDoctorUnavailabilityNew(
     req: UpsertDoctorUnavailabilityNewReq
 ): Promise<ResEither<AppError, number>> {
     try {
-        // Simulate API delay
-        await new Promise(resolve => setTimeout(resolve, 500));
+    
 
-        if (req.id !== null) {
-            // Update existing
-            const index = dummyData.findIndex(item => item.id === req.id);
-            if (index === -1) {
-                return ResEither.error(AppError.fromAny(new Error(`Doctor unavailability with id ${req.id} not found`)));
-            }
-            dummyData[index] = new DoctorUnavailabilityNew({
-                id: req.id,
-                userId: req.userId,
-                reason: req.reason,
-                startDate: req.startDate,
-                endDate: req.endDate,
-                isFullDate: req.isFullDate,
-                startTime: req.startTime,
-                endTime: req.endTime,
-                notes: req.notes,
-                creator: dummyData[index].creator,
-                createdAt: dummyData[index].createdAt,
-            });
-            return ResEither.data(req.id);
-        } else {
-            // Create new
-            const newId = nextId++;
-            const newItem = new DoctorUnavailabilityNew({
-                id: newId,
-                userId: req.userId,
-                reason: req.reason,
-                startDate: req.startDate,
-                endDate: req.endDate,
-                isFullDate: req.isFullDate,
-                startTime: req.startTime,
-                endTime: req.endTime,
-                notes: req.notes,
-                creator: new StaffActor({ id: 1, email: "admin@example.com", firstName: "Admin", lastName: "User" }),
-                createdAt: new Date(),
-            });
-            dummyData.push(newItem);
-            return ResEither.data(newId);
-        }
-    } catch (error) {
-        return ResEither.error(AppError.fromAny(error));
+        const response = await api.client.post('/dev/api/doctor/nonworkingdays', req);
+
+        const id = response.data.id;
+
+        return ResEither.data(id);
+    } 
+    catch (error) {
+        logger.error("Error saving doctor availability:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
     }
+
 }
 
 export async function deleteDoctorUnavailabilityNew(id: number): Promise<ResEither<AppError, void>> {
