@@ -483,9 +483,17 @@ export function ConsultationFormContent() {
       )}
 
       {activeTab === 'prescriptions' && (
-        <AdminScrollableContainer className="p-6">
-          <PrescriptionSection />
-        </AdminScrollableContainer>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2">
+            <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
+               <PrescriptionSection />
+            </FormCard>
+            </div>
+            </div>
+        // <AdminScrollableContainer className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
+          
+        //   <PrescriptionSection />
+        // </AdminScrollableContainer>
       )}
 
       {activeTab === 'Nextappointment' && (
