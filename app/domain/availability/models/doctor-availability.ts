@@ -77,8 +77,8 @@ export class DoctorAvailability {
         doctorId: json.doctorId,
 
         // SAFE ARRAY HANDLING
-        daysOfWeek: (json.daysOfWeek ?? []).map((d: string) => 
-            DayOfWeek.fromValue(d)
+        daysOfWeek: (json.dayOfWeek as string[]).map(day => 
+            DayOfWeek.fromValue(day.toLowerCase())
         ),
 
         startTime: TimeValue.from24Format(json.startTime),

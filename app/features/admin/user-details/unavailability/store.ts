@@ -90,7 +90,7 @@ export class DoctorUnavailabilityStore {
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
             });
-            const res = (await queryDoctorUnavailabilitiesNew(req)).getOrThrow();
+             const res = (await queryDoctorUnavailabilitiesNew(Object.assign({ doctorId: String(this.staffId) }, req))).getOrThrow();
             runInAction(() => {
                 this.unavailabilityListState = DataState.data(res);
             });

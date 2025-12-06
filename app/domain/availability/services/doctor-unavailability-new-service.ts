@@ -56,42 +56,25 @@ let dummyData: DoctorUnavailabilityNew[] = [
 let nextId = 4;
 
 export async function queryDoctorUnavailabilitiesNew(
-    req: QueryDoctorUnavailabilityNewReq
+    req:{ doctorId: string } & QueryDoctorUnavailabilityNewReq
 ): Promise<ResEither<AppError, QueryDoctorUnavailabilityNewRes>> {
     try {
-        // Simulate API delay
-        await new Promise(resolve => setTimeout(resolve, 500));
+        const response = await api.client.get('/dev/api/doctor/nonworkingdays/' + req.doctorId);
 
-        // Filter by userId
-        let filtered = dummyData.filter(item => item.userId === req.userId);
-
-        // Filter by search query
-        if (req.searchQuery) {
-            const query = req.searchQuery.toLowerCase();
-            filtered = filtered.filter(item =>
-                item.reason.toLowerCase().includes(query) ||
-                (item.notes && item.notes.toLowerCase().includes(query))
-            );
-        }
-
-        // Sort by startDate descending
-        filtered.sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
-
-        // Pagination
-        const totalItems = filtered.length;
-        const start = (req.page - 1) * req.pageSize;
-        const end = start + req.pageSize;
-        const items = filtered.slice(start, end);
-
-        const pageInfo = new PageInfo({
-            currentPage: req.page,
-            pageSize: req.pageSize,
-            totalItems: totalItems,
+        const res = QueryDoctorUnavailabilityNewRes.fromJson({
+            items: response.data,
+            pageInfo: {
+                totalItems: response.data.length,
+                pageSize: response.data.length,
+                currentPage: 1
+            }
         });
 
-        return ResEither.data(new QueryDoctorUnavailabilityNewRes({ items, pageInfo }));
+        return ResEither.data(res);
     } catch (error) {
-        return ResEither.error(AppError.fromAny(error));
+        logger.error("Error querying doctor availabilities", error);
+        const apiError = AppError.fromAny(error);
+        return ResEither.error(apiError);
     }
 }
 
