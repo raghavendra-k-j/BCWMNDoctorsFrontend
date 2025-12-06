@@ -4,6 +4,8 @@ import type {
   NotificationUseCaseItem,
   PaginatedResponse,
 } from "../models/notification-medium-model";
+import { api } from "@/infra/api/api";
+import { parseApiError } from "@/infra/api/api-error-utils";
 
 const MOCK_USE_CASES: NotificationUseCaseItem[] = [
   { label: "Appointment Created", description: "Triggered when an appointment is created.", email: true, sms: false, whatsapp: false, inAppPush: true },
@@ -61,25 +63,33 @@ class NotificationMediumService {
     }
   }
 
-  async addUseCase(item: NotificationUseCaseItem): Promise<ResEither<AppError, null>> {
-    try {
-      const exists = MOCK_USE_CASES.some((uc) => uc.label === item.label);
-      if (exists) {
-        return ResEither.error(
-          new AppError({
-            message: "A use case with this label already exists.",
-            description: "Duplicate use case label.",
-          })
-        );
-      }
+async addUseCase(item: NotificationUseCaseItem): Promise<ResEither<AppError, null>> {
+  try {
+    // Prepare API request body format
+    const reqBody = {       // or generate a code if needed
+      notifName: item.label,
+      notifDescription: item.description,
+      notifSmsEnabled: item.sms,
+      notifEmailEnabled: item.email,
+      notifWhatsappEnabled: item.whatsapp,
+      notifInappEnabled: item.inAppPush,
+    };
 
-      MOCK_USE_CASES.push(item);
-      await delay(200);
-      return ResEither.data(null);
-    } catch (error) {
-      return ResEither.error(AppError.fromAny(error));
-    }
+    // Call backend API
+    const response = await api.client.post(
+      "/dev/api/api/notification-channel",
+      reqBody
+    );
+
+    // Backend returns created object → but we need only success
+    return ResEither.data(null);
+
+  } catch (error) {
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
   }
+}
+
 
   async updateUseCase(
     label: string,
