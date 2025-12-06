@@ -32,11 +32,8 @@ export function SettingsPanel() {
             </CallRoomPanelHeader>
 
             <CallRoomScrollableContent className="space-y-3">
-                {/* Camera - First */}
-                <DeviceSection
-                    icon={Camera}
-                    title={t("settings_camera_title")}
-                >
+                {/* Camera */}
+                <DeviceSection icon={Camera} title={t("settings_camera_title")}>
                     <Observer>
                         {() => (
                             <MeetingRadioGroup
@@ -49,11 +46,8 @@ export function SettingsPanel() {
                     </Observer>
                 </DeviceSection>
 
-                {/* Microphone - Second */}
-                <DeviceSection
-                    icon={Mic}
-                    title={t("settings_microphone_title")}
-                >
+                {/* Microphone */}
+                <DeviceSection icon={Mic} title={t("settings_microphone_title")}>
                     <Observer>
                         {() => (
                             <MeetingRadioGroup
@@ -66,11 +60,8 @@ export function SettingsPanel() {
                     </Observer>
                 </DeviceSection>
 
-                {/* Speaker - Third */}
-                <DeviceSection
-                    icon={Speaker}
-                    title={t("settings_speaker_title")}
-                >
+                {/* Speaker */}
+                <DeviceSection icon={Speaker} title={t("settings_speaker_title")}>
                     <Observer>
                         {() => (
                             <MeetingRadioGroup
@@ -98,18 +89,19 @@ function DeviceSection({
 }) {
     return (
         <div className={cn(
-            "rounded-[var(--call-room-radius-md)]",
+            "rounded-[var(--call-room-radius-lg)]",
             "bg-[var(--call-room-elevated)]",
+            "backdrop-blur-md",
             "overflow-hidden"
         )}>
-            {/* Title row */}
-            <div className="flex items-center gap-2.5 px-3 py-2.5">
-                <Icon className="size-4 text-[var(--call-room-text-secondary)]" />
-                <span className="text-[13px] font-medium text-[var(--call-room-text-primary)]">
+            <div className="flex items-center gap-3 px-4 py-3">
+                <div className="flex items-center justify-center size-8 rounded-full bg-white/10">
+                    <Icon className="size-4 text-white/80" />
+                </div>
+                <span className="text-sm font-medium text-white">
                     {title}
                 </span>
             </div>
-            {/* Options */}
             {children}
         </div>
     );

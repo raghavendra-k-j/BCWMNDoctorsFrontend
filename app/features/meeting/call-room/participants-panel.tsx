@@ -34,7 +34,7 @@ export function ParticipantsPanel() {
                     onClose={() => callRoomStore.togglePanel(OpenedCallPanel.PARTICIPANTS)}
                 />
             </CallRoomPanelHeader>
-            <CallRoomScrollableContent className="space-y-0.5">
+            <CallRoomScrollableContent className="space-y-1">
                 <Observer>
                     {() => (
                         <>
@@ -69,26 +69,26 @@ function ParticipantItem({
     return (
         <div
             className={cn(
-                "flex items-center gap-3 px-2 py-2",
-                "rounded-[var(--call-room-radius-sm)]",
-                "hover:bg-[var(--call-room-hover)]",
-                "transition-colors duration-100"
+                "flex items-center gap-3 px-3 py-2.5",
+                "rounded-[var(--call-room-radius-md)]",
+                "hover:bg-white/5",
+                "transition-colors duration-150"
             )}
         >
             <Avatar
                 id={participant.id.toString()}
                 name={participant.name}
-                sizeClass="size-8"
-                textSizeClass="text-xs"
+                sizeClass="size-10"
+                textSizeClass="text-sm"
                 imageUrl={null}
             />
 
             <div className="flex-1 min-w-0 flex items-center gap-2">
-                <span className="text-[13px] text-[var(--call-room-text-primary)] truncate">
+                <span className="text-sm font-medium text-white truncate">
                     {participant.name}
                 </span>
                 {isCurrentUser && (
-                    <span className="text-[11px] text-[var(--call-room-text-tertiary)]">
+                    <span className="text-xs text-white/50">
                         (You)
                     </span>
                 )}
@@ -104,10 +104,11 @@ function ParticipantItem({
                                 trigger={
                                     <button
                                         className={cn(
-                                            "p-1 rounded-full cursor-pointer",
-                                            "text-[var(--call-room-text-tertiary)]",
-                                            "hover:text-[var(--call-room-text-primary)]",
-                                            "hover:bg-[var(--call-room-hover)]"
+                                            "p-2 rounded-full cursor-pointer",
+                                            "text-white/50",
+                                            "hover:text-white",
+                                            "hover:bg-white/10",
+                                            "transition-colors duration-150"
                                         )}
                                         disabled={isRemoving}
                                     >
@@ -137,14 +138,14 @@ function ParticipantItem({
 function MicIndicator({ isMicOn }: { isMicOn: boolean }) {
     return (
         <div className={cn(
-            "p-1 rounded-full",
+            "p-2 rounded-full",
             isMicOn
-                ? "text-[var(--call-room-text-secondary)]"
-                : "text-red-400"
+                ? "text-white/60"
+                : "text-red-400 bg-red-500/20"
         )}>
             {isMicOn
-                ? <Mic className="size-3.5" />
-                : <MicOff className="size-3.5" />
+                ? <Mic className="size-4" />
+                : <MicOff className="size-4" />
             }
         </div>
     );

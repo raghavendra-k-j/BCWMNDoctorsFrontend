@@ -54,7 +54,7 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
 
                 return (
                     <div className={cn(
-                        "relative call-room-tile rounded-[var(--call-room-radius-lg)] overflow-hidden",
+                        "relative call-room-tile rounded-3xl overflow-hidden",
                         isActiveSpeaker && !isInFailover && "active-speaker-highlight",
                         className
                     )}>
@@ -66,28 +66,28 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                             <ParticipantPlaceholder participant={participant} />
                         )}
 
-                        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-2 pt-6">
-                            <div className="flex items-center gap-1.5">
+                        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-3 pt-8">
+                            <div className="flex items-center gap-2">
                                 <span className={cn(
-                                    "p-1 rounded-[var(--call-room-radius-sm)] shrink-0",
+                                    "p-1.5 rounded-full shrink-0",
                                     participant.isMicOn
                                         ? "bg-white/20 text-white"
                                         : "bg-red-500 text-white"
                                 )}>
                                     {participant.isMicOn ? (
-                                        <Mic className="size-3" />
+                                        <Mic className="size-3.5" />
                                     ) : (
-                                        <MicOff className="size-3" />
+                                        <MicOff className="size-3.5" />
                                     )}
                                 </span>
-                                <span className="text-white text-xs font-medium truncate">
+                                <span className="text-white text-sm font-medium truncate">
                                     {participant.name}
                                 </span>
                             </div>
                         </div>
 
                         {showPinButton && (
-                            <div className="absolute top-2 right-2">
+                            <div className="absolute top-3 right-3">
                                 <PinButton
                                     isPinned={isPinned}
                                     onClick={() => spotlightStore.togglePinUser(participant.id)}
@@ -96,8 +96,8 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                         )}
 
                         {isInFailover && (
-                            <div className="absolute top-2 left-2">
-                                <span className="bg-yellow-500 text-black text-xs px-2 py-0.5 rounded-[var(--call-room-radius-sm)] font-medium flex items-center gap-1">
+                            <div className="absolute top-3 left-3">
+                                <span className="bg-yellow-500 text-black text-xs px-2.5 py-1 rounded-full font-medium flex items-center gap-1.5">
                                     <Loader2 className="size-3 animate-spin" />
                                     <span className="hidden sm:inline">Reconnecting</span>
                                 </span>

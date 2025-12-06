@@ -41,10 +41,11 @@ export function CallRoomStreamArea() {
                                 <div
                                     className={cn(
                                         "flex flex-col w-full h-full",
-                                        "lg:w-[400px] shrink-0",
+                                        "lg:w-[380px] shrink-0",
                                         "rounded-[var(--call-room-radius-xl)]",
                                         "bg-[var(--call-room-panel-bg)]",
                                         "border border-[var(--call-room-panel-border)]",
+                                        "backdrop-blur-xl",
                                         "overflow-hidden"
                                     )}
                                 >

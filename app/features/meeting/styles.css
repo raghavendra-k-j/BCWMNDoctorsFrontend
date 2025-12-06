@@ -1,46 +1,37 @@
 :root {
-    /* ============================================
-       CALL ROOM DESIGN SYSTEM
-       Mix of Google Meet clarity + Claude elegance
-       Using Gigas purple as primary
-       ============================================ */
+    --call-room-bg: #0a0a0a;
 
-    /* Background - Darkest layer */
-    --call-room-bg: #1a1625;
-
-    /* Surface - Slightly lighter for tiles */
-    --call-room-surface: #252131;
-    --call-room-surface-hover: #302a3d;
+    --call-room-surface: rgba(30, 30, 30, 0.8);
+    --call-room-surface-hover: rgba(45, 45, 45, 0.9);
     --call-room-surface-border: rgba(255, 255, 255, 0.08);
 
-    /* Panel - Same as background, elements are elevated */
-    --call-room-panel-bg: #1a1625;
+    --call-room-panel-bg: rgba(20, 20, 20, 0.95);
     --call-room-panel-border: rgba(255, 255, 255, 0.06);
 
-    /* Elevated - For items INSIDE panel (lighter than panel bg) */
-    --call-room-elevated: #282335;
-    --call-room-elevated-hover: #332d42;
-    --call-room-elevated-border: rgba(255, 255, 255, 0.1);
+
+    --call-room-elevated: rgba(40, 40, 40, 0.6);
+    --call-room-elevated-hover: rgba(55, 55, 55, 0.7);
+    --call-room-elevated-border: rgba(255, 255, 255, 0.08);
 
     /* Text */
-    --call-room-text-primary: #e8eaed;
-    --call-room-text-secondary: #9aa0a6;
-    --call-room-text-tertiary: #80868b;
-    --call-room-text-muted: rgba(255, 255, 255, 0.4);
+    --call-room-text-primary: #ffffff;
+    --call-room-text-secondary: rgba(255, 255, 255, 0.7);
+    --call-room-text-tertiary: rgba(255, 255, 255, 0.5);
+    --call-room-text-muted: rgba(255, 255, 255, 0.35);
 
     /* Interactive */
     --call-room-hover: rgba(255, 255, 255, 0.08);
     --call-room-active: rgba(255, 255, 255, 0.12);
     --call-room-focus-ring: var(--color-primary-500);
 
-    /* Border Radius - Claude-like generous radii */
+    /* Border Radius */
     --call-room-radius-sm: 8px;
     --call-room-radius-md: 12px;
     --call-room-radius-lg: 16px;
-    --call-room-radius-xl: 20px;
+    --call-room-radius-xl: 24px;
 
-    /* Footer */
-    --call-room-footer-bg: rgba(26, 22, 37, 0.95);
+    /* Footer - Glass effect */
+    --call-room-footer-bg: rgba(20, 20, 20, 0.85);
     --call-room-footer-border: rgba(255, 255, 255, 0.06);
 
     /* Scrollbar */
@@ -48,22 +39,27 @@
     --call-room-scrollbar-thumb: rgba(255, 255, 255, 0.2);
     --call-room-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
 
-    /* Popover */
-    --call-room-popover-bg: #282335;
+    /* Popover - Glass */
+    --call-room-popover-bg: rgba(30, 30, 30, 0.95);
     --call-room-popover-border: rgba(255, 255, 255, 0.1);
-    --call-room-menu-btn-radius: 8px;
+    --call-room-menu-btn-radius: 10px;
 
     /* Tile */
-    --call-room-tile-bg: #252131;
+    --call-room-tile-bg: #1a1a1a;
     --call-room-tile-border: rgba(255, 255, 255, 0.06);
 
-    /* Action Buttons */
-    --meeting-action-btn-focus-ring-color: var(--color-primary-500);
-    --meeting-action-tooltip-bg: #282335;
-    --meeting-action-tooltip-text: #e8eaed;
+    /* Shadows */
+    --call-room-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --call-room-shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
+    --call-room-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
 
-    --meeting-action-btn-bg: rgba(255, 255, 255, 0.1);
-    --meeting-action-btn-bg-hover: rgba(255, 255, 255, 0.15);
+    /* Action Buttons - Glass style */
+    --meeting-action-btn-focus-ring-color: var(--color-primary-500);
+    --meeting-action-tooltip-bg: rgba(30, 30, 30, 0.95);
+    --meeting-action-tooltip-text: #ffffff;
+
+    --meeting-action-btn-bg: rgba(255, 255, 255, 0.12);
+    --meeting-action-btn-bg-hover: rgba(255, 255, 255, 0.18);
     --meeting-action-btn-text: #ffffff;
     --meeting-action-btn-border: rgba(255, 255, 255, 0.1);
 
@@ -72,38 +68,29 @@
     --meeting-action-btn-active-text: #ffffff;
     --meeting-action-btn-active-border: var(--color-primary-600);
 
-    --meeting-action-btn-destructive-bg: #ea4335;
-    --meeting-action-btn-destructive-bg-hover: #d33426;
+    --meeting-action-btn-destructive-bg: #e53935;
+    --meeting-action-btn-destructive-bg-hover: #c62828;
     --meeting-action-btn-destructive-text: #ffffff;
-    --meeting-action-btn-destructive-border: #ea4335;
+    --meeting-action-btn-destructive-border: #e53935;
 
-    --meeting-action-btn-destructive-soft-bg: rgba(234, 67, 53, 0.15);
-    --meeting-action-btn-destructive-soft-bg-hover: rgba(234, 67, 53, 0.25);
-    --meeting-action-btn-destructive-soft-text: #f28b82;
-    --meeting-action-btn-destructive-soft-border: rgba(234, 67, 53, 0.2);
+    --meeting-action-btn-destructive-soft-bg: rgba(229, 57, 53, 0.2);
+    --meeting-action-btn-destructive-soft-bg-hover: rgba(229, 57, 53, 0.3);
+    --meeting-action-btn-destructive-soft-text: #ef5350;
+    --meeting-action-btn-destructive-soft-border: rgba(229, 57, 53, 0.3);
 
-    /* Active speaker - using primary */
+    /* Active speaker */
     --meeting-active-speaker-ring-color: var(--color-primary-500);
 }
 
-/* Background - Gradient using primary Gigas colors */
 .call-room-bg {
-    background: linear-gradient(180deg,
-            #2d2450 0%,
-            #211a3d 40%,
-            #15121f 100%);
+    background: linear-gradient(to bottom, var(--color-primary-950), var(--color-primary-1000));
 }
 
-.call-room-bg-radial {
-    background:
-        radial-gradient(ellipse 100% 80% at 50% 0%,
-            rgba(91, 70, 175, 0.15) 0%,
-            transparent 50%),
-        linear-gradient(180deg,
-            #2d2450 0%,
-            #211a3d 40%,
-            #15121f 100%);
+
+.call-room-footer-bg {
+    background: linear-gradient(to bottom, var(--color-primary-900), var(--color-primary-1000));
 }
+
 
 /* Text */
 .call-room-text-default {
@@ -117,20 +104,21 @@
 /* Surface / Tile */
 .call-room-surface {
     background-color: var(--call-room-surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
 
 .call-room-tile {
     background-color: var(--call-room-tile-bg);
-    border: 1px solid var(--call-room-tile-border);
     border-radius: var(--call-room-radius-lg);
 }
 
-/* Footer */
+/* Footer - Glass */
 .call-room-footer {
     background: var(--call-room-footer-bg);
     border-top: 1px solid var(--call-room-footer-border);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
 }
 
 /* Scrollbar */
@@ -140,7 +128,7 @@
 }
 
 .call-room-scrollbar::-webkit-scrollbar {
-    width: 8px;
+    width: 6px;
 }
 
 .call-room-scrollbar::-webkit-scrollbar-track {
@@ -149,7 +137,7 @@
 
 .call-room-scrollbar::-webkit-scrollbar-thumb {
     background: var(--call-room-scrollbar-thumb);
-    border-radius: 4px;
+    border-radius: 3px;
 }
 
 .call-room-scrollbar::-webkit-scrollbar-thumb:hover {
@@ -157,7 +145,7 @@
 }
 
 .call-room-scrollbar-thin::-webkit-scrollbar {
-    width: 5px;
+    width: 4px;
 }
 
 .call-room-scrollbar-hidden {
@@ -207,13 +195,13 @@ video-player-container.remote-screen-share-container {
 }
 
 .spotlight-speaker-enter {
-    animation: spotlight-enter 0.2s ease-out forwards;
+    animation: spotlight-enter 0.25s ease-out forwards;
 }
 
 @keyframes spotlight-enter {
     from {
         opacity: 0;
-        transform: scale(0.98);
+        transform: scale(0.96);
     }
 
     to {

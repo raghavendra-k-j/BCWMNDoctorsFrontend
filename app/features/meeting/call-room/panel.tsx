@@ -13,8 +13,8 @@ export function CallRoomPanel({ children, className }: { children: React.ReactNo
 export function CallRoomPanelHeader({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
         <div className={cn(
-            "px-4 py-3 flex items-center justify-between shrink-0",
-            "border-b border-[var(--call-room-panel-border)]",
+            "px-5 py-4 flex items-center justify-between shrink-0",
+            "border-b border-white/10",
             className
         )}>
             {children}
@@ -27,7 +27,7 @@ export function CallRoomPanelHeaderTitle({ children, className }: {
     className?: string
 }) {
     return (
-        <h2 className={cn("text-sm font-medium text-[var(--call-room-text-primary)]", className)}>
+        <h2 className={cn("text-base font-semibold text-white", className)}>
             {children}
         </h2>
     );
@@ -37,9 +37,9 @@ export function CallRoomPanelCloseButton({ onClose, className }: { onClose: () =
     return (
         <button
             className={cn(
-                "p-1.5 -mr-1 rounded-full",
-                "text-[var(--call-room-text-secondary)] hover:text-[var(--call-room-text-primary)]",
-                "hover:bg-[var(--call-room-hover)]",
+                "p-2 rounded-full",
+                "text-white/60 hover:text-white",
+                "hover:bg-white/10",
                 "transition-colors duration-150 cursor-pointer"
             )}
             onClick={onClose}
@@ -53,7 +53,7 @@ export function CallRoomPanelCloseButton({ onClose, className }: { onClose: () =
 export function CallRoomScrollableContent({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
         <div className={cn(
-            "flex-1 overflow-y-auto px-3 py-3",
+            "flex-1 overflow-y-auto p-4",
             "call-room-scrollbar-thin",
             className
         )}>
