@@ -4,10 +4,11 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { getMediaDevicesByType, sanitizeDeviceId } from "./core/media-devices";
+import { getMediaDevicesByType } from "./core/media-devices";
 import type { MediaDeviceInfo } from "./core/modals";
 import { getCameraPermissionState, getMicrophonePermissionState, requestCameraMicrophonePermission, requestCameraPermission, requestMicrophonePermission } from "./core/permission-utils";
 import { ActivePermissionModal, CallPhase, type CallRoomParams, type DeviceChangeCallback, type DeviceChangeEvent, type DeviceChangePayload } from "./models";
+import { CALL_SOUND_FILES } from "./constants";
 
 export const MeetingZoneContext = createContext<MeetingZoneStore | null>(null);
 export const useMeetingZone = () => {
@@ -159,17 +160,37 @@ export class MeetingZoneStore {
     async syncDevices() {
         const { microphones, speakers, cameras } = await getMediaDevicesByType();
         runInAction(() => {
+            // Update lists
             this.microphones = microphones;
             this.speakers = speakers;
             this.cameras = cameras;
 
-            // Sanitize selected device IDs in case they were set to unsupported values
-            this._selectedMicrophoneId = sanitizeDeviceId(this._selectedMicrophoneId);
-            this._selectedSpeakerId = sanitizeDeviceId(this._selectedSpeakerId);
-            this._selectedCameraId = sanitizeDeviceId(this._selectedCameraId);
+            // Auto-select valid devices using a helper
+            this._selectedMicrophoneId = this._resolveValidDeviceId(microphones, this._selectedMicrophoneId);
+            this._selectedSpeakerId = this._resolveValidDeviceId(speakers, this._selectedSpeakerId);
+            this._selectedCameraId = this._resolveValidDeviceId(cameras, this._selectedCameraId);
         });
     }
 
+    /**
+     * Helper to ensure the selected ID is valid.
+     * Returns:
+     * 1. The current ID if it still exists in the list.
+     * 2. The first device in the list if the current ID is invalid/null.
+     * 3. Null if the list is empty.
+     */
+    private _resolveValidDeviceId(devices: MediaDeviceInfo[], currentId: string | null): string | null {
+        if (devices.length === 0) return null;
+
+        // If we have a selection and it's still in the list, keep it
+        if (currentId && devices.some(d => d.deviceId === currentId)) {
+            return currentId;
+        }
+
+        // Otherwise, default to the first available device
+        return devices[0].deviceId;
+    }
+    //#endregion
 
     //#region Permission State Management
     private updatePermissionStates(camera?: PermissionState, microphone?: PermissionState) {
@@ -281,13 +302,22 @@ export class MeetingZoneStore {
         });
     }
 
-    //#region Test Speaker
-    testSpeaker(): void {
-        const audioURL = "https://www.w3schools.com/html/horse.ogg";
-        const audio = new Audio(audioURL);
-        audio.play().catch((error) => {
-            logger.error("Error playing test speaker audio", error);
+    enterPostCall(): void {
+        runInAction(() => {
+            this.callPhase = CallPhase.POST_CALL;
         });
+    }
+
+    //#region Test Speaker
+    playSound(url: string): void {
+        const audio = new Audio(url);
+        audio.play().catch((error) => {
+            logger.error("Error playing audio", error);
+        });
+    }
+
+    testSpeaker(): void {
+        this.playSound(CALL_SOUND_FILES.SOUND_TEST);
     }
     //#endregion
 

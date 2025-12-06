@@ -1,5 +1,5 @@
-import type { Participant, ParticipantPropertiesPayload } from "@zoom/videosdk";
-import type { MeetingParticipant, MeetingParticipantPayload } from "./modals";
+import type { ChatMessage, Participant, ParticipantPropertiesPayload } from "@zoom/videosdk";
+import type { MeetingChatMessage, MeetingParticipant, MeetingParticipantPayload } from "./modals";
 import type { MediaDeviceInfo as MeetingMediaDeviceInfo } from "./modals";
 
 export function mapMeetingParticipant(participant: Participant): MeetingParticipant {
@@ -29,5 +29,17 @@ export function mapMediaDeviceInfo(device: MediaDeviceInfo): MeetingMediaDeviceI
     return {
         deviceId: device.deviceId,
         label: device.label
+    };
+}
+
+export function mapMeetingChatMessage(message: ChatMessage): MeetingChatMessage {
+    return {
+        id: message.id,
+        message: message.message || "",
+        sender: {
+            userId: message.sender.userId,
+            name: message.sender.name,
+        },
+        timestamp: message.timestamp,
     };
 }

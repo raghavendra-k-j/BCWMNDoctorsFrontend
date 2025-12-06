@@ -1,7 +1,7 @@
 import type { AttendeeRole, MeetingToken } from "@/domain/appt/models/meeting-details";
 
 export enum CallPhase {
-    PRE_CALL, CALL_ROOM
+    PRE_CALL, CALL_ROOM, POST_CALL
 }
 
 export enum MediaDeviceState {

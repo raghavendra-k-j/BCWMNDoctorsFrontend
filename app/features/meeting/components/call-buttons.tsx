@@ -56,13 +56,15 @@ export function MicToggleButton({
     onClick,
     isOn,
     permissionState,
-    t
+    t,
+    isSpeaking = false
 }: {
     actionState: DataState<void>;
     isOn: boolean;
     onClick: () => void;
     permissionState: PermissionState;
     t: TFunction;
+    isSpeaking?: boolean;
 }) {
     let Icon: React.ComponentType<{ className?: string }>;
     let iconTooltip: string;
@@ -84,6 +86,9 @@ export function MicToggleButton({
         variant = isOn ? "default" : "destructive";
     }
 
+    // Show pulse animation when mic is on and user is speaking
+    const showPulse = isOn && isSpeaking && permissionState === "granted";
+
     return (
         <MeetingAction
             icon={Icon}
@@ -91,6 +96,7 @@ export function MicToggleButton({
             onClick={onClick}
             variant={variant}
             isLoading={actionState.isLoading}
+            className={showPulse ? "mic-speaking-pulse" : undefined}
         />
     );
 }

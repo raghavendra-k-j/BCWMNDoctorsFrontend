@@ -2,11 +2,11 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { AttendeeRole, type MeetingToken } from "@/domain/appt/models/meeting-details";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { makeObservable, observable, runInAction, computed } from "mobx";
 import { createContext, useContext } from "react";
 import type { MeetingClient } from "../core";
 import { getCameraPref, getMicPref, saveCameraPref, saveMicPref } from "../core/local-prefs";
-import { type MeetingParticipant } from "../core/modals";
+import { type MeetingChatMessage, type MeetingParticipant } from "../core/modals";
 import { MediaDeviceState, type LocalParticipant } from "../models";
 import { MeetingStore } from "../store";
 import { MeetingZoneStore } from "../zone-store";
@@ -15,6 +15,8 @@ import { MiniPlayerStore } from "./mini-player-store";
 import { OpenedCallPanel } from "./models";
 import { ParticipantManageStore } from "./participants-manage-store";
 import { SpotlightStore } from "./spotlight-store";
+import { CALL_SOUND_FILES } from "../constants";
+import { showMeetingTimeExpiredToast } from "../components/toast";
 
 //#region Context and Hook
 export const CallRoomContext = createContext<CallRoomStore | null>(null);
@@ -49,6 +51,7 @@ export class CallRoomStore {
 
     _currentParticipant: MeetingParticipant | null = null;
     participants: MeetingParticipant[] = [];
+    messages: MeetingChatMessage[] = [];
     activeSpeakerIds: Set<number> = new Set();
 
 
@@ -59,6 +62,13 @@ export class CallRoomStore {
     leaveState: DataState<void> = DataState.init();
     isAudioStreamStarted: boolean = false;
     isVideoStreamStarted: boolean = false;
+
+    //#region Meeting Timer
+    remainingSeconds: number = 0;
+    isTimeExpired: boolean = false;
+    private _timerInterval: ReturnType<typeof setInterval> | null = null;
+    private _hasShownTimeExpiredToast: boolean = false;
+    //#endregion
 
     constructor({ meetingToken, localParticipant, meetingClient, meetingStore, meetingZone }: {
         meetingToken: MeetingToken,
@@ -85,6 +95,7 @@ export class CallRoomStore {
 
             _currentParticipant: observable.ref,
             participants: observable.shallow,
+            messages: observable.shallow,
             activeSpeakerIds: observable.shallow,
 
             micState: observable.ref,
@@ -92,6 +103,9 @@ export class CallRoomStore {
             micToggleState: observable.ref,
             videoToggleState: observable.ref,
             leaveState: observable.ref,
+
+            remainingSeconds: observable,
+            isTimeExpired: observable,
         });
     }
 
@@ -117,6 +131,44 @@ export class CallRoomStore {
         //TODO: Update based on role after backend setup is ready
         return true;
     }
+
+    //#region Timer Computed Properties
+    get remainingHours(): number {
+        return Math.floor(Math.abs(this.remainingSeconds) / 3600);
+    }
+
+    get remainingMinutes(): number {
+        return Math.floor((Math.abs(this.remainingSeconds) % 3600) / 60);
+    }
+
+    get remainingSecondsOnly(): number {
+        return Math.abs(this.remainingSeconds) % 60;
+    }
+
+    get isTimerWarning(): boolean {
+        return this.remainingSeconds <= 300 && this.remainingSeconds > 60;
+    }
+
+    get isTimerUrgent(): boolean {
+        return this.remainingSeconds <= 60 && this.remainingSeconds > 0;
+    }
+
+    get formattedRemainingTime(): string {
+        const isNegative = this.remainingSeconds < 0;
+        const absSeconds = Math.abs(this.remainingSeconds);
+        const hours = Math.floor(absSeconds / 3600);
+        const minutes = Math.floor((absSeconds % 3600) / 60);
+        const seconds = absSeconds % 60;
+        const pad = (n: number) => n.toString().padStart(2, '0');
+
+        const prefix = isNegative ? '-' : '';
+
+        if (hours > 0) {
+            return `${prefix}${hours}:${pad(minutes)}:${pad(seconds)}`;
+        }
+        return `${prefix}${minutes}:${pad(seconds)}`;
+    }
+    //#endregion
 
     //#endregion
 
@@ -162,6 +214,7 @@ export class CallRoomStore {
             });
             logger.debug("Joined meeting successfully");
             this.onJoinSuccessful();
+            this.meetingZone.playSound(CALL_SOUND_FILES.CALL_ENTER);
         }
         catch (error) {
             logger.error("Failed to join meeting", error);
@@ -181,9 +234,11 @@ export class CallRoomStore {
             runInAction(() => {
                 this.leaveState = DataState.loading();
             });
+            this.meetingZone.playSound(CALL_SOUND_FILES.CALL_END);
             const end = this.localParticipant.role === AttendeeRole.DOCTOR;
             logger.debug("Leaving meeting");
             await this.meetingClient.leave({ end: end });
+            await new Promise(resolve => setTimeout(resolve, 500));
             logger.debug("Left meeting successfully");
             runInAction(() => {
                 this.leaveState = DataState.data(undefined);
@@ -195,9 +250,6 @@ export class CallRoomStore {
             runInAction(() => {
                 this.leaveState = DataState.error(appError);
             });
-        }
-        finally {
-            window.location.reload();
         }
     }
     //#endregion
@@ -221,7 +273,9 @@ export class CallRoomStore {
     async onJoinSuccessful() {
         this.eventsManager.addEventListeners();
         await this.syncParticipants();
+        await this.syncMessages();
         this.spotlightStore.syncExistingScreenShares();
+        this.startMeetingTimer();
         this.updateMicStateOnJoin();
         this.updateVideoStateOnJoin();
     }
@@ -240,6 +294,23 @@ export class CallRoomStore {
         }
         catch (error) {
             logger.error("Failed to load meeting participants:", error);
+            throw error;
+        }
+    }
+    //#endregion
+
+    //#region Sync Messages
+    async syncMessages() {
+        try {
+            logger.debug("Loading meeting messages...");
+            const messages = await this.meetingClient.getMessageHistory();
+            runInAction(() => {
+                this.messages = messages;
+            });
+            logger.debug("Meeting messages loaded: " + messages.length);
+        }
+        catch (error) {
+            logger.error("Failed to load meeting messages:", error);
             throw error;
         }
     }
@@ -404,6 +475,72 @@ export class CallRoomStore {
             logger.error("Failed to switch speaker", error);
             throw error;
         }
+    }
+    //#endregion
+
+
+    //#region Meeting Timer
+    private calculateRemainingSeconds(): number {
+        const now = new Date();
+        const endsAt = this.meetingDetails.endsAt;
+        const diff = endsAt.getTime() - now.getTime();
+        // Allow negative values to show extended time
+        return Math.floor(diff / 1000);
+    }
+
+    startMeetingTimer() {
+        // Stop any existing timer
+        this.stopMeetingTimer();
+
+        // Initialize remaining seconds
+        runInAction(() => {
+            this.remainingSeconds = this.calculateRemainingSeconds();
+            this.isTimeExpired = this.remainingSeconds <= 0;
+        });
+
+        // If already expired on join, show toast immediately
+        if (this.isTimeExpired) {
+            this.onMeetingTimeExpired();
+        }
+
+        // Start interval to update every second
+        this._timerInterval = setInterval(() => {
+            runInAction(() => {
+                this.remainingSeconds = this.calculateRemainingSeconds();
+
+                if (this.remainingSeconds <= 0 && !this.isTimeExpired) {
+                    this.isTimeExpired = true;
+                    this.onMeetingTimeExpired();
+                }
+            });
+        }, 1000);
+    }
+
+    stopMeetingTimer() {
+        if (this._timerInterval) {
+            clearInterval(this._timerInterval);
+            this._timerInterval = null;
+        }
+    }
+
+    private onMeetingTimeExpired() {
+        // Only show toast for host
+        if (!this.isCurrentParticipantHost) return;
+        if (this._hasShownTimeExpiredToast) return;
+        this._hasShownTimeExpiredToast = true;
+
+        logger.info("Meeting time has expired");
+        this.meetingZone.playSound(CALL_SOUND_FILES.MESSAGE_RECEIVED);
+        showMeetingTimeExpiredToast({
+            t: this.t,
+            startsAt: this.meetingDetails.startsAt,
+            endsAt: this.meetingDetails.endsAt,
+            onEndCall: () => this.leave(),
+            onContinue: () => {
+                // User chose to continue, reset the flag so they can be reminded again if needed
+                this._hasShownTimeExpiredToast = false;
+            }
+        });
     }
     //#endregion
 }

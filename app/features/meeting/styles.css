@@ -7,6 +7,10 @@
 
     --call-room-panel-bg: rgba(20, 20, 20, 0.95);
     --call-room-panel-border: rgba(255, 255, 255, 0.06);
+    --call-room-panel-divider: rgba(255, 255, 255, 0.1);
+    --call-room-panel-radius: 16px;
+    --call-room-panel-surface: rgba(25, 25, 25, 0.85);
+    --call-room-panel-card-radius: 12px;
 
 
     --call-room-elevated: rgba(40, 40, 40, 0.6);
@@ -89,6 +93,10 @@
 
 .call-room-footer-bg {
     background: linear-gradient(to bottom, var(--color-primary-900), var(--color-primary-1000));
+}
+
+.call-room-header-bg {
+    background: transparent;
 }
 
 
@@ -208,4 +216,23 @@ video-player-container.remote-screen-share-container {
         opacity: 1;
         transform: scale(1);
     }
+}
+
+/* Mic Speaking Pulse Animation */
+@keyframes mic-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6), 0 0 8px rgba(34, 197, 94, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 16px rgba(34, 197, 94, 0), 0 0 8px rgba(34, 197, 94, 0.4);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0), 0 0 8px rgba(34, 197, 94, 0.4);
+    }
+}
+
+.mic-speaking-pulse {
+    animation: mic-pulse 1s ease-out infinite !important;
 }

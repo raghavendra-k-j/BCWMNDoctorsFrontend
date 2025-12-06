@@ -3,8 +3,10 @@ import type { IMeetingClient, MeetingClientEvent, MeetingClientEventPayload } fr
 import {
     VideoQualityLevel,
     type JoinCallParams,
+    type MeetingChatMessage,
     type MeetingParticipant,
 } from "./modals";
+import { v4 } from "uuid";
 
 //#region Mock Data
 const MOCK_VIDEO_URLS: string[] = [];
@@ -32,6 +34,11 @@ function createMockParticipants(): MeetingParticipant[] {
 export class MockMeetingClient implements IMeetingClient {
 
 
+
+
+
+
+
     private _isInitialized: boolean = false;
     private _isJoined: boolean = false;
     private _currentParticipant: MeetingParticipant | null = null;
@@ -47,6 +54,7 @@ export class MockMeetingClient implements IMeetingClient {
     private _isAudioMuted: boolean = true;
     private _isVideoStarted: boolean = false;
     private _isScreenSharing: boolean = false;
+    private _messages: MeetingChatMessage[] = [];
 
     // Active speaker simulation
     private _activeSpeakerTimer: ReturnType<typeof setInterval> | null = null;
@@ -522,6 +530,37 @@ export class MockMeetingClient implements IMeetingClient {
     switchSpeaker(deviceId: string): Promise<void> {
         logger.debug(`[MockMeetingClient] Switching speaker to device ${deviceId}`);
         return Promise.resolve();
+    }
+
+
+    /* 
+    export type MeetingChatMessage = {
+    id?: string;
+    message: string;
+    sender: {
+        userId: number;
+        name: string;
+    };
+    timestamp: number;
+}
+    */
+    sendMessage(message: string): Promise<void> {
+        const messageObj: MeetingChatMessage = {
+            id: v4(),
+            message,
+            sender: {
+                userId: this._currentParticipant!.id,
+                name: this._currentParticipant!.name,
+            },
+            timestamp: Date.now(),
+        };
+        this._messages.push(messageObj);
+        this._emit('chat-message', [messageObj]);
+        return Promise.resolve();
+    }
+
+    getMessageHistory(): Promise<MeetingChatMessage[]> {
+        return Promise.resolve(this._messages);
     }
 
 

@@ -1,5 +1,5 @@
 export enum OpenedCallPanel {
-    PARTICIPANTS, SETTINGS, NONE
+    PARTICIPANTS, SETTINGS, CHAT, INFO, NONE
 }
 
 export enum SpotlightMode {

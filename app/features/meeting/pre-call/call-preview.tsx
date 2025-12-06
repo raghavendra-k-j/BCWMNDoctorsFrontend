@@ -2,17 +2,92 @@ import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { UserRound } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { useCallback, useEffect, useRef } from "react";
+import { VideoToggleButton, MicToggleButton, SettingsToggleButton } from "../components/call-buttons";
+import { VideoPlayerContainer } from "../components/video-player-container";
 import { useMeetingStore } from "../context";
+import { getLocalPreviewManager } from "../core/local-preview-manager";
 import { useMeetingZone } from "../zone-store";
 import { usePreCallStore } from "./store";
-import { VideoToggleButton, MicToggleButton, SettingsToggleButton } from "../components/call-buttons";
 
 //#region Call Preview Component
 export function CallPreview({ className }: { className?: string }) {
     const meetingZone = useMeetingZone();
     const preCallStore = usePreCallStore();
+    const videoContainerRef = useRef<HTMLDivElement>(null);
+    const videoElementRef = useRef<HTMLVideoElement | null>(null);
+    const previewManager = getLocalPreviewManager();
+
+    // Handle camera preview start/stop based on isCameraOn state
+    const startCameraPreview = useCallback(async () => {
+        if (!videoContainerRef.current) return;
+
+        // Create video element if it doesn't exist
+        if (!videoElementRef.current) {
+            const video = document.createElement("video");
+            video.autoplay = true;
+            video.playsInline = true;
+            video.muted = true;
+            video.style.width = "100%";
+            video.style.height = "100%";
+            video.style.objectFit = "cover";
+            video.style.transform = "scaleX(-1)"; // Mirror self view
+            videoContainerRef.current.appendChild(video);
+            videoElementRef.current = video;
+        }
+
+        const selectedCameraId = meetingZone._selectedCameraId;
+        if (selectedCameraId) {
+            try {
+                await previewManager.startVideoPreview(videoElementRef.current, selectedCameraId);
+            } catch (error) {
+                console.error("Failed to start camera preview:", error);
+            }
+        }
+    }, [meetingZone._selectedCameraId, previewManager]);
+
+    const stopCameraPreview = useCallback(async () => {
+        await previewManager.stopVideoPreview();
+        // Remove video element
+        if (videoElementRef.current && videoContainerRef.current) {
+            videoContainerRef.current.removeChild(videoElementRef.current);
+            videoElementRef.current = null;
+        }
+    }, [previewManager]);
+
+    // Sync camera preview with isCameraOn state
+    useEffect(() => {
+        if (preCallStore.isCameraOn && meetingZone.isCameraPermissionGranted) {
+            startCameraPreview();
+        } else {
+            stopCameraPreview();
+        }
+    }, [preCallStore.isCameraOn, meetingZone.isCameraPermissionGranted, startCameraPreview, stopCameraPreview]);
+
+    // Switch camera when selection changes
+    useEffect(() => {
+        const selectedCameraId = meetingZone._selectedCameraId;
+        if (preCallStore.isCameraOn && selectedCameraId && previewManager.isVideoPreviewActive) {
+            previewManager.switchCamera(selectedCameraId);
+        }
+    }, [meetingZone._selectedCameraId, preCallStore.isCameraOn, previewManager]);
+
+    // Cleanup on unmount
+    useEffect(() => {
+        return () => {
+            previewManager.dispose();
+        };
+    }, [previewManager]);
+
     return (
         <div className={cn("relative bg-linear-to-br from-primary-900 via-slate-950 to-zinc-950 rounded-2xl overflow-hidden aspect-video shadow-2xl", className)}>
+            {/* Video Preview Container */}
+            <VideoPlayerContainer
+                ref={videoContainerRef}
+                className="absolute inset-0 w-full h-full"
+            />
+
+            {/* Overlay content when camera is off or permission issue */}
             <div className="absolute inset-0">
                 <Observer>
                     {() => {
@@ -34,12 +109,13 @@ export function CallPreview({ className }: { className?: string }) {
                             );
                         }
 
-                        // Camera permission granted
+                        // Camera permission granted but camera is off
                         if (!preCallStore.isCameraOn) {
                             return <CallPreviewPlaceholder />;
                         }
 
-                        return <CallPreviewPlayer />;
+                        // Camera is on - video element is rendered in the container
+                        return null;
                     }}
                 </Observer>
             </div>
@@ -51,20 +127,6 @@ export function CallPreview({ className }: { className?: string }) {
                 <SettingsButton />
             </div>
         </div>
-    );
-}
-//#endregion
-
-//#region Video Player Component
-function CallPreviewPlayer() {
-    return (
-        <video
-            src="https://www.w3schools.com/html/mov_bbb.mp4"
-            autoPlay
-            muted
-            playsInline
-            className="w-full h-full object-cover"
-        />
     );
 }
 //#endregion
@@ -142,19 +204,37 @@ function CallPreviewMessage({ messageKey }: { messageKey: string }) {
 function MicButton() {
     const meetingZone = useMeetingZone();
     const preCallStore = usePreCallStore();
+    const previewManager = getLocalPreviewManager();
     const { t } = preCallStore;
+
+    const handleToggle = async () => {
+        await preCallStore.toggleMic();
+
+        // Start/stop audio preview for volume visualization
+        if (preCallStore.isMicOn && meetingZone._selectedMicrophoneId) {
+            await previewManager.startAudioPreview(meetingZone._selectedMicrophoneId);
+        } else {
+            await previewManager.stopAudioPreview();
+        }
+    };
 
     return (
         <Observer>
-            {() => (
-                <MicToggleButton
-                    actionState={preCallStore.micToggleState}
-                    onClick={() => preCallStore.toggleMic()}
-                    isOn={preCallStore.isMicOn}
-                    permissionState={meetingZone.microphonePermissionState}
-                    t={t}
-                />
-            )}
+            {() => {
+                // Consider speaking if volume is above threshold
+                const isSpeaking = previewManager.microphoneVolume > 5;
+
+                return (
+                    <MicToggleButton
+                        actionState={preCallStore.micToggleState}
+                        onClick={handleToggle}
+                        isOn={preCallStore.isMicOn}
+                        permissionState={meetingZone.microphonePermissionState}
+                        t={t}
+                        isSpeaking={isSpeaking}
+                    />
+                );
+            }}
         </Observer>
     );
 }

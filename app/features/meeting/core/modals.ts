@@ -62,3 +62,13 @@ export const VIDEO_QUALITY_MAP: Record<VideoQualityLevel, number> = {
     [VideoQualityLevel.HIGH]: 3,   // 720P
     [VideoQualityLevel.HD]: 4,     // 1080P
 };
+
+export type MeetingChatMessage = {
+    id?: string;
+    message: string;
+    sender: {
+        userId: number;
+        name: string;
+    };
+    timestamp: number;
+}

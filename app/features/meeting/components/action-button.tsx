@@ -89,11 +89,11 @@ export function MeetingErrorBadge({ className }: { className?: string }) {
 //#endregion
 
 //#region Meeting Action (with Tooltip)
-export function MeetingAction(props: MeetingActionButtonProps & { badge?: React.ReactNode }) {
+export function MeetingAction(props: MeetingActionButtonProps & { badge?: React.ReactNode; wrapperClassName?: string }) {
     return (
         <TooltipView
             trigger={
-                <div className="relative">
+                <div className={cn("relative", props.wrapperClassName)}>
                     <MeetingActionButton {...props} />
                     {props.badge}
                 </div>

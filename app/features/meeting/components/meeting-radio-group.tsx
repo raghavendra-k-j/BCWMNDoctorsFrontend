@@ -1,26 +1,29 @@
 import { cn } from "@/ui/utils/cn";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { Check } from "lucide-react";
-import type { MediaDeviceInfo } from "../core/modals";
 
-interface MeetingRadioGroupProps {
-    devices: MediaDeviceInfo[];
-    selectedDeviceId: string | null;
-    onDeviceChange: (deviceId: string) => void;
+interface MeetingRadioGroupProps<T = any> {
+    options: T[];
+    selectedValue: string | null;
+    onChange: (value: string) => void;
+    labelGetter: (option: T) => string;
+    valueGetter: (option: T) => string;
     emptyMessage?: string;
     className?: string;
 }
 
-export function MeetingRadioGroup({
-    devices,
-    selectedDeviceId,
-    onDeviceChange,
-    emptyMessage = "No devices found",
+export function MeetingRadioGroup<T>({
+    options,
+    selectedValue,
+    onChange,
+    labelGetter,
+    valueGetter,
+    emptyMessage = "No options found",
     className,
-}: MeetingRadioGroupProps) {
-    if (devices.length === 0) {
+}: MeetingRadioGroupProps<T>) {
+    if (options.length === 0) {
         return (
-            <div className="px-4 py-4 text-sm text-white/50 text-center">
+            <div className="px-4 py-4 text-sm text-(--call-room-text-secondary) text-center">
                 {emptyMessage}
             </div>
         );
@@ -28,54 +31,61 @@ export function MeetingRadioGroup({
 
     return (
         <RadioGroupPrimitive.Root
-            value={selectedDeviceId ?? undefined}
-            onValueChange={onDeviceChange}
+            value={selectedValue ?? undefined}
+            onValueChange={onChange}
             className={className}
         >
-            {devices.map((device) => (
+            {options.map((option) => (
                 <MeetingRadioGroupItem
-                    key={device.deviceId}
-                    device={device}
-                    isSelected={device.deviceId === selectedDeviceId}
+                    key={valueGetter(option)}
+                    option={option}
+                    labelGetter={labelGetter}
+                    valueGetter={valueGetter}
+                    isSelected={valueGetter(option) === selectedValue}
                 />
             ))}
         </RadioGroupPrimitive.Root>
     );
 }
 
-function MeetingRadioGroupItem({ device, isSelected }: { device: MediaDeviceInfo; isSelected: boolean }) {
+function MeetingRadioGroupItem<T>({ option, labelGetter, valueGetter, isSelected }: { 
+    option: T; 
+    labelGetter: (option: T) => string; 
+    valueGetter: (option: T) => string; 
+    isSelected: boolean 
+}) {
     return (
         <label
             className={cn(
                 "flex items-center gap-3 px-4 py-3 cursor-pointer",
                 "transition-colors duration-150",
                 isSelected
-                    ? "bg-white/10"
-                    : "hover:bg-white/5"
+                    ? "bg-(--call-room-active)"
+                    : "hover:bg-(--call-room-hover)"
             )}
         >
             <RadioGroupPrimitive.Item
-                value={device.deviceId}
+                value={valueGetter(option)}
                 className={cn(
                     "size-5 shrink-0 rounded-full border-2",
                     "transition-all duration-150",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-(--call-room-focus-ring) focus-visible:ring-offset-2 focus-visible:ring-offset-(--call-room-bg)",
                     isSelected
-                        ? "border-primary-500 bg-primary-500"
-                        : "border-white/30"
+                        ? "border-(--call-room-focus-ring) bg-(--call-room-focus-ring)"
+                        : "border-(--call-room-text-tertiary)"
                 )}
             >
                 <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
-                    <Check className="size-3 text-white stroke-[3]" />
+                    <Check className="size-3 text-(--call-room-text-primary) stroke-3" />
                 </RadioGroupPrimitive.Indicator>
             </RadioGroupPrimitive.Item>
             <span className={cn(
                 "text-sm truncate",
                 isSelected
-                    ? "text-white font-medium"
-                    : "text-white/70"
+                    ? "text-(--call-room-text-primary) font-medium"
+                    : "text-(--call-room-text-secondary)"
             )}>
-                {device.label || `Device (${device.deviceId.slice(0, 8)}...)`}
+                {labelGetter(option)}
             </span>
         </label>
     );

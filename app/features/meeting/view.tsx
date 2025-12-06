@@ -178,6 +178,8 @@ function MeetingConfirmedView() {
                             localParticipant={callParams.localParticipant}
                             meetingToken={callParams.meetingToken}
                         />);
+                    case CallPhase.POST_CALL:
+                        return (<PostCallView />);
                     default:
                         return null;
                 }

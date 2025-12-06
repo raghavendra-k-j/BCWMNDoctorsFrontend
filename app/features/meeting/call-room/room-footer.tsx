@@ -1,10 +1,12 @@
-import { Phone, PictureInPicture } from "lucide-react";
+import { MessageCircle, Phone, PictureInPicture } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { MeetingAction } from "../components/action-button";
 import { MicToggleButton, ScreenShareToggleButton, SettingsToggleButton, VideoToggleButton, ParticipantsToggleButton } from "../components/call-buttons";
 import { MediaDeviceState } from "../models";
 import { OpenedCallPanel } from "./models";
 import { useCallRoomStore } from "./store";
+import { isDocumentPiPSupported } from "../../../ui/utils/document-pip";
+import { isScreenSharingSupported } from "../../../ui/utils/screen-share";
 
 export function CallRoomFooter({ className }: { className?: string }) {
     const callRoomStore = useCallRoomStore();
@@ -39,7 +41,7 @@ export function CallRoomFooter({ className }: { className?: string }) {
             </Observer>
 
             {/* Screen Share Button */}
-            <Observer>
+            {isScreenSharingSupported() && (<Observer>
                 {() => (
                     <ScreenShareToggleButton
                         actionState={callRoomStore.spotlightStore.toggleScreenShareState}
@@ -48,10 +50,10 @@ export function CallRoomFooter({ className }: { className?: string }) {
                         t={t}
                     />
                 )}
-            </Observer>
+            </Observer>)}
 
-            {/* PIP Button */}
-            <Observer>
+            {/* Picture-in-Picture Button */}
+            {isDocumentPiPSupported() && (<Observer>
                 {() => (
                     <MeetingAction
                         icon={PictureInPicture}
@@ -60,7 +62,16 @@ export function CallRoomFooter({ className }: { className?: string }) {
                         isLoading={callRoomStore.miniPlayerStore.togglePipState.isLoading}
                     />
                 )}
-            </Observer>
+            </Observer>)}
+
+
+            {/* Chat Button */}
+            <MeetingAction
+                icon={MessageCircle}
+                label={t("meeting_control_chat_tooltip")}
+                onClick={() => callRoomStore.togglePanel(OpenedCallPanel.CHAT)}
+            />
+
 
             {/* Settings Button */}
             <Observer>
@@ -96,6 +107,6 @@ export function CallRoomFooter({ className }: { className?: string }) {
                     />
                 )}
             </Observer>
-        </div>
+        </div >
     );
 }

@@ -35,6 +35,7 @@ export class PreCallStore {
     guestNameError: string | null = null;
 
     isSettingsOpen: boolean = false;
+    isTestCallSetupOpen: boolean = false; // Add this
     isMicOn: boolean = false;
     isCameraOn: boolean = false;
     cameraToggleState: DataState<void> = DataState.init();
@@ -51,6 +52,7 @@ export class PreCallStore {
             guestNameError: observable.ref,
 
             isSettingsOpen: observable.ref,
+            isTestCallSetupOpen: observable.ref, // Add this
             isMicOn: observable.ref,
             isCameraOn: observable.ref,
             cameraToggleState: observable.ref,
@@ -72,7 +74,20 @@ export class PreCallStore {
     }
 
     startDeviceCheck(): void {
-        logger.debug("Starting device check...");
+        runInAction(() => {
+            if (this.isTestCallSetupOpen) {
+                this.isTestCallSetupOpen = false;
+            } else {
+                this.isTestCallSetupOpen = true;
+                this.isSettingsOpen = false;
+            }
+        });
+    }
+
+    closeTestCallSetup(): void {
+        runInAction(() => {
+            this.isTestCallSetupOpen = false;
+        });
     }
 
     //#region Validate Join Meeting
@@ -161,7 +176,12 @@ export class PreCallStore {
     //#region Toggle Settings
     toggleSettings(): void {
         runInAction(() => {
-            this.isSettingsOpen = !this.isSettingsOpen;
+            if (this.isSettingsOpen) {
+                this.isSettingsOpen = false;
+            } else {
+                this.isSettingsOpen = true;
+                this.isTestCallSetupOpen = false;
+            }
         });
     }
     //#endregion

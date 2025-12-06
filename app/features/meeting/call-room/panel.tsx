@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export function CallRoomPanel({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
-        <div className={cn("flex flex-col h-full overflow-hidden", className)}>
+        <div className={cn("bg-(--call-room-panel-bg) flex flex-col h-full shadow-2xl backdrop-blur-2xl overflow-hidden border border-(--call-room-panel-border) rounded-(--call-room-panel-radius)", className)}>
             {children}
         </div>
     );
@@ -13,8 +13,8 @@ export function CallRoomPanel({ children, className }: { children: React.ReactNo
 export function CallRoomPanelHeader({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
         <div className={cn(
-            "px-5 py-4 flex items-center justify-between shrink-0",
-            "border-b border-white/10",
+            "px-4 py-2 flex items-center justify-between shrink-0",
+            "border-b border-(--call-room-panel-border)",
             className
         )}>
             {children}
@@ -27,7 +27,7 @@ export function CallRoomPanelHeaderTitle({ children, className }: {
     className?: string
 }) {
     return (
-        <h2 className={cn("text-base font-semibold text-white", className)}>
+        <h2 className={cn("text-base font-semibold call-room-text-default", className)}>
             {children}
         </h2>
     );
@@ -38,8 +38,7 @@ export function CallRoomPanelCloseButton({ onClose, className }: { onClose: () =
         <button
             className={cn(
                 "p-2 rounded-full",
-                "text-white/60 hover:text-white",
-                "hover:bg-white/10",
+                "bg-(-call-room-action-bg) hover:bg-(-call-room-action-bg-hover)",
                 "transition-colors duration-150 cursor-pointer"
             )}
             onClick={onClose}
@@ -53,7 +52,7 @@ export function CallRoomPanelCloseButton({ onClose, className }: { onClose: () =
 export function CallRoomScrollableContent({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
         <div className={cn(
-            "flex-1 overflow-y-auto p-4",
+            "flex-1 overflow-y-auto",
             "call-room-scrollbar-thin",
             className
         )}>

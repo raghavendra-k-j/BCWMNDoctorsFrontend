@@ -1,10 +1,11 @@
 import { logger } from "@/core/utils/logger";
-import ZoomVideo, { type Participant, type ParticipantPropertiesPayload, type VideoClient, type VideoPlayer, type VideoQuality } from "@zoom/videosdk";
-import type { IMeetingClient, MeetingClientEvent, MeetingClientEventPayload } from "./meeting-client";
-import { mapMeetingParticipant, mapMeetingParticipantPayload } from "./meeting-client-helper";
+import ZoomVideo, { type ChatMessage, type Participant, type ParticipantPropertiesPayload, type VideoClient, type VideoPlayer, type VideoQuality } from "@zoom/videosdk";
+import { ConnectionState, type IMeetingClient, type MeetingClientEventPayload } from "./meeting-client";
+import { mapMeetingChatMessage, mapMeetingParticipant, mapMeetingParticipantPayload } from "./meeting-client-helper";
 import {
     VideoQualityLevel,
     type JoinCallParams,
+    type MeetingChatMessage,
     type MeetingParticipant,
 } from "./modals";
 
@@ -12,7 +13,7 @@ export class ZoomMeetingClient implements IMeetingClient {
 
     private _isInitialized: boolean = false;
     private _zoomClient: typeof VideoClient | null = null;
-    private _listeners: Map<MeetingClientEvent, Set<Function>> = new Map();
+    private _listeners: Map<keyof MeetingClientEventPayload, Set<Function>> = new Map();
 
     //#region Private Getters
     private get zoomClient(): typeof VideoClient {
@@ -102,9 +103,29 @@ export class ZoomMeetingClient implements IMeetingClient {
             this._emit('active-share-change', payload);
         });
 
+        // Chat events
+        this._zoomClient.on('chat-on-message', (payload: ChatMessage) => {
+            const message = mapMeetingChatMessage(payload);
+            this._emit('chat-on-message', message);
+        });
+
         // Audio events
         this._zoomClient.on('active-speaker', (payload: Array<{ userId: number }>) => {
             this._emit('active-speaker', payload);
+        });
+
+        // Connection events
+        this._zoomClient.on('connection-change', (payload: { state: string; reason?: string; errorCode?: number }) => {
+            this._emit('connection-change', {
+                state: payload.state as ConnectionState,
+                reason: payload.reason,
+                errorCode: payload.errorCode,
+            });
+        });
+
+        // Speaking while muted event
+        this._zoomClient.on('speaking-while-muted', () => {
+            this._emit('speaking-while-muted', undefined);
         });
     }
     //#endregion
@@ -239,14 +260,26 @@ export class ZoomMeetingClient implements IMeetingClient {
     //#endregion
 
 
+    //#region Chat Feature
+    async sendMessage(message: string): Promise<void> {
+        logger.debug(`Sending message via ZoomMeetingClient: ${message}`);
+        await this.zoomClient.getChatClient().sendToAll(message);
+    }
+
+    async getMessageHistory(): Promise<MeetingChatMessage[]> {
+        logger.debug("Fetching message history via ZoomMeetingClient");
+        const messages = this.zoomClient.getChatClient().getHistory();
+        return messages.map(msg => mapMeetingChatMessage(msg));
+    }
+
     //#region Event Listeners
-    on<E extends MeetingClientEvent>(event: E, callback: (payload: MeetingClientEventPayload[E]) => void): void {
+    on<E extends keyof MeetingClientEventPayload>(event: E, callback: (payload: MeetingClientEventPayload[E]) => void): void {
         const listeners = this._listeners.get(event) ?? new Set();
         listeners.add(callback);
         this._listeners.set(event, listeners);
     }
 
-    off<E extends MeetingClientEvent>(event: E, callback: (payload: MeetingClientEventPayload[E]) => void): void {
+    off<E extends keyof MeetingClientEventPayload>(event: E, callback: (payload: MeetingClientEventPayload[E]) => void): void {
         const listeners = this._listeners.get(event);
         if (!listeners) return;
         listeners.delete(callback);
@@ -255,7 +288,7 @@ export class ZoomMeetingClient implements IMeetingClient {
         }
     }
 
-    private _emit<E extends MeetingClientEvent>(event: E, payload: MeetingClientEventPayload[E]) {
+    private _emit<E extends keyof MeetingClientEventPayload>(event: E, payload: MeetingClientEventPayload[E]) {
         const listeners = this._listeners.get(event);
         if (!listeners) return;
         listeners.forEach(cb => {

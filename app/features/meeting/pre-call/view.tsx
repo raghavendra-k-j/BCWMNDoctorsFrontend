@@ -10,6 +10,8 @@ import { useMeetingStore } from "../context";
 import { type LocalParticipant } from "../models";
 import { formatApptDateTime, getBadgeKeyForRole } from "../ui-utils";
 import { CallPreview } from "./call-preview";
+import { DeviceSettings } from "./device-settings";
+import { TestCallSetup } from "../test-call-setup/view";
 import { PreCallContext, PreCallStore, usePreCallStore } from "./store";
 import { Input } from "@/ui/components/input/input";
 import { Field, FieldError, FieldLabel } from "@/ui/components/field/field";
@@ -38,7 +40,24 @@ export function PreCallView() {
                     {/* Responsive Layout Grid */}
                     <div className="container px-4 sm:px-6 py-6 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16">
                         <CallPreview className="lg:col-span-7" />
-                        <MeetingInfoView className="lg:col-span-5 shadow lg:shadow-lg" />
+                        <Observer>
+                            {() => {
+                                if (preCallStore.isTestCallSetupOpen) {
+                                    return (
+                                        <div className="lg:col-span-5 shadow lg:shadow-lg bg-surface flex flex-col overflow-hidden border border-default rounded-2xl h-fit">
+                                            <TestCallSetup
+                                                onClose={() => preCallStore.closeTestCallSetup()}
+                                                onJoin={() => preCallStore.joinMeeting()}
+                                            />
+                                        </div>
+                                    );
+                                }
+                                if (preCallStore.isSettingsOpen) {
+                                    return <DeviceSettings className="lg:col-span-5 shadow lg:shadow-lg" />;
+                                }
+                                return <MeetingInfoView className="lg:col-span-5 shadow lg:shadow-lg" />;
+                            }}
+                        </Observer>
                     </div>
                 </div>
 
@@ -252,15 +271,19 @@ function MeetingActionButtons({
             </Observer>
 
             {/* Test Call Setup */}
-            <MeetingButton
-                variant="outline"
-                size="lg"
-                className={testCallSetupClassName}
-                onClick={() => preCallStore.startDeviceCheck()}
-            >
-                <Settings2 className="size-5 text-secondary" />
-                {t("test_call_setup_btn")}
-            </MeetingButton>
+            <Observer>
+                {() => (
+                    <MeetingButton
+                        variant={preCallStore.isTestCallSetupOpen ? "secondary" : "outline"}
+                        size="lg"
+                        className={testCallSetupClassName}
+                        onClick={() => preCallStore.startDeviceCheck()}
+                    >
+                        <Settings2 className="size-5 text-secondary" />
+                        {t("test_call_setup_btn")}
+                    </MeetingButton>
+                )}
+            </Observer>
 
         </div>
     );

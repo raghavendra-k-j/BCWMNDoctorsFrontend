@@ -1,5 +1,7 @@
 import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
+import { ChatPanel } from "./chat-panel";
+import { InfoPanel } from "./info-panel";
 import { OpenedCallPanel } from "./models";
 import { ParticipantsPanel } from "./participants-panel";
 import { SettingsPanel } from "./settings-panel";
@@ -11,7 +13,7 @@ export function CallRoomStreamArea() {
     const callRoomStore = useCallRoomStore();
 
     return (
-        <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden p-3 gap-3">
+        <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden gap-3 lg:gap-6 p-4 lg:p-6">
             <Observer>
                 {() => {
                     const openedPanel = callRoomStore.openedPanel;
@@ -21,6 +23,7 @@ export function CallRoomStreamArea() {
                     const participants = callRoomStore.participants;
                     return (
                         <>
+                            {/* Main Streaming Area */}
                             <div
                                 className={cn(
                                     "flex-1 min-h-0 flex-col",
@@ -37,20 +40,19 @@ export function CallRoomStreamArea() {
                                 )}
                             </div>
 
+                            {/* Panel */}
                             {isPanelOpen && (
                                 <div
                                     className={cn(
                                         "flex flex-col w-full h-full",
                                         "lg:w-[380px] shrink-0",
-                                        "rounded-[var(--call-room-radius-xl)]",
-                                        "bg-[var(--call-room-panel-bg)]",
-                                        "border border-[var(--call-room-panel-border)]",
-                                        "backdrop-blur-xl",
                                         "overflow-hidden"
                                     )}
                                 >
                                     {openedPanel === OpenedCallPanel.SETTINGS && <SettingsPanel />}
                                     {openedPanel === OpenedCallPanel.PARTICIPANTS && <ParticipantsPanel />}
+                                    {openedPanel === OpenedCallPanel.CHAT && <ChatPanel />}
+                                    {openedPanel === OpenedCallPanel.INFO && <InfoPanel />}
                                 </div>
                             )}
                         </>

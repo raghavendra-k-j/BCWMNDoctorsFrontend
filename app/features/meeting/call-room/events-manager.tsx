@@ -1,6 +1,10 @@
 import { logger } from "@/core/utils/logger";
-import type { ActiveScreenShareChangePayload, ActiveSpeaker, MeetingParticipant, MeetingParticipantPayload, PeerScreenShareStateChangePayload } from "../core/modals";
+import { showChatMessageToast, showSpeakingWhileMutedToast } from "../components/toast";
+import { CALL_SOUND_FILES } from "../constants";
+import { ConnectionState, type ConnectionChangePayload } from "../core/meeting-client";
+import type { ActiveScreenShareChangePayload, ActiveSpeaker, MeetingChatMessage, MeetingParticipant, MeetingParticipantPayload, PeerScreenShareStateChangePayload } from "../core/modals";
 import type { DeviceChangePayload } from "../models";
+import { OpenedCallPanel } from "./models";
 import type { CallRoomStore } from "./store";
 
 export class MeetingEventsManager {
@@ -15,6 +19,12 @@ export class MeetingEventsManager {
     private _onPeerShareStateChange = this.onPeerShareStateChange.bind(this);
     private _onActiveShareChange = this.onActiveShareChange.bind(this);
     private _onActiveSpeaker = this.onActiveSpeaker.bind(this);
+    private _onChatMessage = this.onChatMessage.bind(this);
+    private _onConnectionChange = this.onConnectionChange.bind(this);
+    private _onSpeakingWhileMuted = this.onSpeakingWhileMuted.bind(this);
+
+    // Track if speaking-while-muted toast has been shown
+    private _hasSpeakingWhileMutedToastBeenShown = false;
 
     // Device change handlers
     private _onMicrophoneChange = this.onMicrophoneChange.bind(this);
@@ -54,6 +64,14 @@ export class MeetingEventsManager {
 
         // Audio events
         this.meetingClient.on('active-speaker', this._onActiveSpeaker);
+        // Chat events
+        this.meetingClient.on('chat-on-message', this._onChatMessage);
+
+        // Connection events
+        this.meetingClient.on('connection-change', this._onConnectionChange);
+
+        // Speaking while muted events
+        this.meetingClient.on('speaking-while-muted', this._onSpeakingWhileMuted);
 
         // Device change events from MeetingZoneStore
         this._deviceChangeUnsubscribers.push(
@@ -76,6 +94,14 @@ export class MeetingEventsManager {
 
         // Audio events
         this.meetingClient.off('active-speaker', this._onActiveSpeaker);
+        // Chat events
+        this.meetingClient.off('chat-on-message', this._onChatMessage);
+
+        // Connection events
+        this.meetingClient.off('connection-change', this._onConnectionChange);
+
+        // Speaking while muted events
+        this.meetingClient.off('speaking-while-muted', this._onSpeakingWhileMuted);
 
         // Device change events
         this._deviceChangeUnsubscribers.forEach(unsubscribe => unsubscribe());
@@ -138,6 +164,53 @@ export class MeetingEventsManager {
     private onCameraChange(payload: DeviceChangePayload) {
         logger.debug("Camera change event received:", payload.deviceId);
         this.callRoomStore.switchCamera(payload.deviceId);
+    }
+    //#endregion
+
+    //#region Chat Event Handler
+    private onChatMessage(payload: MeetingChatMessage) {
+        logger.debug("Chat message received:", payload);
+        this.callRoomStore.syncMessages();
+        const isChatPanelOpen = this.callRoomStore.openedPanel === OpenedCallPanel.CHAT;
+        const isFromCurrentUser = payload.sender.userId === this.callRoomStore.currentParticipantId;
+        if (!isFromCurrentUser) {
+            this.meetingZone.playSound(CALL_SOUND_FILES.MESSAGE_RECEIVED);
+        }
+        if (!isChatPanelOpen && !isFromCurrentUser) {
+            showChatMessageToast(payload, () => {
+                this.callRoomStore.togglePanel(OpenedCallPanel.CHAT);
+            });
+        }
+    }
+    //#endregion
+
+    //#region Connection Event Handler
+    private onConnectionChange(payload: ConnectionChangePayload) {
+        logger.debug("Connection change event received:", payload);
+        if (payload.state === ConnectionState.Closed) {
+            logger.info("Session ended, transitioning to post-call");
+            this.meetingZone.enterPostCall();
+        } else if (payload.state === ConnectionState.Reconnecting) {
+            logger.info("Connection reconnecting...");
+        } else if (payload.state === ConnectionState.Fail) {
+            logger.error("Connection failed:", payload.reason, payload.errorCode);
+        }
+    }
+    //#endregion
+
+    //#region Speaking While Muted Event Handler
+    private onSpeakingWhileMuted() {
+        logger.debug("Speaking while muted event received");
+        if (this._hasSpeakingWhileMutedToastBeenShown) {
+            return;
+        }
+        this._hasSpeakingWhileMutedToastBeenShown = true;
+        showSpeakingWhileMutedToast(
+            this.callRoomStore.t,
+            () => {
+                this.callRoomStore.toggleMic();
+            }
+        );
     }
     //#endregion
 

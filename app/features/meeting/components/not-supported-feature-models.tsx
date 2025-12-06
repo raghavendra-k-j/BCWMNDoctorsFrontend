@@ -48,4 +48,3 @@ export function MiniPlayerNotSupportedModal({ onClose, buttonAction }: { onClose
     );
 }
 //#endregion
-

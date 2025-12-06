@@ -2,6 +2,7 @@ import type {
     ActiveScreenShareChangePayload,
     ActiveSpeaker,
     JoinCallParams,
+    MeetingChatMessage,
     MeetingParticipant,
     MeetingParticipantPayload,
     PeerScreenShareStateChangePayload
@@ -16,7 +17,23 @@ export type MeetingClientEvent =
     | 'passively-stop-share'
     | 'peer-share-state-change'
     | 'active-share-change'
-    | 'active-speaker';
+    | 'chat-on-message'
+    | 'active-speaker'
+    | 'connection-change'
+    | 'speaking-while-muted';
+
+export enum ConnectionState {
+    Connected = 'Connected',
+    Reconnecting = 'Reconnecting',
+    Closed = 'Closed',
+    Fail = 'Fail',
+}
+
+export type ConnectionChangePayload = {
+    state: ConnectionState;
+    reason?: string;
+    errorCode?: number;
+};
 
 export type MeetingClientEventPayload = {
     'users-joined': MeetingParticipant[];
@@ -25,7 +42,10 @@ export type MeetingClientEventPayload = {
     'passively-stop-share': void;
     'peer-share-state-change': PeerScreenShareStateChangePayload;
     'active-share-change': ActiveScreenShareChangePayload;
+    'chat-on-message': MeetingChatMessage;
     'active-speaker': ActiveSpeaker[];
+    'connection-change': ConnectionChangePayload;
+    'speaking-while-muted': void;
 };
 //#endregion
 
@@ -41,6 +61,9 @@ export interface IMeetingClient {
     readonly currentParticipant: MeetingParticipant | null;
     readonly requireCurrentParticipant: MeetingParticipant;
     removeParticipant(participantId: number): Promise<void>;
+    sendMessage(message: string): Promise<void>;
+    getMessageHistory(): Promise<MeetingChatMessage[]>;
+
     //#endregion
 
     //#region Audio
@@ -72,7 +95,7 @@ export interface IMeetingClient {
     //#endregion
 
     //#region Event Listeners
-    on<E extends MeetingClientEvent>(event: E, callback: (payload: MeetingClientEventPayload[E]) => void): void;
-    off<E extends MeetingClientEvent>(event: E, callback: (payload: MeetingClientEventPayload[E]) => void): void;
+    on<E extends keyof MeetingClientEventPayload>(event: E, callback: (payload: MeetingClientEventPayload[E]) => void): void;
+    off<E extends keyof MeetingClientEventPayload>(event: E, callback: (payload: MeetingClientEventPayload[E]) => void): void;
     //#endregion
 }

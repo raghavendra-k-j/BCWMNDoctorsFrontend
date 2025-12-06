@@ -1,8 +1,7 @@
 import { cn } from "@/ui/utils/cn";
-import { Camera, Mic, Speaker } from "lucide-react";
+import { Volume2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useTranslation } from "react-i18next";
-import { meetingNamespace } from "@/i18n/namespaces";
+import { MeetingButton } from "../components/button";
 import { MeetingRadioGroup } from "../components/meeting-radio-group";
 import { useMeetingZone } from "../zone-store";
 import { OpenedCallPanel } from "./models";
@@ -16,12 +15,13 @@ import {
 import { useCallRoomStore } from "./store";
 
 export function SettingsPanel() {
-    const { t } = useTranslation(meetingNamespace);
     const meetingZone = useMeetingZone();
     const callRoomStore = useCallRoomStore();
-
+    const t = callRoomStore.t;
     return (
         <CallRoomPanel>
+
+            {/* Header */}
             <CallRoomPanelHeader>
                 <CallRoomPanelHeaderTitle>
                     {t("settings_panel_title")}
@@ -31,15 +31,19 @@ export function SettingsPanel() {
                 />
             </CallRoomPanelHeader>
 
-            <CallRoomScrollableContent className="space-y-3">
-                {/* Camera */}
-                <DeviceSection icon={Camera} title={t("settings_camera_title")}>
+            {/* Settings Content */}
+            <CallRoomScrollableContent className="space-y-3 p-6">
+
+                {/* Camera Settings */}
+                <DeviceSection title={t("settings_camera_title")}>
                     <Observer>
                         {() => (
                             <MeetingRadioGroup
-                                devices={meetingZone.cameras}
-                                selectedDeviceId={meetingZone._selectedCameraId}
-                                onDeviceChange={(deviceId) => meetingZone.setSelectedCamera(deviceId)}
+                                options={meetingZone.cameras}
+                                selectedValue={meetingZone._selectedCameraId}
+                                onChange={(deviceId) => meetingZone.setSelectedCamera(deviceId)}
+                                labelGetter={(device) => device.label || `Device (${device.deviceId.slice(0, 8)}...)`}
+                                valueGetter={(device) => device.deviceId}
                                 emptyMessage={t("settings_camera_empty")}
                             />
                         )}
@@ -47,13 +51,15 @@ export function SettingsPanel() {
                 </DeviceSection>
 
                 {/* Microphone */}
-                <DeviceSection icon={Mic} title={t("settings_microphone_title")}>
+                <DeviceSection title={t("settings_microphone_title")}>
                     <Observer>
                         {() => (
                             <MeetingRadioGroup
-                                devices={meetingZone.microphones}
-                                selectedDeviceId={meetingZone._selectedMicrophoneId}
-                                onDeviceChange={(deviceId) => meetingZone.setSelectedMicrophone(deviceId)}
+                                options={meetingZone.microphones}
+                                selectedValue={meetingZone._selectedMicrophoneId}
+                                onChange={(deviceId) => meetingZone.setSelectedMicrophone(deviceId)}
+                                labelGetter={(device) => device.label || `Device (${device.deviceId.slice(0, 8)}...)`}
+                                valueGetter={(device) => device.deviceId}
                                 emptyMessage={t("settings_microphone_empty")}
                             />
                         )}
@@ -61,13 +67,23 @@ export function SettingsPanel() {
                 </DeviceSection>
 
                 {/* Speaker */}
-                <DeviceSection icon={Speaker} title={t("settings_speaker_title")}>
+                <DeviceSection
+                    title={t("settings_speaker_title")}
+                    titleTrailing={<MeetingButton
+                        size={"sm"}
+                        onClick={() => meetingZone.testSpeaker()}>
+                        < Volume2 />
+                        {t("test_speaker_btn")}
+                    </MeetingButton>}
+                >
                     <Observer>
                         {() => (
                             <MeetingRadioGroup
-                                devices={meetingZone.speakers}
-                                selectedDeviceId={meetingZone._selectedSpeakerId}
-                                onDeviceChange={(deviceId) => meetingZone.setSelectedSpeaker(deviceId)}
+                                options={meetingZone.speakers}
+                                selectedValue={meetingZone._selectedSpeakerId}
+                                onChange={(deviceId) => meetingZone.setSelectedSpeaker(deviceId)}
+                                labelGetter={(device) => device.label || `Device (${device.deviceId.slice(0, 8)}...)`}
+                                valueGetter={(device) => device.deviceId}
                                 emptyMessage={t("settings_speaker_empty")}
                             />
                         )}
@@ -79,28 +95,23 @@ export function SettingsPanel() {
 }
 
 function DeviceSection({
-    icon: Icon,
     title,
+    titleTrailing,
     children
 }: {
-    icon: React.ComponentType<{ className?: string }>;
     title: string;
+    titleTrailing?: React.ReactNode;
     children: React.ReactNode;
 }) {
     return (
         <div className={cn(
-            "rounded-[var(--call-room-radius-lg)]",
-            "bg-[var(--call-room-elevated)]",
-            "backdrop-blur-md",
+            "bg-(--call-room-panel-surface) border border-(--call-room-panel-border)",
+            "rounded-(--call-room-panel-card-radius)",
             "overflow-hidden"
         )}>
-            <div className="flex items-center gap-3 px-4 py-3">
-                <div className="flex items-center justify-center size-8 rounded-full bg-white/10">
-                    <Icon className="size-4 text-white/80" />
-                </div>
-                <span className="text-sm font-medium text-white">
-                    {title}
-                </span>
+            <div className="flex flex-row items-center justify-between px-4 py-3 text-sm font-semibold call-room-text-default border-b border-(--call-room-panel-border)">
+                {title}
+                {titleTrailing && (titleTrailing)}
             </div>
             {children}
         </div>

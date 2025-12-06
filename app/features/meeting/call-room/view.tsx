@@ -4,18 +4,19 @@ import { Spinner } from "@/ui/components/spinner";
 import { DataStatus } from "@/ui/utils/data-state";
 import { PictureInPicture2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { MeetingButton } from "../components/button";
 import { MeetingErrorView } from "../components/error-view";
 import { MiniPlayerNotSupportedModal } from "../components/not-supported-feature-models";
 import { useMeetingStore } from "../context";
-import { MockMeetingClient, ZoomMeetingClient } from "../core";
+import { ZoomMeetingClient } from "../core";
+import { MINI_PLAYER_HEIGHT_THRESHOLD, MINI_PLAYER_WIDTH_THRESHOLD } from "../constants";
 import type { CallRoomParams } from "../models";
 import { useMeetingZone } from "../zone-store";
 import { CallRoomCenteredFallback, CallRoomScrollablePageContent } from "./page-components";
-import { CallRoomMain } from "./room-main";
+import { CallRoomMain, CallRoomMini } from "./room-main";
 import { CallRoomContext, CallRoomStore, useCallRoomStore } from "./store";
 
 
@@ -28,7 +29,7 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
         callRoomStoreRef.current = new CallRoomStore({
             localParticipant: callRoomParams.localParticipant,
             meetingToken: callRoomParams.meetingToken,
-            meetingClient: new MockMeetingClient(),
+            meetingClient: new ZoomMeetingClient(),
             meetingStore: meetingStore,
             meetingZone: meetingZone,
         });
@@ -173,6 +174,59 @@ function CallRoomError({ appError, onRetry }: { appError: AppError, onRetry: () 
 }
 
 
+/**
+ * Hook to detect if the current window/container is small enough to show the mini view.
+ * Returns true when width < MINI_PLAYER_WIDTH_THRESHOLD OR height < MINI_PLAYER_HEIGHT_THRESHOLD
+ * 
+ * This hook properly handles PiP (Picture-in-Picture) windows by using a ref
+ * to determine the correct window context the component is rendered in.
+ */
+function useIsMiniSize(): { isMiniSize: boolean; containerRef: React.RefObject<HTMLDivElement | null> } {
+    const [isMiniSize, setIsMiniSize] = useState(false);
+    const containerRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        const checkSize = () => {
+            // Get the correct window from the ref's ownerDocument
+            const currentWindow = containerRef.current?.ownerDocument?.defaultView ?? window;
+            const width = currentWindow.innerWidth;
+            const height = currentWindow.innerHeight;
+            setIsMiniSize(width < MINI_PLAYER_WIDTH_THRESHOLD || height < MINI_PLAYER_HEIGHT_THRESHOLD);
+        };
+
+        // Check initial size
+        checkSize();
+
+        // Get the correct window to attach listeners to
+        const currentWindow = containerRef.current?.ownerDocument?.defaultView ?? window;
+
+        // Add resize listener to the correct window
+        currentWindow.addEventListener('resize', checkSize);
+        return () => currentWindow.removeEventListener('resize', checkSize);
+    }, []);
+
+    // Re-run effect when containerRef changes (e.g., when moving to PiP)
+    useLayoutEffect(() => {
+        if (!containerRef.current) return;
+
+        const checkSize = () => {
+            const currentWindow = containerRef.current?.ownerDocument?.defaultView ?? window;
+            const width = currentWindow.innerWidth;
+            const height = currentWindow.innerHeight;
+            setIsMiniSize(width < MINI_PLAYER_WIDTH_THRESHOLD || height < MINI_PLAYER_HEIGHT_THRESHOLD);
+        };
+
+        // Check size immediately when mounted/moved
+        checkSize();
+
+        const currentWindow = containerRef.current.ownerDocument?.defaultView ?? window;
+        currentWindow.addEventListener('resize', checkSize);
+        return () => currentWindow.removeEventListener('resize', checkSize);
+    });
+
+    return { isMiniSize, containerRef };
+}
+
 
 function JoinInner() {
     const callRoomStore = useCallRoomStore();
@@ -198,11 +252,29 @@ function JoinInner() {
                             onRetry={() => callRoomStore.join()}
                         />;
                     case DataStatus.LOADED:
-                        return <CallRoomMain />;
+                        return <RealCallRoom />;
                     default:
                         return null;
                 }
             }}
         </Observer>
+    );
+}
+
+
+function RealCallRoom() {
+    const { isMiniSize, containerRef } = useIsMiniSize();
+    const callRoomStore = useCallRoomStore();
+
+    useEffect(() => {
+        if (callRoomStore.joinStatus.isInit) {
+            callRoomStore.join();
+        }
+    }, [callRoomStore]);
+
+    return (
+        <div ref={containerRef} className="contents">
+            {isMiniSize ? <CallRoomMini /> : <CallRoomMain />}
+        </div>
     );
 }
