@@ -1,32 +1,21 @@
+/* ===========================
+   CALL ROOM - CSS VARIABLES
+   =========================== */
 :root {
-    --call-room-bg: #0a0a0a;
-
-    --call-room-surface: rgba(30, 30, 30, 0.8);
+    /* Core Backgrounds */
+    --call-room-bg: #131314;
+    --call-room-surface: #1e1f20;
     --call-room-surface-hover: rgba(45, 45, 45, 0.9);
     --call-room-surface-border: rgba(255, 255, 255, 0.08);
-
-    --call-room-panel-bg: rgba(20, 20, 20, 0.95);
-    --call-room-panel-border: rgba(255, 255, 255, 0.06);
-    --call-room-panel-divider: rgba(255, 255, 255, 0.1);
-    --call-room-panel-radius: 16px;
-    --call-room-panel-surface: rgba(25, 25, 25, 0.85);
-    --call-room-panel-card-radius: 12px;
-
-
     --call-room-elevated: rgba(40, 40, 40, 0.6);
     --call-room-elevated-hover: rgba(55, 55, 55, 0.7);
     --call-room-elevated-border: rgba(255, 255, 255, 0.08);
 
     /* Text */
-    --call-room-text-primary: #ffffff;
+    --call-room-text-default: #ffffff;
     --call-room-text-secondary: rgba(255, 255, 255, 0.7);
     --call-room-text-tertiary: rgba(255, 255, 255, 0.5);
     --call-room-text-muted: rgba(255, 255, 255, 0.35);
-
-    /* Interactive */
-    --call-room-hover: rgba(255, 255, 255, 0.08);
-    --call-room-active: rgba(255, 255, 255, 0.12);
-    --call-room-focus-ring: var(--color-primary-500);
 
     /* Border Radius */
     --call-room-radius-sm: 8px;
@@ -34,82 +23,117 @@
     --call-room-radius-lg: 16px;
     --call-room-radius-xl: 24px;
 
-    /* Footer - Glass effect */
-    --call-room-footer-bg: rgba(20, 20, 20, 0.85);
-    --call-room-footer-border: rgba(255, 255, 255, 0.06);
-
-    /* Scrollbar */
-    --call-room-scrollbar-track: transparent;
-    --call-room-scrollbar-thumb: rgba(255, 255, 255, 0.2);
-    --call-room-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
-
-    /* Popover - Glass */
-    --call-room-popover-bg: rgba(30, 30, 30, 0.95);
-    --call-room-popover-border: rgba(255, 255, 255, 0.1);
-    --call-room-menu-btn-radius: 10px;
-
-    /* Tile */
-    --call-room-tile-bg: #1a1a1a;
-    --call-room-tile-border: rgba(255, 255, 255, 0.06);
-
     /* Shadows */
     --call-room-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
     --call-room-shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
     --call-room-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
 
-    /* Action Buttons - Glass style */
+    /* Interactive States */
+    --call-room-hover: rgba(255, 255, 255, 0.08);
+    --call-room-active: rgba(255, 255, 255, 0.12);
+    --call-room-focus-ring: var(--color-primary-500);
+
+    /* Panel */
+    --call-room-panel-bg: #1e1f20;
+    --call-room-panel-surface-bg: #282a2c;
+    --call-room-panel-text-strong: #ffffff;
+    --call-room-panel-text-default: #e0e0e0;
+    --call-room-panel-text-secondary: #999999;
+    --call-room-panel-border-strong: #3a3a3a;
+    --call-room-panel-border-default: #2a2a2a;
+    --call-room-panel-divider-secondary: #333333;
+    --call-room-panel-radius: 8px;
+    --call-room-panel-hover: #ffffff14;
+    --call-room-panel-btn-bg: transparent;
+    --call-room-panel-btn-bg-hover: #ffffff14;
+    --call-room-panel-btn-text: #999999;
+    --call-room-panel-btn-text-hover: #e0e0e0;
+    --call-room-icon-radius: 8px;
+
+    /* Tile */
+    --call-room-tile-bg: #1a1a1a;
+    --call-room-tile-border: rgba(255, 255, 255, 0.06);
+    --call-room-tile-radius: 16px;
+    --call-room-tile-radius-lg: 24px;
+
+    /* Active Speaker */
+    --call-room-active-speaker-ring-size: 3px;
+    --call-room-active-speaker-ring-color: var(--color-primary-500);
+
+    /* Spotlight Default Ring */
+    --call-room-spotlight-ring-size: 3px;
+    --call-room-spotlight-ring-color: rgba(255, 255, 255, 0.2);
+
+    /* Badge (glassmorphism) */
+    --call-room-badge-bg: rgba(0, 0, 0, 0.6);
+    --call-room-badge-border: rgba(255, 255, 255, 0.1);
+
+    /* Footer & AppBar */
+    --call-room-appbar-border: rgba(255, 255, 255, 0.1);
+    --call-room-footer-bg: rgba(20, 20, 20, 0.85);
+    --call-room-footer-border: rgba(255, 255, 255, 0.06);
+
+    /* Popover */
+    --call-room-popover-bg: #1e1f20;
+    --call-room-popover-border: #3a3a3a;
+    --call-room-popover-radius: 12px;
+    --call-room-popover-item-hover: #ffffff14;
+    --call-room-popover-item-radius: 8px;
+
+    /* Scrollbar */
+    --call-room-scrollbar-track: transparent;
+    --call-room-scrollbar-thumb: #3a3a3a;
+    --call-room-scrollbar-thumb-hover: #4a4a4a;
+
+    /* Action Buttons */
     --meeting-action-btn-focus-ring-color: var(--color-primary-500);
     --meeting-action-tooltip-bg: rgba(30, 30, 30, 0.95);
     --meeting-action-tooltip-text: #ffffff;
-
     --meeting-action-btn-bg: rgba(255, 255, 255, 0.12);
     --meeting-action-btn-bg-hover: rgba(255, 255, 255, 0.18);
     --meeting-action-btn-text: #ffffff;
     --meeting-action-btn-border: rgba(255, 255, 255, 0.1);
-
     --meeting-action-btn-active-bg: var(--color-primary-600);
     --meeting-action-btn-active-bg-hover: var(--color-primary-700);
     --meeting-action-btn-active-text: #ffffff;
     --meeting-action-btn-active-border: var(--color-primary-600);
-
     --meeting-action-btn-destructive-bg: #e53935;
     --meeting-action-btn-destructive-bg-hover: #c62828;
     --meeting-action-btn-destructive-text: #ffffff;
     --meeting-action-btn-destructive-border: #e53935;
-
     --meeting-action-btn-destructive-soft-bg: rgba(229, 57, 53, 0.2);
     --meeting-action-btn-destructive-soft-bg-hover: rgba(229, 57, 53, 0.3);
     --meeting-action-btn-destructive-soft-text: #ef5350;
     --meeting-action-btn-destructive-soft-border: rgba(229, 57, 53, 0.3);
-
-    /* Active speaker */
-    --meeting-active-speaker-ring-color: var(--color-primary-500);
 }
 
+/* ===========================
+   UTILITY CLASSES
+   =========================== */
+
+/* Backgrounds */
 .call-room-bg {
-    background: linear-gradient(to bottom, var(--color-primary-950), var(--color-primary-1000));
+    background-color: var(--call-room-bg);
 }
-
 
 .call-room-footer-bg {
-    background: linear-gradient(to bottom, var(--color-primary-900), var(--color-primary-1000));
+    background-color: var(--call-room-bg);
 }
 
-.call-room-header-bg {
-    background: transparent;
+.call-room-appbar-bg {
+    background-color: var(--call-room-bg);
 }
-
 
 /* Text */
 .call-room-text-default {
-    color: var(--call-room-text-primary);
+    color: var(--call-room-text-default);
 }
 
 .call-room-text-secondary {
     color: var(--call-room-text-secondary);
 }
 
-/* Surface / Tile */
+/* Surface & Tile */
 .call-room-surface {
     background-color: var(--call-room-surface);
     backdrop-filter: blur(20px);
@@ -121,7 +145,7 @@
     border-radius: var(--call-room-radius-lg);
 }
 
-/* Footer - Glass */
+/* Footer */
 .call-room-footer {
     background: var(--call-room-footer-bg);
     border-top: 1px solid var(--call-room-footer-border);
@@ -129,7 +153,9 @@
     -webkit-backdrop-filter: blur(24px);
 }
 
-/* Scrollbar */
+/* ===========================
+   SCROLLBAR
+   =========================== */
 .call-room-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: var(--call-room-scrollbar-thumb) var(--call-room-scrollbar-track);
@@ -137,6 +163,7 @@
 
 .call-room-scrollbar::-webkit-scrollbar {
     width: 6px;
+    height: 6px;
 }
 
 .call-room-scrollbar::-webkit-scrollbar-track {
@@ -152,33 +179,9 @@
     background: var(--call-room-scrollbar-thumb-hover);
 }
 
-.call-room-scrollbar-thin::-webkit-scrollbar {
-    width: 4px;
-}
-
-.call-room-scrollbar-hidden {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-.call-room-scrollbar-hidden::-webkit-scrollbar {
-    display: none;
-}
-
-/* Screen Share */
-video-player-container.remote-screen-share-container {
-    display: flex;
-    flex-wrap: wrap;
-}
-
-.remote-screen-share-container video-player {
-    aspect-ratio: 16/9;
-    object-fit: contain;
-    width: 100% !important;
-    height: 100% !important;
-}
-
-/* Active Speaker */
+/* ===========================
+   ACTIVE SPEAKER RING
+   =========================== */
 .active-speaker-highlight {
     position: relative;
 }
@@ -186,10 +189,10 @@ video-player-container.remote-screen-share-container {
 .active-speaker-highlight::before {
     content: '';
     position: absolute;
-    inset: -2px;
+    inset: calc(-1 * var(--call-room-active-speaker-ring-size));
     border-radius: inherit;
-    padding: 2px;
-    background: var(--meeting-active-speaker-ring-color);
+    padding: var(--call-room-active-speaker-ring-size);
+    background: var(--call-room-active-speaker-ring-color);
     -webkit-mask:
         linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
@@ -202,6 +205,48 @@ video-player-container.remote-screen-share-container {
     z-index: 10;
 }
 
+.spotlight-highlight {
+    position: relative;
+}
+
+.spotlight-highlight::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--call-room-spotlight-ring-size));
+    border-radius: inherit;
+    padding: var(--call-room-spotlight-ring-size);
+    background: var(--call-room-spotlight-ring-color);
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 9;
+    /* Slightly lower than active speaker if they ever overlap (though logic prevents it) */
+}
+
+/* ===========================
+   SCREEN SHARE
+   =========================== */
+video-player-container.remote-screen-share-container {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.remote-screen-share-container video-player {
+    aspect-ratio: 16/9;
+    object-fit: contain;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* ===========================
+   ANIMATIONS
+   =========================== */
 .spotlight-speaker-enter {
     animation: spotlight-enter 0.25s ease-out forwards;
 }
@@ -218,7 +263,6 @@ video-player-container.remote-screen-share-container {
     }
 }
 
-/* Mic Speaking Pulse Animation */
 @keyframes mic-pulse {
     0% {
         box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6), 0 0 8px rgba(34, 197, 94, 0.4);
@@ -235,4 +279,34 @@ video-player-container.remote-screen-share-container {
 
 .mic-speaking-pulse {
     animation: mic-pulse 1s ease-out infinite !important;
+}
+
+.animate-slide-in-right {
+    animation: slide-in-right 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slide-in-right {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fade-in 0.3s ease-out forwards;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }

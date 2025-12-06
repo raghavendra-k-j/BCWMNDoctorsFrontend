@@ -1,5 +1,11 @@
 export const CAMERA_STATE_PREFERENCE_KEY = "meeting_camera_state_preference";
 export const MICROPHONE_STATE_PREFERENCE_KEY = "meeting_microphone_state_preference";
+export const DEVICE_SETUP_COMPLETED_KEY = "meeting_device_setup_completed";
+export const EARLY_SETUP_DISMISSED_KEY = "meeting_early_setup_dismissed";
+export const SPEED_TEST_CACHE_KEY = "meeting_speed_test_cache";
+
+/** Speed test interval in milliseconds (24 hours) - test won't auto-run within this period */
+export const SPEED_TEST_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 export const GUEST_NAME_MIN_LENGTH = 2;
 export const GUEST_NAME_MAX_LENGTH = 50;
@@ -15,3 +21,7 @@ export const CALL_SOUND_FILES = {
 
 export const MINI_PLAYER_WIDTH_THRESHOLD = 300;
 export const MINI_PLAYER_HEIGHT_THRESHOLD = 500;
+
+export const TIMER_URGENT_THRESHOLD = 5 * 60 * 1000; // 5 minutes
+
+export const CHAT_MESSAGE_MAX_LENGTH = 1000;

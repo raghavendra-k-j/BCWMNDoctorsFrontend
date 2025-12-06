@@ -48,11 +48,11 @@ export function MeetingRadioGroup<T>({
     );
 }
 
-function MeetingRadioGroupItem<T>({ option, labelGetter, valueGetter, isSelected }: { 
-    option: T; 
-    labelGetter: (option: T) => string; 
-    valueGetter: (option: T) => string; 
-    isSelected: boolean 
+function MeetingRadioGroupItem<T>({ option, labelGetter, valueGetter, isSelected }: {
+    option: T;
+    labelGetter: (option: T) => string;
+    valueGetter: (option: T) => string;
+    isSelected: boolean
 }) {
     return (
         <label
@@ -60,8 +60,8 @@ function MeetingRadioGroupItem<T>({ option, labelGetter, valueGetter, isSelected
                 "flex items-center gap-3 px-4 py-3 cursor-pointer",
                 "transition-colors duration-150",
                 isSelected
-                    ? "bg-(--call-room-active)"
-                    : "hover:bg-(--call-room-hover)"
+                    ? "bg-primary-500/10"
+                    : "hover:bg-(--call-room-panel-hover)"
             )}
         >
             <RadioGroupPrimitive.Item
@@ -69,21 +69,21 @@ function MeetingRadioGroupItem<T>({ option, labelGetter, valueGetter, isSelected
                 className={cn(
                     "size-5 shrink-0 rounded-full border-2",
                     "transition-all duration-150",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-(--call-room-focus-ring) focus-visible:ring-offset-2 focus-visible:ring-offset-(--call-room-bg)",
+                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-(--call-room-panel-bg)",
                     isSelected
-                        ? "border-(--call-room-focus-ring) bg-(--call-room-focus-ring)"
-                        : "border-(--call-room-text-tertiary)"
+                        ? "border-primary-500 bg-primary-500"
+                        : "border-(--call-room-panel-text-secondary)"
                 )}
             >
                 <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
-                    <Check className="size-3 text-(--call-room-text-primary) stroke-3" />
+                    <Check className="size-3 text-white stroke-3" />
                 </RadioGroupPrimitive.Indicator>
             </RadioGroupPrimitive.Item>
             <span className={cn(
                 "text-sm truncate",
                 isSelected
-                    ? "text-(--call-room-text-primary) font-medium"
-                    : "text-(--call-room-text-secondary)"
+                    ? "text-(--call-room-panel-text-default) font-medium"
+                    : "text-(--call-room-panel-text-secondary)"
             )}>
                 {labelGetter(option)}
             </span>

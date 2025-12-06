@@ -555,7 +555,7 @@ export class MockMeetingClient implements IMeetingClient {
             timestamp: Date.now(),
         };
         this._messages.push(messageObj);
-        this._emit('chat-message', [messageObj]);
+        this._emit('chat-on-message', messageObj);
         return Promise.resolve();
     }
 

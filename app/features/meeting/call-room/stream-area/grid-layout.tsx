@@ -5,34 +5,30 @@ import { ParticipantTile } from "./participant-tile";
 
 /**
  * Unified responsive grid layout for all participant counts.
- * Automatically adjusts layout based on participant count:
- * - 1 participant: Centered, large view
- * - 2 participants: Side by side (stacked on mobile)
- * - 3-4 participants: 2x2 grid
- * - 5-6 participants: 3 column grid
- * - 7-9 participants: 3x3 grid
- * - 10+ participants: 4 column grid with scrolling
+ * Automatically adjusts layout based on participant count.
  */
 export function GridLayout({ participants }: { participants: MeetingParticipant[] }) {
     const callRoomStore = useCallRoomStore();
     const count = participants.length;
 
-    const { gridClass, itemClass, quality, showPinButton } = getLayoutConfig(count);
+    const { gridClass, quality, showPinButton } = getLayoutConfig(count);
 
     return (
-        <div className="h-full w-full flex items-center justify-center">
-            <div className={`grid ${gridClass} gap-2 sm:gap-3 w-full max-w-7xl ${count === 1 ? 'max-w-4xl' : ''}`}>
-                {participants.map(participant => (
-                    <div key={participant.id} className={`group ${itemClass}`}>
-                        <ParticipantTile
-                            participant={participant}
-                            callRoomStore={callRoomStore}
-                            quality={quality}
-                            showPinButton={showPinButton}
-                            className="w-full h-full"
-                        />
-                    </div>
-                ))}
+        <div className="h-full w-full overflow-y-auto overflow-x-hidden call-room-scrollbar">
+            <div className="p-2 lg:p-4">
+                <div className={`grid ${gridClass} gap-2 sm:gap-3 w-full`}>
+                    {participants.map(participant => (
+                        <div key={participant.id} className="aspect-video">
+                            <ParticipantTile
+                                participant={participant}
+                                callRoomStore={callRoomStore}
+                                quality={quality}
+                                showPinButton={showPinButton}
+                                className="w-full h-full"
+                            />
+                        </div>
+                    ))}
+                </div>
             </div>
         </div>
     );
@@ -43,14 +39,12 @@ export function GridLayout({ participants }: { participants: MeetingParticipant[
  */
 function getLayoutConfig(count: number): {
     gridClass: string;
-    itemClass: string;
     quality: VideoQualityLevel;
     showPinButton: boolean;
 } {
     if (count <= 1) {
         return {
-            gridClass: "grid-cols-1 place-items-center",
-            itemClass: "aspect-video w-full",
+            gridClass: "grid-cols-1 max-w-3xl mx-auto",
             quality: VideoQualityLevel.HIGH,
             showPinButton: true,
         };
@@ -59,7 +53,6 @@ function getLayoutConfig(count: number): {
     if (count === 2) {
         return {
             gridClass: "grid-cols-1 md:grid-cols-2",
-            itemClass: "aspect-video",
             quality: VideoQualityLevel.HIGH,
             showPinButton: true,
         };
@@ -68,7 +61,6 @@ function getLayoutConfig(count: number): {
     if (count <= 4) {
         return {
             gridClass: "grid-cols-2",
-            itemClass: "aspect-video",
             quality: VideoQualityLevel.MEDIUM,
             showPinButton: true,
         };
@@ -77,7 +69,6 @@ function getLayoutConfig(count: number): {
     if (count <= 6) {
         return {
             gridClass: "grid-cols-2 md:grid-cols-3",
-            itemClass: "aspect-video",
             quality: VideoQualityLevel.MEDIUM,
             showPinButton: true,
         };
@@ -86,7 +77,6 @@ function getLayoutConfig(count: number): {
     if (count <= 9) {
         return {
             gridClass: "grid-cols-2 md:grid-cols-3",
-            itemClass: "aspect-video",
             quality: VideoQualityLevel.LOW,
             showPinButton: true,
         };
@@ -95,7 +85,6 @@ function getLayoutConfig(count: number): {
     // 10+ participants
     return {
         gridClass: "grid-cols-2 md:grid-cols-3 lg:grid-cols-4",
-        itemClass: "aspect-video",
         quality: VideoQualityLevel.LOW,
         showPinButton: true,
     };

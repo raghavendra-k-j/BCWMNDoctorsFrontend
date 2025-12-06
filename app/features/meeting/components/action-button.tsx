@@ -6,18 +6,18 @@ import React from "react";
 
 //#region Action Button Variants
 export const meetingActionButtonVariants = cva(
-    "flex outline-none items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-pointer border focus:ring-1 focus:ring-[var(--meeting-action-btn-focus-ring-color)] hover:shadow-[0_0_15px_rgba(255,255,255,0.15)]",
+    "flex outline-none items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-pointer border focus:ring-2 hover:shadow-[0_0_15px_rgba(255,255,255,0.15)]",
     {
         variants: {
             variant: {
-                "default": "bg-[var(--meeting-action-btn-bg)] text-[var(--meeting-action-btn-text)] border-[var(--meeting-action-btn-border)] hover:bg-[var(--meeting-action-btn-bg-hover)]",
-                "default-active": "bg-[var(--meeting-action-btn-active-bg)] text-[var(--meeting-action-btn-active-text)] border-[var(--meeting-action-btn-active-border)] hover:bg-[var(--meeting-action-btn-active-bg-hover)]",
-                "destructive-soft": "bg-[var(--meeting-action-btn-destructive-soft-bg)] text-[var(--meeting-action-btn-destructive-soft-text)] border-[var(--meeting-action-btn-destructive-soft-border)] hover:bg-[var(--meeting-action-btn-destructive-soft-bg-hover)]",
-                "destructive": "bg-[var(--meeting-action-btn-destructive-bg)] text-[var(--meeting-action-btn-destructive-text)] border-[var(--meeting-action-btn-destructive-border)] hover:bg-[var(--meeting-action-btn-destructive-bg-hover)]"
+                "default": "bg-[var(--meeting-action-btn-bg)] text-[var(--meeting-action-btn-text)] border-[var(--meeting-action-btn-border)] hover:bg-[var(--meeting-action-btn-bg-hover)] focus:ring-[var(--meeting-action-btn-focus-ring-color)]",
+                "default-active": "bg-[var(--meeting-action-btn-active-bg)] text-[var(--meeting-action-btn-active-text)] border-[var(--meeting-action-btn-active-border)] hover:bg-[var(--meeting-action-btn-active-bg-hover)] focus:ring-[var(--meeting-action-btn-focus-ring-color)]",
+                "destructive-soft": "bg-[var(--meeting-action-btn-destructive-soft-bg)] text-[var(--meeting-action-btn-destructive-soft-text)] border-[var(--meeting-action-btn-destructive-soft-border)] hover:bg-[var(--meeting-action-btn-destructive-soft-bg-hover)] focus:ring-[var(--meeting-action-btn-destructive-bg)]",
+                "destructive": "bg-[var(--meeting-action-btn-destructive-bg)] text-[var(--meeting-action-btn-destructive-text)] border-[var(--meeting-action-btn-destructive-border)] hover:bg-[var(--meeting-action-btn-destructive-bg-hover)] focus:ring-[var(--meeting-action-btn-destructive-bg)]"
             },
             size: {
                 "default": "size-10 sm:size-12",
-                "sm": "size-8",
+                "sm": "size-10",
                 "lg": "size-14",
             },
         },

@@ -1,26 +1,37 @@
 import { cn } from "@/ui/utils/cn";
-import { Volume2 } from "lucide-react";
+import type { TFunction } from "i18next";
+import { AlertCircle, Camera, Mic, Square, Volume2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import type { ReactNode } from "react";
 import { MeetingButton } from "../components/button";
-import { MeetingRadioGroup } from "../components/meeting-radio-group";
+import { CallRoomSelect } from "../components/call-room-select";
 import { useMeetingZone } from "../zone-store";
 import { OpenedCallPanel } from "./models";
 import {
     CallRoomPanel,
+    CallRoomPanelBody,
     CallRoomPanelCloseButton,
     CallRoomPanelHeader,
     CallRoomPanelHeaderTitle,
-    CallRoomScrollableContent
 } from "./panel";
 import { useCallRoomStore } from "./store";
 
+/**
+ * SettingsPanel allows users to configure their media devices (Camera, Microphone, Speaker).
+ *
+ * Features:
+ * - Device selection dropdowns with permission status indicators
+ * - Permission request triggers for denied devices
+ * - Speaker test functionality
+ * - Visual feedback for current device selection
+ */
 export function SettingsPanel() {
     const meetingZone = useMeetingZone();
     const callRoomStore = useCallRoomStore();
     const t = callRoomStore.t;
+
     return (
         <CallRoomPanel>
-
             {/* Header */}
             <CallRoomPanelHeader>
                 <CallRoomPanelHeaderTitle>
@@ -32,86 +43,175 @@ export function SettingsPanel() {
             </CallRoomPanelHeader>
 
             {/* Settings Content */}
-            <CallRoomScrollableContent className="space-y-3 p-6">
+            <CallRoomPanelBody className="flex flex-col gap-5 p-4">
 
                 {/* Camera Settings */}
-                <DeviceSection title={t("settings_camera_title")}>
-                    <Observer>
-                        {() => (
-                            <MeetingRadioGroup
-                                options={meetingZone.cameras}
-                                selectedValue={meetingZone._selectedCameraId}
-                                onChange={(deviceId) => meetingZone.setSelectedCamera(deviceId)}
-                                labelGetter={(device) => device.label || `Device (${device.deviceId.slice(0, 8)}...)`}
-                                valueGetter={(device) => device.deviceId}
-                                emptyMessage={t("settings_camera_empty")}
+                <Observer>
+                    {() => (
+                        <DeviceSection
+                            icon={<Camera className="size-4" />}
+                            title={t("settings_camera_title")}
+                            permissionState={meetingZone.cameraPermissionState}
+                            onPermissionBadgeClick={() => meetingZone.showPermissionModal("camera_denied")}
+                            t={t}
+                        >
+                            <CallRoomSelect
+                                value={meetingZone._selectedCameraId}
+                                onValueChange={(deviceId) => meetingZone.setSelectedCamera(deviceId)}
+                                options={meetingZone.cameras.map(d => ({
+                                    value: d.deviceId,
+                                    label: d.label || `Device (${d.deviceId.slice(0, 8)}...)`
+                                }))}
+                                placeholder={t("settings_camera_empty")}
+                                disabled={!meetingZone.isCameraPermissionGranted}
+                                disabledMessage={t("permission_required")}
                             />
-                        )}
-                    </Observer>
-                </DeviceSection>
+                        </DeviceSection>
+                    )}
+                </Observer>
 
                 {/* Microphone */}
-                <DeviceSection title={t("settings_microphone_title")}>
-                    <Observer>
-                        {() => (
-                            <MeetingRadioGroup
-                                options={meetingZone.microphones}
-                                selectedValue={meetingZone._selectedMicrophoneId}
-                                onChange={(deviceId) => meetingZone.setSelectedMicrophone(deviceId)}
-                                labelGetter={(device) => device.label || `Device (${device.deviceId.slice(0, 8)}...)`}
-                                valueGetter={(device) => device.deviceId}
-                                emptyMessage={t("settings_microphone_empty")}
+                <Observer>
+                    {() => (
+                        <DeviceSection
+                            icon={<Mic className="size-4" />}
+                            title={t("settings_microphone_title")}
+                            permissionState={meetingZone.microphonePermissionState}
+                            onPermissionBadgeClick={() => meetingZone.showPermissionModal("microphone_denied")}
+                            t={t}
+                        >
+                            <CallRoomSelect
+                                value={meetingZone._selectedMicrophoneId}
+                                onValueChange={(deviceId) => meetingZone.setSelectedMicrophone(deviceId)}
+                                options={meetingZone.microphones.map(d => ({
+                                    value: d.deviceId,
+                                    label: d.label || `Device (${d.deviceId.slice(0, 8)}...)`
+                                }))}
+                                placeholder={t("settings_microphone_empty")}
+                                disabled={!meetingZone.isMicrophonePermissionGranted}
+                                disabledMessage={t("permission_required")}
                             />
-                        )}
-                    </Observer>
-                </DeviceSection>
+                        </DeviceSection>
+                    )}
+                </Observer>
 
                 {/* Speaker */}
-                <DeviceSection
-                    title={t("settings_speaker_title")}
-                    titleTrailing={<MeetingButton
-                        size={"sm"}
-                        onClick={() => meetingZone.testSpeaker()}>
-                        < Volume2 />
-                        {t("test_speaker_btn")}
-                    </MeetingButton>}
-                >
-                    <Observer>
-                        {() => (
-                            <MeetingRadioGroup
-                                options={meetingZone.speakers}
-                                selectedValue={meetingZone._selectedSpeakerId}
-                                onChange={(deviceId) => meetingZone.setSelectedSpeaker(deviceId)}
-                                labelGetter={(device) => device.label || `Device (${device.deviceId.slice(0, 8)}...)`}
-                                valueGetter={(device) => device.deviceId}
-                                emptyMessage={t("settings_speaker_empty")}
+                <Observer>
+                    {() => (
+                        <DeviceSection
+                            icon={<Volume2 className="size-4" />}
+                            title={t("settings_speaker_title")}
+                            titleTrailing={
+                                <Observer>
+                                    {() => (
+                                        <MeetingButton
+                                            variant={meetingZone.isTestingSpeaker ? "destructive" : "panel-secondary"}
+                                            size="sm"
+                                            className="h-7 text-xs px-2.5 gap-1.5"
+                                            onClick={() => meetingZone.testSpeaker()}
+                                        >
+                                            {meetingZone.isTestingSpeaker ? (
+                                                <Square className="size-3 fill-current" />
+                                            ) : (
+                                                <Volume2 className="size-3.5" />
+                                            )}
+                                            {meetingZone.isTestingSpeaker ? t("action_stop") : t("test_speaker_btn")}
+                                        </MeetingButton>
+                                    )}
+                                </Observer>
+                            }
+                            t={t}
+                        >
+                            <CallRoomSelect
+                                value={meetingZone._selectedSpeakerId}
+                                onValueChange={(deviceId) => meetingZone.setSelectedSpeaker(deviceId)}
+                                options={meetingZone.speakers.map(d => ({
+                                    value: d.deviceId,
+                                    label: d.label || `Device (${d.deviceId.slice(0, 8)}...)`
+                                }))}
+                                placeholder={t("settings_speaker_empty")}
                             />
-                        )}
-                    </Observer>
-                </DeviceSection>
-            </CallRoomScrollableContent>
+                        </DeviceSection>
+                    )}
+                </Observer>
+            </CallRoomPanelBody>
         </CallRoomPanel>
     );
 }
 
+function PermissionBadge({
+    state,
+    t,
+    onClick
+}: {
+    state: PermissionState | null;
+    t: TFunction;
+    onClick?: () => void;
+}) {
+    if (!state) return null;
+
+    if (state === "granted") {
+        return null; // Don't show badge if granted
+    }
+
+    if (state === "denied") {
+        return (
+            <button
+                type="button"
+                onClick={onClick}
+                className={cn(
+                    `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium
+                    bg-red-500/15 text-red-400
+                    hover:bg-red-500/25 transition-colors cursor-pointer outline-none`
+                )}
+            >
+                <AlertCircle className="size-3" />
+                {t("permission_denied")}
+            </button>
+        );
+    }
+
+    return null;
+}
+
 function DeviceSection({
+    icon,
     title,
     titleTrailing,
-    children
+    permissionState,
+    onPermissionBadgeClick,
+    children,
+    t
 }: {
+    icon?: ReactNode;
     title: string;
-    titleTrailing?: React.ReactNode;
-    children: React.ReactNode;
+    titleTrailing?: ReactNode;
+    permissionState?: PermissionState | null;
+    onPermissionBadgeClick?: () => void;
+    children: ReactNode;
+    t: TFunction;
 }) {
     return (
-        <div className={cn(
-            "bg-(--call-room-panel-surface) border border-(--call-room-panel-border)",
-            "rounded-(--call-room-panel-card-radius)",
-            "overflow-hidden"
-        )}>
-            <div className="flex flex-row items-center justify-between px-4 py-3 text-sm font-semibold call-room-text-default border-b border-(--call-room-panel-border)">
-                {title}
-                {titleTrailing && (titleTrailing)}
+        <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    {icon && (
+                        <span className="text-(--call-room-panel-text-secondary)">
+                            {icon}
+                        </span>
+                    )}
+                    <span className="text-sm font-medium text-(--call-room-panel-text-default)">
+                        {title}
+                    </span>
+                    {permissionState && (
+                        <PermissionBadge
+                            state={permissionState}
+                            t={t}
+                            onClick={onPermissionBadgeClick}
+                        />
+                    )}
+                </div>
+                {titleTrailing}
             </div>
             {children}
         </div>

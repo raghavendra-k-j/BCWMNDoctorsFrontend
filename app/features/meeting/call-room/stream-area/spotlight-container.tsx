@@ -1,24 +1,45 @@
 import { cn } from "@/ui/utils/cn";
 import type { ReactNode } from "react";
+import { VideoTileBg } from "../../components/video-tile-bg";
 
 export interface SpotlightContainerProps {
     children: ReactNode;
     className?: string;
     isActiveSpeaker?: boolean;
+    participantId?: string;
 }
 
 /**
  * Common container for spotlight views (pinned user, screen share).
  * Provides consistent styling with rounded corners, overflow handling, and background.
+ * If participantId is provided, uses VideoTileBg for dynamic background color.
  */
-export function SpotlightContainer({ children, className, isActiveSpeaker }: SpotlightContainerProps) {
+export function SpotlightContainer({ children, className, isActiveSpeaker, participantId }: SpotlightContainerProps) {
+    const containerClasses = cn(
+        "relative w-full h-full",
+        "rounded-[var(--call-room-tile-radius)] md:rounded-[var(--call-room-tile-radius-lg)]",
+        isActiveSpeaker ? "active-speaker-highlight" : "spotlight-highlight",
+        className
+    );
+
+    if (participantId) {
+        return (
+            <div className={containerClasses}>
+                <VideoTileBg
+                    participantId={participantId}
+                    className="w-full h-full rounded-[inherit] overflow-hidden transition-all duration-300"
+                >
+                    {children}
+                </VideoTileBg>
+            </div>
+        );
+    }
+
     return (
-        <div className={cn(
-            "relative w-full h-full call-room-tile rounded-lg md:rounded-xl overflow-hidden transition-all duration-300",
-            isActiveSpeaker && "active-speaker-highlight",
-            className
-        )}>
-            {children}
+        <div className={containerClasses}>
+            <div className="w-full h-full call-room-tile rounded-[inherit] overflow-hidden transition-all duration-300">
+                {children}
+            </div>
         </div>
     );
 }

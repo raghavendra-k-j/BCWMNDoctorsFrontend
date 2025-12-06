@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { MeetingButton } from "./components/button";
 import { MeetingErrorView } from "./components/error-view";
 import { MeetingCenteredFallback } from "./components/page-components";
-import { CameraAndMicPermissionModal, CameraPermissionDeniedModal, MicPermissionDeniedModal } from "./components/permission-modals";
+import { CameraAndMicPermissionModal, SingleMediaPermissionDeniedModal } from "./components/permission-modals";
 import { ActivePermissionModal } from "./models";
 import { MeetingZoneContext, MeetingZoneStore, useMeetingZone } from "./zone-store";
 
@@ -87,13 +87,15 @@ function PermissionModalsContainer() {
             const onClose = () => zone.closePermissionModal();
             switch (modal) {
                 case ActivePermissionModal.MICROPHONE_DENIED: {
-                    return <MicPermissionDeniedModal
+                    return <SingleMediaPermissionDeniedModal
+                        type="microphone"
                         onClose={onClose}
                         buttonAction={() => zone.redirectToBrowserSettingsHelp()}
                     />;
                 }
                 case ActivePermissionModal.CAMERA_DENIED: {
-                    return <CameraPermissionDeniedModal
+                    return <SingleMediaPermissionDeniedModal
+                        type="camera"
                         onClose={onClose}
                         buttonAction={() => zone.redirectToBrowserSettingsHelp()}
                     />;

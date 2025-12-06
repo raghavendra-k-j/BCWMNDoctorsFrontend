@@ -59,7 +59,7 @@ export function SpotlightLayout({ callRoomStore, participants }: {
                     const spotlightStore = callRoomStore.spotlightStore;
                     const spotlight = spotlightStore.spotlightContent;
                     const pinnedUserId = spotlight.mode === SpotlightMode.PINNED_USER ? spotlight.userId : null;
-                    
+
                     // Filter out the pinned user from sidebar
                     const sidebarParticipants = pinnedUserId !== null
                         ? participants.filter(p => p.id !== pinnedUserId)
@@ -71,32 +71,33 @@ export function SpotlightLayout({ callRoomStore, participants }: {
 
                     return (
                         <div className="
-                            flex md:flex-col gap-2
+                            flex md:flex-col
                             overflow-x-auto md:overflow-x-visible md:overflow-y-auto
-                            call-room-scrollbar-thin
+                            call-room-scrollbar
                             shrink-0
                             h-24 sm:h-28 md:h-auto
                             md:w-40 lg:w-48 xl:w-56
-                            pb-1 md:pb-0
                         ">
-                            {sidebarParticipants.map(participant => (
-                                <div 
-                                    key={participant.id} 
-                                    className="
-                                        shrink-0
-                                        aspect-video
-                                        h-full md:h-auto md:w-full
-                                    "
-                                >
-                                    <ParticipantTile
-                                        participant={participant}
-                                        callRoomStore={callRoomStore}
-                                        quality={VideoQualityLevel.LOW}
-                                        showPinButton={true}
-                                        className="w-full h-full"
-                                    />
-                                </div>
-                            ))}
+                            <div className="flex md:flex-col gap-2 p-1">
+                                {sidebarParticipants.map(participant => (
+                                    <div
+                                        key={participant.id}
+                                        className="
+                                            shrink-0
+                                            aspect-video
+                                            h-full md:h-auto md:w-full
+                                        "
+                                    >
+                                        <ParticipantTile
+                                            participant={participant}
+                                            callRoomStore={callRoomStore}
+                                            quality={VideoQualityLevel.LOW}
+                                            showPinButton={true}
+                                            className="w-full h-full"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     );
                 }}

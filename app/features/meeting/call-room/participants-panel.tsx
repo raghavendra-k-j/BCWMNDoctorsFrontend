@@ -1,29 +1,36 @@
-import { meetingNamespace } from "@/i18n/namespaces";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
-import { Badge } from "@/ui/components/badge";
 import { cn } from "@/ui/utils/cn";
-import { Mic, MicOff, MoreVertical, Pin, PinOff, UserMinus } from "lucide-react";
+import { Mic, MicOff, MoreVertical, Pin, PinOff, UserMinus, Video, VideoOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { MeetingPopoverMenu } from "../components/menu";
+import { MeetingButton } from "../components/button";
+import { PopoverMenu, type PopoverMenuItem } from "../components/popover-menu";
 import type { MeetingParticipant } from "../core/modals";
 import { OpenedCallPanel } from "./models";
 import {
     CallRoomPanel,
+    CallRoomPanelBody,
     CallRoomPanelCloseButton,
     CallRoomPanelHeader,
     CallRoomPanelHeaderTitle,
-    CallRoomScrollableContent
 } from "./panel";
 import { type CallRoomStore, useCallRoomStore } from "./store";
 
+/**
+ * ParticipantsPanel displays the list of participants in the meeting.
+ *
+ * Features:
+ * - Lists all connected participants
+ * - Shows current user with a badge
+ * - Displays media status (mic/video) for each participant
+ * - Provides context menu with actions (Pin/Unpin, Remove User for hosts)
+ */
 export function ParticipantsPanel() {
     const callRoomStore = useCallRoomStore();
     const { t } = callRoomStore;
 
     return (
         <CallRoomPanel>
-
-            {/* Header */}
             <CallRoomPanelHeader>
                 <Observer>
                     {() => (
@@ -37,23 +44,21 @@ export function ParticipantsPanel() {
                 />
             </CallRoomPanelHeader>
 
-            {/* Participants List */}
-            <CallRoomScrollableContent className="divide-y divide-(--call-room-panel-divider)">
+            <CallRoomPanelBody>
                 <Observer>
                     {() => (
-                        <>
-                            {callRoomStore.participants.map((p) => (
+                        <div className="flex flex-col gap-2">
+                            {callRoomStore.participants.map((participant) => (
                                 <ParticipantItem
-                                    key={p.id}
-                                    participant={p}
+                                    key={participant.id}
+                                    participant={participant}
                                     callRoomStore={callRoomStore}
                                 />
                             ))}
-                        </>
+                        </div>
                     )}
                 </Observer>
-            </CallRoomScrollableContent>
-
+            </CallRoomPanelBody>
         </CallRoomPanel>
     );
 }
@@ -62,91 +67,96 @@ function ParticipantItem({
     participant,
     callRoomStore
 }: {
-    participant: MeetingParticipant,
-    callRoomStore: CallRoomStore
+    participant: MeetingParticipant;
+    callRoomStore: CallRoomStore;
 }) {
+    const { t } = callRoomStore;
     const participantManageStore = callRoomStore.participantManageStore;
     const isCurrentUser = participant.id === callRoomStore.currentParticipantId;
     const isHost = callRoomStore.isCurrentParticipantHost;
-    return (
-        <div
-            className={cn(
-                "flex items-center gap-3 px-4 py-2.5",
-            )}
-        >
+    const isPinned = callRoomStore.spotlightStore.isUserPinned(participant.id);
 
-            {/* Avatar */}
+    const menuItems: PopoverMenuItem[] = [];
+
+    if (isHost && !isCurrentUser) {
+        menuItems.push({
+            icon: UserMinus,
+            label: t("action_remove_participant"),
+            onClick: () => participantManageStore.removeUser(participant.id),
+            variant: "destructive",
+            disabled: participantManageStore.removeUserState.get(participant.id)?.isLoading
+        });
+    }
+
+    menuItems.push({
+        icon: isPinned ? PinOff : Pin,
+        label: isPinned ? t("action_unpin") : t("action_pin"),
+        onClick: () => callRoomStore.spotlightStore.togglePinUser(participant.id)
+    });
+
+    return (
+        <div className="flex items-center gap-3 p-3 rounded-xl bg-(--call-room-panel-surface-bg)">
             <Avatar
                 id={participant.id.toString()}
                 name={participant.name}
+                imageUrl={serverFileUrlSafe(null)}
                 sizeClass="size-10"
+                className="rounded-(--call-room-icon-radius) shrink-0"
                 textSizeClass="text-sm"
-                imageUrl={null}
             />
 
-            {/* Name */}
-            <div className="flex-1 min-w-0 flex items-center gap-2">
-                <span className="text-sm font-medium truncate call-room-text-default">
-                    {participant.name}
-                </span>
-                {isCurrentUser && (
-                    <Badge>{callRoomStore.t("participant_badge_you", { ns: meetingNamespace })}</Badge>
-                )}
+            <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-(--call-room-panel-text-default) truncate">
+                        {participant.name}
+                    </span>
+                    {isCurrentUser && (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider select-none bg-primary-500/20 text-primary-400 shrink-0">
+                            {t("participant_badge_you")}
+                        </span>
+                    )}
+                </div>
+                <MediaStatus isMicOn={participant.isMicOn} isVideoOn={participant.isVideoOn} />
             </div>
 
-            {/* Buttons */}
-            <div className="flex items-center gap-1">
-                <MicIndicator isMicOn={participant.isMicOn} />
+            <div className="shrink-0">
                 <Observer>
                     {() => (
-                        <MeetingPopoverMenu
+                        <PopoverMenu
                             trigger={
-                                <button
-                                    className={cn(
-                                        "p-2 rounded-full cursor-pointer",
-                                        "bg-(-call-room-panel-action-btn-bg) hover:bg-(-call-room-panel-action-btn-bg-hover)",
-                                        "text-(--call-room-panel-action-btn-text)",
-                                        "transition-colors duration-150"
-                                    )}
-                                    disabled={participantManageStore.removeUserState.get(participant.id)?.isLoading}
+                                <MeetingButton
+                                    variant="panel-secondary"
+                                    size="icon-sm"
+                                    className="rounded-(--call-room-icon-radius)"
+                                    aria-label="More options"
                                 >
                                     <MoreVertical className="size-4" />
-                                </button>
+                                </MeetingButton>
                             }
-                            items={[
-                                ...(isHost ? [{
-                                    icon: UserMinus,
-                                    label: callRoomStore.t("participant_menu_item_remove", { ns: meetingNamespace }),
-                                    onClick: () => participantManageStore.removeUser(participant.id),
-                                    variant: "destructive-soft" as const
-                                }] : []),
-                                {
-                                    icon: callRoomStore.spotlightStore.isUserPinned(participant.id) ? PinOff : Pin,
-                                    label: callRoomStore.spotlightStore.isUserPinned(participant.id) ? callRoomStore.t("participant_menu_item_unpin", { ns: meetingNamespace }) : callRoomStore.t("participant_menu_item_pin", { ns: meetingNamespace }),
-                                    onClick: () => callRoomStore.spotlightStore.togglePinUser(participant.id)
-                                }
-                            ]}
+                            items={menuItems}
                         />
                     )}
                 </Observer>
             </div>
-
         </div>
     );
 }
 
-function MicIndicator({ isMicOn }: { isMicOn: boolean }) {
+function MediaStatus({ isMicOn, isVideoOn }: { isMicOn: boolean; isVideoOn: boolean }) {
     return (
-        <div className={cn(
-            "p-2 rounded-full",
-            isMicOn
-                ? "text-(--meeting-action-btn-active-text) bg-(--meeting-action-btn-active-bg)"
-                : "text-(--meeting-action-btn-text)",
-        )}>
-            {isMicOn
-                ? <Mic className="size-4" />
-                : <MicOff className="size-4" />
-            }
+        <div className="flex items-center gap-2 mt-1">
+            <span className={cn(
+                "flex items-center gap-1 text-xs",
+                isMicOn ? "text-(--call-room-panel-text-secondary)" : "text-[#555555]"
+            )}>
+                {isMicOn ? <Mic className="size-4" /> : <MicOff className="size-4" />}
+            </span>
+            <span className={cn(
+                "flex items-center gap-1 text-xs",
+                isVideoOn ? "text-(--call-room-panel-text-secondary)" : "text-[#555555]"
+            )}>
+                {isVideoOn ? <Video className="size-4" /> : <VideoOff className="size-4" />}
+            </span>
         </div>
     );
 }

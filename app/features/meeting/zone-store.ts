@@ -69,6 +69,7 @@ export class MeetingZoneStore {
             activePermissionModal: observable.ref,
 
             initState: observable.ref,
+            isTestingSpeaker: observable,
         });
         navigator.mediaDevices.addEventListener('devicechange', this.syncDevices.bind(this));
     }
@@ -316,8 +317,50 @@ export class MeetingZoneStore {
         });
     }
 
+    _testAudio: HTMLAudioElement | null = null;
+    isTestingSpeaker: boolean = false;
+
+    private _stopTestAudio() {
+        if (this._testAudio) {
+            this._testAudio.pause();
+            this._testAudio.currentTime = 0;
+            this._testAudio = null;
+        }
+        runInAction(() => {
+            this.isTestingSpeaker = false;
+        });
+    }
+
     testSpeaker(): void {
-        this.playSound(CALL_SOUND_FILES.SOUND_TEST);
+        if (this.isTestingSpeaker) {
+            this._stopTestAudio();
+            return;
+        }
+
+        const audio = new Audio(CALL_SOUND_FILES.SOUND_TEST);
+
+        // If a specific speaker is selected, try to set sinkId
+        // Note: setSinkId is experimental/browser-specific
+        if (this._selectedSpeakerId && (audio as any).setSinkId) {
+            (audio as any).setSinkId(this._selectedSpeakerId).catch((err: any) => {
+                logger.warn("Failed to set sinkId for test audio", err);
+            });
+        }
+
+        this._testAudio = audio;
+
+        audio.addEventListener('ended', () => {
+            this._stopTestAudio();
+        });
+
+        audio.play().then(() => {
+            runInAction(() => {
+                this.isTestingSpeaker = true;
+            });
+        }).catch((error) => {
+            logger.error("Error playing audio", error);
+            this._stopTestAudio();
+        });
     }
     //#endregion
 

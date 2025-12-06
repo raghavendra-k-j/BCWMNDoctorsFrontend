@@ -18,3 +18,8 @@ export enum ScreenShareState {
     SHARING = 'sharing',
     VIEWING = 'viewing',
 }
+
+/* 
+
+*/
+export type TimerState = 'expired' | 'warning' | 'normal';

@@ -21,10 +21,11 @@ const meetingButtonVariants = cva(
         variants: {
             variant: {
                 "default": "bg-primary text-on-primary hover:bg-primary-700",
-                "secondary": "bg-primary-50 text-primary hover:bg-primary-50/80",
+                "secondary": "bg-white/10 hover:bg-white/15 text-white border border-white/5",
                 "outline": "border border-default bg-surface text-default hover:bg-neutral-50",
-                "destructive": "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+                "destructive": "bg-destructive text-white hover:bg-destructive/90",
                 "ghost": "hover:bg-neutral-50 text-default shadow-none",
+                "panel-secondary": "bg-(--call-room-panel-btn-bg) text-(--call-room-panel-btn-text) hover:bg-(--call-room-panel-btn-bg-hover) hover:text-(--call-room-panel-btn-text-hover) shadow-none",
             },
             size: {
                 "default": "h-9 px-4 py-2 has-[>svg]:px-3",

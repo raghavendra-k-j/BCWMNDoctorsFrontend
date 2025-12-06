@@ -2,18 +2,28 @@ import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { Send } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
+import { CHAT_MESSAGE_MAX_LENGTH } from "../constants";
 import type { MeetingChatMessage } from "../core/modals";
 import { OpenedCallPanel } from "./models";
 import {
     CallRoomPanel,
+    CallRoomPanelBody,
     CallRoomPanelCloseButton,
     CallRoomPanelHeader,
     CallRoomPanelHeaderTitle,
-    CallRoomScrollableContent
 } from "./panel";
 import { useCallRoomStore } from "./store";
 
+/**
+ * ChatPanel provides text messaging functionality for the meeting.
+ *
+ * Features:
+ * - Real-time message sending and receiving
+ * - Auto-scrolling to latest messages
+ * - Character limit validation
+ * - Message timestamp formatting
+ */
 export function ChatPanel() {
     const callRoomStore = useCallRoomStore();
     const { t } = callRoomStore;
@@ -28,7 +38,7 @@ export function ChatPanel() {
 
     const handleSendMessage = async () => {
         const trimmedMessage = messageInput.trim();
-        if (!trimmedMessage || isSending) return;
+        if (!trimmedMessage || isSending || trimmedMessage.length > CHAT_MESSAGE_MAX_LENGTH) return;
 
         try {
             setIsSending(true);
@@ -44,16 +54,8 @@ export function ChatPanel() {
         }
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            handleSendMessage();
-        }
-    };
-
     return (
         <CallRoomPanel>
-
             {/* Header */}
             <CallRoomPanelHeader>
                 <Observer>
@@ -69,7 +71,7 @@ export function ChatPanel() {
             </CallRoomPanelHeader>
 
             {/* Messages List */}
-            <CallRoomScrollableContent className="flex flex-col p-4 space-y-3">
+            <CallRoomPanelBody className="flex flex-col gap-4 p-4">
                 <Observer>
                     {() => (
                         <>
@@ -90,48 +92,68 @@ export function ChatPanel() {
                         </>
                     )}
                 </Observer>
-            </CallRoomScrollableContent>
+            </CallRoomPanelBody>
 
             {/* Message Input */}
-            <div className={cn(
-                "p-4 shrink-0",
-                "border-t border-(--call-room-panel-border)"
-            )}>
+            <div className="p-4 shrink-0 border-t border-(--call-room-panel-border-default) bg-(--call-room-panel-bg)">
                 <div className={cn(
-                    "flex items-center gap-2",
-                    "bg-(--call-room-panel-surface) border border-(--call-room-panel-border)",
-                    "rounded-(--call-room-panel-card-radius)",
-                    "px-3 py-2"
+                    `flex flex-col gap-2 relative
+                    bg-(--call-room-panel-surface-bg)
+                    rounded-xl
+                    p-3
+                    focus-within:ring-2 focus-within:ring-primary-500/50 transition-all duration-200`
                 )}>
-                    <input
-                        type="text"
-                        value={messageInput}
-                        onChange={(e) => setMessageInput(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        placeholder={t("chat_input_placeholder")}
-                        disabled={isSending}
-                        className={cn(
-                            "flex-1 bg-transparent outline-none",
-                            "text-sm call-room-text-default",
-                            "placeholder:text-(--call-room-text-muted)",
-                            "disabled:opacity-50"
-                        )}
-                    />
-                    <button
-                        onClick={handleSendMessage}
-                        disabled={!messageInput.trim() || isSending}
-                        className={cn(
-                            "p-2 rounded-full",
-                            "bg-(--meeting-action-btn-active-bg) hover:bg-(--meeting-action-btn-active-bg-hover)",
-                            "text-(--meeting-action-btn-active-text)",
-                            "transition-colors duration-150 cursor-pointer",
-                            "disabled:opacity-50 disabled:cursor-not-allowed"
-                        )}
-                        aria-label={t("chat_send_button")}
-                    >
-                        <Send className="size-4" />
-                    </button>
+                    <div className="flex items-end gap-2">
+                        <textarea
+                            value={messageInput}
+                            onChange={(e) => {
+                                if (e.target.value.length <= CHAT_MESSAGE_MAX_LENGTH) {
+                                    setMessageInput(e.target.value);
+                                }
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" && !e.shiftKey) {
+                                    e.preventDefault();
+                                    handleSendMessage();
+                                }
+                            }}
+                            placeholder={t("chat_input_placeholder")}
+                            disabled={isSending}
+                            className={cn(
+                                `flex-1 bg-transparent outline-none resize-none
+                                text-sm text-(--call-room-panel-text-default)
+                                placeholder:text-(--call-room-panel-text-secondary)
+                                disabled:opacity-50
+                                min-h-[40px] max-h-[120px] py-1
+                                call-room-scrollbar`
+                            )}
+                            rows={2}
+                            autoComplete="off"
+                        />
+                        <button
+                            onClick={handleSendMessage}
+                            disabled={!messageInput.trim() || isSending || messageInput.length > CHAT_MESSAGE_MAX_LENGTH}
+                            className={cn(
+                                `size-8 flex items-center justify-center rounded-lg shrink-0
+                                bg-primary-500 hover:bg-primary-600
+                                text-white
+                                transition-all duration-200 cursor-pointer
+                                disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-primary-500/20 disabled:text-(--call-room-panel-text-secondary)`
+                            )}
+                            aria-label={t("chat_send_button")}
+                        >
+                            <Send className="size-4" />
+                        </button>
+                    </div>
                 </div>
+                {messageInput.length > 0 && (
+                    <div className={cn(
+                        `text-[10px] text-right mt-1.5 px-1`,
+                        messageInput.length >= CHAT_MESSAGE_MAX_LENGTH ? "text-red-400" : "text-(--call-room-panel-text-secondary)"
+                    )}>
+                        {messageInput.length} / {CHAT_MESSAGE_MAX_LENGTH}
+                    </div>
+                )}
             </div>
         </CallRoomPanel>
     );
@@ -148,7 +170,7 @@ function ChatMessage({
 
     return (
         <div className={cn(
-            "flex gap-3",
+            `flex items-end gap-2.5 mb-2`,
             isCurrentUser && "flex-row-reverse"
         )}>
             {/* Avatar */}
@@ -156,37 +178,39 @@ function ChatMessage({
                 id={message.sender.userId.toString()}
                 name={message.sender.name}
                 sizeClass="size-8"
-                textSizeClass="text-xs"
+                textSizeClass="text-[10px]"
                 imageUrl={null}
+                className="rounded-full shrink-0 shadow-sm"
             />
 
             {/* Message Content */}
             <div className={cn(
-                "flex flex-col max-w-[75%]",
+                `flex flex-col max-w-[75%]`,
                 isCurrentUser && "items-end"
             )}>
-                {/* Sender Name & Time */}
-                <div className={cn(
-                    "flex items-center gap-2 mb-1",
-                    isCurrentUser && "flex-row-reverse"
-                )}>
-                    <span className="text-xs font-medium call-room-text-secondary">
-                        {isCurrentUser ? "You" : message.sender.name}
+                {/* Sender Name (Only for others) */}
+                {!isCurrentUser && (
+                    <span className="text-[11px] font-medium text-(--call-room-panel-text-secondary) ml-1 mb-1 block">
+                        {message.sender.name}
                     </span>
-                    <span className="text-xs text-(--call-room-text-muted)">
-                        {formattedTime}
-                    </span>
-                </div>
+                )}
 
                 {/* Message Bubble */}
                 <div className={cn(
-                    "px-3 py-2 rounded-xl",
-                    "text-sm call-room-text-default",
+                    `relative px-3.5 py-2 text-sm leading-relaxed shadow-sm break-words`,
                     isCurrentUser
-                        ? "bg-(--meeting-action-btn-active-bg) rounded-tr-sm"
-                        : "bg-(--call-room-panel-surface) border border-(--call-room-panel-border) rounded-tl-sm"
+                        ? "bg-primary-500/20 text-primary-200 rounded-2xl rounded-br-sm"
+                        : "bg-white/10 text-gray-200 rounded-2xl rounded-bl-sm"
                 )}>
                     {message.message}
+
+                    {/* Time */}
+                    <div className={cn(
+                        `text-[10px] mt-1 text-right w-full select-none opacity-70`,
+                        isCurrentUser ? "text-primary-200" : "text-gray-400"
+                    )}>
+                        {formattedTime}
+                    </div>
                 </div>
             </div>
         </div>
@@ -195,18 +219,18 @@ function ChatMessage({
 
 function EmptyMessages({ t }: { t: (key: string) => string }) {
     return (
-        <div className="flex-1 flex flex-col items-center justify-center py-8">
+        <div className="flex-1 flex flex-col items-center justify-center py-10 opacity-70">
             <div className={cn(
-                "size-16 rounded-full mb-4",
-                "bg-(--call-room-panel-surface) border border-(--call-room-panel-border)",
-                "flex items-center justify-center"
+                `size-16 rounded-2xl mb-4
+                bg-(--call-room-panel-surface-bg) border border-(--call-room-panel-border-default)
+                flex items-center justify-center`
             )}>
-                <Send className="size-6 text-(--call-room-text-muted)" />
+                <Send className="size-6 text-(--call-room-panel-text-secondary)" />
             </div>
-            <p className="text-sm text-(--call-room-text-secondary) text-center">
+            <p className="text-sm font-medium text-(--call-room-panel-text-default) text-center">
                 {t("chat_empty_message")}
             </p>
-            <p className="text-xs text-(--call-room-text-muted) text-center mt-1">
+            <p className="text-xs text-(--call-room-panel-text-secondary) text-center mt-1">
                 {t("chat_empty_hint")}
             </p>
         </div>

@@ -80,7 +80,12 @@ export function CallPreview({ className }: { className?: string }) {
     }, [previewManager]);
 
     return (
-        <div className={cn("relative bg-linear-to-br from-primary-900 via-slate-950 to-zinc-950 rounded-2xl overflow-hidden aspect-video shadow-2xl", className)}>
+        <div className={cn(
+            "relative overflow-hidden rounded-2xl",
+            "bg-[var(--call-room-tile-bg)] border border-[var(--call-room-tile-border)]",
+            "shadow-[var(--call-room-shadow-lg)]",
+            className
+        )}>
             {/* Video Preview Container */}
             <VideoPlayerContainer
                 ref={videoContainerRef}
@@ -121,7 +126,13 @@ export function CallPreview({ className }: { className?: string }) {
             </div>
 
             {/* Control Buttons - Bottom Center */}
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10">
+            <div className={cn(
+                "absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2",
+                "flex items-center gap-2 sm:gap-3 p-2 rounded-full",
+                "bg-black/60 backdrop-blur-md border border-white/10",
+                "shadow-[var(--call-room-shadow-md)]",
+                "z-10"
+            )}>
                 <MicButton />
                 <CameraButton />
                 <SettingsButton />
@@ -137,10 +148,9 @@ function CallPreviewPlaceholder() {
     const preCallStore = usePreCallStore();
 
     return (
-        <div className="w-full h-full flex items-center justify-center bg-slate-900/50">
+        <div className="w-full h-full flex items-center justify-center bg-[var(--call-room-tile-bg)]">
             <Observer>
                 {() => {
-
                     // Check if local participant exists
                     if (meetingStore.optLocalParticipant) {
                         const localParticipant = meetingStore.localParticipant;
@@ -149,8 +159,8 @@ function CallPreviewPlaceholder() {
                                 id={localParticipant.id}
                                 name={localParticipant.name}
                                 imageUrl={localParticipant.profilePictureUrl}
-                                className="size-20"
-                                textSizeClass="text-3xl"
+                                className="size-24 sm:size-28"
+                                textSizeClass="text-4xl"
                             />
                         );
                     }
@@ -160,8 +170,8 @@ function CallPreviewPlaceholder() {
                     if (!guestName || guestName.trim() === "") {
                         // Show incognito/anonymous icon for empty guest name
                         return (
-                            <div className="flex items-center justify-center size-20 rounded-full bg-slate-700">
-                                <UserRound className="size-10 text-slate-300" />
+                            <div className="flex items-center justify-center size-24 sm:size-28 rounded-full bg-white/10 border border-white/10">
+                                <UserRound className="size-12 sm:size-14 text-[var(--call-room-text-tertiary)]" />
                             </div>
                         );
                     }
@@ -172,8 +182,8 @@ function CallPreviewPlaceholder() {
                             id={meetingStore._guestParticipantLocalId!}
                             name={guestName}
                             imageUrl={undefined}
-                            className="size-20"
-                            textSizeClass="text-3xl"
+                            className="size-24 sm:size-28"
+                            textSizeClass="text-4xl"
                         />
                     );
                 }}
@@ -189,9 +199,9 @@ function CallPreviewMessage({ messageKey }: { messageKey: string }) {
     const { t } = preCallStore;
 
     return (
-        <div className="w-full h-full flex items-center justify-center bg-slate-900/30">
+        <div className="w-full h-full flex items-center justify-center bg-[var(--call-room-tile-bg)]">
             <div className="text-center px-8">
-                <p className="text-white/90 text-base font-medium max-w-md mx-auto leading-relaxed">
+                <p className="text-[var(--call-room-text-secondary)] text-base font-medium max-w-md mx-auto leading-relaxed">
                     {t(messageKey)}
                 </p>
             </div>

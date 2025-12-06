@@ -8,8 +8,8 @@ import { SimpleModal, SimpleModalIcon } from "./simple-modal";
 export function ScreenShareNotSupportedModal({ onClose, buttonAction }: { onClose: () => void, buttonAction: () => void }) {
     const icon = (
         <SimpleModalIcon
-            icon={<MonitorOff className="size-9" aria-hidden />}
-            className="bg-primary-50 text-primary"
+            icon={<MonitorOff className="size-8" aria-hidden />}
+            className="bg-primary/10 text-primary border border-primary/20"
         />
     );
     return (
@@ -31,8 +31,8 @@ export function ScreenShareNotSupportedModal({ onClose, buttonAction }: { onClos
 export function MiniPlayerNotSupportedModal({ onClose, buttonAction }: { onClose: () => void, buttonAction: () => void }) {
     const icon = (
         <SimpleModalIcon
-            icon={<Minimize2 className="size-9" aria-hidden />}
-            className="bg-primary-50 text-primary"
+            icon={<Minimize2 className="size-8" aria-hidden />}
+            className="bg-primary/10 text-primary border border-primary/20"
         />
     );
     return (

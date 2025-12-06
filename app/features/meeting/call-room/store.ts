@@ -12,11 +12,10 @@ import { MeetingStore } from "../store";
 import { MeetingZoneStore } from "../zone-store";
 import { MeetingEventsManager } from "./events-manager";
 import { MiniPlayerStore } from "./mini-player-store";
-import { OpenedCallPanel } from "./models";
+import { OpenedCallPanel, type TimerState } from "./models";
 import { ParticipantManageStore } from "./participants-manage-store";
 import { SpotlightStore } from "./spotlight-store";
-import { CALL_SOUND_FILES } from "../constants";
-import { showMeetingTimeExpiredToast } from "../components/toast";
+import { CALL_SOUND_FILES, TIMER_URGENT_THRESHOLD } from "../constants";
 
 //#region Context and Hook
 export const CallRoomContext = createContext<CallRoomStore | null>(null);
@@ -66,6 +65,7 @@ export class CallRoomStore {
     //#region Meeting Timer
     remainingSeconds: number = 0;
     isTimeExpired: boolean = false;
+    isMeetingTimeEndedModalOpen: boolean = false;
     private _timerInterval: ReturnType<typeof setInterval> | null = null;
     private _hasShownTimeExpiredToast: boolean = false;
     //#endregion
@@ -106,6 +106,7 @@ export class CallRoomStore {
 
             remainingSeconds: observable,
             isTimeExpired: observable,
+            isMeetingTimeEndedModalOpen: observable,
         });
     }
 
@@ -145,12 +146,17 @@ export class CallRoomStore {
         return Math.abs(this.remainingSeconds) % 60;
     }
 
-    get isTimerWarning(): boolean {
-        return this.remainingSeconds <= 300 && this.remainingSeconds > 60;
-    }
+    get timerState(): TimerState {
+        if (this.isTimeExpired) {
+            return 'expired';
+        }
 
-    get isTimerUrgent(): boolean {
-        return this.remainingSeconds <= 60 && this.remainingSeconds > 0;
+        const urgentThresholdSeconds = TIMER_URGENT_THRESHOLD / 1000;
+        if (this.remainingSeconds <= urgentThresholdSeconds && this.remainingSeconds > 0) {
+            return 'warning';
+        }
+
+        return 'normal';
     }
 
     get formattedRemainingTime(): string {
@@ -160,9 +166,7 @@ export class CallRoomStore {
         const minutes = Math.floor((absSeconds % 3600) / 60);
         const seconds = absSeconds % 60;
         const pad = (n: number) => n.toString().padStart(2, '0');
-
-        const prefix = isNegative ? '-' : '';
-
+        const prefix = isNegative ? '+' : '';
         if (hours > 0) {
             return `${prefix}${hours}:${pad(minutes)}:${pad(seconds)}`;
         }
@@ -531,15 +535,18 @@ export class CallRoomStore {
 
         logger.info("Meeting time has expired");
         this.meetingZone.playSound(CALL_SOUND_FILES.MESSAGE_RECEIVED);
-        showMeetingTimeExpiredToast({
-            t: this.t,
-            startsAt: this.meetingDetails.startsAt,
-            endsAt: this.meetingDetails.endsAt,
-            onEndCall: () => this.leave(),
-            onContinue: () => {
-                // User chose to continue, reset the flag so they can be reminded again if needed
-                this._hasShownTimeExpiredToast = false;
-            }
+
+        runInAction(() => {
+            this.isMeetingTimeEndedModalOpen = true;
+        });
+    }
+
+    continueMeeting() {
+        runInAction(() => {
+            this.isMeetingTimeEndedModalOpen = false;
+            // User chose to continue, reset the flag so they can be reminded again if needed (e.g. if extended)
+            // Note: If time remains expired, the loop won't trigger this again immediately.
+            this._hasShownTimeExpiredToast = false;
         });
     }
     //#endregion
