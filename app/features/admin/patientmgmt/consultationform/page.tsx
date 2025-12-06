@@ -527,7 +527,7 @@ function VisitInformationSection() {
                 label="Visit Type"
                 placeholder="Visit type"
                 field={store.visitType}
-                disabled
+                // disabled
                 className="lg:col-span-4"
               />
               

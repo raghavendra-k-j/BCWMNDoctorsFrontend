@@ -143,7 +143,7 @@ export class ConsultationFormStore {
     });
     
     // Visit Type - optional field, no validation
-    this.visitType = this.form.field<string>("visitType", "Online", {
+    this.visitType = this.form.field<string>("visitType", "", {
       validator: buildVisitTypeValidator({ label: "Visit Type" })
     });
     
@@ -474,7 +474,7 @@ export class ConsultationFormStore {
   
   resetForm() {
     this.visitNumber.set("");
-    this.visitType.set("Online");
+    this.visitType.set("");
     this.seenBy.set(this.sessionStore.adminUser.fullName);
     this.chiefComplaints.set("");
     this.symptoms.set("");

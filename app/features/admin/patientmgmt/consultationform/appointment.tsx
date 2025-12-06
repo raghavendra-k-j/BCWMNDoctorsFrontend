@@ -19,7 +19,7 @@ interface AppointmentData {
 const dummyAppointmentData: AppointmentData = {
   appointmentDate: "26-11-2024",
   appointmentTime: "10:30 AM",
-  appointmentType: "Follow-up Consultation",
+  appointmentType: "Follow-up ",
   reasonForConsultation: "Patient presenting for comprehensive follow-up consultation regarding chronic migraine management and ongoing medication review. Previous treatment included prophylactic medications (Topiramate 100mg daily) and acute treatment protocols (Sumatriptan 50mg as needed). Patient reports moderate improvement in frequency but continues to experience severe episodes 2-3 times per week, particularly during high-stress periods at work. Associated symptoms include photophobia, phonophobia, nausea, and occasional visual auras. Patient also mentions sleep disturbances and requests evaluation for potential sleep-related triggers. Family history significant for migraines (mother and maternal grandmother). Current lifestyle factors include irregular sleep schedule, high caffeine intake (4-5 cups daily), and limited physical activity. Patient interested in discussing alternative treatment options including CGRP inhibitors, Botox therapy, and comprehensive lifestyle modification strategies. Also requesting referral to neurologist for specialized evaluation and consideration of advanced imaging studies.",
   paymentStatus: "Paid",
   attachedReports: [
