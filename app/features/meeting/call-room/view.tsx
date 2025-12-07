@@ -4,7 +4,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useMeetingStore } from "../context";
-import { MockMeetingClient } from "../core";
+import { MockMeetingClient, ZoomMeetingClient } from "../core";
 import type { CallRoomParams } from "../models";
 import { useMeetingZone } from "../zone-store";
 import { CallRoomPipModeView } from "./pip-mode-view";
@@ -30,7 +30,7 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
 
     // Initialize store if needed or if dependencies change
     if (!callRoomStoreRef.current || callRoomStoreRef.current.meetingStore !== meetingStore || callRoomStoreRef.current.meetingZone !== meetingZone) {
-        const meetingClient = new MockMeetingClient();
+        const meetingClient = new ZoomMeetingClient();
         callRoomStoreRef.current = new CallRoomStore({
             localParticipant: callRoomParams.localParticipant,
             meetingToken: callRoomParams.meetingToken,

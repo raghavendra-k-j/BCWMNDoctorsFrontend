@@ -1,6 +1,7 @@
 import { cn } from "@/ui/utils/cn";
-import type { LucideIcon } from "lucide-react";
+import { Video, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { MeetingButton } from "../components/button";
 
 
 export function SurfaceContainerTile({
@@ -12,7 +13,7 @@ export function SurfaceContainerTile({
 }) {
     return (
         <div className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-xl",
+            "flex flex-col sm:flex-row sm:items-center gap-3 px-3 py-3 sm:py-2.5 rounded-xl",
             "bg-(--meeting-surface-secondary)",
             className
         )}>
@@ -103,7 +104,7 @@ export function SurfaceTileValue({
 }
 
 
-export function PreCallPanel({
+export function SurfacePanel({
     children,
     className
 }: {
@@ -122,7 +123,7 @@ export function PreCallPanel({
 }
 
 
-export function PanelHeader({
+export function SurfacePanelHeader({
     children,
     className
 }: {
@@ -139,7 +140,7 @@ export function PanelHeader({
     );
 }
 
-export function PanelTitle({
+export function SurfacePanelTile({
     children,
     className
 }: {
@@ -153,5 +154,19 @@ export function PanelTitle({
         )}>
             {children}
         </h2>
+    );
+}
+
+export function JoinMeetingButton({label, className, onClick, loading}: {label: string; className?: string; onClick?: () => void; loading?: boolean}) {
+    return (
+        <MeetingButton
+            size="lg"
+            onClick={onClick}
+            className={cn("font-bold", className)}
+            loading={loading}
+        >
+            <Video className="size-5" />
+            {label}
+        </MeetingButton>
     );
 }

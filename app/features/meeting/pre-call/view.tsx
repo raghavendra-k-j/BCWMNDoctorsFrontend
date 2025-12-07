@@ -1,16 +1,3 @@
-/**
- * Pre-Call View - Main entry point for pre-call experience
- * 
- * Two-phase flow:
- * 1. Appointment Details - Shows meeting info with Join button
- * 2. Device Setup - Camera preview + device tests
- * 
- * Lifecycle:
- * - Store created once in ref (persists across React Strict Mode remounts)
- * - mount() starts countdown timer when component mounts
- * - unmount() cleans up timers and audio when component unmounts
- */
-
 import { globalNamespace } from "@/i18n/namespaces";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -20,7 +7,7 @@ import { MeetingAppBarLogo, MeetingBaseAppBar, MeetingPageRoot } from "../compon
 import { useMeetingStore } from "../context";
 import { useMeetingZone } from "../zone-store";
 import { AppointmentDetailsPhase } from "./appointment-phase";
-import { DeviceSetupPhase } from "./device-phase";
+import { DeviceSetupPhase } from "./device-setup-phase";
 import { PreCallPhase } from "./models";
 import { PreCallContext, PreCallStore } from "./store";
 

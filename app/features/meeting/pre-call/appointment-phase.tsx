@@ -5,13 +5,12 @@ import { Badge } from "@/ui/components/badge";
 import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
 import { Input } from "@/ui/components/input/input";
 import { personNameFormatter } from "@/ui/input-formatters/identity-formatters";
-import { Calendar, Hash, Video } from "lucide-react";
+import { Calendar, Hash } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { MeetingButton } from "../components/button";
 import { MeetingScrollablePageContent } from "../components/page-components";
 import type { LocalParticipant } from "../models";
 import { formatApptDateTime, getBadgeKeyForRole } from "../ui-utils";
-import { PanelHeader, PanelTitle, PreCallPanel, SufaceContainerTileIcon, SurfaceContainerTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
+import { JoinMeetingButton, SufaceContainerTileIcon, SurfaceContainerTile, SurfacePanel, SurfacePanelHeader, SurfacePanelTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
 import { usePreCallStore } from "./store";
 
 //#region AppointmentDetailsPhase
@@ -22,14 +21,14 @@ export function AppointmentDetailsPhase() {
     const { meetingDetails, doctorParticipant, patientParticipant, optLocalParticipant } = meetingStore;
     return (
         <MeetingScrollablePageContent className="px-4 sm:px-6 py-6 sm:py-8">
-            <PreCallPanel className="mx-auto w-full max-w-lg">
+            <SurfacePanel className="mx-auto w-full max-w-lg">
 
                 {/* Header */}
-                <PanelHeader>
-                    <PanelTitle>
+                <SurfacePanelHeader>
+                    <SurfacePanelTile>
                         {t("meeting_details_panel_title")}
-                    </PanelTitle>
-                </PanelHeader>
+                    </SurfacePanelTile>
+                </SurfacePanelHeader>
 
                 {/* Content */}
                 <div className="p-4 flex flex-col gap-3">
@@ -69,26 +68,27 @@ export function AppointmentDetailsPhase() {
                 </div>
 
                 {/* Action Button */}
-                <div className="p-4 border-t border-[var(--call-room-surface-border)]">
+                <div className="p-4 border-t border-(--meeting-border-default)">
                     <Observer>
                         {() => {
-                            const buttonLabel = preCallStore.isMeetingTime
-                                ? t("join_meeting_btn")
-                                : t("get_ready_btn");
+                            let buttonLabel: string;
+                            if (preCallStore.isMeetingTime) {
+                                buttonLabel = t("join_meeting_btn");
+                            }
+                            else {
+                                buttonLabel = t("get_ready_btn");
+                            }
                             return (
-                                <MeetingButton
-                                    size="lg"
+                                <JoinMeetingButton
+                                    label={buttonLabel}
                                     onClick={() => preCallStore.goToDeviceSetup()}
                                     className="w-full"
-                                >
-                                    <Video className="size-5" />
-                                    {buttonLabel}
-                                </MeetingButton>
+                                />
                             );
                         }}
                     </Observer>
                 </div>
-            </PreCallPanel>
+            </SurfacePanel>
         </MeetingScrollablePageContent>
     );
 }
@@ -106,7 +106,7 @@ function AppointmentScheduleTile() {
     return (
         <Observer>
             {() => {
-                const { days, hours, minutes, seconds, totalSeconds, isPast, isEnded } = preCallStore.timeUntil;
+                const { days, hours, minutes, seconds, totalSeconds, isPast, isEnded } = preCallStore.countdown;
                 const showStartingSoon = !isPast && totalSeconds <= meetingStore.meetingConfig.startWarningSeconds;
                 const countdownText = buildCountdownText({ days, hours, minutes, seconds, isPast, isEnded, t });
                 let containerClass, iconBgClass, iconColorClass, countdownColorClass: string;

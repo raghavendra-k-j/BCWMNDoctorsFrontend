@@ -1,3 +1,5 @@
+import type ZoomVideo from "@zoom/videosdk";
+
 export type JoinCallParams = {
     sessionId: string;
     userName: string;

@@ -45,3 +45,14 @@ export type DeviceChangePayload = {
 
 export type DeviceChangeCallback = (payload: DeviceChangePayload) => void;
 //#endregion
+
+
+export type MeetingStartCountdown = {
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+    totalSeconds: number;
+    isPast: boolean;
+    isEnded: boolean;
+}

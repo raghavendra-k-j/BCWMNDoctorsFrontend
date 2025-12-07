@@ -24,7 +24,7 @@ export class MeetingStore {
     t: TFunction;
     meetingLink: string;
     viewMode: MeetingViewMode;
-    autoNavigateToCallRoom: boolean;
+    autoJoin: boolean;
     
 
     initDataState: DataState<void> = DataState.init();
@@ -40,7 +40,7 @@ export class MeetingStore {
         this.t = params.t;
         this.meetingLink = params.meetingLink;
         this.viewMode = params.viewMode ?? MeetingViewMode.PAGE;
-        this.autoNavigateToCallRoom = params.autoNavigateToCallRoom ?? false;
+        this.autoJoin = params.autoJoin ?? false;
         makeObservable(this, {
             initDataState: observable.ref,
             _meetingDetails: observable.ref,
@@ -88,6 +88,14 @@ export class MeetingStore {
     get patientParticipant(): LocalParticipant {
         return this._patientParticipant!;
     }
+
+    get localParticipantId(): string {
+        if(this._localParticipant) {
+            return this._localParticipant.id;
+        }
+        return this._guestParticipantLocalId!;
+    }
+
     //#endregion
 
     //#region Local and Remote Participant Management

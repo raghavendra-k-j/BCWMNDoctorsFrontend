@@ -1,4 +1,5 @@
 {
+
     "media_permission_modal_camera_blocked_title": "Camera permission blocked",
     "media_permission_modal_camera_blocked_description": "Camera access is blocked in your browser. Click the button below for instructions on how to enable camera access.",
     "media_permission_modal_mic_blocked_title": "Microphone permission blocked",
@@ -22,21 +23,21 @@
 
     "join_meeting_btn": "Join Meeting",
     "get_ready_btn": "Get Ready for Meeting",
-    "test_call_setup_btn": "Test Call Setup",
+
     "guest_name_label": "Your Name",
     "guest_name_placeholder": "Enter your name",
     "guest_name_error_empty": "Name cannot be empty.",
     "guest_name_error_too_short": "Name is too short.",
     "guest_name_error_too_long": "Name is too long.",
-    "pre_call_appointment_datetime_label": "Appointment Time",
+
     "test_speaker_btn": "Test Speaker",
-    "pre_call_settings_title": "Device Settings",
 
     "attendee_role_doctor": "Doctor",
     "attendee_role_patient": "Patient",
     "attendee_role_co_host": "Co-Host",
     "attendee_role_co_participant": "Co-Participant",
     "participant_badge_you": "You",
+    
 
     "meeting_control_camera_permission_denied_tooltip": "Camera blocked",
     "meeting_control_camera_stop_tooltip": "Turn off camera",
@@ -65,6 +66,11 @@
 
     "call_preview_camera_permission_denied_msg": "Camera is blocked. Please allow camera in your browser settings to share video.",
     "call_preview_camera_permission_prompt_msg": "Please allow camera access to continue with video call.",
+
+    "pre_call_camera_permission_denied_title": "Camera Blocked",
+    "pre_call_camera_permission_denied_message": "Camera access is blocked. Please enable it in your browser settings to use video.",
+    "pre_call_camera_permission_prompt_title": "Camera Access Needed",
+    "pre_call_camera_permission_prompt_message": "Click the camera button below to enable your camera for this call.",
 
     "settings_panel_title": "Settings",
     "settings_speaker_title": "Speaker",
@@ -105,7 +111,24 @@
     "action_remove_participant": "Remove",
     "action_stop": "Stop",
 
-    "device_setup_title": "Device Setup",
+    "device_setup_panel_title": "Check Your Devices",
+    "camera_label": "Camera",
+    "microphone_label": "Microphone",
+    "allow_access_btn": "Allow Access",
+    "fix_in_settings_btn": "Fix in Settings",
+    "permission_denied_desc": "Access has been blocked",
+    "permission_denied_help": "Open your browser settings to allow {{device}} access",
+    "permission_prompt_desc": "We need access to your {{device}} to join the call",
+    "device_on_desc": "{{device}} is turned on",
+    "device_off_desc": "{{device}} is turned off",
+    "speaker_label": "Speaker",
+    "speaker_idle_desc": "Test your speaker to make sure you can hear others",
+    "speaker_testing_desc": "Playing test sound...",
+    "stop_btn": "Stop",
+    "turn_on_btn": "Turn On",
+    "turn_off_btn": "Turn Off",
+
+
     "testing_devices": "Testing devices",
     "device_permissions_title": "Device Permissions",
     "device_permissions_desc": "Camera and microphone access",

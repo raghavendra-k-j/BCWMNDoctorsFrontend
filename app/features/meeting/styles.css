@@ -13,6 +13,7 @@
     --meeting-text-strong: #ffffff;
     --meeting-text-default: #e0e0e0;
     --meeting-text-secondary: #999999;
+    --meeting-text-tertiary: #666666;
     --meeting-text-error: #ff5100;
 
     /* Scrollbar */
@@ -31,6 +32,12 @@
     --meeting-border-strong: #3a3a3a;
     --meeting-border-default: #2a2a2a;
     --meeting-border-secondary: #333333;
+
+
+
+    /* Video Tile */
+    --meeting-video-tile-radius: 8px;
+    --meeting-video-tile-radius-lg: 16px;
 
 
 
