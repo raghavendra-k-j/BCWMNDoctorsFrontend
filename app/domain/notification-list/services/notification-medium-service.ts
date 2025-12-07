@@ -48,20 +48,59 @@ class NotificationMediumService {
     pageSize: number
   ): Promise<ResEither<AppError, PaginatedResponse<NotificationUseCaseItem>>> {
     try {
-      await delay(300);
-      const start = (page - 1) * pageSize;
-      const data = MOCK_USE_CASES.slice(start, start + pageSize);
+      // Proper request body matching Swagger example
+      const requestBody = {
+        page: page - 1,      // backend is 0-based
+        size: pageSize,
+        sortDir: "asc",
+        filters: {
+          additionalProp1: "string",
+          additionalProp2: "string",
+          additionalProp3: "string"
+        },
+        sortFields: {
+          additionalProp1: "string",
+          additionalProp2: "string",
+          additionalProp3: "string"
+        },
+        operators: {
+          additionalProp1: "string",
+          additionalProp2: "string",
+          additionalProp3: "string"
+        },
+        isActive: 1
+      };
 
+      // Make POST request (required by backend)
+      const response = await api.client.post(
+        `/dev/api/api/notification-channel/search`,
+        requestBody
+      );
+
+      // Map the response data to NotificationUseCaseItem[]
+      const content = response.data?.content ?? [];
+      const mapped: NotificationUseCaseItem[] = content.map((item: any) => ({
+        label: item.notifName ?? "",
+        description: item.notifDescription ?? "",
+        email: item.notifEmailEnabled ?? false,
+        sms: item.notifSmsEnabled ?? false,
+        whatsapp: item.notifWhatsappEnabled ?? false,
+        inAppPush: item.notifInappEnabled ?? false,
+      }));
+
+      // Return paginated response
       return ResEither.data({
-        data,
-        total: MOCK_USE_CASES.length,
+        data: mapped,
+        total: response.data?.totalElements ?? mapped.length,
         page,
         pageSize,
       });
+
     } catch (error) {
-      return ResEither.error(AppError.fromAny(error));
+      return ResEither.error(parseApiError(error));
     }
-  }
+  
+}
 
 async addUseCase(item: NotificationUseCaseItem): Promise<ResEither<AppError, null>> {
   try {
