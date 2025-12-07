@@ -2,6 +2,38 @@
    CALL ROOM - CSS VARIABLES
    =========================== */
 :root {
+    /* Background */
+    --meeting-bg: #131314;
+
+    /* AppBar */
+    --meeting-appbar-bg: #131314;
+    --meeting-appbar-border: rgba(255, 255, 255, 0.1);
+
+    /* Text Colors */
+    --meeting-text-strong: #ffffff;
+    --meeting-text-default: #e0e0e0;
+    --meeting-text-secondary: #999999;
+    --meeting-text-error: #ff5100;
+
+    /* Scrollbar */
+    --meeting-scrollbar-track: transparent;
+    --meeting-scrollbar-thumb: #3a3a3a;
+    --meeting-scrollbar-thumb-hover: #4a4a4a;
+
+
+    /* Surface Colors */
+    --meeting-surface: #1e1f20;
+    --meeting-surface-secondary: #282a2c;
+    --meeting-surface-tertiary: #353739;
+
+    
+    /* Borders */
+    --meeting-border-strong: #3a3a3a;
+    --meeting-border-default: #2a2a2a;
+    --meeting-border-secondary: #333333;
+
+
+
     /* Core Backgrounds */
     --call-room-bg: #131314;
     --call-room-surface: #1e1f20;
@@ -156,29 +188,28 @@
 /* ===========================
    SCROLLBAR
    =========================== */
-.call-room-scrollbar {
+.meeting-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: var(--call-room-scrollbar-thumb) var(--call-room-scrollbar-track);
+    scrollbar-color: var(--meeting-scrollbar-thumb) var(--meeting-scrollbar-track);
 }
 
-.call-room-scrollbar::-webkit-scrollbar {
+.meeting-scrollbar::-webkit-scrollbar {
     width: 6px;
     height: 6px;
 }
 
-.call-room-scrollbar::-webkit-scrollbar-track {
-    background: var(--call-room-scrollbar-track);
+.meeting-scrollbar::-webkit-scrollbar-track {
+    background: var(--meeting-scrollbar-track);
 }
 
-.call-room-scrollbar::-webkit-scrollbar-thumb {
-    background: var(--call-room-scrollbar-thumb);
+.meeting-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--meeting-scrollbar-thumb);
     border-radius: 3px;
 }
 
-.call-room-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: var(--call-room-scrollbar-thumb-hover);
+.meeting-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--meeting-scrollbar-thumb-hover);
 }
-
 /* ===========================
    ACTIVE SPEAKER RING
    =========================== */

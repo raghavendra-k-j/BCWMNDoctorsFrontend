@@ -5,7 +5,7 @@ import { meetingNamespace } from "@/i18n/namespaces";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { InternetSpeedTester } from 'internet-speed-tester';
-import { makeObservable, observable, runInAction, computed } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CALL_SOUND_FILES } from "../constants";
 import {
@@ -48,23 +48,19 @@ export class PreCallStore {
     meetingStore: MeetingStore;
     meetingZone: MeetingZoneStore;
 
-    //#region Phase Management
     currentPhase: PreCallPhase = PreCallPhase.APPOINTMENT_DETAILS;
-    //#endregion
 
-    //#region Guest Name
+    // Guest Name and Error
     guestName: string = "";
     guestNameError: string | null = null;
-    //#endregion
 
-    //#region Device States
+    // Device States
     isSettingsOpen: boolean = false;
     isMicOn: boolean = false;
     isCameraOn: boolean = false;
     cameraToggleState: DataState<void> = DataState.init();
     micToggleState: DataState<void> = DataState.init();
     prepareJoinState: DataState<void> = DataState.init();
-    //#endregion
 
     //#region Device Setup States (merged from TestCallSetupStore)
     hasCompletedDeviceSetup: boolean = false;
@@ -83,17 +79,28 @@ export class PreCallStore {
     speedTestProgress: number = 0;
     speedTestType: 'download' | 'upload' | 'idle' = 'idle';
 
-    // Speaker Test
     speakerTestStatus: TestStatus = TestStatus.IDLE;
     isPlayingSound: boolean = false;
 
     // Early Setup Modal
-    showEarlySetupModal: boolean = false;
+    showEarlySetupModal: boolean = true;
+
+    // Countdown Timer State
+    timeUntil: {
+        days: number;
+        hours: number;
+        minutes: number;
+        seconds: number;
+        totalSeconds: number;
+        isPast: boolean;
+        isEnded: boolean;
+    } = { days: 0, hours: 0, minutes: 0, seconds: 0, totalSeconds: 0, isPast: false, isEnded: false };
     //#endregion
 
     //#region Private
     private audio: HTMLAudioElement | null = null;
     private speedTester: InternetSpeedTester;
+    private countdownInterval: ReturnType<typeof setInterval> | null = null;
     //#endregion
 
 
@@ -115,6 +122,10 @@ export class PreCallStore {
 
         // Check if we should show early setup modal
         this.checkEarlySetupModal();
+
+        // Initialize countdown timer
+        this.updateTimeUntil();
+        this.startCountdownTimer();
 
         makeObservable(this, {
             // Phase
@@ -147,16 +158,31 @@ export class PreCallStore {
             speakerTestStatus: observable.ref,
             isPlayingSound: observable.ref,
             showEarlySetupModal: observable.ref,
+            timeUntil: observable.ref,
 
             // Computed
             isFirstTimeUser: computed,
             allTestsPassed: computed,
             canJoinMeeting: computed,
+            isMeetingTime: computed,
         });
 
         // Initialize permissions state
         this.initPermissions();
     }
+
+
+    //#region Lifecycle
+    mount(): void {
+        this.startCountdownTimer();
+    }
+
+    unmount(): void {
+        // this.stopCountdownTimer();
+    }
+    //#endregion
+
+
 
     get t(): TFunction {
         return this.meetingStore.t;
@@ -181,17 +207,68 @@ export class PreCallStore {
         // 3. User explicitly aborted tests
         return this.allTestsPassed || this.hasCompletedDeviceSetup || this.isAutoTestAborted;
     }
+
+    get isMeetingTime(): boolean {
+        return this.timeUntil.isPast;
+    }
+    //#endregion
+
+
+    //#region Countdown Timer
+    private startCountdownTimer(): void {
+        this.countdownInterval = setInterval(() => {
+            this.updateTimeUntil();
+        }, 1000);
+    }
+
+    private updateTimeUntil(): void {
+        const startsAt = this.meetingStore.meetingDetails.startsAt;
+        const endsAt = this.meetingStore.meetingDetails.endsAt;
+        const now = new Date();
+        const diffStart = startsAt.getTime() - now.getTime();
+        const diffEnd = endsAt.getTime() - now.getTime();
+        const isEnded = diffEnd <= 0;
+
+        if (diffStart <= 0) {
+            runInAction(() => {
+                this.timeUntil = { days: 0, hours: 0, minutes: 0, seconds: 0, totalSeconds: 0, isPast: true, isEnded };
+            });
+            // Stop timer once meeting has started (countdown complete)
+            if (this.countdownInterval) {
+                clearInterval(this.countdownInterval);
+                this.countdownInterval = null;
+            }
+            return;
+        }
+
+        const totalSeconds = Math.floor(diffStart / 1000);
+        const days = Math.floor(diffStart / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diffStart % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diffStart % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = totalSeconds % 60;
+
+        runInAction(() => {
+            this.timeUntil = { days, hours, minutes, seconds, totalSeconds, isPast: false, isEnded: false };
+        });
+    }
     //#endregion
 
 
     //#region Phase Navigation
     goToDeviceSetup(): void {
+        // Update the guest name
+        if(this.meetingStore.optLocalParticipant === null) {
+            // No Participant found, Update guest name to trigger errors
+            this.setGuestName(this.guestName);
+            if(this.guestNameError) {
+                // Guest name is invalid, Stop here
+                return;
+            }
+        }
+
+        // Update the phase as device setup
         runInAction(() => {
             this.currentPhase = PreCallPhase.DEVICE_SETUP;
-            // Start auto-test for first-time users
-            if (this.isFirstTimeUser && !this.isAutoTestAborted) {
-                this.startAutoTest();
-            }
         });
     }
 
@@ -613,8 +690,13 @@ export class PreCallStore {
 
     //#region Cleanup
     dispose(): void {
+        logger.debug("Disposing PreCallStore...");
         this.stopSpeakerTest();
         this.abortSpeedTest();
+        if (this.countdownInterval) {
+            clearInterval(this.countdownInterval);
+            this.countdownInterval = null;
+        }
     }
     //#endregion
 }

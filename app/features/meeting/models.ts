@@ -1,5 +1,11 @@
 import type { AttendeeRole, MeetingToken } from "@/domain/appt/models/meeting-details";
 
+
+export enum MeetingViewMode {
+    PAGE,
+    IN_APP
+}
+
 export enum CallPhase {
     PRE_CALL, CALL_ROOM, POST_CALL
 }

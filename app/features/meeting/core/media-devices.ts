@@ -59,7 +59,6 @@ function mapToMediaDeviceInfo(device: MediaDeviceInfo): MeetingMediaDeviceInfo {
  */
 export async function getMediaDevicesByType(): Promise<MediaDevicesByType> {
     const devices = await navigator.mediaDevices.enumerateDevices();
-    logger.debug("Enumerated media devices:", devices);
     const microphones: MeetingMediaDeviceInfo[] = [];
     const speakers: MeetingMediaDeviceInfo[] = [];
     const cameras: MeetingMediaDeviceInfo[] = [];

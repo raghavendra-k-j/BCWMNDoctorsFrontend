@@ -1,27 +1,35 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { formatFullName } from "@/core/utils/name";
+import type { MeetingConfig } from "@/domain/appt/models/meeting-config";
 import { AttendeeRole, type MeetingDetails } from "@/domain/appt/models/meeting-details";
-import { getMeetingDetails } from "@/domain/appt/services/meeting-service";
+import { getMeetingConfig, getMeetingDetails } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
-import { type LocalParticipant } from "./models";
 import { v4 as uuidv4 } from 'uuid';
+import { MeetingViewMode, type LocalParticipant } from "./models";
 
 
 export type MeetingStoreParams = {
     meetingLink: string;
+    autoJoin: boolean;
+    viewMode: MeetingViewMode;
     t: TFunction;
 }
 
 export class MeetingStore {
 
+
     t: TFunction;
     meetingLink: string;
+    viewMode: MeetingViewMode;
+    autoNavigateToCallRoom: boolean;
+    
 
     initDataState: DataState<void> = DataState.init();
     _meetingDetails: MeetingDetails | null = null;
+    _meetingConfig: MeetingConfig | null = null;
 
     _doctorParticipant: LocalParticipant | null = null;
     _patientParticipant: LocalParticipant | null = null;
@@ -31,16 +39,22 @@ export class MeetingStore {
     constructor(params: MeetingStoreParams) {
         this.t = params.t;
         this.meetingLink = params.meetingLink;
-
+        this.viewMode = params.viewMode ?? MeetingViewMode.PAGE;
+        this.autoNavigateToCallRoom = params.autoNavigateToCallRoom ?? false;
         makeObservable(this, {
             initDataState: observable.ref,
             _meetingDetails: observable.ref,
+            _meetingConfig: observable.ref,
         });
     }
 
     //#region Common Getters
     get meetingDetails(): MeetingDetails {
         return this._meetingDetails!;
+    }
+
+    get meetingConfig(): MeetingConfig {
+        return this._meetingConfig!;
     }
 
     get isCurrentUserDoctor(): boolean {
@@ -128,9 +142,11 @@ export class MeetingStore {
                 this.initDataState = DataState.loading();
             });
             const meetingDetails = (await getMeetingDetails(this.meetingLink)).getOrThrow();
+            const meetingConfig = (await getMeetingConfig(this.meetingLink)).getOrThrow();
             this.setParticipants(meetingDetails);
             runInAction(() => {
                 this._meetingDetails = meetingDetails;
+                this._meetingConfig = meetingConfig;
                 this.initDataState = DataState.data(undefined);
             });
         }
@@ -143,4 +159,10 @@ export class MeetingStore {
         }
     }
     //#endregion
+
+
+    dispose() {
+        logger.debug("MeetingStore disposed");
+    }
+
 }

@@ -1,107 +1,100 @@
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { globalNamespace, meetingNamespace } from "@/i18n/namespaces";
-import { Spinner } from "@/ui/components/spinner";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { CallRoomView } from "./call-room/view";
-import { MeetingButton } from "./components/button";
 import { MeetingErrorView } from "./components/error-view";
-import { MeetingCenteredFallback } from "./components/page-components";
+import { MeetingLoaderView, MeetingPageCenteredFallback, MeetingRetryableErrorView } from "./components/page-components";
 import { MeetingContext, useMeetingStore } from "./context";
-import { CallPhase, type CallRoomParams } from "./models";
+import { CallPhase, MeetingViewMode, type CallRoomParams } from "./models";
 import { PostCallView } from "./post-call/view";
 import { PreCallView } from "./pre-call/view";
 import { MeetingStore } from "./store";
 import { MeetingZone } from "./zone";
 import { useMeetingZone } from "./zone-store";
-import "./styles.css";
 
 
 //#region Main Meeting View
 export type MeetingViewProps = {
     meetingLink: string;
+    autoJoin: boolean;
+    viewMode: MeetingViewMode;
 }
 
-export default function MeetingView({ meetingLink }: MeetingViewProps) {
+export default function MeetingView({ meetingLink, autoJoin, viewMode }: MeetingViewProps) {
     const { t } = useTranslation([meetingNamespace, globalNamespace]);
     const meetingStoreRef = useRef<MeetingStore | null>(null);
+    const depsRef = useRef({ meetingLink, autoJoin, viewMode });
+
+    // Detect dependency changes and dispose old store
+    const hasDepsChanged =
+        depsRef.current.meetingLink !== meetingLink ||
+        depsRef.current.autoJoin !== autoJoin ||
+        depsRef.current.viewMode !== viewMode;
+
+    // Create Store if it doesn't exist or dependencies have changed
+    if (hasDepsChanged && meetingStoreRef.current) {
+        meetingStoreRef.current.dispose?.();
+        meetingStoreRef.current = null;
+        depsRef.current = { meetingLink, autoJoin, viewMode };
+    }
+
+    // Initialize Store if it doesn't exist
     if (!meetingStoreRef.current) {
         meetingStoreRef.current = new MeetingStore({
             t: t,
             meetingLink: meetingLink,
+            autoJoin: autoJoin,
+            viewMode: viewMode
         });
     }
     const meetingStore = meetingStoreRef.current;
 
+    // Load Meeting Details if initDataState is initialized
     useEffect(() => {
         if (meetingStore.initDataState.isInit) {
             meetingStore.loadMeetingDetails();
         }
     }, [meetingStore]);
 
-    return (<MeetingContext.Provider value={meetingStore}>
-        <Observer>
-            {() => {
-                const state = meetingStore.initDataState.state;
-                switch (state) {
-                    case DataStatus.LOADING:
-                    case DataStatus.INIT:
-                        return <MeetingLoaderView />;
-                    case DataStatus.ERROR:
-                        return <MeeetingInitErrorView />;
-                    case DataStatus.LOADED:
-                        return (<MeetingStateHandlerView />);
-                    default:
-                        return null;
-                }
-            }}
-        </Observer>
-    </MeetingContext.Provider>);
-}
-//#endregion
+    // Cleanup on unmount
+    useEffect(() => {
+        return () => {
+            meetingStoreRef.current?.dispose?.();
+        };
+    }, []);
 
 
-
-//#region Loader and Error Views
-function MeetingLoaderView() {
-    const { t } = useMeetingStore();
+    // Handles loading the meeting details and initial configurations
     return (
-        <MeetingCenteredFallback innerClassName="gap-2">
-            <Spinner className="size-12" aria-label={t('meeting_details_loader_msg', { ns: meetingNamespace })} />
-            <div className="text-sm text-secondary">{t('meeting_details_loader_msg', { ns: meetingNamespace })}</div>
-        </MeetingCenteredFallback>
-    );
-}
-
-
-function MeeetingInitErrorView() {
-    const meetingStore = useMeetingStore();
-    const { t, initDataState } = meetingStore;
-    const appError = initDataState.error;
-    return (
-        <MeetingCenteredFallback>
-            <MeetingErrorView
-                message={appError.message}
-                description={appError.description}
-                actions={
-                    <div>
-                        <MeetingButton
-                            onClick={() => meetingStore.loadMeetingDetails()}
-                        >
-                            {t('btn_retry', { ns: globalNamespace })}
-                        </MeetingButton>
-                    </div>
-                }
-            />
-        </MeetingCenteredFallback>
+        <MeetingContext.Provider value={meetingStore}>
+            <Observer>
+                {() => {
+                    const state = meetingStore.initDataState.state;
+                    switch (state) {
+                        case DataStatus.LOADING:
+                        case DataStatus.INIT:
+                            return <MeetingLoaderView
+                                message={t('meeting_details_loader_msg', { ns: meetingNamespace })}
+                            />;
+                        case DataStatus.ERROR:
+                            return <MeetingRetryableErrorView
+                                appError={meetingStore.initDataState.error}
+                                onRetry={() => meetingStore.loadMeetingDetails()}
+                            />;
+                        case DataStatus.LOADED:
+                            return <MeetingStateHandlerView />;
+                        default:
+                            return null;
+                    }
+                }}
+            </Observer>
+        </MeetingContext.Provider>
     );
 }
 //#endregion
-
-
-
 
 //#region Unknown State
 function MeetingUnknownStateView() {
@@ -117,23 +110,20 @@ function MeetingUnknownStateView() {
 //#endregion
 
 
-
-
 //#region Cancelled
 function MeetingCancelledView() {
     const meetingStore = useMeetingStore();
     const { t } = meetingStore;
     return (
-        <MeetingCenteredFallback>
+        <MeetingPageCenteredFallback>
             <MeetingErrorView
                 message={t('meeting_cancelled_title', { ns: meetingNamespace })}
                 description={t('meeting_cancelled_description', { ns: meetingNamespace })}
             />
-        </MeetingCenteredFallback>
+        </MeetingPageCenteredFallback>
     );
 }
 //#endregion
-
 
 
 //#region Meeting State Handler
@@ -150,9 +140,11 @@ function MeetingStateHandlerView() {
                     case ApptStatus.COMPLETED.value:
                         return <PostCallView />;
                     case ApptStatus.CONFIRMED.value:
-                        return (<MeetingZone>
-                            <MeetingConfirmedView />
-                        </MeetingZone>);
+                        return (
+                            <MeetingZone>
+                                <MeetingConfirmedView />
+                            </MeetingZone>
+                        );
                     default:
                         return <MeetingUnknownStateView />;
                 }
@@ -171,15 +163,17 @@ function MeetingConfirmedView() {
             {() => {
                 switch (meetingZone.callPhase) {
                     case CallPhase.PRE_CALL:
-                        return (<PreCallView />);
+                        return <PreCallView />;
                     case CallPhase.CALL_ROOM:
                         const callParams: CallRoomParams = meetingZone.callRoomParams!;
-                        return (<CallRoomView
-                            localParticipant={callParams.localParticipant}
-                            meetingToken={callParams.meetingToken}
-                        />);
+                        return (
+                            <CallRoomView
+                                localParticipant={callParams.localParticipant}
+                                meetingToken={callParams.meetingToken}
+                            />
+                        );
                     case CallPhase.POST_CALL:
-                        return (<PostCallView />);
+                        return <PostCallView />;
                     default:
                         return null;
                 }
@@ -187,3 +181,4 @@ function MeetingConfirmedView() {
         </Observer>
     );
 }
+//#endregion

@@ -15,15 +15,14 @@ export type MeetingErrorViewProps = {
     actions?: ReactNode;
 }
 
-
 export function MeetingErrorView({ message, description, actions }: MeetingErrorViewProps) {
     return (
         <Empty>
             <EmptyHeader>
-                <EmptyMedia variant="icon" className="rounded-full">
+                <EmptyMedia variant="icon" className="rounded-full bg-(--meeting-bg)">
                     <AlertCircle className="size-10 text-destructive" />
                 </EmptyMedia>
-                {message && <EmptyTitle className="font-semibold">{message}</EmptyTitle>}
+                {message && <EmptyTitle className="font-semibold text-2xl">{message}</EmptyTitle>}
                 {description && <EmptyDescription className="text-base">{description}</EmptyDescription>}
             </EmptyHeader>
             <EmptyContent>
