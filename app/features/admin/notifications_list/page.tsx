@@ -49,8 +49,8 @@ function Container() {
     setEditingItem(null);
   };
 
-  const onEdit = (label: string) => {
-    const item = store.useCases.find((uc) => uc.label === label) ?? null;
+  const onEdit = (notifCode: string) => {
+    const item = store.useCases.find((uc) => uc.notifCode === notifCode) ?? null;
     if (!item) return;
     setEditingItem(item);
     setShowAddForm(true);
@@ -87,7 +87,7 @@ function PageInner({
   onDeleteClick,
 }: {
   onAddClick: () => void;
-  onEditClick: (label: string) => void;
+  onEditClick: (notifCode: string) => void;
   onDeleteClick: (label: string) => void;
 }) {
   const store = useNotificationMediumSettingStore();
@@ -135,8 +135,8 @@ function PageInner({
               <Button
                 size="sm"
                 onClick={() => {
-                  if (!stagedRow) return;
-                  store.updateUseCase(item.label, {
+                  if (!stagedRow || !item.notifCode) return;
+                  store.updateUseCase(item.notifCode, {
                     email: !!stagedRow.email,
                     sms: !!stagedRow.sms,
                     whatsapp: !!stagedRow.whatsapp,
@@ -178,15 +178,12 @@ function PageInner({
         cellRenderFn: (item) => <TwoColCell primaryText={item.label} />,
         width: { kind: "flex", min: 200 },
       },
-
-      // ⭐ ADDED DESCRIPTION COLUMN
       {
         id: "description",
         headerRenderFn: () => "Description",
         cellRenderFn: (item) => <TwoColCell primaryText={item.description} />,
         width: { kind: "flex", min: 250 },
       },
-
       ...mediumColumns,
       actionsColumn,
     ];
@@ -197,7 +194,11 @@ function PageInner({
       {
         label: "Edit",
         icon: Edit,
-        onClick: () => onEditClick(item.label),
+        //onClick: () => item.notifCode && onEditClick(item.notifCode),
+        onClick: () => {
+  if (item.notifCode) onEditClick(item.notifCode);
+},
+
       },
       {
         label: "Delete",
@@ -212,8 +213,8 @@ function PageInner({
         {
           label: "Save",
           onClick: () => {
-            if (!stagedRow) return;
-            store.updateUseCase(item.label, {
+            if (!stagedRow || !item.notifCode) return;
+            store.updateUseCase(item.notifCode, {
               email: !!stagedRow.email,
               sms: !!stagedRow.sms,
               whatsapp: !!stagedRow.whatsapp,

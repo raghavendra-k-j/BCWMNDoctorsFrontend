@@ -24,12 +24,10 @@ export class NotificationMediumSettingStore {
       deleteUseCase: true,
       changePage: true,
       changePageSize: true,
+      loadUseCaseByCode: true,
     });
   }
 
-  // -----------------------------------------------------------
-  // PAGE CHANGE ACTIONS
-  // -----------------------------------------------------------
   changePage(page: number) {
     this.currentPage = page;
   }
@@ -38,9 +36,6 @@ export class NotificationMediumSettingStore {
     this.pageSize = size;
   }
 
-  // -----------------------------------------------------------
-  // API HANDLERS
-  // -----------------------------------------------------------
   async loadUseCases() {
     runInAction(() => {
       this.state = DataState.loading();
@@ -70,6 +65,20 @@ export class NotificationMediumSettingStore {
       runInAction(() => {
         this.state = DataState.error(AppError.fromAny(error));
       });
+    }
+  }
+
+  async loadUseCaseByCode(notifCode: string): Promise<NotificationUseCaseItem | null> {
+    try {
+      const res = await notificationMediumService.getUseCaseByCode(notifCode);
+      
+      if (res.isError()) {
+        return null;
+      }
+
+      return res.getData();
+    } catch (error) {
+      return null;
     }
   }
 
@@ -103,8 +112,8 @@ export class NotificationMediumSettingStore {
     await this.loadUseCases();
   }
 
-  async updateUseCase(label: string, changes: Partial<NotificationUseCaseItem>) {
-    const res = await notificationMediumService.updateUseCase(label, changes);
+  async updateUseCase(notifCode: string, changes: Partial<NotificationUseCaseItem>) {
+    const res = await notificationMediumService.updateUseCase(notifCode, changes);
     if (res.isError()) return;
     await this.loadUseCases();
   }
