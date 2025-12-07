@@ -166,7 +166,7 @@ function Main() {
                         <TextAreaField
                             id="input-notes"
                             label="Additional Notes (Optional)"
-                            field={store.notes}
+                            field={store.description}
                             placeholder="Add any additional information"
                             rows={2}
                         />

@@ -10,7 +10,7 @@ export type UpsertDoctorUnavailabilityNewReqProps = {
     isFullDay: boolean;
     fromTime: TimeValue | null;
     toTime: TimeValue | null;
-    notes: string | null;
+    description: string | null;
 };
 
 export class UpsertDoctorUnavailabilityNewReq {
@@ -22,7 +22,7 @@ export class UpsertDoctorUnavailabilityNewReq {
     public readonly isFullDay: boolean;
     public readonly fromTime: string | null;  // Changed to string
     public readonly toTime: string | null;    // Changed to string
-    public readonly notes: string | null;
+    public readonly description: string | null;
 
     constructor(props: UpsertDoctorUnavailabilityNewReqProps) {
         this.id = props.id;
@@ -38,6 +38,6 @@ export class UpsertDoctorUnavailabilityNewReq {
         this.toTime = props.toTime 
             ? `${String(props.toTime.hours).padStart(2, '0')}:${String(props.toTime.minutes).padStart(2, '0')}` 
             : null;
-        this.notes = props.notes;
+        this.description = props.description;
     }
 }

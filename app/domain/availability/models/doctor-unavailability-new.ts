@@ -12,7 +12,7 @@ export type DoctorUnavailabilityNewProps = {
     isFullDate: boolean;
     startTime: TimeValue | null;
     endTime: TimeValue | null;
-    notes: string | null;
+    description: string | null;
 
 };
 
@@ -25,7 +25,7 @@ export class DoctorUnavailabilityNew {
     public readonly isFullDate: boolean;
     public readonly startTime: TimeValue | null;
     public readonly endTime: TimeValue | null;
-    public readonly notes: string | null;
+    public readonly description: string | null;
   
 
     constructor(props: DoctorUnavailabilityNewProps) {
@@ -37,7 +37,7 @@ export class DoctorUnavailabilityNew {
         this.isFullDate = props.isFullDate;
         this.startTime = props.startTime;
         this.endTime = props.endTime;
-        this.notes = props.notes;
+        this.description = props.description;
     
     }
 
@@ -52,7 +52,7 @@ export class DoctorUnavailabilityNew {
             isFullDate: json.fullDay !== null ? json.fullDay : true,
             startTime: json.fromTime ? TimeValue.from24Format(json.fromTime) : null,
             endTime: json.toTime ? TimeValue.from24Format(json.toTime) : null,
-            notes: null,
+            description: null,
 
         });
     }

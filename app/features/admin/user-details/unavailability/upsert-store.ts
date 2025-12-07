@@ -37,7 +37,7 @@ export class UpsertDoctorUnavailabilityStore {
     isFullDate = true;
     startTime = new InputValue<TimeValue | null>(null);
     endTime = new InputValue<TimeValue | null>(null);
-    notes = new InputValue<string>("");
+    description = new InputValue<string>("");
 
     initialLoadState: DataState<undefined> = DataState.init();
     saveState: DataState<number> = DataState.init();
@@ -76,8 +76,8 @@ export class UpsertDoctorUnavailabilityStore {
         this.form.register("endDate", this.endDate);
         this.endDate.validator = (value) => validateEndDate(value, this.startDate.value);
 
-        this.form.register("notes", this.notes);
-        this.notes.validator = (value) => validateNotes(value);
+        this.form.register("description", this.description);
+        this.description.validator = (value) => validateNotes(value);
 
         // Time fields (conditionally visible based on isFullDate)
         this.form.register("startTime", this.startTime, {
@@ -150,7 +150,7 @@ export class UpsertDoctorUnavailabilityStore {
             this.isFullDate = this.unavailability.isFullDate;
             this.startTime.set(this.unavailability.startTime);
             this.endTime.set(this.unavailability.endTime);
-            this.notes.set(this.unavailability.notes || "");
+            this.description.set(this.unavailability.description || "");
         }
     }
 
@@ -175,7 +175,7 @@ export class UpsertDoctorUnavailabilityStore {
                  isFullDay: this.isFullDate,            // renamed property
             fromTime: this.isFullDate ? null : this.startTime.value, // renamed
             toTime: this.isFullDate ? null : this.endTime.value, 
-                notes: this.notes.value || null
+                description: this.description.value || null
             });
             console.log('upsertRequest:', upsertRequest);
         console.log('upsertRequest.doctorId:', upsertRequest.doctorId);
