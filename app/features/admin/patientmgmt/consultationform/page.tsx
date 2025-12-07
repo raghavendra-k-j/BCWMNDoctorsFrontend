@@ -43,6 +43,7 @@ import { useConsultationColumns } from "./columtable";
 import { PrescriptionSection } from "./presciption";
 import AppointmentDetails from "./appointment";
 import LastVisitStatus from "./lastvisit";
+import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 
 
 // Helper functions to build routes
@@ -475,21 +476,61 @@ export function ConsultationFormContent() {
       )}
 
       {activeTab === 'TestsScansSection' && (
-        <AdminScrollableContainer className="p-6">
-          <FormCard className="divide-y divide-default">
-            <TestsScansSection />
-          </FormCard>
-        </AdminScrollableContainer>
+         <div className="p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
+            <div className="lg:col-span-2">
+              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
+                <TestsScansSection />
+              </FormCard>
+        
+              </div>
+           
+
+            {/* RIGHT SIDE FIXED PANEL — Fixed Height with Scrollbar */}
+            <div className="lg:col-span-1">
+              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
+                <AppointmentDetails />
+                <LastVisitStatus />
+              </FormCard>
+            </div>
+          </div>
+        </div>
+        // <AdminScrollableContainer className="p-6">
+        //   <FormCard className="divide-y divide-default">
+        //     <TestsScansSection />
+        //   </FormCard>
+        // </AdminScrollableContainer>
       )}
 
       {activeTab === 'prescriptions' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+         <div className="p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
             <div className="lg:col-span-2">
-            <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
-               <PrescriptionSection />
-            </FormCard>
+              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
+                <PrescriptionSection />
+              </FormCard>
+        
+              </div>
+           
+
+            {/* RIGHT SIDE FIXED PANEL — Fixed Height with Scrollbar */}
+            <div className="lg:col-span-1">
+              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
+                <AppointmentDetails />
+                <LastVisitStatus />
+              </FormCard>
             </div>
-            </div>
+          </div>
+        </div>
+        // <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        //     <div className="lg:col-span-2">
+        //     <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
+        //        <PrescriptionSection />
+        //     </FormCard>
+        //     </div>
+        //     </div>
         // <AdminScrollableContainer className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
           
         //   <PrescriptionSection />
@@ -497,11 +538,32 @@ export function ConsultationFormContent() {
       )}
 
       {activeTab === 'Nextappointment' && (
-        <AdminScrollableContainer className="p-6">
-          <FormCard className="divide-y divide-default">
-            <FollowUpSection />
-          </FormCard>
-        </AdminScrollableContainer>
+        // <AdminScrollableContainer className="p-6">
+        //   <FormCard className="divide-y divide-default">
+        //     <FollowUpSection />
+        //   </FormCard>
+        // </AdminScrollableContainer>
+         <div className="p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
+            <div className="lg:col-span-2">
+              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
+                <DetailPanelCard><FollowUpSection /></DetailPanelCard>
+            
+              </FormCard>
+        
+              </div>
+           
+
+            {/* RIGHT SIDE FIXED PANEL — Fixed Height with Scrollbar */}
+            <div className="lg:col-span-1">
+              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
+                <AppointmentDetails />
+                <LastVisitStatus />
+              </FormCard>
+            </div>
+          </div>
+        </div>
       )}
     </AdminFixedContainer>
   );

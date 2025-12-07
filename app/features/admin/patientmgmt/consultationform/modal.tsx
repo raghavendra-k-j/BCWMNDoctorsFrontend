@@ -124,6 +124,17 @@ export function AddPrescriptionModal({
                     <div className="col-span-6">
                       <TextFormField
                         id="input-frequency"
+                        label="Medicine Timing"
+                        placeholder="before meal"
+                        field={store.prescriptionModalFields.frequency}
+                        disabled={store.prescriptionModalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
+                  {store.prescriptionModalFields.frequency && (
+                    <div className="col-span-6">
+                      <TextFormField
+                        id="input-frequency"
                         label="Frequency"
                         placeholder="e.g.,0-1-1-0"
                         field={store.prescriptionModalFields.frequency}
@@ -131,6 +142,7 @@ export function AddPrescriptionModal({
                       />
                     </div>
                   )}
+
 
                   {store.prescriptionModalFields.duration && (
                     <div className="col-span-6">

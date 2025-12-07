@@ -299,8 +299,8 @@ export function buildVisitNumberValidator({
     const rules: Rule<string>[] = [];
     
     rules.push(
-        min(VISIT_NUMBER_MIN_LENGTH, `${label} must be at least {{min}} characters`),
-        max(VISIT_NUMBER_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
+        // min(VISIT_NUMBER_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+        // max(VISIT_NUMBER_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
     
     return composeRules<string>(rules);
