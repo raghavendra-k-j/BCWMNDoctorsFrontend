@@ -71,6 +71,7 @@ export class ObstetricHistoryStore {
   modalFields = {
     pregnancyNo: null as FieldState<string> | null,
     yearField: null as FieldState<Date | null> | null,
+    
     outcomeField: null as FieldState<string> | null,
     gestationalAgeField: null as FieldState<string> | null,
     deliveryModeField: null as FieldState<string> | null,
@@ -145,11 +146,14 @@ export class ObstetricHistoryStore {
       validator: buildMiscarriagesValidator(false),
     });
   }
-
-  private formatPregnancyYear(date: Date | null): string | null {
-    if (!date) return null;
-    return date.toISOString().split('T')[0];
-  }
+private formatPregnancyYear(date: Date | null): string | null {
+  if (!date) return null;
+  return date.getFullYear().toString();
+}
+  // private formatPregnancyYear(date: Date | null): string | null {
+  //   if (!date) return null;
+  //   return date.toISOString().split('T')[0];
+  // }
 
   private formatPregnancyYearForDisplay(date: Date | null): string {
     if (!date) return "";
