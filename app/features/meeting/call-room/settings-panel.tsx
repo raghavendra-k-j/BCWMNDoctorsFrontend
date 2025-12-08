@@ -57,7 +57,7 @@ export function SettingsPanel() {
                                 onValueChange={(deviceId: string) => meetingZone.setSelectedCamera(deviceId)}
                                 options={meetingZone.cameras.map(d => ({
                                     value: d.deviceId,
-                                    label: d.label || `Device (${d.deviceId.slice(0, 8)}...)`
+                                    label: d.label || t("settings.deviceLabel", { id: d.deviceId.slice(0, 8) })
                                 }))}
                                 placeholder={t("settings.camera.empty")}
                                 disabled={!meetingZone.isCameraPermissionGranted}
@@ -81,7 +81,7 @@ export function SettingsPanel() {
                                 onValueChange={(deviceId: string) => meetingZone.setSelectedMicrophone(deviceId)}
                                 options={meetingZone.microphones.map(d => ({
                                     value: d.deviceId,
-                                    label: d.label || `Device (${d.deviceId.slice(0, 8)}...)`
+                                    label: d.label || t("settings.deviceLabel", { id: d.deviceId.slice(0, 8) })
                                 }))}
                                 placeholder={t("settings.microphone.empty")}
                                 disabled={!meetingZone.isMicrophonePermissionGranted}
@@ -124,7 +124,7 @@ export function SettingsPanel() {
                                 onValueChange={(deviceId: string) => meetingZone.setSelectedSpeaker(deviceId)}
                                 options={meetingZone.speakers.map(d => ({
                                     value: d.deviceId,
-                                    label: d.label || `Device (${d.deviceId.slice(0, 8)}...)`
+                                    label: d.label || t("settings.deviceLabel", { id: d.deviceId.slice(0, 8) })
                                 }))}
                                 placeholder={t("settings.speaker.empty")}
                             />
@@ -158,8 +158,8 @@ function PermissionBadge({
                 onClick={onClick}
                 className={cn(
                     `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium
-                    bg-red-500/15 text-red-400
-                    hover:bg-red-500/25 transition-colors cursor-pointer outline-none`
+                    bg-(--meeting-action-btn-destructive-soft-bg) text-(--meeting-action-btn-destructive-soft-text)
+                    hover:bg-(--meeting-action-btn-destructive-soft-bg-hover) transition-colors cursor-pointer outline-none`
                 )}
             >
                 <AlertCircle className="size-3" />

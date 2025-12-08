@@ -1,13 +1,11 @@
 import { logger } from "@/core/utils/logger";
 import { makeObservable, observable, action, computed, runInAction } from "mobx";
+import { IN_APP_MINIMIZED_WIDTH, IN_APP_MINIMIZED_HEIGHT } from "../constants";
 
 export enum DisplayMode {
     MINIMIZED = "minimized",
     MAXIMIZED = "maximized",
 }
-
-// Minimized window size: 360 × 740
-export const MINIMIZED_SIZE = { width: 360, height: 740 };
 
 export class InAppMeetingStore {
     meetingLink: string | null = null;
@@ -49,7 +47,7 @@ export class InAppMeetingStore {
     }
 
     minimize() {
-        logger.debug("minimize to 360×740");
+        logger.debug(`minimize to ${IN_APP_MINIMIZED_WIDTH}×${IN_APP_MINIMIZED_HEIGHT}`);
         this.displayMode = DisplayMode.MINIMIZED;
     }
 

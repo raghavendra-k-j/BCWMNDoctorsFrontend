@@ -151,11 +151,19 @@
     },
 
     "status": {
-        "joining": "Joining meeting..."
+        "loading": "Loading...",
+        "joining": "Joining meeting...",
+        "reconnecting": "Reconnecting",
+        "unknownUser": "Someone",
+        "screenShare": {
+            "youAreSharing": "You are sharing your screen",
+            "userIsSharing": "{{name}} is sharing their screen"
+        }
     },
 
     "settings": {
         "title": "Settings",
+        "deviceLabel": "Device ({{id}}...)",
         "camera": {
             "label": "Camera",
             "empty": "No camera available"
@@ -172,6 +180,22 @@
         },
         "permissionRequired": "Permission required",
         "permissionDenied": "Blocked"
+    },
+
+    "pip": {
+        "title": "Picture-in-Picture Mode",
+        "description": "The meeting is currently running in a mini-player. Click the button below to return to the main window.",
+        "exitBtn": "Return to main window"
+    },
+
+    "window": {
+        "maximize": "Maximize",
+        "minimize": "Minimize",
+        "restore": "Restore",
+        "close": "Close",
+        "move": "Move",
+        "minimizeToMove": "Minimize first to move",
+        "moreOptions": "More options"
     },
 
     "participants": {
@@ -232,6 +256,13 @@
             "scheduledTimeLabel": "Scheduled Time",
             "continueBtn": "Continue",
             "endCallBtn": "End Call"
+        }
+    },
+
+    "toast": {
+        "speakingWhileMuted": {
+            "message": "You are speaking while muted",
+            "unmute": "Unmute"
         }
     },
 

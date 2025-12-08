@@ -4,9 +4,9 @@ import { Observer } from "mobx-react-lite";
 import { MeetingAction } from "../components/action-button";
 import { MicToggleButton, VideoToggleButton } from "../components/call-buttons";
 import { MeetingTimeEndedModal } from "../components/meeting-time-ended-modal";
+import { MeetingPageRoot } from "../components/page-components";
 import { VideoQualityLevel } from "../core";
 import { MediaDeviceState } from "../models";
-import { CallRoomRoot } from "./page-components";
 import { CallRoomAppBar } from "./room-appbar";
 import { CallRoomFooter } from "./room-footer";
 import { CallRoomStreamArea } from "./room-stream-area";
@@ -17,7 +17,7 @@ export function CallRoomMain() {
     const callRoomStore = useCallRoomStore();
     
     return (
-        <CallRoomRoot className="relative w-full h-full overflow-hidden">
+        <MeetingPageRoot className="relative w-full h-full overflow-hidden">
             <div className="hidden @sm:flex flex-col flex-1 min-h-0">
                 <CallRoomAppBar />
                 <CallRoomStreamArea />
@@ -31,7 +31,8 @@ export function CallRoomMain() {
                     </Observer>
                 </div>
 
-                <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 z-20">
+                {/* Overlay controls - positioned below the drag handle (h-7) */}
+                <div className="absolute inset-x-0 bottom-0 top-7 pointer-events-none flex flex-col justify-between p-3 z-20">
                     <div className="flex justify-end pointer-events-auto">
                         <MiniTimer callRoomStore={callRoomStore} />
                     </div>
@@ -52,13 +53,8 @@ export function CallRoomMain() {
                     />
                 )}
             </Observer>
-        </CallRoomRoot>
+        </MeetingPageRoot>
     );
-}
-
-/** @deprecated Use CallRoomMain instead */
-export function CallRoomMini() {
-    return <CallRoomMain />;
 }
 
 function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) {
@@ -140,7 +136,7 @@ function MiniControls({ callRoomStore }: { callRoomStore: CallRoomStore }) {
                 {() => (
                     <MeetingAction
                         icon={Phone}
-                        label={t("meeting_control_end_call_tooltip")}
+                        label={t("footer.endCall")}
                         onClick={() => callRoomStore.leave()}
                         variant="destructive"
                         isLoading={callRoomStore.leaveState.isLoading}

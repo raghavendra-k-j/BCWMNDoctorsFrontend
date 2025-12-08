@@ -43,7 +43,7 @@ function DeviceTile({
         <div className={cn(
             "flex flex-col gap-3 px-3 py-3 rounded-xl",
             "bg-(--meeting-surface-secondary)",
-            "md:flex-row md:items-center",
+            "@md:flex-row @md:items-center",
             className
         )}>
             {children}
@@ -214,7 +214,7 @@ export function DeviceSetupPanel({ className }: { className?: string }) {
                 </Observer>
             </div>
 
-            <div className="p-4 border-t border-(--meeting-border-default) hidden lg:block">
+            <div className="p-4 border-t border-(--meeting-border-default) hidden @5xl:block">
                 <Observer>
                     {() => (
                         <JoinMeetingButton
@@ -305,7 +305,7 @@ function PermissionTile({
                     onClick={onToggleClick}
                     loading={isToggling}
                     disabled={isAutoChecking}
-                    className="w-full md:w-auto"
+                    className="w-full @md:w-auto"
                 >
                     {deviceType === "camera" ? (
                         isDeviceOn ? (
@@ -342,7 +342,7 @@ function PermissionTile({
                     variant="secondary"
                     onClick={onAllowClick}
                     disabled={isAutoChecking}
-                    className="w-full md:w-auto"
+                    className="w-full @md:w-auto"
                 >
                     {t("deviceActions.allowAccess")}
                 </MeetingButton>
@@ -354,7 +354,7 @@ function PermissionTile({
                     size="sm"
                     variant="secondary"
                     onClick={onFixClick}
-                    className="w-full md:w-auto"
+                    className="w-full @md:w-auto"
                 >
                     <ExternalLink className="size-3" />
                     {t("deviceActions.fixInSettings")}
@@ -450,7 +450,7 @@ function SpeakerTestTile({
                     variant={isTesting ? "destructive" : "secondary"}
                     onClick={onTestClick}
                     disabled={isAutoChecking && !isCurrentStep}
-                    className="w-full md:w-auto"
+                    className="w-full @md:w-auto"
                 >
                     {isTesting ? (
                         <>
@@ -546,7 +546,7 @@ function InternetSpeedTile({
                     variant={isTesting ? "destructive" : "secondary"}
                     onClick={isTesting ? onStopClick : onTestClick}
                     disabled={isAutoChecking && !isCurrentStep}
-                    className="w-full md:w-auto"
+                    className="w-full @md:w-auto"
                 >
                     {isTesting ? (
                         <>

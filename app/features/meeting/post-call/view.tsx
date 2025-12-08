@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { MeetingButton } from "../components/button";
 import { MeetingAppBarLogo, MeetingBaseAppBar, MeetingPageContent, MeetingPageRoot } from "../components/page-components";
 import { useMeetingStore } from "../context";
+import { useOptionalInAppMeetingStore } from "../in-app";
 import { CallPhase, MeetingViewMode } from "../models";
 import { useMeetingZone } from "../zone-store";
 import { PostCallContext, PostCallStore } from "./store";
@@ -33,6 +34,7 @@ function PostCallCard() {
     const { t } = useTranslation(meetingNamespace);
     const meetingStore = useMeetingStore();
     const meetingZone = useMeetingZone();
+    const inAppStore = useOptionalInAppMeetingStore();
 
     const handleRejoin = () => {
         meetingZone.callPhase = CallPhase.PRE_CALL;
@@ -43,8 +45,10 @@ function PostCallCard() {
     };
 
     const handleClose = () => {
-        // Close the in-app meeting window by dispatching a custom event
-        window.dispatchEvent(new CustomEvent('meeting:close'));
+        // Close the in-app meeting window directly via the store
+        if (inAppStore) {
+            inAppStore.close();
+        }
     };
 
     return (

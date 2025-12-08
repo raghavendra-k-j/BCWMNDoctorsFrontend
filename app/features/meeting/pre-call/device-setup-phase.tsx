@@ -15,28 +15,28 @@ export function DeviceSetupPhase() {
         <MeetingPageContent className="flex flex-col">
 
             {/* Main Content */}
-            <div className="flex-1 overflow-y-auto meeting-scrollbar p-4 lg:p-6">
-                <div className="container mx-auto min-h-full">
+            <div className="flex-1 overflow-y-auto meeting-scrollbar p-4 @5xl:p-6">
+                <div className="h-full flex items-start justify-center">
                     {/* 
-                        Responsive Layout:
-                        - sm/md (< 1024px): Single column, stacked
-                        - lg (1024px+): Two columns side-by-side (7+5)
+                        Responsive Layout (Container Query Breakpoints):
+                        - Below @5xl (<1024px): Single column, stacked, max-width constrained
+                        - @5xl (1024px+): Two columns side-by-side, centered with max-width
                     */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 h-full max-w-xl md:max-w-2xl lg:max-w-none mx-auto">
-                        {/* Call Preview - Full width on mobile/tablet, 7 cols on desktop */}
-                        <div className="lg:col-span-7 w-full">
+                    <div className="grid grid-cols-1 @5xl:grid-cols-2 gap-4 @5xl:gap-6 w-full max-w-md @3xl:max-w-xl @5xl:max-w-5xl">
+                        {/* Call Preview */}
+                        <div className="w-full">
                             <CallPreview />
                         </div>
-                        {/* Device Setup Panel - Full width on mobile/tablet, 5 cols on desktop */}
-                        <div className="lg:col-span-5 w-full">
+                        {/* Device Setup Panel */}
+                        <div className="w-full">
                             <DeviceSetupPanel />
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Footer - Visible only on small/medium screens (hidden on lg+) */}
-            <div className="flex-none p-4 border-t border-(--meeting-border-default) bg-(--meeting-surface) lg:hidden">
+            {/* Footer - Visible only on smaller screens (hidden on @5xl+) */}
+            <div className="flex-none p-4 border-t border-(--meeting-border-default) bg-(--meeting-surface) @5xl:hidden">
                 <Observer>
                     {() => (
                         <JoinMeetingButton

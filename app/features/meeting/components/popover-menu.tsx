@@ -9,7 +9,7 @@ const popoverMenuItemVariants = cva(
         variants: {
             variant: {
                 "default": "text-(--meeting-panel-text-default) hover:bg-(--meeting-popover-item-hover)",
-                "destructive": "text-red-400 hover:bg-red-500/10",
+                "destructive": "text-(--meeting-action-btn-destructive-soft-text) hover:bg-(--meeting-action-btn-destructive-soft-bg)",
             }
         },
         defaultVariants: {

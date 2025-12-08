@@ -134,7 +134,7 @@ function ParticipantItem({
                                         variant="ghost"
                                         size="icon-sm"
                                         className="rounded-(--meeting-icon-radius)"
-                                        aria-label="More options"
+                                        aria-label={t("window.moreOptions")}
                                     >
                                         <MoreVertical className="size-4" />
                                     </MeetingButton>
@@ -154,13 +154,13 @@ function MediaStatus({ isMicOn, isVideoOn }: { isMicOn: boolean; isVideoOn: bool
         <div className="flex items-center gap-2 mt-1">
             <span className={cn(
                 "flex items-center gap-1 text-xs",
-                isMicOn ? "text-(--meeting-panel-text-secondary)" : "text-[#555555]"
+                isMicOn ? "text-(--meeting-panel-text-secondary)" : "text-(--meeting-text-muted)"
             )}>
                 {isMicOn ? <Mic className="size-4" /> : <MicOff className="size-4" />}
             </span>
             <span className={cn(
                 "flex items-center gap-1 text-xs",
-                isVideoOn ? "text-(--meeting-panel-text-secondary)" : "text-[#555555]"
+                isVideoOn ? "text-(--meeting-panel-text-secondary)" : "text-(--meeting-text-muted)"
             )}>
                 {isVideoOn ? <Video className="size-4" /> : <VideoOff className="size-4" />}
             </span>

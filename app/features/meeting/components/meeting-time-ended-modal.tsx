@@ -31,11 +31,12 @@ export function MeetingTimeEndedModal({
     return (
         <Dialog open={true}>
             <DialogContent
-                overlayClassName="bg-black/60"
+                overlayClassName="bg-(--meeting-modal-overlay-bg)"
                 className={cn(
-                    `relative max-w-[420px] gap-0 p-8
-                     bg-[#1e1f20] border-white/10 rounded-2xl
-                     shadow-[0_20px_60px_-10px_rgba(0,0,0,0.8),0_10px_20px_-10px_rgba(0,0,0,0.6)]`
+                    "relative max-w-[420px] gap-0 p-8",
+                    "bg-(--meeting-surface) border-(--meeting-surface-border)",
+                    "rounded-(--meeting-radius-lg)",
+                    "shadow-(--meeting-modal-shadow)"
                 )}
                 onEscapeKeyDown={(e) => e.preventDefault()}
                 onPointerDownOutside={(e) => e.preventDefault()}
@@ -47,26 +48,26 @@ export function MeetingTimeEndedModal({
                     </div>
 
                     {/* Title */}
-                    <DialogTitle className="text-xl font-semibold text-white mb-3 tracking-normal">
+                    <DialogTitle className="text-xl font-semibold text-(--meeting-text-strong) mb-3 tracking-normal">
                         {t("modals.timeEnded.title")}
                     </DialogTitle>
 
                     {/* Description */}
-                    <DialogDescription className="text-sm text-gray-400 leading-relaxed max-w-[340px] mb-6">
+                    <DialogDescription className="text-sm text-(--meeting-text-secondary) leading-relaxed max-w-[340px] mb-6">
                         {t("modals.timeEnded.description")}
                     </DialogDescription>
 
                     {/* Scheduled Time Box */}
-                    <div className="w-full bg-white/5 border border-white/10 rounded-xl p-4 mb-8">
+                    <div className="w-full bg-(--meeting-hover) border border-(--meeting-surface-border) rounded-(--meeting-radius-md) p-4 mb-8">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-lg bg-white/5 text-gray-400">
+                            <div className="p-2 rounded-(--meeting-radius-sm) bg-(--meeting-hover) text-(--meeting-text-secondary)">
                                 <Calendar className="size-4" />
                             </div>
                             <div className="flex flex-col items-start min-w-0">
-                                <span className="text-xs text-gray-500 font-medium mb-0.5">
+                                <span className="text-xs text-(--meeting-text-tertiary) font-medium mb-0.5">
                                     {t("modals.timeEnded.scheduledTimeLabel")}
                                 </span>
-                                <span className="text-sm text-gray-200 font-semibold truncate">
+                                <span className="text-sm text-(--meeting-text-default) font-semibold truncate">
                                     {startInfo.formattedDate} • {startInfo.formattedTime} – {endInfo.formattedTime}
                                 </span>
                             </div>

@@ -19,8 +19,8 @@ export function ParticipantBadge({ name, isMicOn, size = 'md', className }: Part
         <div
             className={cn(
                 "inline-flex items-center gap-1.5 rounded-full",
-                "bg-[var(--meeting-room-badge-bg)] backdrop-blur-md",
-                "border border-[var(--meeting-room-badge-border)]",
+                "bg-(--meeting-room-badge-bg) backdrop-blur-md",
+                "border border-(--meeting-room-badge-border)",
                 isSmall ? "px-2 py-1" : "px-2.5 py-1.5",
                 className
             )}
@@ -31,7 +31,7 @@ export function ParticipantBadge({ name, isMicOn, size = 'md', className }: Part
                     "shrink-0 rounded-full flex items-center justify-center",
                     isMicOn
                         ? "text-white/80"
-                        : "bg-red-500/90 text-white",
+                        : "bg-(--meeting-action-btn-destructive-bg) text-white",
                     isSmall ? "size-4 p-0.5" : "size-5 p-0.5"
                 )}
             >
@@ -42,7 +42,7 @@ export function ParticipantBadge({ name, isMicOn, size = 'md', className }: Part
                 )}
             </span>
 
-            {/* Name */}
+            {/* Name - uses white for maximum contrast on video backgrounds */}
             <span
                 className={cn(
                     "text-white font-medium truncate max-w-[150px]",
@@ -54,4 +54,3 @@ export function ParticipantBadge({ name, isMicOn, size = 'md', className }: Part
         </div>
     );
 }
-

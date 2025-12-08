@@ -1,7 +1,9 @@
+import { meetingNamespace } from "@/i18n/namespaces";
 import { TooltipView } from "@/ui/components/tooltip";
 import { cn } from "@/ui/utils/cn";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 export function CallRoomPanel({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
@@ -34,7 +36,10 @@ export function CallRoomPanelHeaderTitle({ children, className }: {
     );
 }
 
-export function CallRoomPanelCloseButton({ onClose, className, label = "Close" }: { onClose: () => void, className?: string, label?: string }) {
+export function CallRoomPanelCloseButton({ onClose, className, label }: { onClose: () => void, className?: string, label?: string }) {
+    const { t } = useTranslation([meetingNamespace]);
+    const closeLabel = label ?? t("window.close");
+
     return (
         <TooltipView
             trigger={
@@ -46,12 +51,12 @@ export function CallRoomPanelCloseButton({ onClose, className, label = "Close" }
                         className
                     )}
                     onClick={onClose}
-                    aria-label={label}
+                    aria-label={closeLabel}
                 >
                     <X className="size-5" />
                 </button>
             }
-            content={label}
+            content={closeLabel}
             contentProps={{ side: "bottom", sideOffset: 8 }}
         />
     );
@@ -68,5 +73,3 @@ export function CallRoomPanelBody({ children, className }: { children: React.Rea
         </div>
     );
 }
-
-export const CallRoomScrollableContent = CallRoomPanelBody;

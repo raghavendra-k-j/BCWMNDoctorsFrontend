@@ -13,7 +13,7 @@ export function VideoTileBg({ participantId, className, children }: VideoTileBgP
 
     return (
         <div
-            className={cn("relative w-full h-full overflow-hidden bg-[var(--call-room-tile-bg)]", className)}
+            className={cn("relative w-full h-full overflow-hidden bg-(--meeting-room-tile-bg)", className)}
         >
             {/* Ambient Gradient Effect */}
             <div

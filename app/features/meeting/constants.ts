@@ -25,3 +25,13 @@ export const MINI_PLAYER_HEIGHT_THRESHOLD = 500;
 export const TIMER_URGENT_THRESHOLD = 5 * 60 * 1000; // 5 minutes
 
 export const CHAT_MESSAGE_MAX_LENGTH = 1000;
+
+// In-App Floating Window Constants
+export const IN_APP_MINIMIZED_WIDTH = 360;
+export const IN_APP_MINIMIZED_HEIGHT = 740;
+export const IN_APP_MINIMIZED_SIZE = {
+    width: IN_APP_MINIMIZED_WIDTH,
+    height: IN_APP_MINIMIZED_HEIGHT,
+};
+export const IN_APP_WINDOW_EDGE_PADDING = 20;
+export const IN_APP_MIN_WINDOW_HEIGHT = 400;

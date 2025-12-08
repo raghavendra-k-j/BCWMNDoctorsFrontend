@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { CallRoomView } from "./call-room/view";
 import { MeetingErrorView } from "./components/error-view";
-import { MeetingPageCenteredFallback, MeetingPageLoader, MeetingPageRetryableError } from "./components/page-components";
+import { MeetingCenteredFallback, MeetingPageLoader, MeetingPageRetryableError } from "./components/page-components";
 import { MeetingContext, useMeetingStore } from "./context";
 import { CallPhase, MeetingViewMode, type CallRoomParams } from "./models";
 import { PostCallView } from "./post-call/view";
@@ -103,12 +103,12 @@ function MeetingCancelledView() {
     const meetingStore = useMeetingStore();
     const { t } = meetingStore;
     return (
-        <MeetingPageCenteredFallback>
+        <MeetingCenteredFallback showAppBar>
             <MeetingErrorView
                 message={t('meetingDetails.cancelledState.title', { ns: meetingNamespace })}
                 description={t('meetingDetails.cancelledState.description', { ns: meetingNamespace })}
             />
-        </MeetingPageCenteredFallback>
+        </MeetingCenteredFallback>
     );
 }
 //#endregion

@@ -34,7 +34,7 @@ export function MeetingSelect({
         return (
             <div className={cn(
                 `flex w-full items-center justify-between
-                rounded-lg
+                rounded-(--meeting-radius-sm)
                 border border-(--meeting-panel-border-default)
                 bg-(--meeting-panel-surface-bg)
                 px-3 py-2.5
@@ -53,7 +53,7 @@ export function MeetingSelect({
             <SelectPrimitive.Trigger
                 className={cn(
                     `flex w-full items-center justify-between
-                    rounded-lg
+                    rounded-(--meeting-radius-sm)
                     border border-(--meeting-panel-border-default)
                     bg-(--meeting-panel-surface-bg)
                     px-3 py-2.5
@@ -75,7 +75,7 @@ export function MeetingSelect({
                 <SelectPrimitive.Content
                     className={cn(
                         `relative z-100 max-h-60 overflow-hidden
-                        rounded-xl
+                        rounded-(--meeting-popover-radius)
                         border border-(--meeting-panel-border-strong)
                         bg-(--meeting-panel-bg)
                         shadow-xl
@@ -96,7 +96,7 @@ export function MeetingSelect({
                                 value={option.value}
                                 className={cn(
                                     `relative flex w-full items-center
-                                    rounded-lg
+                                    rounded-(--meeting-radius-sm)
                                     py-2 pl-8 pr-3
                                     text-sm text-(--meeting-panel-text-default)
                                     cursor-pointer select-none outline-none

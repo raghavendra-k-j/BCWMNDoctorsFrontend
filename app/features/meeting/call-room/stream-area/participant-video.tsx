@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { VideoPlayerContainer } from "../../components/video-player-container";
 import type { MeetingParticipant } from "../../core/modals";
-import { VideoQualityLevel, VIDEO_QUALITY_MAP } from "../../core/modals";
+import { VideoQualityLevel } from "../../core/modals";
 import type { CallRoomStore } from "../store";
 
 /**
@@ -14,7 +14,6 @@ export function ParticipantVideo({ participant, callRoomStore, quality = VideoQu
     quality?: VideoQualityLevel;
 }) {
     const containerRef = useRef<HTMLDivElement>(null);
-    const videoQuality = VIDEO_QUALITY_MAP[quality];
 
     useEffect(() => {
         const container = containerRef.current;
@@ -30,7 +29,7 @@ export function ParticipantVideo({ participant, callRoomStore, quality = VideoQu
             // Attach participant's video stream
             const result = await callRoomStore.meetingClient.attachVideo(
                 participant.id,
-                videoQuality
+                quality
             );
             if (result instanceof HTMLElement) {
                 videoElement = result;
@@ -47,7 +46,7 @@ export function ParticipantVideo({ participant, callRoomStore, quality = VideoQu
             }
             callRoomStore.meetingClient.detachVideo(participant.id);
         };
-    }, [participant.id, callRoomStore, videoQuality]);
+    }, [participant.id, callRoomStore, quality]);
 
     return <VideoPlayerContainer ref={containerRef} />;
 }

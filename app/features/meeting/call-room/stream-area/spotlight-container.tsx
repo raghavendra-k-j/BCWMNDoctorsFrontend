@@ -17,7 +17,7 @@ export interface SpotlightContainerProps {
 export function SpotlightContainer({ children, className, isActiveSpeaker, participantId }: SpotlightContainerProps) {
     const containerClasses = cn(
         "relative w-full h-full",
-        "rounded-[var(--meeting-room-tile-radius)] @md:rounded-[var(--meeting-room-tile-radius-lg)]",
+        "rounded-(--meeting-room-tile-radius) @md:rounded-(--meeting-room-tile-radius-lg)",
         isActiveSpeaker ? "meeting-room-active-speaker-highlight" : "meeting-room-spotlight-highlight",
         className
     );
@@ -104,11 +104,13 @@ export interface SpotlightStatusBadgeProps {
 
 /**
  * Status badge for spotlight views (e.g., "You are sharing your screen").
+ * Uses semi-transparent black background for contrast on video backgrounds.
  */
 export function SpotlightStatusBadge({ children, className }: SpotlightStatusBadgeProps) {
     return (
         <span className={cn(
-            "bg-black/60 backdrop-blur-sm px-2 py-1 @md:px-3 @md:py-1.5 rounded-lg text-white text-xs @md:text-sm font-medium",
+            "bg-(--meeting-room-badge-bg) backdrop-blur-sm px-2 py-1 @md:px-3 @md:py-1.5",
+            "rounded-(--meeting-radius-sm) text-white text-xs @md:text-sm font-medium",
             className
         )}>
             {children}

@@ -1,10 +1,13 @@
+import { meetingNamespace } from "@/i18n/namespaces";
 import { MeetingViewMode } from "@/features/meeting/models";
 import { PortalContainerProvider } from "@/ui/components/portal-provider";
 import { Observer } from "mobx-react-lite";
-import { lazy, Suspense, useRef, useState, useEffect } from "react";
+import { lazy, Suspense, useRef, useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Rnd } from "react-rnd";
+import { IN_APP_MINIMIZED_SIZE, IN_APP_WINDOW_EDGE_PADDING, IN_APP_MIN_WINDOW_HEIGHT } from "../constants";
 import { InAppMeetingContext, useInAppMeetingStore } from "./context";
-import { DisplayMode, InAppMeetingStore, MINIMIZED_SIZE } from "./store";
+import { DisplayMode, InAppMeetingStore } from "./store";
 
 const MeetingView = lazy(() => import("@/features/meeting/view"));
 
@@ -27,27 +30,59 @@ export function InAppMeetingLayout({ children }: { children: React.ReactNode }) 
 
 function FloatingMeetingView() {
     const store = useInAppMeetingStore();
+    const { t } = useTranslation([meetingNamespace]);
     const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
     const rndRef = useRef<Rnd | null>(null);
 
-    // Handle display mode changes
-    useEffect(() => {
+    // Function to update window size and position based on display mode
+    const updateWindowState = useCallback((mode: DisplayMode) => {
         const rnd = rndRef.current;
-        if (!rnd || !store.meetingLink) return;
+        if (!rnd) return;
 
-        const mode = store.displayMode;
-        
         if (mode === DisplayMode.MAXIMIZED) {
-            // Full window
-            rnd.updateSize({ width: window.innerWidth, height: window.innerHeight });
+            // Full screen
+            rnd.updateSize({ 
+                width: window.innerWidth, 
+                height: window.innerHeight 
+            });
             rnd.updatePosition({ x: 0, y: 0 });
         } else {
-            // Minimized: 360 × 740, positioned in bottom-right corner
-            const x = window.innerWidth - MINIMIZED_SIZE.width - 20;
-            const y = Math.max(20, window.innerHeight - MINIMIZED_SIZE.height - 20);
-            rnd.updateSize(MINIMIZED_SIZE);
+            // Minimized: use constants, positioned in bottom-right corner
+            const x = window.innerWidth - IN_APP_MINIMIZED_SIZE.width - IN_APP_WINDOW_EDGE_PADDING;
+            const y = Math.max(
+                IN_APP_WINDOW_EDGE_PADDING, 
+                window.innerHeight - IN_APP_MINIMIZED_SIZE.height - IN_APP_WINDOW_EDGE_PADDING
+            );
+            rnd.updateSize(IN_APP_MINIMIZED_SIZE);
             rnd.updatePosition({ x, y });
         }
+    }, []);
+
+    // Handle display mode changes
+    useEffect(() => {
+        if (!store.meetingLink) return;
+        updateWindowState(store.displayMode);
+    }, [store.displayMode, store.meetingLink, updateWindowState]);
+
+    // Handle window resize when maximized
+    useEffect(() => {
+        if (!store.meetingLink) return;
+        
+        const handleResize = () => {
+            if (store.displayMode === DisplayMode.MAXIMIZED) {
+                const rnd = rndRef.current;
+                if (rnd) {
+                    rnd.updateSize({ 
+                        width: window.innerWidth, 
+                        height: window.innerHeight 
+                    });
+                    rnd.updatePosition({ x: 0, y: 0 });
+                }
+            }
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
     }, [store.displayMode, store.meetingLink]);
 
     return (<Observer>
@@ -57,18 +92,19 @@ function FloatingMeetingView() {
             }
 
             const isMaximized = store.isMaximized;
+            const loadingText = t("status.loading");
 
-            return (<Suspense fallback={<div>Loading...</div>}>
+            return (<Suspense fallback={<div>{loadingText}</div>}>
                 <Rnd
                     ref={rndRef}
                     bounds="window"
                     className="z-[1000]"
                     style={{
-                        transition: 'width 0.2s ease, height 0.2s ease',
+                        transition: 'width 0.2s ease, height 0.2s ease, transform 0.2s ease',
                     }}
                     dragHandleClassName="floating-window-drag-handle"
-                    minWidth={MINIMIZED_SIZE.width}
-                    minHeight={400}
+                    minWidth={IN_APP_MINIMIZED_SIZE.width}
+                    minHeight={IN_APP_MIN_WINDOW_HEIGHT}
                     enableResizing={!isMaximized}
                     disableDragging={isMaximized}
                     default={{
@@ -80,10 +116,10 @@ function FloatingMeetingView() {
                 >
                     <div
                         ref={setContainerEl}
-                        className="h-full w-full overflow-hidden rounded-2xl shadow-2xl border border-white/10"
+                        className="h-full w-full overflow-hidden rounded-(--meeting-radius-lg) shadow-2xl border border-(--meeting-elevated-border)"
                     >
                         <PortalContainerProvider container={containerEl}>
-                            <Suspense fallback={<div className="h-full w-full bg-black flex items-center justify-center text-white">Loading...</div>}>
+                            <Suspense fallback={<div className="h-full w-full bg-(--meeting-bg) flex items-center justify-center text-(--meeting-text-default)">{loadingText}</div>}>
                                 <MeetingView
                                     meetingLink={store.meetingLink!}
                                     autoJoin={true}

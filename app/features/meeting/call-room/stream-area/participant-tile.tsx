@@ -1,13 +1,15 @@
+import { meetingNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { Loader2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { useTranslation } from "react-i18next";
+import { VideoTileBg } from "../../components/video-tile-bg";
 import { VideoQualityLevel, type MeetingParticipant } from "../../core/modals";
 import type { CallRoomStore } from "../store";
 import { ParticipantBadge } from "./participant-badge";
 import { ParticipantVideo } from "./participant-video";
 import { PinButton } from "./pin-button";
-import { VideoTileBg } from "../../components/video-tile-bg";
 
 export function ParticipantPlaceholder({ participant }: {
     participant: MeetingParticipant;
@@ -46,6 +48,8 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
     showPinButton?: boolean;
     className?: string;
 }) {
+    const { t } = useTranslation([meetingNamespace]);
+
     return (
         <Observer>
             {() => {
@@ -58,7 +62,7 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                     <div
                         className={cn(
                             "relative w-full h-full",
-                            "rounded-[var(--meeting-room-tile-radius)] @lg:rounded-[var(--meeting-room-tile-radius-lg)]",
+                            "rounded-(--meeting-room-tile-radius) @lg:rounded-(--meeting-room-tile-radius-lg)",
                             isActiveSpeaker && !isInFailover && "meeting-room-active-speaker-highlight",
                             className
                         )}
@@ -94,9 +98,9 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
 
                             {isInFailover && (
                                 <div className="absolute top-1.5 left-1.5 @sm:top-2 @sm:left-2 z-30">
-                                    <span className="bg-[var(--meeting-room-badge-bg)] backdrop-blur-md text-amber-400 border border-amber-400/30 text-[10px] @sm:text-xs px-2 py-0.5 @sm:py-1 rounded-full font-medium flex items-center gap-1">
+                                    <span className="bg-(--meeting-room-badge-bg) backdrop-blur-md text-amber-400 border border-amber-400/30 text-[10px] @sm:text-xs px-2 py-0.5 @sm:py-1 rounded-full font-medium flex items-center gap-1">
                                         <Loader2 className="size-2.5 @sm:size-3 animate-spin" />
-                                        <span className="hidden @xs:inline">Reconnecting</span>
+                                        <span className="hidden @xs:inline">{t("status.reconnecting")}</span>
                                     </span>
                                 </div>
                             )}

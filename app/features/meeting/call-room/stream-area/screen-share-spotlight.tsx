@@ -1,3 +1,5 @@
+import { meetingNamespace } from "@/i18n/namespaces";
+import { useTranslation } from "react-i18next";
 import type { CallRoomStore } from "../store";
 import { LocalScreenSharePreview } from "./local-screen-share-preview";
 import { RemoteScreenSharePreview } from "./remote-screen-share-preview";
@@ -12,12 +14,13 @@ export function ScreenShareSpotlight({ callRoomStore, sharerId }: {
     callRoomStore: CallRoomStore;
     sharerId: number;
 }) {
+    const { t } = useTranslation([meetingNamespace]);
     const currentUserId = callRoomStore._currentParticipant?.id;
     const isLocalShare = sharerId === currentUserId;
 
     // Get sharer name from participants list
     const sharer = callRoomStore.participants.find(p => p.id === sharerId);
-    const sharerName = sharer?.name ?? "Someone";
+    const sharerName = sharer?.name ?? t("status.unknownUser");
 
     return (
         <SpotlightContainer>
@@ -28,7 +31,9 @@ export function ScreenShareSpotlight({ callRoomStore, sharerId }: {
             )}
             <SpotlightBottomOverlay>
                 <SpotlightStatusBadge>
-                    {isLocalShare ? "You are sharing your screen" : `${sharerName} is sharing their screen`}
+                    {isLocalShare
+                        ? t("status.screenShare.youAreSharing")
+                        : t("status.screenShare.userIsSharing", { name: sharerName })}
                 </SpotlightStatusBadge>
             </SpotlightBottomOverlay>
         </SpotlightContainer>
