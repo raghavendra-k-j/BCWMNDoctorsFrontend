@@ -9,6 +9,7 @@ import { TimeValue } from "@/domain/common/models/time-value";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { logger } from "@/core/utils/logger";
+import {queryDoctorUnavailabilitiesEndpoint, upsertDoctorUnavailabilityEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 // DUMMY DATA AND SERVICES - TO BE REPLACED WITH ACTUAL API CALLS
 
 let dummyData: DoctorUnavailabilityNew[] = [
@@ -59,7 +60,7 @@ export async function queryDoctorUnavailabilitiesNew(
     req:{ doctorId: string } & QueryDoctorUnavailabilityNewReq
 ): Promise<ResEither<AppError, QueryDoctorUnavailabilityNewRes>> {
     try {
-        const response = await api.client.get('/dev/api/doctor/nonworkingdays/' + req.doctorId);
+        const response = await api.client.get(queryDoctorUnavailabilitiesEndpoint(req.doctorId));
 
         const res = QueryDoctorUnavailabilityNewRes.fromJson({
             items: response.data,
@@ -101,7 +102,7 @@ export async function upsertDoctorUnavailabilityNew(
     try {
     
 
-        const response = await api.client.post('/dev/api/doctor/nonworkingdays', req);
+        const response = await api.client.post(upsertDoctorUnavailabilityEndpoint, req);
 
         const id = response.data.id;
 

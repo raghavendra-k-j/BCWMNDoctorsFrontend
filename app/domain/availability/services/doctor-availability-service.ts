@@ -12,13 +12,14 @@ import { doctorAvailabilityJson } from "@/fakedb/doctor-availability";
 import { doctorUnavailabilityJson } from "@/fakedb/doctor-unavailability";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
+import {queryDoctorAvailabilitiesEndpoint,upsertDoctorAvailabilityEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 
 export async function queryDoctorAvailabilities(
     req: { doctorId: string } & QueryDoctorAvailabilityReq
 ): Promise<ResEither<AppError, QueryDoctorAvailabilityRes>> {
     try {
-        const response = await api.client.get('/dev/api/doctor/availability/' + req.doctorId);
-
+        //const response = await api.client.get('/dev/api/doctor/availability/' + req.doctorId);
+        const response = await api.client.get(queryDoctorAvailabilitiesEndpoint(req.doctorId));
         const res = QueryDoctorAvailabilityRes.fromJson({
             items: response.data,
             pageInfo: {
@@ -44,11 +45,11 @@ export async function upsertDoctorAvailability(
     try {
     
 
-        const response = await api.client.post('/dev/api/doctor/availability', req.toJson());
+        const response = await api.client.post(upsertDoctorAvailabilityEndpoint, req.toJson());
 
-        const id = response.data.id;
+        //const id = response.data.id;
 
-        return ResEither.data(id);
+        return ResEither.data(response.data);
     } 
     catch (error) {
         logger.error("Error saving doctor availability:", error);
