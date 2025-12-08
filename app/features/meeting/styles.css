@@ -255,17 +255,42 @@
     z-index: 9;
 }
 
+/* Video Player - Meeting Participant Tiles */
+.meeting-video-player {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.meeting-video-player video-player {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.meeting-video-player video-player video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+}
+
 /* Screen Share */
 video-player-container.remote-screen-share-container {
-    display: flex;
-    flex-wrap: wrap;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
 }
 
 .remote-screen-share-container video-player {
-    aspect-ratio: 16/9;
     object-fit: contain;
     width: 100% !important;
     height: 100% !important;
+}
+
+.remote-screen-share-container video-player video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
 }
 
 /* Animations */
