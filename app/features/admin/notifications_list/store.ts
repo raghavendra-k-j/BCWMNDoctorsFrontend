@@ -1,4 +1,4 @@
-import { makeAutoObservable, runInAction } from "mobx";
+import { makeAutoObservable, runInAction, reaction } from "mobx";
 import { DataState } from "@/ui/utils/data-state";
 import type {
   NotificationUseCaseItem,
@@ -17,15 +17,15 @@ export class NotificationMediumSettingStore {
   totalItems = 0;
 
   constructor() {
-    makeAutoObservable(this, {
-      loadUseCases: true,
-      addUseCase: true,
-      updateUseCase: true,
-      deleteUseCase: true,
-      changePage: true,
-      changePageSize: true,
-      loadUseCaseByCode: true,
-    });
+    makeAutoObservable(this);
+
+    // 🔥 FIX: Automatically call fetch whenever page or size changes
+    reaction(
+      () => [this.currentPage, this.pageSize],
+      () => {
+        this.loadUseCases();
+      }
+    );
   }
 
   changePage(page: number) {
@@ -71,13 +71,9 @@ export class NotificationMediumSettingStore {
   async loadUseCaseByCode(notifCode: string): Promise<NotificationUseCaseItem | null> {
     try {
       const res = await notificationMediumService.getUseCaseByCode(notifCode);
-      
-      if (res.isError()) {
-        return null;
-      }
-
+      if (res.isError()) return null;
       return res.getData();
-    } catch (error) {
+    } catch {
       return null;
     }
   }
