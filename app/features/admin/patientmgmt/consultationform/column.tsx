@@ -1,6 +1,5 @@
-// prescription-columns.tsx
+// prescription-columns.tsx (Fixed)
 import { useMemo } from "react";
-import { useTranslation } from "react-i18next";
 import { Edit, Trash2 } from "lucide-react";
 import { type ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
@@ -16,7 +15,6 @@ export function usePrescriptionColumns({
   onEdit,
   onDelete
 }: UsePrescriptionColumnsProps) {
-  const { t } = useTranslation();
   const store = useConsultationFormStore();
 
   const truncateText = (text: string, maxLength: number = 19) => {
@@ -52,12 +50,6 @@ export function usePrescriptionColumns({
         cellRenderFn: (row: PrescriptionRow) =>
           truncateText(row.duration.value || "", 15) || "-"
       },
-    //   {
-    //     id: "route",
-    //     headerRenderFn: () => "Route",
-    //     cellRenderFn: (row: PrescriptionRow) =>
-    //       truncateText(row.route.value || "", 15) || "-"
-    //   },
       {
         id: "instructions",
         headerRenderFn: () => "Instructions",
@@ -74,13 +66,12 @@ export function usePrescriptionColumns({
                 label: "Edit",
                 icon: Edit,
                 onClick: () => {
-                  const idx = store.prescriptions.findIndex(
-                    (r) => r === row
+                  const idx = store.prescriptionsList.findIndex(
+                    (r: PrescriptionRow) => r === row
                   );
                   onEdit(idx >= 0 ? idx : -1, row);
                 }
               },
-           
             ]}
           />
         )

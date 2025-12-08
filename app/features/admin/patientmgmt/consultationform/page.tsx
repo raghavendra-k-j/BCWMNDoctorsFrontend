@@ -44,6 +44,7 @@ import { PrescriptionSection } from "./presciption";
 import AppointmentDetails from "./appointment";
 import LastVisitStatus from "./lastvisit";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
+import { reaction } from "mobx";
 
 
 // Helper functions to build routes
@@ -69,38 +70,85 @@ export default function ConsultationFormPage() {
   if (!storeRef.current) {
     storeRef.current = new ConsultationFormStore(sessionStore);
   }
+// In your ConsultationFormPage component, replace the useEffect with this:
+useEffect(() => {
+  if (!patientId || !storeRef.current) return;
 
-  useEffect(() => {
-    if (!patientId || !storeRef.current) return;
+  const store = storeRef.current;
+  const isAddRoute = location.pathname.endsWith('/add');
+  const isEditRoute = location.pathname.includes('/edit/');
 
-    const store = storeRef.current;
-    const isAddRoute = location.pathname.endsWith('/add');
-    const isEditRoute = location.pathname.includes('/edit/');
+  // Initialize data loading if needed
+  if (store.loadState.isInit) {
+    store.loadConsultations(Number(patientId));
+  }
 
-    if (store.loadState.isInit) {
-      store.loadConsultations(Number(patientId));
-    }
-
-    if (isAddRoute) {
-      store.enterAddMode();
-    } else if (isEditRoute && consultationId) {
-      const checkAndEnterEdit = () => {
-        if (store.loadState.isLoaded) {
-          store.enterEditMode(consultationId);
-        } else if (!store.loadState.isLoading && !store.loadState.isError) {
-          store.loadConsultations(Number(patientId)).then(() => {
-            store.enterEditMode(consultationId);
-          });
-        }
-      };
-      
-      setTimeout(checkAndEnterEdit, 100);
+  // Handle route-based mode changes
+  if (isAddRoute) {
+    store.enterAddMode();
+  } else if (isEditRoute && consultationId) {
+    // Wait for data to load before entering edit mode
+    if (store.loadState.isLoaded) {
+      store.enterEditMode(consultationId);
+    } else if (!store.loadState.isLoading) {
+      // If not loaded and not loading, load data first
+      store.loadConsultations(Number(patientId)).then(() => {
+        store.enterEditMode(consultationId);
+      });
     } else {
-      if (store.isFormOpen) {
-        store.exitFormMode();
-      }
+      // If loading, wait for it to complete using reaction
+      const dispose = reaction(
+        () => store.loadState.isLoaded,
+        (isLoaded) => {
+          if (isLoaded) {
+            store.enterEditMode(consultationId);
+            dispose(); // Clean up the reaction
+          }
+        },
+        { fireImmediately: true }
+      );
+      
+      // Cleanup function
+      return () => dispose();
     }
-  }, [patientId, consultationId, location.pathname]);
+  } else {
+    // View mode - exit form if it's open
+    if (store.isFormOpen) {
+      store.exitFormMode();
+    }
+  }
+}, [patientId, consultationId, location.pathname]);
+  // useEffect(() => {
+  //   if (!patientId || !storeRef.current) return;
+
+  //   const store = storeRef.current;
+  //   const isAddRoute = location.pathname.endsWith('/add');
+  //   const isEditRoute = location.pathname.includes('/edit/');
+
+  //   if (store.loadState.isInit) {
+  //     store.loadConsultations(Number(patientId));
+  //   }
+
+  //   if (isAddRoute) {
+  //     store.enterAddMode();
+  //   } else if (isEditRoute && consultationId) {
+  //     const checkAndEnterEdit = () => {
+  //       if (store.loadState.isLoaded) {
+  //         store.enterEditMode(consultationId);
+  //       } else if (!store.loadState.isLoading && !store.loadState.isError) {
+  //         store.loadConsultations(Number(patientId)).then(() => {
+  //           store.enterEditMode(consultationId);
+  //         });
+  //       }
+  //     };
+      
+  //     setTimeout(checkAndEnterEdit, 100);
+  //   } else {
+  //     if (store.isFormOpen) {
+  //       store.exitFormMode();
+  //     }
+  //   }
+  // }, [patientId, consultationId, location.pathname]);
 
   return (
     <ConsultationFormContext.Provider value={storeRef.current}>
@@ -384,6 +432,7 @@ function ConsultationTableContent({
 }
 
 export function ConsultationFormContent() {
+  
   const [activeTab, setActiveTab] = useState<'form' | 'prescriptions'|'TestsScansSection'|'Nextappointment'>('form');
 
   return (
@@ -468,7 +517,13 @@ export function ConsultationFormContent() {
             <div className="lg:col-span-1">
               <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
                 <AppointmentDetails />
-                <LastVisitStatus />
+                {/* <LastVisitStatus /> */}
+   
+
+                <LastVisitStatus
+                //  patientId={1001202511272} visitId={1}
+                  />
+
               </FormCard>
             </div>
           </div>
@@ -491,7 +546,7 @@ export function ConsultationFormContent() {
             <div className="lg:col-span-1">
               <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
                 <AppointmentDetails />
-                <LastVisitStatus />
+                <LastVisitStatus/>
               </FormCard>
             </div>
           </div>
@@ -519,7 +574,7 @@ export function ConsultationFormContent() {
             <div className="lg:col-span-1">
               <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
                 <AppointmentDetails />
-                <LastVisitStatus />
+                <LastVisitStatus  />
               </FormCard>
             </div>
           </div>
