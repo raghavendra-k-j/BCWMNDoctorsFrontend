@@ -1,9 +1,12 @@
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { globalNamespace, meetingNamespace } from "@/i18n/namespaces";
+import { usePortalContainer } from "@/ui/components/portal-provider";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { Toaster } from "sonner";
 import { CallRoomView } from "./call-room/view";
 import { MeetingErrorView } from "./components/error-view";
 import { MeetingLoaderView, MeetingPageCenteredFallback, MeetingRetryableErrorView } from "./components/page-components";
@@ -14,6 +17,34 @@ import { PreCallView } from "./pre-call/view";
 import { MeetingStore } from "./store";
 import { MeetingZone } from "./zone";
 import { useMeetingZone } from "./zone-store";
+import "./styles.css";
+
+
+//#region Meeting Toaster
+/**
+ * Toaster component that renders inside the current portal container.
+ * This ensures toasts appear inside PiP and in-app floating windows.
+ */
+function MeetingToaster() {
+    const container = usePortalContainer();
+    
+    const toaster = (
+        <Toaster
+            richColors
+            closeButton
+            position="top-center"
+        />
+    );
+
+    // If we have a custom container, portal the toaster there
+    if (container) {
+        return createPortal(toaster, container);
+    }
+
+    // Otherwise render normally (will go to document.body)
+    return toaster;
+}
+//#endregion
 
 
 //#region Main Meeting View
@@ -70,6 +101,7 @@ export default function MeetingView({ meetingLink, autoJoin, viewMode }: Meeting
     // Handles loading the meeting details and initial configurations
     return (
         <MeetingContext.Provider value={meetingStore}>
+            <MeetingToaster />
             <Observer>
                 {() => {
                     const state = meetingStore.initDataState.state;

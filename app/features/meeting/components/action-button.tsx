@@ -16,7 +16,7 @@ export const meetingActionButtonVariants = cva(
                 "destructive": "bg-[var(--meeting-action-btn-destructive-bg)] text-[var(--meeting-action-btn-destructive-text)] border-[var(--meeting-action-btn-destructive-border)] hover:bg-[var(--meeting-action-btn-destructive-bg-hover)] focus:ring-[var(--meeting-action-btn-destructive-bg)]"
             },
             size: {
-                "default": "size-10 sm:size-12",
+                "default": "size-10 @sm:size-12",
                 "sm": "size-10",
                 "lg": "size-14",
             },

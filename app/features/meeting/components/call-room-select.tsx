@@ -1,4 +1,5 @@
 import { cn } from "@/ui/utils/cn";
+import { usePortalContainer } from "@/ui/components/portal-provider";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
 
@@ -27,6 +28,7 @@ export function CallRoomSelect({
     className
 }: CallRoomSelectProps) {
     const selectedLabel = options.find(o => o.value === value)?.label || placeholder;
+    const portalContainer = usePortalContainer();
 
     if (options.length === 0 || disabled) {
         return (
@@ -69,7 +71,7 @@ export function CallRoomSelect({
                 </SelectPrimitive.Icon>
             </SelectPrimitive.Trigger>
 
-            <SelectPrimitive.Portal>
+            <SelectPrimitive.Portal container={portalContainer}>
                 <SelectPrimitive.Content
                     className={cn(
                         `relative z-100 max-h-60 overflow-hidden

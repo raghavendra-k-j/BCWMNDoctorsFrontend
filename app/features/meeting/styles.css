@@ -348,3 +348,11 @@ video-player-container.remote-screen-share-container {
         opacity: 1;
     }
 }
+
+/* ===========================
+   CONTAINER QUERY SUPPORT
+   =========================== */
+/* Enable container queries for meeting views rendered in floating windows */
+.\@container {
+    container-type: inline-size;
+}

@@ -19,9 +19,9 @@ export function SpotlightLayout({ callRoomStore, participants }: {
     participants: MeetingParticipant[];
 }) {
     return (
-        <div className="flex flex-col md:flex-row flex-1 h-full gap-2 md:gap-3 p-2 md:p-4">
+        <div className="flex flex-col @md:flex-row flex-1 h-full gap-2 @md:gap-3 p-2 @md:p-4">
             {/* Main Spotlight Area */}
-            <div className="flex-1 min-h-0 md:min-w-0">
+            <div className="flex-1 min-h-0 @md:min-w-0">
                 <Observer>
                     {() => {
                         const spotlightStore = callRoomStore.spotlightStore;
@@ -71,21 +71,21 @@ export function SpotlightLayout({ callRoomStore, participants }: {
 
                     return (
                         <div className="
-                            flex md:flex-col
-                            overflow-x-auto md:overflow-x-visible md:overflow-y-auto
+                            flex @md:flex-col
+                            overflow-x-auto @md:overflow-x-visible @md:overflow-y-auto
                             call-room-scrollbar
                             shrink-0
-                            h-24 sm:h-28 md:h-auto
-                            md:w-40 lg:w-48 xl:w-56
+                            h-24 @sm:h-28 @md:h-auto
+                            @md:w-40 @lg:w-48 @xl:w-56
                         ">
-                            <div className="flex md:flex-col gap-2 p-1">
+                            <div className="flex @md:flex-col gap-2 p-1">
                                 {sidebarParticipants.map(participant => (
                                     <div
                                         key={participant.id}
                                         className="
                                             shrink-0
                                             aspect-video
-                                            h-full md:h-auto md:w-full
+                                            h-full @md:h-auto @md:w-full
                                         "
                                     >
                                         <ParticipantTile

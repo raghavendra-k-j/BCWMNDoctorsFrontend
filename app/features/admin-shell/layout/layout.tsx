@@ -1,4 +1,4 @@
-import { ActiveMeetingIndicator, InAppMeetingLayout } from "@/features/admin/in-app-meeting";
+import { InAppMeetingLayout } from "@/features/admin/in-app-meeting/layout";
 import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { Button } from "@/ui/components/button";
@@ -20,7 +20,6 @@ import { AdminLayoutContext, useAdminLayoutStore } from "./context";
 import { AdminMenuList } from "./menu";
 import { AdminLayoutStore } from "./store";
 import styles from "./styles.module.css";
-import Page from "@/features/admin-shell/layout/lock";
 
 
 function AdminAppBar() {
@@ -45,10 +44,7 @@ function AdminAppBar() {
                     hideText={false}
                 />
             </div>
-            {/* RIGHT SECTION - Active Meeting + Lock Page + Profile */}
             <div className="flex items-center gap-2 ml-auto p-0">
-                <ActiveMeetingIndicator />
-                <Page />
                 <AppBarUserProfile isDarkBg={true} />
             </div>
         </div>);
@@ -148,7 +144,6 @@ export function AdminLayout() {
         });
     }
     const store = storeRef.current;
-
     return (
         <InAppMeetingLayout>
             <AdminLayoutContext.Provider value={store}>

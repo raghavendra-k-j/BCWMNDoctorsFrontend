@@ -18,8 +18,8 @@ export function ParticipantPlaceholder({ participant }: {
                 id={participant.id.toString()}
                 name={participant.name}
                 imageUrl={undefined}
-                className="size-8 xs:size-10 sm:size-14 md:size-16 lg:size-20 xl:size-24"
-                textSizeClass="text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl"
+                className="size-8 @xs:size-10 @sm:size-14 @md:size-16 @lg:size-20 @xl:size-24"
+                textSizeClass="text-base @xs:text-lg @sm:text-xl @md:text-2xl @lg:text-3xl @xl:text-4xl"
             />
         </div>
     );
@@ -32,8 +32,8 @@ function ReconnectingOverlay({ participant }: { participant: MeetingParticipant 
                 id={participant.id.toString()}
                 name={participant.name}
                 imageUrl={undefined}
-                className="size-8 xs:size-10 sm:size-14 md:size-16 lg:size-20 xl:size-24 opacity-50"
-                textSizeClass="text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl"
+                className="size-8 @xs:size-10 @sm:size-14 @md:size-16 @lg:size-20 @xl:size-24 opacity-50"
+                textSizeClass="text-base @xs:text-lg @sm:text-xl @md:text-2xl @lg:text-3xl @xl:text-4xl"
             />
         </div>
     );
@@ -75,7 +75,7 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                                 <ParticipantPlaceholder participant={participant} />
                             )}
 
-                            <div className="absolute inset-x-0 bottom-0 p-1.5 sm:p-2 z-10">
+                            <div className="absolute inset-x-0 bottom-0 p-1.5 @sm:p-2 z-10">
                                 <ParticipantBadge
                                     name={participant.name}
                                     isMicOn={participant.isMicOn}
@@ -84,7 +84,7 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                             </div>
 
                             {showPinButton && (
-                                <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10">
+                                <div className="absolute top-1.5 right-1.5 @sm:top-2 @sm:right-2 z-10">
                                     <PinButton
                                         isPinned={isPinned}
                                         onClick={() => spotlightStore.togglePinUser(participant.id)}
@@ -93,10 +93,10 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                             )}
 
                             {isInFailover && (
-                                <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-30">
-                                    <span className="bg-[var(--call-room-badge-bg)] backdrop-blur-md text-amber-400 border border-amber-400/30 text-[10px] sm:text-xs px-2 py-0.5 sm:py-1 rounded-full font-medium flex items-center gap-1">
-                                        <Loader2 className="size-2.5 sm:size-3 animate-spin" />
-                                        <span className="hidden xs:inline">Reconnecting</span>
+                                <div className="absolute top-1.5 left-1.5 @sm:top-2 @sm:left-2 z-30">
+                                    <span className="bg-[var(--call-room-badge-bg)] backdrop-blur-md text-amber-400 border border-amber-400/30 text-[10px] @sm:text-xs px-2 py-0.5 @sm:py-1 rounded-full font-medium flex items-center gap-1">
+                                        <Loader2 className="size-2.5 @sm:size-3 animate-spin" />
+                                        <span className="hidden @xs:inline">Reconnecting</span>
                                     </span>
                                 </div>
                             )}

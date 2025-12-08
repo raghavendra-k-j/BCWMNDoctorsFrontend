@@ -5,21 +5,26 @@ import { cn } from "@/ui/utils/cn";
 import { Clock, Info } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { MeetingAction } from "../components/action-button";
+import { useMeetingStore } from "../context";
+import { MeetingViewMode } from "../models";
 import { OpenedCallPanel } from "./models";
 import { useCallRoomStore } from "./store";
 
 
 export function CallRoomAppBar({ className }: { className?: string }) {
     const callRoomStore = useCallRoomStore();
+    const meetingStore = useMeetingStore();
     const { t } = callRoomStore;
     const { meetingDetails } = callRoomStore;
+    const isInAppMode = meetingStore.viewMode === MeetingViewMode.IN_APP;
 
     return (
         <header className={cn(
             `call-room-appbar-bg 
             flex items-center justify-between shrink-0 gap-6
             border-b border-(--call-room-appbar-border)
-            px-4 sm:px-6 py-2 h-14`,
+            px-4 @sm:px-6 py-2 h-14`,
+            isInAppMode && "floating-window-drag-handle cursor-move",
             className
         )}>
 

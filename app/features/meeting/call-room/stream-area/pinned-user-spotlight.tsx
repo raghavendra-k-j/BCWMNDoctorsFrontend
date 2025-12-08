@@ -37,7 +37,7 @@ export function PinnedUserSpotlight({ callRoomStore, participant }: {
                         )}
 
                         {/* Bottom overlay with badge */}
-                        <div className="absolute inset-x-0 bottom-0 p-2 sm:p-3 z-10">
+                        <div className="absolute inset-x-0 bottom-0 p-2 @sm:p-3 z-10">
                             <ParticipantBadge
                                 name={participant.name}
                                 isMicOn={participant.isMicOn}
