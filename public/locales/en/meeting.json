@@ -280,6 +280,18 @@
             "title": "You Left the Meeting",
             "description": "The session is still active. You can rejoin anytime before it ends."
         },
+        "hostEnded": {
+            "title": "Meeting Ended by Host",
+            "description": "The host has ended this meeting."
+        },
+        "kicked": {
+            "title": "Removed from Meeting",
+            "description": "You have been removed from this meeting by the host."
+        },
+        "connectionFailed": {
+            "title": "Connection Failed",
+            "description": "Lost connection to the meeting. Please check your internet and try again."
+        },
         "actions": {
             "rejoin": "Rejoin Meeting",
             "backToHome": "Back to Home",

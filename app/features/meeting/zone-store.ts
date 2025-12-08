@@ -20,7 +20,8 @@ import {
     type CallRoomParams,
     type DeviceChangeCallback,
     type DeviceChangeEvent,
-    type DeviceChangePayload
+    type DeviceChangePayload,
+    type PostCallReason
 } from "./models";
 import type { MeetingStore } from "./store";
 
@@ -64,6 +65,8 @@ export class MeetingZoneStore {
 
     // Call Room Entering Params
     callRoomParams: CallRoomParams | null = null;
+    postCallReason: PostCallReason | null = null;
+    postCallErrorCode: number | null = null;
 
     // Audio Test
     _testAudioElement: HTMLAudioElement | null = null;
@@ -98,6 +101,9 @@ export class MeetingZoneStore {
             activePermissionModal: observable.ref,
 
             isTestingSpeaker: observable,
+
+            postCallReason: observable,
+            postCallErrorCode: observable,
         });
     }
     //#endregion
@@ -114,6 +120,10 @@ export class MeetingZoneStore {
 
         // Add Event Listeners
         navigator.mediaDevices.addEventListener('devicechange', this.syncDevices);
+
+        // Reset post call state
+        this.postCallReason = null;
+        this.postCallErrorCode = null;
 
         if (this.initState.isInit) {
             this.initialize();
@@ -368,9 +378,13 @@ export class MeetingZoneStore {
         });
     }
 
-    enterPostCall(): void {
+    enterPostCall(reason: PostCallReason = "ended_by_user", errorCode?: number): void {
         runInAction(() => {
             this.callPhase = CallPhase.POST_CALL;
+            this.postCallReason = reason;
+            if (errorCode !== undefined) {
+                this.postCallErrorCode = errorCode;
+            }
         });
     }
     //#endregion

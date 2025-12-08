@@ -187,13 +187,26 @@ export class MeetingEventsManager {
     //#region Connection Event Handler
     private onConnectionChange(payload: ConnectionChangePayload) {
         logger.debug("Connection change event received:", payload);
+        
         if (payload.state === ConnectionState.Closed) {
-            logger.info("Session ended, transitioning to post-call");
-            this.meetingZone.enterPostCall();
+            let reason: any = "ended_by_user";
+            
+            if (payload.reason === "ended by host") {
+                reason = "ended_by_host";
+            } else if (payload.reason === "kicked by host" || payload.reason === "expeled by host") {
+                reason = "kicked_by_host";
+            }
+            
+            logger.info(`Session ended (${reason}), transitioning to post-call`);
+            this.meetingZone.enterPostCall(reason);
+            
         } else if (payload.state === ConnectionState.Reconnecting) {
             logger.info("Connection reconnecting...");
+            // Optionally update UI to show reconnecting state if needed
+            
         } else if (payload.state === ConnectionState.Fail) {
             logger.error("Connection failed:", payload.reason, payload.errorCode);
+            this.meetingZone.enterPostCall("connection_failed", payload.errorCode);
         }
     }
     //#endregion
