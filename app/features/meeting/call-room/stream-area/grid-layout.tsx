@@ -14,7 +14,7 @@ export function GridLayout({ participants }: { participants: MeetingParticipant[
     const { gridClass, quality, showPinButton } = getLayoutConfig(count);
 
     return (
-        <div className="h-full w-full overflow-y-auto overflow-x-hidden call-room-scrollbar">
+        <div className="h-full w-full overflow-y-auto overflow-x-hidden meeting-scrollbar">
             <div className="p-2 @lg:p-4">
                 <div className={`grid ${gridClass} gap-2 @sm:gap-3 w-full`}>
                     {participants.map(participant => (

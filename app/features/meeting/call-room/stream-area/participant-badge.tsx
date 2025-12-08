@@ -19,8 +19,8 @@ export function ParticipantBadge({ name, isMicOn, size = 'md', className }: Part
         <div
             className={cn(
                 "inline-flex items-center gap-1.5 rounded-full",
-                "bg-[var(--call-room-badge-bg)] backdrop-blur-md",
-                "border border-[var(--call-room-badge-border)]",
+                "bg-[var(--meeting-room-badge-bg)] backdrop-blur-md",
+                "border border-[var(--meeting-room-badge-border)]",
                 isSmall ? "px-2 py-1" : "px-2.5 py-1.5",
                 className
             )}

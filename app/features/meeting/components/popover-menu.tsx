@@ -4,11 +4,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { useState } from "react";
 
 const popoverMenuItemVariants = cva(
-    "flex items-center gap-3 w-full px-3 py-2.5 rounded-(--call-room-popover-item-radius) cursor-pointer text-sm font-medium transition-colors duration-150",
+    "flex items-center gap-3 w-full px-3 py-2.5 rounded-(--meeting-popover-item-radius) cursor-pointer text-sm font-medium transition-colors duration-150",
     {
         variants: {
             variant: {
-                "default": "text-(--call-room-panel-text-default) hover:bg-(--call-room-popover-item-hover)",
+                "default": "text-(--meeting-panel-text-default) hover:bg-(--meeting-popover-item-hover)",
                 "destructive": "text-red-400 hover:bg-red-500/10",
             }
         },
@@ -50,10 +50,10 @@ export function PopoverMenu({
                 sideOffset={8}
                 className={cn(
                     "min-w-[160px] p-1.5",
-                    "bg-(--call-room-popover-bg)",
-                    "rounded-(--call-room-popover-radius) shadow-lg"
+                    "bg-(--meeting-popover-bg)",
+                    "rounded-(--meeting-popover-radius) shadow-lg"
                 )}
-                style={{ border: '1px solid var(--call-room-popover-border)' }}
+                style={{ border: '1px solid var(--meeting-popover-border)' }}
             >
                 <div className="flex flex-col gap-0.5">
                     {items.map((item, index) => (

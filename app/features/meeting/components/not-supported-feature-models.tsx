@@ -14,9 +14,9 @@ export function ScreenShareNotSupportedModal({ onClose, buttonAction }: { onClos
     );
     return (
         <SimpleModal
-            titleKey="meeting_control_screen_share_not_supported_title"
-            descriptionKey="meeting_control_screen_share_not_supported_description"
-            buttonKey="meeting_control_screen_share_not_supported_btn_ok"
+            titleKey="modals.screenShareNotSupported.title"
+            descriptionKey="modals.screenShareNotSupported.description"
+            buttonKey="modals.screenShareNotSupported.okBtn"
             icon={icon}
             onClose={onClose}
             buttonAction={buttonAction}
@@ -37,9 +37,9 @@ export function MiniPlayerNotSupportedModal({ onClose, buttonAction }: { onClose
     );
     return (
         <SimpleModal
-            titleKey="meeting_control_mini_player_not_supported_title"
-            descriptionKey="meeting_control_mini_player_not_supported_description"
-            buttonKey="meeting_control_mini_player_not_supported_btn_ok"
+            titleKey="modals.miniPlayerNotSupported.title"
+            descriptionKey="modals.miniPlayerNotSupported.description"
+            buttonKey="modals.miniPlayerNotSupported.okBtn"
             icon={icon}
             onClose={onClose}
             buttonAction={buttonAction}

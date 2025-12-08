@@ -44,6 +44,7 @@ export async function getMeetingConfig(link: string): Promise<ResEither<AppError
             minUploadBandwidthMbps: 1,
             blockJoinOnLowBandwidth: true,
             requiredDevicePermissions: ["camera", "microphone", "speaker"],
+            speedTestCacheDurationMs: 3 * 60 * 60 * 1000,
         }));
     }
     catch (error) {

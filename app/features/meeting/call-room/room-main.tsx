@@ -4,6 +4,7 @@ import { Observer } from "mobx-react-lite";
 import { MeetingAction } from "../components/action-button";
 import { MicToggleButton, VideoToggleButton } from "../components/call-buttons";
 import { MeetingTimeEndedModal } from "../components/meeting-time-ended-modal";
+import { VideoQualityLevel } from "../core";
 import { MediaDeviceState } from "../models";
 import { CallRoomRoot } from "./page-components";
 import { CallRoomAppBar } from "./room-appbar";
@@ -11,16 +12,34 @@ import { CallRoomFooter } from "./room-footer";
 import { CallRoomStreamArea } from "./room-stream-area";
 import { useCallRoomStore, type CallRoomStore } from "./store";
 import { ParticipantTile } from "./stream-area/participant-tile";
-import { VideoQualityLevel } from "../core";
 
-/* Default Call Room Layout - Standard View */
 export function CallRoomMain() {
     const callRoomStore = useCallRoomStore();
+    
     return (
-        <CallRoomRoot className="flex flex-col">
-            <CallRoomAppBar />
-            <CallRoomStreamArea />
-            <CallRoomFooter />
+        <CallRoomRoot className="relative w-full h-full overflow-hidden">
+            <div className="hidden @sm:flex flex-col flex-1 min-h-0">
+                <CallRoomAppBar />
+                <CallRoomStreamArea />
+                <CallRoomFooter />
+            </div>
+
+            <div className="flex @sm:hidden flex-col flex-1 min-h-0">
+                <div className="w-full flex-1 p-1 min-h-0">
+                    <Observer>
+                        {() => <MiniPlayerContent callRoomStore={callRoomStore} />}
+                    </Observer>
+                </div>
+
+                <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 z-20">
+                    <div className="flex justify-end pointer-events-auto">
+                        <MiniTimer callRoomStore={callRoomStore} />
+                    </div>
+                    <div className="flex justify-center pointer-events-auto">
+                        <MiniControls callRoomStore={callRoomStore} />
+                    </div>
+                </div>
+            </div>
 
             <Observer>
                 {() => (
@@ -37,54 +56,10 @@ export function CallRoomMain() {
     );
 }
 
-/* 
- * Mini Call Room Layout - Picture-in-Picture / Mini Player Mode
- * Optimized for small floating windows
- */
+/** @deprecated Use CallRoomMain instead */
 export function CallRoomMini() {
-    const callRoomStore = useCallRoomStore();
-
-    return (
-        <CallRoomRoot className="relative w-full h-full overflow-hidden bg-black group">
-            {/* Main Content (Featured User) */}
-            <div className="w-full h-full p-1">
-                <Observer>
-                    {() => <MiniPlayerContent callRoomStore={callRoomStore} />}
-                </Observer>
-            </div>
-
-            {/* Overlays Container */}
-            <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 z-20">
-                {/* Top: Timer */}
-                <div className="flex justify-end pointer-events-auto">
-                    <MiniTimer callRoomStore={callRoomStore} />
-                </div>
-
-                {/* Bottom: Controls */}
-                <div className="flex justify-center pointer-events-auto">
-                    <MiniControls callRoomStore={callRoomStore} />
-                </div>
-            </div>
-
-            {/* Modals Support in Mini Player */}
-            <Observer>
-                {() => (
-                    <MeetingTimeEndedModal
-                        isOpen={callRoomStore.isMeetingTimeEndedModalOpen}
-                        startsAt={callRoomStore.meetingDetails.startsAt}
-                        endsAt={callRoomStore.meetingDetails.endsAt}
-                        onContinue={() => callRoomStore.continueMeeting()}
-                        onEndCall={() => callRoomStore.leave()}
-                    />
-                )}
-            </Observer>
-        </CallRoomRoot>
-    );
+    return <CallRoomMain />;
 }
-
-// ----------------------------------------------------------------------
-// Mini Player Sub-components
-// ----------------------------------------------------------------------
 
 function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) {
     return (
@@ -93,22 +68,17 @@ function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) 
                 const { spotlightStore, participants, currentParticipant } = callRoomStore;
                 const spotlight = spotlightStore.spotlightContent;
 
-                // Logic to determine which participant to show in the mini player
-                // Priority: Spotlight -> Active Speaker -> Remote Participant -> Self
                 let displayParticipant = currentParticipant;
 
                 if (spotlight.userId) {
                     const p = participants.find(p => p.id === spotlight.userId);
                     if (p) displayParticipant = p;
-                }
-                else {
-                    // Find active speaker who is not me
+                } else {
                     const activeSpeakerId = Array.from(callRoomStore.activeSpeakerIds).find(id => id !== currentParticipant.id);
                     if (activeSpeakerId) {
                         const p = participants.find(p => p.id === activeSpeakerId);
                         if (p) displayParticipant = p;
                     } else if (participants.length > 0) {
-                        // Show first remote participant
                         const remote = participants.find(p => p.id !== currentParticipant.id);
                         if (remote) displayParticipant = remote;
                     }
@@ -154,7 +124,6 @@ function MiniControls({ callRoomStore }: { callRoomStore: CallRoomStore }) {
             "flex items-center gap-2 p-1.5 rounded-full",
             "bg-black/60 backdrop-blur-md border border-white/10 shadow-lg"
         )}>
-            {/* Mic */}
             <Observer>
                 {() => (
                     <MicToggleButton
@@ -167,7 +136,6 @@ function MiniControls({ callRoomStore }: { callRoomStore: CallRoomStore }) {
                 )}
             </Observer>
 
-            {/* End Call */}
             <Observer>
                 {() => (
                     <MeetingAction
@@ -180,7 +148,6 @@ function MiniControls({ callRoomStore }: { callRoomStore: CallRoomStore }) {
                 )}
             </Observer>
 
-            {/* Video */}
             <Observer>
                 {() => (
                     <VideoToggleButton

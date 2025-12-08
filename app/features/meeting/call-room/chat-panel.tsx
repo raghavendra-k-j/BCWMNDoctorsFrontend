@@ -1,8 +1,9 @@
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
-import { Send } from "lucide-react";
+import { MessageSquare, RefreshCw, Send } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { MeetingButton } from "../components/button";
 import { CHAT_MESSAGE_MAX_LENGTH } from "../constants";
 import type { MeetingChatMessage } from "../core/modals";
 import { OpenedCallPanel } from "./models";
@@ -21,17 +22,28 @@ import { useCallRoomStore } from "./store";
  * Features:
  * - Real-time message sending and receiving
  * - Auto-scrolling to latest messages
- * - Character limit validation
+ * - Character limit validation (500 chars)
  * - Message timestamp formatting
+ * - Manual refresh option for syncing messages
+ * - Enter to send, Shift+Enter for new line
  */
 export function ChatPanel() {
     const callRoomStore = useCallRoomStore();
     const { t } = callRoomStore;
     const [messageInput, setMessageInput] = useState("");
     const [isSending, setIsSending] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const messagesLengthRef = useRef(0);
 
     // Auto-scroll to bottom when new messages arrive
+    useEffect(() => {
+        if (callRoomStore.messages.length > messagesLengthRef.current) {
+            messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            messagesLengthRef.current = callRoomStore.messages.length;
+        }
+    }, [callRoomStore.messages.length]);
+
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     };
@@ -54,6 +66,19 @@ export function ChatPanel() {
         }
     };
 
+    const handleRefreshMessages = async () => {
+        if (isRefreshing) return;
+        try {
+            setIsRefreshing(true);
+            await callRoomStore.syncMessages();
+            scrollToBottom();
+        } catch (error) {
+            console.error("Failed to refresh messages:", error);
+        } finally {
+            setIsRefreshing(false);
+        }
+    };
+
     return (
         <CallRoomPanel>
             {/* Header */}
@@ -61,13 +86,28 @@ export function ChatPanel() {
                 <Observer>
                     {() => (
                         <CallRoomPanelHeaderTitle>
-                            {t("chat_panel_title")}
+                            {t("chat.title")}
                         </CallRoomPanelHeaderTitle>
                     )}
                 </Observer>
-                <CallRoomPanelCloseButton
-                    onClose={() => callRoomStore.togglePanel(OpenedCallPanel.CHAT)}
-                />
+                <div className="flex items-center gap-2">
+                    <MeetingButton
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={handleRefreshMessages}
+                        disabled={isRefreshing}
+                        className="rounded-(--meeting-icon-radius)"
+                        aria-label={t("chat.actions.refresh")}
+                    >
+                        <RefreshCw className={cn(
+                            "size-4",
+                            isRefreshing && "animate-spin"
+                        )} />
+                    </MeetingButton>
+                    <CallRoomPanelCloseButton
+                        onClose={() => callRoomStore.togglePanel(OpenedCallPanel.CHAT)}
+                    />
+                </div>
             </CallRoomPanelHeader>
 
             {/* Messages List */}
@@ -95,10 +135,10 @@ export function ChatPanel() {
             </CallRoomPanelBody>
 
             {/* Message Input */}
-            <div className="p-4 shrink-0 border-t border-(--call-room-panel-border-default) bg-(--call-room-panel-bg)">
+            <div className="p-4 shrink-0 border-t border-(--meeting-panel-border-default) bg-(--meeting-panel-bg)">
                 <div className={cn(
                     `flex flex-col gap-2 relative
-                    bg-(--call-room-panel-surface-bg)
+                    bg-(--meeting-panel-surface-bg)
                     rounded-xl
                     p-3
                     focus-within:ring-2 focus-within:ring-primary-500/50 transition-all duration-200`
@@ -117,15 +157,15 @@ export function ChatPanel() {
                                     handleSendMessage();
                                 }
                             }}
-                            placeholder={t("chat_input_placeholder")}
+                            placeholder={t("chat.input.placeholder")}
                             disabled={isSending}
                             className={cn(
                                 `flex-1 bg-transparent outline-none resize-none
-                                text-sm text-(--call-room-panel-text-default)
-                                placeholder:text-(--call-room-panel-text-secondary)
+                                text-sm text-(--meeting-panel-text-default)
+                                placeholder:text-(--meeting-panel-text-secondary)
                                 disabled:opacity-50
                                 min-h-[40px] max-h-[120px] py-1
-                                call-room-scrollbar`
+                                meeting-scrollbar`
                             )}
                             rows={2}
                             autoComplete="off"
@@ -138,9 +178,9 @@ export function ChatPanel() {
                                 bg-primary-500 hover:bg-primary-600
                                 text-white
                                 transition-all duration-200 cursor-pointer
-                                disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-primary-500/20 disabled:text-(--call-room-panel-text-secondary)`
+                                disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-primary-500/20 disabled:text-(--meeting-panel-text-secondary)`
                             )}
-                            aria-label={t("chat_send_button")}
+                            aria-label={t("chat.input.send")}
                         >
                             <Send className="size-4" />
                         </button>
@@ -149,7 +189,7 @@ export function ChatPanel() {
                 {messageInput.length > 0 && (
                     <div className={cn(
                         `text-[10px] text-right mt-1.5 px-1`,
-                        messageInput.length >= CHAT_MESSAGE_MAX_LENGTH ? "text-red-400" : "text-(--call-room-panel-text-secondary)"
+                        messageInput.length >= CHAT_MESSAGE_MAX_LENGTH ? "text-red-400" : "text-(--meeting-panel-text-secondary)"
                     )}>
                         {messageInput.length} / {CHAT_MESSAGE_MAX_LENGTH}
                     </div>
@@ -190,7 +230,7 @@ function ChatMessage({
             )}>
                 {/* Sender Name (Only for others) */}
                 {!isCurrentUser && (
-                    <span className="text-[11px] font-medium text-(--call-room-panel-text-secondary) ml-1 mb-1 block">
+                    <span className="text-[11px] font-medium text-(--meeting-panel-text-secondary) ml-1 mb-1 block">
                         {message.sender.name}
                     </span>
                 )}
@@ -222,16 +262,16 @@ function EmptyMessages({ t }: { t: (key: string) => string }) {
         <div className="flex-1 flex flex-col items-center justify-center py-10 opacity-70">
             <div className={cn(
                 `size-16 rounded-2xl mb-4
-                bg-(--call-room-panel-surface-bg) border border-(--call-room-panel-border-default)
+                bg-(--meeting-panel-surface-bg) border border-(--meeting-panel-border-default)
                 flex items-center justify-center`
             )}>
-                <Send className="size-6 text-(--call-room-panel-text-secondary)" />
+                <MessageSquare className="size-6 text-(--meeting-panel-text-secondary)" />
             </div>
-            <p className="text-sm font-medium text-(--call-room-panel-text-default) text-center">
-                {t("chat_empty_message")}
+            <p className="text-sm font-medium text-(--meeting-panel-text-default) text-center">
+                {t("chat.empty.title")}
             </p>
-            <p className="text-xs text-(--call-room-panel-text-secondary) text-center mt-1">
-                {t("chat_empty_hint")}
+            <p className="text-xs text-(--meeting-panel-text-secondary) text-center mt-1">
+                {t("chat.empty.hint")}
             </p>
         </div>
     );

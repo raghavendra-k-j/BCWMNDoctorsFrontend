@@ -25,17 +25,17 @@ export function VideoToggleButton({
 
     if (permissionState === "denied") {
         Icon = VideoOff;
-        iconTooltip = t("meeting_control_camera_permission_denied_tooltip");
+        iconTooltip = t("controls.camera.blocked");
         variant = offVariant;
     } else if (permissionState === "prompt") {
         Icon = VideoOff;
-        iconTooltip = t("meeting_control_camera_start_tooltip");
+        iconTooltip = t("controls.camera.turnOn");
         variant = offVariant;
     } else {
         Icon = isOn ? Video : VideoOff;
         iconTooltip = isOn
-            ? t("meeting_control_camera_stop_tooltip")
-            : t("meeting_control_camera_start_tooltip");
+            ? t("controls.camera.turnOff")
+            : t("controls.camera.turnOn");
         variant = isOn ? "default" : offVariant;
     }
     return (
@@ -75,17 +75,17 @@ export function MicToggleButton({
 
     if (permissionState === "denied") {
         Icon = MicOff;
-        iconTooltip = t("meeting_control_mic_permission_denied_tooltip");
+        iconTooltip = t("controls.microphone.blocked");
         variant = offVariant;
     } else if (permissionState === "prompt") {
         Icon = MicOff;
-        iconTooltip = t("meeting_control_mic_unmute_tooltip");
+        iconTooltip = t("controls.microphone.unmute");
         variant = offVariant;
     } else {
         Icon = isOn ? Mic : MicOff;
         iconTooltip = isOn
-            ? t("meeting_control_mic_mute_tooltip")
-            : t("meeting_control_mic_unmute_tooltip");
+            ? t("controls.microphone.mute")
+            : t("controls.microphone.unmute");
         variant = isOn ? "default" : offVariant;
     }
 
@@ -118,7 +118,7 @@ export function SettingsToggleButton({
     return (
         <MeetingAction
             icon={Settings}
-            label={t("meeting_control_settings_tooltip")}
+            label={t("controls.settings.tooltip")}
             onClick={onClick}
             variant={isActive ? "default-active" : "default"}
         />
@@ -140,7 +140,7 @@ export function ParticipantsToggleButton({
     return (
         <MeetingAction
             icon={Users}
-            label={t("meeting_control_participants_tooltip")}
+            label={t("controls.participants.tooltip")}
             onClick={onClick}
             variant={isActive ? "default-active" : "default"}
         />
@@ -163,8 +163,8 @@ export function ScreenShareToggleButton({
 }) {
     const Icon = isSharing ? ScreenShareOff : ScreenShare;
     const tooltip = isSharing
-        ? t("meeting_control_screen_share_stop_tooltip")
-        : t("meeting_control_screen_share_start_tooltip");
+        ? t("controls.screenShare.stop")
+        : t("controls.screenShare.start");
     const variant = isSharing ? "default-active" : "default";
 
     return (

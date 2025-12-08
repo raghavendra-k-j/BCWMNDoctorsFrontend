@@ -3,9 +3,11 @@ import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import type { LocalAudioTrack, LocalVideoTrack } from "@zoom/videosdk";
 import ZoomVideo from "@zoom/videosdk";
-import { makeObservable, observable, runInAction } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import { AutoCheckStep } from "./models";
 import type { PreCallStore } from "./store";
+
 
 export const DeviceSetupContext = createContext<DeviceSetupStore | null>(null);
 export const useDeviceSetupStore = () => {
@@ -27,11 +29,16 @@ export class DeviceSetupStore {
     videoToggleState: DataState<void> = DataState.init();
     micToggleState: DataState<void> = DataState.init();
 
-
     localVideoTrack: LocalVideoTrack | null = null;
     localAudioTrack: LocalAudioTrack | null = null;
     videoElement: HTMLVideoElement | null = null;
 
+    // Auto-Check State
+    autoCheckStep: AutoCheckStep = AutoCheckStep.IDLE;
+    speakerTestCompleted: boolean = false;
+    private _speakerTestUnsubscribe: (() => void) | null = null;
+
+    private isMounted: boolean = false;
 
     constructor({ preCallStore }: { preCallStore: PreCallStore }) {
         this.preCallStore = preCallStore;
@@ -41,12 +48,156 @@ export class DeviceSetupStore {
             videoToggleState: observable.ref,
             micToggleState: observable.ref,
             videoElement: observable.ref,
+            autoCheckStep: observable.ref,
+            speakerTestCompleted: observable.ref,
+            isAutoChecking: computed,
         });
     }
 
     get meetingZone() {
         return this.preCallStore.meetingZone;
     }
+
+    get isAutoChecking(): boolean {
+        return this.autoCheckStep !== AutoCheckStep.IDLE &&
+            this.autoCheckStep !== AutoCheckStep.COMPLETED;
+    }
+
+    mount() {
+        if (this.isMounted) {
+            logger.warn("DeviceSetupStore is already mounted");
+            return;
+        }
+        logger.debug("DeviceSetupStore mounting");
+        this.isMounted = true;
+        this.runAutoCheck();
+        logger.debug("DeviceSetupStore mounted");
+    }
+
+    unmount() {
+        if (!this.isMounted) {
+            logger.warn("DeviceSetupStore is not mounted");
+            return;
+        }
+        logger.debug("DeviceSetupStore unmounting");
+        this.isMounted = false;
+        this.stopAutoCheck();
+        logger.debug("DeviceSetupStore unmounted");
+    }
+
+
+    //#region Auto Check Flow
+    async runAutoCheck(options?: { forceSpeedTest?: boolean }): Promise<void> {
+        if (this.isAutoChecking) {
+            logger.warn("Auto check is already running");
+            return;
+        }
+
+        const forceSpeedTest = options?.forceSpeedTest ?? false;
+
+        try {
+            logger.debug("Auto check started", { forceSpeedTest });
+            runInAction(() => this.autoCheckStep = AutoCheckStep.CHECKING_PERMISSIONS);
+            await this.meetingZone.syncPermissionStates();
+            logger.debug("Permission states synced");
+
+            if (!this.isMounted) {
+                logger.debug("Auto check aborted: unmounted after permission sync");
+                return;
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            logger.debug("Auto check: Starting speaker test");
+            runInAction(() => this.autoCheckStep = AutoCheckStep.TESTING_SPEAKER);
+            await this.runAutoSpeakerTest();
+            logger.debug("Auto check: Speaker test completed");
+
+            if (!this.isMounted) {
+                logger.debug("Auto check aborted: unmounted after speaker test");
+                return;
+            }
+
+            logger.debug("Auto check: Starting internet test");
+            runInAction(() => this.autoCheckStep = AutoCheckStep.TESTING_INTERNET);
+            // Run speed test if forced (manual restart) or if cache is invalid
+            if (forceSpeedTest || this.preCallStore.shouldRunSpeedTest) {
+                await this.preCallStore.startSpeedTest();
+            } else {
+                logger.debug("Auto check: Speed test skipped (cache valid)");
+            }
+            logger.debug("Auto check: Internet test completed");
+
+            if (!this.isMounted) {
+                logger.debug("Auto check aborted: unmounted after internet test");
+                return;
+            }
+
+            logger.debug("Auto check: All steps completed successfully");
+            runInAction(() => this.autoCheckStep = AutoCheckStep.COMPLETED);
+        } catch (error) {
+            logger.error("Auto check failed", error);
+            runInAction(() => this.autoCheckStep = AutoCheckStep.COMPLETED);
+        }
+    }
+
+    private runAutoSpeakerTest(): Promise<void> {
+        logger.debug("Speaker test: Starting");
+        return new Promise(async (resolve) => {
+            try {
+                await this.meetingZone.testSpeaker();
+                logger.debug("Speaker test: Audio playback started");
+            } catch (error) {
+                logger.warn("Speaker test: Failed to start (likely autoplay blocked)", error);
+                runInAction(() => this.speakerTestCompleted = true);
+                resolve();
+                return;
+            }
+
+            const checkInterval = setInterval(() => {
+                if (!this.meetingZone.isTestingSpeaker) {
+                    logger.debug("Speaker test: Audio ended naturally");
+                    clearInterval(checkInterval);
+                    runInAction(() => this.speakerTestCompleted = true);
+                    resolve();
+                }
+            }, 100);
+
+            // Auto-advance after 3 seconds so it doesn't feel stuck
+            setTimeout(() => {
+                logger.debug("Speaker test: 3s timeout reached, auto-advancing");
+                clearInterval(checkInterval);
+                if (this.meetingZone.isTestingSpeaker) {
+                    this.meetingZone.testSpeaker(); // Stop it
+                }
+                runInAction(() => this.speakerTestCompleted = true);
+                resolve();
+            }, 3000);
+        });
+    }
+
+    stopAutoCheck(): void {
+        logger.debug("stopAutoCheck called, current step:", this.autoCheckStep);
+        if (this.autoCheckStep === AutoCheckStep.TESTING_SPEAKER && this.meetingZone.isTestingSpeaker) {
+            logger.debug("Stopping speaker test");
+            this.meetingZone.testSpeaker();
+        }
+        if (this.autoCheckStep === AutoCheckStep.TESTING_INTERNET && this.preCallStore.isSpeedTestRunning) {
+            logger.debug("Stopping speed test");
+            this.preCallStore.stopSpeedTest();
+        }
+        runInAction(() => this.autoCheckStep = AutoCheckStep.IDLE);
+        logger.debug("Auto check stopped, reset to IDLE");
+    }
+
+    restartAutoCheck(): void {
+        logger.debug("restartAutoCheck called (manual trigger)");
+        this.stopAutoCheck();
+        runInAction(() => this.speakerTestCompleted = false);
+        // Force speed test on manual restart
+        setTimeout(() => this.runAutoCheck({ forceSpeedTest: true }), 100);
+    }
+    //#endregion
 
 
     //#region Video Player
@@ -191,7 +342,5 @@ export class DeviceSetupStore {
         }
     }
     //#endregion
-
-
 
 }

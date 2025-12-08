@@ -169,6 +169,6 @@ export default [
         ]),
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
         route("meeting/:meetingLink", "./features/meeting/page.tsx"),
-        route("pg-testing", "./features/pgtesting/page.tsx")
+        route("pg-testing", "./features/pgtesting/page.tsx"),
     ]),
 ] satisfies RouteConfig;

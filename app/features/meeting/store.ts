@@ -10,6 +10,7 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { v4 as uuidv4 } from 'uuid';
 import { MeetingViewMode, type LocalParticipant } from "./models";
 
+//#region Types
 
 export type MeetingStoreParams = {
     meetingLink: string;
@@ -18,24 +19,36 @@ export type MeetingStoreParams = {
     t: TFunction;
 }
 
+//#endregion
+
+/**
+ * MeetingStore manages the meeting state, including meeting details, configuration,
+ * and participant information. It handles data loading and provides role-based
+ * access to participant information.
+ */
 export class MeetingStore {
 
+    //#region Properties
 
+    // Public configuration
     t: TFunction;
     meetingLink: string;
     viewMode: MeetingViewMode;
     autoJoin: boolean;
-    
 
+    // Init state
     initDataState: DataState<void> = DataState.init();
     _meetingDetails: MeetingDetails | null = null;
     _meetingConfig: MeetingConfig | null = null;
 
+    // Participants
     _doctorParticipant: LocalParticipant | null = null;
     _patientParticipant: LocalParticipant | null = null;
     _localParticipant: LocalParticipant | null = null;
     _guestParticipantLocalId: string | null = null;
+    //#endregion
 
+    //#region Initialization
     constructor(params: MeetingStoreParams) {
         this.t = params.t;
         this.meetingLink = params.meetingLink;
@@ -47,30 +60,16 @@ export class MeetingStore {
             _meetingConfig: observable.ref,
         });
     }
+    //#endregion
 
     //#region Common Getters
+
     get meetingDetails(): MeetingDetails {
         return this._meetingDetails!;
     }
 
     get meetingConfig(): MeetingConfig {
         return this._meetingConfig!;
-    }
-
-    get isCurrentUserDoctor(): boolean {
-        return this.meetingDetails.attendeeRole === AttendeeRole.DOCTOR;
-    }
-
-    get isCurrentUserPatient(): boolean {
-        return this.meetingDetails.attendeeRole === AttendeeRole.PATIENT;
-    }
-
-    get isCurrentUserCoHost(): boolean {
-        return this.meetingDetails.attendeeRole === AttendeeRole.CO_HOST;
-    }
-
-    get isCurrentUserCoParticipant(): boolean {
-        return this.meetingDetails.attendeeRole === AttendeeRole.CO_PARTICIPANT;
     }
 
     get optLocalParticipant(): LocalParticipant | null {
@@ -90,15 +89,14 @@ export class MeetingStore {
     }
 
     get localParticipantId(): string {
-        if(this._localParticipant) {
+        if (this._localParticipant) {
             return this._localParticipant.id;
         }
         return this._guestParticipantLocalId!;
     }
-
     //#endregion
 
-    //#region Local and Remote Participant Management
+    //#region Participant Update
     private createParticipant(
         id: string,
         name: string,
@@ -109,7 +107,7 @@ export class MeetingStore {
     }
 
     private setParticipants(meetingDetails: MeetingDetails) {
-        const { attendeeRole: attendeeRole, doctorInfo, patientInfo } = meetingDetails;
+        const { attendeeRole, doctorInfo, patientInfo } = meetingDetails;
 
         this._doctorParticipant = this.createParticipant(
             doctorInfo.doctorId,
@@ -138,7 +136,7 @@ export class MeetingStore {
                 this._localParticipant = null;
                 break;
             default:
-                throw new Error("Invalid meeting link type");
+                throw new Error(`Invalid attendee role: ${attendeeRole}`);
         }
     }
     //#endregion
@@ -159,7 +157,7 @@ export class MeetingStore {
             });
         }
         catch (error) {
-            logger.error("Failed to fetch meeting details", error);
+            logger.error("Failed to load meeting details", error);
             const appError = toAppError(error);
             runInAction(() => {
                 this.initDataState = DataState.error(appError);
@@ -167,10 +165,4 @@ export class MeetingStore {
         }
     }
     //#endregion
-
-
-    dispose() {
-        logger.debug("MeetingStore disposed");
-    }
-
 }

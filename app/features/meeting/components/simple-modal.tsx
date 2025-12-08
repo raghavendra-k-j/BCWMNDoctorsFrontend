@@ -1,6 +1,6 @@
 "use client";
 
-import { meetingNamespace } from "@/i18n/namespaces";
+import { baseNamespace, meetingNamespace } from "@/i18n/namespaces";
 import {
     Dialog,
     DialogClose,
@@ -33,16 +33,16 @@ export function SimpleModalIcon({ icon, className }: { icon: ReactNode, classNam
 }
 
 export function SimpleModal({ icon, titleKey, descriptionKey, onClose, buttonKey, buttonAction, dismissible }: SimpleModalProps) {
-    const { t } = useTranslation([meetingNamespace]);
+    const { t } = useTranslation([meetingNamespace, baseNamespace]);
 
     return (
         <Dialog open={true} onOpenChange={(isOpen) => { if (!isOpen && onClose) onClose(); }}>
             <DialogContent
-                overlayClassName="bg-black/60"
+                overlayClassName="bg-(--meeting-modal-overlay-bg)"
                 className={cn(
                     `relative max-w-[420px] gap-0 p-8
-                     bg-[#1e1f20] border-white/10 rounded-2xl
-                     shadow-[0_20px_60px_-10px_rgba(0,0,0,0.8),0_10px_20px_-10px_rgba(0,0,0,0.6)]`
+                     bg-(--meeting-surface) border-(--meeting-appbar-border) rounded-2xl
+                     shadow-(--meeting-modal-shadow)`
                 )}
                 onEscapeKeyDown={dismissible ? undefined : (e) => { e.preventDefault(); }}
                 onPointerDownOutside={dismissible ? undefined : (e) => { e.preventDefault(); }}
@@ -52,11 +52,11 @@ export function SimpleModal({ icon, titleKey, descriptionKey, onClose, buttonKey
                         {icon}
                     </div>
 
-                    <DialogTitle className="text-xl font-semibold text-white mb-3 tracking-normal">
+                    <DialogTitle className="text-xl font-semibold text-(--meeting-text-strong) mb-3 tracking-normal">
                         {t(titleKey)}
                     </DialogTitle>
 
-                    <DialogDescription className="text-sm text-gray-400 leading-relaxed max-w-[340px]">
+                    <DialogDescription className="text-sm text-(--meeting-text-secondary) leading-relaxed max-w-[340px]">
                         {t(descriptionKey)}
                     </DialogDescription>
                 </div>
@@ -70,11 +70,10 @@ export function SimpleModal({ icon, titleKey, descriptionKey, onClose, buttonKey
                     </MeetingButton>
                 </div>
 
-                {/* Close 'X' button if dismissible */}
                 {dismissible && (
-                    <DialogClose className="absolute right-4 top-4 p-2 rounded-full hover:bg-white/10 transition-colors focus:outline-none disabled:pointer-events-none outline-none text-white/70 hover:text-white">
+                    <DialogClose className="absolute right-4 top-4 p-2 rounded-full hover:bg-(--meeting-hover) transition-colors focus:outline-none disabled:pointer-events-none outline-none text-(--meeting-text-secondary) hover:text-(--meeting-text-strong)">
                         <X className="h-5 w-5" />
-                        <span className="sr-only">Close</span>
+                        <span className="sr-only">{t("actions.close", { ns: baseNamespace })}</span>
                     </DialogClose>
                 )}
             </DialogContent>

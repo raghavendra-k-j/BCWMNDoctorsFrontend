@@ -20,9 +20,9 @@ export function CallRoomAppBar({ className }: { className?: string }) {
 
     return (
         <header className={cn(
-            `call-room-appbar-bg 
+            `meeting-appbar-bg 
             flex items-center justify-between shrink-0 gap-6
-            border-b border-(--call-room-appbar-border)
+            border-b border-(--meeting-appbar-border)
             px-4 @sm:px-6 py-2 h-14`,
             isInAppMode && "floating-window-drag-handle cursor-move",
             className
@@ -36,13 +36,13 @@ export function CallRoomAppBar({ className }: { className?: string }) {
                     whiteLogo={false}
                 />
 
-                <div className="hidden md:block h-10 w-px bg-(--call-room-appbar-border)" />
+                <div className="hidden @md:block h-10 w-px bg-(--meeting-appbar-border)" />
 
-                <div className="hidden md:flex flex-col gap-1">
-                    <div className="text-xs uppercase tracking-wider call-room-text-secondary font-semibold">
-                        {t("appt_id_label")}
+                <div className="hidden @md:flex flex-col gap-1">
+                    <div className="text-xs uppercase tracking-wider text-(--meeting-text-secondary) font-semibold">
+                        {t("labels.apptId")}
                     </div>
-                    <div className="text-sm font-bold call-room-text-default leading-none font-mono">
+                    <div className="text-sm font-bold text-(--meeting-text-default) leading-none font-mono">
                         {formatApptId(meetingDetails.apptId)}
                     </div>
                 </div>
@@ -53,7 +53,7 @@ export function CallRoomAppBar({ className }: { className?: string }) {
                 <Observer>
                     {() => (<MeetingAction
                         icon={Info}
-                        label={t("meeting_info")}
+                        label={t("labels.meetingInfo")}
                         onClick={() => callRoomStore.togglePanel(OpenedCallPanel.INFO)}
                         size="sm"
                         variant={callRoomStore.openedPanel === OpenedCallPanel.INFO ? "default-active" : "default"}
@@ -126,7 +126,7 @@ function MeetingTimer() {
                     </div>
                 );
 
-                const tooltipText = t('timer_tooltip');
+                const tooltipText = t('labels.timerTooltip');
 
                 return (
                     <TooltipView

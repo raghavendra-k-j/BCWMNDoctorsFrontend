@@ -21,9 +21,9 @@ export function CameraAndMicPermissionModal({ onClose, onClickAllow, onClickOpen
             />
         </div>
     );
-    const titleKey = isPermanentlyDenied ? "media_permission_modal_blocked_title" : "media_permission_modal_title";
-    const descriptionKey = isPermanentlyDenied ? "media_permission_modal_blocked_description" : "media_permission_modal_description";
-    const buttonKey = isPermanentlyDenied ? "media_permission_modal_btn_open_browser_settings" : "media_permission_modal_btn_allow";
+    const titleKey = isPermanentlyDenied ? "modals.mediaPermission.blockedTitle" : "modals.mediaPermission.title";
+    const descriptionKey = isPermanentlyDenied ? "modals.mediaPermission.blockedDescription" : "modals.mediaPermission.description";
+    const buttonKey = isPermanentlyDenied ? "modals.mediaPermission.openSettingsBtn" : "modals.mediaPermission.allowBtn";
     const buttonAction = isPermanentlyDenied ? onClickOpenBrowserSettings : onClickAllow;
     return (
         <SimpleModal
@@ -63,18 +63,18 @@ export function SingleMediaPermissionDeniedModal({
     );
 
     const titleKey = isMic
-        ? "media_permission_modal_mic_blocked_title"
-        : "media_permission_modal_camera_blocked_title";
+        ? "modals.micPermission.blockedTitle"
+        : "modals.cameraPermission.blockedTitle";
 
     const descriptionKey = isMic
-        ? "media_permission_modal_mic_blocked_description"
-        : "media_permission_modal_camera_blocked_description";
+        ? "modals.micPermission.blockedDescription"
+        : "modals.cameraPermission.blockedDescription";
 
     return (
         <SimpleModal
             titleKey={titleKey}
             descriptionKey={descriptionKey}
-            buttonKey="media_permission_modal_btn_open_browser_settings"
+            buttonKey="modals.mediaPermission.openSettingsBtn"
             icon={icon}
             onClose={onClose}
             buttonAction={buttonAction}

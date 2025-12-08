@@ -58,8 +58,8 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                     <div
                         className={cn(
                             "relative w-full h-full",
-                            "rounded-[var(--call-room-tile-radius)] lg:rounded-[var(--call-room-tile-radius-lg)]",
-                            isActiveSpeaker && !isInFailover && "active-speaker-highlight",
+                            "rounded-[var(--meeting-room-tile-radius)] @lg:rounded-[var(--meeting-room-tile-radius-lg)]",
+                            isActiveSpeaker && !isInFailover && "meeting-room-active-speaker-highlight",
                             className
                         )}
                     >
@@ -94,7 +94,7 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
 
                             {isInFailover && (
                                 <div className="absolute top-1.5 left-1.5 @sm:top-2 @sm:left-2 z-30">
-                                    <span className="bg-[var(--call-room-badge-bg)] backdrop-blur-md text-amber-400 border border-amber-400/30 text-[10px] @sm:text-xs px-2 py-0.5 @sm:py-1 rounded-full font-medium flex items-center gap-1">
+                                    <span className="bg-[var(--meeting-room-badge-bg)] backdrop-blur-md text-amber-400 border border-amber-400/30 text-[10px] @sm:text-xs px-2 py-0.5 @sm:py-1 rounded-full font-medium flex items-center gap-1">
                                         <Loader2 className="size-2.5 @sm:size-3 animate-spin" />
                                         <span className="hidden @xs:inline">Reconnecting</span>
                                     </span>

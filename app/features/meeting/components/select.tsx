@@ -1,24 +1,24 @@
-import { cn } from "@/ui/utils/cn";
 import { usePortalContainer } from "@/ui/components/portal-provider";
+import { cn } from "@/ui/utils/cn";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
 
-export interface CallRoomSelectOption {
+export interface MeetingSelectOption {
     value: string;
     label: string;
 }
 
-export interface CallRoomSelectProps {
+export interface MeetingSelectProps {
     value: string | null;
     onValueChange: (value: string) => void;
-    options: CallRoomSelectOption[];
+    options: MeetingSelectOption[];
     placeholder?: string;
     disabled?: boolean;
     disabledMessage?: string;
     className?: string;
 }
 
-export function CallRoomSelect({
+export function MeetingSelect({
     value,
     onValueChange,
     options,
@@ -26,7 +26,7 @@ export function CallRoomSelect({
     disabled = false,
     disabledMessage = "Not available",
     className
-}: CallRoomSelectProps) {
+}: MeetingSelectProps) {
     const selectedLabel = options.find(o => o.value === value)?.label || placeholder;
     const portalContainer = usePortalContainer();
 
@@ -35,10 +35,10 @@ export function CallRoomSelect({
             <div className={cn(
                 `flex w-full items-center justify-between
                 rounded-lg
-                border border-(--call-room-panel-border-default)
-                bg-(--call-room-panel-surface-bg)
+                border border-(--meeting-panel-border-default)
+                bg-(--meeting-panel-surface-bg)
                 px-3 py-2.5
-                text-sm text-(--call-room-panel-text-secondary)
+                text-sm text-(--meeting-panel-text-secondary)
                 opacity-60 cursor-not-allowed`,
                 className
             )}>
@@ -54,12 +54,12 @@ export function CallRoomSelect({
                 className={cn(
                     `flex w-full items-center justify-between
                     rounded-lg
-                    border border-(--call-room-panel-border-default)
-                    bg-(--call-room-panel-surface-bg)
+                    border border-(--meeting-panel-border-default)
+                    bg-(--meeting-panel-surface-bg)
                     px-3 py-2.5
-                    text-sm text-(--call-room-panel-text-default)
+                    text-sm text-(--meeting-panel-text-default)
                     transition-all duration-150
-                    hover:border-(--call-room-panel-border-strong)
+                    hover:border-(--meeting-panel-border-strong)
                     focus:outline-none focus:ring-2 focus:ring-primary-500/50
                     cursor-pointer`,
                     className
@@ -76,8 +76,8 @@ export function CallRoomSelect({
                     className={cn(
                         `relative z-100 max-h-60 overflow-hidden
                         rounded-xl
-                        border border-(--call-room-panel-border-strong)
-                        bg-(--call-room-panel-bg)
+                        border border-(--meeting-panel-border-strong)
+                        bg-(--meeting-panel-bg)
                         shadow-xl
                         data-[state=open]:animate-in data-[state=closed]:animate-out
                         data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0
@@ -98,10 +98,10 @@ export function CallRoomSelect({
                                     `relative flex w-full items-center
                                     rounded-lg
                                     py-2 pl-8 pr-3
-                                    text-sm text-(--call-room-panel-text-default)
+                                    text-sm text-(--meeting-panel-text-default)
                                     cursor-pointer select-none outline-none
                                     transition-colors duration-100
-                                    focus:bg-(--call-room-panel-hover)
+                                    focus:bg-(--meeting-panel-hover)
                                     data-[state=checked]:bg-primary-500/10 data-[state=checked]:text-primary-300`
                                 )}
                             >

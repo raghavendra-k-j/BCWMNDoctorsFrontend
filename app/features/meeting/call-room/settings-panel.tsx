@@ -1,10 +1,10 @@
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
-import { AlertCircle, Camera, Mic, Square, Volume2 } from "lucide-react";
+import { AlertCircle, Square, Volume2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import type { ReactNode } from "react";
 import { MeetingButton } from "../components/button";
-import { CallRoomSelect } from "../components/call-room-select";
+import { MeetingSelect } from "../components/select";
 import { useMeetingZone } from "../zone-store";
 import { OpenedCallPanel } from "./models";
 import {
@@ -32,80 +32,75 @@ export function SettingsPanel() {
 
     return (
         <CallRoomPanel>
-            {/* Header */}
             <CallRoomPanelHeader>
                 <CallRoomPanelHeaderTitle>
-                    {t("settings_panel_title")}
+                    {t("settings.title")}
                 </CallRoomPanelHeaderTitle>
                 <CallRoomPanelCloseButton
                     onClose={() => callRoomStore.togglePanel(OpenedCallPanel.SETTINGS)}
                 />
             </CallRoomPanelHeader>
 
-            {/* Settings Content */}
             <CallRoomPanelBody className="flex flex-col gap-5 p-4">
 
                 {/* Camera Settings */}
                 <Observer>
                     {() => (
                         <DeviceSection
-                            icon={<Camera className="size-4" />}
-                            title={t("settings_camera_title")}
+                            title={t("settings.camera.label")}
                             permissionState={meetingZone.cameraPermissionState}
                             onPermissionBadgeClick={() => meetingZone.showPermissionModal("camera_denied")}
                             t={t}
                         >
-                            <CallRoomSelect
+                            <MeetingSelect
                                 value={meetingZone._selectedCameraId}
-                                onValueChange={(deviceId) => meetingZone.setSelectedCamera(deviceId)}
+                                onValueChange={(deviceId: string) => meetingZone.setSelectedCamera(deviceId)}
                                 options={meetingZone.cameras.map(d => ({
                                     value: d.deviceId,
                                     label: d.label || `Device (${d.deviceId.slice(0, 8)}...)`
                                 }))}
-                                placeholder={t("settings_camera_empty")}
+                                placeholder={t("settings.camera.empty")}
                                 disabled={!meetingZone.isCameraPermissionGranted}
-                                disabledMessage={t("permission_required")}
+                                disabledMessage={t("settings.permissionRequired")}
                             />
                         </DeviceSection>
                     )}
                 </Observer>
 
-                {/* Microphone */}
+                {/* Microphone Settings */}
                 <Observer>
                     {() => (
                         <DeviceSection
-                            icon={<Mic className="size-4" />}
-                            title={t("settings_microphone_title")}
+                            title={t("settings.microphone.label")}
                             permissionState={meetingZone.microphonePermissionState}
                             onPermissionBadgeClick={() => meetingZone.showPermissionModal("microphone_denied")}
                             t={t}
                         >
-                            <CallRoomSelect
+                            <MeetingSelect
                                 value={meetingZone._selectedMicrophoneId}
-                                onValueChange={(deviceId) => meetingZone.setSelectedMicrophone(deviceId)}
+                                onValueChange={(deviceId: string) => meetingZone.setSelectedMicrophone(deviceId)}
                                 options={meetingZone.microphones.map(d => ({
                                     value: d.deviceId,
                                     label: d.label || `Device (${d.deviceId.slice(0, 8)}...)`
                                 }))}
-                                placeholder={t("settings_microphone_empty")}
+                                placeholder={t("settings.microphone.empty")}
                                 disabled={!meetingZone.isMicrophonePermissionGranted}
-                                disabledMessage={t("permission_required")}
+                                disabledMessage={t("settings.permissionRequired")}
                             />
                         </DeviceSection>
                     )}
                 </Observer>
 
-                {/* Speaker */}
+                {/* Speaker Settings */}
                 <Observer>
                     {() => (
                         <DeviceSection
-                            icon={<Volume2 className="size-4" />}
-                            title={t("settings_speaker_title")}
+                            title={t("settings.speaker.label")}
                             titleTrailing={
                                 <Observer>
                                     {() => (
                                         <MeetingButton
-                                            variant={meetingZone.isTestingSpeaker ? "destructive" : "panel-secondary"}
+                                            variant={meetingZone.isTestingSpeaker ? "destructive" : "ghost"}
                                             size="sm"
                                             className="h-7 text-xs px-2.5 gap-1.5"
                                             onClick={() => meetingZone.testSpeaker()}
@@ -115,21 +110,23 @@ export function SettingsPanel() {
                                             ) : (
                                                 <Volume2 className="size-3.5" />
                                             )}
-                                            {meetingZone.isTestingSpeaker ? t("action_stop") : t("test_speaker_btn")}
+                                            {meetingZone.isTestingSpeaker 
+                                                ? t("settings.speaker.stop") 
+                                                : t("settings.speaker.test")}
                                         </MeetingButton>
                                     )}
                                 </Observer>
                             }
                             t={t}
                         >
-                            <CallRoomSelect
+                            <MeetingSelect
                                 value={meetingZone._selectedSpeakerId}
-                                onValueChange={(deviceId) => meetingZone.setSelectedSpeaker(deviceId)}
+                                onValueChange={(deviceId: string) => meetingZone.setSelectedSpeaker(deviceId)}
                                 options={meetingZone.speakers.map(d => ({
                                     value: d.deviceId,
                                     label: d.label || `Device (${d.deviceId.slice(0, 8)}...)`
                                 }))}
-                                placeholder={t("settings_speaker_empty")}
+                                placeholder={t("settings.speaker.empty")}
                             />
                         </DeviceSection>
                     )}
@@ -151,7 +148,7 @@ function PermissionBadge({
     if (!state) return null;
 
     if (state === "granted") {
-        return null; // Don't show badge if granted
+        return null;
     }
 
     if (state === "denied") {
@@ -166,7 +163,7 @@ function PermissionBadge({
                 )}
             >
                 <AlertCircle className="size-3" />
-                {t("permission_denied")}
+                {t("settings.permissionDenied")}
             </button>
         );
     }
@@ -196,11 +193,11 @@ function DeviceSection({
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     {icon && (
-                        <span className="text-(--call-room-panel-text-secondary)">
+                        <span className="text-(--meeting-panel-text-secondary)">
                             {icon}
                         </span>
                     )}
-                    <span className="text-sm font-medium text-(--call-room-panel-text-default)">
+                    <span className="text-sm font-medium text-(--meeting-panel-text-default)">
                         {title}
                     </span>
                     {permissionState && (

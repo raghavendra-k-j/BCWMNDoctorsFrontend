@@ -1,3 +1,4 @@
+export const baseNamespace = 'base';
 export const commonNamespace = 'common';
 export const staffMgmtNamespace = 'staffmgmt';
 export const adminNamespace = 'admin';
@@ -16,4 +17,5 @@ export const medicalHistoryNamespace = 'medicalhistory';
 export const obstetricHistoryNamespace = 'obstetrichistory';
 export const staffManagementNamespace = 'staff-mgmt';
 export const globalNamespace = 'global';
+export const meetingNamespaceOld = 'meeting-old';
 export const meetingNamespace = 'meeting';

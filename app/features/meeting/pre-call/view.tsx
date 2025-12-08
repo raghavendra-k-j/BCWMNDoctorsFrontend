@@ -1,4 +1,4 @@
-import { globalNamespace } from "@/i18n/namespaces";
+import { baseNamespace } from "@/i18n/namespaces";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
@@ -17,19 +17,16 @@ export function PreCallView() {
     const preCallStoreRef = useRef<PreCallStore | null>(null);
     const depsRef = useRef({ meetingStore, meetingZone });
 
-    // Detect dependency changes and dispose old store
     const hasDepsChanged =
         depsRef.current.meetingStore !== meetingStore ||
         depsRef.current.meetingZone !== meetingZone;
 
-    // Unmount old store
     if (hasDepsChanged && preCallStoreRef.current) {
         preCallStoreRef.current.unmount();
         preCallStoreRef.current = null;
         depsRef.current = { meetingStore, meetingZone };
     }
 
-    // Create store once - persists across strict mode remounts
     if (!preCallStoreRef.current) {
         preCallStoreRef.current = new PreCallStore({
             meetingStore,
@@ -39,7 +36,6 @@ export function PreCallView() {
     const preCallStore = preCallStoreRef.current;
     const t = preCallStore.t;
 
-    // Handle mount/unmount lifecycle
     useEffect(() => {
         preCallStore.mount();
         return () => {
@@ -51,7 +47,6 @@ export function PreCallView() {
         <PreCallContext.Provider value={preCallStore}>
             <MeetingPageRoot>
 
-                {/* AppBar */}
                 <MeetingBaseAppBar
                     leading={
                         <Observer>
@@ -61,7 +56,7 @@ export function PreCallView() {
                                         variant={"ghost"}
                                         onClick={() => preCallStore.goToAppointmentDetails()}>
                                         <ArrowLeft className="size-5" />
-                                        {t("btn_back", { ns: globalNamespace })}
+                                        {t("actions.back", { ns: baseNamespace })}
                                     </MeetingButton>
                                 ) : (
                                     <MeetingAppBarLogo />
@@ -71,7 +66,6 @@ export function PreCallView() {
                     }
                 />
 
-                {/* Main Content */}
                 <Observer>
                     {() => {
                         switch (preCallStore.currentPhase) {

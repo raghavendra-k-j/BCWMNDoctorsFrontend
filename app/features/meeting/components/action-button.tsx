@@ -10,10 +10,10 @@ export const meetingActionButtonVariants = cva(
     {
         variants: {
             variant: {
-                "default": "bg-[var(--meeting-action-btn-bg)] text-[var(--meeting-action-btn-text)] border-[var(--meeting-action-btn-border)] hover:bg-[var(--meeting-action-btn-bg-hover)] focus:ring-[var(--meeting-action-btn-focus-ring-color)]",
-                "default-active": "bg-[var(--meeting-action-btn-active-bg)] text-[var(--meeting-action-btn-active-text)] border-[var(--meeting-action-btn-active-border)] hover:bg-[var(--meeting-action-btn-active-bg-hover)] focus:ring-[var(--meeting-action-btn-focus-ring-color)]",
-                "destructive-soft": "bg-[var(--meeting-action-btn-destructive-soft-bg)] text-[var(--meeting-action-btn-destructive-soft-text)] border-[var(--meeting-action-btn-destructive-soft-border)] hover:bg-[var(--meeting-action-btn-destructive-soft-bg-hover)] focus:ring-[var(--meeting-action-btn-destructive-bg)]",
-                "destructive": "bg-[var(--meeting-action-btn-destructive-bg)] text-[var(--meeting-action-btn-destructive-text)] border-[var(--meeting-action-btn-destructive-border)] hover:bg-[var(--meeting-action-btn-destructive-bg-hover)] focus:ring-[var(--meeting-action-btn-destructive-bg)]"
+                "default": "bg-(--meeting-action-btn-bg) text-(--meeting-action-btn-text) border-(--meeting-action-btn-border) hover:bg-(--meeting-action-btn-bg-hover) focus:ring-(--meeting-action-btn-focus-ring-color)",
+                "default-active": "bg-(--meeting-action-btn-active-bg) text-(--meeting-action-btn-active-text) border-(--meeting-action-btn-active-border) hover:bg-(--meeting-action-btn-active-bg-hover) focus:ring-(--meeting-action-btn-focus-ring-color)",
+                "destructive-soft": "bg-(--meeting-action-btn-destructive-soft-bg) text-(--meeting-action-btn-destructive-soft-text) border-(--meeting-action-btn-destructive-soft-border) hover:bg-(--meeting-action-btn-destructive-soft-bg-hover) focus:ring-(--meeting-action-btn-destructive-bg)",
+                "destructive": "bg-(--meeting-action-btn-destructive-bg) text-(--meeting-action-btn-destructive-text) border-(--meeting-action-btn-destructive-border) hover:bg-(--meeting-action-btn-destructive-bg-hover) focus:ring-(--meeting-action-btn-destructive-bg)"
             },
             size: {
                 "default": "size-10 @sm:size-12",

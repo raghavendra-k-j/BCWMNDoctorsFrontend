@@ -13,7 +13,7 @@ export function SurfaceContainerTile({
 }) {
     return (
         <div className={cn(
-            "flex flex-col sm:flex-row sm:items-center gap-3 px-3 py-3 sm:py-2.5 rounded-xl",
+            "flex flex-col flex-row items-center gap-3 px-3 py-2.5 rounded-xl",
             "bg-(--meeting-surface-secondary)",
             className
         )}>
@@ -77,7 +77,7 @@ export function SurfaceTileLabel({
 }) {
     return (
         <span className={cn(
-            "text-xs text-[var(--meeting-text-secondary)] uppercase tracking-wider",
+            "text-xs text-(--meeting-text-secondary) uppercase tracking-wider",
             className
         )}>
             {children}
@@ -95,7 +95,7 @@ export function SurfaceTileValue({
 }) {
     return (
         <span className={cn(
-            "font-bold text-[var(--meeting-text-default)] truncate",
+            "font-bold text-(--meeting-text-default) truncate",
             className
         )}>
             {children}
@@ -132,7 +132,7 @@ export function SurfacePanelHeader({
 }) {
     return (
         <div className={cn(
-            "flex items-center justify-between px-6 py-3 border-b border-(--meeting-border-strong)",
+            "flex items-center justify-between gap-2 px-6 py-3 border-b border-(--meeting-border-strong)",
             className
         )}>
             {children}
@@ -149,7 +149,7 @@ export function SurfacePanelTile({
 }) {
     return (
         <h2 className={cn(
-            "text-lg font-bold text-[var(--meeting-text-strong)]",
+            "text-lg font-bold text-(--meeting-text-strong) whitespace-nowrap shrink-0",
             className
         )}>
             {children}

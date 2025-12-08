@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 export function CallRoomPanel({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
-        <div className={cn("bg-(--call-room-panel-bg) flex flex-col h-full shadow-2xl backdrop-blur-2xl overflow-hidden border border-(--call-room-panel-border-strong) rounded-(--call-room-panel-radius)", className)}>
+        <div className={cn("bg-(--meeting-panel-bg) flex flex-col h-full shadow-2xl backdrop-blur-2xl overflow-hidden border border-(--meeting-panel-border-strong) rounded-(--meeting-panel-radius)", className)}>
             {children}
         </div>
     );
@@ -15,7 +15,7 @@ export function CallRoomPanelHeader({ children, className }: { children: React.R
     return (
         <div className={cn(
             "px-4 py-3 flex items-center justify-between shrink-0",
-            "border-b border-(--call-room-panel-border-default)",
+            "border-b border-(--meeting-panel-border-default)",
             className
         )}>
             {children}
@@ -28,7 +28,7 @@ export function CallRoomPanelHeaderTitle({ children, className }: {
     className?: string
 }) {
     return (
-        <h2 className={cn("text-base font-semibold text-(--call-room-panel-text-strong)", className)}>
+        <h2 className={cn("text-base font-semibold text-(--meeting-panel-text-strong)", className)}>
             {children}
         </h2>
     );
@@ -40,8 +40,8 @@ export function CallRoomPanelCloseButton({ onClose, className, label = "Close" }
             trigger={
                 <button
                     className={cn(
-                        "p-1.5 rounded-full text-(--call-room-panel-text-secondary)",
-                        "hover:bg-(--call-room-panel-hover) hover:text-(--call-room-panel-text-default)",
+                        "p-1.5 rounded-full text-(--meeting-panel-text-secondary)",
+                        "hover:bg-(--meeting-panel-hover) hover:text-(--meeting-panel-text-default)",
                         "transition-colors duration-150 cursor-pointer",
                         className
                     )}
@@ -61,7 +61,7 @@ export function CallRoomPanelBody({ children, className }: { children: React.Rea
     return (
         <div className={cn(
             "flex-1 overflow-y-auto px-4 py-4",
-            "call-room-scrollbar",
+            "meeting-scrollbar",
             className
         )}>
             {children}

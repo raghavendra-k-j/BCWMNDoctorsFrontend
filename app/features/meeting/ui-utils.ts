@@ -3,13 +3,13 @@ import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 export function getBadgeKeyForRole(role: AttendeeRole): string {
     switch (role) {
         case AttendeeRole.DOCTOR:
-            return "attendee_role_doctor";
+            return "roles.doctor";
         case AttendeeRole.PATIENT:
-            return "attendee_role_patient";
+            return "roles.patient";
         case AttendeeRole.CO_HOST:
-            return "attendee_role_co_host";
+            return "roles.coHost";
         case AttendeeRole.CO_PARTICIPANT:
-            return "attendee_role_co_participant";
+            return "roles.coParticipant";
         default:
             throw new Error("Invalid attendee role");
     }
@@ -30,16 +30,75 @@ export const formatApptDateTime = (date: Date) => {
     return { formattedDate, formattedTime };
 };
 
+export const formatApptTime = (date: Date) => {
+    return new Intl.DateTimeFormat("en-US", {
+        hour: "numeric",
+        minute: "numeric",
+        hour12: true
+    }).format(date);
+};
+
+export const formatDuration = (startDate: Date, endDate: Date) => {
+    const diffMs = endDate.getTime() - startDate.getTime();
+    const diffMins = Math.round(diffMs / (1000 * 60));
+    const hours = Math.floor(diffMins / 60);
+    const mins = diffMins % 60;
+    
+    if (hours > 0 && mins > 0) {
+        return `${hours}h ${mins}m`;
+    } else if (hours > 0) {
+        return `${hours}h`;
+    } else {
+        return `${mins}m`;
+    }
+};
+
+/**
+ * Format schedule for host/co-host view.
+ * Shows date on one line, time range with duration on another.
+ * Example: 
+ *   Date: "Sat, Dec 7, 2024"
+ *   Time: "10:00 AM - 10:30 AM (30m)"
+ */
+export const formatScheduleForHost = (startDate: Date, endDate: Date) => {
+    const { formattedDate } = formatApptDateTime(startDate);
+    const startTime = formatApptTime(startDate);
+    const endTime = formatApptTime(endDate);
+    const duration = formatDuration(startDate, endDate);
+    
+    return {
+        dateText: formattedDate,
+        timeText: `${startTime} - ${endTime} (${duration})`
+    };
+};
+
+/**
+ * Format schedule for patient/co-participant view.
+ * Shows date on one line, start time on another (no end time or duration).
+ * Example:
+ *   Date: "Sat, Dec 7, 2024"
+ *   Time: "10:00 AM"
+ */
+export const formatScheduleForParticipant = (startDate: Date) => {
+    const { formattedDate } = formatApptDateTime(startDate);
+    const startTime = formatApptTime(startDate);
+    
+    return {
+        dateText: formattedDate,
+        timeText: startTime
+    };
+};
+
 export function validateGuestName(name: string): string | null {
     const trimmedName = name.trim();
     if (trimmedName.length === 0) {
-        return "guest_name_error_empty";
+        return "guestName.errors.empty";
     }
     if (trimmedName.length < 2) {
-        return "guest_name_error_too_short";
+        return "guestName.errors.tooShort";
     }
     if (trimmedName.length > 50) {
-        return "guest_name_error_too_long";
+        return "guestName.errors.tooLong";
     }
     return null;
 }

@@ -1,10 +1,11 @@
-import { CheckCircle2, Home, Video, VideoOff } from "lucide-react";
+import { meetingNamespace } from "@/i18n/namespaces";
+import { CheckCircle2, Home, Video, VideoOff, X } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { MeetingButton } from "../components/button";
-import { MeetingPageAppBar, MeetingPageRoot, MeetingScrollablePageContent } from "../components/page-components";
+import { MeetingAppBarLogo, MeetingBaseAppBar, MeetingPageContent, MeetingPageRoot } from "../components/page-components";
 import { useMeetingStore } from "../context";
-import { CallPhase } from "../models";
+import { CallPhase, MeetingViewMode } from "../models";
 import { useMeetingZone } from "../zone-store";
 import { PostCallContext, PostCallStore } from "./store";
 
@@ -18,67 +19,71 @@ export function PostCallView() {
     return (
         <PostCallContext.Provider value={postCallStore}>
             <MeetingPageRoot>
-                <MeetingPageAppBar />
-                <MeetingScrollablePageContent className="flex flex-col">
-                    <PostCallMessage />
-                </MeetingScrollablePageContent>
+                <MeetingBaseAppBar leading={<MeetingAppBarLogo />} />
+                <MeetingPageContent scrollable className="px-4 sm:px-6 py-6 sm:py-8">
+                    <PostCallCard />
+                </MeetingPageContent>
             </MeetingPageRoot>
         </PostCallContext.Provider>
     );
 }
 
-function PostCallMessage() {
-    const { t } = useTranslation("meeting");
+function PostCallCard() {
+    const { t } = useTranslation(meetingNamespace);
     const meetingStore = useMeetingStore();
     const meetingZone = useMeetingZone();
     const { apptStatus } = meetingStore.meetingDetails;
 
     const isCompleted = apptStatus.isCompleted;
+    const isInAppMode = meetingStore.viewMode === MeetingViewMode.IN_APP;
 
     const handleRejoin = () => {
-        // Go back to pre-call phase to rejoin
         meetingZone.callPhase = CallPhase.PRE_CALL;
     };
 
     const handleBackToHome = () => {
-        // Navigate to home/root
         window.location.href = "/";
     };
 
+    const handleClose = () => {
+        // Close the in-app meeting window by dispatching a custom event
+        window.dispatchEvent(new CustomEvent('meeting:close'));
+    };
+
     return (
-        <div className="flex flex-col justify-center items-center my-auto mx-auto px-4 sm:px-6 py-6 lg:py-16">
-            {/* Clean card matching pre-call style */}
-            <div className="bg-surface rounded-2xl border border-default shadow lg:shadow-lg overflow-hidden max-w-sm w-full">
-                {/* Icon Section */}
+        <div className="mx-auto w-full max-w-md">
+            <div className="rounded-2xl overflow-hidden bg-(--meeting-surface) border border-(--meeting-border-strong)">
+                
+                {/* Status Icon Section */}
                 <div className="flex flex-col items-center pt-10 pb-6 px-6">
                     {isCompleted ? (
-                        <div className="size-16 rounded-full border-2 border-success-200 bg-success-50 flex items-center justify-center">
-                            <CheckCircle2 className="size-8 text-success-600" />
+                        <div className="size-20 rounded-full bg-emerald-500/20 border-2 border-emerald-500/20 flex items-center justify-center">
+                            <CheckCircle2 className="size-10 text-emerald-400" />
                         </div>
                     ) : (
-                        <div className="size-16 rounded-full border-2 border-primary-200 bg-primary-50 flex items-center justify-center">
-                            <VideoOff className="size-8 text-primary-600" />
+                        <div className="size-20 rounded-full bg-red-500/20 border-2 border-red-500/20 flex items-center justify-center">
+                            <VideoOff className="size-10 text-red-400" />
                         </div>
                     )}
                 </div>
 
                 {/* Content Section */}
-                <div className="flex flex-col items-center px-6 pb-6 gap-2">
-                    <h1 className="text-xl font-bold text-default text-center">
+                <div className="flex flex-col items-center px-6 pb-8 gap-3">
+                    <h1 className="text-2xl font-bold text-(--meeting-text-strong) text-center">
                         {isCompleted
-                            ? t("post_call_completed_title")
-                            : t("post_call_session_ended_title")}
+                            ? t("postCall.completed.title")
+                            : t("postCall.ended.title")}
                     </h1>
-                    <p className="text-sm text-secondary text-center leading-relaxed">
+                    <p className="text-sm text-(--meeting-text-secondary) text-center leading-relaxed max-w-xs">
                         {isCompleted
-                            ? t("post_call_completed_description")
-                            : t("post_call_session_ended_description")}
+                            ? t("postCall.completed.description")
+                            : t("postCall.ended.description")}
                     </p>
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex flex-col gap-3 px-6 pb-8 border-t border-default pt-6">
-                    {/* Rejoin button - only shown when session is not completed */}
+                <div className="flex flex-col gap-3 px-6 pb-8 border-t border-(--meeting-border-default) pt-6">
+                    {/* Rejoin button - only when session is not completed */}
                     {!isCompleted && (
                         <MeetingButton
                             onClick={handleRejoin}
@@ -86,20 +91,31 @@ function PostCallMessage() {
                             className="w-full font-bold"
                         >
                             <Video className="size-5" />
-                            {t("post_call_rejoin_btn")}
+                            {t("postCall.actions.rejoin")}
                         </MeetingButton>
                     )}
 
-                    {/* Back to Home button */}
-                    <MeetingButton
-                        onClick={handleBackToHome}
-                        variant={isCompleted ? "default" : "outline"}
-                        size="lg"
-                        className="w-full"
-                    >
-                        <Home className="size-5" />
-                        {t("post_call_back_to_home_btn")}
-                    </MeetingButton>
+                    {/* In-App Mode: Show Close button */}
+                    {isInAppMode ? (
+                        <MeetingButton
+                            onClick={handleClose}
+                            variant="secondary"
+                            size="lg"
+                            className="w-full"
+                        >
+                            {t("postCall.actions.close")}
+                        </MeetingButton>
+                    ) : (
+                        /* Page Mode: Show Back to Home button */
+                        <MeetingButton
+                            onClick={handleBackToHome}
+                            variant="secondary"
+                            size="lg"
+                            className="w-full"
+                        >
+                            {t("postCall.actions.backToHome")}
+                        </MeetingButton>
+                    )}
                 </div>
             </div>
         </div>

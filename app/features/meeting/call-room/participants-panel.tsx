@@ -23,7 +23,9 @@ import { type CallRoomStore, useCallRoomStore } from "./store";
  * - Lists all connected participants
  * - Shows current user with a badge
  * - Displays media status (mic/video) for each participant
- * - Provides context menu with actions (Pin/Unpin, Remove User for hosts)
+ * - Provides context menu with actions:
+ *   - Pin/Unpin (available to all participants)
+ *   - Remove participant (available only to DOCTOR role, not CO_HOST)
  */
 export function ParticipantsPanel() {
     const callRoomStore = useCallRoomStore();
@@ -35,7 +37,7 @@ export function ParticipantsPanel() {
                 <Observer>
                     {() => (
                         <CallRoomPanelHeaderTitle>
-                            {t("participants_panel_title")} ({callRoomStore.participants.length})
+                            {t("participants.title")} ({callRoomStore.participants.length})
                         </CallRoomPanelHeaderTitle>
                     )}
                 </Observer>
@@ -73,46 +75,26 @@ function ParticipantItem({
     const { t } = callRoomStore;
     const participantManageStore = callRoomStore.participantManageStore;
     const isCurrentUser = participant.id === callRoomStore.currentParticipantId;
-    const isHost = callRoomStore.isCurrentParticipantHost;
-    const isPinned = callRoomStore.spotlightStore.isUserPinned(participant.id);
-
-    const menuItems: PopoverMenuItem[] = [];
-
-    if (isHost && !isCurrentUser) {
-        menuItems.push({
-            icon: UserMinus,
-            label: t("action_remove_participant"),
-            onClick: () => participantManageStore.removeUser(participant.id),
-            variant: "destructive",
-            disabled: participantManageStore.removeUserState.get(participant.id)?.isLoading
-        });
-    }
-
-    menuItems.push({
-        icon: isPinned ? PinOff : Pin,
-        label: isPinned ? t("action_unpin") : t("action_pin"),
-        onClick: () => callRoomStore.spotlightStore.togglePinUser(participant.id)
-    });
 
     return (
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-(--call-room-panel-surface-bg)">
+        <div className="flex items-center gap-3 p-3 rounded-xl bg-(--meeting-panel-surface-bg)">
             <Avatar
                 id={participant.id.toString()}
                 name={participant.name}
                 imageUrl={serverFileUrlSafe(null)}
                 sizeClass="size-10"
-                className="rounded-(--call-room-icon-radius) shrink-0"
+                className="rounded-(--meeting-icon-radius) shrink-0"
                 textSizeClass="text-sm"
             />
 
             <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-(--call-room-panel-text-default) truncate">
+                    <span className="text-sm font-medium text-(--meeting-panel-text-default) truncate">
                         {participant.name}
                     </span>
                     {isCurrentUser && (
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider select-none bg-primary-500/20 text-primary-400 shrink-0">
-                            {t("participant_badge_you")}
+                            {t("badges.you")}
                         </span>
                     )}
                 </div>
@@ -121,21 +103,46 @@ function ParticipantItem({
 
             <div className="shrink-0">
                 <Observer>
-                    {() => (
-                        <PopoverMenu
-                            trigger={
-                                <MeetingButton
-                                    variant="panel-secondary"
-                                    size="icon-sm"
-                                    className="rounded-(--call-room-icon-radius)"
-                                    aria-label="More options"
-                                >
-                                    <MoreVertical className="size-4" />
-                                </MeetingButton>
-                            }
-                            items={menuItems}
-                        />
-                    )}
+                    {() => {
+                        const canRemove = participantManageStore.canRemoveParticipants;
+                        const isPinned = callRoomStore.spotlightStore.isUserPinned(participant.id);
+
+                        const menuItems: PopoverMenuItem[] = [];
+
+                        // Pin/Unpin action (available to all participants)
+                        menuItems.push({
+                            icon: isPinned ? PinOff : Pin,
+                            label: isPinned ? t("participants.actions.unpin") : t("participants.actions.pin"),
+                            onClick: () => callRoomStore.spotlightStore.togglePinUser(participant.id)
+                        });
+
+                        // Remove participant action (only available to DOCTOR role, not current user)
+                        if (canRemove && !isCurrentUser) {
+                            menuItems.push({
+                                icon: UserMinus,
+                                label: t("participants.actions.remove"),
+                                onClick: () => participantManageStore.removeUser(participant.id),
+                                variant: "destructive",
+                                disabled: participantManageStore.removeUserState.get(participant.id)?.isLoading
+                            });
+                        }
+
+                        return (
+                            <PopoverMenu
+                                trigger={
+                                    <MeetingButton
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        className="rounded-(--meeting-icon-radius)"
+                                        aria-label="More options"
+                                    >
+                                        <MoreVertical className="size-4" />
+                                    </MeetingButton>
+                                }
+                                items={menuItems}
+                            />
+                        );
+                    }}
                 </Observer>
             </div>
         </div>
@@ -147,13 +154,13 @@ function MediaStatus({ isMicOn, isVideoOn }: { isMicOn: boolean; isVideoOn: bool
         <div className="flex items-center gap-2 mt-1">
             <span className={cn(
                 "flex items-center gap-1 text-xs",
-                isMicOn ? "text-(--call-room-panel-text-secondary)" : "text-[#555555]"
+                isMicOn ? "text-(--meeting-panel-text-secondary)" : "text-[#555555]"
             )}>
                 {isMicOn ? <Mic className="size-4" /> : <MicOff className="size-4" />}
             </span>
             <span className={cn(
                 "flex items-center gap-1 text-xs",
-                isVideoOn ? "text-(--call-room-panel-text-secondary)" : "text-[#555555]"
+                isVideoOn ? "text-(--meeting-panel-text-secondary)" : "text-[#555555]"
             )}>
                 {isVideoOn ? <Video className="size-4" /> : <VideoOff className="size-4" />}
             </span>

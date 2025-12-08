@@ -14,6 +14,7 @@ export const MeetingConfigSchema = z.object({
     minUploadBandwidthMbps: z.number(),
     blockJoinOnLowBandwidth: z.boolean(),
     requiredDevicePermissions: z.array(DevicePermissionSchema),
+    speedTestCacheDurationMs: z.number(),
 });
 
 

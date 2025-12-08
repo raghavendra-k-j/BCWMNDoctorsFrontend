@@ -19,8 +19,8 @@ export function MeetingErrorView({ message, description, actions }: MeetingError
     return (
         <Empty>
             <EmptyHeader>
-                <EmptyMedia variant="icon" className="rounded-full bg-(--meeting-bg)">
-                    <AlertCircle className="size-10 text-destructive" />
+                <EmptyMedia variant="icon" className="rounded-full bg-(--meeting-error-bg) border border-(--meeting-error-border)">
+                    <AlertCircle className="size-10 text-(--meeting-text-error)" />
                 </EmptyMedia>
                 {message && <EmptyTitle className="font-semibold text-2xl">{message}</EmptyTitle>}
                 {description && <EmptyDescription className="text-base">{description}</EmptyDescription>}

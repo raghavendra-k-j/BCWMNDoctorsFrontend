@@ -1,4 +1,4 @@
-import { InAppMeetingLayout } from "@/features/admin/in-app-meeting/layout";
+import { InAppMeetingLayout } from "@/features/meeting/in-app";
 import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { Button } from "@/ui/components/button";

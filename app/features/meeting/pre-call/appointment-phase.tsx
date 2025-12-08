@@ -5,11 +5,12 @@ import { Badge } from "@/ui/components/badge";
 import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
 import { Input } from "@/ui/components/input/input";
 import { personNameFormatter } from "@/ui/input-formatters/identity-formatters";
+import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 import { Calendar, Hash } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { MeetingScrollablePageContent } from "../components/page-components";
+import { MeetingPageContent } from "../components/page-components";
 import type { LocalParticipant } from "../models";
-import { formatApptDateTime, getBadgeKeyForRole } from "../ui-utils";
+import { formatScheduleForHost, formatScheduleForParticipant, getBadgeKeyForRole } from "../ui-utils";
 import { JoinMeetingButton, SufaceContainerTileIcon, SurfaceContainerTile, SurfacePanel, SurfacePanelHeader, SurfacePanelTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
 import { usePreCallStore } from "./store";
 
@@ -20,13 +21,13 @@ export function AppointmentDetailsPhase() {
     const { t } = preCallStore;
     const { meetingDetails, doctorParticipant, patientParticipant, optLocalParticipant } = meetingStore;
     return (
-        <MeetingScrollablePageContent className="px-4 sm:px-6 py-6 sm:py-8">
+        <MeetingPageContent scrollable className="px-4 sm:px-6 py-6 sm:py-8">
             <SurfacePanel className="mx-auto w-full max-w-lg">
 
                 {/* Header */}
                 <SurfacePanelHeader>
                     <SurfacePanelTile>
-                        {t("meeting_details_panel_title")}
+                        {t("labels.meetingDetails")}
                     </SurfacePanelTile>
                 </SurfacePanelHeader>
 
@@ -37,7 +38,7 @@ export function AppointmentDetailsPhase() {
                     <SurfaceContainerTile>
                         <SufaceContainerTileIcon icon={Hash} />
                         <SurfaceTileContent>
-                            <SurfaceTileLabel>{t("appt_id_label")}</SurfaceTileLabel>
+                            <SurfaceTileLabel>{t("labels.apptId")}</SurfaceTileLabel>
                             <SurfaceTileValue className="font-mono">
                                 {formatApptId(meetingDetails.apptId)}
                             </SurfaceTileValue>
@@ -49,18 +50,18 @@ export function AppointmentDetailsPhase() {
 
                     {/* Doctor */}
                     <ParticipantTile
-                        label={t("attendee_role_doctor")}
+                        label={t("roles.doctor")}
                         participant={doctorParticipant}
                         isYou={optLocalParticipant?.id === doctorParticipant.id}
-                        youLabel={t("participant_badge_you")}
+                        youLabel={t("badges.you")}
                     />
 
                     {/* Patient */}
                     <ParticipantTile
-                        label={t("attendee_role_patient")}
+                        label={t("roles.patient")}
                         participant={patientParticipant}
                         isYou={optLocalParticipant?.id === patientParticipant.id}
-                        youLabel={t("participant_badge_you")}
+                        youLabel={t("badges.you")}
                     />
 
                     {/* Guest Name Input (if no local participant) */}
@@ -73,10 +74,10 @@ export function AppointmentDetailsPhase() {
                         {() => {
                             let buttonLabel: string;
                             if (preCallStore.isMeetingTime) {
-                                buttonLabel = t("join_meeting_btn");
+                                buttonLabel = t("actions.joinMeeting");
                             }
                             else {
-                                buttonLabel = t("get_ready_btn");
+                                buttonLabel = t("actions.getReady");
                             }
                             return (
                                 <JoinMeetingButton
@@ -89,7 +90,7 @@ export function AppointmentDetailsPhase() {
                     </Observer>
                 </div>
             </SurfacePanel>
-        </MeetingScrollablePageContent>
+        </MeetingPageContent>
     );
 }
 //#endregion
@@ -100,8 +101,19 @@ function AppointmentScheduleTile() {
     const preCallStore = usePreCallStore();
     const meetingStore = preCallStore.meetingStore;
     const { t } = preCallStore;
-    const startsAt = meetingStore.meetingDetails.startsAt;
-    const { formattedDate, formattedTime } = formatApptDateTime(startsAt);
+    const { startsAt, endsAt } = meetingStore.meetingDetails;
+    
+    // Check if local participant is host or co-host
+    const localParticipant = meetingStore.optLocalParticipant;
+    const isHostOrCoHost = localParticipant && (
+        localParticipant.role === AttendeeRole.DOCTOR || 
+        localParticipant.role === AttendeeRole.CO_HOST
+    );
+
+    // Get formatted schedule based on role
+    const { dateText, timeText } = isHostOrCoHost 
+        ? formatScheduleForHost(startsAt, endsAt)
+        : formatScheduleForParticipant(startsAt);
 
     return (
         <Observer>
@@ -148,8 +160,9 @@ function AppointmentScheduleTile() {
                             iconTextClassName={iconColorClass}
                         />
                         <SurfaceTileContent>
-                            <SurfaceTileLabel>{t("appt_schedule_label")}</SurfaceTileLabel>
-                            <SurfaceTileValue>{formattedDate}, {formattedTime}</SurfaceTileValue>
+                            <SurfaceTileLabel>{t("labels.schedule")}</SurfaceTileLabel>
+                            <SurfaceTileValue>{dateText}</SurfaceTileValue>
+                            <SurfaceTileValue>{timeText}</SurfaceTileValue>
                             <span className={`text-sm font-medium ${countdownColorClass}`}>
                                 {countdownText}
                             </span>
@@ -170,14 +183,14 @@ function buildCountdownText({ days, hours, minutes, seconds, isPast, isEnded, t 
     isEnded: boolean;
     t: (key: string, options?: Record<string, unknown>) => string;
 }): string {
-    if (isEnded) return t("countdown_ended");
-    if (isPast) return t("countdown_in_progress");
+    if (isEnded) return t("countdown.ended");
+    if (isPast) return t("countdown.inProgress");
     const parts: string[] = [];
-    if (days > 0) parts.push(t("countdown_days_plural", { count: days }));
-    if (hours > 0) parts.push(t("countdown_hours_plural", { count: hours }));
-    if (minutes > 0) parts.push(t("countdown_minutes_plural", { count: minutes }));
-    parts.push(t("countdown_seconds_plural", { count: seconds }));
-    return `${t("countdown_starts_in")} ${parts.join(" ")}`;
+    if (days > 0) parts.push(t("countdown.days", { count: days }));
+    if (hours > 0) parts.push(t("countdown.hours", { count: hours }));
+    if (minutes > 0) parts.push(t("countdown.minutes", { count: minutes }));
+    parts.push(t("countdown.seconds", { count: seconds }));
+    return `${t("countdown.startsIn")} ${parts.join(" ")}`;
 }
 //#endregion
 
@@ -227,7 +240,7 @@ function GuestNameInput() {
                             htmlFor="guest-name-input"
                             className="text-xs uppercase tracking-wider"
                         >
-                            {t("guest_name_label")}
+                            {t("guestName.label")}
                             <FieldReqMark />
                             <Badge className="ml-2 bg-primary-500/20 text-primary-400 border-primary-500/20">{t(getBadgeKeyForRole(meetingStore.meetingDetails.attendeeRole))}</Badge>
                         </FieldLabel>
@@ -235,7 +248,7 @@ function GuestNameInput() {
                             id="guest-name-input"
                             type="text"
                             inputFormatters={[personNameFormatter()]}
-                            placeholder={t("guest_name_placeholder")}
+                            placeholder={t("guestName.placeholder")}
                             value={preCallStore.guestName}
                             onChange={(e) => preCallStore.setGuestName(e.target.value)}
                             className={`

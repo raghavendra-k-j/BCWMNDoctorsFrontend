@@ -1,32 +1,22 @@
-import { globalNamespace, meetingNamespace } from "@/i18n/namespaces";
+import { meetingNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
-import { useTranslation } from "react-i18next";
-import { MeetingLoaderView, MeetingRetryableErrorView } from "./components/page-components";
+import { MeetingPageLoader, MeetingPageRetryableError } from "./components/page-components";
 import { CameraAndMicPermissionModal, SingleMediaPermissionDeniedModal } from "./components/permission-modals";
+import { useMeetingStore } from "./context";
 import { ActivePermissionModal } from "./models";
 import { MeetingZoneContext, MeetingZoneStore, useMeetingZone } from "./zone-store";
 
-/**
- * MeetingZone wrapper that manages camera/microphone permissions and device selection.
- * 
- * Lifecycle:
- * - Store created once in ref (persists across React Strict Mode remounts)
- * - mount() adds event listeners when component mounts
- * - unmount() removes event listeners when component unmounts
- */
 export function MeetingZone({ children }: { children: React.ReactNode }) {
-    const { t } = useTranslation([meetingNamespace, globalNamespace]);
+    const meetingStore = useMeetingStore();
     const zoneRef = useRef<MeetingZoneStore | null>(null);
-
-    // Create store once - persists across strict mode remounts
     if (!zoneRef.current) {
-        zoneRef.current = new MeetingZoneStore({ t });
+        zoneRef.current = new MeetingZoneStore({ meetingStore });
     }
     const zone = zoneRef.current;
+    const { t } = zone;
 
-    // Handle mount/unmount lifecycle - safe for React Strict Mode
     useEffect(() => {
         zone.mount();
         return () => {
@@ -44,11 +34,11 @@ export function MeetingZone({ children }: { children: React.ReactNode }) {
                     switch (state) {
                         case DataStatus.INIT:
                         case DataStatus.LOADING:
-                            return <MeetingLoaderView
-                                message={t('zone_init_loader_msg', { ns: meetingNamespace })}
+                            return <MeetingPageLoader
+                                message={t('meetingDetails.loader', { ns: meetingNamespace })}
                             />;
                         case DataStatus.ERROR:
-                            return <MeetingRetryableErrorView
+                            return <MeetingPageRetryableError
                                 appError={zone.initState.error!}
                                 onRetry={() => zone.initialize()}
                             />;

@@ -1,50 +1,20 @@
 import { ApptStatus } from "@/domain/appt/models/appt-status";
-import { globalNamespace, meetingNamespace } from "@/i18n/namespaces";
-import { usePortalContainer } from "@/ui/components/portal-provider";
+import { baseNamespace, meetingNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Toaster } from "sonner";
 import { CallRoomView } from "./call-room/view";
 import { MeetingErrorView } from "./components/error-view";
-import { MeetingLoaderView, MeetingPageCenteredFallback, MeetingRetryableErrorView } from "./components/page-components";
+import { MeetingPageCenteredFallback, MeetingPageLoader, MeetingPageRetryableError } from "./components/page-components";
 import { MeetingContext, useMeetingStore } from "./context";
 import { CallPhase, MeetingViewMode, type CallRoomParams } from "./models";
 import { PostCallView } from "./post-call/view";
 import { PreCallView } from "./pre-call/view";
 import { MeetingStore } from "./store";
+import "./styles.css";
 import { MeetingZone } from "./zone";
 import { useMeetingZone } from "./zone-store";
-import "./styles.css";
-
-
-//#region Meeting Toaster
-/**
- * Toaster component that renders inside the current portal container.
- * This ensures toasts appear inside PiP and in-app floating windows.
- */
-function MeetingToaster() {
-    const container = usePortalContainer();
-    
-    const toaster = (
-        <Toaster
-            richColors
-            closeButton
-            position="top-center"
-        />
-    );
-
-    // If we have a custom container, portal the toaster there
-    if (container) {
-        return createPortal(toaster, container);
-    }
-
-    // Otherwise render normally (will go to document.body)
-    return toaster;
-}
-//#endregion
 
 
 //#region Main Meeting View
@@ -55,24 +25,21 @@ export type MeetingViewProps = {
 }
 
 export default function MeetingView({ meetingLink, autoJoin, viewMode }: MeetingViewProps) {
-    const { t } = useTranslation([meetingNamespace, globalNamespace]);
+    const { t } = useTranslation([meetingNamespace, baseNamespace]);
     const meetingStoreRef = useRef<MeetingStore | null>(null);
     const depsRef = useRef({ meetingLink, autoJoin, viewMode });
 
-    // Detect dependency changes and dispose old store
     const hasDepsChanged =
         depsRef.current.meetingLink !== meetingLink ||
         depsRef.current.autoJoin !== autoJoin ||
         depsRef.current.viewMode !== viewMode;
 
-    // Create Store if it doesn't exist or dependencies have changed
+
     if (hasDepsChanged && meetingStoreRef.current) {
-        meetingStoreRef.current.dispose?.();
         meetingStoreRef.current = null;
         depsRef.current = { meetingLink, autoJoin, viewMode };
     }
 
-    // Initialize Store if it doesn't exist
     if (!meetingStoreRef.current) {
         meetingStoreRef.current = new MeetingStore({
             t: t,
@@ -83,36 +50,25 @@ export default function MeetingView({ meetingLink, autoJoin, viewMode }: Meeting
     }
     const meetingStore = meetingStoreRef.current;
 
-    // Load Meeting Details if initDataState is initialized
     useEffect(() => {
         if (meetingStore.initDataState.isInit) {
             meetingStore.loadMeetingDetails();
         }
     }, [meetingStore]);
 
-    // Cleanup on unmount
-    useEffect(() => {
-        return () => {
-            meetingStoreRef.current?.dispose?.();
-        };
-    }, []);
-
-
-    // Handles loading the meeting details and initial configurations
     return (
         <MeetingContext.Provider value={meetingStore}>
-            <MeetingToaster />
             <Observer>
                 {() => {
                     const state = meetingStore.initDataState.state;
                     switch (state) {
                         case DataStatus.LOADING:
                         case DataStatus.INIT:
-                            return <MeetingLoaderView
-                                message={t('meeting_details_loader_msg', { ns: meetingNamespace })}
+                            return <MeetingPageLoader
+                                message={t('meetingDetails.loader', { ns: meetingNamespace })}
                             />;
                         case DataStatus.ERROR:
-                            return <MeetingRetryableErrorView
+                            return <MeetingPageRetryableError
                                 appError={meetingStore.initDataState.error}
                                 onRetry={() => meetingStore.loadMeetingDetails()}
                             />;
@@ -134,8 +90,8 @@ function MeetingUnknownStateView() {
     const { t } = meetingStore;
     return (
         <MeetingErrorView
-            message={t('meeting_unknown_state_title', { ns: meetingNamespace })}
-            description={t('meeting_unknown_state_description', { ns: meetingNamespace })}
+            message={t('meetingDetails.unknownState.title', { ns: meetingNamespace })}
+            description={t('meetingDetails.unknownState.description', { ns: meetingNamespace })}
         />
     );
 }
@@ -149,8 +105,8 @@ function MeetingCancelledView() {
     return (
         <MeetingPageCenteredFallback>
             <MeetingErrorView
-                message={t('meeting_cancelled_title', { ns: meetingNamespace })}
-                description={t('meeting_cancelled_description', { ns: meetingNamespace })}
+                message={t('meetingDetails.cancelledState.title', { ns: meetingNamespace })}
+                description={t('meetingDetails.cancelledState.description', { ns: meetingNamespace })}
             />
         </MeetingPageCenteredFallback>
     );

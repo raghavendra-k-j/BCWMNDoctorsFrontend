@@ -73,7 +73,7 @@ export function SpotlightLayout({ callRoomStore, participants }: {
                         <div className="
                             flex @md:flex-col
                             overflow-x-auto @md:overflow-x-visible @md:overflow-y-auto
-                            call-room-scrollbar
+                            meeting-scrollbar
                             shrink-0
                             h-24 @sm:h-28 @md:h-auto
                             @md:w-40 @lg:w-48 @xl:w-56

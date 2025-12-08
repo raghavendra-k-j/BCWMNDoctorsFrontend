@@ -27,7 +27,7 @@ function StreamContent({ callRoomStore, isPanelOpen }: {
                     <div
                         className={cn(
                             "flex-1 min-h-0 flex-col",
-                            isPanelOpen ? "hidden lg:flex" : "flex"
+                            isPanelOpen ? "hidden @lg:flex" : "flex"
                         )}
                     >
                         {shouldShowSpotlight ? (
@@ -61,9 +61,9 @@ function StreamPanel({ openedPanel }: {
         <div
             className={cn(
                 "flex flex-col w-full h-full animate-slide-in-right",
-                "lg:w-[380px] shrink-0",
+                "@lg:w-[380px] shrink-0",
                 "overflow-hidden",
-                "p-2 lg:py-4 lg:pr-4"
+                "p-2 @lg:py-4 @lg:pr-4"
             )}
         >
             {openedPanel === OpenedCallPanel.SETTINGS && <SettingsPanel />}
@@ -81,7 +81,7 @@ export function CallRoomStreamArea() {
     const callRoomStore = useCallRoomStore();
 
     return (
-        <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+        <div className="flex-1 flex flex-col @lg:flex-row min-h-0 overflow-hidden">
             <Observer>
                 {() => {
                     const openedPanel = callRoomStore.openedPanel;

@@ -1,19 +1,18 @@
-/* ===========================
-   CALL ROOM - CSS VARIABLES
-   =========================== */
+/* Meeting Styles */
 :root {
     /* Background */
     --meeting-bg: #131314;
 
     /* AppBar */
     --meeting-appbar-bg: #131314;
-    --meeting-appbar-border: rgba(255, 255, 255, 0.1);
+    --meeting-appbar-border: #ffffff1a;
 
     /* Text Colors */
     --meeting-text-strong: #ffffff;
     --meeting-text-default: #e0e0e0;
     --meeting-text-secondary: #999999;
     --meeting-text-tertiary: #666666;
+    --meeting-text-muted: #ffffff59;
     --meeting-text-error: #ff5100;
 
     /* Scrollbar */
@@ -21,117 +20,81 @@
     --meeting-scrollbar-thumb: #3a3a3a;
     --meeting-scrollbar-thumb-hover: #4a4a4a;
 
-
     /* Surface Colors */
     --meeting-surface: #1e1f20;
     --meeting-surface-secondary: #282a2c;
     --meeting-surface-tertiary: #353739;
+    --meeting-surface-hover: #2d2d2de6;
+    --meeting-surface-border: #ffffff14;
 
-    
+    /* Elevated Surface */
+    --meeting-elevated: #28282899;
+    --meeting-elevated-hover: #373737b3;
+    --meeting-elevated-border: #ffffff14;
+
     /* Borders */
     --meeting-border-strong: #3a3a3a;
     --meeting-border-default: #2a2a2a;
     --meeting-border-secondary: #333333;
 
+    /* Border Radius */
+    --meeting-radius-sm: 8px;
+    --meeting-radius-md: 12px;
+    --meeting-radius-lg: 16px;
+    --meeting-radius-xl: 24px;
 
+    /* Shadows */
+    --meeting-shadow-sm: 0 2px 8px #0000004d;
+    --meeting-shadow-md: 0 4px 20px #00000066;
+    --meeting-shadow-lg: 0 8px 32px #00000080;
+
+    /* Interactive States */
+    --meeting-hover: #ffffff14;
+    --meeting-active: #ffffff1f;
+    --meeting-focus-ring: var(--color-primary-500);
 
     /* Video Tile */
     --meeting-video-tile-radius: 8px;
     --meeting-video-tile-radius-lg: 16px;
 
-
-
-    /* Core Backgrounds */
-    --call-room-bg: #131314;
-    --call-room-surface: #1e1f20;
-    --call-room-surface-hover: rgba(45, 45, 45, 0.9);
-    --call-room-surface-border: rgba(255, 255, 255, 0.08);
-    --call-room-elevated: rgba(40, 40, 40, 0.6);
-    --call-room-elevated-hover: rgba(55, 55, 55, 0.7);
-    --call-room-elevated-border: rgba(255, 255, 255, 0.08);
-
-    /* Text */
-    --call-room-text-default: #ffffff;
-    --call-room-text-secondary: rgba(255, 255, 255, 0.7);
-    --call-room-text-tertiary: rgba(255, 255, 255, 0.5);
-    --call-room-text-muted: rgba(255, 255, 255, 0.35);
-
-    /* Border Radius */
-    --call-room-radius-sm: 8px;
-    --call-room-radius-md: 12px;
-    --call-room-radius-lg: 16px;
-    --call-room-radius-xl: 24px;
-
-    /* Shadows */
-    --call-room-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-    --call-room-shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
-    --call-room-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
-
-    /* Interactive States */
-    --call-room-hover: rgba(255, 255, 255, 0.08);
-    --call-room-active: rgba(255, 255, 255, 0.12);
-    --call-room-focus-ring: var(--color-primary-500);
-
     /* Panel */
-    --call-room-panel-bg: #1e1f20;
-    --call-room-panel-surface-bg: #282a2c;
-    --call-room-panel-text-strong: #ffffff;
-    --call-room-panel-text-default: #e0e0e0;
-    --call-room-panel-text-secondary: #999999;
-    --call-room-panel-border-strong: #3a3a3a;
-    --call-room-panel-border-default: #2a2a2a;
-    --call-room-panel-divider-secondary: #333333;
-    --call-room-panel-radius: 8px;
-    --call-room-panel-hover: #ffffff14;
-    --call-room-panel-btn-bg: transparent;
-    --call-room-panel-btn-bg-hover: #ffffff14;
-    --call-room-panel-btn-text: #999999;
-    --call-room-panel-btn-text-hover: #e0e0e0;
-    --call-room-icon-radius: 8px;
+    --meeting-panel-bg: #1e1f20;
+    --meeting-panel-surface-bg: #282a2c;
+    --meeting-panel-text-strong: #ffffff;
+    --meeting-panel-text-default: #e0e0e0;
+    --meeting-panel-text-secondary: #999999;
+    --meeting-panel-border-strong: #3a3a3a;
+    --meeting-panel-border-default: #2a2a2a;
+    --meeting-panel-divider-secondary: #333333;
+    --meeting-panel-radius: 8px;
+    --meeting-panel-hover: #ffffff14;
+    --meeting-panel-btn-bg: transparent;
+    --meeting-panel-btn-bg-hover: #ffffff14;
+    --meeting-panel-btn-text: #999999;
+    --meeting-panel-btn-text-hover: #e0e0e0;
+    --meeting-icon-radius: 8px;
 
-    /* Tile */
-    --call-room-tile-bg: #1a1a1a;
-    --call-room-tile-border: rgba(255, 255, 255, 0.06);
-    --call-room-tile-radius: 16px;
-    --call-room-tile-radius-lg: 24px;
-
-    /* Active Speaker */
-    --call-room-active-speaker-ring-size: 3px;
-    --call-room-active-speaker-ring-color: var(--color-primary-500);
-
-    /* Spotlight Default Ring */
-    --call-room-spotlight-ring-size: 3px;
-    --call-room-spotlight-ring-color: rgba(255, 255, 255, 0.2);
-
-    /* Badge (glassmorphism) */
-    --call-room-badge-bg: rgba(0, 0, 0, 0.6);
-    --call-room-badge-border: rgba(255, 255, 255, 0.1);
-
-    /* Footer & AppBar */
-    --call-room-appbar-border: rgba(255, 255, 255, 0.1);
-    --call-room-footer-bg: rgba(20, 20, 20, 0.85);
-    --call-room-footer-border: rgba(255, 255, 255, 0.06);
+    /* Ghost Button */
+    --meeting-ghost-btn-bg: transparent;
+    --meeting-ghost-btn-bg-hover: #ffffff14;
+    --meeting-ghost-btn-text: #999999;
+    --meeting-ghost-btn-text-hover: #e0e0e0;
 
     /* Popover */
-    --call-room-popover-bg: #1e1f20;
-    --call-room-popover-border: #3a3a3a;
-    --call-room-popover-radius: 12px;
-    --call-room-popover-item-hover: #ffffff14;
-    --call-room-popover-item-radius: 8px;
-
-    /* Scrollbar */
-    --call-room-scrollbar-track: transparent;
-    --call-room-scrollbar-thumb: #3a3a3a;
-    --call-room-scrollbar-thumb-hover: #4a4a4a;
+    --meeting-popover-bg: #1e1f20;
+    --meeting-popover-border: #3a3a3a;
+    --meeting-popover-radius: 12px;
+    --meeting-popover-item-hover: #ffffff14;
+    --meeting-popover-item-radius: 8px;
 
     /* Action Buttons */
     --meeting-action-btn-focus-ring-color: var(--color-primary-500);
-    --meeting-action-tooltip-bg: rgba(30, 30, 30, 0.95);
+    --meeting-action-tooltip-bg: #1e1e1ef2;
     --meeting-action-tooltip-text: #ffffff;
-    --meeting-action-btn-bg: rgba(255, 255, 255, 0.12);
-    --meeting-action-btn-bg-hover: rgba(255, 255, 255, 0.18);
+    --meeting-action-btn-bg: #ffffff1f;
+    --meeting-action-btn-bg-hover: #ffffff2e;
     --meeting-action-btn-text: #ffffff;
-    --meeting-action-btn-border: rgba(255, 255, 255, 0.1);
+    --meeting-action-btn-border: #ffffff1a;
     --meeting-action-btn-active-bg: var(--color-primary-600);
     --meeting-action-btn-active-bg-hover: var(--color-primary-700);
     --meeting-action-btn-active-text: #ffffff;
@@ -140,61 +103,87 @@
     --meeting-action-btn-destructive-bg-hover: #c62828;
     --meeting-action-btn-destructive-text: #ffffff;
     --meeting-action-btn-destructive-border: #e53935;
-    --meeting-action-btn-destructive-soft-bg: rgba(229, 57, 53, 0.2);
-    --meeting-action-btn-destructive-soft-bg-hover: rgba(229, 57, 53, 0.3);
+    --meeting-action-btn-destructive-soft-bg: #e5393533;
+    --meeting-action-btn-destructive-soft-bg-hover: #e539354d;
     --meeting-action-btn-destructive-soft-text: #ef5350;
-    --meeting-action-btn-destructive-soft-border: rgba(229, 57, 53, 0.3);
+    --meeting-action-btn-destructive-soft-border: #e539354d;
+
+    /* Modal */
+    --meeting-modal-overlay-bg: #00000099;
+    --meeting-modal-shadow: 0 20px 60px -10px #000000cc, 0 10px 20px -10px #00000099;
+
+    /* Error States */
+    --meeting-error-bg: #ff510026;
+    --meeting-error-border: #ff51004d;
+
+    /* Meeting Room - Footer */
+    --meeting-room-footer-bg: #141414d9;
+    --meeting-room-footer-border: #ffffff0f;
+
+    /* Meeting Room - Tile */
+    --meeting-room-tile-bg: #1a1a1a;
+    --meeting-room-tile-border: #ffffff0f;
+    --meeting-room-tile-radius: 16px;
+    --meeting-room-tile-radius-lg: 24px;
+
+    /* Meeting Room - Active Speaker */
+    --meeting-room-active-speaker-ring-size: 3px;
+    --meeting-room-active-speaker-ring-color: var(--color-primary-500);
+
+    /* Meeting Room - Spotlight */
+    --meeting-room-spotlight-ring-size: 3px;
+    --meeting-room-spotlight-ring-color: #ffffff33;
+
+    /* Meeting Room - Badge */
+    --meeting-room-badge-bg: #00000099;
+    --meeting-room-badge-border: #ffffff1a;
 }
 
-/* ===========================
-   UTILITY CLASSES
-   =========================== */
+/* Utility Classes */
 
 /* Backgrounds */
-.call-room-bg {
-    background-color: var(--call-room-bg);
+.meeting-bg {
+    background-color: var(--meeting-bg);
 }
 
-.call-room-footer-bg {
-    background-color: var(--call-room-bg);
+.meeting-room-footer-bg {
+    background-color: var(--meeting-bg);
 }
 
-.call-room-appbar-bg {
-    background-color: var(--call-room-bg);
+.meeting-appbar-bg {
+    background-color: var(--meeting-bg);
 }
 
 /* Text */
-.call-room-text-default {
-    color: var(--call-room-text-default);
+.meeting-text-default {
+    color: var(--meeting-text-default);
 }
 
-.call-room-text-secondary {
-    color: var(--call-room-text-secondary);
+.meeting-text-secondary {
+    color: var(--meeting-text-secondary);
 }
 
 /* Surface & Tile */
-.call-room-surface {
-    background-color: var(--call-room-surface);
+.meeting-surface {
+    background-color: var(--meeting-surface);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
 }
 
-.call-room-tile {
-    background-color: var(--call-room-tile-bg);
-    border-radius: var(--call-room-radius-lg);
+.meeting-room-tile {
+    background-color: var(--meeting-room-tile-bg);
+    border-radius: var(--meeting-radius-lg);
 }
 
 /* Footer */
-.call-room-footer {
-    background: var(--call-room-footer-bg);
-    border-top: 1px solid var(--call-room-footer-border);
+.meeting-room-footer {
+    background: var(--meeting-room-footer-bg);
+    border-top: 1px solid var(--meeting-room-footer-border);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
 }
 
-/* ===========================
-   SCROLLBAR
-   =========================== */
+/* Scrollbar */
 .meeting-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: var(--meeting-scrollbar-thumb) var(--meeting-scrollbar-track);
@@ -217,20 +206,19 @@
 .meeting-scrollbar::-webkit-scrollbar-thumb:hover {
     background: var(--meeting-scrollbar-thumb-hover);
 }
-/* ===========================
-   ACTIVE SPEAKER RING
-   =========================== */
-.active-speaker-highlight {
+
+/* Active Speaker Ring */
+.meeting-room-active-speaker-highlight {
     position: relative;
 }
 
-.active-speaker-highlight::before {
+.meeting-room-active-speaker-highlight::before {
     content: '';
     position: absolute;
-    inset: calc(-1 * var(--call-room-active-speaker-ring-size));
+    inset: calc(-1 * var(--meeting-room-active-speaker-ring-size));
     border-radius: inherit;
-    padding: var(--call-room-active-speaker-ring-size);
-    background: var(--call-room-active-speaker-ring-color);
+    padding: var(--meeting-room-active-speaker-ring-size);
+    background: var(--meeting-room-active-speaker-ring-color);
     -webkit-mask:
         linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
@@ -243,17 +231,18 @@
     z-index: 10;
 }
 
-.spotlight-highlight {
+/* Spotlight Ring */
+.meeting-room-spotlight-highlight {
     position: relative;
 }
 
-.spotlight-highlight::before {
+.meeting-room-spotlight-highlight::before {
     content: '';
     position: absolute;
-    inset: calc(-1 * var(--call-room-spotlight-ring-size));
+    inset: calc(-1 * var(--meeting-room-spotlight-ring-size));
     border-radius: inherit;
-    padding: var(--call-room-spotlight-ring-size);
-    background: var(--call-room-spotlight-ring-color);
+    padding: var(--meeting-room-spotlight-ring-size);
+    background: var(--meeting-room-spotlight-ring-color);
     -webkit-mask:
         linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
@@ -264,12 +253,9 @@
     mask-composite: exclude;
     pointer-events: none;
     z-index: 9;
-    /* Slightly lower than active speaker if they ever overlap (though logic prevents it) */
 }
 
-/* ===========================
-   SCREEN SHARE
-   =========================== */
+/* Screen Share */
 video-player-container.remote-screen-share-container {
     display: flex;
     flex-wrap: wrap;
@@ -282,10 +268,8 @@ video-player-container.remote-screen-share-container {
     height: 100% !important;
 }
 
-/* ===========================
-   ANIMATIONS
-   =========================== */
-.spotlight-speaker-enter {
+/* Animations */
+.meeting-room-spotlight-speaker-enter {
     animation: spotlight-enter 0.25s ease-out forwards;
 }
 
@@ -303,15 +287,15 @@ video-player-container.remote-screen-share-container {
 
 @keyframes mic-pulse {
     0% {
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6), 0 0 8px rgba(34, 197, 94, 0.4);
+        box-shadow: 0 0 0 0 #22c55e99, 0 0 8px #22c55e66;
     }
 
     70% {
-        box-shadow: 0 0 0 16px rgba(34, 197, 94, 0), 0 0 8px rgba(34, 197, 94, 0.4);
+        box-shadow: 0 0 0 16px #22c55e00, 0 0 8px #22c55e66;
     }
 
     100% {
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0), 0 0 8px rgba(34, 197, 94, 0.4);
+        box-shadow: 0 0 0 0 #22c55e00, 0 0 8px #22c55e66;
     }
 }
 
@@ -349,10 +333,7 @@ video-player-container.remote-screen-share-container {
     }
 }
 
-/* ===========================
-   CONTAINER QUERY SUPPORT
-   =========================== */
-/* Enable container queries for meeting views rendered in floating windows */
+/* Container Query Support */
 .\@container {
     container-type: inline-size;
 }

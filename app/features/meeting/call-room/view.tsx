@@ -4,14 +4,13 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useMeetingStore } from "../context";
-import { MockMeetingClient, ZoomMeetingClient } from "../core";
+import { ZoomMeetingClient } from "../core";
 import type { CallRoomParams } from "../models";
 import { useMeetingZone } from "../zone-store";
 import { CallRoomPipModeView } from "./pip-mode-view";
-import { CallRoomMain, CallRoomMini } from "./room-main";
+import { CallRoomMain } from "./room-main";
 import { CallRoomErrorView, CallRoomLoadingView, MiniPlayerNotSupportedModalContainer } from "./status-views";
 import { CallRoomContext, CallRoomStore, useCallRoomStore } from "./store";
-import { useIsMiniSize } from "./use-is-mini-size";
 
 //#region Call Room View
 
@@ -41,10 +40,18 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
     }
     const callRoomStore = callRoomStoreRef.current;
 
+    // Initialize meeting client when store is ready
     useEffect(() => {
         if (callRoomStore.clientSetupState.isInit) {
             callRoomStore.initMeetingClient();
         }
+    }, [callRoomStore]);
+
+    // Cleanup on unmount
+    useEffect(() => {
+        return () => {
+            callRoomStore.unmount();
+        };
     }, [callRoomStore]);
 
     return (
@@ -134,28 +141,11 @@ function JoinInner() {
                             onRetry={() => callRoomStore.join()}
                         />;
                     case DataStatus.LOADED:
-                        return <RealCallRoom />;
+                        return <CallRoomMain />;
                     default:
                         return null;
                 }
             }}
         </Observer>
-    );
-}
-
-/**
- * Renders the actual call room UI (Video Grid, Controls, etc.).
- * Switches between Mini view (for PiP/small windows) and Main view.
- */
-function RealCallRoom() {
-    const { isMiniSize, containerRef } = useIsMiniSize();
-
-    // We intentionally don't need to observe anything here directly, 
-    // components inside CallRoomMini/Main will observe what they need.
-
-    return (
-        <div ref={containerRef} className="contents">
-            {isMiniSize ? <CallRoomMini /> : <CallRoomMain />}
-        </div>
     );
 }

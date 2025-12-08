@@ -1,10 +1,13 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { generateMeetingToken } from "@/domain/appt/services/meeting-service";
+import { networkSpeedTestDownloadEndpoint, networkSpeedTestUploadEndpoint } from "@/features/shared/endpoints/common";
 import { meetingNamespace } from "@/i18n/namespaces";
+import { apiUrl } from "@/infra/api/api";
 import { DataState } from "@/ui/utils/data-state";
 import type { LocalAudioTrack, LocalVideoTrack } from "@zoom/videosdk";
 import type { TFunction } from "i18next";
+import { InternetSpeedTester, type SpeedTestResult, type SpeedTestUpdate } from 'internet-speed-tester';
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { LocalParticipant, MeetingStartCountdown } from "../models";
@@ -12,7 +15,8 @@ import type { MeetingStore } from "../store";
 import { validateGuestName } from "../ui-utils";
 import type { MeetingZoneStore } from "../zone-store";
 import { DeviceSetupStore } from "./device-setup-store";
-import { PreCallPhase } from "./models";
+import { PreCallPhase, type JoinIssue } from "./models";
+import { getCachedSpeedTestResult, isCacheValid, setCachedSpeedTestResult } from "./speed-test-cache";
 
 
 //#region Context and Hook
@@ -64,11 +68,28 @@ export class PreCallStore {
     videoToggleState: DataState<void> = DataState.init();
     audioToggleState: DataState<void> = DataState.init();
 
+    // Speed Test State
+    speedTestState: DataState<SpeedTestResult> = DataState.init();
+    speedTestProgress: SpeedTestUpdate | null = null;
+    lastSpeedTestResult: SpeedTestResult | null = null;
+    lastSpeedTestTime: string | null = null;
+
+    // Join Issues Modal
+    showJoinIssuesModal: boolean = false;
+
+    private _networkSpeedTester: InternetSpeedTester | null = null;
+    private isMounted: boolean = false;
+
 
     constructor({ meetingStore, meetingZone }: { meetingStore: MeetingStore; meetingZone: MeetingZoneStore; }) {
         this.meetingStore = meetingStore;
         this.meetingZone = meetingZone;
         this.deviceSetupStore = new DeviceSetupStore({ preCallStore: this });
+
+        // Bind event handlers
+        this.onSpeedTestProgress = this.onSpeedTestProgress.bind(this);
+        this.onSpeedTestComplete = this.onSpeedTestComplete.bind(this);
+        this.onSpeedTestError = this.onSpeedTestError.bind(this);
 
         makeObservable(this, {
             // Phase
@@ -91,22 +112,80 @@ export class PreCallStore {
             isAudioOn: observable.ref,
             videoToggleState: observable.ref,
             audioToggleState: observable.ref,
+
+            // Speed Test
+            speedTestState: observable.ref,
+            speedTestProgress: observable.ref,
+            lastSpeedTestResult: observable.ref,
+            lastSpeedTestTime: observable.ref,
+            shouldRunSpeedTest: computed,
+
+            // Join Issues
+            showJoinIssuesModal: observable.ref,
         });
     }
 
 
     //#region Lifecycle
     mount(): void {
+        if (this.isMounted) {
+            logger.warn("PreCallStore is already mounted");
+            return;
+        }
+        logger.debug("PreCallStore mounting");
+        this.isMounted = true;
+
+        // Add speed test event listeners
+        this.networkSpeedTester.addEventListener("progress", this.onSpeedTestProgress as EventListener);
+        this.networkSpeedTester.addEventListener("complete", this.onSpeedTestComplete as EventListener);
+        this.networkSpeedTester.addEventListener("error", this.onSpeedTestError as EventListener);
+
+        this.loadCachedSpeedTestResult();
         this.startCountdownTimerIfNeeded();
-        if(this.meetingStore.autoJoin) {
+        if (this.meetingStore.autoJoin) {
             runInAction(() => {
                 this.currentPhase = PreCallPhase.DEVICE_SETUP;
+            });
+        }
+
+        // Mount device setup store
+        this.deviceSetupStore.mount();
+        logger.debug("PreCallStore mounted");
+    }
+
+    private loadCachedSpeedTestResult(): void {
+        const cached = getCachedSpeedTestResult();
+        if (cached) {
+            runInAction(() => {
+                this.lastSpeedTestResult = {
+                    downloadSpeedMbps: cached.downloadSpeedMbps,
+                    uploadSpeedMbps: cached.uploadSpeedMbps,
+                };
+                this.lastSpeedTestTime = cached.testedAt;
             });
         }
     }
 
     unmount(): void {
+        if (!this.isMounted) {
+            logger.warn("PreCallStore is not mounted");
+            return;
+        }
+        logger.debug("PreCallStore unmounting");
+        this.isMounted = false;
+
+        // Unmount device setup store
+        this.deviceSetupStore.unmount();
+
+        // Remove speed test event listeners
+        if (this._networkSpeedTester) {
+            this._networkSpeedTester.removeEventListener("progress", this.onSpeedTestProgress as EventListener);
+            this._networkSpeedTester.removeEventListener("complete", this.onSpeedTestComplete as EventListener);
+            this._networkSpeedTester.removeEventListener("error", this.onSpeedTestError as EventListener);
+        }
+
         this.stopCountdownTimerIfNeeded();
+        logger.debug("PreCallStore unmounted");
     }
     //#endregion
 
@@ -120,6 +199,92 @@ export class PreCallStore {
 
     get isMeetingTime(): boolean {
         return this.countdown.isPast && !this.countdown.isEnded;
+    }
+
+    get networkSpeedTester(): InternetSpeedTester {
+        if (!this._networkSpeedTester) {
+            this._networkSpeedTester = new InternetSpeedTester({
+                downloadUrl: apiUrl({ path: networkSpeedTestDownloadEndpoint }),
+                uploadUrl: apiUrl({ path: networkSpeedTestUploadEndpoint })
+            });
+        }
+        return this._networkSpeedTester;
+    }
+
+    get isSpeedTestRunning(): boolean {
+        return this.speedTestState.isLoading;
+    }
+
+    get shouldRunSpeedTest(): boolean {
+        const cached = getCachedSpeedTestResult();
+        const cacheDuration = this.meetingStore.meetingConfig.speedTestCacheDurationMs;
+        return !isCacheValid(cached, cacheDuration);
+    }
+    //#endregion
+
+
+    //#region Speed Test
+    async startSpeedTest(): Promise<void> {
+        if (this.isSpeedTestRunning) {
+            logger.warn("Speed test is already running");
+            return;
+        }
+
+        try {
+            runInAction(() => {
+                this.speedTestState = DataState.loading();
+                this.speedTestProgress = null;
+            });
+
+            const result = await this.networkSpeedTester.startTest();
+
+            const testedAt = new Date().toISOString();
+            setCachedSpeedTestResult({
+                downloadSpeedMbps: result.downloadSpeedMbps,
+                uploadSpeedMbps: result.uploadSpeedMbps,
+                testedAt,
+            });
+
+            runInAction(() => {
+                this.speedTestState = DataState.data(result);
+                this.lastSpeedTestResult = result;
+                this.lastSpeedTestTime = testedAt;
+            });
+        } catch (error) {
+            logger.error("Speed test failed", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.speedTestState = DataState.error(appError);
+            });
+        }
+    }
+
+    stopSpeedTest(): void {
+        if (!this.isSpeedTestRunning) {
+            logger.warn("No speed test is running");
+            return;
+        }
+
+        this.networkSpeedTester.stop();
+        runInAction(() => {
+            this.speedTestState = DataState.init();
+            this.speedTestProgress = null;
+        });
+    }
+
+    private onSpeedTestProgress(event: CustomEvent<SpeedTestUpdate>): void {
+        runInAction(() => {
+            this.speedTestProgress = event.detail;
+        });
+        logger.debug("Speed test progress", event.detail);
+    }
+
+    private onSpeedTestComplete(event: CustomEvent<SpeedTestResult>): void {
+        logger.debug("Speed test complete", event.detail);
+    }
+
+    private onSpeedTestError(event: CustomEvent<Error>): void {
+        logger.error("Speed test error", event.detail);
     }
     //#endregion
 
@@ -178,14 +343,97 @@ export class PreCallStore {
     }
 
     validateJoinMeeting(): boolean {
-        const isValid = this.updateParticipantValidation();
-        return isValid;
+        return this.updateParticipantValidation();
+    }
+
+    getJoinIssues(): JoinIssue[] {
+        const issues: JoinIssue[] = [];
+        const config = this.meetingStore.meetingConfig;
+        const zone = this.meetingZone;
+        const details = this.meetingStore.meetingDetails;
+
+        if (details.apptStatus.isCompleted) {
+            issues.push({
+                type: 'appt_completed',
+                titleKey: 'joinIssues.apptCompleted.title',
+                descriptionKey: 'joinIssues.apptCompleted.description',
+            });
+        }
+
+        if (!details.apptStatus.isConfirmed && !details.apptStatus.isCompleted) {
+            issues.push({
+                type: 'appt_not_confirmed',
+                titleKey: 'joinIssues.apptNotConfirmed.title',
+                descriptionKey: 'joinIssues.apptNotConfirmed.description',
+            });
+        }
+
+        if (config.requiredDevicePermissions.includes('camera') && !zone.isCameraPermissionGranted) {
+            issues.push({
+                type: 'camera_required',
+                titleKey: 'joinIssues.cameraRequired.title',
+                descriptionKey: 'joinIssues.cameraRequired.description',
+            });
+        }
+
+        if (config.requiredDevicePermissions.includes('microphone') && !zone.isMicrophonePermissionGranted) {
+            issues.push({
+                type: 'microphone_required',
+                titleKey: 'joinIssues.microphoneRequired.title',
+                descriptionKey: 'joinIssues.microphoneRequired.description',
+            });
+        }
+
+        if (config.blockJoinOnLowBandwidth) {
+            if (!this.lastSpeedTestResult) {
+                issues.push({
+                    type: 'speed_test_required',
+                    titleKey: 'joinIssues.speedTestRequired.title',
+                    descriptionKey: 'joinIssues.speedTestRequired.description',
+                });
+            } else {
+                if (this.lastSpeedTestResult.downloadSpeedMbps < config.minDownloadBandwidthMbps) {
+                    issues.push({
+                        type: 'download_speed_low',
+                        titleKey: 'joinIssues.downloadSpeedLow.title',
+                        descriptionKey: 'joinIssues.downloadSpeedLow.description',
+                    });
+                }
+                if (this.lastSpeedTestResult.uploadSpeedMbps < config.minUploadBandwidthMbps) {
+                    issues.push({
+                        type: 'upload_speed_low',
+                        titleKey: 'joinIssues.uploadSpeedLow.title',
+                        descriptionKey: 'joinIssues.uploadSpeedLow.description',
+                    });
+                }
+            }
+        }
+
+        return issues;
+    }
+
+    openJoinIssuesModal(): void {
+        runInAction(() => {
+            this.showJoinIssuesModal = true;
+        });
+    }
+
+    closeJoinIssuesModal(): void {
+        runInAction(() => {
+            this.showJoinIssuesModal = false;
+        });
     }
     //#endregion
 
 
     //#region Join Meeting
     async joinMeeting(): Promise<void> {
+        const issues = this.getJoinIssues();
+        if (issues.length > 0) {
+            this.openJoinIssuesModal();
+            return;
+        }
+
         if (!this.validateJoinMeeting()) {
             logger.debug("Join meeting validation failed.");
             return;
@@ -292,10 +540,5 @@ export class PreCallStore {
         }
     }
     //#endregion
-
-
-
-
-
 
 }

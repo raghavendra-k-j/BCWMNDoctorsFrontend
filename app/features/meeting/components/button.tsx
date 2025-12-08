@@ -24,8 +24,7 @@ const meetingButtonVariants = cva(
                 "secondary": "bg-white/10 hover:bg-white/15 text-white border border-white/5",
                 "outline": "border border-default bg-surface text-default hover:bg-neutral-50",
                 "destructive": "bg-destructive text-white hover:bg-destructive/90",
-                "ghost": "bg-(--call-room-panel-btn-bg) text-(--call-room-panel-btn-text) hover:bg-(--call-room-panel-btn-bg-hover) hover:text-(--call-room-panel-btn-text-hover) shadow-none",
-                "panel-secondary": "bg-(--call-room-panel-btn-bg) text-(--call-room-panel-btn-text) hover:bg-(--call-room-panel-btn-bg-hover) hover:text-(--call-room-panel-btn-text-hover) shadow-none",
+                "ghost": "bg-(--meeting-ghost-btn-bg) text-(--meeting-ghost-btn-text) hover:bg-(--meeting-ghost-btn-bg-hover) hover:text-(--meeting-ghost-btn-text-hover) shadow-none",
             },
             size: {
                 "default": "h-9 px-4 py-2 has-[>svg]:px-3",

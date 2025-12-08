@@ -1,13 +1,42 @@
-import { MessageCircle, Phone, PictureInPicture } from "lucide-react";
+import {
+    MessageSquare,
+    MoreHorizontal,
+    Phone,
+    PictureInPicture,
+    ScreenShare,
+    Settings,
+    Users
+} from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import type { ReactNode } from "react";
+import { isDocumentPiPSupported } from "../../../ui/utils/document-pip";
+import { isScreenSharingSupported } from "../../../ui/utils/screen-share";
 import { MeetingAction } from "../components/action-button";
-import { MicToggleButton, ScreenShareToggleButton, SettingsToggleButton, VideoToggleButton, ParticipantsToggleButton } from "../components/call-buttons";
+import {
+    MicToggleButton,
+    ParticipantsToggleButton,
+    ScreenShareToggleButton,
+    SettingsToggleButton,
+    VideoToggleButton
+} from "../components/call-buttons";
+import { PopoverMenu } from "../components/popover-menu";
 import { useMeetingStore } from "../context";
 import { MediaDeviceState, MeetingViewMode } from "../models";
 import { OpenedCallPanel } from "./models";
 import { useCallRoomStore } from "./store";
-import { isDocumentPiPSupported } from "../../../ui/utils/document-pip";
-import { isScreenSharingSupported } from "../../../ui/utils/screen-share";
+
+const BUTTON_SIZE_CLASS = "size-10 @sm:size-11 @md:size-12";
+
+/**
+ * Wrapper for control buttons to handle consistent sizing and responsiveness.
+ */
+function FooterControl({ children, className = "" }: { children: ReactNode; className?: string }) {
+    return (
+        <div className={`${BUTTON_SIZE_CLASS} ${className}`}>
+            {children}
+        </div>
+    );
+}
 
 export function CallRoomFooter({ className }: { className?: string }) {
     const callRoomStore = useCallRoomStore();
@@ -16,100 +45,186 @@ export function CallRoomFooter({ className }: { className?: string }) {
     const isInAppMode = meetingStore.viewMode === MeetingViewMode.IN_APP;
 
     return (
-        <div className="flex justify-center items-center gap-1.5 @sm:gap-2 p-2 @sm:p-3 @md:p-4 shrink-0 call-room-footer">
-            {/* Mic Button */}
+        <div className="flex justify-center items-center gap-1.5 @sm:gap-2 p-2 @sm:p-3 @md:p-4 shrink-0 meeting-room-footer">
             <Observer>
                 {() => (
-                    <MicToggleButton
-                        actionState={callRoomStore.micToggleState}
-                        isOn={callRoomStore.micState === MediaDeviceState.ON}
-                        onClick={() => callRoomStore.toggleMic()}
-                        permissionState={callRoomStore.meetingZone.microphonePermissionState}
-                        t={t}
-                    />
+                    <FooterControl>
+                        <MicToggleButton
+                            actionState={callRoomStore.micToggleState}
+                            isOn={callRoomStore.micState === MediaDeviceState.ON}
+                            onClick={() => callRoomStore.toggleMic()}
+                            permissionState={callRoomStore.meetingZone.microphonePermissionState}
+                            t={t}
+                        />
+                    </FooterControl>
                 )}
             </Observer>
 
-            {/* Video Button */}
             <Observer>
                 {() => (
-                    <VideoToggleButton
-                        actionState={callRoomStore.videoToggleState}
-                        isOn={callRoomStore.videoState === MediaDeviceState.ON}
-                        onClick={() => callRoomStore.toggleVideo()}
-                        permissionState={callRoomStore.meetingZone.cameraPermissionState}
-                        t={t}
-                    />
+                    <FooterControl>
+                        <VideoToggleButton
+                            actionState={callRoomStore.videoToggleState}
+                            isOn={callRoomStore.videoState === MediaDeviceState.ON}
+                            onClick={() => callRoomStore.toggleVideo()}
+                            permissionState={callRoomStore.meetingZone.cameraPermissionState}
+                            t={t}
+                        />
+                    </FooterControl>
                 )}
             </Observer>
 
-            {/* Screen Share Button */}
-            {isScreenSharingSupported() && (<Observer>
-                {() => (
-                    <ScreenShareToggleButton
-                        actionState={callRoomStore.spotlightStore.toggleScreenShareState}
-                        isSharing={callRoomStore.spotlightStore.isLocalUserSharingScreen}
-                        onClick={() => callRoomStore.spotlightStore.toggleScreenShare()}
-                        t={t}
-                    />
-                )}
-            </Observer>)}
+            {isScreenSharingSupported() && (
+                <Observer>
+                    {() => (
+                        <FooterControl className="hidden @md:block">
+                            <ScreenShareToggleButton
+                                actionState={callRoomStore.spotlightStore.toggleScreenShareState}
+                                isSharing={callRoomStore.spotlightStore.isLocalUserSharingScreen}
+                                onClick={() => callRoomStore.spotlightStore.toggleScreenShare()}
+                                t={t}
+                            />
+                        </FooterControl>
+                    )}
+                </Observer>
+            )}
 
-            {/* Picture-in-Picture Button - hidden in IN_APP mode */}
-            {!isInAppMode && isDocumentPiPSupported() && (<Observer>
-                {() => (
-                    <MeetingAction
-                        icon={PictureInPicture}
-                        label={callRoomStore.miniPlayerStore.isInPipMode ? t("meeting_control_mini_player_exit_tooltip") : t("meeting_control_mini_player_enter_tooltip")}
-                        onClick={() => callRoomStore.miniPlayerStore.togglePip()}
-                        isLoading={callRoomStore.miniPlayerStore.togglePipState.isLoading}
-                    />
-                )}
-            </Observer>)}
+            {!isInAppMode && isDocumentPiPSupported() && (
+                <Observer>
+                    {() => (
+                        <FooterControl className="hidden @md:block">
+                            <MeetingAction
+                                icon={PictureInPicture}
+                                label={
+                                    callRoomStore.miniPlayerStore.isInPipMode
+                                        ? t("footer.miniPlayer.exit")
+                                        : t("footer.miniPlayer.enter")
+                                }
+                                onClick={() => callRoomStore.miniPlayerStore.togglePip()}
+                                isLoading={callRoomStore.miniPlayerStore.togglePipState.isLoading}
+                            />
+                        </FooterControl>
+                    )}
+                </Observer>
+            )}
 
-
-            {/* Chat Button */}
-            <MeetingAction
-                icon={MessageCircle}
-                label={t("meeting_control_chat_tooltip")}
-                onClick={() => callRoomStore.togglePanel(OpenedCallPanel.CHAT)}
-            />
-
-
-            {/* Settings Button */}
             <Observer>
                 {() => (
-                    <SettingsToggleButton
-                        isActive={callRoomStore.openedPanel === OpenedCallPanel.SETTINGS}
-                        t={t}
-                        onClick={() => callRoomStore.togglePanel(OpenedCallPanel.SETTINGS)}
-                    />
+                    <FooterControl>
+                        <MeetingAction
+                            icon={MessageSquare}
+                            label={t("chat.title")}
+                            onClick={() => callRoomStore.togglePanel(OpenedCallPanel.CHAT)}
+                            variant={callRoomStore.openedPanel === OpenedCallPanel.CHAT ? "default-active" : "default"}
+                        />
+                    </FooterControl>
                 )}
             </Observer>
 
-            {/* Participants Button */}
             <Observer>
                 {() => (
-                    <ParticipantsToggleButton
-                        isActive={callRoomStore.openedPanel === OpenedCallPanel.PARTICIPANTS}
-                        t={t}
-                        onClick={() => callRoomStore.togglePanel(OpenedCallPanel.PARTICIPANTS)}
-                    />
+                    <FooterControl className="hidden @sm:block">
+                        <SettingsToggleButton
+                            isActive={callRoomStore.openedPanel === OpenedCallPanel.SETTINGS}
+                            t={t}
+                            onClick={() => callRoomStore.togglePanel(OpenedCallPanel.SETTINGS)}
+                        />
+                    </FooterControl>
                 )}
             </Observer>
 
-            {/* Leave Button */}
             <Observer>
                 {() => (
-                    <MeetingAction
-                        icon={Phone}
-                        label={t("meeting_control_end_call_tooltip")}
-                        onClick={() => callRoomStore.leave()}
-                        variant="destructive"
-                        isLoading={callRoomStore.leaveState.isLoading}
-                    />
+                    <FooterControl className="hidden @sm:block">
+                        <ParticipantsToggleButton
+                            isActive={callRoomStore.openedPanel === OpenedCallPanel.PARTICIPANTS}
+                            t={t}
+                            onClick={() => callRoomStore.togglePanel(OpenedCallPanel.PARTICIPANTS)}
+                        />
+                    </FooterControl>
                 )}
             </Observer>
-        </div >
+
+            <Observer>
+                {() => {
+                    // Define menu items once
+                    const settingsItem = {
+                        icon: () => <Settings className="size-4" />,
+                        label: t("settings.title"),
+                        onClick: () => callRoomStore.togglePanel(OpenedCallPanel.SETTINGS)
+                    };
+
+                    const participantsItem = {
+                        icon: () => <Users className="size-4" />,
+                        label: t("participants.title"),
+                        onClick: () => callRoomStore.togglePanel(OpenedCallPanel.PARTICIPANTS)
+                    };
+
+                    const screenShareItem = isScreenSharingSupported() ? {
+                        icon: () => <ScreenShare className="size-4" />,
+                        label: callRoomStore.spotlightStore.isLocalUserSharingScreen
+                            ? t("controls.screenShare.stop")
+                            : t("controls.screenShare.start"),
+                        onClick: () => callRoomStore.spotlightStore.toggleScreenShare(),
+                        disabled: callRoomStore.spotlightStore.toggleScreenShareState.isLoading
+                    } : null;
+
+                    const pipItem = (!isInAppMode && isDocumentPiPSupported()) ? {
+                        icon: () => <PictureInPicture className="size-4" />,
+                        label: callRoomStore.miniPlayerStore.isInPipMode
+                            ? t("footer.miniPlayer.exit")
+                            : t("footer.miniPlayer.enter"),
+                        onClick: () => callRoomStore.miniPlayerStore.togglePip(),
+                        disabled: callRoomStore.miniPlayerStore.togglePipState.isLoading
+                    } : null;
+
+                    const advancedItems = [screenShareItem, pipItem].filter((item): item is NonNullable<typeof item> => item !== null);
+
+                    const OverflowTrigger = (
+                        <MeetingAction
+                            icon={MoreHorizontal}
+                            label={t("footer.more")}
+                            variant="default"
+                        />
+                    );
+
+                    return (
+                        <>
+                            {/* XS Menu: Shows Settings, Participants, plus Advanced Items */}
+                            <div className={`@sm:hidden ${BUTTON_SIZE_CLASS}`}>
+                                <PopoverMenu
+                                    trigger={OverflowTrigger}
+                                    items={[settingsItem, participantsItem, ...advancedItems]}
+                                />
+                            </div>
+
+                            {/* SM Menu: Shows only Advanced Items (Settings/Participants are visible on bar) */}
+                            {advancedItems.length > 0 && (
+                                <div className={`hidden @sm:block @md:hidden ${BUTTON_SIZE_CLASS}`}>
+                                    <PopoverMenu
+                                        trigger={OverflowTrigger}
+                                        items={advancedItems}
+                                    />
+                                </div>
+                            )}
+                        </>
+                    );
+                }}
+            </Observer>
+
+            <Observer>
+                {() => (
+                    <FooterControl>
+                        <MeetingAction
+                            icon={Phone}
+                            label={t("footer.endCall")}
+                            onClick={() => callRoomStore.leave()}
+                            variant="destructive"
+                            isLoading={callRoomStore.leaveState.isLoading}
+                        />
+                    </FooterControl>
+                )}
+            </Observer>
+        </div>
     );
 }

@@ -114,8 +114,8 @@ function VideoPlaceholder() {
                                 id={localParticipant.id}
                                 name={localParticipant.name}
                                 imageUrl={localParticipant.profilePictureUrl}
-                                className="size-20 sm:size-24 md:size-28"
-                                textSizeClass="text-3xl sm:text-4xl"
+                                className="size-20 @sm:size-24 @md:size-28"
+                                textSizeClass="text-3xl @sm:text-4xl"
                             />
                         );
                     }
@@ -123,8 +123,8 @@ function VideoPlaceholder() {
                     const guestName = preCallStore.guestName;
                     if (!guestName || guestName.trim() === "") {
                         return (
-                            <div className="flex items-center justify-center size-20 sm:size-24 md:size-28 rounded-full bg-white/10 border border-white/10">
-                                <UserRound className="size-10 sm:size-12 md:size-14 text-(--meeting-text-tertiary)" />
+                            <div className="flex items-center justify-center size-20 @sm:size-24 @md:size-28 rounded-full bg-white/10 border border-white/10">
+                                <UserRound className="size-10 @sm:size-12 @md:size-14 text-(--meeting-text-tertiary)" />
                             </div>
                         );
                     }
@@ -134,8 +134,8 @@ function VideoPlaceholder() {
                             id={meetingStore._guestParticipantLocalId!}
                             name={guestName}
                             imageUrl={undefined}
-                            className="size-20 sm:size-24 md:size-28"
-                            textSizeClass="text-3xl sm:text-4xl"
+                            className="size-20 @sm:size-24 @md:size-28"
+                            textSizeClass="text-3xl @sm:text-4xl"
                         />
                     );
                 }}
@@ -213,7 +213,7 @@ function ControlButtons() {
 
 function ControlBarOverlay() {
     return (
-        <div className="absolute inset-x-0 bottom-0 z-20 hidden lg:block p-4">
+        <div className="absolute inset-x-0 bottom-0 z-20 hidden @lg:block p-4">
             <ControlButtons />
         </div>
     );
@@ -221,7 +221,7 @@ function ControlBarOverlay() {
 
 function ControlBarBelow() {
     return (
-        <div className="lg:hidden py-4">
+        <div className="@lg:hidden py-4">
             <ControlButtons />
         </div>
     );

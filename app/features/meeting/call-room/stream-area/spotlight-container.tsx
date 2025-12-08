@@ -17,8 +17,8 @@ export interface SpotlightContainerProps {
 export function SpotlightContainer({ children, className, isActiveSpeaker, participantId }: SpotlightContainerProps) {
     const containerClasses = cn(
         "relative w-full h-full",
-        "rounded-[var(--call-room-tile-radius)] md:rounded-[var(--call-room-tile-radius-lg)]",
-        isActiveSpeaker ? "active-speaker-highlight" : "spotlight-highlight",
+        "rounded-[var(--meeting-room-tile-radius)] @md:rounded-[var(--meeting-room-tile-radius-lg)]",
+        isActiveSpeaker ? "meeting-room-active-speaker-highlight" : "meeting-room-spotlight-highlight",
         className
     );
 
@@ -37,7 +37,7 @@ export function SpotlightContainer({ children, className, isActiveSpeaker, parti
 
     return (
         <div className={containerClasses}>
-            <div className="w-full h-full call-room-tile rounded-[inherit] overflow-hidden transition-all duration-300">
+            <div className="w-full h-full meeting-room-tile rounded-[inherit] overflow-hidden transition-all duration-300">
                 {children}
             </div>
         </div>
@@ -56,7 +56,7 @@ export interface SpotlightBottomOverlayProps {
 export function SpotlightBottomOverlay({ children, className }: SpotlightBottomOverlayProps) {
     return (
         <div className={cn(
-            "absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-2 pt-6 md:p-3 md:pt-8",
+            "absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-2 pt-6 @md:p-3 @md:pt-8",
             className
         )}>
             {children}
@@ -75,7 +75,7 @@ export interface SpotlightTopRightActionProps {
  */
 export function SpotlightTopRightAction({ children, className }: SpotlightTopRightActionProps) {
     return (
-        <div className={cn("absolute top-2 right-2 md:top-3 md:right-3", className)}>
+        <div className={cn("absolute top-2 right-2 @md:top-3 @md:right-3", className)}>
             {children}
         </div>
     );
@@ -91,7 +91,7 @@ export interface SpotlightNameBadgeProps {
  */
 export function SpotlightNameBadge({ name, className }: SpotlightNameBadgeProps) {
     return (
-        <span className={cn("text-white text-xs md:text-sm font-medium truncate", className)}>
+        <span className={cn("text-white text-xs @md:text-sm font-medium truncate", className)}>
             {name}
         </span>
     );
@@ -108,7 +108,7 @@ export interface SpotlightStatusBadgeProps {
 export function SpotlightStatusBadge({ children, className }: SpotlightStatusBadgeProps) {
     return (
         <span className={cn(
-            "bg-black/60 backdrop-blur-sm px-2 py-1 md:px-3 md:py-1.5 rounded-lg text-white text-xs md:text-sm font-medium",
+            "bg-black/60 backdrop-blur-sm px-2 py-1 @md:px-3 @md:py-1.5 rounded-lg text-white text-xs @md:text-sm font-medium",
             className
         )}>
             {children}

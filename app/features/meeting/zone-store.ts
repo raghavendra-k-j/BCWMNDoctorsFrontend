@@ -2,7 +2,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
-import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CALL_SOUND_FILES } from "./constants";
@@ -23,9 +22,10 @@ import {
     type DeviceChangeEvent,
     type DeviceChangePayload
 } from "./models";
+import type { MeetingStore } from "./store";
 
+//#region Context and Hooks
 export const MeetingZoneContext = createContext<MeetingZoneStore | null>(null);
-
 export const useMeetingZone = () => {
     const store = useContext(MeetingZoneContext);
     if (!store) {
@@ -33,17 +33,15 @@ export const useMeetingZone = () => {
     }
     return store;
 };
+//#endregion
 
-/**
- * MeetingZoneStore manages camera/microphone permissions and device selection.
- * 
- * Lifecycle pattern:
- * - Constructor: Initialize data structures only
- * - mount(): Add event listeners, start initialization (called on component mount)
- * - unmount(): Remove event listeners, cleanup (called on component unmount)
- */
+
+//#region Store
 export class MeetingZoneStore {
-    t: TFunction;
+
+    //#region Properties
+    meetingStore: MeetingStore;
+
     callPhase: CallPhase = CallPhase.PRE_CALL;
 
     // Permission States
@@ -76,9 +74,12 @@ export class MeetingZoneStore {
 
     // Lifecycle
     private _isMounted: boolean = false;
+    //#endregion
 
-    constructor({ t }: { t: TFunction }) {
-        this.t = t;
+
+    //#region Constructor
+    constructor({ meetingStore }: { meetingStore: MeetingStore }) {
+        this.meetingStore = meetingStore;
         makeObservable(this, {
             callPhase: observable.ref,
 
@@ -99,6 +100,7 @@ export class MeetingZoneStore {
             isTestingSpeaker: observable,
         });
     }
+    //#endregion
 
     //#region Mount/Unmount
     mount() {
@@ -135,6 +137,10 @@ export class MeetingZoneStore {
 
 
     //#region Common Getters
+    get t() {
+        return this.meetingStore.t;
+    }
+
     get cameraPermissionState() {
         return this._cameraPermissionState!;
     }
@@ -392,7 +398,7 @@ export class MeetingZoneStore {
         });
     }
 
-    testSpeaker(): void {
+    async testSpeaker(): Promise<void> {
         if (this.isTestingSpeaker) {
             this._stopTestAudio();
             return;
@@ -411,14 +417,16 @@ export class MeetingZoneStore {
             this._stopTestAudio();
         });
 
-        audio.play().then(() => {
+        try {
+            await audio.play();
             runInAction(() => {
                 this.isTestingSpeaker = true;
             });
-        }).catch((error) => {
+        } catch (error) {
             logger.error("Error playing audio", error);
             this._stopTestAudio();
-        });
+            throw error;
+        }
     }
     //#endregion
 

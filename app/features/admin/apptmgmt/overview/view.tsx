@@ -1,4 +1,5 @@
 import { formatFullName } from "@/core/utils/name";
+import { useInAppMeetingStore } from "@/features/meeting/in-app";
 import { joinMeetingURL } from "@/features/meeting/utils";
 import { useSessionStore } from "@/features/session/context";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
@@ -10,7 +11,6 @@ import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover";
 import { cn } from "@/ui/utils/cn";
 import { ChevronDown, Copy, ExternalLink, Video } from "lucide-react";
 import { useRef } from "react";
-import { useInAppMeetingStore } from "../../in-app-meeting/context";
 import { AppointmentSlotInfoCompact } from "../components/appointment-slot-info-compact";
 import { ConsultationDetailsPanel } from "../components/consultation-details-panel";
 import { DoctorInfoItemView } from "../components/doctor-info-item-view";

@@ -2,8 +2,9 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { AttendeeRole, type MeetingToken } from "@/domain/appt/models/meeting-details";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction, computed } from "mobx";
+import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import { CALL_SOUND_FILES, TIMER_URGENT_THRESHOLD } from "../constants";
 import type { MeetingClient } from "../core";
 import { getCameraPref, getMicPref, saveCameraPref, saveMicPref } from "../core/local-prefs";
 import { type MeetingChatMessage, type MeetingParticipant } from "../core/modals";
@@ -15,7 +16,6 @@ import { MiniPlayerStore } from "./mini-player-store";
 import { OpenedCallPanel, type TimerState } from "./models";
 import { ParticipantManageStore } from "./participants-manage-store";
 import { SpotlightStore } from "./spotlight-store";
-import { CALL_SOUND_FILES, TIMER_URGENT_THRESHOLD } from "../constants";
 
 //#region Context and Hook
 export const CallRoomContext = createContext<CallRoomStore | null>(null);
@@ -128,10 +128,11 @@ export class CallRoomStore {
         return this.currentParticipant.id;
     }
 
+
     get isCurrentParticipantHost() {
-        //TODO: Update based on role after backend setup is ready
-        return true;
+        return this.localParticipant.role === AttendeeRole.DOCTOR;
     }
+
 
     //#region Timer Computed Properties
     get remainingHours(): number {
@@ -548,6 +549,29 @@ export class CallRoomStore {
             // Note: If time remains expired, the loop won't trigger this again immediately.
             this._hasShownTimeExpiredToast = false;
         });
+    }
+    //#endregion
+
+    //#region Unmount / Cleanup
+    /**
+     * Called when the call room is being unmounted.
+     * Stops all timers, removes event listeners, and cleans up resources.
+     */
+    unmount() {
+        logger.debug("CallRoomStore unmounting - cleaning up resources");
+        
+        // Stop the meeting timer
+        this.stopMeetingTimer();
+        
+        // Remove event listeners
+        this.eventsManager.removeEventListeners();
+        
+        // Close mini player if open
+        if (this.miniPlayerStore.isInPipMode) {
+            this.miniPlayerStore.togglePip();
+        }
+        
+        logger.debug("CallRoomStore cleanup completed");
     }
     //#endregion
 }

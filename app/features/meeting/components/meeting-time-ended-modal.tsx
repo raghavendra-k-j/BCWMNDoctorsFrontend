@@ -48,12 +48,12 @@ export function MeetingTimeEndedModal({
 
                     {/* Title */}
                     <DialogTitle className="text-xl font-semibold text-white mb-3 tracking-normal">
-                        {t("time_expired_toast_title")}
+                        {t("modals.timeEnded.title")}
                     </DialogTitle>
 
                     {/* Description */}
                     <DialogDescription className="text-sm text-gray-400 leading-relaxed max-w-[340px] mb-6">
-                        {t("time_expired_toast_description")}
+                        {t("modals.timeEnded.description")}
                     </DialogDescription>
 
                     {/* Scheduled Time Box */}
@@ -64,7 +64,7 @@ export function MeetingTimeEndedModal({
                             </div>
                             <div className="flex flex-col items-start min-w-0">
                                 <span className="text-xs text-gray-500 font-medium mb-0.5">
-                                    {t("time_expired_toast_scheduled_time_label")}
+                                    {t("modals.timeEnded.scheduledTimeLabel")}
                                 </span>
                                 <span className="text-sm text-gray-200 font-semibold truncate">
                                     {startInfo.formattedDate} • {startInfo.formattedTime} – {endInfo.formattedTime}
@@ -81,7 +81,7 @@ export function MeetingTimeEndedModal({
                             onClick={onContinue}
                             className="flex-1"
                         >
-                            {t("time_expired_toast_btn_continue")}
+                            {t("modals.timeEnded.continueBtn")}
                         </MeetingButton>
                         <MeetingButton
                             size="lg"
@@ -89,7 +89,7 @@ export function MeetingTimeEndedModal({
                             onClick={onEndCall}
                             className="flex-1"
                         >
-                            {t("time_expired_toast_btn_end_call")}
+                            {t("modals.timeEnded.endCallBtn")}
                         </MeetingButton>
                     </div>
                 </div>
