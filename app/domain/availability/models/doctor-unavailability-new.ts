@@ -46,13 +46,13 @@ export class DoctorUnavailabilityNew {
             // Map backend fields to frontend fields
       
             userId: json.doctorId,
-            reason: json.description || "",
+            reason: json.reason || "",
             startDate: new Date(json.fromDate),
             endDate: new Date(json.toDate),
             isFullDate: json.fullDay !== null ? json.fullDay : true,
             startTime: json.fromTime ? TimeValue.from24Format(json.fromTime) : null,
             endTime: json.toTime ? TimeValue.from24Format(json.toTime) : null,
-            description: null,
+            description: json.description || null,
 
         });
     }
