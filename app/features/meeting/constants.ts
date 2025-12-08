@@ -27,11 +27,18 @@ export const TIMER_URGENT_THRESHOLD = 5 * 60 * 1000; // 5 minutes
 export const CHAT_MESSAGE_MAX_LENGTH = 1000;
 
 // In-App Floating Window Constants
+/** Default width when minimized (used for initial minimize position) */
 export const IN_APP_MINIMIZED_WIDTH = 360;
+/** Default height when minimized (used for initial minimize position) */
 export const IN_APP_MINIMIZED_HEIGHT = 740;
+/** Default minimized size object */
 export const IN_APP_MINIMIZED_SIZE = {
     width: IN_APP_MINIMIZED_WIDTH,
     height: IN_APP_MINIMIZED_HEIGHT,
 };
+/** Minimum width the window can be resized to */
+export const IN_APP_MIN_WINDOW_WIDTH = 200;
+/** Minimum height the window can be resized to */
+export const IN_APP_MIN_WINDOW_HEIGHT = 200;
+/** Padding from screen edges when positioning minimized window */
 export const IN_APP_WINDOW_EDGE_PADDING = 20;
-export const IN_APP_MIN_WINDOW_HEIGHT = 400;

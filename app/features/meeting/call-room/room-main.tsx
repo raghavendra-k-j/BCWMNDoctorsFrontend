@@ -18,13 +18,13 @@ export function CallRoomMain() {
     
     return (
         <MeetingPageRoot className="relative w-full h-full overflow-hidden">
-            <div className="hidden @sm:flex flex-col flex-1 min-h-0">
+            <div className="hidden @xs:flex flex-col flex-1 min-h-0">
                 <CallRoomAppBar />
                 <CallRoomStreamArea />
                 <CallRoomFooter />
             </div>
 
-            <div className="flex @sm:hidden flex-col flex-1 min-h-0">
+            <div className="flex @xs:hidden flex-col flex-1 min-h-0">
                 <div className="w-full flex-1 p-1 min-h-0">
                     <Observer>
                         {() => <MiniPlayerContent callRoomStore={callRoomStore} />}

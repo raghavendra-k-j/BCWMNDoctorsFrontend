@@ -5,7 +5,7 @@ import { Observer } from "mobx-react-lite";
 import { lazy, Suspense, useRef, useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Rnd } from "react-rnd";
-import { IN_APP_MINIMIZED_SIZE, IN_APP_WINDOW_EDGE_PADDING, IN_APP_MIN_WINDOW_HEIGHT } from "../constants";
+import { IN_APP_MINIMIZED_SIZE, IN_APP_WINDOW_EDGE_PADDING, IN_APP_MIN_WINDOW_HEIGHT, IN_APP_MIN_WINDOW_WIDTH } from "../constants";
 import { InAppMeetingContext, useInAppMeetingStore } from "./context";
 import { DisplayMode, InAppMeetingStore } from "./store";
 
@@ -103,7 +103,7 @@ function FloatingMeetingView() {
                         transition: 'width 0.2s ease, height 0.2s ease, transform 0.2s ease',
                     }}
                     dragHandleClassName="floating-window-drag-handle"
-                    minWidth={IN_APP_MINIMIZED_SIZE.width}
+                    minWidth={IN_APP_MIN_WINDOW_WIDTH}
                     minHeight={IN_APP_MIN_WINDOW_HEIGHT}
                     enableResizing={!isMaximized}
                     disableDragging={isMaximized}
