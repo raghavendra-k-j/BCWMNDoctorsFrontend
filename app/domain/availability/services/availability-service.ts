@@ -3,7 +3,7 @@ import { ResEither } from "@/core/utils/res-either";
 import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 import { QueryFacilityUnavailabilityReq, QueryFacilityUnavailabilityRes } from "@/domain/availability/models/query-facility-unavailability-models";
 import { QueryWorkingScheduleTemplatesReq, QueryWorkingScheduleTemplatesRes, WorkingScheduleTemplateWithWindows } from "@/domain/availability/models/query-working-schedule-templates-models";
-import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/upsert-facility-unavailability-models";
+import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/facility-holiday-upsert";
 import { UpsertWorkingScheduleTemplateReq } from "@/domain/availability/models/upsert-working-schedule-templates-models";
 import { PageInfo } from "@/domain/common/models/page-info";
 import { NonWorkingDayItem, QueryNonWorkingDaysRes, type NonWorkingDayId, type QueryNonWorkingDaysReq } from "@/domain/usermgmt/models/non-working-day-models";
@@ -12,35 +12,86 @@ import { sampleFacilityAvailabilities } from "@/fakedb/facility-unavailability";
 import { sampleUserAvailabilities } from "@/fakedb/user-availability";
 import { sampleUserNonWorkingDays } from "@/fakedb/user-non-working-days";
 import { sampleWorkingScheduleTemplates, sampleWorkingScheduleWindows } from "@/fakedb/working-schedule-templates";
+import { logger } from "@/core/utils/logger";
+import { api } from "@/infra/api/api";
 
-export async function queryFacilityUnavailabilities(req: QueryFacilityUnavailabilityReq): Promise<ResEither<AppError, QueryFacilityUnavailabilityRes>> {
+export async function queryFacilityUnavailabilities(
+    req: QueryFacilityUnavailabilityReq
+): Promise<ResEither<AppError, QueryFacilityUnavailabilityRes>> {
     try {
-        let data = [...sampleFacilityAvailabilities];
+        // 👉 Hardcoded facilityId = 1001
+        const facilityId = 1001;
 
+        const response = await api.client.get(
+            `/dev/api/facilityholiday/${facilityId}`
+        );
+
+        const rawItems: any[] = response.data;
+
+        // Helper to safely convert to Date
+        const toDateOrNull = (value: string | null | undefined): Date | null => {
+            if (!value) return null;
+            const d = new Date(value);
+            return isNaN(d.getTime()) ? null : d;
+        };
+
+        // Transform backend → your model
+        const mappedItems: FacilityUnavailability[] = rawItems.map((item) => ({
+            id: item.holidayId,
+            facilityId: item.facilityId,
+            branchId: item.branchId,
+
+            // ⭐ FIX: Convert strings to Date objects
+            startDate:
+                toDateOrNull(item.fromDate) ??
+                toDateOrNull(item.holidayDate) ??
+                new Date(),
+            endDate:
+                toDateOrNull(item.toDate) ??
+                toDateOrNull(item.holidayDate) ??
+                new Date(),
+
+            // Backend description → your reason
+            reason: item.description ?? "",
+
+            isFullDate: true,
+            startTime: null,
+            endTime: null,
+
+            // Additional fields
+            creator: item.creator ?? null,
+            createdAt: item.createdAt ? new Date(item.createdAt) : new Date(),
+            notes: item.notes ?? "",
+        }));
+
+        // Optional search filter
+        let filtered = mappedItems;
         if (req.searchQuery) {
             const query = req.searchQuery.toLowerCase();
-            data = data.filter(item => item.reason.toLowerCase().includes(query));
+            filtered = mappedItems.filter((item) =>
+                (item.reason ?? "").toLowerCase().includes(query)
+            );
         }
 
-        const totalItems = data.length;
+        // Manual pagination
+        const totalItems = filtered.length;
         const startIndex = (req.page - 1) * req.pageSize;
-        const endIndex = Math.min(startIndex + req.pageSize, totalItems);
-        const items = data.slice(startIndex, endIndex);
+        const items = filtered.slice(startIndex, startIndex + req.pageSize);
 
         const pageInfo = new PageInfo({
             totalItems,
             pageSize: req.pageSize,
-            currentPage: req.page
+            currentPage: req.page,
         });
 
         const res = new QueryFacilityUnavailabilityRes({
             items,
-            pageInfo
+            pageInfo,
         });
 
         return ResEither.data(res);
-    }
-    catch (error) {
+    } catch (error) {
+        logger.error("Error querying facility unavailabilities", error);
         const apiError = AppError.fromAny(error);
         return ResEither.error(apiError);
     }
@@ -60,11 +111,19 @@ export async function getFacilityUnavailabilityById(id: number): Promise<ResEith
     }
 }
 
-export async function upsertFacilityUnavailability(req: UpsertFacilityUnavailabilityReq): Promise<ResEither<AppError, number>> {
+export async function upsertFacilityUnavailability(
+    req: UpsertFacilityUnavailabilityReq
+): Promise<ResEither<AppError, number>> {
     try {
-        // For fake implementation, just return the id or generate a new one
-        const id = req.id ?? Math.max(...sampleFacilityAvailabilities.map(item => item.id)) + 1;
-        return ResEither.data(id);
+
+        // Prepare the backend payloa
+
+        const response = await api.client.post("/dev/api/facilityholiday",req );
+
+        // Backend returns an array → first element contains holidayId
+        const createdId = response.data?.[0]?.holidayId;
+
+        return ResEither.data(createdId);
     }
     catch (error) {
         const apiError = AppError.fromAny(error);
