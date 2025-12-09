@@ -166,13 +166,37 @@ export class ConsultationFormStore {
     isError: false,
     error: null as Error | null
   };
-  
+  get lastVisitId(): number | null {
+    // Return the previous visit based on current visit number
+    // For visit 2, show visit 1; for visit 3, show visit 2, etc.
+    const currentVisitNumber = parseInt(this.visitNumber.value);
+    
+    // If visit number is not valid or is 1, there's no previous visit
+    if (!currentVisitNumber || currentVisitNumber <= 1) {
+      return null;
+    }
+    
+    // Find the previous visit (visitNumber - 1)
+    const previousVisitNumber = currentVisitNumber - 1;
+    const previousVisit = this.allConsultations.find(
+      c => c.visitId === previousVisitNumber
+    );
+    
+    return previousVisit ? previousVisit.visitId : null;
+  }
   submitState = {
     isLoading: false,
     isError: false,
     error: null as Error | null
   };
-  
+  private updateFollowUpDateValidator() {
+  this.followUpDate = this.form.field<Date | null>("followUpDate", this.followUpDate.value, {
+    validator: buildFollowUpDateValidator({ 
+      label: "Follow-up Date", 
+      mode: this.mode 
+    })
+  });
+}
   // Filters
   statusFilters: string[] = [];
   fromDate: string = "";
@@ -259,10 +283,12 @@ export class ConsultationFormStore {
     this.scansImaging = this.form.field<string>("scansImaging", "", {
       validator: buildScansImagingValidator({ label: "Scans/Imaging" })
     });
-    
     this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
-      validator: buildFollowUpDateValidator({ label: "Follow-up Date" })
-    });
+  validator: buildFollowUpDateValidator({ label: "Follow-up Date", mode: "add" })
+});
+    // this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
+    //   validator: buildFollowUpDateValidator({ label: "Follow-up Date" })
+    // });
   }
   
   // ============ API: FETCH VISIT NUMBER (API 3) ============
@@ -380,7 +406,16 @@ export class ConsultationFormStore {
         throw new Error(`Failed to fetch consultation: ${response.status} ${response.statusText}`);
       }
       
-      const consultationData: ConsultationRecord = await response.json();
+      const apiResponse = await response.json();
+      console.log("Raw API Response:", apiResponse);
+      
+      // Extract data from nested structure
+      // API returns: { visitHistoryEntity: {...}, prescriptions: [], investigations: [] }
+      const consultationData: ConsultationRecord = {
+        ...(apiResponse.visitHistoryEntity || apiResponse),
+        prescriptions: apiResponse.prescriptions || [],
+        investigations: apiResponse.investigations || []
+      };
       
       console.log("✅ Consultation loaded successfully from API 4:", consultationData);
       this.populateForm(consultationData);
@@ -642,6 +677,7 @@ export class ConsultationFormStore {
     this.mode = "add";
     this.editingConsultationId = null;
     this.resetForm();
+    this.updateFollowUpDateValidator();
     this.seenBy.set(this.sessionStore.adminUser.fullName);
     
     if (this.currentPatientId) {
@@ -664,6 +700,7 @@ export class ConsultationFormStore {
     // Find the consultation in the loaded data - try both visitHistoryId and visitId
     const consultation = this.allConsultations.find(
       c => c.visitHistoryId === Number(consultationId) || c.visitId === Number(consultationId)
+      
     );
     
     if (!consultation) {
@@ -688,6 +725,7 @@ export class ConsultationFormStore {
     // Set mode and ID
     this.mode = "edit";
     this.editingConsultationId = String(consultation.visitHistoryId || consultation.visitId);
+    this.updateFollowUpDateValidator();
     
     console.log("Triggering API 4 with patientId:", this.currentPatientId, "visitId:", consultation.visitId);
     
@@ -699,6 +737,7 @@ export class ConsultationFormStore {
     this.mode = "view";
     this.editingConsultationId = null;
     this.resetForm();
+    this.updateFollowUpDateValidator();
   }
   
   // ============ FORM OPERATIONS ============
@@ -888,7 +927,7 @@ export class ConsultationFormStore {
       const appointmentId = await this.fetchAppointmentId(this.currentPatientId);
       console.log("Fetched appointment ID:", appointmentId);
       if (!appointmentId) {
-        toast.error("Failed to get appointment details. Please try again.");
+        // toast.error("Failed to get appointment details. Please try again.");
         // return false;
       }
     }
@@ -936,7 +975,7 @@ export class ConsultationFormStore {
         doctorPrivateNotes: this.doctorNotes.value,
         followUpDate: this.followUpDate.value 
           ? new Date(this.followUpDate.value).toISOString().split('T')[0] 
-          : "2025-12-07",
+          : "",
         prescriptions: prescriptions,
         investigations: investigations
       };
@@ -1043,7 +1082,7 @@ export class ConsultationFormStore {
         doctorPrivateNotes: this.doctorNotes.value,
         followUpDate: this.followUpDate.value 
           ? new Date(this.followUpDate.value).toISOString().split('T')[0] 
-          : "2025-12-07",
+          : "",
         prescriptions: prescriptions,
         investigations: investigations
       };
@@ -1083,7 +1122,7 @@ export class ConsultationFormStore {
       }
       
       this.submitState.isLoading = false;
-      this.resetForm();
+      // this.resetForm();
       
       console.log("Consultation updated successfully:", updatedData);
       toast.success("Consultation updated successfully");
