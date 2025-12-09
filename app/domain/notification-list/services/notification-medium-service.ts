@@ -160,25 +160,21 @@ class NotificationMediumService {
     }
   }
 
-  async deleteUseCase(label: string): Promise<ResEither<AppError, null>> {
-    try {
-      const index = MOCK_USE_CASES.findIndex((u) => u.label === label);
-      if (index === -1) {
-        return ResEither.error(
-          new AppError({
-            message: "Use case not found",
-            description: "Unable to delete.",
-          })
-        );
-      }
+ async deleteUseCase(notifCode: string): Promise<ResEither<AppError, null>> {
+  try {
+    // 🔥 Call backend POST /deactivate
+    const response = await api.client.post(
+      `/dev/api/api/notification-channel/${notifCode}/deactivate`
+    );
 
-      MOCK_USE_CASES.splice(index, 1);
-      await delay(200);
-      return ResEither.data(null);
-    } catch (error) {
-      return ResEither.error(AppError.fromAny(error));
-    }
+    // Backend does not return a structured response → treat as success
+    return ResEither.data(null);
+  } catch (error) {
+    const apiError = AppError.fromAny(error);
+    return ResEither.error(apiError);
   }
+}
+
 }
 
 function delay(ms: number) {

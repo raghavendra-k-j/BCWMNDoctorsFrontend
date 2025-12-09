@@ -16,10 +16,13 @@ export class NotificationMediumSettingStore {
   pageSize = 10;
   totalItems = 0;
 
+  // DELETE DIALOG
+  isDeleteConfirmationOpen = false;
+  deletingNotifCode: string | null = null;
+
   constructor() {
     makeAutoObservable(this);
 
-    // 🔥 FIX: Automatically call fetch whenever page or size changes
     reaction(
       () => [this.currentPage, this.pageSize],
       () => {
@@ -28,6 +31,22 @@ export class NotificationMediumSettingStore {
     );
   }
 
+  /* --------------------
+      Delete Dialog Logic
+  -------------------- */
+  openDeleteConfirmation(notifCode: string) {
+    this.deletingNotifCode = notifCode;
+    this.isDeleteConfirmationOpen = true;
+  }
+
+  closeDeleteConfirmation() {
+    this.deletingNotifCode = null;
+    this.isDeleteConfirmationOpen = false;
+  }
+
+  /* --------------------
+         Pagination
+  -------------------- */
   changePage(page: number) {
     this.currentPage = page;
   }
@@ -36,6 +55,9 @@ export class NotificationMediumSettingStore {
     this.pageSize = size;
   }
 
+  /* --------------------
+         API Calls
+  -------------------- */
   async loadUseCases() {
     runInAction(() => {
       this.state = DataState.loading();
@@ -68,16 +90,6 @@ export class NotificationMediumSettingStore {
     }
   }
 
-  async loadUseCaseByCode(notifCode: string): Promise<NotificationUseCaseItem | null> {
-    try {
-      const res = await notificationMediumService.getUseCaseByCode(notifCode);
-      if (res.isError()) return null;
-      return res.getData();
-    } catch {
-      return null;
-    }
-  }
-
   get paginatedUseCases() {
     const start = (this.currentPage - 1) * this.pageSize;
     return this.useCases.slice(start, start + this.pageSize);
@@ -88,35 +100,34 @@ export class NotificationMediumSettingStore {
     return uc ? uc[medium] : false;
   }
 
-  toggleMedium(useCaseLabel: string, medium: NotificationMediumType, enabled: boolean) {
-    const idx = this.useCases.findIndex((u) => u.label === useCaseLabel);
-    if (idx === -1) return;
-
-    runInAction(() => {
-      const uc = { ...this.useCases[idx], [medium]: enabled };
-      this.useCases = [
-        ...this.useCases.slice(0, idx),
-        uc,
-        ...this.useCases.slice(idx + 1),
-      ];
-    });
-  }
-
   async addUseCase(item: NotificationUseCaseItem) {
     const res = await notificationMediumService.addUseCase(item);
-    if (res.isError()) return;
-    await this.loadUseCases();
+    if (!res.isError()) {
+      await this.loadUseCases();
+    }
   }
 
   async updateUseCase(notifCode: string, changes: Partial<NotificationUseCaseItem>) {
     const res = await notificationMediumService.updateUseCase(notifCode, changes);
-    if (res.isError()) return;
-    await this.loadUseCases();
+    if (!res.isError()) {
+      await this.loadUseCases();
+    }
+  }
+    async loadUseCaseByCode(notifCode: string): Promise<NotificationUseCaseItem | null> {
+    try {
+      const res = await notificationMediumService.getUseCaseByCode(notifCode);
+      if (res.isError()) return null;
+      return res.getData();
+    } catch {
+      return null;
+    }
   }
 
-  async deleteUseCase(label: string) {
-    const res = await notificationMediumService.deleteUseCase(label);
-    if (res.isError()) return;
-    await this.loadUseCases();
+  async deleteUseCase(notifCode: string) {
+    const res = await notificationMediumService.deleteUseCase(notifCode);
+    if (!res.isError()) {
+      await this.loadUseCases();
+      this.closeDeleteConfirmation();
+    }
   }
 }
