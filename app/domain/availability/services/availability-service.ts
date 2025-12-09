@@ -16,87 +16,33 @@ import { logger } from "@/core/utils/logger";
 import { api } from "@/infra/api/api";
 import { facilityConfig } from "@/core/config/facility-config";
 
+
 export async function queryFacilityUnavailabilities(
     req: QueryFacilityUnavailabilityReq
 ): Promise<ResEither<AppError, QueryFacilityUnavailabilityRes>> {
     try {
-        // 👉 Hardcoded facilityId = 1001
         const facilityId = facilityConfig.facilityId;
 
-        const response = await api.client.get(
-            `/dev/api/facilityholiday/${facilityId}`
-        );
-
-        const rawItems: any[] = response.data;
-
-        // Helper to safely convert to Date
-        const toDateOrNull = (value: string | null | undefined): Date | null => {
-            if (!value) return null;
-            const d = new Date(value);
-            return isNaN(d.getTime()) ? null : d;
-        };
-
-        // Transform backend → your model
-        const mappedItems: FacilityUnavailability[] = rawItems.map((item) => ({
-            holidayId: item.holidayId,
-            facilityId: item.facilityId,
-            branchId: item.branchId,
-
-            // ⭐ FIX: Convert strings to Date objects
-            startDate:
-                toDateOrNull(item.fromDate) ??
-                toDateOrNull(item.holidayDate) ??
-                new Date(),
-            endDate:
-                toDateOrNull(item.toDate) ??
-                toDateOrNull(item.holidayDate) ??
-                new Date(),
-
-            // Backend description → your reason
-            reason: item.description ?? "",
-
-            isFullDate: true,
-            startTime: null,
-            endTime: null,
-
-            // Additional fields
-            creator: item.creator ?? null,
-            createdAt: item.createdAt ? new Date(item.createdAt) : new Date(),
-            notes: item.notes ?? "",
-        }));
-
-        // Optional search filter
-        let filtered = mappedItems;
-        if (req.searchQuery) {
-            const query = req.searchQuery.toLowerCase();
-            filtered = mappedItems.filter((item) =>
-                (item.reason ?? "").toLowerCase().includes(query)
-            );
-        }
-
-        // Manual pagination
-        const totalItems = filtered.length;
-        const startIndex = (req.page - 1) * req.pageSize;
-        const items = filtered.slice(startIndex, startIndex + req.pageSize);
-
-        const pageInfo = new PageInfo({
-            totalItems,
-            pageSize: req.pageSize,
-            currentPage: req.page,
+        const { data } = await api.client.get(`/dev/api/facilityholiday/${facilityId}`, {
+            params: req.toJson()
         });
 
-        const res = new QueryFacilityUnavailabilityRes({
-            items,
-            pageInfo,
+        const res = QueryFacilityUnavailabilityRes.fromJson({
+            items: data,
+            pageInfo: {
+                totalItems: data.length,
+                pageSize: req.pageSize,
+                currentPage: req.page
+            }
         });
 
         return ResEither.data(res);
-    } catch (error) {
-        logger.error("Error querying facility unavailabilities", error);
-        const apiError = AppError.fromAny(error);
-        return ResEither.error(apiError);
+    }
+    catch (error) {
+        return ResEither.error(AppError.fromAny(error));
     }
 }
+
 
 export async function getFacilityUnavailabilityById(holidayId: number): Promise<ResEither<AppError, FacilityUnavailability>> {
     try {

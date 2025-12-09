@@ -96,7 +96,7 @@ export class UpsertFacilityUnavailabilityStore {
             this.isFullDate = this.facilityUnavailability.isFullDate;
             this.startTime.set(this.facilityUnavailability.startTime);
             this.endTime.set(this.facilityUnavailability.endTime);
-            this.description.set(this.facilityUnavailability.notes || "");
+            this.description.set(this.facilityUnavailability.description || "");
         }
     }
 
