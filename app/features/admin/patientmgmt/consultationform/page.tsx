@@ -222,7 +222,7 @@ const handleSubmit = async (e: React.FormEvent) => {
         {store.isViewMode && (
           <AdminPageCrumb
           
-            title="Consultation History"
+            title="Visit History"
             variant="active"
             icon={FileText}
           />
@@ -232,7 +232,7 @@ const handleSubmit = async (e: React.FormEvent) => {
         {store.isAddMode && (
           <>
             <AdminPageCrumb
-              title="Consultation History"
+              title="Visit History"
                variant="inactive"
               icon={FileText}
               onClick={handleCancel}   // 👈 Click behaves like Cancel button
@@ -241,7 +241,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <AdminPageCrumbSeparator />
 
             <AdminPageCrumb
-              title="Add Consultation"
+              title="Add Visit "
               variant="active"
               icon={FileText}
             />
@@ -252,7 +252,7 @@ const handleSubmit = async (e: React.FormEvent) => {
         {store.isEditMode && (
           <>
             <AdminPageCrumb
-              title="Consultation History"
+              title="Visit History"
                variant="inactive"
               icon={FileText}
               onClick={handleCancel}   // 👈 Click behaves like Cancel button
@@ -261,7 +261,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <AdminPageCrumbSeparator />
 
             <AdminPageCrumb
-              title="Edit Consultation"
+              title="Edit Visit"
               variant="active"
               icon={FileText}
             />
@@ -312,8 +312,8 @@ const handleSubmit = async (e: React.FormEvent) => {
                         store.submitState.isLoading
                           ? "Saving..."
                           : store.isEditMode
-                          ? "Update Consultation"
-                          : "Save Consultation"
+                          ? "Update Visit"
+                          : "Save Visit"
                       }
                       type="submit"
                       loading={store.submitState.isLoading}
@@ -343,7 +343,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                       variant="default"
                       onClick={handleAddNew}
                     >
-                      Add Consultation
+                      Add Visit 
                     </Button>
                   )}
                 </AdminActionsGroup>

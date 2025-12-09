@@ -14,7 +14,7 @@ export function PatientMenuList() {
       <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
       <NavLinkItem to="/patient/visits" label="Visits" icon={Stethoscope} />
       <NavLinkItem to="/patient/lab-records" label="Lab Records" icon={FlaskConical} />
-  <NavLinkItem to="/patient/consultation-form" label="Consultation Form" icon={FileText} />
+  <NavLinkItem to="/patient/consultation-form" label=" Visit History" icon={FileText} />
     </div>
   );
 }
