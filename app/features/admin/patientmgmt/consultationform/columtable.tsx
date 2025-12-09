@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@/features/shared/components/datatable/data-table-models";
-import { Edit } from "lucide-react";
+import { Edit, Eye } from "lucide-react";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import type { ConsultationFormStore, ConsultationRecord } from "./store";
 import { formatDate } from "@/core/utils/date-fmt";
@@ -9,12 +9,14 @@ interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
   store: ConsultationFormStore;
   onViewMore: (data: { title: string; content: string; visitNumber: string }) => void;
+  isPatientContext?: boolean;
 }
 
 export function useConsultationColumns({
   onEdit,
   store,
   onViewMore,
+  isPatientContext = false,
 }: UseConsultationColumnsProps) {
   
   const truncateText = (text: string, maxLength: number = 18) => {
@@ -152,10 +154,10 @@ export function useConsultationColumns({
             <ActionCell
               actions={[
                 {
-                  label: "Edit",
-                  icon: Edit,
+                  label: isPatientContext ? "View" : "Edit",
+                  icon: isPatientContext ? Eye : Edit,
                   onClick: () => {
-                    console.log("Edit clicked for record:", {
+                    console.log(isPatientContext ? "View clicked for record:" : "Edit clicked for record:", {
                       visitHistoryId: row.visitHistoryId,
                       visitId: row.visitId,
                       using: recordId

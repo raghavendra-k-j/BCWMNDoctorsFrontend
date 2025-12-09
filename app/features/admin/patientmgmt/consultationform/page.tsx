@@ -307,18 +307,21 @@ const handleSubmit = async (e: React.FormEvent) => {
                       Cancel
                     </Button>
 
-                    <SaveButton
-                      text={
-                        store.submitState.isLoading
-                          ? "Saving..."
-                          : store.isEditMode
-                          ? "Update Visit"
-                          : "Save Visit"
-                      }
-                      type="submit"
-                      loading={store.submitState.isLoading}
-                      disabled={store.submitState.isLoading}
-                    />
+                    {/* Hide Save/Update button for patients */}
+                    {!isPatientContext && (
+                      <SaveButton
+                        text={
+                          store.submitState.isLoading
+                            ? "Saving..."
+                            : store.isEditMode
+                            ? "Update Visit"
+                            : "Save Visit"
+                        }
+                        type="submit"
+                        loading={store.submitState.isLoading}
+                        disabled={store.submitState.isLoading}
+                      />
+                    )}
                   </AdminActionsGroup>
                 );
               }
@@ -430,11 +433,16 @@ function ConsultationTableContent({
   }) => void;
 }) {
   const store = useConsultationFormStore();
+  const location = useLocation();
+  
+  // Detect if we're in patient context
+  const isPatientContext = location.pathname.startsWith('/patient');
   
   const columns = useConsultationColumns({
     onEdit: handleEdit, 
     store,
-    onViewMore: handleViewMore
+    onViewMore: handleViewMore,
+    isPatientContext
   });
 
   return (
@@ -483,7 +491,12 @@ function ConsultationTableContent({
 
 export function ConsultationFormContent() {
   const store = useConsultationFormStore();
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState<'form' | 'prescriptions'|'TestsScansSection'|'Nextappointment'>('form');
+  
+  // Detect if we're in patient context
+  const isPatientContext = location.pathname.startsWith('/patient');
+
 
   return (
     <AdminFixedContainer>
@@ -558,43 +571,46 @@ export function ConsultationFormContent() {
               </FormCard>
             </div>
            
-            <div className="lg:col-span-1">
-              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
-                <AppointmentDetails patientId={store.currentPatientId || undefined} />
-                <Observer>
-                  {() => {
-                    const patientId = store.currentPatientId;
-                    const visitId = store.lastVisitId;
-                    const currentVisitNumber = store.visitNumber.value;
-                    
-                    // For the first visit (visit number = 1), show no previous data message
-                    if (currentVisitNumber === "1") {
+            {/* Hide right sidebar (Appointment Details & Last Visit) for patients */}
+            {!isPatientContext && (
+              <div className="lg:col-span-1">
+                <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
+                  <AppointmentDetails patientId={store.currentPatientId || undefined} />
+                  <Observer>
+                    {() => {
+                      const patientId = store.currentPatientId;
+                      const visitId = store.lastVisitId;
+                      const currentVisitNumber = store.visitNumber.value;
+                      
+                      // For the first visit (visit number = 1), show no previous data message
+                      if (currentVisitNumber === "1") {
+                        return (
+                          <div className="text-xs text-gray-500 p-3">
+                            No previous visit data available (First Visit)
+                          </div>
+                        );
+                      }
+                      
+                      // Only render if both IDs are available and it's not the first visit
+                      if (!patientId || !visitId) {
+                        return (
+                          <div className="text-xs text-gray-500 p-3">
+                            No previous visit data available
+                          </div>
+                        );
+                      }
+                      
                       return (
-                        <div className="text-xs text-gray-500 p-3">
-                          No previous visit data available (First Visit)
-                        </div>
+                        <LastVisitStatus 
+                          patientId={patientId} 
+                          visitId={visitId}
+                        />
                       );
-                    }
-                    
-                    // Only render if both IDs are available and it's not the first visit
-                    if (!patientId || !visitId) {
-                      return (
-                        <div className="text-xs text-gray-500 p-3">
-                          No previous visit data available
-                        </div>
-                      );
-                    }
-                    
-                    return (
-                      <LastVisitStatus 
-                        patientId={patientId} 
-                        visitId={visitId}
-                      />
-                    );
-                  }}
-                </Observer>
-              </FormCard>
-            </div>
+                    }}
+                  </Observer>
+                </FormCard>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -842,6 +858,10 @@ function PatientComplaintsSection() {
 // Clinical Assessment Section
 function ClinicalAssessmentSection() {
   const store = useConsultationFormStore();
+  const location = useLocation();
+  
+  // Detect if we're in patient context
+  const isPatientContext = location.pathname.startsWith('/patient');
   
   return (
     <FormCardSection>
@@ -880,15 +900,18 @@ function ClinicalAssessmentSection() {
                 className="lg:col-span-6"
               />
               
-              <div className="lg:col-span-6 space-y-2">
-                <TextareaFormField
-                  id="input-doctor-notes"
-                  label="Doctor Notes"
-                  placeholder="Enter additional observations"
-                  field={store.doctorNotes}
-                  rows={4}
-                />
-              </div>
+              {/* Hide Doctor Notes for patients */}
+              {!isPatientContext && (
+                <div className="lg:col-span-6 space-y-2">
+                  <TextareaFormField
+                    id="input-doctor-notes"
+                    label="Doctor Notes"
+                    placeholder="Enter additional observations"
+                    field={store.doctorNotes}
+                    rows={4}
+                  />
+                </div>
+              )}
             </>
           )}
         </Observer>

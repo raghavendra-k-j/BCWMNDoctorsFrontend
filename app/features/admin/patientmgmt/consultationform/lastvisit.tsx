@@ -120,7 +120,7 @@ export default function LastVisitStatus({
 
           {/* Show ONLY visitDate + visitId */}
           <span className="text-xs text-purple-700">
-            {data.visitDate || "No Date"} • Visit #{data.visitId}
+            {data.visitDate || "No Date"} • Visit ({data.visitId})
           </span>
         </div>
 
