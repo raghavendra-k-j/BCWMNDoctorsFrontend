@@ -1,5 +1,5 @@
 // src/pages/upload-file/UploadFilePage.tsx 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useParams } from "react-router-dom";
 
@@ -11,26 +11,13 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 
 import { Button } from "@/ui/components/button/button";
 import { Card } from "@/ui/components/card";
-import { UploadCloud, Plus, Trash2 } from "lucide-react";
-
-import {
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from "@/ui/components/select";
+import { Plus, Trash2, FileText } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
-import {
-  buildReportUploadPayload,
-  uploadReports,
-} from "@/domain/patients/reports_upload/services/services";
 
-import { toast } from "@/ui/components/toast";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
+import { UploadFileModal } from "./uploadfilemodal";
 
 function PageTitleItem({
   className,
@@ -59,44 +46,34 @@ const UploadFilePageInner: React.FC = observer(() => {
   const store = React.useContext(UploadFileContext)!;
   const { id } = useParams<{ id: string }>();
 
-  // Load appointment - FIXED: Use getAppointmentById which returns the correct structure
-  // Load appointment - FIXED: Pass apptId in the request body
-useEffect(() => {
-  if (id) {
-    // Create a request body that filters by the specific appointment ID
-    const requestBody = {
-      apptId: id,  // Add this to filter by specific appointment
-      pageNumber: 0,
-      pageSize: 1,  // We only need 1 result
-    };
-    
-    getAppointmentById(requestBody).then((result) => {
-      if (result.isData()) {
-        const response = result.getData();
-        // The response is ApptListResponse with content array
-        const appt = response.content.length > 0 ? response.content[0] : null;
-        store.setAppointment(appt);
-      }
-    });
-  }
-}, [id]);
+  // Modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleUploadClick = async () => {
-    if (!store.validateAllRows()) return;
-
-    if (!store.appointment) {
-      store.setGlobalError("Appointment details missing.");
-      return;
+  // Load appointment
+  useEffect(() => {
+    if (id) {
+      const requestBody = {
+        apptId: id,
+        pageNumber: 0,
+        pageSize: 1,
+      };
+      
+      getAppointmentById(requestBody).then((result) => {
+        if (result.isData()) {
+          const response = result.getData();
+          const appt = response.content.length > 0 ? response.content[0] : null;
+          store.setAppointment(appt);
+        }
+      });
     }
+  }, [id]);
 
-    const payload = buildReportUploadPayload(Number(store.appointment.apptId), store.rows);
-    const result = await uploadReports(payload);
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
 
-    if (result.status === "success") {
-      alert(result.message);
-    } else {
-      store.setGlobalError(result.message);
-    }
+  const handleDeleteReport = (rowId: number) => {
+    store.removeRow(rowId);
   };
 
   return (
@@ -118,7 +95,6 @@ useEffect(() => {
             variant="active"
           />
 
-          {/* Show Appointment Info - FIXED: Use correct property names */}
           {store.appointment && (
             <>
               <AdminPageCrumbSeparator />
@@ -157,7 +133,6 @@ useEffect(() => {
             />
           </div>
 
-          {/* Appointment Details - FIXED: Use correct property names */}
           {store.appointment && (
             <div className="px-4 pb-3 pt-0">
               <div className="flex flex-col gap-2 pt-2 border-t border-default">
@@ -189,12 +164,12 @@ useEffect(() => {
         <Card className="p-3 md:p-4">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-            <h3 className="text-lg font-semibold">Report Upload</h3>
+            <h3 className="text-lg font-semibold">Uploaded Reports</h3>
             <Button 
-              onClick={handleUploadClick} 
+              onClick={handleOpenModal} 
               className="flex items-center justify-center gap-2 w-full sm:w-auto"
             >
-              <UploadCloud className="h-4 w-4" /> Upload All
+              <Plus className="h-4 w-4" /> Add Report
             </Button>
           </div>
 
@@ -202,265 +177,131 @@ useEffect(() => {
             <p className="text-destructive text-sm mb-3">{store.globalError}</p>
           )}
 
-          {/* Desktop Table View */}
-          <div className="hidden md:block">
-            <div className="max-h-[180px] overflow-y-auto rounded-md">
-              <table className="min-w-full border-collapse">
-                <thead className="bg-border-tertiary sticky top-0 z-10">
-                  <tr>
-                    <th className="px-3 py-2 text-left">#</th>
-                    <th className="px-3 py-2 text-left">Report Type</th>
-                    <th className="px-3 py-2 text-left">Upload File(s)</th>
-                    <th className="px-3 py-2 text-left">Files</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {store.rows.map((row, index) => (
-                    <tr key={row.id}>
-                      <td className="px-3 py-2">{index + 1}</td>
-
-                      {/* Report Type */}
-                      <td className="px-3 py-2">
-                        <Select
-                          value={row.reportType}
-                          onValueChange={(value) => {
-                            store.setReportType(row.id, value);
-                            store.validateRow(row.id);
-                          }}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select Type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="test">Test Report</SelectItem>
-                            <SelectItem value="scan">Scan Report</SelectItem>
-                          </SelectContent>
-                        </Select>
-
-                        {store.reportTypeErrors[row.id]?.length > 0 && (
-                          <div className="mt-1 text-destructive text-sm">
-                            {store.reportTypeErrors[row.id].map((err, i) => (
-                              <p key={i}>{err}</p>
-                            ))}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* File Upload */}
-                      <td className="px-3 py-2">
-                        <input
-                          id={`file-input-${row.id}`}
-                          type="file"
-                          multiple
-                          accept="application/pdf"
-                          className="hidden"
-                          onChange={(e) => {
-                            const files = Array.from(e.target.files || []);
-                            if (files.length === 0) return;
-
-                            for (const f of files) {
-                              if (f.type !== "application/pdf") {
-                                toast.error("Only PDF files are allowed.");
-                                return;
-                              }
-                              if (f.size === 0) {
-                                toast.error("File is empty.");
-                                return;
-                              }
-                              if (f.size > MAX_FILE_SIZE) {
-                                toast.error("File size exceeds 50 MB.");
-                                return;
-                              }
-                            }
-
-                            store.addFilesToRow(row.id, files);
-                            store.validateRow(row.id);
-                          }}
-                        />
-
-                        <Button
-                          variant="outline"
-                          onClick={() =>
-                            document.getElementById(`file-input-${row.id}`)?.click()
-                          }
-                          className="flex items-center gap-2"
-                        >
-                          <UploadCloud className="h-4 w-4" /> Add Files
-                        </Button>
-
-                        {store.fileErrors[row.id]?.length > 0 && (
-                          <div className="mt-2 text-destructive text-sm space-y-1">
-                            {store.fileErrors[row.id].map((err, i) => (
-                              <p key={i}>{err}</p>
-                            ))}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* File List */}
-                      <td className="px-3 py-2">
-                        {row.files.length ? (
-                          <ul className="space-y-1">
-                            {row.files.map((file, i) => (
-                              <li
-                                key={i}
-                                className="flex items-center justify-between bg-border-tertiary px-2 py-1 rounded"
-                              >
-                                <span className="text-sm">{file.name}</span>
-                                <button
-                                  className="text-destructive text-xs"
-                                  onClick={() => {
-                                    store.removeFileFromRow(row.id, i);
-                                    store.validateRow(row.id);
-                                  }}
-                                >
-                                  Remove
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <span className="text-border-tertiary text-sm">No files</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* Empty State or Table */}
+          {store.rows.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 px-4">
+              <div className="w-16 h-16 mb-4 rounded-full bg-gray-100 flex items-center justify-center">
+                <FileText className="h-8 w-8 text-gray-400" />
+              </div>
+              <h4 className="text-lg font-medium text-gray-900 mb-2">No reports uploaded</h4>
+              <p className="text-sm text-gray-500 text-center mb-6">
+                Upload medical reports, test results, or scans for this appointment
+              </p>
+              <Button 
+                onClick={handleOpenModal}
+                className="flex items-center gap-2"
+              >
+                <Plus className="h-4 w-4" /> Add Your First Report
+              </Button>
             </div>
-          </div>
+          ) : (
+            <>
+              {/* Desktop Table View */}
+              <div className="hidden md:block">
+                <div className="overflow-x-auto rounded-md border border-gray-200">
+                  <table className="min-w-full border-collapse">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">#</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Report Type</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Date of Test</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Facility</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">File</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Actions</th>
+                      </tr>
+                    </thead>
 
-          {/* Mobile Card View */}
-          <div className="md:hidden max-h-[400px] overflow-y-auto space-y-4 pr-2">
-            {store.rows.map((row, index) => (
-              <Card key={row.id} className="p-4 border border-gray-200">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="font-semibold text-base">Report #{index + 1}</span>
-                </div>
-
-                {/* Report Type */}
-                <div className="mb-3">
-                  <label className="block text-sm font-medium mb-1">Report Type</label>
-                  <Select
-                    value={row.reportType}
-                    onValueChange={(value) => {
-                      store.setReportType(row.id, value);
-                      store.validateRow(row.id);
-                    }}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select Type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="test">Test Report</SelectItem>
-                      <SelectItem value="scan">Scan Report</SelectItem>
-                    </SelectContent>
-                  </Select>
-
-                  {store.reportTypeErrors[row.id]?.length > 0 && (
-                    <div className="mt-1 text-destructive text-sm">
-                      {store.reportTypeErrors[row.id].map((err, i) => (
-                        <p key={i}>{err}</p>
+                    <tbody className="divide-y divide-gray-200 bg-white">
+                      {store.rows.map((row, index) => (
+                        <tr key={row.id} className="hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm text-gray-900">{index + 1}</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">{row.reportTypeLabel}</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">{row.dateOfTest || "-"}</td>
+                          <td className="px-4 py-3 text-sm text-gray-500">{row.facilityName || "-"}</td>
+                          <td className="px-4 py-3">
+                            {row.files.length > 0 && (
+                              <div className="flex items-center gap-2 text-sm text-gray-700">
+                                <FileText className="h-4 w-4 text-gray-400" />
+                                <span className="truncate max-w-[200px]">{row.files[0].name}</span>
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteReport(row.id)}
+                              className="text-destructive hover:text-destructive hover:bg-red-50"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </td>
+                        </tr>
                       ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Mobile Card View */}
+              <div className="md:hidden space-y-3">
+                {store.rows.map((row, index) => (
+                  <Card key={row.id} className="p-4 border border-gray-200">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-semibold text-base text-gray-900">Report #{index + 1}</span>
+                        </div>
+                        <p className="text-sm font-medium text-gray-700">{row.reportTypeLabel}</p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteReport(row.id)}
+                        className="text-destructive hover:text-destructive hover:bg-red-50 -mr-2"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
-                  )}
-                </div>
 
-                {/* File Upload */}
-                <div className="mb-3">
-                  <label className="block text-sm font-medium mb-1">Upload Files</label>
-                  <input
-                    id={`file-input-mobile-${row.id}`}
-                    type="file"
-                    multiple
-                    accept="application/pdf"
-                    className="hidden"
-                    onChange={(e) => {
-                      const files = Array.from(e.target.files || []);
-                      if (files.length === 0) return;
+                    <div className="space-y-2 text-sm">
+                      {row.dateOfTest && (
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-500">Date:</span>
+                          <span className="text-gray-900">{row.dateOfTest}</span>
+                        </div>
+                      )}
+                      
+                      {row.facilityName && (
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-500">Facility:</span>
+                          <span className="text-gray-900">{row.facilityName}</span>
+                        </div>
+                      )}
 
-                      for (const f of files) {
-                        if (f.type !== "application/pdf") {
-                          toast.error("Only PDF files are allowed.");
-                          return;
-                        }
-                        if (f.size === 0) {
-                          toast.error("File is empty.");
-                          return;
-                        }
-                        if (f.size > MAX_FILE_SIZE) {
-                          toast.error("File exceeds 50 MB.");
-                          return;
-                        }
-                      }
-
-                      store.addFilesToRow(row.id, files);
-                      store.validateRow(row.id);
-                    }}
-                  />
-
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      document.getElementById(`file-input-mobile-${row.id}`)?.click()
-                    }
-                    className="flex items-center justify-center gap-2 w-full"
-                  >
-                    <UploadCloud className="h-4 w-4" /> Add Files
-                  </Button>
-
-                  {store.fileErrors[row.id]?.length > 0 && (
-                    <div className="mt-2 text-destructive text-sm space-y-1">
-                      {store.fileErrors[row.id].map((err, i) => (
-                        <p key={i}>{err}</p>
-                      ))}
+                      {row.files.length > 0 && (
+                        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-100">
+                          <FileText className="h-4 w-4 text-gray-400" />
+                          <span className="text-gray-700 truncate">{row.files[0].name}</span>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-
-                {/* File list */}
-                <div>
-                  <label className="block text-sm font-medium mb-1">Uploaded Files</label>
-                  {row.files.length ? (
-                    <ul className="space-y-2">
-                      {row.files.map((file, i) => (
-                        <li
-                          key={i}
-                          className="flex items-center justify-between bg-gray-100 px-3 py-2 rounded"
-                        >
-                          <span className="text-sm truncate flex-1">{file.name}</span>
-                          <button
-                            className="text-destructive text-xs ml-2 flex-shrink-0"
-                            onClick={() => {
-                              store.removeFileFromRow(row.id, i);
-                              store.validateRow(row.id);
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <span className="text-gray-400 text-sm">No files uploaded</span>
-                  )}
-                </div>
-              </Card>
-            ))}
-          </div>
-
-          {/* Add Row */}
-          <div className="mt-4">
-            <Button 
-              onClick={() => store.safeAddRow()} 
-              className="flex items-center justify-center gap-2 w-full sm:w-auto"
-            >
-              <Plus className="h-4 w-4" /> Add Row
-            </Button>
-          </div>
+                  </Card>
+                ))}
+              </div>
+            </>
+          )}
         </Card>
       </div>
+
+      {/* Add Report Modal */}
+      <UploadFileModal
+        isOpen={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        onSave={() => {
+          // Save logic is handled inside the modal component
+        }}
+      />
     </div>
   );
 });
