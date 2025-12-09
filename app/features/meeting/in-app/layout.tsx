@@ -1,6 +1,7 @@
 import { meetingNamespace } from "@/i18n/namespaces";
 import { MeetingViewMode } from "@/features/meeting/models";
 import { PortalContainerProvider } from "@/ui/components/portal-provider";
+import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { lazy, Suspense, useRef, useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
@@ -58,18 +59,31 @@ function FloatingMeetingView() {
         }
     }, []);
 
-    // Handle display mode changes
+    // Handle display mode changes using MobX reaction
+    // useEffect doesn't properly react to MobX observable changes - we need reaction
     useEffect(() => {
-        if (!store.meetingLink) return;
-        updateWindowState(store.displayMode);
-    }, [store.displayMode, store.meetingLink, updateWindowState]);
+        // Run immediately on mount if there's a meeting
+        if (store.meetingLink) {
+            updateWindowState(store.displayMode);
+        }
+
+        // Set up reaction to observe displayMode changes
+        const disposer = reaction(
+            () => ({ displayMode: store.displayMode, meetingLink: store.meetingLink }),
+            ({ displayMode, meetingLink }) => {
+                if (meetingLink) {
+                    updateWindowState(displayMode);
+                }
+            }
+        );
+
+        return () => disposer();
+    }, [store, updateWindowState]);
 
     // Handle window resize when maximized
     useEffect(() => {
-        if (!store.meetingLink) return;
-        
         const handleResize = () => {
-            if (store.displayMode === DisplayMode.MAXIMIZED) {
+            if (store.meetingLink && store.displayMode === DisplayMode.MAXIMIZED) {
                 const rnd = rndRef.current;
                 if (rnd) {
                     rnd.updateSize({ 
@@ -83,7 +97,7 @@ function FloatingMeetingView() {
 
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
-    }, [store.displayMode, store.meetingLink]);
+    }, [store]);
 
     return (<Observer>
         {() => {

@@ -13,10 +13,8 @@ import { useCallRoomStore } from "./store";
 
 export function CallRoomAppBar({ className }: { className?: string }) {
     const callRoomStore = useCallRoomStore();
-    const meetingStore = useMeetingStore();
     const { t } = callRoomStore;
     const { meetingDetails } = callRoomStore;
-    const isInAppMode = meetingStore.viewMode === MeetingViewMode.IN_APP;
 
     return (
         <header className={cn(
@@ -24,7 +22,6 @@ export function CallRoomAppBar({ className }: { className?: string }) {
             flex items-center justify-between shrink-0 gap-6
             border-b border-(--meeting-appbar-border)
             px-4 @sm:px-6 py-2 h-14`,
-            isInAppMode && "floating-window-drag-handle cursor-move",
             className
         )}>
 
