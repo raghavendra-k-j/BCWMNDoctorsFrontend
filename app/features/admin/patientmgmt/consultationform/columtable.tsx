@@ -63,7 +63,7 @@ export function useConsultationColumns({
         headerRenderFn: () => "Visit Number",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
-            `V-${row.visitId}`,
+            `${row.visitId}`,
             "Visit Number",
             row.visitId.toString(),
             18
@@ -98,17 +98,17 @@ export function useConsultationColumns({
             18
           )
       },
-      {
-        id: "doctorId",
-        headerRenderFn: () => "Doctor",
-        cellRenderFn: (row: ConsultationRecord) =>
-          renderTruncatedCell(
-            `Dr. ${row.doctorId}`,
-            "Doctor",
-            row.visitId.toString(),
-            18
-          )
-      },
+      // {
+      //   id: "doctorId",
+      //   headerRenderFn: () => "Doctor",
+      //   cellRenderFn: (row: ConsultationRecord) =>
+      //     renderTruncatedCell(
+      //       `Dr. ${row.doctorId}`,
+      //       "Doctor",
+      //       row.visitId.toString(),
+      //       18
+      //     )
+      // },
       {
         id: "complaints",
         headerRenderFn: () => "Chief Complaints",

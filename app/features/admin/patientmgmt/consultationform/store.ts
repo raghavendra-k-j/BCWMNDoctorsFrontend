@@ -53,6 +53,7 @@ export interface PrescriptionData {
   noteId?: number;
   visitDate?: string;
   medName: string;
+    timing?: string; 
   dose: string;
   frequency: string;
   duration: string;
@@ -86,6 +87,7 @@ export interface InvestigationData {
 
 export interface PrescriptionRow {
   medicineName: FieldState<string>;
+   timing: FieldState<string>; 
   dose: FieldState<string>;
   frequency: FieldState<string>;
   duration: FieldState<string>;
@@ -411,13 +413,29 @@ export class ConsultationFormStore {
       
       // Extract data from nested structure
       // API returns: { visitHistoryEntity: {...}, prescriptions: [], investigations: [] }
+      const entity = apiResponse.visitHistoryEntity || apiResponse;
       const consultationData: ConsultationRecord = {
-        ...(apiResponse.visitHistoryEntity || apiResponse),
+        ...entity,
+        visitHistoryId: entity.id || entity.visitHistoryId, // Map id to visitHistoryId
         prescriptions: apiResponse.prescriptions || [],
         investigations: apiResponse.investigations || []
       };
       
       console.log("✅ Consultation loaded successfully from API 4:", consultationData);
+      
+      // Update the record in allConsultations to ensure we have the latest data (including correct IDs)
+      const index = this.allConsultations.findIndex(c => c.visitId === consultationData.visitId);
+      if (index !== -1) {
+        this.allConsultations[index] = consultationData;
+      } else {
+        this.allConsultations.push(consultationData);
+      }
+      
+      // Ensure editingConsultationId matches the loaded visitHistoryId
+      if (consultationData.visitHistoryId) {
+        this.editingConsultationId = String(consultationData.visitHistoryId);
+      }
+      
       this.populateForm(consultationData);
       
       this.loadState.isLoading = false;
@@ -503,6 +521,16 @@ export class ConsultationFormStore {
           }
         ])
       }),
+        timing: this.prescriptionForm.field<string>("timing", "", {
+      validator: composeRules<string>([
+        (value) => {
+          if (value && value.trim().length > 50) {
+            return "Timing must not exceed 50 characters";
+          }
+          return null;
+        }
+      ])
+    }),
       frequency: this.prescriptionForm.field<string>("frequency", "", {
         validator: composeRules<string>([
           (value) => {
@@ -555,6 +583,9 @@ export class ConsultationFormStore {
     if (this.prescriptionModalFields.dose) {
       this.prescriptionModalFields.dose.set(row.dose.value);
     }
+     if (this.prescriptionModalFields.timing) {
+    this.prescriptionModalFields.timing.set(row.timing.value);
+  }
     if (this.prescriptionModalFields.frequency) {
       this.prescriptionModalFields.frequency.set(row.frequency.value);
     }
@@ -577,6 +608,9 @@ export class ConsultationFormStore {
     }
     if (this.prescriptionModalFields.dose) {
       this.prescriptionModalFields.dose.set("");
+    }
+    if (this.prescriptionModalFields.timing) {
+      this.prescriptionModalFields.timing.set("");
     }
     if (this.prescriptionModalFields.frequency) {
       this.prescriptionModalFields.frequency.set("");
@@ -620,6 +654,10 @@ export class ConsultationFormStore {
       const prescriptionRow: PrescriptionRow = {
         medicineName: this.prescriptionForm.field<string>("medicineName_saved_" + Date.now(), this.prescriptionModalFields.medicineName?.value || ""),
         dose: this.prescriptionForm.field<string>("dose_saved_" + Date.now(), this.prescriptionModalFields.dose?.value || ""),
+         timing: this.prescriptionForm.field<string>(
+        "timing_saved_" + Date.now(), 
+        this.prescriptionModalFields.timing?.value || ""
+      ),
         frequency: this.prescriptionForm.field<string>("frequency_saved_" + Date.now(), this.prescriptionModalFields.frequency?.value || ""),
         duration: this.prescriptionForm.field<string>("duration_saved_" + Date.now(), this.prescriptionModalFields.duration?.value || ""),
         route: this.prescriptionForm.field<string>("route_saved_" + Date.now(), this.prescriptionModalFields.route?.value || ""),
@@ -775,6 +813,10 @@ export class ConsultationFormStore {
             "dose_loaded_" + index + "_" + Date.now(), 
             prescription.dose || ""
           ),
+           timing: this.prescriptionForm.field<string>(
+          "timing_loaded_" + index + "_" + Date.now(), 
+          prescription.timing || ""
+        ),
           frequency: this.prescriptionForm.field<string>(
             "frequency_loaded_" + index + "_" + Date.now(), 
             prescription.frequency || ""
@@ -892,14 +934,32 @@ export class ConsultationFormStore {
   
   // ============ DATA OPERATIONS ============
   
+  // async saveConsultation(): Promise<boolean> {
+  //   if (this.isAddMode) {
+  //     return this.addConsultation();
+  //   } else if (this.isEditMode) {
+  //     return this.updateConsultation();
+  //   }
+  //   return false;
+  // }
   async saveConsultation(): Promise<boolean> {
-    if (this.isAddMode) {
-      return this.addConsultation();
-    } else if (this.isEditMode) {
-      return this.updateConsultation();
-    }
+  let success: boolean;
+  
+  if (this.isAddMode) {
+    success = await this.addConsultation();
+  } else if (this.isEditMode) {
+    success = await this.updateConsultation();
+  } else {
     return false;
   }
+  
+  // 🔥 After successful save, reload the list to ensure fresh data
+  if (success && this.currentPatientId) {
+    await this.loadConsultations(this.currentPatientId);
+  }
+  
+  return success;
+}
   
   // ============ API: ADD CONSULTATION (API 1) ============
   
@@ -942,6 +1002,7 @@ export class ConsultationFormStore {
       const prescriptions: PrescriptionData[] = this.prescriptionsList.map(p => ({
         medName: p.medicineName.value,
         dose: p.dose.value,
+         timing: p.timing.value,
         frequency: p.frequency.value,
         duration: p.duration.value,
         instructions: p.instructions.value
@@ -1026,117 +1087,220 @@ export class ConsultationFormStore {
   
   // ============ API: UPDATE CONSULTATION (API 2) ============
   
+  // private async updateConsultation(): Promise<boolean> {
+  //   if (!this.editingConsultationId) {
+  //     console.error("No consultation selected for editing");
+  //     toast.error("No consultation selected for editing");
+  //     return false;
+  //   }
+    
+  //   const isValid = this.validateForm();
+  //   if (!isValid) {
+  //     return false;
+  //   }
+    
+  //   this.submitState.isLoading = true;
+  //   this.submitState.isError = false;
+    
+  //   try {
+  //     const originalConsultation = this.allConsultations.find(
+  //       c => c.visitHistoryId === Number(this.editingConsultationId) || c.visitId === Number(this.editingConsultationId)
+  //     );
+      
+  //     if (!originalConsultation) {
+  //       throw new Error("Original consultation not found");
+  //     }
+      
+  //     const prescriptions: PrescriptionData[] = this.prescriptionsList.map(p => ({
+  //       medName: p.medicineName.value,
+  //       dose: p.dose.value,
+  //        timing: p.timing.value, 
+  //       frequency: p.frequency.value,
+  //       duration: p.duration.value,
+  //       instructions: p.instructions.value
+  //     }));
+      
+  //     const investigations: InvestigationData[] = [];
+  //     if (this.labTests.value.trim() || this.scansImaging.value.trim()) {
+  //       investigations.push({
+  //         test: this.labTests.value,
+  //         scans: this.scansImaging.value
+  //       });
+  //     }
+      
+  //     const requestBody = {
+  //       visitHistoryId: originalConsultation.visitHistoryId,
+  //       visitId: originalConsultation.visitId,
+  //       appointmentId: originalConsultation.appointmentId,
+  //       consultationMode: this.visitType.value || "string",
+  //       patientId: this.currentPatientId || 0,
+  //       doctorId: originalConsultation.doctorId,
+  //       visitDate: originalConsultation.visitDate,
+  //       symptoms: this.symptoms.value,
+  //       diagnosis: this.diagnosis.value,
+  //       complaints: this.chiefComplaints.value,
+  //       risks: this.risks.value,
+  //       planOfManagement: this.planOfManagement.value,
+  //       doctorPrivateNotes: this.doctorNotes.value,
+  //       followUpDate: this.followUpDate.value 
+  //         ? new Date(this.followUpDate.value).toISOString().split('T')[0] 
+  //         : "",
+  //       prescriptions: prescriptions,
+  //       investigations: investigations
+  //     };
+      
+  //     console.log("Updating consultation with data:", requestBody);
+      
+  //     const response = await fetch(
+  //       `${API_BASE_URL}/visit-history/${this.currentPatientId}/${originalConsultation.visitId}/update`,
+  //       {
+  //         method: 'POST',
+  //         headers: {
+  //           'Content-Type': 'application/json',
+  //           'accept': '*/*'
+  //         },
+  //         body: JSON.stringify(requestBody)
+  //       }
+  //     );
+      
+  //     if (!response.ok) {
+  //       throw new Error(`Failed to update consultation: ${response.status} ${response.statusText}`);
+  //     }
+      
+  //     const updatedData = await response.json();
+      
+  //     const index = this.consultations.findIndex(
+  //       c => c.visitHistoryId === originalConsultation.visitHistoryId
+  //     );
+  //     if (index !== -1) {
+  //       this.consultations[index] = updatedData;
+  //     }
+      
+  //     const allIndex = this.allConsultations.findIndex(
+  //       c => c.visitHistoryId === originalConsultation.visitHistoryId
+  //     );
+  //     if (allIndex !== -1) {
+  //       this.allConsultations[allIndex] = updatedData;
+  //     }
+      
+  //     this.submitState.isLoading = false;
+  //     // this.resetForm();
+      
+  //     console.log("Consultation updated successfully:", updatedData);
+  //     toast.success("Consultation updated successfully");
+      
+  //     return true;
+  //   } catch (error) {
+  //     this.submitState.isLoading = false;
+  //     this.submitState.isError = true;
+  //     this.submitState.error = error as Error;
+  //     console.error("Error updating consultation:", error);
+  //     toast.error("Failed to update consultation. Please try again.");
+  //     return false;
+  //   }
+  // }
   private async updateConsultation(): Promise<boolean> {
-    if (!this.editingConsultationId) {
-      console.error("No consultation selected for editing");
-      toast.error("No consultation selected for editing");
-      return false;
-    }
-    
-    const isValid = this.validateForm();
-    if (!isValid) {
-      return false;
-    }
-    
-    this.submitState.isLoading = true;
-    this.submitState.isError = false;
-    
-    try {
-      const originalConsultation = this.allConsultations.find(
-        c => c.visitHistoryId === Number(this.editingConsultationId) || c.visitId === Number(this.editingConsultationId)
-      );
-      
-      if (!originalConsultation) {
-        throw new Error("Original consultation not found");
-      }
-      
-      const prescriptions: PrescriptionData[] = this.prescriptionsList.map(p => ({
-        medName: p.medicineName.value,
-        dose: p.dose.value,
-        frequency: p.frequency.value,
-        duration: p.duration.value,
-        instructions: p.instructions.value
-      }));
-      
-      const investigations: InvestigationData[] = [];
-      if (this.labTests.value.trim() || this.scansImaging.value.trim()) {
-        investigations.push({
-          test: this.labTests.value,
-          scans: this.scansImaging.value
-        });
-      }
-      
-      const requestBody = {
-        visitHistoryId: originalConsultation.visitHistoryId,
-        visitId: originalConsultation.visitId,
-        appointmentId: originalConsultation.appointmentId,
-        consultationMode: this.visitType.value || "string",
-        patientId: this.currentPatientId || 0,
-        doctorId: originalConsultation.doctorId,
-        visitDate: originalConsultation.visitDate,
-        symptoms: this.symptoms.value,
-        diagnosis: this.diagnosis.value,
-        complaints: this.chiefComplaints.value,
-        risks: this.risks.value,
-        planOfManagement: this.planOfManagement.value,
-        doctorPrivateNotes: this.doctorNotes.value,
-        followUpDate: this.followUpDate.value 
-          ? new Date(this.followUpDate.value).toISOString().split('T')[0] 
-          : "",
-        prescriptions: prescriptions,
-        investigations: investigations
-      };
-      
-      console.log("Updating consultation with data:", requestBody);
-      
-      const response = await fetch(
-        `${API_BASE_URL}/visit-history/${this.currentPatientId}/${originalConsultation.visitId}/update`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'accept': '*/*'
-          },
-          body: JSON.stringify(requestBody)
-        }
-      );
-      
-      if (!response.ok) {
-        throw new Error(`Failed to update consultation: ${response.status} ${response.statusText}`);
-      }
-      
-      const updatedData = await response.json();
-      
-      const index = this.consultations.findIndex(
-        c => c.visitHistoryId === originalConsultation.visitHistoryId
-      );
-      if (index !== -1) {
-        this.consultations[index] = updatedData;
-      }
-      
-      const allIndex = this.allConsultations.findIndex(
-        c => c.visitHistoryId === originalConsultation.visitHistoryId
-      );
-      if (allIndex !== -1) {
-        this.allConsultations[allIndex] = updatedData;
-      }
-      
-      this.submitState.isLoading = false;
-      // this.resetForm();
-      
-      console.log("Consultation updated successfully:", updatedData);
-      toast.success("Consultation updated successfully");
-      
-      return true;
-    } catch (error) {
-      this.submitState.isLoading = false;
-      this.submitState.isError = true;
-      this.submitState.error = error as Error;
-      console.error("Error updating consultation:", error);
-      toast.error("Failed to update consultation. Please try again.");
-      return false;
-    }
+  if (!this.editingConsultationId) {
+    console.error("No consultation selected for editing");
+    toast.error("No consultation selected for editing");
+    return false;
   }
+  
+  const isValid = this.validateForm();
+  if (!isValid) {
+    return false;
+  }
+  
+  this.submitState.isLoading = true;
+  this.submitState.isError = false;
+  
+  try {
+    const originalConsultation = this.allConsultations.find(
+      c => c.visitHistoryId === Number(this.editingConsultationId) || c.visitId === Number(this.editingConsultationId)
+    );
+    
+    if (!originalConsultation) {
+      throw new Error("Original consultation not found");
+    }
+    
+    const prescriptions: PrescriptionData[] = this.prescriptionsList.map(p => ({
+      medName: p.medicineName.value,
+      dose: p.dose.value,
+      timing: p.timing.value, 
+      frequency: p.frequency.value,
+      duration: p.duration.value,
+      instructions: p.instructions.value
+    }));
+    
+    const investigations: InvestigationData[] = [];
+    if (this.labTests.value.trim() || this.scansImaging.value.trim()) {
+      investigations.push({
+        test: this.labTests.value,
+        scans: this.scansImaging.value
+      });
+    }
+    
+    const requestBody = {
+      visitHistoryId: originalConsultation.visitHistoryId,
+      visitId: originalConsultation.visitId,
+      appointmentId: originalConsultation.appointmentId,
+      consultationMode: this.visitType.value || "string",
+      patientId: this.currentPatientId || 0,
+      doctorId: originalConsultation.doctorId,
+      visitDate: originalConsultation.visitDate,
+      symptoms: this.symptoms.value,
+      diagnosis: this.diagnosis.value,
+      complaints: this.chiefComplaints.value,
+      risks: this.risks.value,
+      planOfManagement: this.planOfManagement.value,
+      doctorPrivateNotes: this.doctorNotes.value,
+      followUpDate: this.followUpDate.value 
+        ? new Date(this.followUpDate.value).toISOString().split('T')[0] 
+        : "",
+      prescriptions: prescriptions,
+      investigations: investigations
+    };
+    
+    console.log("Updating consultation with data:", requestBody);
+    
+    const response = await fetch(
+      `${API_BASE_URL}/visit-history/${this.currentPatientId}/${originalConsultation.visitId}/update`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'accept': '*/*'
+        },
+        body: JSON.stringify(requestBody)
+      }
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Failed to update consultation: ${response.status} ${response.statusText}`);
+    }
+    
+    const updatedData = await response.json();
+    
+    // ❌ REMOVE these manual array updates - the reload will handle it
+    // const index = this.consultations.findIndex(...)
+    // const allIndex = this.allConsultations.findIndex(...)
+    
+    this.submitState.isLoading = false;
+    
+    console.log("Consultation updated successfully:", updatedData);
+    toast.success("Consultation updated successfully");
+    
+    // ✅ Don't reload here - let saveConsultation() handle it
+    return true;
+  } catch (error) {
+    this.submitState.isLoading = false;
+    this.submitState.isError = true;
+    this.submitState.error = error as Error;
+    console.error("Error updating consultation:", error);
+    toast.error("Failed to update consultation. Please try again.");
+    return false;
+  }
+}
   
   // ============ PAGINATION ============
   

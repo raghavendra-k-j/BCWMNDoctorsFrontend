@@ -13,7 +13,7 @@ import {
   AdminTitleGroup,
   AdminActionsGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Button } from "@/ui/components/button";
@@ -125,7 +125,11 @@ function PageInner() {
     }
   };
 
-  const handleCancel = () => {
+  const handleCancel = (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+    }
+    
     if (store.hasUnsavedChanges) {
       setShowUnsavedChangesDialog(true);
     } else {
@@ -149,25 +153,33 @@ function PageInner() {
       navigate(buildConsultationFormRoute(patientId));
     }
   };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("=== Form Submit Handler Called ===");
-    console.log("Current mode:", store.mode);
-    console.log("Is Add Mode:", store.isAddMode);
-    console.log("Is Edit Mode:", store.isEditMode);
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  const success = await store.saveConsultation();
+  
+  if (success !== false) {
+    store.exitFormMode();
+    navigateToList();
+  }
+};
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   console.log("=== Form Submit Handler Called ===");
+  //   console.log("Current mode:", store.mode);
+  //   console.log("Is Add Mode:", store.isAddMode);
+  //   console.log("Is Edit Mode:", store.isEditMode);
     
-    const success = await store.saveConsultation();
-    console.log("Save result:", success);
+  //   const success = await store.saveConsultation();
+  //   console.log("Save result:", success);
     
-    if (success !== false) {
-      console.log("Save successful, exiting form mode and navigating to list");
-      store.exitFormMode();
-      navigateToList();
-    } else {
-      console.log("Save failed, staying on form");
-    }
-  };
+  //   if (success !== false) {
+  //     console.log("Save successful, exiting form mode and navigating to list");
+  //     store.exitFormMode();
+  //     navigateToList();
+  //   } else {
+  //     console.log("Save failed, staying on form");
+  //   }
+  // };
 
   const handleRetry = () => {
     if (store.currentPatientId) {
@@ -188,6 +200,64 @@ function PageInner() {
       <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
         <AdminPageHeaderBar>
           <AdminTitleGroup>
+  <Observer>
+    {() => (
+      <>
+        {/* ---------- VIEW MODE ---------- */}
+        {store.isViewMode && (
+          <AdminPageCrumb
+          
+            title="Consultation History"
+            variant="active"
+            icon={FileText}
+          />
+        )}
+
+        {/* ---------- ADD MODE ---------- */}
+        {store.isAddMode && (
+          <>
+            <AdminPageCrumb
+              title="Consultation History"
+               variant="inactive"
+              icon={FileText}
+              onClick={handleCancel}   // 👈 Click behaves like Cancel button
+             
+            />
+            <AdminPageCrumbSeparator />
+
+            <AdminPageCrumb
+              title="Add Consultation"
+              variant="active"
+              icon={FileText}
+            />
+          </>
+        )}
+
+        {/* ---------- EDIT MODE ---------- */}
+        {store.isEditMode && (
+          <>
+            <AdminPageCrumb
+              title="Consultation History"
+               variant="inactive"
+              icon={FileText}
+              onClick={handleCancel}   // 👈 Click behaves like Cancel button
+          
+            />
+            <AdminPageCrumbSeparator />
+
+            <AdminPageCrumb
+              title="Edit Consultation"
+              variant="active"
+              icon={FileText}
+            />
+          </>
+        )}
+      </>
+    )}
+  </Observer>
+</AdminTitleGroup>
+
+          {/* <AdminTitleGroup>
             <Observer>
               {() => (
                 <>
@@ -197,6 +267,7 @@ function PageInner() {
                   
                   {store.isAddMode && (
                     <AdminPageCrumb title="Add Consultation" variant="active" icon={FileText} />
+
                   )}
                   
                   {store.isEditMode && (
@@ -205,7 +276,7 @@ function PageInner() {
                 </>
               )}
             </Observer>
-          </AdminTitleGroup>
+          </AdminTitleGroup> */}
 
           <Observer>
             {() => {
