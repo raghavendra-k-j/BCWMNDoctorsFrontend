@@ -3,13 +3,19 @@ import type { MeetingChatMessage, MeetingParticipant, MeetingParticipantPayload 
 import type { MediaDeviceInfo as MeetingMediaDeviceInfo } from "./modals";
 
 export function mapMeetingParticipant(participant: Participant): MeetingParticipant {
+    let userIdentity: string;
+    if(!participant.userIdentity) {
+        throw new Error("User identity is undefined");
+    }
+    userIdentity = participant.userIdentity;
     return {
         id: participant.userId,
         name: participant.displayName,
         isVideoOn: participant.bVideoOn || false,
         isMicOn: participant.audio !== "" && participant.muted === false,
         isScreenSharing: participant.sharerOn || false,
-        isInFailover: participant.isInFailover || false
+        isInFailover: participant.isInFailover || false,
+        userIdentity: userIdentity
     };
 }
 
@@ -20,7 +26,8 @@ export function mapMeetingParticipantPayload(participant: ParticipantPropertiesP
         isVideoOn: participant.bVideoOn,
         isMicOn: participant.audio !== undefined ? (participant.audio !== "" && participant.muted === false) : undefined,
         isScreenSharing: participant.sharerOn,
-        isInFailover: participant.isInFailover
+        isInFailover: participant.isInFailover,
+        userIdentity: participant.userIdentity
     };
 }
 

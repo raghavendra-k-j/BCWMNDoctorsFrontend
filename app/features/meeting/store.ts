@@ -7,7 +7,6 @@ import { getMeetingConfig, getMeetingDetails } from "@/domain/appt/services/meet
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
-import { v4 as uuidv4 } from 'uuid';
 import { MeetingViewMode, type LocalParticipant } from "./models";
 
 //#region Types
@@ -46,6 +45,12 @@ export class MeetingStore {
     _patientParticipant: LocalParticipant | null = null;
     _localParticipant: LocalParticipant | null = null;
     _guestParticipantLocalId: string | null = null;
+
+    /**
+     * Map of userIdentity (doctorId/patientId) to profile picture URL.
+     * Used to display actual profile pictures in video tiles and avatars.
+     */
+    profilePictureMap: Map<string, string | null> = new Map();
     //#endregion
 
     //#region Initialization
@@ -94,6 +99,14 @@ export class MeetingStore {
         }
         return this._guestParticipantLocalId!;
     }
+
+    /**
+     * Gets the profile picture URL for a participant by their userIdentity.
+     * Returns undefined if no profile picture is available.
+     */
+    getProfilePictureUrl(userIdentity: string): string | null | undefined {
+        return this.profilePictureMap.get(userIdentity);
+    }
     //#endregion
 
     //#region Participant Update
@@ -123,6 +136,10 @@ export class MeetingStore {
             AttendeeRole.PATIENT
         );
 
+        // Populate profile picture map for avatar display
+        this.profilePictureMap.set(doctorInfo.doctorId, doctorInfo.profilePictureUrl ?? null);
+        this.profilePictureMap.set(patientInfo.patientId, patientInfo.profilePictureUrl ?? null);
+
         switch (attendeeRole) {
             case AttendeeRole.DOCTOR:
                 this._localParticipant = this._doctorParticipant;
@@ -132,7 +149,7 @@ export class MeetingStore {
                 break;
             case AttendeeRole.CO_HOST:
             case AttendeeRole.CO_PARTICIPANT:
-                this._guestParticipantLocalId = uuidv4();
+                this._guestParticipantLocalId = meetingDetails.guestUserId!;
                 this._localParticipant = null;
                 break;
             default:

@@ -1,4 +1,6 @@
+import { meetingNamespace } from "@/i18n/namespaces";
 import { Observer } from "mobx-react-lite";
+import { useTranslation } from "react-i18next";
 import type { MeetingParticipant } from "../../core/modals";
 import { VideoQualityLevel } from "../../core/modals";
 import type { CallRoomStore } from "../store";
@@ -16,7 +18,10 @@ export function PinnedUserSpotlight({ callRoomStore, participant }: {
     callRoomStore: CallRoomStore;
     participant: MeetingParticipant;
 }) {
+    const { t } = useTranslation([meetingNamespace]);
     const spotlightStore = callRoomStore.spotlightStore;
+    const isCurrentUser = participant.id === callRoomStore.currentParticipantId;
+    const profilePictureUrl = callRoomStore.getProfilePictureUrl(participant.userIdentity);
 
     return (
         <Observer>
@@ -27,13 +32,13 @@ export function PinnedUserSpotlight({ callRoomStore, participant }: {
                     <SpotlightContainer
                         isActiveSpeaker={isActiveSpeaker}
                         className="spotlight-speaker-enter"
-                        participantId={participant.id.toString()}
+                        participantId={participant.userIdentity}
                     >
                         {/* Video or Placeholder */}
                         {participant.isVideoOn ? (
                             <ParticipantVideo participant={participant} callRoomStore={callRoomStore} quality={VideoQualityLevel.HIGH} />
                         ) : (
-                            <ParticipantPlaceholder participant={participant} />
+                            <ParticipantPlaceholder participant={participant} profilePictureUrl={profilePictureUrl} />
                         )}
 
                         {/* Bottom overlay with badge */}
@@ -41,6 +46,8 @@ export function PinnedUserSpotlight({ callRoomStore, participant }: {
                             <ParticipantBadge
                                 name={participant.name}
                                 isMicOn={participant.isMicOn}
+                                isCurrentUser={isCurrentUser}
+                                youLabel={t("badges.you")}
                                 size="md"
                             />
                         </div>

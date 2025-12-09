@@ -113,6 +113,8 @@ export class MeetingEventsManager {
     private onUsersJoined(users: MeetingParticipant[]) {
         logger.debug("Users joined:", users.length);
         this.callRoomStore.syncParticipants();
+        // Try auto-pin in case the target participant just joined
+        this.screenShareStore.tryAutoPin();
     }
 
     private onUsersLeft(users: MeetingParticipant[]) {

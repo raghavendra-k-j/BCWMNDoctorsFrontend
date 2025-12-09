@@ -480,7 +480,8 @@ export class PreCallStore {
             runInAction(() => {
                 this.prepareJoinState = DataState.loading();
             });
-            const meetingToken = (await generateMeetingToken(this.meetingStore.meetingLink)).getOrThrow();
+            const guestUserId = this.meetingStore.meetingDetails.guestUserId;
+            const meetingToken = (await generateMeetingToken(this.meetingStore.meetingLink, guestUserId)).getOrThrow();
             runInAction(() => {
                 this.prepareJoinState = DataState.data(undefined);
             });

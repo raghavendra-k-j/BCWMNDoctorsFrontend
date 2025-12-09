@@ -2,6 +2,7 @@ import type { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { minutesToSeconds } from "@/core/utils/time-conversion";
+import { generateMeetingTokenEndpoint, getMeetingDetailsEndpoint } from "@/features/shared/endpoints/meeting";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { parseMeetingConfig, type MeetingConfig } from "../models/meeting-config";
@@ -10,7 +11,7 @@ import { parseMeetingDetails, parseMeetingToken, type MeetingDetails, type Meeti
 
 export async function getMeetingDetails(link: string): Promise<ResEither<AppError, MeetingDetails>> {
     try {
-        const response = await api.client.get(`/dev/api/v2/appointments/meeting/${link}/details`);
+        const response = await api.client.get(getMeetingDetailsEndpoint(link));
         const details = parseMeetingDetails(response.data);
         return ResEither.data(details);
     }
@@ -22,9 +23,10 @@ export async function getMeetingDetails(link: string): Promise<ResEither<AppErro
 }
 
 
-export async function generateMeetingToken(link: string): Promise<ResEither<AppError, MeetingToken>> {
+export async function generateMeetingToken(link: string, guestUserId?: string | null): Promise<ResEither<AppError, MeetingToken>> {
     try {
-        const response = await api.client.post(`/dev/api/v2/appointments/meeting/${link}/token`);
+        const params = guestUserId ? { guestUserId } : undefined;
+        const response = await api.client.post(generateMeetingTokenEndpoint(link), null, { params });
         const token = parseMeetingToken(response.data);
         return ResEither.data(token);
     }

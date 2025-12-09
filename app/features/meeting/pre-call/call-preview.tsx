@@ -1,3 +1,4 @@
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { UserRound, VideoOff } from "lucide-react";
@@ -109,11 +110,12 @@ function VideoPlaceholder() {
                 {() => {
                     if (meetingStore.optLocalParticipant) {
                         const localParticipant = meetingStore.localParticipant;
+                        const profilePictureUrl = meetingStore.getProfilePictureUrl(localParticipant.id);
                         return (
                             <Avatar
                                 id={localParticipant.id}
                                 name={localParticipant.name}
-                                imageUrl={localParticipant.profilePictureUrl}
+                                imageUrl={serverFileUrlSafe(profilePictureUrl)}
                                 className="size-20 @sm:size-24 @md:size-28"
                                 textSizeClass="text-3xl @sm:text-4xl"
                             />

@@ -1,10 +1,12 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 import { DataState } from "@/ui/utils/data-state";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import type { ActiveScreenShareChangePayload, PeerScreenShareStateChangePayload } from "../core/modals";
 import { ScreenShareState, SpotlightMode, type SpotlightContent } from "./models";
 import type { CallRoomStore } from "./store";
+
 
 export class SpotlightStore {
 
@@ -13,6 +15,7 @@ export class SpotlightStore {
     activeScreenSharerParticipantId: number | null = null;
     pinnedParticipantId: number | null = null;
     toggleScreenShareState: DataState<void> = DataState.init();
+    autoPinApplied: boolean = false;
     private _localScreenShareElement: HTMLCanvasElement | HTMLVideoElement | null = null;
 
     constructor({ callRoomStore }: { callRoomStore: CallRoomStore }) {
@@ -23,6 +26,7 @@ export class SpotlightStore {
             activeScreenSharerParticipantId: observable.ref,
             pinnedParticipantId: observable.ref,
             toggleScreenShareState: observable.ref,
+            autoPinApplied: observable,
 
             // Computed
             isLocalUserSharingScreen: computed,
@@ -30,6 +34,7 @@ export class SpotlightStore {
             hasActiveScreenShare: computed,
             spotlightContent: computed,
             shouldShowSpotlight: computed,
+            autoPinTargetUserIdentity: computed,
         });
     }
 
@@ -88,6 +93,45 @@ export class SpotlightStore {
 
     get shouldShowSpotlight(): boolean {
         return this.spotlightContent.mode !== SpotlightMode.NONE;
+    }
+
+    private get localParticipant() {
+        return this.callRoomStore.localParticipant;
+    }
+
+    private get meetingDetails() {
+        return this.callRoomStore.meetingDetails;
+    }
+
+    /**
+     * Determines the target participant's userIdentity to auto-pin based on the current participant's role.
+     * Uses ID-based matching (userIdentity contains doctorId or patientId from backend).
+     * - Doctor → pin Patient (patientId)
+     * - Patient → pin Doctor (doctorId)
+     * - Co-Host → pin Patient (patientId)
+     * - Co-Participant → pin Doctor (doctorId)
+     */
+    get autoPinTargetUserIdentity(): string | null {
+        const role = this.localParticipant.role;
+        const doctorId = this.meetingDetails.doctorInfo.doctorId;
+        const patientId = this.meetingDetails.patientInfo.patientId;
+
+        switch (role) {
+            case AttendeeRole.DOCTOR:
+                // Doctor should pin the Patient
+                return patientId;
+            case AttendeeRole.PATIENT:
+                // Patient should pin the Doctor
+                return doctorId;
+            case AttendeeRole.CO_HOST:
+                // Co-host should pin the Patient
+                return patientId;
+            case AttendeeRole.CO_PARTICIPANT:
+                // Co-Participant should pin the Doctor
+                return doctorId;
+            default:
+                return null;
+        }
     }
     //#endregion
 
@@ -266,6 +310,51 @@ export class SpotlightStore {
 
     isUserPinned(userId: number): boolean {
         return this.pinnedParticipantId === userId;
+    }
+
+    /**
+     * Attempts to auto-pin a participant based on the current participant's role.
+     * This should be called when participants are synced or when a new participant joins.
+     * Auto-pin only applies once per session.
+     * Uses userIdentity (doctorId/patientId) for identification instead of name.
+     */
+    tryAutoPin(): void {
+        // Skip if auto-pin was already applied
+        if (this.autoPinApplied) {
+            return;
+        }
+
+        const targetUserIdentity = this.autoPinTargetUserIdentity;
+        if (!targetUserIdentity) {
+            logger.debug("No auto-pin target userIdentity determined for current role");
+            return;
+        }
+
+        const participants = this.callRoomStore.participants;
+        
+        // Find the target participant by userIdentity (ID-based matching)
+        const targetParticipant = participants.find(
+            p => p.userIdentity === targetUserIdentity && p.id !== this.currentParticipantId
+        );
+
+        if (targetParticipant) {
+            logger.debug(`Auto-pinning participant: ${targetParticipant.name} (userIdentity: ${targetParticipant.userIdentity})`);
+            runInAction(() => {
+                this.pinnedParticipantId = targetParticipant.id;
+                this.autoPinApplied = true;
+            });
+        } else {
+            logger.debug(`Auto-pin target with userIdentity "${targetUserIdentity}" not found in current participants`);
+        }
+    }
+
+    /**
+     * Resets the auto-pin state. Use this when rejoining or resetting the meeting.
+     */
+    resetAutoPin(): void {
+        runInAction(() => {
+            this.autoPinApplied = false;
+        });
     }
     //#endregion
 

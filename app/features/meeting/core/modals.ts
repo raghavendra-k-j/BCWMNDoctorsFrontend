@@ -18,6 +18,7 @@ export type MeetingParticipant = {
     isMicOn: boolean;
     isScreenSharing: boolean;
     isInFailover: boolean;
+    userIdentity: string;
 }
 
 export interface MeetingParticipantPayload {
@@ -27,6 +28,7 @@ export interface MeetingParticipantPayload {
     isMicOn?: boolean;
     isScreenSharing?: boolean;
     isInFailover?: boolean;
+    userIdentity?: string;
 }
 
 //#region Screen Share Types

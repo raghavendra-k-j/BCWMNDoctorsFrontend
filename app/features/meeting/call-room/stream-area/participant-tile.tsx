@@ -1,4 +1,5 @@
 import { meetingNamespace } from "@/i18n/namespaces";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { Loader2 } from "lucide-react";
@@ -11,15 +12,16 @@ import { ParticipantBadge } from "./participant-badge";
 import { ParticipantVideo } from "./participant-video";
 import { PinButton } from "./pin-button";
 
-export function ParticipantPlaceholder({ participant }: {
+export function ParticipantPlaceholder({ participant, profilePictureUrl }: {
     participant: MeetingParticipant;
+    profilePictureUrl?: string | null;
 }) {
     return (
         <div className="w-full h-full flex items-center justify-center">
             <Avatar
-                id={participant.id.toString()}
+                id={participant.userIdentity}
                 name={participant.name}
-                imageUrl={undefined}
+                imageUrl={serverFileUrlSafe(profilePictureUrl)}
                 className="size-8 @xs:size-10 @sm:size-14 @md:size-16 @lg:size-20 @xl:size-24"
                 textSizeClass="text-base @xs:text-lg @sm:text-xl @md:text-2xl @lg:text-3xl @xl:text-4xl"
             />
@@ -27,13 +29,16 @@ export function ParticipantPlaceholder({ participant }: {
     );
 }
 
-function ReconnectingOverlay({ participant }: { participant: MeetingParticipant }) {
+function ReconnectingOverlay({ participant, profilePictureUrl }: {
+    participant: MeetingParticipant;
+    profilePictureUrl?: string | null;
+}) {
     return (
         <div className="w-full h-full flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm z-20 absolute inset-0">
             <Avatar
-                id={participant.id.toString()}
+                id={participant.userIdentity}
                 name={participant.name}
-                imageUrl={undefined}
+                imageUrl={serverFileUrlSafe(profilePictureUrl)}
                 className="size-8 @xs:size-10 @sm:size-14 @md:size-16 @lg:size-20 @xl:size-24 opacity-50"
                 textSizeClass="text-base @xs:text-lg @sm:text-xl @md:text-2xl @lg:text-3xl @xl:text-4xl"
             />
@@ -49,6 +54,8 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
     className?: string;
 }) {
     const { t } = useTranslation([meetingNamespace]);
+    const isCurrentUser = participant.id === callRoomStore.currentParticipantId;
+    const profilePictureUrl = callRoomStore.getProfilePictureUrl(participant.userIdentity);
 
     return (
         <Observer>
@@ -68,21 +75,23 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
                         )}
                     >
                         <VideoTileBg
-                            participantId={participant.id.toString()}
+                            participantId={participant.userIdentity}
                             className="w-full h-full rounded-[inherit] overflow-hidden"
                         >
                             {isInFailover ? (
-                                <ReconnectingOverlay participant={participant} />
+                                <ReconnectingOverlay participant={participant} profilePictureUrl={profilePictureUrl} />
                             ) : participant.isVideoOn ? (
                                 <ParticipantVideo participant={participant} callRoomStore={callRoomStore} quality={quality} />
                             ) : (
-                                <ParticipantPlaceholder participant={participant} />
+                                <ParticipantPlaceholder participant={participant} profilePictureUrl={profilePictureUrl} />
                             )}
 
                             <div className="absolute inset-x-0 bottom-0 p-1.5 @sm:p-2 z-10">
                                 <ParticipantBadge
                                     name={participant.name}
                                     isMicOn={participant.isMicOn}
+                                    isCurrentUser={isCurrentUser}
+                                    youLabel={t("badges.you")}
                                     size="sm"
                                 />
                             </div>
@@ -111,3 +120,4 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
         </Observer>
     );
 }
+

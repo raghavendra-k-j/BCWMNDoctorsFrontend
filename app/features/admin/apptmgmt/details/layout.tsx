@@ -246,6 +246,7 @@ export function AppointmentDetailsHeader() {
                             More Actions
                             <ChevronDown className="size-4" />
                         </Button>}>
+                        <ActionPopoverItem label="Confirm appointment" onClick={() => store.confirmAppointment()} />
                         <ActionPopoverItem label="Reschedule appointment" onClick={() => store.setRescheduleDialogOpen(true)} />
                         <ActionPopoverItem variant={"destructive"} label="Cancel appointment" onClick={() => store.setCancelDialogOpen(true)} />
                     </ActionPopover>

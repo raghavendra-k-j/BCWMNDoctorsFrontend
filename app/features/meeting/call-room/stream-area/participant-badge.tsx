@@ -4,6 +4,8 @@ import { Mic, MicOff } from "lucide-react";
 interface ParticipantBadgeProps {
     name: string;
     isMicOn: boolean;
+    isCurrentUser?: boolean;
+    youLabel?: string;
     size?: 'sm' | 'md';
     className?: string;
 }
@@ -12,8 +14,9 @@ interface ParticipantBadgeProps {
  * Reusable badge component for displaying participant name and mic status.
  * Uses glassmorphism styling for optimal contrast on both dark and light video backgrounds.
  */
-export function ParticipantBadge({ name, isMicOn, size = 'md', className }: ParticipantBadgeProps) {
+export function ParticipantBadge({ name, isMicOn, isCurrentUser = false, youLabel = "You", size = 'md', className }: ParticipantBadgeProps) {
     const isSmall = size === 'sm';
+    const displayName = isCurrentUser ? `${name} (${youLabel})` : name;
 
     return (
         <div
@@ -49,7 +52,7 @@ export function ParticipantBadge({ name, isMicOn, size = 'md', className }: Part
                     isSmall ? "text-xs" : "text-sm"
                 )}
             >
-                {name}
+                {displayName}
             </span>
         </div>
     );

@@ -133,6 +133,13 @@ export class CallRoomStore {
         return this.localParticipant.role === AttendeeRole.DOCTOR;
     }
 
+    /**
+     * Gets the profile picture URL for a participant by their userIdentity.
+     */
+    getProfilePictureUrl(userIdentity: string): string | null | undefined {
+        return this.meetingStore.getProfilePictureUrl(userIdentity);
+    }
+
 
     //#region Timer Computed Properties
     get remainingHours(): number {
@@ -280,6 +287,7 @@ export class CallRoomStore {
         await this.syncParticipants();
         await this.syncMessages();
         this.spotlightStore.syncExistingScreenShares();
+        this.spotlightStore.tryAutoPin();
         this.startMeetingTimer();
         this.updateMicStateOnJoin();
         this.updateVideoStateOnJoin();

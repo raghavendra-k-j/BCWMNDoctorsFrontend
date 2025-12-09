@@ -46,17 +46,12 @@ export const MeetingDetailsSchema = z.object({
     startsAt: z.string().transform((val) => new Date(val)),
     endsAt: z.string().transform((val) => new Date(val)),
     durationInMinutes: z.number().optional(),
+    guestUserId: z.string().nullable().optional(),
 });
 
 export type MeetingDetails = z.infer<typeof MeetingDetailsSchema>;
 
 export function parseMeetingDetails(json: JsonObject) {
-    // // Manipulate start date and end date near now for testing purpose
-    let now = new Date();
-    let startDate = new Date(now.getTime() + 0.1 * 60 * 1000); // Starts now
-    let endDate = new Date(startDate.getTime() + 1 * 60 * 1000); // Ends after 1 minute
-    json['startsAt'] = startDate.toISOString();
-    json['endsAt'] = endDate.toISOString();
     return MeetingDetailsSchema.parse(json);
 }
 

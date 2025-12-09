@@ -75,13 +75,14 @@ function ParticipantItem({
     const { t } = callRoomStore;
     const participantManageStore = callRoomStore.participantManageStore;
     const isCurrentUser = participant.id === callRoomStore.currentParticipantId;
+    const profilePictureUrl = callRoomStore.getProfilePictureUrl(participant.userIdentity);
 
     return (
         <div className="flex items-center gap-3 p-3 rounded-xl bg-(--meeting-panel-surface-bg)">
             <Avatar
-                id={participant.id.toString()}
+                id={participant.userIdentity}
                 name={participant.name}
-                imageUrl={serverFileUrlSafe(null)}
+                imageUrl={serverFileUrlSafe(profilePictureUrl)}
                 sizeClass="size-10"
                 className="rounded-(--meeting-icon-radius) shrink-0"
                 textSizeClass="text-sm"
