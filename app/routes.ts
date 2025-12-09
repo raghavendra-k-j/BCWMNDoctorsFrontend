@@ -35,6 +35,9 @@ const patientRoutes = [
         route("visits", "./features/patient/visits/page.tsx"),
         route("lab-records", "./features/patient/lab-records/page.tsx"),
         route("consultation-form", "./features/patient/consultation-form/page.tsx"),
+        route("consultation-form/:patientId", "./features/patient/consultation-form/with-id.tsx"),
+        route("consultation-form/:patientId/add", "./features/patient/consultation-form/with-id.tsx"),
+        route("consultation-form/:patientId/edit/:consultationId", "./features/patient/consultation-form/with-id.tsx"),
         //route("upload-report", "./features/patient/uploadreports/page.tsx")
          route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
         route("me", "./features/patient/my-profile/page.tsx"),

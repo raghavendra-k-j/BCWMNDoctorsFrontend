@@ -3,6 +3,7 @@ import type { ColumnDef } from "@/features/shared/components/datatable/data-tabl
 import { Edit } from "lucide-react";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import type { ConsultationFormStore, ConsultationRecord } from "./store";
+import { formatDate } from "@/core/utils/date-fmt";
 
 interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
@@ -73,12 +74,7 @@ export function useConsultationColumns({
         id: "visitDate",
         headerRenderFn: () => "Visit Date",
         cellRenderFn: (row: ConsultationRecord) => {
-          const date = new Date(row.visitDate);
-          const dateStr = date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-          });
+          const dateStr = formatDate(new Date(row.visitDate));
           return renderTruncatedCell(
             dateStr,
             "Visit Date",
@@ -136,12 +132,7 @@ export function useConsultationColumns({
         headerRenderFn: () => "Follow-up Date",
         cellRenderFn: (row: ConsultationRecord) => {
           if (!row.followUpDate) return "-";
-          const date = new Date(row.followUpDate);
-          const dateStr = date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-          });
+          const dateStr = formatDate(new Date(row.followUpDate));
           return renderTruncatedCell(
             dateStr,
             "Follow-up Date",

@@ -44,12 +44,20 @@ import AppointmentDetails from "./appointment";
 import LastVisitStatus from "./lastvisit";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 
-// Helper functions to build routes
-const buildConsultationFormRoute = (patientId: string | number) => 
-  `/admin/patients/${patientId}/consultation-form`;
+// Helper functions to build routes - context-aware for patient vs admin
+const buildConsultationFormRoute = (patientId: string | number) => {
+  const isPatientContext = window.location.pathname.startsWith('/patient');
+  return isPatientContext 
+    ? `/patient/consultation-form/${patientId}`
+    : `/admin/patients/${patientId}/consultation-form`;
+};
 
-const buildConsultationFormAddRoute = (patientId: string | number) => 
-  `/admin/patients/${patientId}/consultation-form/add`;
+const buildConsultationFormAddRoute = (patientId: string | number) => {
+  const isPatientContext = window.location.pathname.startsWith('/patient');
+  return isPatientContext
+    ? `/patient/consultation-form/${patientId}/add`
+    : `/admin/patients/${patientId}/consultation-form/add`;
+};
 
 // Main component
 export default function ConsultationFormPage() {
@@ -57,6 +65,9 @@ export default function ConsultationFormPage() {
   const location = useLocation();
   const storeRef = useRef<ConsultationFormStore | null>(null);
   const sessionStore = useSessionStore();
+  
+  // Detect if we're in patient context (vs admin context)
+  const isPatientContext = location.pathname.startsWith('/patient');
 
   if (!storeRef.current) {
     storeRef.current = new ConsultationFormStore(sessionStore);
@@ -105,6 +116,7 @@ export default function ConsultationFormPage() {
 function PageInner() {
   const store = useConsultationFormStore();
   const navigate = useNavigate();
+  const location = useLocation();
   const { patientId } = useParams<{ patientId: string }>();
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
   const [viewMoreData, setViewMoreData] = useState<{
@@ -112,6 +124,9 @@ function PageInner() {
     content: string;
     visitNumber: string;
   } | null>(null);
+  
+  // Detect if we're in patient context
+  const isPatientContext = location.pathname.startsWith('/patient');
 
   const handleEdit = (consultationId: string) => {
     console.log("handleEdit called with consultationId:", consultationId);
@@ -322,12 +337,15 @@ const handleSubmit = async (e: React.FormEvent) => {
                     }}
                   />
 
-                  <Button
-                    variant="default"
-                    onClick={handleAddNew}
-                  >
-                    Add Consultation
-                  </Button>
+                  {/* Hide Add Consultation button for patients */}
+                  {!isPatientContext && (
+                    <Button
+                      variant="default"
+                      onClick={handleAddNew}
+                    >
+                      Add Consultation
+                    </Button>
+                  )}
                 </AdminActionsGroup>
               );
             }}
