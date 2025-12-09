@@ -16,6 +16,15 @@ import {
 import { cn } from "@/ui/utils/cn";
 
 // API Response Type
+interface Investigation {
+  investigationId: number;
+  test: string | null;
+  scans: string | null;
+  prescribedAt: string | null;
+  testUpdatedStatus: string | null;
+  scanUpdatedStatus: string | null;
+}
+
 interface LastVisitData {
   visitDate: string | null;
   visitId: number | null;
@@ -59,6 +68,13 @@ export default function LastVisitStatus({
         // Extract data from nested structure
         // API returns: { visitHistoryEntity: {...}, prescriptions: [], investigations: [] }
         const visitData = apiResponse.visitHistoryEntity || apiResponse;
+        const investigations: Investigation[] = apiResponse.investigations || [];
+        
+        // Extract test and scans from first investigation (if exists)
+        if (investigations.length > 0) {
+          visitData.tests = investigations[0].test;
+          visitData.scans = investigations[0].scans;
+        }
         
         setData(visitData);
       } catch (err) {
@@ -183,6 +199,32 @@ export default function LastVisitStatus({
                 toggleSection={toggleSection}
                 highlight
               />
+
+              {/* Lab Tests */}
+              {data.tests && (
+                <VisitItem
+                  title="Lab Tests"
+                  icon={<TestTube className="h-3.5 w-3.5 text-blue-600" />}
+                  value={safe(data.tests)}
+                  sectionKey="tests"
+                  expandedSections={expandedSections}
+                  toggleSection={toggleSection}
+                  color="purple"
+                />
+              )}
+
+              {/* Scans/Imaging */}
+              {data.scans && (
+                <VisitItem
+                  title="Scans & Imaging"
+                  icon={<ScanLine className="h-3.5 w-3.5 text-green-600" />}
+                  value={safe(data.scans)}
+                  sectionKey="scans"
+                  expandedSections={expandedSections}
+                  toggleSection={toggleSection}
+                  color="purple"
+                />
+              )}
             </div>
           </div>
         </div>
