@@ -34,6 +34,7 @@ export interface ConsultationRecord {
   consultationMode: string;
   patientId: number;
   doctorId: number;
+  doctorName?: string;  
   visitDate: string;
   symptoms: string;
   diagnosis: string;
@@ -783,7 +784,8 @@ export class ConsultationFormStore {
   private populateForm(consultation: ConsultationRecord) {
     this.visitNumber.set(consultation.visitId?.toString() || "");
     this.visitType.set(consultation.consultationMode || "");
-    this.seenBy.set(consultation.doctorId?.toString() || "");
+    // this.seenBy.set(consultation.doctorId?.toString() || "");
+    this.seenBy.set(consultation.doctorName || "");
     this.chiefComplaints.set(consultation.complaints || "");
     this.symptoms.set(consultation.symptoms || "");
     this.diagnosis.set(consultation.diagnosis || "");
