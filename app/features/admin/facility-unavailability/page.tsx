@@ -71,8 +71,8 @@ function PageInner() {
                     if (!store.isDeleteConfirmationOpen) {
                         return null;
                     }
-                    const deleteId = store.deletingUnavailabilityId;
-                    if (deleteId === null) {
+                    const deleteHolidayId = store.deletingHolidayId;
+                    if (deleteHolidayId === null) {
                         return null;
                     }
                     return (<DeleteConfirmationDialog
@@ -82,7 +82,7 @@ function PageInner() {
                         }}
                         title="Confirm Deletion"
                         description="Are you sure you want to delete this offline hours entry? This action cannot be undone."
-                        onConfirm={() => store.deleteUnavailability(deleteId)}
+                        onConfirm={() => store.deleteUnavailability(deleteHolidayId)}
                     />);
                 }}
             </Observer>
@@ -141,12 +141,12 @@ function FacilityUnavailabilityTable() {
                         {
                             label: "Edit",
                             icon: Edit,
-                            onClick: () => store.onClickEdit(item.id)
+                            onClick: () => store.onClickEdit(item.holidayId)
                         },
                         {
                             label: "Delete",
                             icon: Trash2,
-                            onClick: () => store.onClickDelete(item.id),
+                            onClick: () => store.onClickDelete(item.holidayId),
                             variant: "destructive"
                         }
                     ]}

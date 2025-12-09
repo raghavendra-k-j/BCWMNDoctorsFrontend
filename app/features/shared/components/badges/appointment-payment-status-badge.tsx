@@ -1,11 +1,11 @@
 import type { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { cn } from "@/ui/utils/cn";
 import type { LucideIcon } from "lucide-react";
-import { CheckCircle, Clock, RotateCcw } from "lucide-react";
+import { CheckCircle, Clock, RotateCcw, HelpCircle } from "lucide-react";
 import { memo } from "react";
 
 interface AppointmentPaymentStatusBadgeProps {
-    status: ApptPaymentStatus;
+    status: ApptPaymentStatus | null;
     variant?: 'outline' | 'solid';
     showIcon?: boolean;
     iconClassName?: string;
@@ -50,6 +50,13 @@ const STATUS_CONFIG = {
             solid: "bg-red-600 text-white border border-red-600"
         }
     },
+    null: {
+        icon: HelpCircle,
+        colors: {
+            outline: "bg-gray-50 text-gray-500 border border-gray-200",
+            solid: "bg-gray-400 text-white border border-gray-400"
+        }
+    },
     default: {
         icon: null as LucideIcon | null,
         colors: {
@@ -69,6 +76,36 @@ function AppointmentPaymentStatusBadgeComponent({
     className,
     ...props
 }: AppointmentPaymentStatusBadgeProps) {
+    // Handle null status
+    if (!status) {
+        const nullConfig = STATUS_CONFIG.null;
+        const NullIcon = showIcon ? nullConfig.icon : null;
+        
+        return (
+            <span
+                className={cn(
+                    "inline-flex items-center justify-center rounded-md px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 gap-1 transition-colors overflow-hidden",
+                    nullConfig.colors[variant],
+                    containerClassName,
+                    className
+                )}
+                {...props}
+            >
+                {NullIcon && (
+                    <NullIcon
+                        className={cn(
+                            "size-3 pointer-events-none shrink-0",
+                            iconClassName
+                        )}
+                    />
+                )}
+                <span className={cn(textClassName)}>
+                    N/A
+                </span>
+            </span>
+        );
+    }
+
     const config = STATUS_CONFIG[status.value as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.default;
     const IconComponent = showIcon ? config.icon : null;
 

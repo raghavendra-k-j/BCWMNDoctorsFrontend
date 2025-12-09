@@ -14,13 +14,14 @@ import { sampleUserNonWorkingDays } from "@/fakedb/user-non-working-days";
 import { sampleWorkingScheduleTemplates, sampleWorkingScheduleWindows } from "@/fakedb/working-schedule-templates";
 import { logger } from "@/core/utils/logger";
 import { api } from "@/infra/api/api";
+import { facilityConfig } from "@/core/config/facility-config";
 
 export async function queryFacilityUnavailabilities(
     req: QueryFacilityUnavailabilityReq
 ): Promise<ResEither<AppError, QueryFacilityUnavailabilityRes>> {
     try {
         // 👉 Hardcoded facilityId = 1001
-        const facilityId = 1001;
+        const facilityId = facilityConfig.facilityId;
 
         const response = await api.client.get(
             `/dev/api/facilityholiday/${facilityId}`
@@ -37,7 +38,7 @@ export async function queryFacilityUnavailabilities(
 
         // Transform backend → your model
         const mappedItems: FacilityUnavailability[] = rawItems.map((item) => ({
-            id: item.holidayId,
+            holidayId: item.holidayId,
             facilityId: item.facilityId,
             branchId: item.branchId,
 
@@ -97,9 +98,9 @@ export async function queryFacilityUnavailabilities(
     }
 }
 
-export async function getFacilityUnavailabilityById(id: number): Promise<ResEither<AppError, FacilityUnavailability>> {
+export async function getFacilityUnavailabilityById(holidayId: number): Promise<ResEither<AppError, FacilityUnavailability>> {
     try {
-        const item = sampleFacilityAvailabilities.find(item => item.id === id);
+        const item = sampleFacilityAvailabilities.find(item => item.holidayId === holidayId);
         if (!item) {
             return ResEither.error(new AppError({ message: "Not Found", description: "Facility unavailability not found", code: "404" }));
         }
@@ -115,15 +116,25 @@ export async function upsertFacilityUnavailability(
     req: UpsertFacilityUnavailabilityReq
 ): Promise<ResEither<AppError, number>> {
     try {
-
-        // Prepare the backend payloa
-
-        const response = await api.client.post("/dev/api/facilityholiday",req );
+        const response = await api.client.post("/dev/api/facilityholiday", req);
 
         // Backend returns an array → first element contains holidayId
-        const createdId = response.data?.[0]?.holidayId;
+        const createdHolidayId = response.data?.[0]?.holidayId;
 
-        return ResEither.data(createdId);
+        return ResEither.data(createdHolidayId);
+    }
+    catch (error) {
+        const apiError = AppError.fromAny(error);
+        return ResEither.error(apiError);
+    }
+}
+
+export async function deleteFacilityUnavailability(
+    holidayId: number
+): Promise<ResEither<AppError, void>> {
+    try {
+        await api.client.post(`/dev/api/facilityholiday/${holidayId}/cancel`);
+        return ResEither.data(undefined);
     }
     catch (error) {
         const apiError = AppError.fromAny(error);

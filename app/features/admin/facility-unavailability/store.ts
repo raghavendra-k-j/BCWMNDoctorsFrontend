@@ -3,7 +3,7 @@ import { QueryFacilityUnavailabilityReq, QueryFacilityUnavailabilityRes } from "
 import { DataState } from "@/ui/utils/data-state";
 import { debounce } from "@/features/shared/utils/debounce";
 import { action, makeObservable, observable, runInAction } from "mobx";
-import { queryFacilityUnavailabilities } from "@/domain/availability/services/availability-service";
+import { queryFacilityUnavailabilities, deleteFacilityUnavailability } from "@/domain/availability/services/availability-service";
 import { logger } from "@/core/utils/logger";
 import { toast } from "@/ui/components/toast";
 
@@ -14,10 +14,10 @@ export class FacilityUnavailabilityStore {
     unavailabilityListState: DataState<QueryFacilityUnavailabilityRes> = DataState.init();
 
     isUpsertDrawerOpen: boolean = false;
-    unavailabilityId: number | null = null;
+    unavailabilityHolidayId: number | null = null;
 
     isDeleteConfirmationOpen: boolean = false;
-    deletingUnavailabilityId: number | null = null;
+    deletingHolidayId: number | null = null;
     isDeleteInProgress: boolean = false;
 
     private debouncedLoadList: () => void;
@@ -29,6 +29,7 @@ export class FacilityUnavailabilityStore {
             pageSize: observable,
             unavailabilityListState: observable.ref,
             isUpsertDrawerOpen: observable,
+            unavailabilityHolidayId: observable,
             changeSearchQuery: action,
             changePageSize: action,
             changePage: action,
@@ -36,7 +37,7 @@ export class FacilityUnavailabilityStore {
             closeUpsertDrawer: action,
 
             isDeleteConfirmationOpen: observable,
-            deletingUnavailabilityId: observable,
+            deletingHolidayId: observable,
             isDeleteInProgress: observable,
             openDeleteConfirmation: action,
             closeDeleteConfirmation: action,
@@ -92,32 +93,42 @@ export class FacilityUnavailabilityStore {
         }
     }
 
-    onClickEdit(id: number) {
-        this.openUpsertDrawer(id);
+    onClickEdit(holidayId: number) {
+        this.openUpsertDrawer(holidayId);
     }
 
-    onClickDelete(id: number) {
-        this.openDeleteConfirmation(id);
+    onClickDelete(holidayId: number) {
+        this.openDeleteConfirmation(holidayId);
     }
 
-    openDeleteConfirmation(id: number) {
-        this.deletingUnavailabilityId = id;
+    openDeleteConfirmation(holidayId: number) {
+        this.deletingHolidayId = holidayId;
         this.isDeleteConfirmationOpen = true;
     }
 
     closeDeleteConfirmation() {
         this.isDeleteConfirmationOpen = false;
-        this.deletingUnavailabilityId = null;
+        this.deletingHolidayId = null;
     }
 
-    async deleteUnavailability(id: number) {
+    async deleteUnavailability(holidayId: number) {
         try {
             runInAction(() => {
                 this.isDeleteInProgress = true;
             });
-            // TODO: Replace with actual delete API call
-            console.log("Deleting facility unavailability with id:", id);
+            
+            // Call the actual delete API
+            const result = await deleteFacilityUnavailability(holidayId);
+            
+            if (result.isError()) {
+                throw result.error;
+            }
+            
             toast.success("Offline hours deleted successfully");
+            
+            // Close the confirmation dialog
+            this.closeDeleteConfirmation();
+            
             // Reload the list after successful deletion
             await this.loadUnavailabilityList();
         }
@@ -135,13 +146,13 @@ export class FacilityUnavailabilityStore {
         }
     }
 
-    openUpsertDrawer(id: number | null = null) {
-        this.unavailabilityId = id;
+    openUpsertDrawer(holidayId: number | null = null) {
+        this.unavailabilityHolidayId = holidayId;
         this.isUpsertDrawerOpen = true;
     }
 
     closeUpsertDrawer() {
         this.isUpsertDrawerOpen = false;
-        this.unavailabilityId = null;
+        this.unavailabilityHolidayId = null;
     }
 }

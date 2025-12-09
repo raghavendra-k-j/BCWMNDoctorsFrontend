@@ -11,6 +11,7 @@ import { InputValue } from "@/ui/utils/input-value";
 import { isSameLocalDay } from "@/ui/utils/date-compare";
 import { makeObservable, observable, runInAction, reaction } from "mobx";
 import { toast } from "@/ui/components/toast";
+import { logger } from "@/core/utils/logger";
 
 type UpsertFacilityUnavailabilityStoreParams = {
     id: number | null;
@@ -160,6 +161,7 @@ export class UpsertFacilityUnavailabilityStore {
             return;
         }
         try {
+            logger.debug("Submitting facility unavailability form");
             this.submissionState = DataState.loading();
             const upsertRequest = new UpsertFacilityUnavailabilityReq({
                 reason: this.reason.value,
@@ -170,12 +172,15 @@ export class UpsertFacilityUnavailabilityStore {
                 endTime: this.isFullDate ? null : this.endTime.value,
                 description: this.description.value || null
             });
+            logger.debug("Upsert request prepared", upsertRequest);
             const savedId = (await upsertFacilityUnavailability(upsertRequest)).getOrThrow();
+            logger.debug("Facility unavailability upserted successfully with ID:", savedId);
             this.submissionState = DataState.data(savedId);
             toast.success(`Saved successfully`);
             this.onSave(savedId);
         }
         catch (error) {
+            logger.error("Failed to submit facility unavailability form", error);
             const appError = AppError.fromAny(error);
             this.submissionState = DataState.error(appError);
             toast.error(appError.message, {

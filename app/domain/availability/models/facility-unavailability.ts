@@ -3,7 +3,7 @@ import { StaffActor } from "@/domain/common/models/staff-actor";
 import { TimeValue } from "@/domain/common/models/time-value";
 
 export type FacilityUnavailabilityProps = {
-    id: number;
+    holidayId: number;
     reason: string;
     startDate: Date;
     endDate: Date;
@@ -16,7 +16,7 @@ export type FacilityUnavailabilityProps = {
 };
 
 export class FacilityUnavailability {
-    public readonly id: number;
+    public readonly holidayId: number;
     public readonly reason: string;
     public readonly startDate: Date;
     public readonly endDate: Date;
@@ -28,7 +28,7 @@ export class FacilityUnavailability {
     public readonly notes: string | null;
 
     constructor(props: FacilityUnavailabilityProps) {
-        this.id = props.id;
+        this.holidayId = props.holidayId;
         this.reason = props.reason;
         this.startDate = props.startDate;
         this.endDate = props.endDate;
@@ -42,7 +42,7 @@ export class FacilityUnavailability {
 
     static fromJson(json: JsonObject): FacilityUnavailability {
         return new FacilityUnavailability({
-            id: json.id,
+            holidayId: json.holidayId,
             reason: json.reason,
             startDate: new Date(json.startDate),
             endDate: new Date(json.endDate),

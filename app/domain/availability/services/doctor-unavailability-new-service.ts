@@ -98,15 +98,10 @@ export async function getDoctorUnavailabilityNewById(
 
 export async function upsertDoctorUnavailabilityNew(
     req: UpsertDoctorUnavailabilityNewReq
-): Promise<ResEither<AppError, number>> {
+): Promise<ResEither<AppError, void>> {
     try {
-    
-
         const response = await api.client.post(upsertDoctorUnavailabilityEndpoint, req);
-
-        const id = response.data.id;
-
-        return ResEither.data(id);
+        return ResEither.data(undefined);
     } 
     catch (error) {
         logger.error("Error saving doctor availability:", error);

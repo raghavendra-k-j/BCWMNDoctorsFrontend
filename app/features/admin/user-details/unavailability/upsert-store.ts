@@ -10,7 +10,9 @@ import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
 import { FormController } from "@/ui/utils/form-controller";
 import { isSameLocalDay } from "@/ui/utils/date-compare";
-import { makeObservable, observable, runInAction, reaction } from "mobx";
+import { makeObservable, observable, runInAction, reaction, action } from "mobx";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
 
 
 type UpsertDoctorUnavailabilityStoreProps = {
@@ -40,7 +42,7 @@ export class UpsertDoctorUnavailabilityStore {
     description = new InputValue<string>("");
 
     initialLoadState: DataState<undefined> = DataState.init();
-    saveState: DataState<number> = DataState.init();
+    saveState: DataState<void> = DataState.init();
 
     constructor(props: UpsertDoctorUnavailabilityStoreProps) {
         this.staffId = props.staffId;
@@ -51,6 +53,10 @@ export class UpsertDoctorUnavailabilityStore {
             isFullDate: observable,
             initialLoadState: observable.ref,
             saveState: observable.ref,
+            setFullDate: action,
+            loadInitialData: action,
+            populateInitData: action,
+            submitForm: action,
         });
         this.initFormSchema();
         this.setupFormReactions();
@@ -147,7 +153,10 @@ export class UpsertDoctorUnavailabilityStore {
             this.reason.set(this.unavailability.reason);
             this.startDate.set(this.unavailability.startDate);
             this.endDate.set(this.unavailability.endDate);
-            this.isFullDate = this.unavailability.isFullDate;
+            // Use runInAction for observable mutation
+            runInAction(() => {
+                this.isFullDate = this.unavailability!.isFullDate;
+            });
             this.startTime.set(this.unavailability.startTime);
             this.endTime.set(this.unavailability.endTime);
             this.description.set(this.unavailability.description || "");
@@ -165,28 +174,46 @@ export class UpsertDoctorUnavailabilityStore {
             return;
         }
         try {
-            this.saveState = DataState.loading();
+            runInAction(() => {
+                this.saveState = DataState.loading();
+            });
+            
             const upsertRequest = new UpsertDoctorUnavailabilityNewReq({
                 id: this.id,
                 doctorId: this.staffId,
                 reason: this.reason.value,
                 leaveFromDate: this.startDate.value!,
                 leaveToDate: this.endDate.value!,
-                 isFullDay: this.isFullDate,            // renamed property
-            fromTime: this.isFullDate ? null : this.startTime.value, // renamed
-            toTime: this.isFullDate ? null : this.endTime.value, 
+                isFullDay: this.isFullDate,
+                fromTime: this.isFullDate ? null : this.startTime.value,
+                toTime: this.isFullDate ? null : this.endTime.value, 
                 description: this.description.value || null
             });
+            
             console.log('upsertRequest:', upsertRequest);
-        console.log('upsertRequest.doctorId:', upsertRequest.doctorId);
-            const savedId = (await upsertDoctorUnavailabilityNew(upsertRequest)).getOrThrow();
-            this.saveState = DataState.data(savedId);
+            console.log('upsertRequest.doctorId:', upsertRequest.doctorId);
+            
+            const savedId = (await upsertDoctorUnavailabilityNew(upsertRequest));
+            if(savedId.isError()) {
+                throw savedId.error;
+            }
+
+            
+            runInAction(() => {
+                this.saveState = DataState.data(undefined);
+            });
+            
             toast.success("Unavailability saved successfully.");
-            this.onSave(savedId);
+            this.onSave(0);
         }
         catch (error) {
-            const appError = AppError.fromAny(error);
-            this.saveState = DataState.error(appError);
+            logger.error("Failed to submit doctor unavailability form", error);
+            const appError = toAppError(error);
+            
+            runInAction(() => {
+                this.saveState = DataState.error(appError);
+            });
+            
             toast.error(appError.message, {
                 description: appError.description
             });

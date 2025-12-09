@@ -13,7 +13,10 @@ export const ApptListItemSchema = z.object({
     slotStartsAt: z.string().transform(val => new Date(val)),
     slotEndsAt: z.string().transform(val => new Date(val)),
     status: z.string().transform((s) => ApptStatus.requireFromValue(s)),
-    paymentStatus: z.string().transform((s) => ApptPaymentStatus.requireFromValue(s)),
+    // CHANGED: Make paymentStatus nullable and handle null values
+    paymentStatus: z.string()
+        .nullable()
+        .transform((s) => s ? ApptPaymentStatus.requireFromValue(s) : null),
     createdAt: z.string().transform(val => new Date(val)),
 });
 

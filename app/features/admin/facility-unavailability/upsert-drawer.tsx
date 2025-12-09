@@ -83,7 +83,7 @@ export function FacilityUnavailabilityUpsertDrawer() {
                 >
                     <DrawerContent className="!max-w-lg">
                         <UpsertFacilityUnavailabilityView
-                            id={store.unavailabilityId}
+                            id={store. unavailabilityHolidayId}
                             onClose={() => store.closeUpsertDrawer()}
                             onSave={(id: number) => {
                                 store.closeUpsertDrawer();
