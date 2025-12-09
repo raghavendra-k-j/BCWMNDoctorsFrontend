@@ -4,7 +4,8 @@ import { TimeValue } from "@/domain/common/models/time-value";
 import type { StaffId } from "@/domain/common/types/staff-id";
 
 export type DoctorUnavailabilityNewProps = {
-   
+    batchId: number;
+    doctorId: number;
     userId: StaffId;
     reason: string;
     startDate: Date;
@@ -17,7 +18,8 @@ export type DoctorUnavailabilityNewProps = {
 };
 
 export class DoctorUnavailabilityNew {
-    
+    public readonly batchId: number;
+    public readonly doctorId: number;
     public readonly userId: StaffId;
     public readonly reason: string;
     public readonly startDate: Date;
@@ -29,7 +31,8 @@ export class DoctorUnavailabilityNew {
   
 
     constructor(props: DoctorUnavailabilityNewProps) {
-     
+        this.batchId = props.batchId;
+        this.doctorId = props.doctorId;
         this.userId = props.userId;
         this.reason = props.reason;
         this.startDate = props.startDate;
@@ -44,7 +47,8 @@ export class DoctorUnavailabilityNew {
     static fromJson(json: JsonObject): DoctorUnavailabilityNew {
         return new DoctorUnavailabilityNew({
             // Map backend fields to frontend fields
-      
+            doctorId: json.doctorId,
+            batchId: json.batchId,
             userId: json.doctorId,
             reason: json.reason || "",
             startDate: new Date(json.fromDate),

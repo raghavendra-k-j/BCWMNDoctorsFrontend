@@ -12,47 +12,7 @@ import { logger } from "@/core/utils/logger";
 import {queryDoctorUnavailabilitiesEndpoint, upsertDoctorUnavailabilityEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 // DUMMY DATA AND SERVICES - TO BE REPLACED WITH ACTUAL API CALLS
 
-let dummyData: DoctorUnavailabilityNew[] = [
-    new DoctorUnavailabilityNew({
-        id: 1,
-        staffId: 1,
-        reason: "Medical Conference",
-        startDate: new Date(2025, 10, 15),
-        endDate: new Date(2025, 10, 17),
-        isFullDate: true,
-        startTime: null,
-        endTime: null,
-        notes: "Attending cardiology conference in Mumbai",
-        creator: new StaffActor({ id: 1, email: "admin@example.com", firstName: "Admin", lastName: "User" }),
-        createdAt: new Date(2025, 10, 1),
-    }),
-    new DoctorUnavailabilityNew({
-        id: 2,
-        userId: 1,
-        reason: "Personal Leave",
-        startDate: new Date(2025, 10, 20),
-        endDate: new Date(2025, 10, 20),
-        isFullDate: false,
-        startTime: TimeValue.from24Format("14:00"),
-        endTime: TimeValue.from24Format("17:00"),
-        notes: "Afternoon off for family event",
-        creator: new StaffActor({ id: 1, email: "admin@example.com", firstName: "Admin", lastName: "User" }),
-        createdAt: new Date(2025, 10, 5),
-    }),
-    new DoctorUnavailabilityNew({
-        id: 3,
-        userId: 1,
-        reason: "Surgery Duty",
-        startDate: new Date(2025, 10, 25),
-        endDate: new Date(2025, 10, 25),
-        isFullDate: false,
-        startTime: TimeValue.from24Format("09:00"),
-        endTime: TimeValue.from24Format("12:00"),
-        notes: "Emergency surgery scheduled",
-        creator: new StaffActor({ id: 1, email: "admin@example.com", firstName: "Admin", lastName: "User" }),
-        createdAt: new Date(2025, 10, 10),
-    }),
-];
+
 
 let nextId = 4;
 
@@ -79,22 +39,22 @@ export async function queryDoctorUnavailabilitiesNew(
     }
 }
 
-export async function getDoctorUnavailabilityNewById(
-    id: number
-): Promise<ResEither<AppError, DoctorUnavailabilityNew>> {
-    try {
-        // Simulate API delay
-        await new Promise(resolve => setTimeout(resolve, 300));
+// export async function getDoctorUnavailabilityNewById(
+//     id: number
+// ): Promise<ResEither<AppError, DoctorUnavailabilityNew>> {
+//     try {
+//         // Simulate API delay
+//         await new Promise(resolve => setTimeout(resolve, 300));
 
-        const item = dummyData.find(item => item.id === id);
-        if (!item) {
-            return ResEither.error(AppError.fromAny(new Error(`Doctor unavailability with id ${id} not found`)));
-        }
-        return ResEither.data(item);
-    } catch (error) {
-        return ResEither.error(AppError.fromAny(error));
-    }
-}
+//         const item = dummyData.find(item => item.id === id);
+//         if (!item) {
+//             return ResEither.error(AppError.fromAny(new Error(`Doctor unavailability with id ${id} not found`)));
+//         }
+//         return ResEither.data(item);
+//     } catch (error) {
+//         return ResEither.error(AppError.fromAny(error));
+//     }
+// }
 
 export async function upsertDoctorUnavailabilityNew(
     req: UpsertDoctorUnavailabilityNewReq
@@ -111,16 +71,15 @@ export async function upsertDoctorUnavailabilityNew(
 
 }
 
-export async function deleteDoctorUnavailabilityNew(id: number): Promise<ResEither<AppError, void>> {
+export async function deleteDoctorUnavailabilityNew(
+    doctorId: string,
+    batchId: number
+): Promise<ResEither<AppError, void>> {
     try {
-        // Simulate API delay
-        await new Promise(resolve => setTimeout(resolve, 300));
-
-        const index = dummyData.findIndex(item => item.id === id);
-        if (index === -1) {
-            return ResEither.error(AppError.fromAny(new Error(`Doctor unavailability with id ${id} not found`)));
-        }
-        dummyData.splice(index, 1);
+        await api.client.post(
+            `/dev/api/doctor/nonworkingdays/${doctorId}/${batchId}/cancel`
+        );
+        
         return ResEither.data(undefined);
     } catch (error) {
         return ResEither.error(AppError.fromAny(error));

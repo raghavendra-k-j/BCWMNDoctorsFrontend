@@ -140,12 +140,12 @@ function DoctorUnavailabilityTable() {
                         {
                             label: "Edit",
                             icon: Edit,
-                            onClick: () => store.onClickEdit(item.id)
+                            onClick: () => store.onClickEdit(item.doctorId)
                         },
                         {
                             label: "Delete",
                             icon: Trash2,
-                            onClick: () => store.onClickDelete(item.id),
+                            onClick: () => store.onClickDelete(item.doctorId, item.batchId),
                             variant: "destructive"
                         }
                     ]}

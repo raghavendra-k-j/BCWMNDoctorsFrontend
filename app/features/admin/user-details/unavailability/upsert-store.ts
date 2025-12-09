@@ -1,7 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { DoctorUnavailabilityNew } from "@/domain/availability/models/doctor-unavailability-new";
 import { UpsertDoctorUnavailabilityNewReq } from "@/domain/availability/models/upsert-doctor-unavailability-new-models";
-import { getDoctorUnavailabilityNewById, upsertDoctorUnavailabilityNew } from "@/domain/availability/services/doctor-unavailability-new-service";
+import {  upsertDoctorUnavailabilityNew } from "@/domain/availability/services/doctor-unavailability-new-service";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import type { TimeValue } from "@/domain/common/models/time-value";
 import { validateReason, validateStartDate, validateEndDate, validateStartTime, validateEndTime, validateNotes } from "@/domain/validation/doctor-unavailability-new-validations";
@@ -133,9 +133,9 @@ export class UpsertDoctorUnavailabilityStore {
             runInAction(() => {
                 this.initialLoadState = DataState.loading();
             });
-            const fetched = (await getDoctorUnavailabilityNewById(this.id!)).getOrThrow();
+            //const fetched = (await getDoctorUnavailabilityNewById(this.id!)).getOrThrow();
             runInAction(() => {
-                this.unavailability = fetched;
+                //this.unavailability = fetched;
                 this.initialLoadState = DataState.data(undefined);
             });
             this.populateInitData();
