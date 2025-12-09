@@ -8,6 +8,7 @@ export interface NotificationUseCaseItem {
   whatsapp: boolean;
   inAppPush: boolean;
   notifCode?: string; // Added for backend tracking
+  id?: string; // Added for backend tracking
 }
 
 export interface PaginatedResponse<T> {
