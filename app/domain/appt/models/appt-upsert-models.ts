@@ -3,9 +3,10 @@ import { z } from 'zod';
 export const CreateApptReqSchema = z.object({
     patientId: z.string(),
     slotId: z.string(),
-    consultationType: z.string(),
-    feeId: z.string(),
-    customFeeAmount: z.number().optional().nullable(), 
+    consultationMode: z.string(),
+    apptTypeId: z.string(),
+    clinicalCategoryId: z.string(),
+    feeAmount: z.number(),
     reason: z.string(),
     symptoms: z.string().optional().nullable(),
 });
