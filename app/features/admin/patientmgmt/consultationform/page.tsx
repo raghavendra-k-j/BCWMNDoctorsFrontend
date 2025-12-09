@@ -161,7 +161,8 @@ function PageInner() {
     console.log("Save result:", success);
     
     if (success !== false) {
-      console.log("Save successful, navigating to list");
+      console.log("Save successful, exiting form mode and navigating to list");
+      store.exitFormMode();
       navigateToList();
     } else {
       console.log("Save failed, staying on form");
