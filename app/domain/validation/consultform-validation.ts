@@ -68,8 +68,8 @@ export function buildSeenByValidator({
     const rules: Rule<string>[] = [];
     
     rules.push(
-        min(DOCTOR_NAME_MIN_LENGTH, `${label} must be at least {{min}} characters`),
-        max(DOCTOR_NAME_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
+        // min(DOCTOR_NAME_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+        // max(DOCTOR_NAME_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
     
     return composeRules<string>(rules);

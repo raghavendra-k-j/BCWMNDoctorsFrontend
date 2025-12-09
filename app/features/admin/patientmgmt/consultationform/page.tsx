@@ -806,6 +806,7 @@ function VisitInformationSection() {
                 placeholder="Enter doctor name"
                 field={store.seenBy}
                 required
+                disabled
                 className="lg:col-span-4"
               />
             </>

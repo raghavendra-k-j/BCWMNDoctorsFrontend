@@ -7,6 +7,7 @@ export default function PatientConsultationFormPage() {
   // Get the patient ID from the session
   // HARDCODED for testing - replace with: const patientId = sessionStore.patientUser?.id;
   const patientId = 1001202512098;
+// const patientId = sessionStore.patientUser?.id;
 
   if (!patientId) {
     return (
