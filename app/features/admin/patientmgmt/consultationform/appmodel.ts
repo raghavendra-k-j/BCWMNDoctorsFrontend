@@ -73,11 +73,11 @@ export function parseAppointmentResponse(
         paymentStatus: apiResponse.paymentStatus,
         amount: apiResponse.amount,
         attachedReports: reports.map(report => ({
-            id: report.reportId,
+            id: report.patientUploadedReportId,
             url: report.reportUrl,
             name: report.reportType || 'Report',
             description: report.description || '',
-            facilityName: report.facilityName || 'Unknown Facility',
+            facilityName: report.reportDoneFacilityName || 'Unknown Facility',
             reportDoneAt: report.reportDoneAt || 'N/A',
         })),
     };
