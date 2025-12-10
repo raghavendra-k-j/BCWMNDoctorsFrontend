@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChevronDown, ChevronUp, Calendar, Clock, FileText, CreditCard, Paperclip, MessageSquare, MoreHorizontal } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 
 interface AppointmentDetailsProps {
   className?: string;
+  patientId?: number;
 }
 
 interface AppointmentData {
@@ -15,35 +16,123 @@ interface AppointmentData {
   attachedReports: { name: string; url: string }[];
 }
 
-// Dummy data with large amount of content for testing
-const dummyAppointmentData: AppointmentData = {
-  appointmentDate: "26-11-2024",
-  appointmentTime: "10:30 AM",
-  appointmentType: "Follow-up ",
-  reasonForConsultation: "Patient presenting for comprehensive follow-up consultation regarding chronic migraine management and ongoing medication review. Previous treatment included prophylactic medications (Topiramate 100mg daily) and acute treatment protocols (Sumatriptan 50mg as needed). Patient reports moderate improvement in frequency but continues to experience severe episodes 2-3 times per week, particularly during high-stress periods at work. Associated symptoms include photophobia, phonophobia, nausea, and occasional visual auras. Patient also mentions sleep disturbances and requests evaluation for potential sleep-related triggers. Family history significant for migraines (mother and maternal grandmother). Current lifestyle factors include irregular sleep schedule, high caffeine intake (4-5 cups daily), and limited physical activity. Patient interested in discussing alternative treatment options including CGRP inhibitors, Botox therapy, and comprehensive lifestyle modification strategies. Also requesting referral to neurologist for specialized evaluation and consideration of advanced imaging studies.",
-  paymentStatus: "Paid",
-  attachedReports: [
-    { name: "Blood_Test_Report_Complete_Metabolic_Panel.pdf", url: "#" },
-    { name: "CT_Scan_Brain_Results_2024.pdf", url: "#" },
-    { name: "MRI_Report_Detailed_Analysis.pdf", url: "#" },
-    { name: "Previous_Consultation_Notes_Jan2024.pdf", url: "#" },
-    { name: "Medication_History_Full_Record.pdf", url: "#" },
-    { name: "Lab_Results_Thyroid_Function_Test.pdf", url: "#" },
-    { name: "Cardiology_Clearance_Letter.pdf", url: "#" },
-    { name: "Allergy_Test_Results_Comprehensive.pdf", url: "#" }
-  ]
-};
+// API Response interface based on the image
+interface ApiAppointmentResponse {
+  appointmentId: number;
+  patientId: number;
+  aptDate: string; // Format: "2024-12-05"
+  status: string;
+  startTime: string; // Format: "INITIATED"
+  consultationType: string; // Format: "In-Clinic Consultation"
+  amount: number;
+  paymentStatus: string; // Format: "INITIATED"
+}
 
-export default function AppointmentDetails({ className }: AppointmentDetailsProps) {
+const API_BASE_URL = "http://45.194.46.34:20040/dev/api/api";
+
+// Dummy data for fields not provided by API
+const dummyReasonForConsultation = "Patient presenting for comprehensive follow-up consultation regarding chronic migraine management and ongoing medication review. Previous treatment included prophylactic medications (Topiramate 100mg daily) and acute treatment protocols (Sumatriptan 50mg as needed). Patient reports moderate improvement in frequency but continues to experience severe episodes 2-3 times per week, particularly during high-stress periods at work. Associated symptoms include photophobia, phonophobia, nausea, and occasional visual auras. Patient also mentions sleep disturbances and requests evaluation for potential sleep-related triggers. Family history significant for migraines (mother and maternal grandmother). Current lifestyle factors include irregular sleep schedule, high caffeine intake (4-5 cups daily), and limited physical activity. Patient interested in discussing alternative treatment options including CGRP inhibitors, Botox therapy, and comprehensive lifestyle modification strategies. Also requesting referral to neurologist for specialized evaluation and consideration of advanced imaging studies.";
+
+const dummyAttachedReports = [
+  { name: "Blood_Test_Report_Complete_Metabolic_Panel.pdf", url: "#" },
+  { name: "CT_Scan_Brain_Results_2024.pdf", url: "#" },
+  { name: "MRI_Report_Detailed_Analysis.pdf", url: "#" },
+  { name: "Previous_Consultation_Notes_Jan2024.pdf", url: "#" },
+  { name: "Medication_History_Full_Record.pdf", url: "#" },
+  { name: "Lab_Results_Thyroid_Function_Test.pdf", url: "#" },
+  { name: "Cardiology_Clearance_Letter.pdf", url: "#" },
+  { name: "Allergy_Test_Results_Comprehensive.pdf", url: "#" }
+];
+
+export default function AppointmentDetails({ className, patientId }: AppointmentDetailsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showFullReason, setShowFullReason] = useState(false);
-  const data = dummyAppointmentData;
+  const [data, setData] = useState<AppointmentData | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  console.log("AppointmentDetails rendered with patientId:", patientId);
+
+  useEffect(() => {
+    console.log("useEffect triggered, patientId:", patientId);
+    if (patientId) {
+      fetchAppointmentDetails(patientId);
+    } else {
+      console.warn("No patientId provided to AppointmentDetails");
+    }
+  }, [patientId]);
+
+  const fetchAppointmentDetails = async (patId: number) => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/visit-history/appointment/${patId}`,
+        {
+          method: "GET",
+          headers: {
+            accept: "*/*"
+          }
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch appointment details: ${response.status}`);
+      }
+
+      const apiData: ApiAppointmentResponse = await response.json();
+      console.log("=== Appointment API Response ===");
+      console.log("Raw API Data:", apiData);
+      console.log("API Response Keys:", Object.keys(apiData));
+      console.log("apiData.aptDate:", apiData.aptDate);
+
+      // Format date using the same approach as in columtable.tsx
+      const formatDate = (dateStr: string) => {
+        if (!dateStr) return "-";
+        try {
+          const date = new Date(dateStr);
+          return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          });
+        } catch (error) {
+          console.error("Error formatting date:", error);
+          return "-";
+        }
+      };
+
+      // Map API response to AppointmentData
+      const mappedData: AppointmentData = {
+        appointmentDate: formatDate(apiData.aptDate),
+        appointmentTime: apiData.startTime || "-",
+        appointmentType: apiData.consultationType || "-",
+        paymentStatus: apiData.paymentStatus || "-",
+        // Fields not provided by API - use dummy data
+        reasonForConsultation: dummyReasonForConsultation,
+        attachedReports: dummyAttachedReports
+      };
+
+      console.log("Mapped Data:", mappedData);
+      console.log("Formatted Date:", mappedData.appointmentDate);
+      
+      setData(mappedData);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to fetch appointment details");
+      console.error("Error fetching appointment details:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const getPaymentStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case "paid":
+      case "completed":
         return "text-green-700 bg-green-100 border-green-200";
       case "pending":
+      case "initiated":
         return "text-yellow-700 bg-yellow-100 border-yellow-200";
       case "failed":
         return "text-red-700 bg-red-100 border-red-200";
@@ -52,10 +141,33 @@ export default function AppointmentDetails({ className }: AppointmentDetailsProp
     }
   };
 
+  // Show loading or error state
+  if (isLoading) {
+    return (
+      <div className="px-3 py-2.5 bg-blue-50 border-l-4 border-blue-500">
+        <span className="text-xs text-blue-700">Loading appointment details...</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="px-3 py-2.5 bg-red-50 border-l-4 border-red-500">
+        <span className="text-xs text-red-700">Error: {error}</span>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="px-3 py-2.5 bg-gray-50 border-l-4 border-gray-500">
+        <span className="text-xs text-gray-700">No appointment data available</span>
+      </div>
+    );
+  }
+
   return (
-    <div 
-    // className={cn("border border-gray-200 rounded-lg bg-white shadow-sm", className)}
-    >
+    <div>
       {/* Accordion Header */}
       <button
         type="button"
@@ -68,7 +180,7 @@ export default function AppointmentDetails({ className }: AppointmentDetailsProp
           </div>
           <span className="font-semibold text-xs text-blue-900">Appointment Details</span>
           <span className="text-xs text-blue-700">
-            {data.appointmentDate} • {data.appointmentTime}
+            {data.appointmentDate || '-'} • {data.appointmentTime || '-'}
           </span>
         </div>
         {isExpanded ? (
