@@ -107,7 +107,7 @@ export async function uploadReportComplete(
     reportType: string;
     dateOfTest: string;
     facilityName: string;
-    testSource: "internal" | "external";
+    testSource: string;
     description?: string;
     branchId?: number;
     visitId?: number;
@@ -125,7 +125,7 @@ export async function uploadReportComplete(
       reportType: reportData.reportType,
       reportUrl: uploadResult.url,
       reportDoneAt: new Date(reportData.dateOfTest).toISOString(),
-      reportDoneLocation: reportData.testSource === "internal",
+      reportDoneLocation: reportData.testSource,
       reportDoneFacilityName: reportData.facilityName,
       description: reportData.description || "",
     };

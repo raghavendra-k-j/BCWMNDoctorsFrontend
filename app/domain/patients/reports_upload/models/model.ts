@@ -48,7 +48,7 @@ export interface PatientUploadedReportDTO {
   reportType: string;
   reportUrl: string;
   reportDoneAt: string;
-  reportDoneLocation: boolean;
+  reportDoneLocation: string;
   reportDoneFacilityName: string;
   reviewedAt?: string;
   description?: string;
