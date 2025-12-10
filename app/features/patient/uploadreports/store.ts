@@ -15,6 +15,11 @@ export interface UploadedReport {
   testSource: string;
   reportUrl?: string;
   fileName?: string;
+  // Fields needed for update
+  branchId?: number;
+  patientId?: number;
+  visitId?: number;
+  doctorId?: number;
 }
 
 const reportTypeLabels: Record<string, string> = {
@@ -28,6 +33,7 @@ export class UploadFileStore {
   rows: UploadedReport[] = [];
   globalError: string = "";
   isLoading: boolean = false;
+  editingReport: UploadedReport | null = null;
 
   constructor() {
     makeObservable(this, {
@@ -35,12 +41,15 @@ export class UploadFileStore {
       rows: observable,
       globalError: observable,
       isLoading: observable,
+      editingReport: observable,
       setAppointment: action,
       addReport: action,
       removeRow: action,
       setGlobalError: action,
       setLoading: action,
       loadReportsFromAPI: action,
+      setEditingReport: action,
+      clearEditingReport: action,
     });
   }
 
@@ -64,35 +73,57 @@ export class UploadFileStore {
     this.rows = this.rows.filter((r) => r.id !== id);
   }
 
+  setEditingReport(report: UploadedReport | null) {
+    this.editingReport = report;
+  }
+
+  clearEditingReport() {
+    this.editingReport = null;
+  }
+
   /**
    * Load existing reports from API response
    */
-  loadReportsFromAPI(apiReports: PatientUploadedReportResponse[]) {
-    this.rows = apiReports.map((report) => {
-      const reportTypeLabel =
-        reportTypeLabels[report.reportType] || report.reportType;
+loadReportsFromAPI(apiReports: PatientUploadedReportResponse[]) {
+  this.rows = apiReports.map((report) => {
+    // Safe reportTypeLabel
+    const reportTypeLabel =
+      report.reportType && reportTypeLabels[report.reportType]
+        ? reportTypeLabels[report.reportType]
+        : report.reportType || "Unknown";
 
-      // Extract filename from URL
-      const fileName = report.reportUrl.split("/").pop() || "Unknown file";
+    // Safe fileName
+    const fileName =
+      report.reportUrl && report.reportUrl.length > 0
+        ? report.reportUrl.split("/").pop() || "Unknown file"
+        : "Unknown file";
 
-      // Format date for display - keep yyyy-mm-dd
-      const dateOfTest = report.reportDoneAt instanceof Date
-        ? report.reportDoneAt.toISOString().split("T")[0]
-        : new Date(String(report.reportDoneAt)).toISOString().split("T")[0];
+    // Safe dateOfTest
+    const dateOfTest =
+      report.reportDoneAt instanceof Date
+        ? report.reportDoneAt
+        : report.reportDoneAt
+        ? new Date(report.reportDoneAt)
+        : null;
 
-      return {
-        id: report.patientUploadedReportId,
-        appointmentId: String(report.appointmentId),
-        reportType: report.reportType,
-        reportTypeLabel,
-        files: [], // We don't have File objects for existing reports
-        dateOfTest: new Date(dateOfTest),
-        facilityName: report.reportDoneFacilityName,
-        description: report.description || "",
-        testSource: report.reportDoneLocation ? "internal" : "external",
-        reportUrl: report.reportUrl,
-        fileName,
-      } as UploadedReport;
-    });
-  }
+    return {
+      id: report.patientUploadedReportId,
+      appointmentId: String(report.appointmentId),
+      reportType: report.reportType || "other",
+      reportTypeLabel,
+      files: [],
+      dateOfTest: dateOfTest || new Date(), // fallback to today if null
+      facilityName: report.reportDoneFacilityName || "-",
+      description: report.description || "",
+      testSource: report.reportDoneLocation || "external",
+      reportUrl: report.reportUrl || "",
+      fileName,
+      branchId: report.branchId,
+      patientId: report.patientId || undefined,
+      visitId: report.visitId || undefined,
+      doctorId: report.doctorId || undefined,
+    } as UploadedReport;
+  });
+}
+
 }

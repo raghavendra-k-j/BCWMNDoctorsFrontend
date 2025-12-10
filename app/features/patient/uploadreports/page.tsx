@@ -1,4 +1,4 @@
-// src/pages/upload-file/UploadFilePage.tsx
+// src/pages/upload-file/UploadFilePage.tsx 
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useParams } from "react-router-dom";
@@ -11,7 +11,7 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 
 import { Button } from "@/ui/components/button/button";
 import { Card } from "@/ui/components/card";
-import { Plus, Trash2, FileText, Loader2 } from "lucide-react";
+import { Plus, Trash2, FileText, Loader2, Edit } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 
@@ -88,7 +88,15 @@ const UploadFilePageInner: React.FC = observer(() => {
     }
   }, [id]);
 
-  const handleOpenModal = () => setIsModalOpen(true);
+  const handleOpenModal = () => {
+    store.clearEditingReport();
+    setIsModalOpen(true);
+  };
+
+  const handleEditReport = (row: typeof store.rows[0]) => {
+    store.setEditingReport(row);
+    setIsModalOpen(true);
+  };
 
   const handleDeleteReport = (rowId: number) => {
     store.removeRow(rowId);
@@ -231,12 +239,9 @@ const UploadFilePageInner: React.FC = observer(() => {
                         <tr key={row.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3 text-sm text-gray-900">{index + 1}</td>
                           <td className="px-4 py-3 text-sm text-gray-900">{row.reportTypeLabel}</td>
-
-                          {/* UPDATED FORMAT DATE */}
                           <td className="px-4 py-3 text-sm text-gray-900">
                             {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
                           </td>
-
                           <td className="px-4 py-3 text-sm text-gray-500">{row.facilityName || "-"}</td>
                           <td className="px-4 py-3">
                             {(row.fileName || row.files.length > 0) && (
@@ -250,14 +255,24 @@ const UploadFilePageInner: React.FC = observer(() => {
                           </td>
 
                           <td className="px-4 py-3">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleDeleteReport(row.id)}
-                              className="text-destructive hover:text-destructive hover:bg-red-50"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEditReport(row)}
+                                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDeleteReport(row.id)}
+                                className="text-destructive hover:text-destructive hover:bg-red-50"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -276,19 +291,27 @@ const UploadFilePageInner: React.FC = observer(() => {
                         <p className="text-sm font-medium text-gray-700">{row.reportTypeLabel}</p>
                       </div>
 
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDeleteReport(row.id)}
-                        className="text-destructive hover:text-destructive hover:bg-red-50 -mr-2"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEditReport(row)}
+                          className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 -mr-2"
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteReport(row.id)}
+                          className="text-destructive hover:text-destructive hover:bg-red-50 -mr-2"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
 
                     <div className="space-y-2 text-sm">
-
-                      {/* UPDATED FORMAT DATE */}
                       {row.dateOfTest && (
                         <div className="flex items-center gap-2">
                           <span className="text-gray-500">Date:</span>

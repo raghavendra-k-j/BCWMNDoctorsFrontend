@@ -1,5 +1,5 @@
 // src/pages/upload-file/UploadFileModal.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import { UploadFileContext } from "./context";
 import { Button } from "@/ui/components/button/button";
@@ -26,8 +26,6 @@ import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-di
 import { Check, X, Upload } from "lucide-react";
 import { toast } from "@/ui/components/toast";
 import { uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
-import type { AppError } from "@/core/error/app-error";
-import { ResEither } from "@/core/utils/res-either";
 
 const MAX_MODAL_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -58,6 +56,31 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
     const [showCancelWarning, setShowCancelWarning] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const [isEditMode, setIsEditMode] = useState(false);
+
+    // Load data when editing
+    useEffect(() => {
+      if (isOpen && store.editingReport) {
+        setIsEditMode(true);
+        const report = store.editingReport;
+        
+        setModalReportType(report.reportType);
+        setModalFile(null); // Don't pre-populate file for editing
+        
+        // Format date for input[type="date"]
+        const dateStr = report.dateOfTest instanceof Date
+          ? report.dateOfTest.toISOString().split("T")[0]
+          : new Date(report.dateOfTest).toISOString().split("T")[0];
+        setModalDateOfTest(dateStr);
+        
+        setModalFacilityName(report.facilityName);
+        setModalDescription(report.description || "");
+        setModalTestSource(report.testSource as "internal" | "external");
+      } else if (isOpen) {
+        setIsEditMode(false);
+        resetModalFields();
+      }
+    }, [isOpen, store.editingReport]);
 
     const hasUnsavedChanges =
       modalReportType !== "" ||
@@ -67,18 +90,17 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
       modalDescription !== "" ||
       modalTestSource !== "";
 
-    const isFormValid =
-      !!modalFile &&
-      !!modalReportType &&
-      !!modalDateOfTest &&
-      !!modalTestSource &&
-      !!modalFacilityName;
+    // For edit mode, file is optional. For create mode, it's required.
+    const isFormValid = isEditMode
+      ? !!modalReportType && !!modalDateOfTest && !!modalTestSource && !!modalFacilityName
+      : !!modalFile && !!modalReportType && !!modalDateOfTest && !!modalTestSource && !!modalFacilityName;
 
     const handleCloseModal = () => {
       if (hasUnsavedChanges) {
         setShowCancelWarning(true);
       } else {
         resetModalFields();
+        store.clearEditingReport();
         onOpenChange(false);
       }
     };
@@ -90,6 +112,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
       setModalFacilityName("");
       setModalDescription("");
       setModalTestSource("");
+      setIsEditMode(false);
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -136,7 +159,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
         return;
       }
 
-      if (!modalFile) {
+      if (!isEditMode && !modalFile) {
         toast.error("Please select a file");
         return;
       }
@@ -149,26 +172,55 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
       setIsSaving(true);
 
       try {
-        const res = await uploadReportComplete(modalFile, {
+        const reportData = {
           appointmentId: String(store.appointment.apptId),
           reportType: modalReportType,
           dateOfTest: modalDateOfTest,
           facilityName: modalFacilityName,
           testSource: modalTestSource,
           description: modalDescription,
-        });
+        };
 
-        if (res.isData()) {
-          toast.success("Report uploaded successfully");
-          resetModalFields();
-          onOpenChange(false);
-          onSave();
+        // If editing, include report ID and other fields
+        if (isEditMode && store.editingReport) {
+          const res = await uploadReportComplete(
+            modalFile, // Can be null if no new file
+            {
+              ...reportData,
+              reportId: store.editingReport.id,
+              existingReportUrl: store.editingReport.reportUrl,
+              branchId: store.editingReport.branchId,
+              patientId: store.editingReport.patientId,
+              visitId: store.editingReport.visitId,
+              doctorId: store.editingReport.doctorId,
+            }
+          );
+
+          if (res.isData()) {
+            toast.success("Report updated successfully");
+            resetModalFields();
+            store.clearEditingReport();
+            onOpenChange(false);
+            onSave();
+          } else {
+            toast.error(res.getError()?.message || "Failed to update report");
+          }
         } else {
-          toast.error(res.getError()?.message || "Failed to upload report");
+          // Creating new report
+          const res = await uploadReportComplete(modalFile!, reportData);
+
+          if (res.isData()) {
+            toast.success("Report uploaded successfully");
+            resetModalFields();
+            onOpenChange(false);
+            onSave();
+          } else {
+            toast.error(res.getError()?.message || "Failed to upload report");
+          }
         }
       } catch (error) {
         console.error("Upload error:", error);
-        toast.error(error instanceof Error ? error.message : "Failed to upload report");
+        toast.error(error instanceof Error ? error.message : "Failed to save report");
       } finally {
         setIsSaving(false);
       }
@@ -184,7 +236,9 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
         >
           <ActionDialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <ActionDialogHeader>
-              <ActionDialogTitle>Add New Report</ActionDialogTitle>
+              <ActionDialogTitle>
+                {isEditMode ? "Edit Report" : "Add New Report"}
+              </ActionDialogTitle>
             </ActionDialogHeader>
 
             <ActionDialogBody className="p-6">
@@ -223,9 +277,8 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                   />
                 </div>
 
-                {/* TEST SOURCE + FACILITY NAME ON SAME LINE */}
+                {/* Test Source + Facility Name */}
                 <div className="col-span-2 grid grid-cols-2 gap-6">
-                  {/* Test Source */}
                   <div className="space-y-2">
                     <Label>
                       Test Source <span className="text-red-500">*</span>
@@ -246,7 +299,6 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                     </Select>
                   </div>
 
-                  {/* Facility Name */}
                   <div className="space-y-2">
                     <Label>
                       Facility Name <span className="text-red-500">*</span>
@@ -262,7 +314,12 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                 {/* File Upload */}
                 <div className="col-span-2 space-y-2">
                   <Label>
-                    File <span className="text-red-500">*</span>
+                    File {!isEditMode && <span className="text-red-500">*</span>}
+                    {isEditMode && (
+                      <span className="text-sm text-gray-500 ml-2">
+                        (Optional - leave empty to keep existing file)
+                      </span>
+                    )}
                   </Label>
 
                   <div
@@ -303,6 +360,16 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
+                    ) : isEditMode && store.editingReport?.fileName ? (
+                      <div className="text-center">
+                        <p className="text-sm text-gray-600 mb-2">
+                          Current file: <span className="font-medium">{store.editingReport.fileName}</span>
+                        </p>
+                        <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                        <p className="text-sm text-gray-500">
+                          Click to upload new file (optional)
+                        </p>
+                      </div>
                     ) : (
                       <>
                         <Upload className="h-10 w-10 mx-auto mb-3 text-gray-400" />
@@ -340,7 +407,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                 onClick={handleSaveReport}
                 disabled={!isFormValid || isSaving}
               >
-                {isSaving ? "Uploading..." : "Upload Report"}
+                {isSaving ? (isEditMode ? "Updating..." : "Uploading...") : (isEditMode ? "Update Report" : "Upload Report")}
               </Button>
             </ActionDialogFooter>
           </ActionDialogContent>
@@ -355,6 +422,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
           cancelLabel="Stay"
           onConfirm={() => {
             resetModalFields();
+            store.clearEditingReport();
             onOpenChange(false);
           }}
           onCancel={() => setShowCancelWarning(false)}
