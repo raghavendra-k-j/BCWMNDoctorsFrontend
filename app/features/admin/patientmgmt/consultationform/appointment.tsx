@@ -218,7 +218,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                       {data.reasonForConsultation}
                     </p>
                     
-                    {data.reasonForConsultation.length > 150 && (
+                    {(data.reasonForConsultation?.length ?? 0)  > 150 && (
                       <button
                         type="button"
                         onClick={() => setShowFullReason(!showFullReason)}
