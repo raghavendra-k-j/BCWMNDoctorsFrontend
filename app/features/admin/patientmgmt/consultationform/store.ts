@@ -283,7 +283,7 @@ export class ConsultationFormStore {
       validator: buildFollowUpDateValidator({ label: "Follow-up Date", mode: "add" })
     });
     
-    this.followUpType = this.form.field<string>("followUpType", "date", {
+    this.followUpType = this.form.field<string>("followUpType", "", {
       validator: composeRules<string>([])
     });
     
@@ -743,15 +743,17 @@ export class ConsultationFormStore {
     if (consultation.followUpDate) {
       try {
         this.followUpDate.set(new Date(consultation.followUpDate));
+        // If we have a date, default to "date" mode so it's visible/editable
+        this.followUpType.set("date");
       } catch (e) {
         this.followUpDate.set(null);
+        this.followUpType.set("");
       }
     } else {
       this.followUpDate.set(null);
+      this.followUpType.set("");
     }
     
-    // Default to "date" mode when loading
-    this.followUpType.set("date");
     this.followUpValue.set("");
     
     this.prescriptionsList = [];
@@ -799,7 +801,7 @@ export class ConsultationFormStore {
     this.labTests.set("");
     this.scansImaging.set("");
     this.followUpDate.set(null);
-    this.followUpType.set("date");
+    this.followUpType.set("");
     this.followUpValue.set("");
     
     this.prescriptionsList = [];

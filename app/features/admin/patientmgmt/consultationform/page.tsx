@@ -49,12 +49,21 @@ import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-
 class VisitType {
   constructor(public value: string, public label: string) {}
 
+
+
+  static readonly ANTENATAL = new VisitType("Antenatal", "Antenatal");
+  static readonly POSTNATAL = new VisitType("Postnatal", "Postnatal");
+  static readonly GYNAE = new VisitType("Gynae", "Gynae");
+  static readonly TRIAGE = new VisitType("Triage", "Triage");
   static readonly ONLINE = new VisitType("Online", "Online");
-  static readonly OFFLINE = new VisitType("Offline", "Offline");
+
 
   static readonly values = [
     VisitType.ONLINE,
-    VisitType.OFFLINE
+    VisitType.ANTENATAL,
+    VisitType.POSTNATAL,
+    VisitType.GYNAE,
+    VisitType.TRIAGE
   ];
 }
 
@@ -923,11 +932,12 @@ function ClinicalAssessmentSection() {
                 <div className="lg:col-span-6 space-y-2">
                   <TextareaFormField
                     id="input-doctor-notes"
-                    label="Doctor Notes"
+                    label="Doctor Private Notes"
                     placeholder="Enter additional observations"
                     field={store.doctorNotes}
                     rows={4}
                   />
+                  <label>These will not be visible to the patient or printed</label>
                 </div>
               )}
             </>
@@ -994,15 +1004,15 @@ function FollowUpSection() {
               <SelectFormField
                 id="input-follow-up-type"
                 label="Follow-up Type"
-                placeholder="Select type"
+                placeholder="Select Next Visit"
                 field={store.followUpType as any}
                 options={["days", "weeks", "date"]}
                 optionValue={(val) => val}
-                optionLabel={(val) => val === "date" ? "Next Date" : val.charAt(0).toUpperCase() + val.slice(1)}
+                optionLabel={(val) => val === "date" ? " Date" : val.charAt(0).toUpperCase() + val.slice(1)}
                 className="lg:col-span-4"
               />
               
-              {store.followUpType.value !== "date" && (
+              {["days", "weeks"].includes(store.followUpType.value) && (
                 <TextFormField
                   id="input-follow-up-value"
                   label={store.followUpType.value === "days" ? "Number of Days" : "Number of Weeks"}

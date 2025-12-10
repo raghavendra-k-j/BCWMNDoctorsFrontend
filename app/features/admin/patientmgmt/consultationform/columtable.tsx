@@ -87,7 +87,7 @@ export function useConsultationColumns({
       },
       {
         id: "consultationMode",
-        headerRenderFn: () => "Type",
+        headerRenderFn: () => "Category",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
             row.consultationMode || "",
@@ -96,17 +96,17 @@ export function useConsultationColumns({
             18
           )
       },
-      // {
-      //   id: "doctorId",
-      //   headerRenderFn: () => "Doctor",
-      //   cellRenderFn: (row: ConsultationRecord) =>
-      //     renderTruncatedCell(
-      //       `Dr. ${row.doctorId}`,
-      //       "Doctor",
-      //       row.visitId.toString(),
-      //       18
-      //     )
-      // },
+      {
+        id: "risks",
+        headerRenderFn: () => "Risks",
+        cellRenderFn: (row: ConsultationRecord) =>
+          renderTruncatedCell(
+            ` ${row.risks}`,
+            "risks",
+            row.visitId.toString(),
+            18
+          )
+      },
       {
         id: "complaints",
         headerRenderFn: () => "Chief Complaints",
