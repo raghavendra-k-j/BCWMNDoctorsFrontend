@@ -10,58 +10,51 @@ import { UpsertDoctorUnavailabilityReq } from "@/domain/availability/models/upse
 import { PageInfo } from "@/domain/common/models/page-info";
 import { doctorAvailabilityJson } from "@/fakedb/doctor-availability";
 import { doctorUnavailabilityJson } from "@/fakedb/doctor-unavailability";
+import { api } from "@/infra/api/api";
+import { parseApiError } from "@/infra/api/api-error-utils";
+import {queryDoctorAvailabilitiesEndpoint,upsertDoctorAvailabilityEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 
-export async function queryDoctorAvailabilities(req: QueryDoctorAvailabilityReq): Promise<ResEither<AppError, QueryDoctorAvailabilityRes>> {
+export async function queryDoctorAvailabilities(
+    req: { doctorId: string } & QueryDoctorAvailabilityReq
+): Promise<ResEither<AppError, QueryDoctorAvailabilityRes>> {
     try {
-        let data = [...doctorAvailabilityJson];
-
-        if (req.searchQuery) {
-            const query = req.searchQuery.toLowerCase();
-            // For availability, search in daysOfWeek or perhaps other fields, but for simplicity, skip or search in effectiveFrom
-            data = data.filter(item => item.effectiveFrom.includes(query) || item.effectiveTo.includes(query));
-        }
-
-        const totalItems = data.length;
-        const startIndex = (req.page - 1) * req.pageSize;
-        const endIndex = Math.min(startIndex + req.pageSize, totalItems);
-        const itemsJson = data.slice(startIndex, endIndex);
-
-        const pageInfo = new PageInfo({
-            totalItems,
-            pageSize: req.pageSize,
-            currentPage: req.page
+        //const response = await api.client.get('/dev/api/doctor/availability/' + req.doctorId);
+        const response = await api.client.get(queryDoctorAvailabilitiesEndpoint(req.doctorId));
+        const res = QueryDoctorAvailabilityRes.fromJson({
+            items: response.data,
+            pageInfo: {
+                totalItems: response.data.length,
+                pageSize: response.data.length,
+                currentPage: 1
+            }
         });
 
-        const jsonResponse = {
-            items: itemsJson,
-            pageInfo: {
-                totalItems: pageInfo.totalItems,
-                pageSize: pageInfo.pageSize,
-                currentPage: pageInfo.currentPage
-            }
-        };
-
-        const res = QueryDoctorAvailabilityRes.fromJson(jsonResponse);
-
         return ResEither.data(res);
-    }
-    catch (error) {
+    } catch (error) {
         logger.error("Error querying doctor availabilities", error);
         const apiError = AppError.fromAny(error);
         return ResEither.error(apiError);
     }
 }
 
-export async function upsertDoctorAvailability(req: UpsertDoctorAvailabilityReq): Promise<ResEither<AppError, number>> {
+
+
+export async function upsertDoctorAvailability(
+    req: UpsertDoctorAvailabilityReq
+): Promise<ResEither<AppError, number>> {
     try {
-        // For fake implementation, just return the id or generate a new one
-        const maxId = Math.max(...doctorAvailabilityJson.map((item: any) => item.id));
-        const id = req.id ?? maxId + 1;
-        return ResEither.data(id);
-    }
+    
+
+        const response = await api.client.post(upsertDoctorAvailabilityEndpoint, req.toJson());
+
+        //const id = response.data.id;
+
+        return ResEither.data(response.data);
+    } 
     catch (error) {
-        const apiError = AppError.fromAny(error);
-        return ResEither.error(apiError);
+        logger.error("Error saving doctor availability:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
     }
 }
 

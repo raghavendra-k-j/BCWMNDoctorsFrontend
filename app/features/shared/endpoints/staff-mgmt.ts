@@ -24,3 +24,11 @@ export const addDoctorFeeEndpoint = (staffId: string) => `dev/api/staff/${staffI
 export const listDoctorFeesEndpoint = (staffId: string) => `dev/api/staff/${staffId}/fees`;
 export const addDoctorFeeAdminEndpoint = 'dev/api/staff/fees';
 export const deactivateDoctorFeeEndpoint = (feeId: string) => `dev/api/staff/fees/${feeId}/deactivate`;
+
+//Doctor availability endpoints
+export const queryDoctorAvailabilitiesEndpoint = (doctorId: string) => `dev/api/doctor/availability/${doctorId}`;
+export const upsertDoctorAvailabilityEndpoint = 'dev/api/doctor/availability';
+
+//Doctor unavailability endpoints
+export const queryDoctorUnavailabilitiesEndpoint = (doctorId: string) => `dev/api/doctor/nonworkingdays/${doctorId}`;
+export const upsertDoctorUnavailabilityEndpoint = 'dev/api/doctor/nonworkingdays';

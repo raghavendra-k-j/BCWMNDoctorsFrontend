@@ -36,4 +36,11 @@ export class QueryDoctorUnavailabilityNewRes {
         this.items = props.items;
         this.pageInfo = props.pageInfo;
     }
+
+    static fromJson(json: any): QueryDoctorUnavailabilityNewRes {
+        return new QueryDoctorUnavailabilityNewRes({
+            items: json.items.map((item: any) => DoctorUnavailabilityNew.fromJson(item)),
+            pageInfo: json.pageInfo
+        });
+    }
 }

@@ -22,6 +22,7 @@ import type {
 } from "@/domain/notification-list/models/notification-medium-model";
 import AddNotificationUseCase from "./add-notification-usecase";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
+import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 
 const ALL_MEDIUMS: NotificationMediumType[] = ["email", "sms", "whatsapp", "inAppPush"];
 
@@ -49,17 +50,15 @@ function Container() {
     setEditingItem(null);
   };
 
-  const onEdit = (label: string) => {
-    const item = store.useCases.find((uc) => uc.label === label) ?? null;
+  const onEdit = (notifCode: string) => {
+    const item = store.useCases.find((uc) => uc.notifCode === notifCode) ?? null;
     if (!item) return;
     setEditingItem(item);
     setShowAddForm(true);
   };
 
-  const onDelete = (label: string) => {
-    if (confirm("Are you sure you want to delete this use case?")) {
-      store.deleteUseCase(label);
-    }
+  const onDelete = (notifCode: string) => {
+    store.openDeleteConfirmation(notifCode);
   };
 
   return (
@@ -77,6 +76,26 @@ function Container() {
           <AddNotificationUseCase onCancel={onCancelAddEdit} initialItem={editingItem ?? undefined} />
         </DrawerContent>
       </Drawer>
+
+      {/* DELETE CONFIRMATION DIALOG */}
+      <Observer>
+        {() => {
+          if (!store.isDeleteConfirmationOpen) return null;
+          const notifCode = store.deletingNotifCode;
+          if (!notifCode) return null;
+          return (
+            <DeleteConfirmationDialog
+              open={store.isDeleteConfirmationOpen}
+              onOpenChange={(open) => {
+                if (!open) store.closeDeleteConfirmation();
+              }}
+              title="Confirm Deletion"
+              description="Are you sure you want to delete this notification use case? This action cannot be undone."
+              onConfirm={() => store.deleteUseCase(notifCode)}
+            />
+          );
+        }}
+      </Observer>
     </>
   );
 }
@@ -87,8 +106,8 @@ function PageInner({
   onDeleteClick,
 }: {
   onAddClick: () => void;
-  onEditClick: (label: string) => void;
-  onDeleteClick: (label: string) => void;
+  onEditClick: (notifCode: string) => void;
+  onDeleteClick: (notifCode: string) => void;
 }) {
   const store = useNotificationMediumSettingStore();
 
@@ -129,45 +148,32 @@ function PageInner({
       headerRenderFn: () => "Actions",
       width: { kind: "fixed", value: 200, min: 120 },
       cellRenderFn: (item) => {
-        if (editEnabledLabel === item.label) {
-          return (
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                onClick={() => {
-                  if (!stagedRow) return;
-                  store.updateUseCase(item.label, {
-                    email: !!stagedRow.email,
-                    sms: !!stagedRow.sms,
-                    whatsapp: !!stagedRow.whatsapp,
-                    inAppPush: !!stagedRow.inAppPush,
-                  });
-                  setEditEnabledLabel(null);
-                  setStagedRow(null);
-                }}
-              >
-                Save
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setEditEnabledLabel(null);
-                  setStagedRow(null);
-                }}
-              >
-                Cancel
-              </Button>
-
-              <Button variant="destructive" size="sm" onClick={() => onDeleteClick(item.label)}>
-                Delete
-              </Button>
-            </div>
-          );
+        return (
+          <ActionCell
+  actions={[
+    {
+      label: "Edit",
+      icon: Edit,
+      onClick: () => {
+        if (item.notifCode) {
+          onEditClick(item.notifCode);
         }
+      },
+    },
+    {
+      label: "Delete",
+      icon: Trash2,
+      variant: "destructive",
+      onClick: () => {
+        if (item.notifCode) {
+          onDeleteClick(item.notifCode);
+        }
+      },
+    },
+  ]}
+/>
 
-        return <ActionCell actions={[...getDefaultRowActions(item)]} />;
+        );
       },
     };
 
@@ -178,63 +184,16 @@ function PageInner({
         cellRenderFn: (item) => <TwoColCell primaryText={item.label} />,
         width: { kind: "flex", min: 200 },
       },
-
-      // ⭐ ADDED DESCRIPTION COLUMN
       {
         id: "description",
         headerRenderFn: () => "Description",
         cellRenderFn: (item) => <TwoColCell primaryText={item.description} />,
         width: { kind: "flex", min: 250 },
       },
-
       ...mediumColumns,
       actionsColumn,
     ];
   }, [store, onEditClick, onDeleteClick, editEnabledLabel, stagedRow]);
-
-  function getDefaultRowActions(item: NotificationUseCaseItem): ActionCellItem[] {
-    const baseActions: ActionCellItem[] = [
-      {
-        label: "Edit",
-        icon: Edit,
-        onClick: () => onEditClick(item.label),
-      },
-      {
-        label: "Delete",
-        icon: Trash2,
-        onClick: () => onDeleteClick(item.label),
-        variant: "destructive",
-      },
-    ];
-
-    if (editEnabledLabel === item.label) {
-      baseActions.unshift(
-        {
-          label: "Save",
-          onClick: () => {
-            if (!stagedRow) return;
-            store.updateUseCase(item.label, {
-              email: !!stagedRow.email,
-              sms: !!stagedRow.sms,
-              whatsapp: !!stagedRow.whatsapp,
-              inAppPush: !!stagedRow.inAppPush,
-            });
-            setEditEnabledLabel(null);
-            setStagedRow(null);
-          },
-        },
-        {
-          label: "Cancel",
-          onClick: () => {
-            setEditEnabledLabel(null);
-            setStagedRow(null);
-          },
-        }
-      );
-    }
-
-    return baseActions;
-  }
 
   return (
     <AdminFixedMain>

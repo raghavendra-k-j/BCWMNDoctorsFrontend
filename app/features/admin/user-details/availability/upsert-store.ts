@@ -6,7 +6,14 @@ import { BreakSlot } from "@/domain/availability/models/break-slot";
 import { UpsertDoctorAvailabilityReq } from "@/domain/availability/models/upsert-doctor-availability-models";
 import { getDoctorAvailabilityById, upsertDoctorAvailability } from "@/domain/availability/services/doctor-availability-service";
 import type { StaffId } from "@/domain/common/types/staff-id";
-import { validateDaysOfWeek, validateStartTime, validateEndTime, validateSlotDuration, validateEffectiveFrom, validateEffectiveTo } from "@/domain/validation/doctor-availability-validations";
+import {
+    validateDaysOfWeek,
+    validateStartTime,
+    validateEndTime,
+    validateSlotDuration,
+    validateEffectiveFrom,
+    validateEffectiveTo
+} from "@/domain/validation/doctor-availability-validations";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { FormController } from "@/ui/utils/form-controller";
@@ -15,20 +22,19 @@ import { makeObservable, observable, runInAction, reaction } from "mobx";
 
 type UpsertDoctorAvailabilityStoreProps = {
     id: number | null;
-    userId: StaffId;
+    staffId: string;
     onClose: () => void;
     onSave: (id: number) => void;
 };
 
 export class UpsertDoctorAvailabilityStore {
     id: number | null = null;
-    userId: StaffId;
+    staffId: StaffId;
     onClose: () => void;
     onSave: (id: number) => void;
 
     availability: DoctorAvailability | null = null;
 
-    // Form controller for better validation
     form = new FormController();
 
     daysOfWeek = new InputValue<DayOfWeek[]>([]);
@@ -41,18 +47,23 @@ export class UpsertDoctorAvailabilityStore {
     effectiveTo = new InputValue<Date | null>(null);
     isActive = new InputValue<boolean>(true);
 
+    /** ⭐ NEW FIELD */
+    generateSlotsOnHolidays = new InputValue<boolean>(false);
+
     initialLoadState: DataState<undefined> = DataState.init();
     submissionState: DataState<number> = DataState.init();
 
     constructor(props: UpsertDoctorAvailabilityStoreProps) {
-        this.userId = props.userId;
+        this.staffId = props.staffId;
         this.id = props.id;
         this.onClose = props.onClose;
         this.onSave = props.onSave;
+
         makeObservable(this, {
             initialLoadState: observable.ref,
             submissionState: observable.ref,
         });
+
         this.initFormSchema();
         this.setupFormReactions();
     }
@@ -62,49 +73,44 @@ export class UpsertDoctorAvailabilityStore {
     }
 
     initFormSchema() {
-        // Register all fields
         this.form.register("daysOfWeek", this.daysOfWeek);
-        this.daysOfWeek.validator = (value) => validateDaysOfWeek(value);
+        this.daysOfWeek.validator = validateDaysOfWeek;
 
         this.form.register("startTime", this.startTime);
-        this.startTime.validator = (value) => validateStartTime(value);
+        this.startTime.validator = validateStartTime;
 
         this.form.register("endTime", this.endTime);
         this.endTime.validator = (value) => validateEndTime(value, this.startTime.value);
 
         this.form.register("slotDuration", this.slotDuration);
-        this.slotDuration.validator = (value) => validateSlotDuration(value);
+        this.slotDuration.validator = validateSlotDuration;
 
         this.form.register("effectiveFrom", this.effectiveFrom);
-        this.effectiveFrom.validator = (value) => validateEffectiveFrom(value);
+        this.effectiveFrom.validator = validateEffectiveFrom;
 
         this.form.register("effectiveTo", this.effectiveTo);
         this.effectiveTo.validator = (value) => validateEffectiveTo(value, this.effectiveFrom.value);
 
-        // Non-validated fields (optional or boolean)
         this.form.register("breakSlots", this.breakSlots);
         this.form.register("isRecurring", this.isRecurring);
         this.form.register("isActive", this.isActive);
+
+        /** ⭐ NEW FIELD — Registered */
+        this.form.register("generateSlotsOnHolidays", this.generateSlotsOnHolidays);
     }
 
     setupFormReactions() {
-        // Revalidate endTime when startTime changes
         reaction(
             () => this.startTime.value,
             () => {
-                if (this.endTime.error) {
-                    this.endTime.validate();
-                }
+                if (this.endTime.error) this.endTime.validate();
             }
         );
 
-        // Revalidate effectiveTo when effectiveFrom changes
         reaction(
             () => this.effectiveFrom.value,
             () => {
-                if (this.effectiveTo.error) {
-                    this.effectiveTo.validate();
-                }
+                if (this.effectiveTo.error) this.effectiveTo.validate();
             }
         );
     }
@@ -121,21 +127,24 @@ export class UpsertDoctorAvailabilityStore {
             this.populateInitData();
             return;
         }
+
         try {
             runInAction(() => {
                 this.initialLoadState = DataState.loading();
             });
-            const fetched = (await getDoctorAvailabilityById(this.id!)).getOrThrow();
+
+            const fetched = (await getDoctorAvailabilityById(this.id)).getOrThrow();
+
             runInAction(() => {
                 this.availability = fetched;
                 this.initialLoadState = DataState.data(undefined);
             });
+
             this.populateInitData();
-        }
-        catch (error) {
-            const appError = AppError.fromAny(error);
+        } catch (e) {
+            const error = AppError.fromAny(e);
             runInAction(() => {
-                this.initialLoadState = DataState.error(appError);
+                this.initialLoadState = DataState.error(error);
             });
         }
     }
@@ -151,20 +160,26 @@ export class UpsertDoctorAvailabilityStore {
             this.effectiveFrom.set(this.availability.effectiveFrom);
             this.effectiveTo.set(this.availability.effectiveTo);
             this.isActive.set(this.availability.isActive);
+
+            /** ⭐ NEW FIELD — Default false if undefined */
+            this.generateSlotsOnHolidays.set(
+                this.availability.generateSlotsOnHolidays ?? false
+            );
         }
     }
 
     async submitForm() {
-        const isValid = this.validateForm();
-        if (!isValid) {
+        if (!this.validateForm()) {
             toast.error("Please fix the errors in the form");
             return;
         }
+
         try {
             this.submissionState = DataState.loading();
-            const upsertRequest = new UpsertDoctorAvailabilityReq({
+
+            const req = new UpsertDoctorAvailabilityReq({
                 id: this.id,
-                userId: this.userId,
+                userId: this.staffId,
                 daysOfWeek: this.daysOfWeek.value,
                 startTime: this.startTime.value!,
                 endTime: this.endTime.value!,
@@ -174,18 +189,20 @@ export class UpsertDoctorAvailabilityStore {
                 effectiveFrom: this.effectiveFrom.value!,
                 effectiveTo: this.effectiveTo.value!,
                 isActive: this.isActive.value,
+
+                /** ⭐ NEW FIELD */
+                generateSlotsOnHolidays: this.generateSlotsOnHolidays.value,
             });
-            const savedId = (await upsertDoctorAvailability(upsertRequest)).getOrThrow();
+
+            const savedId = (await upsertDoctorAvailability(req)).getOrThrow();
+
             this.submissionState = DataState.data(savedId);
             toast.success("Availability saved successfully.");
             this.onSave(savedId);
-        }
-        catch (error) {
-            const appError = AppError.fromAny(error);
-            this.submissionState = DataState.error(appError);
-            toast.error(appError.message, {
-                description: appError.description
-            });
+        } catch (e) {
+            const error = AppError.fromAny(e);
+            this.submissionState = DataState.error(error);
+            toast.error(error.message, { description: error.description });
         }
     }
 }

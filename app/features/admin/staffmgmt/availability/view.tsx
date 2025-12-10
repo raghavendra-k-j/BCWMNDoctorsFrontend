@@ -8,6 +8,7 @@ import { UnderDevelopmentBanner } from "@/features/shared/components/banners/und
 export default function StaffAvailabilityView() {
     const staffDetailsStore = useStaffDetailsStore();
     const storeRef = useRef<StaffAvailabilityStore | null>(null);
+    const staffId = staffDetailsStore.staffId;
 
     if (!storeRef.current) {
         storeRef.current = new StaffAvailabilityStore();
@@ -15,13 +16,15 @@ export default function StaffAvailabilityView() {
 
     return (
         <StaffAvailabilityContext.Provider value={storeRef.current}>
-            <PageInner />
+            <PageInner staffId={staffId} />
         </StaffAvailabilityContext.Provider>
     );
 }
 
-function PageInner() {
+function PageInner({ staffId }: { staffId: string }) {
     return (
-        <DoctorAvailabilityPage userId={1} />
+        
+            <DoctorAvailabilityPage staffId={staffId} />
+        
     );
 }

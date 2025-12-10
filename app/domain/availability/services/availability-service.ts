@@ -3,7 +3,7 @@ import { ResEither } from "@/core/utils/res-either";
 import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 import { QueryFacilityUnavailabilityReq, QueryFacilityUnavailabilityRes } from "@/domain/availability/models/query-facility-unavailability-models";
 import { QueryWorkingScheduleTemplatesReq, QueryWorkingScheduleTemplatesRes, WorkingScheduleTemplateWithWindows } from "@/domain/availability/models/query-working-schedule-templates-models";
-import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/upsert-facility-unavailability-models";
+import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/facility-holiday-upsert";
 import { UpsertWorkingScheduleTemplateReq } from "@/domain/availability/models/upsert-working-schedule-templates-models";
 import { PageInfo } from "@/domain/common/models/page-info";
 import { NonWorkingDayItem, QueryNonWorkingDaysRes, type NonWorkingDayId, type QueryNonWorkingDaysReq } from "@/domain/usermgmt/models/non-working-day-models";
@@ -12,43 +12,41 @@ import { sampleFacilityAvailabilities } from "@/fakedb/facility-unavailability";
 import { sampleUserAvailabilities } from "@/fakedb/user-availability";
 import { sampleUserNonWorkingDays } from "@/fakedb/user-non-working-days";
 import { sampleWorkingScheduleTemplates, sampleWorkingScheduleWindows } from "@/fakedb/working-schedule-templates";
+import { logger } from "@/core/utils/logger";
+import { api } from "@/infra/api/api";
+import { facilityConfig } from "@/core/config/facility-config";
 
-export async function queryFacilityUnavailabilities(req: QueryFacilityUnavailabilityReq): Promise<ResEither<AppError, QueryFacilityUnavailabilityRes>> {
+
+export async function queryFacilityUnavailabilities(
+    req: QueryFacilityUnavailabilityReq
+): Promise<ResEither<AppError, QueryFacilityUnavailabilityRes>> {
     try {
-        let data = [...sampleFacilityAvailabilities];
+        const facilityId = facilityConfig.facilityId;
 
-        if (req.searchQuery) {
-            const query = req.searchQuery.toLowerCase();
-            data = data.filter(item => item.reason.toLowerCase().includes(query));
-        }
-
-        const totalItems = data.length;
-        const startIndex = (req.page - 1) * req.pageSize;
-        const endIndex = Math.min(startIndex + req.pageSize, totalItems);
-        const items = data.slice(startIndex, endIndex);
-
-        const pageInfo = new PageInfo({
-            totalItems,
-            pageSize: req.pageSize,
-            currentPage: req.page
+        const { data } = await api.client.get(`/dev/api/facilityholiday/${facilityId}`, {
+            params: req.toJson()
         });
 
-        const res = new QueryFacilityUnavailabilityRes({
-            items,
-            pageInfo
+        const res = QueryFacilityUnavailabilityRes.fromJson({
+            items: data,
+            pageInfo: {
+                totalItems: data.length,
+                pageSize: req.pageSize,
+                currentPage: req.page
+            }
         });
 
         return ResEither.data(res);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
-        return ResEither.error(apiError);
+        return ResEither.error(AppError.fromAny(error));
     }
 }
 
-export async function getFacilityUnavailabilityById(id: number): Promise<ResEither<AppError, FacilityUnavailability>> {
+
+export async function getFacilityUnavailabilityById(holidayId: number): Promise<ResEither<AppError, FacilityUnavailability>> {
     try {
-        const item = sampleFacilityAvailabilities.find(item => item.id === id);
+        const item = sampleFacilityAvailabilities.find(item => item.holidayId === holidayId);
         if (!item) {
             return ResEither.error(new AppError({ message: "Not Found", description: "Facility unavailability not found", code: "404" }));
         }
@@ -60,11 +58,29 @@ export async function getFacilityUnavailabilityById(id: number): Promise<ResEith
     }
 }
 
-export async function upsertFacilityUnavailability(req: UpsertFacilityUnavailabilityReq): Promise<ResEither<AppError, number>> {
+export async function upsertFacilityUnavailability(
+    req: UpsertFacilityUnavailabilityReq
+): Promise<ResEither<AppError, number>> {
     try {
-        // For fake implementation, just return the id or generate a new one
-        const id = req.id ?? Math.max(...sampleFacilityAvailabilities.map(item => item.id)) + 1;
-        return ResEither.data(id);
+        const response = await api.client.post("/dev/api/facilityholiday", req);
+
+        // Backend returns an array → first element contains holidayId
+        const createdHolidayId = response.data?.[0]?.holidayId;
+
+        return ResEither.data(createdHolidayId);
+    }
+    catch (error) {
+        const apiError = AppError.fromAny(error);
+        return ResEither.error(apiError);
+    }
+}
+
+export async function deleteFacilityUnavailability(
+    holidayId: number
+): Promise<ResEither<AppError, void>> {
+    try {
+        await api.client.post(`/dev/api/facilityholiday/${holidayId}/cancel`);
+        return ResEither.data(undefined);
     }
     catch (error) {
         const apiError = AppError.fromAny(error);
