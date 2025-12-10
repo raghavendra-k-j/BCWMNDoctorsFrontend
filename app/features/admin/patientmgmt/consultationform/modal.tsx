@@ -19,22 +19,22 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useConsultationFormStore } from "./context";
 
-// Medicine Timing Options
-class MedicineTiming {
+// Medicine mealTime Options
+class MedicinemealTime {
   constructor(public value: string, public label: string) {}
 
-  static readonly BEFORE_MEAL = new MedicineTiming("before_meal", "Before Meal");
-  static readonly AFTER_MEAL = new MedicineTiming("after_meal", "After Meal");
-  static readonly WITH_MEAL = new MedicineTiming("with_meal", "With Meal");
-  static readonly EMPTY_STOMACH = new MedicineTiming("empty_stomach", "Empty Stomach");
-  static readonly ANYTIME = new MedicineTiming("anytime", "Anytime");
+  static readonly BEFORE_MEAL = new MedicinemealTime("before_meal", "Before Meal");
+  static readonly AFTER_MEAL = new MedicinemealTime("after_meal", "After Meal");
+  static readonly WITH_MEAL = new MedicinemealTime("with_meal", "With Meal");
+  static readonly EMPTY_STOMACH = new MedicinemealTime("empty_stomach", "Empty Stomach");
+  static readonly ANYTIME = new MedicinemealTime("anytime", "Anytime");
 
   static readonly values = [
-    MedicineTiming.BEFORE_MEAL,
-    MedicineTiming.AFTER_MEAL,
-    MedicineTiming.WITH_MEAL,
-    MedicineTiming.EMPTY_STOMACH,
-    MedicineTiming.ANYTIME
+    MedicinemealTime.BEFORE_MEAL,
+    MedicinemealTime.AFTER_MEAL,
+    MedicinemealTime.WITH_MEAL,
+    MedicinemealTime.EMPTY_STOMACH,
+    MedicinemealTime.ANYTIME
   ];
 }
 
@@ -140,16 +140,16 @@ export function AddPrescriptionModal({
                     </div>
                   )}
 
-                  {store.prescriptionModalFields.timing && (
+                  {store.prescriptionModalFields.mealTime && (
                     <div className="col-span-6">
                       <SelectFormField
-                        id="input-timing"
-                        label="Medicine Timing"
-                        placeholder="Select timing"
-                        field={store.prescriptionModalFields.timing as any}
-                        options={MedicineTiming.values.map(t => t.value)}
+                        id="input-mealTime"
+                        label="Medicine mealTime"
+                        placeholder="Select mealTime"
+                        field={store.prescriptionModalFields.mealTime as any}
+                        options={MedicinemealTime.values.map(t => t.value)}
                         optionValue={(value) => value}
-                        optionLabel={(value) => MedicineTiming.values.find(t => t.value === value)?.label || value}
+                        optionLabel={(value) => MedicinemealTime.values.find(t => t.value === value)?.label || value}
                         disabled={store.prescriptionModalSaveState.isLoading}
                       />
                     </div>

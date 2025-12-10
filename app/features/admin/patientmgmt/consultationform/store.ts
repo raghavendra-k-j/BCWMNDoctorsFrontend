@@ -44,7 +44,7 @@ import type {
 
 export interface PrescriptionRow {
   medicineName: FieldState<string>;
-  timing: FieldState<string>; 
+  mealTime: FieldState<string>; 
   dose: FieldState<string>;
   frequency: FieldState<string>;
   duration: FieldState<string>;
@@ -437,11 +437,11 @@ export class ConsultationFormStore {
           }
         ])
       }),
-      timing: this.prescriptionForm.field<string>("timing", "", {
+      mealTime: this.prescriptionForm.field<string>("mealTime", "", {
         validator: composeRules<string>([
           (value) => {
             if (value && value.trim().length > 50) {
-              return "Timing must not exceed 50 characters";
+              return "mealTime must not exceed 50 characters";
             }
             return null;
           }
@@ -499,8 +499,8 @@ export class ConsultationFormStore {
     if (this.prescriptionModalFields.dose) {
       this.prescriptionModalFields.dose.set(row.dose.value);
     }
-    if (this.prescriptionModalFields.timing) {
-      this.prescriptionModalFields.timing.set(row.timing.value);
+    if (this.prescriptionModalFields.mealTime) {
+      this.prescriptionModalFields.mealTime.set(row.mealTime.value);
     }
     if (this.prescriptionModalFields.frequency) {
       this.prescriptionModalFields.frequency.set(row.frequency.value);
@@ -525,8 +525,8 @@ export class ConsultationFormStore {
     if (this.prescriptionModalFields.dose) {
       this.prescriptionModalFields.dose.set("");
     }
-    if (this.prescriptionModalFields.timing) {
-      this.prescriptionModalFields.timing.set("");
+    if (this.prescriptionModalFields.mealTime) {
+      this.prescriptionModalFields.mealTime.set("");
     }
     if (this.prescriptionModalFields.frequency) {
       this.prescriptionModalFields.frequency.set("");
@@ -570,7 +570,7 @@ export class ConsultationFormStore {
       const prescriptionRow: PrescriptionRow = {
         medicineName: this.prescriptionForm.field<string>("medicineName_saved_" + Date.now(), this.prescriptionModalFields.medicineName?.value || ""),
         dose: this.prescriptionForm.field<string>("dose_saved_" + Date.now(), this.prescriptionModalFields.dose?.value || ""),
-        timing: this.prescriptionForm.field<string>("timing_saved_" + Date.now(), this.prescriptionModalFields.timing?.value || ""),
+        mealTime: this.prescriptionForm.field<string>("mealTime_saved_" + Date.now(), this.prescriptionModalFields.mealTime?.value || ""),
         frequency: this.prescriptionForm.field<string>("frequency_saved_" + Date.now(), this.prescriptionModalFields.frequency?.value || ""),
         duration: this.prescriptionForm.field<string>("duration_saved_" + Date.now(), this.prescriptionModalFields.duration?.value || ""),
         route: this.prescriptionForm.field<string>("route_saved_" + Date.now(), this.prescriptionModalFields.route?.value || ""),
@@ -705,7 +705,7 @@ export class ConsultationFormStore {
         const prescriptionRow: PrescriptionRow = {
           medicineName: this.prescriptionForm.field<string>("medicineName_loaded_" + index + "_" + Date.now(), prescription.medName || ""),
           dose: this.prescriptionForm.field<string>("dose_loaded_" + index + "_" + Date.now(), prescription.dose || ""),
-          timing: this.prescriptionForm.field<string>("timing_loaded_" + index + "_" + Date.now(), prescription.timing || ""),
+          mealTime: this.prescriptionForm.field<string>("mealTime_loaded_" + index + "_" + Date.now(), prescription.mealTime || ""),
           frequency: this.prescriptionForm.field<string>("frequency_loaded_" + index + "_" + Date.now(), prescription.frequency || ""),
           duration: this.prescriptionForm.field<string>("duration_loaded_" + index + "_" + Date.now(), prescription.duration || ""),
           route: this.prescriptionForm.field<string>("route_loaded_" + index + "_" + Date.now(), ""),
@@ -848,7 +848,7 @@ private async addConsultationRecord(): Promise<boolean> {
     .map(p => ({
       medName: p.medicineName.value.trim(),
       dose: p.dose.value.trim(),
-      timing: p.timing.value.trim(),
+      mealTime: p.mealTime.value.trim(),
       frequency: p.frequency.value.trim(),
       duration: p.duration.value.trim(),
       instructions: p.instructions.value.trim()
@@ -959,7 +959,7 @@ private async updateConsultationRecord(): Promise<boolean> {
     .map(p => ({
       medName: p.medicineName.value.trim(),
       dose: p.dose.value.trim(),
-      timing: p.timing.value.trim(),
+      mealTime: p.mealTime.value.trim(),
       frequency: p.frequency.value.trim(),
       duration: p.duration.value.trim(),
       instructions: p.instructions.value.trim()

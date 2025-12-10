@@ -1,7 +1,3 @@
-// ============================================
-// Consultation Form Data Models
-// ============================================
-
 import { z } from 'zod';
 
 // ============ PRESCRIPTION MODELS ============
@@ -24,7 +20,7 @@ export const PrescriptionApiSchema = z.object({
     duration: z.string().nullable().default("").transform(val => val ?? ""),
     instructions: z.string().nullable().default("").transform(val => val ?? ""),
     url: z.string().optional().nullable(),
-    meanTime: z.string().optional().nullable(), // API uses 'meanTime' instead of 'timing'
+    mealTime: z.string().optional().nullable(), // API uses 'meanTime' instead of 'mealTime'
     tableName: z.string().optional().nullable(),
 }).transform(data => ({
     id: data.presscriptionId ?? undefined,
@@ -33,7 +29,7 @@ export const PrescriptionApiSchema = z.object({
     noteId: data.noteId ?? undefined, 
     visitDate: undefined,
     medName: data.medName,
-    timing: data.meanTime ?? "", // Map meanTime to timing
+    mealTime: data.mealTime ?? "", // Map meanTime to mealTime
     dose: data.dose,
     frequency: data.frequency,
     duration: data.duration,
@@ -48,7 +44,7 @@ export const PrescriptionDataSchema = z.object({
     noteId: z.number().optional(),
     visitDate: z.string().optional().nullable(),
     medName: z.string().default(""),
-    timing: z.string().optional().default(""),
+    mealTime: z.string().optional().default(""),
     dose: z.string().default(""),
     frequency: z.string().default(""),
     duration: z.string().default(""),
@@ -64,8 +60,8 @@ export type PrescriptionData = z.infer<typeof PrescriptionDataSchema>;
 export const InvestigationApiSchema = z.object({
     createdAt: z.string().optional().nullable(),
     updatedAt: z.string().optional().nullable(),
-    createdBy: z.string().optional().nullable(),
-    updatedBy: z.string().optional().nullable(),
+    createdBy: z.number().optional().nullable(),
+    updatedBy: z.number().optional().nullable(),
     investigationId: z.number().optional().nullable(),
     branchId: z.number().optional().nullable(),
     doctorId: z.number().optional().nullable(),
@@ -192,33 +188,8 @@ export type ConsultationDetailResponse = z.infer<typeof ConsultationDetailRespon
 /**
  * Transform API response from consultation detail endpoint to ConsultationRecord
  */
-/**
- * Transform API response from consultation detail endpoint to ConsultationRecord
- * ✅ FIX: Returns only the LATEST investigation to avoid duplicates
- */
 export function parseConsultationDetail(apiResponse: ConsultationDetailResponse): ConsultationRecord {
     const entity = apiResponse.visitHistoryEntity;
-    
-    // ✅ Sort investigations and take only the most recent one
-    let latestInvestigations: InvestigationData[] = [];
-    if (apiResponse.investigations && apiResponse.investigations.length > 0) {
-        const sorted = [...apiResponse.investigations].sort((a, b) => {
-            // Sort by investigationId (higher = newer)
-            if (a.id && b.id) {
-                return b.id - a.id;
-            }
-            return 0;
-        });
-        
-        // Take only the first (most recent) investigation
-        latestInvestigations = [sorted[0]];
-        
-        console.log("📋 Filtered investigations:", {
-            total: apiResponse.investigations.length,
-            kept: latestInvestigations.length,
-            latestId: sorted[0].id
-        });
-    }
     
     return {
         visitHistoryId: entity.id || entity.visitHistoryId || 0,
@@ -238,10 +209,9 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         // API uses 'followupDate' (lowercase 'u'), map to 'followUpDate'
         followUpDate: entity.followUpDate || entity.followupDate || "",
         prescriptions: apiResponse.prescriptions,
-        investigations: latestInvestigations, // ✅ Only latest investigation
+        investigations: apiResponse.investigations,
     };
 }
-
 
 /**
  * Parse consultation list response - handles both array and single object responses
