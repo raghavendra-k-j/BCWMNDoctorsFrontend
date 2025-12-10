@@ -1,6 +1,36 @@
 // src/domain/patients/reports_upload/models/model.ts
 
 // ----------------------------------------
+// API Response from GET endpoint
+// ----------------------------------------
+export interface PatientUploadedReportResponse {
+  createdAt: string;
+  updatedAt: string;
+  createdBy: number;
+  updatedBy: number;
+  isActive: boolean;
+  activatedAt: string;
+  inactivatedAt: string | null;
+  inactivatedReason: string | null;
+  patientUploadedReportId: number;
+  appointmentId: number;
+  branchId: number;
+  patientId: number | null;
+  visitId: number | null;
+  doctorId: number | null;
+  visitType: string | null;
+  reportType: string;
+  reportUrl: string;
+  reportDoneAt: string;
+  reportDoneLocation: boolean;
+  reportDoneFacilityName: string;
+  reviewedAt: string | null;
+  description: string;
+  doctorComments: string | null;
+  tableName: string;
+}
+
+// ----------------------------------------
 // File Upload Response (from upload endpoint)
 // ----------------------------------------
 export interface FileUploadResponse {
@@ -14,16 +44,14 @@ export interface FileUploadResponse {
 // ----------------------------------------
 export interface PatientUploadedReportDTO {
   appointmentId: string;
-  //patientId: string;
   visitType?: string;
   reportType: string;
   reportUrl: string;
-  reportDoneAt: string; // ISO date string from dateOfTest
-  reportDoneLocation: boolean; // true = Internal, false = External
+  reportDoneAt: string;
+  reportDoneLocation: boolean;
   reportDoneFacilityName: string;
   reviewedAt?: string;
   description?: string;
-
 }
 
 // ----------------------------------------

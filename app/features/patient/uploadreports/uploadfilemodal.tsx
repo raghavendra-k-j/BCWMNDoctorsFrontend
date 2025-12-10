@@ -146,13 +146,9 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
       setIsSaving(true);
 
       try {
-        const reportTypeLabel =
-          reportTypeOptions.find((opt) => opt.value === modalReportType)
-            ?.label || modalReportType;
-
         // Call the complete upload service
         const result = await uploadReportComplete(modalFile, {
-          appointmentId: (store.appointment.apptId),
+          appointmentId: String(store.appointment.apptId),
           reportType: modalReportType,
           dateOfTest: modalDateOfTest,
           facilityName: modalFacilityName,
@@ -161,22 +157,10 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
         });
 
         if (result.status === "success") {
-          // Add to local store for UI display
-          store.addReport({
-            id: Date.now(),
-            appointmentId: (store.appointment.apptId),
-            reportType: modalReportType,
-            reportTypeLabel,
-            files: [modalFile],
-            dateOfTest: modalDateOfTest,
-            facilityName: modalFacilityName,
-            description: modalDescription,
-            testSource: modalTestSource,
-          });
-
           toast.success("Report uploaded successfully");
           resetModalFields();
           onOpenChange(false);
+          // Call onSave to trigger refresh
           onSave();
         } else {
           toast.error(result.message || "Failed to upload report");

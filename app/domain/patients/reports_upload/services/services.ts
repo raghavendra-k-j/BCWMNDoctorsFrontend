@@ -4,9 +4,39 @@ import type {
   FileUploadResponse,
   PatientUploadedReportDTO,
   ReportUploadResponse,
+  PatientUploadedReportResponse,
 } from "../models/model";
 
 const API_BASE_URL = "http://45.194.46.34:20040/dev/api/patient/patientuploadedreport";
+
+/**
+ * Fetch existing reports for an appointment
+ */
+export async function fetchPatientReportsByAppointment(
+  appointmentId: string
+): Promise<PatientUploadedReportResponse[]> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/patientuploadedreport/${appointmentId}`,
+      {
+        method: "GET",
+        headers: {
+          accept: "*/*",
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Fetch reports failed: ${response.statusText}`);
+    }
+
+    const data: PatientUploadedReportResponse[] = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Fetch reports error:", error);
+    throw error;
+  }
+}
 
 /**
  * Step 1: Upload a single file to get the URL
@@ -56,8 +86,6 @@ export async function createPatientReports(
       throw new Error(`Create reports failed: ${response.statusText}`);
     }
 
-    // Backend might return the created reports or just success
-    // Adjust based on actual response
     return {
       status: "success",
       message: "Reports created successfully",
@@ -82,22 +110,18 @@ export async function uploadReportComplete(
     testSource: "internal" | "external";
     description?: string;
     branchId?: number;
-  
     visitId?: number;
     doctorId?: number;
   }
 ): Promise<ReportUploadResponse> {
   try {
-    // Step 1: Upload the file
     console.log("📤 Uploading file to server...");
     const uploadResult = await uploadFileToServer(file);
     console.log("✅ File uploaded:", uploadResult);
 
-    // Step 2: Create the report record
     console.log("📝 Creating report record...");
     const reportDTO: PatientUploadedReportDTO = {
       appointmentId: reportData.appointmentId,
-      //patientId: reportData.patientId,
       reportType: reportData.reportType,
       reportUrl: uploadResult.url,
       reportDoneAt: new Date(reportData.dateOfTest).toISOString(),

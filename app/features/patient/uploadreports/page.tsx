@@ -11,13 +11,14 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 
 import { Button } from "@/ui/components/button/button";
 import { Card } from "@/ui/components/card";
-import { Plus, Trash2, FileText } from "lucide-react";
+import { Plus, Trash2, FileText, Loader2 } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 
 import { UploadFileModal } from "./uploadfilemodal";
+import { fetchPatientReportsByAppointment } from "@/domain/patients/reports_upload/services/services";
 
 function PageTitleItem({
   className,
@@ -46,25 +47,41 @@ const UploadFilePageInner: React.FC = observer(() => {
   const store = React.useContext(UploadFileContext)!;
   const { id } = useParams<{ id: string }>();
 
-  // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Load appointment
+  // Load appointment and reports
   useEffect(() => {
     if (id) {
-      const requestBody = {
-        apptId: id,
-        pageNumber: 0,
-        pageSize: 1,
-      };
-      
-      getAppointmentById(requestBody).then((result) => {
-        if (result.isData()) {
-          const response = result.getData();
-          const appt = response.content.length > 0 ? response.content[0] : null;
-          store.setAppointment(appt);
+      const loadData = async () => {
+        store.setLoading(true);
+        
+        try {
+          // Load appointment details
+          const requestBody = {
+            apptId: id,
+            pageNumber: 0,
+            pageSize: 1,
+          };
+          
+          const result = await getAppointmentById(requestBody);
+          if (result.isData()) {
+            const response = result.getData();
+            const appt = response.content.length > 0 ? response.content[0] : null;
+            store.setAppointment(appt);
+          }
+
+          // Load existing reports
+          const reports = await fetchPatientReportsByAppointment(id);
+          store.loadReportsFromAPI(reports);
+        } catch (error) {
+          console.error("Failed to load data:", error);
+          store.setGlobalError("Failed to load reports");
+        } finally {
+          store.setLoading(false);
         }
-      });
+      };
+
+      loadData();
     }
   }, [id]);
 
@@ -74,6 +91,18 @@ const UploadFilePageInner: React.FC = observer(() => {
 
   const handleDeleteReport = (rowId: number) => {
     store.removeRow(rowId);
+  };
+
+  const handleReportSaved = async () => {
+    // Refresh reports list after successful upload
+    if (id) {
+      try {
+        const reports = await fetchPatientReportsByAppointment(id);
+        store.loadReportsFromAPI(reports);
+      } catch (error) {
+        console.error("Failed to refresh reports:", error);
+      }
+    }
   };
 
   return (
@@ -168,6 +197,7 @@ const UploadFilePageInner: React.FC = observer(() => {
             <Button 
               onClick={handleOpenModal} 
               className="flex items-center justify-center gap-2 w-full sm:w-auto"
+              disabled={store.isLoading}
             >
               <Plus className="h-4 w-4" /> Add Report
             </Button>
@@ -177,8 +207,14 @@ const UploadFilePageInner: React.FC = observer(() => {
             <p className="text-destructive text-sm mb-3">{store.globalError}</p>
           )}
 
-          {/* Empty State or Table */}
-          {store.rows.length === 0 ? (
+          {/* Loading State */}
+          {store.isLoading ? (
+            <div className="flex flex-col items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-gray-400 mb-3" />
+              <p className="text-sm text-gray-500">Loading reports...</p>
+            </div>
+          ) : store.rows.length === 0 ? (
+            /* Empty State */
             <div className="flex flex-col items-center justify-center py-12 px-4">
               <div className="w-16 h-16 mb-4 rounded-full bg-gray-100 flex items-center justify-center">
                 <FileText className="h-8 w-8 text-gray-400" />
@@ -219,10 +255,12 @@ const UploadFilePageInner: React.FC = observer(() => {
                           <td className="px-4 py-3 text-sm text-gray-900">{row.dateOfTest || "-"}</td>
                           <td className="px-4 py-3 text-sm text-gray-500">{row.facilityName || "-"}</td>
                           <td className="px-4 py-3">
-                            {row.files.length > 0 && (
+                            {(row.fileName || row.files.length > 0) && (
                               <div className="flex items-center gap-2 text-sm text-gray-700">
                                 <FileText className="h-4 w-4 text-gray-400" />
-                                <span className="truncate max-w-[200px]">{row.files[0].name}</span>
+                                <span className="truncate max-w-[200px]">
+                                  {row.fileName || row.files[0].name}
+                                </span>
                               </div>
                             )}
                           </td>
@@ -279,10 +317,12 @@ const UploadFilePageInner: React.FC = observer(() => {
                         </div>
                       )}
 
-                      {row.files.length > 0 && (
+                      {(row.fileName || row.files.length > 0) && (
                         <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-100">
                           <FileText className="h-4 w-4 text-gray-400" />
-                          <span className="text-gray-700 truncate">{row.files[0].name}</span>
+                          <span className="text-gray-700 truncate">
+                            {row.fileName || row.files[0].name}
+                          </span>
                         </div>
                       )}
                     </div>
@@ -298,9 +338,7 @@ const UploadFilePageInner: React.FC = observer(() => {
       <UploadFileModal
         isOpen={isModalOpen}
         onOpenChange={setIsModalOpen}
-        onSave={() => {
-          // Save logic is handled inside the modal component
-        }}
+        onSave={handleReportSaved}
       />
     </div>
   );
