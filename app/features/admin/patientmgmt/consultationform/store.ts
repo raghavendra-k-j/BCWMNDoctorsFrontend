@@ -294,7 +294,7 @@ export class ConsultationFormStore {
       this.appointmentLoadState.isError = true;
       this.appointmentLoadState.error = new Error(result.error.message);
       console.error("Error fetching appointment ID:", result.error);
-      toast.error("Failed to load appointment details");
+      // toast.error("Failed to load appointment details");
       return null;
     }
     
@@ -302,7 +302,7 @@ export class ConsultationFormStore {
       this.appointmentLoadState.isLoading = false;
       this.appointmentLoadState.isError = true;
       this.appointmentLoadState.error = new Error("No appointment data received");
-      toast.error("Failed to load appointment details");
+      // toast.error("Failed to load appointment details");
       return null;
     }
     
@@ -680,7 +680,7 @@ export class ConsultationFormStore {
   
   private populateForm(consultation: ConsultationRecord) {
     this.visitNumber.set(consultation.visitId?.toString() || "");
-    this.visitType.set(consultation.consultationMode || "");
+    this.visitType.set(consultation.consultationMode || "string");
     this.seenBy.set(consultation.doctorName || "");
     this.chiefComplaints.set(consultation.complaints || "");
     this.symptoms.set(consultation.symptoms || "");
@@ -870,7 +870,7 @@ private async addConsultationRecord(): Promise<boolean> {
     visitHistoryId: 0,
     visitId: Number(this.visitNumber.value) || 0,
     appointmentId: this.currentAppointmentId || null,
-    consultationMode: this.visitType.value || "",
+    consultationMode: this.visitType.value || "string",
     patientId: this.currentPatientId || 0,
     doctorId: 0,
     visitDate: new Date().toISOString(),
@@ -981,7 +981,7 @@ private async updateConsultationRecord(): Promise<boolean> {
     visitHistoryId: originalConsultation.visitHistoryId,
     visitId: originalConsultation.visitId,
     appointmentId: originalConsultation.appointmentId,
-    consultationMode: this.visitType.value || "",
+    consultationMode: this.visitType.value || "string",
     patientId: this.currentPatientId || 0,
     doctorId: originalConsultation.doctorId,
     visitDate: originalConsultation.visitDate,

@@ -30,7 +30,7 @@ export const PrescriptionApiSchema = z.object({
     id: data.presscriptionId ?? undefined,
     patientId: data.patientId ?? undefined,
     doctorId: data.doctorId ?? undefined,
-    noteId: data.noteId ?? undefined,
+    noteId: data.noteId ?? undefined, 
     visitDate: undefined,
     medName: data.medName,
     timing: data.meanTime ?? "", // Map meanTime to timing
@@ -192,8 +192,33 @@ export type ConsultationDetailResponse = z.infer<typeof ConsultationDetailRespon
 /**
  * Transform API response from consultation detail endpoint to ConsultationRecord
  */
+/**
+ * Transform API response from consultation detail endpoint to ConsultationRecord
+ * ✅ FIX: Returns only the LATEST investigation to avoid duplicates
+ */
 export function parseConsultationDetail(apiResponse: ConsultationDetailResponse): ConsultationRecord {
     const entity = apiResponse.visitHistoryEntity;
+    
+    // ✅ Sort investigations and take only the most recent one
+    let latestInvestigations: InvestigationData[] = [];
+    if (apiResponse.investigations && apiResponse.investigations.length > 0) {
+        const sorted = [...apiResponse.investigations].sort((a, b) => {
+            // Sort by investigationId (higher = newer)
+            if (a.id && b.id) {
+                return b.id - a.id;
+            }
+            return 0;
+        });
+        
+        // Take only the first (most recent) investigation
+        latestInvestigations = [sorted[0]];
+        
+        console.log("📋 Filtered investigations:", {
+            total: apiResponse.investigations.length,
+            kept: latestInvestigations.length,
+            latestId: sorted[0].id
+        });
+    }
     
     return {
         visitHistoryId: entity.id || entity.visitHistoryId || 0,
@@ -213,9 +238,33 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         // API uses 'followupDate' (lowercase 'u'), map to 'followUpDate'
         followUpDate: entity.followUpDate || entity.followupDate || "",
         prescriptions: apiResponse.prescriptions,
-        investigations: apiResponse.investigations,
+        investigations: latestInvestigations, // ✅ Only latest investigation
     };
 }
+// export function parseConsultationDetail(apiResponse: ConsultationDetailResponse): ConsultationRecord {
+//     const entity = apiResponse.visitHistoryEntity;
+    
+//     return {
+//         visitHistoryId: entity.id || entity.visitHistoryId || 0,
+//         visitId: entity.visitId,
+//         appointmentId: entity.appointmentId,
+//         consultationMode: entity.consultationMode,
+//         patientId: entity.patientId,
+//         doctorId: entity.doctorId,
+//         doctorName: entity.doctorName,
+//         visitDate: entity.visitDate,
+//         symptoms: entity.symptoms,
+//         diagnosis: entity.diagnosis,
+//         complaints: entity.complaints,
+//         risks: entity.risks,
+//         planOfManagement: entity.planOfManagement,
+//         doctorPrivateNotes: entity.doctorPrivateNotes,
+//         // API uses 'followupDate' (lowercase 'u'), map to 'followUpDate'
+//         followUpDate: entity.followUpDate || entity.followupDate || "",
+//         prescriptions: apiResponse.prescriptions,
+//         investigations: apiResponse.investigations,
+//     };
+// }
 
 /**
  * Parse consultation list response - handles both array and single object responses
