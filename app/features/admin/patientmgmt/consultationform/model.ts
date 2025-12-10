@@ -64,8 +64,8 @@ export type PrescriptionData = z.infer<typeof PrescriptionDataSchema>;
 export const InvestigationApiSchema = z.object({
     createdAt: z.string().optional().nullable(),
     updatedAt: z.string().optional().nullable(),
-    createdBy: z.number().optional().nullable(),
-    updatedBy: z.number().optional().nullable(),
+    createdBy: z.string().optional().nullable(),
+    updatedBy: z.string().optional().nullable(),
     investigationId: z.number().optional().nullable(),
     branchId: z.number().optional().nullable(),
     doctorId: z.number().optional().nullable(),
@@ -241,30 +241,7 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         investigations: latestInvestigations, // ✅ Only latest investigation
     };
 }
-// export function parseConsultationDetail(apiResponse: ConsultationDetailResponse): ConsultationRecord {
-//     const entity = apiResponse.visitHistoryEntity;
-    
-//     return {
-//         visitHistoryId: entity.id || entity.visitHistoryId || 0,
-//         visitId: entity.visitId,
-//         appointmentId: entity.appointmentId,
-//         consultationMode: entity.consultationMode,
-//         patientId: entity.patientId,
-//         doctorId: entity.doctorId,
-//         doctorName: entity.doctorName,
-//         visitDate: entity.visitDate,
-//         symptoms: entity.symptoms,
-//         diagnosis: entity.diagnosis,
-//         complaints: entity.complaints,
-//         risks: entity.risks,
-//         planOfManagement: entity.planOfManagement,
-//         doctorPrivateNotes: entity.doctorPrivateNotes,
-//         // API uses 'followupDate' (lowercase 'u'), map to 'followUpDate'
-//         followUpDate: entity.followUpDate || entity.followupDate || "",
-//         prescriptions: apiResponse.prescriptions,
-//         investigations: apiResponse.investigations,
-//     };
-// }
+
 
 /**
  * Parse consultation list response - handles both array and single object responses
