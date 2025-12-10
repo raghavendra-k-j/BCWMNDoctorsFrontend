@@ -9,7 +9,7 @@ import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import type { QueryApptsReq } from '@/domain/appt/models/query-appt-models';
 import type { QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, queryDoctorSlotsEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, queryDoctorSlotsEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptPaymentInfo } from '../models/appt-payment-info';
@@ -121,6 +121,19 @@ export async function getConsulationTypes(): Promise<ResEither<AppError, Consult
     }
     catch (error) {
         logger.error('Error fetching consultation types:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+
+export async function confirmAppointment(apptId: string): Promise<ResEither<AppError, ApptDetails>> {
+    try {
+        const res = await api.client.post(confirmAppointmentEndpoint(apptId));
+        return ResEither.data(ApptDetails.fromJson(res.data));
+    }
+    catch (error) {
+        logger.error('Error confirming appointment:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

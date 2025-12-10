@@ -1,13 +1,13 @@
 import { api } from "@/infra/api/api";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
-import type { WomanRegistration ,  ObstetricHistory} from "../models/patientmodel";
-import { getuserprofiledetailsEndpoint,getMedicalHistoryEndpoint } from "@/features/shared/endpoints/patient";
+import type { WomanRegistration } from "../models/patientmodel";
+import { getuserprofiledetailsEndpoint,getMedicalHistoryEndpoint, getObstetricHistoryEndpoint, getObstetricSummaryEndpoint } from "@/features/shared/endpoints/patient";
 import { ResEither } from "@/core/utils/res-either";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { MedicalHistorySchema } from "../models/zodmodels";
-import type { MedicalHistory, ObstetricSummary} from "../models/zodmodels";
-import { ObstetricSummarySchema } from "@/domain/patients/profile/models/zodmodels";
+import { CurrentPregnancySchema, MedicalHistorySchema } from "../models/zodmodels";
+import type { MedicalHistory, ObstetricSummary,ObstetricHistory, CurrentPregnancy} from "../models/zodmodels";
+import { ObstetricSummarySchema,ObstetricHistoryListSchema } from "@/domain/patients/profile/models/zodmodels";
 export const fetchWomanData = async (
   patientId: string
 ): Promise<WomanRegistration> => {
@@ -27,7 +27,7 @@ export const fetchWomanData = async (
       occupation: d.occupation,
       phonePrimary: d.phone,
       phoneSecondary: d.phoneSecondary,
-      whatsappNo: d.whatsappNumber,
+      whatsappNo: d.whatsappNo,
       email: d.email,
       addressLine1: d.addressLine1,
       addressLine2: d.addressLine2,
@@ -46,7 +46,7 @@ export const fetchWomanData = async (
       allergies: d.allergies,
       regRiskFactors: d.riskFactors,
       planOfManagement: d.planOfManagement,
-      basicComments: d.comments,
+      basicComments: d.basicComments,
       pregnancyStatus: d.pregnancyStatus,
       height: d.height,
       weight: d.weight,
@@ -87,10 +87,11 @@ export async function fetchObstetricHistory(
 ): Promise<ResEither<AppError, ObstetricHistory[]>> {
     try {
         const response = await api.client.get(
-            `/dev/api/patients/obstetrichistory/${patientId}`
+            getObstetricHistoryEndpoint(Number(patientId))
         );
-        const history = response.data ?? [];
-        return ResEither.data(history);
+        //const history = response.data ?? [];
+        const summary = ObstetricHistoryListSchema.parse(response.data);
+        return ResEither.data(summary);
     }
     catch (error) {
         logger.error("Error fetching obstetric history:", error);
@@ -108,7 +109,7 @@ export async function fetchObstetricSummary(
 ): Promise<ResEither<AppError, ObstetricSummary>> {
   try {
     const response = await api.client.get(
-      `/dev/api/patients/obstetricsummary/${patientId}`
+      getObstetricSummaryEndpoint(Number(patientId))
     );
     
     // Validate and parse the response
@@ -116,6 +117,25 @@ export async function fetchObstetricSummary(
     return ResEither.data(summary);
   } catch (error) {
     logger.error("Error fetching obstetric summary:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
+}
+
+export async function fetchCurrentPregnancy(
+  patientId: string
+): Promise<ResEither<AppError, CurrentPregnancy>> {
+  try {
+    // Always use patientPregId = 0 to fetch the latest pregnancy
+    const response = await api.client.get(
+      `/dev/api/patients/currentpregnancy/${patientId}/0`
+    );
+    
+    // Validate and parse the response
+    const pregnancy = CurrentPregnancySchema.parse(response.data);
+    return ResEither.data(pregnancy);
+  } catch (error) {
+    logger.error("Error fetching current pregnancy:", error);
     const appError = parseApiError(error);
     return ResEither.error(appError);
   }

@@ -1,6 +1,6 @@
 import { Badge } from "@/ui/components/badge";
 import { cn } from "@/ui/utils/cn";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 
 const activeStatusBadgeVariants = cva("", {
     variants: {
@@ -55,7 +55,7 @@ const activeStatusBadgeVariants = cva("", {
 });
 
 interface ActiveStatusBadgeProps {
-    isActive: boolean;
+    isActive: boolean | null | undefined;
     className?: string;
     asChild?: boolean;
     variant?: "filled" | "outlined" | "secondary";

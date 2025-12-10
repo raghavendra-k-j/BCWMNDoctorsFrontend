@@ -2,6 +2,7 @@ import type { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
+import type { DateRange } from "@/core/types/date-range";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import type { QueryPatientsReq } from "@/domain/patientmgmt/models/query-patients-models";
@@ -34,6 +35,11 @@ type PatientListPageStoreProps = {
     t: TFunction;
     sessionStore: SessionStore;
 };
+
+type AgeRange = {
+    min: number | null;
+    max: number | null;
+};
 //endregion
 
 //region Store
@@ -48,6 +54,9 @@ export class PatientListPageStore {
     currentPage: number = DEFAULT_PAGE_NUMBER;
     pageSize: number = DEFAULT_PAGE_SIZE;
     statusFilter: boolean | null = true;
+    riskFilter: boolean | null = null;
+    ageRangeFilter: AgeRange | null = null;
+    dateRangeFilter: DateRange | null = null;
 
     // List State
     patientListState: DataState<PagedRes<PatientListItem>> = DataState.init();
@@ -68,11 +77,18 @@ export class PatientListPageStore {
             currentPage: observable,
             pageSize: observable,
             statusFilter: observable,
+            riskFilter: observable,
+            ageRangeFilter: observable.ref,
+            dateRangeFilter: observable.ref,
             changeSearchQuery: action,
             changeStatusFilter: action,
             changePageSize: action,
             changePage: action,
             hasSearchOrFilters: computed,
+            
+            // New batch update methods
+            updateFiltersWithoutLoad: action,
+            applyFilters: action,
 
             // List State
             patientListState: observable.ref,
@@ -86,11 +102,48 @@ export class PatientListPageStore {
         });
     }
 
+    //region Batch Filter Updates
+    updateFiltersWithoutLoad(updates: {
+        searchQuery?: string;
+        statusFilter?: boolean | null;
+        riskFilter?: boolean | null;
+        ageRangeFilter?: AgeRange | null;
+        dateRangeFilter?: DateRange | null;
+    }) {
+        if (updates.searchQuery !== undefined) {
+            this.searchQuery = updates.searchQuery;
+        }
+        
+        if (updates.statusFilter !== undefined) {
+            this.statusFilter = updates.statusFilter;
+        }
+
+        if (updates.riskFilter !== undefined) {
+            this.riskFilter = updates.riskFilter;
+        }
+
+        if (updates.ageRangeFilter !== undefined) {
+            this.ageRangeFilter = updates.ageRangeFilter;
+        }
+
+        if (updates.dateRangeFilter !== undefined) {
+            this.dateRangeFilter = updates.dateRangeFilter;
+        }
+    }
+
+    applyFilters() {
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadPatientsList();
+    }
+    //endregion
 
     //region Search, Filter, Pagination Actions
     get hasSearchOrFilters() {
         if (this.searchQuery) return true;
         if (this.statusFilter !== null) return true;
+        if (this.riskFilter !== null) return true;
+        if (this.ageRangeFilter) return true;
+        if (this.dateRangeFilter) return true;
         return false;
     }
 
@@ -112,7 +165,6 @@ export class PatientListPageStore {
     }
     //endregion
 
-
     //region Load Patients
     get patientsQueryRes(): PagedRes<PatientListItem> {
         return this.patientListState.value!;
@@ -127,12 +179,33 @@ export class PatientListPageStore {
             runInAction(() => {
                 this.patientListState = DataState.loading();
             });
+            
             const req: QueryPatientsReq = {
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
                 isActive: this.statusFilter,
+                hasRisks: this.riskFilter,
             };
+
+            // Add age range filter
+            if (this.ageRangeFilter) {
+                if (this.ageRangeFilter.min !== null) {
+                    req.ageFrom = this.ageRangeFilter.min;
+                }
+                if (this.ageRangeFilter.max !== null) {
+                    req.ageTo = this.ageRangeFilter.max;
+                }
+            }
+
+            // Add date range filter
+            if (this.dateRangeFilter) {
+                req.createdFrom = this.dateRangeFilter.startDate.toISOString();
+                const endDate = new Date(this.dateRangeFilter.endDate);
+                endDate.setHours(23, 59, 59, 999);
+                req.createdTo = endDate.toISOString();
+            }
+
             const res = (await queryPatients(req)).getOrThrow();
             runInAction(() => {
                 this.patientListState = DataState.data(res);
@@ -162,12 +235,13 @@ export class PatientListPageStore {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.searchQuery = '';
             this.statusFilter = true;
+            this.riskFilter = null;
+            this.ageRangeFilter = null;
+            this.dateRangeFilter = null;
         });
         this.loadPatientsList();
     }
     //endregion
-
-
 
     //region Deactivate Patient
     setDeactivateModalOpen(patient: PatientListItem | null) {
@@ -192,6 +266,5 @@ export class PatientListPageStore {
     navigateToPatientDetails(patientId: string): void {
         this.navigate(replaceRouteParams(adminPatientDetailsRoute, { patientId: patientId }));
     }
-    //endregion
 }
 //endregion

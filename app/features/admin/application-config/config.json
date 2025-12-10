@@ -1,0 +1,393 @@
+[
+  {
+    "section": "Regional Settings",
+    "fields": [
+      {
+        "name": "timezone",
+        "label": "Timezone",
+        "type": "select",
+        "options": ["Asia/Kolkata", "UTC", "Europe/London"]
+      },
+      {
+        "name": "dateFormat",
+        "label": "Date Format",
+        "type": "select",
+        "options": ["DD-MM-YYYY", "MM-DD-YYYY", "YYYY-MM-DD"],
+        "defaultValue": "DD-MM-YYYY"
+      },
+      {
+        "name": "timeFormat",
+        "label": "Time Format",
+        "type": "select",
+        "options": ["24h", "12h"],
+        "defaultValue": "24h"
+      }
+    ]
+  },
+  {
+    "section": "Appointment Settings",
+    "fields": [
+      {
+        "name": "allowOnlineBooking",
+        "label": "Allow Online Booking",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "sendAppointmentReminders",
+        "label": "Send Reminders",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "reminderTimeMinutes",
+        "label": "Reminder Time (Minutes)",
+        "type": "number",
+        "defaultValue": 60
+      },
+      {
+        "name": "bufferTimeMinutes",
+        "label": "Buffer Time (Minutes)",
+        "type": "number",
+        "defaultValue": 10
+      },
+      {
+        "name": "defaultAppointmentDurationMinutes",
+        "label": "Default Appointment Duration (Minutes)",
+        "type": "number",
+        "defaultValue": 30
+      }
+    ]
+  },
+  {
+    "section": "Branding & Appearance",
+    "fields": [
+      {
+        "name": "logoUrl",
+        "label": "Logo URL",
+        "type": "text"
+      },
+      {
+        "name": "faviconUrl",
+        "label": "Favicon URL",
+        "type": "text"
+      },
+      {
+        "name": "headerText",
+        "label": "Header Text",
+        "type": "textarea"
+      },
+      {
+        "name": "footerText",
+        "label": "Footer Text",
+        "type": "textarea"
+      },
+      {
+        "name": "theme",
+        "label": "Theme",
+        "type": "select",
+        "options": ["light", "dark", "primary"],
+        "defaultValue": "light"
+      }
+    ]
+  },
+  {
+    "section": "Security Settings",
+    "fields": [
+      {
+        "name": "passwordMinLength",
+        "label": "Password Min Length",
+        "type": "number",
+        "defaultValue": 8
+      },
+      {
+        "name": "requireUppercase",
+        "label": "Require Uppercase",
+        "type": "select",
+        "options": ["True", "False"],
+        "defaultValue": "True"
+      },
+      {
+        "name": "requireNumbers",
+        "label": "Require Numbers",
+        "type": "select",
+        "options": ["True", "False"],
+        "defaultValue": "True"
+      },
+      {
+        "name": "requireSpecialCharacters",
+        "label": "Require Special Characters",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "passwordExpiryDays",
+        "label": "Password Expiry Days",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "enforceTwoFactorAuth",
+        "label": "Two-Factor Auth",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "sessionTimeoutMinutes",
+        "label": "Session Timeout (Minutes)",
+        "type": "select",
+        "options": [15, 30, 60, 120, 240],
+        "defaultValue": 30
+      },
+      {
+        "name": "maxLoginAttempts",
+        "label": "Max Login Attempts",
+        "type": "number",
+        "defaultValue": 5
+      }
+    ]
+  },
+  {
+    "section": "Data Protection",
+    "fields": [
+      {
+        "name": "termsAndConditionsEnabled",
+        "label": "Terms & Conditions Enabled",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "privacyPolicyEnabled",
+        "label": "Privacy Policy Enabled",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "dataEncryptionEnabled",
+        "label": "Data Encryption Enabled",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "auditLogEnabled",
+        "label": "Audit Log Enabled",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "logRetentionDays",
+        "label": "Log Retention Days",
+        "type": "number",
+        "defaultValue": 90
+      }
+    ]
+  },
+  {
+    "section": "API Access",
+    "fields": [
+      {
+        "name": "restrictApiToSuperAdmin",
+        "label": "Restrict API to Super Admin",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      }
+    ]
+  },
+  {
+    "section": "System & Maintenance",
+    "fields": [
+      {
+        "name": "maintenanceModeEnabled",
+        "label": "Maintenance Mode",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "automaticBackupFrequency",
+        "label": "Backup Frequency",
+        "type": "select",
+        "options": ["daily", "weekly", "monthly"],
+        "defaultValue": "daily"
+      },
+      {
+        "name": "backupRetentionDays",
+        "label": "Backup Retention Days",
+        "type": "number",
+        "defaultValue": 30
+      }
+    ]
+  },
+  {
+    "section": "Hold Policy",
+    "fields": [
+      {
+        "name": "tentativeHoldEnabled",
+        "label": "Tentative Hold Enabled",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "holdWindowMinutes",
+        "label": "Hold Window (Minutes)",
+        "type": "number",
+        "defaultValue": 15
+      },
+      {
+        "name": "allowMultipleHoldsPerSlot",
+        "label": "Allow Multiple Holds",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "releaseOnPaymentFail",
+        "label": "Release on Payment Fail",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      }
+    ]
+  },
+  {
+    "section": "Refund Policy",
+    "fields": [
+      {
+        "name": "fullRefundBeforeHours",
+        "label": "Patient Full Refund Before Hours",
+        "type": "number",
+        "defaultValue": 24
+      },
+      {
+        "name": "partialRefundWindowStartHours",
+        "label": "Partial Refund Window Start",
+        "type": "number",
+        "defaultValue": 24
+      },
+      {
+        "name": "partialRefundWindowEndHours",
+        "label": "Partial Refund Window End",
+        "type": "number",
+        "defaultValue": 4
+      },
+      {
+        "name": "partialRefundAmount",
+        "label": "Partial Refund Amount (%)",
+        "type": "number",
+        "defaultValue": 50
+      },
+      {
+        "name": "noRefundWithinHours",
+        "label": "No Refund Within Hours",
+        "type": "number",
+        "defaultValue": 4
+      },
+      {
+        "name": "doctorCancelRefundType",
+        "label": "Doctor Cancel Refund Type",
+        "type": "select",
+        "options": ["full", "partial", "none"],
+        "defaultValue": "full"
+      },
+      {
+        "name": "doctorCancelPartialAmount",
+        "label": "Doctor Cancel Partial Amount (%)",
+        "type": "number",
+        "defaultValue": 0
+      },
+      {
+        "name": "connectivityFailureAutoRefund",
+        "label": "Connectivity Failure Auto Refund",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "connectivityFailureRefundType",
+        "label": "Connectivity Failure Refund Type",
+        "type": "select",
+        "options": ["full", "partial", "none"],
+        "defaultValue": "full"
+      },
+      {
+        "name": "connectivityFailurePartialAmount",
+        "label": "Connectivity Failure Partial Amount (%)",
+        "type": "number",
+        "defaultValue": 0
+      },
+      {
+        "name": "hospitalCancelRefundType",
+        "label": "Hospital Cancel Refund Type",
+        "type": "select",
+        "options": ["full", "partial", "none"],
+        "defaultValue": "full"
+      },
+      {
+        "name": "hospitalPartialAmount",
+        "label": "Hospital Partial Amount (%)",
+        "type": "number",
+        "defaultValue": 0
+      }
+    ]
+  },
+  {
+    "section": "Reschedule Policy",
+    "fields": [
+      {
+        "name": "patientRescheduleAllowed",
+        "label": "Patient Reschedule Allowed",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "maxReschedules",
+        "label": "Max Reschedules",
+        "type": "number",
+        "defaultValue": 2
+      },
+      {
+        "name": "minHoursBeforeForReschedule",
+        "label": "Min Hours Before Reschedule",
+        "type": "number",
+        "defaultValue": 4
+      }
+    ]
+  },
+  {
+    "section": "Cancellation Monitoring",
+    "fields": [
+      {
+        "name": "enableMonitoring",
+        "label": "Enable Monitoring",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      },
+      {
+        "name": "cancellationThreshold",
+        "label": "Cancellation Threshold",
+        "type": "number",
+        "defaultValue": 3
+      },
+      {
+        "name": "flagOnDashboard",
+        "label": "Flag on Dashboard",
+        "type": "select",
+        "options": ["Yes", "No"],
+        "defaultValue": "No"
+      }
+    ]
+  }
+]

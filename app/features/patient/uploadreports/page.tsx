@@ -5,7 +5,7 @@ import { useParams } from "react-router-dom";
 
 import { UploadFileStore } from "./store";
 import { UploadFileContext } from "./context";
-import { PatientAppointmentsRoute } from "@/features/shared/routes/patient-routes";   // adjust path as needed
+import { PatientAppointmentsRoute } from "@/features/shared/routes/patient-routes";
 
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/patient-containers/patient-page-title";
 
@@ -20,16 +20,18 @@ import {
   SelectItem,
   SelectValue,
 } from "@/ui/components/select";
-import { cn } from "@/ui/utils/cn"
-import { getAllAppointments } from "@/domain/patients/appointments/services/appointment_service";
+import { cn } from "@/ui/utils/cn";
+import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 import {
   buildReportUploadPayload,
   uploadReports,
 } from "@/domain/patients/reports_upload/services/services";
 
 import { toast } from "@/ui/components/toast";
+import { formatDate, formatTime } from "@/core/utils/date-fmt";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
+
 function PageTitleItem({
   className,
   label,
@@ -53,20 +55,31 @@ function PageTitleItem({
   );
 }
 
-
 const UploadFilePageInner: React.FC = observer(() => {
   const store = React.useContext(UploadFileContext)!;
   const { id } = useParams<{ id: string }>();
 
-  // Load appointment
-  useEffect(() => {
-    if (id) {
-      getAllAppointments().then((data) => {
-        const appt = data.find((a) => a.id === Number(id)) || null;
+  // Load appointment - FIXED: Use getAppointmentById which returns the correct structure
+  // Load appointment - FIXED: Pass apptId in the request body
+useEffect(() => {
+  if (id) {
+    // Create a request body that filters by the specific appointment ID
+    const requestBody = {
+      apptId: id,  // Add this to filter by specific appointment
+      pageNumber: 0,
+      pageSize: 1,  // We only need 1 result
+    };
+    
+    getAppointmentById(requestBody).then((result) => {
+      if (result.isData()) {
+        const response = result.getData();
+        // The response is ApptListResponse with content array
+        const appt = response.content.length > 0 ? response.content[0] : null;
         store.setAppointment(appt);
-      });
-    }
-  }, [id]);
+      }
+    });
+  }
+}, [id]);
 
   const handleUploadClick = async () => {
     if (!store.validateAllRows()) return;
@@ -76,7 +89,7 @@ const UploadFilePageInner: React.FC = observer(() => {
       return;
     }
 
-    const payload = buildReportUploadPayload(store.appointment.id, store.rows);
+    const payload = buildReportUploadPayload(Number(store.appointment.apptId), store.rows);
     const result = await uploadReports(payload);
 
     if (result.status === "success") {
@@ -88,14 +101,10 @@ const UploadFilePageInner: React.FC = observer(() => {
 
   return (
     <div className="flex flex-col w-full h-full bg-gray-50">
-
-      {/* --------------------------- */}
-      {/* NEW ADMIN PAGE CRUMB HEADER */}
-      {/* --------------------------- */}
+      {/* Admin Page Crumb Header */}
       <div className="bg-surface border-b border-default flex flex-col">
-        {/* Desktop view - unchanged original layout */}
+        {/* Desktop view */}
         <div className="hidden sm:flex items-center px-6 py-3 gap-2">
-          {/* Appointments (inactive) */}
           <AdminPageCrumb
             title="Appointments"
             variant="inactive"
@@ -104,13 +113,12 @@ const UploadFilePageInner: React.FC = observer(() => {
 
           <AdminPageCrumbSeparator />
 
-          {/* Upload Report (active) */}
           <AdminPageCrumb
             title="Upload Report"
             variant="active"
           />
 
-          {/* Show Appointment Info (doctor / date / time) */}
+          {/* Show Appointment Info - FIXED: Use correct property names */}
           {store.appointment && (
             <>
               <AdminPageCrumbSeparator />
@@ -118,26 +126,22 @@ const UploadFilePageInner: React.FC = observer(() => {
               <div className="flex items-center gap-3">
                 <PageTitleItem
                   label="Doctor Name"
-                  value={store.appointment.doctor}
+                  value={`${store.appointment.doctorFirstName} ${store.appointment.doctorLastName}`}
                 />
 
                 <span className="text-secondary">|</span>
 
                 <PageTitleItem
-  
-  label="Date"
-  value={`${store.appointment.date} (${store.appointment.time})`}
- 
-/>
-
+                  label="Date"
+                  value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(store.appointment.slotStartsAt)})`}
+                />
               </div>
             </>
           )}
         </div>
 
-        {/* Mobile view - new responsive layout */}
+        {/* Mobile view */}
         <div className="sm:hidden">
-          {/* Breadcrumb navigation */}
           <div className="flex items-center px-4 py-3 gap-2 flex-wrap">
             <AdminPageCrumb
               title="Appointments"
@@ -153,27 +157,26 @@ const UploadFilePageInner: React.FC = observer(() => {
             />
           </div>
 
-          {/* Appointment Details - Stacked layout for mobile */}
+          {/* Appointment Details - FIXED: Use correct property names */}
           {store.appointment && (
             <div className="px-4 pb-3 pt-0">
               <div className="flex flex-col gap-2 pt-2 border-t border-default">
                 <PageTitleItem
                   className="text-sm"
                   label="Doctor"
-                  value={store.appointment.doctor}
+                  value={`${store.appointment.doctorFirstName} ${store.appointment.doctorLastName}`}
                   labelClassName="text-xs"
                   valueClassName="text-xs font-medium"
                 />
                 
                 <div className="flex items-center gap-4">
                   <PageTitleItem
-  className="text-sm"
-  label="Date"
-  value={`${store.appointment.date} (${store.appointment.time})`}
-  labelClassName="text-xs"
-  valueClassName="text-xs font-medium"
-/>
-
+                    className="text-sm"
+                    label="Date"
+                    value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(store.appointment.slotStartsAt)})`}
+                    labelClassName="text-xs"
+                    valueClassName="text-xs font-medium"
+                  />
                 </div>
               </div>
             </div>
@@ -184,7 +187,6 @@ const UploadFilePageInner: React.FC = observer(() => {
       {/* Upload Section */}
       <div className="flex-1 overflow-auto p-3 md:p-6">
         <Card className="p-3 md:p-4">
-
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <h3 className="text-lg font-semibold">Report Upload</h3>

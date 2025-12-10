@@ -1,0 +1,1 @@
+export const PAYMENT_AUTO_REFRESH_INTERVAL_MS = 30000; // 30 seconds

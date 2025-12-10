@@ -1,112 +1,120 @@
-import React, { useContext, useEffect } from "react"
-import { WomanProfileContext } from "./context"
-import { useSessionStore } from "@/features/session/context"
+import React, { useContext, useEffect } from "react";
+import { observer } from "mobx-react-lite";
+import { WomanProfileContext } from "./context";
+import { Icon } from "@iconify/react";
+import { useSessionStore } from "@/features/session/context";
+import {
+  DetailPanelCard,
+  DetailPanelHeader,
+  DetailPanelTitle,
+  DetailPanelContent,
+} from "@/features/shared/components/card/detail-panel-card";
 
-export function MedicalHistoryContent() {
-  const store = useContext(WomanProfileContext)
-  const sessionStore = useSessionStore()
-  const patientId = sessionStore.patientUser.id.toString()
-  
-  if (!store) return null
+export const MedicalHistoryContent = observer(() => {
+  const store = useContext(WomanProfileContext);
+  const sessionStore = useSessionStore();
+  const patientId = sessionStore.patientUser.id.toString();
 
-  // Fetch medical history when component mounts or patientId changes
+  if (!store) return null;
+
   useEffect(() => {
-    if (patientId && !store.medicalHistoryLoading) {
-      store.fetchMedicalHistoryData(patientId)
-    }
-  }, [store, patientId])
+    if (patientId) store.fetchMedicalHistoryData(patientId);
+  }, [patientId]);
 
-  // ----- Helper Components -----
-  const InfoItem = ({
-    label,
-    value,
-  }: {
-    label: string
-    value: string | React.ReactNode
-  }) => (
-    <div className="flex flex-col">
-      <span className="text-xs text-slate-500 font-medium">{label}</span>
-      <span className="text-sm text-slate-900 font-semibold">
-        {value || "-"}
+  if (store.medicalHistoryLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-gray-500">Loading medical history…</div>
+      </div>
+    );
+  }
+
+  if (store.medicalHistoryError) {
+    return (
+      <div className="text-center text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 text-xs">
+       
+          <Icon icon="mdi:alert-circle-outline" className="text-lg mb-1 mx-auto" />
+          {store.medicalHistoryError}
+        
+      </div>
+    );
+  }
+
+  const mh = store.medicalHistory;
+
+  const RiskBadge = ({ show }: { show?: boolean }) =>
+    show ? (
+      <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+        Risk Identified
       </span>
-    </div>
-  )
-
-  const Card = ({
-    title,
-    children,
-  }: {
-    title: string
-    children: React.ReactNode
-  }) => (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-      <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-3">
-        {title}
-      </h3>
-      {children}
-    </div>
-  )
-
-  // Loading state
-  if (store.medicalHistoryLoading && !store.medicalHistory) {
-    return (
-      <div className="flex justify-center items-center h-96">
-        <div className="text-center">
-          <div className="animate-spin h-8 w-8 border-b-2 border-slate-600 rounded-full mx-auto mb-3"></div>
-          <p className="text-slate-600 text-sm font-medium">
-            Loading medical history...
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  // Error state
-  if (store.medicalHistoryError && !store.medicalHistory) {
-    return (
-      <div className="flex justify-center items-center h-96">
-        <div className="text-center text-red-600 bg-red-50 p-6 rounded-lg border border-red-100 max-w-md">
-          <h3 className="font-semibold text-lg mb-1">
-            Unable to load medical history
-          </h3>
-          <p className="text-sm">
-            {store.medicalHistoryError || "Data not available"}
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  // Data state
-  const mh = store.medicalHistory
+    ) : null;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Card title="Past History">
-        <p>{mh?.pastHistory || "No past history recorded"}</p>
-      </Card>
+    <div className="space-y-4">
+      {/* Responsive Grid */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* ------------ PAST HISTORY ------------ */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>Past History</DetailPanelTitle>
+          </DetailPanelHeader>
+          <DetailPanelContent>
+            {mh?.pastHistory || "No past history recorded"}
+          </DetailPanelContent>
+        </DetailPanelCard>
 
-      <Card title="Allergies">
-        <p>{mh?.allergies || "No known allergies"}</p>
-      </Card>
+        {/* ------------ ALLERGIES ------------ */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>Allergies</DetailPanelTitle>
+          </DetailPanelHeader>
+          <DetailPanelContent>
+            {mh?.allergies || "No known allergies"}
+          </DetailPanelContent>
+        </DetailPanelCard>
 
-      <Card title="Surgical History">
-        <p>{mh?.surgicalHistory || "No surgical history recorded"}</p>
-      </Card>
+        {/* ------------ SURGICAL HISTORY ------------ */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>Surgical History</DetailPanelTitle>
+          </DetailPanelHeader>
+          <DetailPanelContent>
+            {mh?.surgicalHistory || "No surgical history recorded"}
+          </DetailPanelContent>
+        </DetailPanelCard>
 
-      <Card title="Present Medication">
-        <p>{mh?.presentMedication || "No current medications"}</p>
-      </Card>
+        {/* ------------ PRESENT MEDICATION ------------ */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>Present Medication</DetailPanelTitle>
+          </DetailPanelHeader>
+          <DetailPanelContent>
+            {mh?.presentMedication || "No current medications"}
+          </DetailPanelContent>
+        </DetailPanelCard>
 
-      <Card title="Personal History">
-        <p>{mh?.personalHistory || "No personal history recorded"}</p>
-      </Card>
+        {/* ------------ PERSONAL HISTORY ------------ */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>Personal History</DetailPanelTitle>
+          </DetailPanelHeader>
+          <DetailPanelContent>
+            {mh?.personalHistory || "No personal history recorded"}
+          </DetailPanelContent>
+        </DetailPanelCard>
 
-      <Card title="Family History">
-        <p>{mh?.familyHistory || "No family history recorded"}</p>
-      </Card>
+        {/* ------------ FAMILY HISTORY ------------ */}
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <DetailPanelTitle>Family History</DetailPanelTitle>
+          </DetailPanelHeader>
+          <DetailPanelContent>
+            {mh?.familyHistory || "No family history recorded"}
+          </DetailPanelContent>
+        </DetailPanelCard>
+      </div>
     </div>
-  )
-}
+  );
+});
 
-export default MedicalHistoryContent
+export default MedicalHistoryContent;

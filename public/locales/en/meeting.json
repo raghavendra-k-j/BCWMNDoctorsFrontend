@@ -1,0 +1,332 @@
+{
+    "meetingDetails": {
+        "loader": "Loading meeting details...",
+        "unknownState": {
+            "title": "Something Went Wrong",
+            "description": "Having trouble loading this meeting. Please refresh the page or try again later."
+        },
+        "cancelledState": {
+            "title": "Meeting Cancelled",
+            "description": "This meeting has been cancelled. If this is a mistake, please contact support."
+        }
+    },
+
+    "labels": {
+        "meetingDetails": "Meeting Details",
+        "deviceSetup": "Check Your Devices",
+        "apptId": "Appointment ID",
+        "schedule": "Schedule",
+        "date": "Date",
+        "time": "Time",
+        "endTime": "End Time",
+        "duration": "Duration",
+        "meetingInfo": "Meeting Info",
+        "timerTooltip": "Time remaining in this session"
+    },
+
+    "roles": {
+        "doctor": "Doctor",
+        "patient": "Patient",
+        "coHost": "Co-Host",
+        "coParticipant": "Co-Participant"
+    },
+
+    "badges": {
+        "you": "You"
+    },
+
+    "countdown": {
+        "startsIn": "Starts in",
+        "inProgress": "● Live Now",
+        "ended": "Session Ended",
+        "days_one": "{{count}}d",
+        "days_other": "{{count}}d",
+        "hours_one": "{{count}}h",
+        "hours_other": "{{count}}h",
+        "minutes_one": "{{count}}m",
+        "minutes_other": "{{count}}m",
+        "seconds_one": "{{count}}s",
+        "seconds_other": "{{count}}s"
+    },
+
+    "actions": {
+        "getReady": "Get Ready for Meeting",
+        "joinMeeting": "Join Meeting",
+        "joinNow": "Join Now"
+    },
+
+    "guestName": {
+        "label": "Your Name",
+        "placeholder": "Enter your name",
+        "errors": {
+            "empty": "Name cannot be empty.",
+            "tooShort": "Name is too short.",
+            "tooLong": "Name is too long."
+        }
+    },
+
+    "devices": {
+        "camera": {
+            "label": "Camera",
+            "onDesc": "{{device}} is turned on",
+            "offDesc": "{{device}} is turned off"
+        },
+        "microphone": {
+            "label": "Microphone",
+            "onDesc": "{{device}} is turned on",
+            "offDesc": "{{device}} is turned off"
+        },
+        "speaker": {
+            "label": "Speaker",
+            "idleDesc": "Test your speaker to make sure you can hear others",
+            "completedDesc": "Speaker test completed"
+        },
+        "internet": {
+            "label": "Internet Speed",
+            "idleDesc": "Test your internet connection",
+            "testingDesc": "Testing connection...",
+            "completedDesc": "↓ {{download}} Mbps  ↑ {{upload}} Mbps",
+            "errorDesc": "Speed test failed",
+            "lastTested": "Tested {{time}}"
+        }
+    },
+
+    "permissions": {
+        "deniedDesc": "Access has been blocked",
+        "deniedHelp": "Open your browser settings to allow {{device}} access",
+        "promptDesc": "We need access to your {{device}} to join the call"
+    },
+
+    "deviceActions": {
+        "turnOn": "Turn On",
+        "turnOff": "Turn Off",
+        "allowAccess": "Allow Access",
+        "fixInSettings": "Fix in Settings",
+        "testSpeaker": "Test Speaker",
+        "testInternet": "Test",
+        "retest": "Retest",
+        "stop": "Stop",
+        "stopTest": "Stop",
+        "restartCheck": "Recheck"
+    },
+
+    "autoCheck": {
+        "checkingPermissions": "Checking permissions...",
+        "testingSpeaker": "Testing speaker...",
+        "testingInternet": "Testing internet speed...",
+        "completed": "Device check completed",
+        "idle": "Ready to check"
+    },
+
+    "controls": {
+        "camera": {
+            "turnOn": "Turn on camera",
+            "turnOff": "Turn off camera",
+            "blocked": "Camera blocked"
+        },
+        "microphone": {
+            "mute": "Mute microphone",
+            "unmute": "Unmute microphone",
+            "blocked": "Microphone blocked"
+        },
+        "screenShare": {
+            "start": "Share screen",
+            "stop": "Stop sharing"
+        },
+        "settings": {
+            "tooltip": "Settings"
+        },
+        "participants": {
+            "tooltip": "Participants"
+        }
+    },
+
+    "footer": {
+        "miniPlayer": {
+            "enter": "Picture-in-Picture",
+            "exit": "Exit Picture-in-Picture"
+        },
+        "endCall": "End Call",
+        "more": "More"
+    },
+
+    "status": {
+        "loading": "Loading...",
+        "joining": "Joining meeting...",
+        "reconnecting": "Reconnecting",
+        "unknownUser": "Someone",
+        "screenShare": {
+            "youAreSharing": "You are sharing your screen",
+            "userIsSharing": "{{name}} is sharing their screen"
+        }
+    },
+
+    "settings": {
+        "title": "Settings",
+        "deviceLabel": "Device ({{id}}...)",
+        "camera": {
+            "label": "Camera",
+            "empty": "No camera available"
+        },
+        "microphone": {
+            "label": "Microphone",
+            "empty": "No microphone available"
+        },
+        "speaker": {
+            "label": "Speaker",
+            "empty": "No speaker available",
+            "test": "Test",
+            "stop": "Stop"
+        },
+        "permissionRequired": "Permission required",
+        "permissionDenied": "Blocked"
+    },
+
+    "pip": {
+        "title": "Picture-in-Picture Mode",
+        "description": "The meeting is currently running in a mini-player. Click the button below to return to the main window.",
+        "exitBtn": "Return to main window"
+    },
+
+    "window": {
+        "maximize": "Maximize",
+        "minimize": "Minimize",
+        "restore": "Restore",
+        "close": "Close",
+        "move": "Move",
+        "minimizeToMove": "Minimize first to move",
+        "moreOptions": "More options"
+    },
+
+    "participants": {
+        "title": "Participants",
+        "actions": {
+            "pin": "Pin",
+            "unpin": "Unpin",
+            "remove": "Remove from meeting"
+        }
+    },
+
+    "chat": {
+        "title": "Chat",
+        "input": {
+            "placeholder": "Type a message...",
+            "send": "Send message",
+            "characterLimit": "{{current}} / {{max}} characters"
+        },
+        "actions": {
+            "refresh": "Refresh messages"
+        },
+        "empty": {
+            "title": "No messages yet",
+            "hint": "Start a conversation by sending a message"
+        }
+    },
+
+    "modals": {
+        "mediaPermission": {
+            "title": "Allow Camera & Microphone",
+            "description": "We need access to your camera and microphone so others can see and hear you during the call.",
+            "blockedTitle": "Camera & Microphone Blocked",
+            "blockedDescription": "Access to your camera and microphone has been blocked. Please update your browser settings to allow access.",
+            "allowBtn": "Allow Access",
+            "openSettingsBtn": "Open Browser Settings"
+        },
+        "cameraPermission": {
+            "blockedTitle": "Camera Access Blocked",
+            "blockedDescription": "Camera access has been blocked. Please update your browser settings to allow camera access."
+        },
+        "micPermission": {
+            "blockedTitle": "Microphone Access Blocked",
+            "blockedDescription": "Microphone access has been blocked. Please update your browser settings to allow microphone access."
+        },
+        "screenShareNotSupported": {
+            "title": "Screen Sharing Not Available",
+            "description": "Screen sharing is not supported in this browser or view mode. Please try using a different browser.",
+            "okBtn": "Got it"
+        },
+        "miniPlayerNotSupported": {
+            "title": "Mini Player Not Available",
+            "description": "Picture-in-picture mode is not supported in this browser. Please try using a different browser.",
+            "okBtn": "Got it"
+        },
+        "timeEnded": {
+            "title": "Meeting Time Ended",
+            "description": "The scheduled time for this meeting has ended. You can continue or end the call now.",
+            "scheduledTimeLabel": "Scheduled Time",
+            "continueBtn": "Continue",
+            "endCallBtn": "End Call"
+        }
+    },
+
+    "toast": {
+        "speakingWhileMuted": {
+            "message": "You are speaking while muted",
+            "unmute": "Unmute"
+        }
+    },
+
+    "joinIssues": {
+        "modalTitle": "Cannot Join Meeting",
+        "apptCompleted": {
+            "title": "Appointment Completed",
+            "description": "This appointment has already been completed. You cannot join a completed appointment."
+        },
+        "apptNotConfirmed": {
+            "title": "Appointment Not Confirmed",
+            "description": "The appointment is not yet confirmed. Please wait for confirmation before joining."
+        },
+        "cameraRequired": {
+            "title": "Camera Access Required",
+            "description": "Please allow camera access in your browser settings to join this meeting."
+        },
+        "microphoneRequired": {
+            "title": "Microphone Access Required",
+            "description": "Please allow microphone access in your browser settings to join this meeting."
+        },
+        "speedTestRequired": {
+            "title": "Speed Test Required",
+            "description": "Please complete the internet speed test before joining to ensure a smooth experience."
+        },
+        "downloadSpeedLow": {
+            "title": "Download Speed Too Low",
+            "description": "Your download speed is below the minimum requirement ({{min}} Mbps). Please check your connection."
+        },
+        "uploadSpeedLow": {
+            "title": "Upload Speed Too Low",
+            "description": "Your upload speed is below the minimum requirement ({{min}} Mbps). Please check your connection."
+        },
+        "closeBtn": "Close",
+        "runTestBtn": "Run Speed Test",
+        "allowCameraBtn": "Allow Camera",
+        "allowMicrophoneBtn": "Allow Microphone"
+    },
+
+    "postCall": {
+        "completed": {
+            "title": "Session Complete",
+            "description": "Thank you for joining! Your consultation has been successfully completed."
+        },
+        "ended": {
+            "title": "You Left the Meeting",
+            "description": "The session is still active. You can rejoin anytime before it ends."
+        },
+        "hostEnded": {
+            "title": "Meeting Ended by Host",
+            "description": "The host has ended this meeting."
+        },
+        "kicked": {
+            "title": "Removed from Meeting",
+            "description": "You have been removed from this meeting by the host."
+        },
+        "connectionFailed": {
+            "title": "Connection Failed",
+            "description": "Lost connection to the meeting. Please check your internet and try again."
+        },
+        "actions": {
+            "rejoin": "Rejoin Meeting",
+            "backToHome": "Back to Home",
+            "close": "Close"
+        }
+    }
+}

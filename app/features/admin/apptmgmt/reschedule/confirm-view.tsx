@@ -1,6 +1,6 @@
 import { Button } from "@/ui/components/button";
 import { DialogFooter } from "@/ui/components/dialog";
-import { TextAreaField } from "@/ui/components/textarea-field";
+import { TextAreaField } from "@/ui/components/textarea-field/textarea-field";
 import { useRescheduleAppointmentStore } from "./context";
 import { Observer } from "mobx-react-lite";
 import { DoctorInfoItemView } from "../components/doctor-info-item-view";
@@ -9,7 +9,7 @@ import { AppointmentSlotInfoCompact } from "../components/appointment-slot-info-
 export function RescheduleConfirmView() {
     const store = useRescheduleAppointmentStore();
     const selectedSlot = store.selectedSlot!;
-    const doctor = selectedSlot.item.doctor;
+    const doctor = selectedSlot.doctor;
     const slot = selectedSlot.slot;
     const appointmentDate = store.appointmentDate;
 
@@ -24,15 +24,14 @@ export function RescheduleConfirmView() {
                     </h3>
                 </div>
                 <DoctorInfoItemView
-                    doctorId={doctor.id}
-                    profilePictureUrl={doctor.photoUrl}
-                    fullName={doctor.fullName}
+                    doctorId={doctor.doctorId}
+                    profilePictureUrl={doctor.profilePictureUrl}
+                    fullName={[doctor.firstName, doctor.lastName].filter(Boolean).join(' ')}
                     specialization={doctor.specialization}
                 />
                 <AppointmentSlotInfoCompact
-                    date={appointmentDate}
-                    startsAt={slot.startTime}
-                    endsAt={slot.endTime}
+                    startsAt={slot.startsAt}
+                    endsAt={slot.endsAt}
                 />
             </div>
 

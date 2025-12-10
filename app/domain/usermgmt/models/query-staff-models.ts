@@ -4,7 +4,7 @@ import { z } from "zod";
 export const QueryStaffsReqSchema = PagedReqSchema.extend({
     searchQuery: z.string().nullable(),
     isActive: z.boolean().nullable(),
-    roleIds: z.array(z.number().int()).nullable()
+    roleIds: z.array(z.string()).nullable()
 });
 
 export type QueryStaffReq = z.infer<typeof QueryStaffsReqSchema>;

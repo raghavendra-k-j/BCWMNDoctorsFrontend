@@ -3,6 +3,7 @@
     "menu_section_appointments": "Online Appointments",
     "menu_new_appointment": "New Online Appointment",
     "menu_all_appointments": "All Online Appointments",
+    "menu_calendar_view":"Calendar View",
     "menu_my_appointments": "My Online Appointments",
     "menu_section_patients": "Patients",
     "menu_new_patient": "New Patient",
@@ -32,6 +33,7 @@
     "menu_my_profile": "My Profile",
     "menu_doctor_section_appointments": "My Appointments & Schedule",
     "menu_front_desk_home": "Home",
+    "menu_app_config":"Application Configuration",
 
     "role_filter_header": "Select Role",
     "role_filter_all_roles": "All Roles",

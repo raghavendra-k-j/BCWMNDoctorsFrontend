@@ -13,7 +13,7 @@ import {
   lengthLimitingFormatter
 } from "@/ui/input-formatters";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { useObstetricHistoryStore } from "./context";
@@ -22,49 +22,39 @@ import { ConfirmationDialog } from "@/ui/components/alert-dialog";
 export function ObstetricSummarySection() {
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
-  const [isEditingSummary, setIsEditingSummary] = useState(false);
   const [showCancelWarning, setShowCancelWarning] = useState(false);
-
-  useEffect(() => {
-    if (!store.loadState.isLoaded) return;
-    setIsEditingSummary(!store.hasSummaryData);
-  }, [store.loadState.isLoaded, store.hasSummaryData]);
 
   const handleSaveSummary = async () => {
     const ok = await store.submitForm();
     if (ok !== false) {
-      setIsEditingSummary(false);
+      store.isEditingSummary = false;
     }
   };
+
   const handleCancelEdit = () => {
     if (store.hasUnsavedChanges) {
       setShowCancelWarning(true);
     } else {
       store.revertToInitialValues();
-      setIsEditingSummary(false);
+      store.isEditingSummary = false;
     }
   };
 
   const handleDiscardChanges = () => {
     setShowCancelWarning(false);
     store.revertToInitialValues();
-    setIsEditingSummary(false);
+    store.isEditingSummary = false;
   };
 
   const handleStayEditing = () => {
     setShowCancelWarning(false);
   };
 
-  // const handleCancelEdit = () => {
-  //   store.revertToInitialValues();
-  //   setIsEditingSummary(false);
-  // };
-
   const handleSaveChanges = async () => {
     if (!store.validateSummaryFields()) return;
     const ok = await store.submitForm();
     if (ok !== false) {
-      setIsEditingSummary(false);
+      store.isEditingSummary = false;
     }
   };
 
@@ -76,12 +66,12 @@ export function ObstetricSummarySection() {
             <DetailPanelTitle>{t("section_summary_title")}</DetailPanelTitle>
             <Observer>
               {() => {
-                if (store.hasSummaryData && !isEditingSummary) {
+                if (store.hasSummaryData && !store.isEditingSummary) {
                   return (
                     <Button
                       variant="outline"
                       type="button"
-                      onClick={() => setIsEditingSummary(true)}
+                      onClick={() => (store.isEditingSummary = true)}
                       disabled={store.submitState.isLoading}
                     >
                       {t("button_edit")}
@@ -89,7 +79,7 @@ export function ObstetricSummarySection() {
                   );
                 }
 
-                if (isEditingSummary && store.hasSummaryData) {
+                if (store.isEditingSummary && store.hasSummaryData) {
                   return (
                     <div className="flex gap-2">
                       <Button
@@ -150,7 +140,7 @@ export function ObstetricSummarySection() {
                     lengthLimitingFormatter(3)
                   ]}
                   disabled={
-                    (store.hasSummaryData && !isEditingSummary) ||
+                    (store.hasSummaryData && !store.isEditingSummary) ||
                     store.submitState.isLoading
                   }
                 />
@@ -165,7 +155,7 @@ export function ObstetricSummarySection() {
                     lengthLimitingFormatter(3)
                   ]}
                   disabled={
-                    (store.hasSummaryData && !isEditingSummary) ||
+                    (store.hasSummaryData && !store.isEditingSummary) ||
                     store.submitState.isLoading
                   }
                 />
@@ -180,7 +170,7 @@ export function ObstetricSummarySection() {
                     lengthLimitingFormatter(3)
                   ]}
                   disabled={
-                    (store.hasSummaryData && !isEditingSummary) ||
+                    (store.hasSummaryData && !store.isEditingSummary) ||
                     store.submitState.isLoading
                   }
                 />
@@ -195,7 +185,7 @@ export function ObstetricSummarySection() {
                     lengthLimitingFormatter(3)
                   ]}
                   disabled={
-                    (store.hasSummaryData && !isEditingSummary) ||
+                    (store.hasSummaryData && !store.isEditingSummary) ||
                     store.submitState.isLoading
                   }
                 />
@@ -210,7 +200,7 @@ export function ObstetricSummarySection() {
                     lengthLimitingFormatter(3)
                   ]}
                   disabled={
-                    (store.hasSummaryData && !isEditingSummary) ||
+                    (store.hasSummaryData && !store.isEditingSummary) ||
                     store.submitState.isLoading
                   }
                 />
@@ -225,7 +215,7 @@ export function ObstetricSummarySection() {
                     lengthLimitingFormatter(3)
                   ]}
                   disabled={
-                    (store.hasSummaryData && !isEditingSummary) ||
+                    (store.hasSummaryData && !store.isEditingSummary) ||
                     store.submitState.isLoading
                   }
                 />
@@ -240,7 +230,7 @@ export function ObstetricSummarySection() {
                     lengthLimitingFormatter(3)
                   ]}
                   disabled={
-                    (store.hasSummaryData && !isEditingSummary) ||
+                    (store.hasSummaryData && !store.isEditingSummary) ||
                     store.submitState.isLoading
                   }
                 />

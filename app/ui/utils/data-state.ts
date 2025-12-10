@@ -75,6 +75,11 @@ export class DataState<Data> {
         return this.errorValue!;
     }
 
+    get state(): DataStatus {
+        return this.stateValue;
+    }
+
+
     getErrorOrThrow(): AppError {
         if (!this.isError) {
             throw new Error('DataState is not in error state');

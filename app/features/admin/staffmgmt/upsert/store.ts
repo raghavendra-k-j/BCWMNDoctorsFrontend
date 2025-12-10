@@ -118,12 +118,12 @@ export class StaffUpsertStore {
                 return null;
             }
             const staffId = this.isUpdate ? this._staffDetails!.staffId : null;
-            toastId = toast.loading(this.isUpdate ? this.t('staff_updated_loading_message', { ns: staffManagementNamespace }) : this.t('staff_create_loading_message', { ns: staffManagementNamespace }));
+            toastId = toast.loading(this.isUpdate ? this.t('staff_update_loading_msg', { ns: staffManagementNamespace }) : this.t('staff_create_loading_msg', { ns: staffManagementNamespace }));
             runInAction(() => {
                 return this.saveState = DataState.loading();
             });
             let staffDetails = (await upsertStaff(staffId, this.formStore.getUpsertRequest())).getOrThrow();
-            toastId = toast.success(this.isUpdate ? this.t('staff_updated_success_message', { ns: staffManagementNamespace }) : this.t('staff_create_success_message', { ns: staffManagementNamespace }), { id: toastId });
+            toastId = toast.success(this.isUpdate ? this.t('staff_update_success_msg', { ns: staffManagementNamespace }) : this.t('staff_create_success_msg', { ns: staffManagementNamespace }), { id: toastId });
             runInAction(() => {
                 return this.saveState = DataState.data(undefined);
             });
@@ -146,8 +146,8 @@ export class StaffUpsertStore {
             file,
             uploadFn: uploadStaffProfilePicture,
             setState: (s: DataState<void>) => this.profilePictureUploadState = s,
-            loadingText: this.t('profile_picture_upload_loading', { ns: staffManagementNamespace }),
-            successText: this.t('profile_picture_upload_success', { ns: staffManagementNamespace }),
+            loadingText: this.t('photo_upload_loading_msg', { ns: staffManagementNamespace }),
+            successText: this.t('photo_upload_success_msg', { ns: staffManagementNamespace }),
             errorLogPrefix: "Profile upload failed",
         });
     }
@@ -163,8 +163,8 @@ export class StaffUpsertStore {
             file,
             uploadFn: uploadStaffRegistrationCertificate,
             setState: (s: DataState<void>) => this.registrationCertificateUploadState = s,
-            loadingText: this.t('certificate_upload_loading', { ns: staffManagementNamespace }),
-            successText: this.t('certificate_upload_success', { ns: staffManagementNamespace }),
+            loadingText: this.t('cert_upload_loading_msg', { ns: staffManagementNamespace }),
+            successText: this.t('cert_upload_success_msg', { ns: staffManagementNamespace }),
             errorLogPrefix: "Registration certificate upload failed",
         });
     }
@@ -181,8 +181,8 @@ export class StaffUpsertStore {
             file,
             uploadFn: uploadStaffDigitalSignature,
             setState: (s: DataState<void>) => this.digitalSignatureUploadState = s,
-            loadingText: this.t('digital_signature_upload_loading', { ns: staffManagementNamespace }),
-            successText: this.t('digital_signature_upload_success', { ns: staffManagementNamespace }),
+            loadingText: this.t('sign_upload_loading_msg', { ns: staffManagementNamespace }),
+            successText: this.t('sign_upload_success_msg', { ns: staffManagementNamespace }),
             errorLogPrefix: "Digital signature upload failed",
         });
     }

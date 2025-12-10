@@ -36,4 +36,15 @@ export class ApptPatientInfo {
             email: json.email,
         });
     }
+
+    toJson(): JsonObject {
+        return {
+            patientId: this.patientId,
+            hospitalNo: this.hospitalNo,
+            name: this.name,
+            profilePictureUrl: this.profilePictureUrl,
+            phone: this.phone,
+            email: this.email,
+        };
+    }
 }

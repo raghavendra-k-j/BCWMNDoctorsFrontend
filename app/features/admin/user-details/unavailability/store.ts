@@ -1,4 +1,4 @@
-import { AppError } from "@/core/error/app-error";
+import { AppError } from "@/core/error/app-error"; 
 import { logger } from "@/core/utils/logger";
 import { QueryDoctorUnavailabilityNewReq, QueryDoctorUnavailabilityNewRes } from "@/domain/availability/models/query-doctor-unavailability-new-models";
 import { deleteDoctorUnavailabilityNew, queryDoctorUnavailabilitiesNew } from "@/domain/availability/services/doctor-unavailability-new-service";
@@ -9,11 +9,16 @@ import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 
 type DoctorUnavailabilityStoreParams = {
-    userId: StaffId;
+    staffId: StaffId
+};
+
+type DeletingItem = {
+    id: number;
+    batchId: number;
 };
 
 export class DoctorUnavailabilityStore {
-    userId: StaffId;
+    staffId: StaffId;
     searchQuery: string = '';
     currentPage: number = 1;
     pageSize: number = 10;
@@ -23,13 +28,13 @@ export class DoctorUnavailabilityStore {
     unavailabilityId: number | null = null;
 
     isDeleteConfirmationOpen: boolean = false;
-    deletingUnavailabilityId: number | null = null;
+    deletingItem: DeletingItem | null = null;  // Changed to store both id and batchId
     isDeleteInProgress: boolean = false;
 
     private debouncedLoadList: () => void;
 
-    constructor({ userId: doctorId }: DoctorUnavailabilityStoreParams) {
-        this.userId = doctorId;
+    constructor({ staffId }: DoctorUnavailabilityStoreParams) {
+        this.staffId = staffId;
         makeObservable(this, {
             searchQuery: observable,
             currentPage: observable,
@@ -44,9 +49,8 @@ export class DoctorUnavailabilityStore {
             openUpsertDrawer: action,
             closeUpsertDrawer: action,
 
-
             isDeleteConfirmationOpen: observable,
-            deletingUnavailabilityId: observable,
+            deletingItem: observable,
             isDeleteInProgress: observable,
             openDeleteConfirmation: action,
             closeDeleteConfirmation: action,
@@ -60,6 +64,11 @@ export class DoctorUnavailabilityStore {
 
     get items() {
         return this.res.items;
+    }
+
+    // For backward compatibility with the component
+    get deletingUnavailabilityId(): number | null {
+        return this.deletingItem?.id ?? null;
     }
 
     changeSearchQuery(query: string) {
@@ -85,12 +94,15 @@ export class DoctorUnavailabilityStore {
                 this.unavailabilityListState = DataState.loading();
             });
             const req = new QueryDoctorUnavailabilityNewReq({
-                userId: this.userId,
+                userId: this.staffId,
                 page: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
             });
-            const res = (await queryDoctorUnavailabilitiesNew(req)).getOrThrow();
+            const res = (await queryDoctorUnavailabilitiesNew({ 
+                doctorId: String(this.staffId), 
+                ...req 
+            })).getOrThrow();
             runInAction(() => {
                 this.unavailabilityListState = DataState.data(res);
             });
@@ -108,18 +120,18 @@ export class DoctorUnavailabilityStore {
         this.openUpsertDrawer(id);
     }
 
-    onClickDelete(id: number) {
-        this.openDeleteConfirmation(id);
+    onClickDelete(id: number, batchId: number) {
+        this.openDeleteConfirmation(id, batchId);
     }
 
-    openDeleteConfirmation(id: number) {
-        this.deletingUnavailabilityId = id;
+    openDeleteConfirmation(id: number, batchId: number) {
+        this.deletingItem = { id, batchId };
         this.isDeleteConfirmationOpen = true;
     }
 
     closeDeleteConfirmation() {
         this.isDeleteConfirmationOpen = false;
-        this.deletingUnavailabilityId = null;
+        this.deletingItem = null;
     }
 
     openUpsertDrawer(id: number | null = null) {
@@ -133,14 +145,23 @@ export class DoctorUnavailabilityStore {
     }
 
     async deleteUnavailability(id: number) {
+        if (!this.deletingItem) {
+            logger.error("Attempted to delete without deletingItem set");
+            return;
+        }
+
         try {
             runInAction(() => {
                 this.isDeleteInProgress = true;
             });
-            await deleteDoctorUnavailabilityNew(id);
+            
+            await deleteDoctorUnavailabilityNew(
+                String(this.staffId), 
+                this.deletingItem.batchId
+            );
+            
             toast.success("Unavailability deleted successfully");
             this.closeDeleteConfirmation();
-            // Reload the list after successful deletion
             await this.loadUnavailabilityList();
         }
         catch (error) {
@@ -156,5 +177,4 @@ export class DoctorUnavailabilityStore {
             });
         }
     }
-
 }

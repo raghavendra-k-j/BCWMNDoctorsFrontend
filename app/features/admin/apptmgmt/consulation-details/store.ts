@@ -1,10 +1,9 @@
 import { AppError } from "@/core/error/app-error";
-import type { ConsultationSpecialty } from "@/domain/appt/models/consultation-specialty";
-import { getConsulationTypes } from "@/domain/appt/services/apptmgmt-service";
-import type { DoctorFeeListItem } from "@/domain/usermgmt/models/doctor-fee-list-item";
-import { listDoctorFees } from "@/domain/usermgmt/services/staffs-service";
-import { buildConsultationReasonValidator, buildConsultationSymptomsValidator } from "@/domain/validation/appointment-validations";
 import { required } from "@/core/validation/common";
+import type { ApptType } from "@/domain/common/models/appt-type";
+import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import { getApptTypes, getClinicalCategories } from "@/domain/common/services/shared-medical-data-service";
+import { buildConsultationSymptomsValidator } from "@/domain/validation/appointment-validations";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -31,17 +30,17 @@ export class ConsultationDetailsStore {
     parentStore: CreateApptStore;
 
     // Initial Data
-    specialities: ConsultationSpecialty[] = [];
-    doctorFeeList: DoctorFeeListItem[] = [];
+    apptTypes: ApptType[] = [];
+    clinicalCategories: ClinicalCategory[] = [];
     initDataState: DataState<undefined> = DataState.init();
 
     // Form Fields
     form = new FieldsController();
-    speciality!: FieldState<ConsultationSpecialty | null>;
-    feeType!: FieldState<DoctorFeeListItem | null>;
-    customFeeAmount!: FieldState<string>;
+    apptType!: FieldState<ApptType | null>;
+    clinicalCategory!: FieldState<ClinicalCategory | null>;
     reason!: FieldState<string>;
     symptoms!: FieldState<string>;
+    fee!: FieldState<string>;
 
     constructor({ parentStore }: { parentStore: CreateApptStore }) {
         this.parentStore = parentStore;
@@ -50,40 +49,28 @@ export class ConsultationDetailsStore {
         });
 
         // Initialize form fields
-        this.speciality = this.form.field<ConsultationSpecialty | null>("speciality", null, {
+        this.apptType = this.form.field<ApptType | null>("apptType", null, {
             validator: required("Consultation type is required"),
         });
-        this.feeType = this.form.field<DoctorFeeListItem | null>("feeType", null, {
-            validator: required("Fee category is required"),
-        });
-        this.customFeeAmount = this.form.field<string>("customFeeAmount", "", {
-            validator: (value: string) => {
-                if (!this.feeType.value?.isCustom) return null;
-                const num = parseFloat(value);
-                if (isNaN(num)) return "Fee amount must be a valid number";
-                if (num <= 0) return "Fee amount must be greater than 0";
-                return null;
-            },
+        this.clinicalCategory = this.form.field<ClinicalCategory | null>("clinicalCategory", null, {
+            validator: required("Clinical category is required"),
         });
         this.reason = this.form.field<string>("reason", '', {
-            validator: buildConsultationReasonValidator(),
+            validator: required("Reason is required"),
         });
         this.symptoms = this.form.field<string>("symptoms", '', {
             validator: buildConsultationSymptomsValidator({ required: false }),
         });
+        this.fee = this.form.field<string>("fee", '', {
+            validator: (value: string) => {
+                if (!value || value.trim() === '') return null;
+                const num = parseFloat(value);
+                if (isNaN(num)) return "Fee must be a valid number";
+                if (num < 0) return "Fee cannot be negative";
+                return null;
+            },
+        });
     }
-
-    // region Update Field Values
-    updateSpeciality(value: string): void {
-        const selected = this.specialities.find(s => s.value === value) || null;
-        this.speciality.set(selected);
-    }
-
-    updateFeeType(value: string): void {
-        const selected = this.doctorFeeList.find(fee => String(fee.feeId) === value) || null;
-        this.feeType.set(selected);
-    }
-    // endregion
 
     //region Loading Initial Data
     async loadInitData() {
@@ -91,11 +78,10 @@ export class ConsultationDetailsStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            const doctorId = this.parentStore.slotSelectionStore.selectedSlot?.doctor.doctorId;
-            const specialities = (await getConsulationTypes()).getOrThrow();
-            const doctorFeeList = (await listDoctorFees(doctorId!)).getOrThrow();
-            this.specialities = specialities;
-            this.doctorFeeList = doctorFeeList;
+            const apptTypes = (await getApptTypes()).getOrThrow();
+            const clinicalCategories = (await getClinicalCategories()).getOrThrow();
+            this.apptTypes = apptTypes;
+            this.clinicalCategories = clinicalCategories;
             runInAction(() => {
                 this.initDataState = DataState.data(undefined);
             });

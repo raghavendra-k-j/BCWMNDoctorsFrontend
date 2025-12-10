@@ -1,6 +1,6 @@
 import { AppError } from "@/core/error/app-error";
 import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
-import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/upsert-facility-unavailability-models";
+import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/facility-holiday-upsert";
 import { upsertFacilityUnavailability } from "@/domain/availability/services/availability-service";
 import { getFacilityUnavailabilityById } from "@/domain/availability/services/availability-service";
 import type { TimeValue } from "@/domain/common/models/time-value";
@@ -11,6 +11,7 @@ import { InputValue } from "@/ui/utils/input-value";
 import { isSameLocalDay } from "@/ui/utils/date-compare";
 import { makeObservable, observable, runInAction, reaction } from "mobx";
 import { toast } from "@/ui/components/toast";
+import { logger } from "@/core/utils/logger";
 
 type UpsertFacilityUnavailabilityStoreParams = {
     id: number | null;
@@ -30,12 +31,12 @@ export class UpsertFacilityUnavailabilityStore {
     form = new FormController();
 
     reason = new InputValue<string>("");
-    startDate = new InputValue<Date | null>(null);
-    endDate = new InputValue<Date | null>(null);
+    fromDate = new InputValue<Date | null>(null);
+    toDate = new InputValue<Date | null>(null);
     isFullDate = true;
     startTime = new InputValue<TimeValue | null>(null);
     endTime = new InputValue<TimeValue | null>(null);
-    notes = new InputValue<string>("");
+    description = new InputValue<string>("");
 
     initialLoadState: DataState<undefined> = DataState.init();
     submissionState: DataState<number> = DataState.init();
@@ -58,8 +59,8 @@ export class UpsertFacilityUnavailabilityStore {
     }
 
     get isSameLocalDay(): boolean {
-        if (this.startDate.value === null || this.endDate.value === null) return false;
-        return isSameLocalDay(this.startDate.value, this.endDate.value);
+        if (this.fromDate.value === null || this.toDate.value === null) return false;
+        return isSameLocalDay(this.fromDate.value, this.toDate.value);
     }
 
     async loadInitialData() {
@@ -90,12 +91,12 @@ export class UpsertFacilityUnavailabilityStore {
     populateInitData() {
         if (this.facilityUnavailability) {
             this.reason.set(this.facilityUnavailability.reason);
-            this.startDate.set(this.facilityUnavailability.startDate);
-            this.endDate.set(this.facilityUnavailability.endDate);
+            this.fromDate.set(this.facilityUnavailability.startDate);
+            this.toDate.set(this.facilityUnavailability.endDate);
             this.isFullDate = this.facilityUnavailability.isFullDate;
             this.startTime.set(this.facilityUnavailability.startTime);
             this.endTime.set(this.facilityUnavailability.endTime);
-            this.notes.set(this.facilityUnavailability.notes || "");
+            this.description.set(this.facilityUnavailability.description || "");
         }
     }
 
@@ -104,14 +105,14 @@ export class UpsertFacilityUnavailabilityStore {
         this.form.register("reason", this.reason);
         this.reason.validator = (value) => validateReason(value);
 
-        this.form.register("startDate", this.startDate);
-        this.startDate.validator = (value) => validateStartDate(value, this.endDate.value);
+        this.form.register("fromDate", this.fromDate);
+        this.fromDate.validator = (value) => validateStartDate(value, this.toDate.value);
 
-        this.form.register("endDate", this.endDate);
-        this.endDate.validator = (value) => validateEndDate(value, this.startDate.value);
+        this.form.register("toDate", this.toDate);
+        this.toDate.validator = (value) => validateEndDate(value, this.fromDate.value);
 
-        this.form.register("notes", this.notes);
-        this.notes.validator = (value) => validateNotes(value);
+        this.form.register("description", this.description);
+        this.description.validator = (value) => validateNotes(value);
 
         // Time fields (conditionally visible based on isFullDate)
         this.form.register("startTime", this.startTime, {
@@ -160,23 +161,26 @@ export class UpsertFacilityUnavailabilityStore {
             return;
         }
         try {
+            logger.debug("Submitting facility unavailability form");
             this.submissionState = DataState.loading();
             const upsertRequest = new UpsertFacilityUnavailabilityReq({
-                id: this.id,
                 reason: this.reason.value,
-                startDate: this.startDate.value!,
-                endDate: this.endDate.value!,
+                fromDate: this.fromDate.value!,
+                toDate: this.toDate.value!,
                 isFullDate: this.isFullDate,
                 startTime: this.isFullDate ? null : this.startTime.value,
                 endTime: this.isFullDate ? null : this.endTime.value,
-                notes: this.notes.value || null
+                description: this.description.value || null
             });
+            logger.debug("Upsert request prepared", upsertRequest);
             const savedId = (await upsertFacilityUnavailability(upsertRequest)).getOrThrow();
+            logger.debug("Facility unavailability upserted successfully with ID:", savedId);
             this.submissionState = DataState.data(savedId);
             toast.success(`Saved successfully`);
             this.onSave(savedId);
         }
         catch (error) {
+            logger.error("Failed to submit facility unavailability form", error);
             const appError = AppError.fromAny(error);
             this.submissionState = DataState.error(appError);
             toast.error(appError.message, {

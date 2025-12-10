@@ -1,140 +1,246 @@
-import { makeAutoObservable, runInAction } from "mobx";
-import { AppError } from "@/core/error/app-error";
-import { logger } from "@/core/utils/logger";
-import type { Appointment } from "@/domain/patients/appointments/models/appointment_model";
-import {
-  getAllAppointments,
-  filterAppointments,
-} from "@/domain/patients/appointments/services/appointment_service";
+import { toAppError } from "@/core/error/app-error-factory";
+import type { DateRange } from "@/core/types/date-range";
+import type { ApptListItem, ApptListResponse } from "@/domain/patients/appointments/models/appointszod";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
+import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
+import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
+import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
+import { PatientAppointmentDetailsRoute, PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
+import { debounce } from "@/features/shared/utils/debounce";
+import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
+import type { NavigateFunction } from "react-router";
 
+//region Context and Hooks
+export const AppointmentContext = createContext<AppointmentStore | null>(null);
+
+export function useAppointmentStore() {
+  const context = useContext(AppointmentContext);
+  if (!context) {
+    throw new Error("useAppointmentStore must be used within an AppointmentContext.Provider");
+  }
+  return context;
+}
+//endregion
+
+//region Types
+export type AppointmentStoreProps = {
+  t: TFunction;
+  navigate: NavigateFunction;
+  patientId: string;
+};
+//endregion
+
+//region Store
 export class AppointmentStore {
-  appointments: Appointment[] = [];
-  filteredAppointments: Appointment[] = [];
+  t: TFunction;
+  navigate: NavigateFunction;
+  patientId: string;
+
+  // Search and Pagination
+  searchQuery: string = "";
+  currentPage: number = DEFAULT_PAGE_NUMBER;
+  pageSize: number = DEFAULT_PAGE_SIZE;
+  private debounceLoadAppts: () => void;
 
   // Filters
-  searchText = "";
-  statusFilter: string[] = [];
-  paymentFilter: string[] = [];
-  fromDate: Date | null = null;
-  toDate: Date | null = null;
+  apptStatusFilter: ApptStatus[] = [];
+  apptStatusFilterValues: string[] = [];
+  paymentStatusFilter: ApptPaymentStatus[] = [];
+  paymentStatusFilterValues: string[] = [];
+  dateRangeFilter: DateRange | null = null;
 
-  currentPage = 1;
-  entriesPerPage = 5;
+  // List State
+  apptsListState: DataState<ApptListResponse> = DataState.init();
 
-  // Data state for loading / error / success
-  appointmentsState = DataState.init<Appointment[]>();
+  constructor({ t, navigate, patientId }: AppointmentStoreProps) {
+    this.t = t;
+    this.navigate = navigate;
+    this.patientId = patientId;
 
-  constructor() {
-    makeAutoObservable(this);
-  }
+    makeObservable(this, {
+      // Search and Pagination
+      searchQuery: observable,
+      currentPage: observable,
+      pageSize: observable,
+      changeSearchQuery: action,
+      changePageNumber: action,
+      changePageSize: action,
 
-  async loadAppointments() {
-    runInAction(() => {
-      this.appointmentsState = DataState.loading();
+      // Filters
+      apptStatusFilter: observable.shallow,
+      apptStatusFilterValues: observable.shallow,
+      paymentStatusFilter: observable.shallow,
+      paymentStatusFilterValues: observable.shallow,
+      dateRangeFilter: observable.ref,
+      hasSearchOrFilters: computed,
+      
+      // New batch update methods
+      updateFiltersWithoutLoad: action,
+      applyFilters: action,
+
+      // List State
+      apptsListState: observable.ref,
+      apptListStateValue: computed,
     });
 
-    try {
-      const data = await getAllAppointments();
+    this.debounceLoadAppts = debounce({ callback: () => this.loadAppointments() });
+  }
 
-      runInAction(() => {
-        this.appointments = data;
-        this.filteredAppointments = data;
-        this.currentPage = 1;
-        this.appointmentsState = DataState.data(data);
-      });
+  //region Search and Pagination
+  changeSearchQuery(searchQuery: string) {
+    this.searchQuery = searchQuery;
+    this.currentPage = DEFAULT_PAGE_NUMBER;
+    this.debounceLoadAppts();
+  }
 
-      logger.info("Appointments loaded successfully", { count: data.length });
-    } catch (error) {
-      const appError = AppError.fromAny(error);
-      logger.error("Failed to load appointments", error);
-      runInAction(() => {
-        this.appointmentsState = DataState.error(appError);
-      });
+  changePageNumber(pageNumber: number) {
+    this.currentPage = pageNumber;
+    this.loadAppointments();
+  }
+
+  changePageSize(pageSize: number) {
+    this.pageSize = pageSize;
+    this.currentPage = DEFAULT_PAGE_NUMBER;
+    this.loadAppointments();
+  }
+  //endregion
+
+  //region Batch Filter Updates
+  updateFiltersWithoutLoad(updates: {
+    searchQuery?: string;
+    apptStatusFilterValues?: string[];
+    paymentStatusFilterValues?: string[];
+    dateRangeFilter?: DateRange | null;
+  }) {
+    if (updates.searchQuery !== undefined) {
+      this.searchQuery = updates.searchQuery;
+    }
+    
+    if (updates.apptStatusFilterValues !== undefined) {
+      this.apptStatusFilterValues = updates.apptStatusFilterValues;
+      this.apptStatusFilter = updates.apptStatusFilterValues.map(v => 
+        ApptStatus.requireFromValue(v)
+      );
+    }
+
+    if (updates.paymentStatusFilterValues !== undefined) {
+      this.paymentStatusFilterValues = updates.paymentStatusFilterValues;
+      this.paymentStatusFilter = updates.paymentStatusFilterValues.map(v => 
+        ApptPaymentStatus.requireFromValue(v)
+      );
+    }
+
+    if (updates.dateRangeFilter !== undefined) {
+      this.dateRangeFilter = updates.dateRangeFilter;
     }
   }
 
   applyFilters() {
-    try {
-      const filtered = filterAppointments(this.appointments, {
-        searchText: this.searchText,
-        status: this.statusFilter,
-        paymentStatus: this.paymentFilter,
-        fromDate: this.fromDate,
-        toDate: this.toDate,
-      });
-
-      runInAction(() => {
-        this.filteredAppointments = filtered;
-        this.currentPage = 1;
-      });
-
-      logger.info("Filters applied to appointments", {
-        searchText: this.searchText,
-        statusFilter: this.statusFilter,
-        paymentFilter: this.paymentFilter,
-        fromDate: this.fromDate,
-        toDate: this.toDate,
-        filteredCount: filtered.length,
-      });
-    } catch (error) {
-      const appError = AppError.fromAny(error);
-      logger.error("Failed to apply filters on appointments", error);
-      runInAction(() => {
-        this.appointmentsState = DataState.error(appError);
-      });
-    }
+    this.currentPage = DEFAULT_PAGE_NUMBER;
+    this.loadAppointments();
   }
+  //endregion
 
-  clearFilters() {
-    runInAction(() => {
-      this.searchText = "";
-      this.statusFilter = [];
-      this.paymentFilter = [];
-      this.fromDate = null;
-      this.toDate = null;
+  //region Old individual filter methods (deprecated but kept for compatibility)
+  // Consider removing these or making them use the batch update
+  changeApptStatusFilter(statusValues: string[]) {
+    this.updateFiltersWithoutLoad({
+      apptStatusFilterValues: statusValues
     });
-
-    logger.info("Appointment filters cleared");
     this.applyFilters();
   }
 
-  setFromDate(date: Date | null) {
-    this.fromDate = date;
+  changePaymentStatusFilter(statusValues: string[]) {
+    this.updateFiltersWithoutLoad({
+      paymentStatusFilterValues: statusValues
+    });
+    this.applyFilters();
   }
 
-  setToDate(date: Date | null) {
-    this.toDate = date;
+  changeDateRangeFilter(dateRange: DateRange | null) {
+    this.updateFiltersWithoutLoad({
+      dateRangeFilter: dateRange
+    });
+    this.applyFilters();
   }
 
-  changePage(page: number) {
-    this.currentPage = page;
-    logger.debug("Appointment page changed", { currentPage: page });
+  clearAllFilters() {
+    this.updateFiltersWithoutLoad({
+      searchQuery: "",
+      apptStatusFilterValues: [],
+      paymentStatusFilterValues: [],
+      dateRangeFilter: null,
+    });
+    this.applyFilters();
+  }
+  //endregion
+
+  get apptListStateValue() {
+    return this.apptsListState.value!;
   }
 
-  changeEntriesPerPage(size: number) {
-    this.entriesPerPage = size;
-    this.currentPage = 1;
-    logger.debug("Entries per page updated", { entriesPerPage: size });
+  get hasSearchOrFilters() {
+    if (this.searchQuery) return true;
+    if (this.apptStatusFilter.length > 0) return true;
+    if (this.paymentStatusFilter.length > 0) return true;
+    if (this.dateRangeFilter) return true;
+    return false;
   }
 
-  get totalPages() {
-    return Math.ceil(this.filteredAppointments.length / this.entriesPerPage);
+  async loadAppointments() {
+    try {
+      runInAction(() => {
+        this.apptsListState = DataState.loading();
+      });
+
+      const body: any = {
+        pageNumber: this.currentPage,
+        pageSize: this.pageSize,
+        patientId: this.patientId,
+      };
+
+      if (this.searchQuery) body.searchQuery = this.searchQuery;
+      if (this.apptStatusFilterValues.length) body.statuses = this.apptStatusFilterValues;
+      if (this.paymentStatusFilterValues.length) body.paymentStatuses = this.paymentStatusFilterValues;
+
+      if (this.dateRangeFilter) {
+        body.slotStartsAt = this.dateRangeFilter.startDate.toISOString();
+        const endDate = new Date(this.dateRangeFilter.endDate);
+        endDate.setHours(23, 59, 59, 999);
+        body.slotEndsAt = endDate.toISOString();
+      }
+
+      const res = await getAppointmentById(body);
+
+      runInAction(() => {
+        if (res.isData()) {
+          const data: ApptListResponse = res.getData();
+          this.apptsListState = DataState.data(data);
+        } else {
+          this.apptsListState = DataState.error(res.getError());
+        }
+      });
+    } catch (error) {
+      const appError = toAppError(error);
+      runInAction(() => {
+        this.apptsListState = DataState.error(appError);
+      });
+    }
+  }
+  //endregion
+
+  //region Navigation
+  navigateToAppointmentDetails(apptId: string) {
+    this.navigate(replaceRouteParams(PatientAppointmentDetailsRoute, { apptId }));
   }
 
-  get currentAppointments() {
-    const start = (this.currentPage - 1) * this.entriesPerPage;
-    const end = this.currentPage * this.entriesPerPage;
-    return this.filteredAppointments.slice(start, end);
+  navigateToPatientUploadReportsRoute(apptId: string) {
+    this.navigate(replaceRouteParams(PatientUploadReportsRoute, { id: apptId }));
   }
-
-  get hasActiveFilters() {
-    return (
-      this.searchText ||
-      this.statusFilter.length > 0 ||
-      this.paymentFilter.length > 0 ||
-      this.fromDate ||
-      this.toDate
-    );
-  }
+  //endregion
 }
+//endregion

@@ -1,0 +1,295 @@
+import { Avatar } from "@/ui/components/avatar";
+import { cn } from "@/ui/utils/cn";
+import { MessageSquare, RefreshCw, Send } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useEffect, useRef, useState } from "react";
+import { MeetingButton } from "../components/button";
+import { CHAT_MESSAGE_MAX_LENGTH } from "../constants";
+import type { MeetingChatMessage } from "../core/modals";
+import { OpenedCallPanel } from "./models";
+import {
+    CallRoomPanel,
+    CallRoomPanelBody,
+    CallRoomPanelCloseButton,
+    CallRoomPanelHeader,
+    CallRoomPanelHeaderTitle,
+} from "./panel";
+import { useCallRoomStore } from "./store";
+
+/**
+ * ChatPanel provides text messaging functionality for the meeting.
+ *
+ * Features:
+ * - Real-time message sending and receiving
+ * - Auto-scrolling to latest messages
+ * - Character limit validation (500 chars)
+ * - Message timestamp formatting
+ * - Manual refresh option for syncing messages
+ * - Enter to send, Shift+Enter for new line
+ */
+export function ChatPanel() {
+    const callRoomStore = useCallRoomStore();
+    const { t } = callRoomStore;
+    const [messageInput, setMessageInput] = useState("");
+    const [isSending, setIsSending] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
+    const messagesLengthRef = useRef(0);
+
+    // Auto-scroll to bottom when new messages arrive
+    useEffect(() => {
+        if (callRoomStore.messages.length > messagesLengthRef.current) {
+            messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            messagesLengthRef.current = callRoomStore.messages.length;
+        }
+    }, [callRoomStore.messages.length]);
+
+    const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    const handleSendMessage = async () => {
+        const trimmedMessage = messageInput.trim();
+        if (!trimmedMessage || isSending || trimmedMessage.length > CHAT_MESSAGE_MAX_LENGTH) return;
+
+        try {
+            setIsSending(true);
+            await callRoomStore.meetingClient.sendMessage(trimmedMessage);
+            setMessageInput("");
+            // Sync messages after sending to get the latest
+            await callRoomStore.syncMessages();
+            scrollToBottom();
+        } catch (error) {
+            console.error("Failed to send message:", error);
+        } finally {
+            setIsSending(false);
+        }
+    };
+
+    const handleRefreshMessages = async () => {
+        if (isRefreshing) return;
+        try {
+            setIsRefreshing(true);
+            await callRoomStore.syncMessages();
+            scrollToBottom();
+        } catch (error) {
+            console.error("Failed to refresh messages:", error);
+        } finally {
+            setIsRefreshing(false);
+        }
+    };
+
+    return (
+        <CallRoomPanel>
+            {/* Header */}
+            <CallRoomPanelHeader>
+                <Observer>
+                    {() => (
+                        <CallRoomPanelHeaderTitle>
+                            {t("chat.title")}
+                        </CallRoomPanelHeaderTitle>
+                    )}
+                </Observer>
+                <div className="flex items-center gap-2">
+                    <MeetingButton
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={handleRefreshMessages}
+                        disabled={isRefreshing}
+                        className="rounded-(--meeting-icon-radius)"
+                        aria-label={t("chat.actions.refresh")}
+                    >
+                        <RefreshCw className={cn(
+                            "size-4",
+                            isRefreshing && "animate-spin"
+                        )} />
+                    </MeetingButton>
+                    <CallRoomPanelCloseButton
+                        onClose={() => callRoomStore.togglePanel(OpenedCallPanel.CHAT)}
+                    />
+                </div>
+            </CallRoomPanelHeader>
+
+            {/* Messages List */}
+            <CallRoomPanelBody className="flex flex-col gap-4 p-4">
+                <Observer>
+                    {() => (
+                        <>
+                            {callRoomStore.messages.length === 0 ? (
+                                <EmptyMessages t={t} />
+                            ) : (
+                                <>
+                                    {callRoomStore.messages.map((msg, index) => (
+                                        <ChatMessage
+                                            key={msg.id || index}
+                                            message={msg}
+                                            isCurrentUser={msg.sender.userId === callRoomStore.currentParticipantId}
+                                        />
+                                    ))}
+                                </>
+                            )}
+                            <div ref={messagesEndRef} />
+                        </>
+                    )}
+                </Observer>
+            </CallRoomPanelBody>
+
+            {/* Message Input */}
+            <div className="p-4 shrink-0 border-t border-(--meeting-panel-border-default) bg-(--meeting-panel-bg)">
+                <div className={cn(
+                    `flex flex-col gap-2 relative
+                    bg-(--meeting-panel-surface-bg)
+                    rounded-(--meeting-radius-md)
+                    p-3
+                    focus-within:ring-2 focus-within:ring-primary-500/50 transition-all duration-200`
+                )}>
+                    <div className="flex items-end gap-2">
+                        <textarea
+                            value={messageInput}
+                            onChange={(e) => {
+                                if (e.target.value.length <= CHAT_MESSAGE_MAX_LENGTH) {
+                                    setMessageInput(e.target.value);
+                                }
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" && !e.shiftKey) {
+                                    e.preventDefault();
+                                    handleSendMessage();
+                                }
+                            }}
+                            placeholder={t("chat.input.placeholder")}
+                            disabled={isSending}
+                            className={cn(
+                                `flex-1 bg-transparent outline-none resize-none
+                                text-sm text-(--meeting-panel-text-default)
+                                placeholder:text-(--meeting-panel-text-secondary)
+                                disabled:opacity-50
+                                min-h-[40px] max-h-[120px] py-1
+                                meeting-scrollbar`
+                            )}
+                            rows={2}
+                            autoComplete="off"
+                        />
+                        <button
+                            onClick={handleSendMessage}
+                            disabled={!messageInput.trim() || isSending || messageInput.length > CHAT_MESSAGE_MAX_LENGTH}
+                            className={cn(
+                                `size-8 flex items-center justify-center rounded-lg shrink-0
+                                bg-primary-500 hover:bg-primary-600
+                                text-white
+                                transition-all duration-200 cursor-pointer
+                                disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-primary-500/20 disabled:text-(--meeting-panel-text-secondary)`
+                            )}
+                            aria-label={t("chat.input.send")}
+                        >
+                            <Send className="size-4" />
+                        </button>
+                    </div>
+                </div>
+                {messageInput.length > 0 && (
+                    <div className={cn(
+                        `text-[10px] text-right mt-1.5 px-1`,
+                        messageInput.length >= CHAT_MESSAGE_MAX_LENGTH ? "text-red-400" : "text-(--meeting-panel-text-secondary)"
+                    )}>
+                        {messageInput.length} / {CHAT_MESSAGE_MAX_LENGTH}
+                    </div>
+                )}
+            </div>
+        </CallRoomPanel>
+    );
+}
+
+function ChatMessage({
+    message,
+    isCurrentUser
+}: {
+    message: MeetingChatMessage;
+    isCurrentUser: boolean;
+}) {
+    const formattedTime = formatTimestamp(message.timestamp);
+
+    return (
+        <div className={cn(
+            `flex items-end gap-2.5 mb-2`,
+            isCurrentUser && "flex-row-reverse"
+        )}>
+            {/* Avatar */}
+            <Avatar
+                id={message.sender.userId.toString()}
+                name={message.sender.name}
+                sizeClass="size-8"
+                textSizeClass="text-[10px]"
+                imageUrl={null}
+                className="rounded-full shrink-0 shadow-sm"
+            />
+
+            {/* Message Content */}
+            <div className={cn(
+                `flex flex-col max-w-[75%]`,
+                isCurrentUser && "items-end"
+            )}>
+                {/* Sender Name (Only for others) */}
+                {!isCurrentUser && (
+                    <span className="text-[11px] font-medium text-(--meeting-panel-text-secondary) ml-1 mb-1 block">
+                        {message.sender.name}
+                    </span>
+                )}
+
+                {/* Message Bubble */}
+                <div className={cn(
+                    `relative px-3.5 py-2 text-sm leading-relaxed shadow-sm break-words`,
+                    isCurrentUser
+                        ? "bg-primary-500/20 text-primary-200 rounded-2xl rounded-br-sm"
+                        : "bg-(--meeting-surface-hover) text-(--meeting-text-default) rounded-2xl rounded-bl-sm"
+                )}>
+                    {message.message}
+
+                    {/* Time */}
+                    <div className={cn(
+                        `text-[10px] mt-1 text-right w-full select-none opacity-70`,
+                        isCurrentUser ? "text-primary-200" : "text-(--meeting-text-tertiary)"
+                    )}>
+                        {formattedTime}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function EmptyMessages({ t }: { t: (key: string) => string }) {
+    return (
+        <div className="flex-1 flex flex-col items-center justify-center py-10 opacity-70">
+            <div className={cn(
+                `size-16 rounded-2xl mb-4
+                bg-(--meeting-panel-surface-bg) border border-(--meeting-panel-border-default)
+                flex items-center justify-center`
+            )}>
+                <MessageSquare className="size-6 text-(--meeting-panel-text-secondary)" />
+            </div>
+            <p className="text-sm font-medium text-(--meeting-panel-text-default) text-center">
+                {t("chat.empty.title")}
+            </p>
+            <p className="text-xs text-(--meeting-panel-text-secondary) text-center mt-1">
+                {t("chat.empty.hint")}
+            </p>
+        </div>
+    );
+}
+
+function formatTimestamp(timestamp: number): string {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const isToday = date.toDateString() === now.toDateString();
+
+    if (isToday) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    return date.toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}

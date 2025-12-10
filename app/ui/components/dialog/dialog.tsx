@@ -4,6 +4,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import * as React from "react"
 
 import { cn } from "@/ui/utils/cn"
+import { usePortalContainer } from "@/ui/components/portal-provider"
 
 function Dialog({
   ...props
@@ -20,7 +21,8 @@ function DialogTrigger({
 function DialogPortal({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+  const container = usePortalContainer()
+  return <DialogPrimitive.Portal data-slot="dialog-portal" container={container} {...props} />
 }
 
 function DialogClose({
@@ -48,12 +50,14 @@ function DialogOverlay({
 function DialogContent({
   className,
   children,
+  overlayClassName,
+  wrapperClassName,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content>) {
+}: React.ComponentProps<typeof DialogPrimitive.Content> & { overlayClassName?: string, wrapperClassName?: string }) {
   return (
     <DialogPortal data-slot="dialog-portal">
-      <DialogOverlay />
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <DialogOverlay className={overlayClassName} />
+      <div className={cn("fixed inset-0 z-50 flex items-center justify-center p-4", wrapperClassName)}>
         <DialogPrimitive.Content
           data-slot="dialog-content"
           className={cn(
@@ -130,3 +134,4 @@ function DialogDescription({
 export {
   Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger
 }
+
