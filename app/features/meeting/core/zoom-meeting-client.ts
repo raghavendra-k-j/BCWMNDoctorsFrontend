@@ -1,5 +1,6 @@
 import { logger } from "@/core/utils/logger";
 import ZoomVideo, { type ChatMessage, type Participant, type ParticipantPropertiesPayload, type VideoClient, type VideoPlayer, type VideoQuality } from "@zoom/videosdk";
+import { isMobileCameraDeviceId } from "./media-devices";
 import { ConnectionState, type IMeetingClient, type MeetingClientEventPayload } from "./meeting-client";
 import { mapMeetingChatMessage, mapMeetingParticipant, mapMeetingParticipantPayload } from "./meeting-client-helper";
 import {
@@ -244,7 +245,12 @@ export class ZoomMeetingClient implements IMeetingClient {
 
     //#region Device Switching
     async switchCamera(deviceId: string): Promise<void> {
-        logger.debug(`Switching camera to device ${deviceId} via ZoomMeetingClient`);
+        const isMobileCamera = isMobileCameraDeviceId(deviceId);
+        if (isMobileCamera) {
+            logger.debug(`Switching to mobile camera with facingMode: ${deviceId} via ZoomMeetingClient`);
+        } else {
+            logger.debug(`Switching camera to device ${deviceId} via ZoomMeetingClient`);
+        }
         await this.mediaStream.switchCamera(deviceId);
     }
 
