@@ -1,6 +1,7 @@
 import { useSessionStore } from "@/features/session/context";
 import { Permissions } from "@/domain/auth/models/permissions";
 import {
+    adminAppointmentscalendarRoute,
     adminAppointmentsListRoute,
     adminDoctorListRoute,
     adminHomeRoute,
@@ -46,14 +47,17 @@ import {
     NavSubMenu
 } from "./menu-components";
 
+
 export function AdminMenuList() {
     const store = useSessionStore();
     const user = store.adminUser;
     const sessionRole = user.sessionRole;
     const { t } = useTranslation("admin");
 
+
     return <PermissionBasedMenu sessionRole={sessionRole} t={t} />;
 }
+
 
 function NotificationSettingsSubMenu({
     t,
@@ -64,12 +68,15 @@ function NotificationSettingsSubMenu({
 }) {
     const [isExpanded, setIsExpanded] = useState(false);
 
+
     const hasNotificationPermissions =
         sessionRole.hasPermission(Permissions.EMAIL_CONFIG_VIEW) ||
         sessionRole.hasPermission(Permissions.SMS_CONFIG_VIEW) ||
         sessionRole.hasPermission(Permissions.WHATSAPP_CONFIG_VIEW);
 
+
     if (!hasNotificationPermissions) return null;
+
 
     return (
         <NavSubMenu
@@ -90,14 +97,18 @@ function NotificationSettingsSubMenu({
     );
 }
 
+
 function SMSSubMenu({ t, sessionRole }: { t: TFunction; sessionRole: any }) {
     const [isExpanded, setIsExpanded] = useState(false);
+
 
     const hasSMSPermissions =
         sessionRole.hasPermission(Permissions.SMS_CONFIG_VIEW) ||
         sessionRole.hasPermission(Permissions.SMS_TEMPLATE_VIEW);
 
+
     if (!hasSMSPermissions) return null;
+
 
     return (
         <NavSubMenu
@@ -124,14 +135,18 @@ function SMSSubMenu({ t, sessionRole }: { t: TFunction; sessionRole: any }) {
     );
 }
 
+
 function EmailSubMenu({ t, sessionRole }: { t: TFunction; sessionRole: any }) {
     const [isExpanded, setIsExpanded] = useState(false);
+
 
     const hasEmailPermissions =
         sessionRole.hasPermission(Permissions.EMAIL_CONFIG_VIEW) ||
         sessionRole.hasPermission(Permissions.EMAIL_TEMPLATE_VIEW);
 
+
     if (!hasEmailPermissions) return null;
+
 
     return (
         <NavSubMenu
@@ -158,6 +173,7 @@ function EmailSubMenu({ t, sessionRole }: { t: TFunction; sessionRole: any }) {
     );
 }
 
+
 function WhatsAppSubMenu({
     t,
     sessionRole
@@ -167,11 +183,14 @@ function WhatsAppSubMenu({
 }) {
     const [isExpanded, setIsExpanded] = useState(false);
 
+
     const hasWhatsAppPermissions =
         sessionRole.hasPermission(Permissions.WHATSAPP_CONFIG_VIEW) ||
         sessionRole.hasPermission(Permissions.WHATSAPP_TEMPLATE_VIEW);
 
+
     if (!hasWhatsAppPermissions) return null;
+
 
     return (
         <NavSubMenu
@@ -198,6 +217,7 @@ function WhatsAppSubMenu({
     );
 }
 
+
 function PermissionBasedMenu({
     sessionRole,
     t
@@ -209,6 +229,7 @@ function PermissionBasedMenu({
         <MenuContainer>
             {/* Home */}
             <NavLinkItem to={adminHomeRoute} label={t("menu_home")} icon={Home} />
+
 
             {/* Appointments */}
             {sessionRole.hasPermission(Permissions.ONLINE_APPOINTMENTS_VIEW) && (
@@ -230,9 +251,15 @@ function PermissionBasedMenu({
                             label={t("menu_all_appointments")}
                             icon={Calendar}
                         />
+                        <NavLinkItem
+                            to={adminAppointmentscalendarRoute}
+                            label={t("menu_calendar_view")}
+                            icon={Calendar}
+                        />
                     </NavSection>
                 </>
             )}
+
 
             {/* Patients */}
             {sessionRole.hasPermission(Permissions.PATIENT_VIEW) && (
@@ -254,6 +281,7 @@ function PermissionBasedMenu({
                     </NavSection>
                 </>
             )}
+
 
             {/* Staff */}
             {true && (
@@ -281,6 +309,7 @@ function PermissionBasedMenu({
                 </>
             )}
 
+
             {/* Administration */}
             {(sessionRole.hasPermission(Permissions.FACILITY_SETTINGS_VIEW) ||
                 sessionRole.hasPermission(Permissions.EMAIL_CONFIG_VIEW) ||
@@ -299,6 +328,7 @@ function PermissionBasedMenu({
                             />
                         )}
 
+
                         {sessionRole.hasPermission(
                             Permissions.FACILITY_SETTINGS_VIEW
                         ) && (
@@ -309,12 +339,14 @@ function PermissionBasedMenu({
                             />
                         )}
 
+
                         {/* App Config - NEW */}
                         <NavLinkItem
                             to={adminAppConfigRoute}
                             label={t("menu_app_config")}
                             icon={Settings}
                         />
+
 
                         <NotificationSettingsSubMenu
                             t={t}
