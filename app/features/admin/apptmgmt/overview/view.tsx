@@ -1,11 +1,15 @@
 import { formatFullName } from "@/core/utils/name";
+import { useInAppMeetingStore } from "@/features/meeting/in-app";
+import { joinMeetingURL } from "@/features/meeting/utils";
 import { useSessionStore } from "@/features/session/context";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
 import { PanelCard } from "@/features/shared/components/card/panel-card";
 import { Button } from "@/ui/components/button";
+import { ButtonGroup } from "@/ui/components/button-group";
+import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover";
 import { cn } from "@/ui/utils/cn";
-import { Copy, Video } from "lucide-react";
+import { ChevronDown, Copy, ExternalLink, Video } from "lucide-react";
 import { useRef } from "react";
 import { AppointmentSlotInfoCompact } from "../components/appointment-slot-info-compact";
 import { ConsultationDetailsPanel } from "../components/consultation-details-panel";
@@ -16,7 +20,6 @@ import { useApptDetailsStore } from "../details/context";
 import { copyPatientApptLink } from "../utils/copy-patient-link";
 import { AppointmentOverviewContext, useAppointmentOverviewStore } from "./context";
 import { AppointmentOverviewStore } from "./store";
-import { joinMeetingURL } from "@/features/meeting/utils";
 
 export default function AppointmentOverviewView() {
     const detailsStore = useApptDetailsStore();
@@ -127,17 +130,61 @@ function AppointmentDetails({ className }: { className?: string }) {
 function DoctorInfoTrailing() {
     const store = useAppointmentOverviewStore();
     const meetingDetails = store.details.meetingDetails;
+    const inAppMeetingStore = useInAppMeetingStore();
+
     if (!meetingDetails) {
         return null;
     }
+
+    const meetingUrl = joinMeetingURL(meetingDetails.doctorLink);
+
+    const handleJoinInNewTab = () => {
+        window.open(meetingUrl, "_blank");
+    };
+
+    const handleJoinInApp = () => {
+        inAppMeetingStore.joinMeeting({
+            meetingLink: meetingDetails.doctorLink
+        });
+    };
+
     return (
-        <Button
-            size={"sm"}
-            onClick={() => window.open(joinMeetingURL(meetingDetails.hostLink), "_blank")}
-        >
-            <Video className="size-4" />
-            Join Meeting
-        </Button>
+        <ButtonGroup>
+            {/* Main button - Join Meeting (opens in-app modal) */}
+            <Button
+                size="sm"
+                onClick={handleJoinInApp}
+            >
+                <Video className="size-4" />
+                Join Meeting
+            </Button>
+
+            {/* Dropdown trigger */}
+            <ActionPopover
+                trigger={
+                    <Button
+                        size="sm"
+                        className="px-2"
+                        aria-label="More join options"
+                    >
+                        <ChevronDown className="size-4" />
+                    </Button>
+                }
+                align="end"
+                side="bottom"
+            >
+                <ActionPopoverItem
+                    icon={ExternalLink}
+                    label="Join Meeting in New Tab"
+                    onClick={handleJoinInNewTab}
+                />
+                <ActionPopoverItem
+                    icon={Video}
+                    label="Join Meeting"
+                    onClick={handleJoinInApp}
+                />
+            </ActionPopover>
+        </ButtonGroup>
     );
 }
 
@@ -152,7 +199,7 @@ function PatientInfoTrailing() {
         <Button
             variant="outline"
             size={"sm"}
-            onClick={() => window.open(joinMeetingURL(meetingDetails.participantLink), "_blank")}
+            onClick={() => window.open(joinMeetingURL(meetingDetails.patientLink), "_blank")}
         >
             <Copy className="size-4" />
             Copy Patient's Link

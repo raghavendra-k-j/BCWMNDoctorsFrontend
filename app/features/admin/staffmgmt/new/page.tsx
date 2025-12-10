@@ -27,6 +27,7 @@ export default function AdminNewUserPage() {
             staffDetails: null,
             onSave: (staffDetails) => {
                 navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: staffDetails.staffId }));
+                navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: staffDetails.staffId }));
             },
             t,
         });

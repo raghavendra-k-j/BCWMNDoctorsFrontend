@@ -1,217 +1,185 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { MeetingDetails } from "@/domain/appt/models/meeting-details";
-import { getMeetingDetails } from "@/domain/appt/services/meeting-service";
+import { formatFullName } from "@/core/utils/name";
+import type { MeetingConfig } from "@/domain/appt/models/meeting-config";
+import { AttendeeRole, type MeetingDetails } from "@/domain/appt/models/meeting-details";
+import { getMeetingConfig, getMeetingDetails } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
-import { computed, makeObservable, observable, runInAction } from "mobx";
-import type { ActiveShareChangePayload, MeetingClient, MeetingUser, MeetingUserPropertiesPayload, PeerStateChangePayload } from "./client/meeting-client";
-import { MeetingMediaStore } from "./meeting-media-store";
-import { MeetingScreenShareStore } from "./meeting-screen-share-store";
-import { MeetingSessionStore } from "./meeting-session-store";
-import { MeetingTimerStore } from "./meeting-timer-store";
-import { CurrentMeetingState, MeetingOpendedPanel, type MeetingStartOptions } from "./types";
+import type { TFunction } from "i18next";
+import { makeObservable, observable, runInAction } from "mobx";
+import { MeetingViewMode, type LocalParticipant } from "./models";
 
-export type MeetingStoreProps = {
-    startOptions: MeetingStartOptions;
-    meetingClient: MeetingClient;
-};
+//#region Types
 
+export type MeetingStoreParams = {
+    meetingLink: string;
+    autoJoin: boolean;
+    viewMode: MeetingViewMode;
+    t: TFunction;
+}
+
+//#endregion
+
+/**
+ * MeetingStore manages the meeting state, including meeting details, configuration,
+ * and participant information. It handles data loading and provides role-based
+ * access to participant information.
+ */
 export class MeetingStore {
-    // Properties
-    startOptions: MeetingStartOptions;
 
-    meetingClient: MeetingClient;
-    isMeetingClientInitialized: boolean = false;
+    //#region Properties
 
+    // Public configuration
+    t: TFunction;
+    meetingLink: string;
+    viewMode: MeetingViewMode;
+    autoJoin: boolean;
 
-    mediaStore: MeetingMediaStore;
-    sessionStore: MeetingSessionStore;
-    screenShareStore: MeetingScreenShareStore;
-    timerStore: MeetingTimerStore;
-
-    // Session Properties
-    meetingUsers: MeetingUser[] = [];
-    _currentMeetingUser: MeetingUser | null = null;
-    pinnedMeetingUserId: number | null = null;
-
-    openedPanel: MeetingOpendedPanel = MeetingOpendedPanel.NONE;
-    chatUnreadCount: number = 10;
-
-    // Bound callbacks for meeting client events
-    private _boundOnUsersJoined: ((users: MeetingUser[]) => void) | null = null;
-    private _boundOnUsersLeft: ((users: MeetingUser[]) => void) | null = null;
-    private _boundOnUserUpdated: ((users: MeetingUserPropertiesPayload[]) => void) | null = null;
-    private _boundOnPassivelyStopShare: (() => void) | null = null;
-    private _boundOnPeerShareStateChange: ((payload: PeerStateChangePayload) => void) | null = null;
-    private _boundOnActiveShareChange: ((payload: ActiveShareChangePayload) => void) | null = null;
-
-    // States
-    currentMeetingState: CurrentMeetingState = CurrentMeetingState.PRE_SESSION;
-
-
-    initLoadState: DataState<void> = DataState.init();
+    // Init state
+    initDataState: DataState<void> = DataState.init();
     _meetingDetails: MeetingDetails | null = null;
+    _meetingConfig: MeetingConfig | null = null;
 
+    // Participants
+    _doctorParticipant: LocalParticipant | null = null;
+    _patientParticipant: LocalParticipant | null = null;
+    _localParticipant: LocalParticipant | null = null;
+    _guestParticipantLocalId: string | null = null;
 
-    constructor(props: MeetingStoreProps) {
-        // Initialize Properties
-        this.startOptions = props.startOptions;
-        this.meetingClient = props.meetingClient;
+    /**
+     * Map of userIdentity (doctorId/patientId) to profile picture URL.
+     * Used to display actual profile pictures in video tiles and avatars.
+     */
+    profilePictureMap: Map<string, string | null> = new Map();
+    //#endregion
 
-        // Initialize Sub-Stores
-        this.mediaStore = new MeetingMediaStore({ parentStore: this });
-        this.sessionStore = new MeetingSessionStore({ parentStore: this });
-        this.screenShareStore = new MeetingScreenShareStore({ parentStore: this });
-        this.timerStore = new MeetingTimerStore({ parentStore: this });
-
+    //#region Initialization
+    constructor(params: MeetingStoreParams) {
+        this.t = params.t;
+        this.meetingLink = params.meetingLink;
+        this.viewMode = params.viewMode ?? MeetingViewMode.PAGE;
+        this.autoJoin = params.autoJoin ?? false;
         makeObservable(this, {
-
-            // Store Properties
-            currentMeetingState: observable.ref,
-            initLoadState: observable.ref,
+            initDataState: observable.ref,
             _meetingDetails: observable.ref,
-
-
-            // Session Properties
-            meetingUsers: observable.shallow,
-            _currentMeetingUser: observable.ref,
-            pinnedMeetingUserId: observable,
-            chatUnreadCount: observable,
-            openedPanel: observable,
-
-            isChatPanelOpen: computed,
-            isParticipantsPanelOpen: computed,
-            isSettingsPanelOpen: computed,
-
-            // Computed Properties
-            meetingDetails: computed,
-            pinnedMeetingUser: computed,
+            _meetingConfig: observable.ref,
         });
-
-        // Bind event handlers once and reuse the bound function references
-        this._boundOnUsersJoined = this.sessionStore.onUsersJoined.bind(this.sessionStore);
-        this._boundOnUsersLeft = this.sessionStore.onUsersLeft.bind(this.sessionStore);
-        this._boundOnUserUpdated = this.sessionStore.onUsersUpdated.bind(this.sessionStore);
-        this._boundOnPassivelyStopShare = this.screenShareStore.onPassiveStopScreenShare.bind(this.screenShareStore);
-        this._boundOnPeerShareStateChange = this.screenShareStore.onPeerShareStateChange.bind(this.screenShareStore);
-        this._boundOnActiveShareChange = this.screenShareStore.onActiveShareChange.bind(this.screenShareStore);
     }
+    //#endregion
 
-    //region Common Getters
+    //#region Common Getters
+
     get meetingDetails(): MeetingDetails {
         return this._meetingDetails!;
     }
 
-    get pinnedMeetingUser(): MeetingUser | null {
-        if (this.pinnedMeetingUserId === null) return null;
-        return this.meetingUsers.find(p => p.id === this.pinnedMeetingUserId) || null;
+    get meetingConfig(): MeetingConfig {
+        return this._meetingConfig!;
     }
 
-    get isChatPanelOpen(): boolean {
-        return this.openedPanel === MeetingOpendedPanel.CHAT;
+    get optLocalParticipant(): LocalParticipant | null {
+        return this._localParticipant;
     }
 
-    get isParticipantsPanelOpen(): boolean {
-        return this.openedPanel === MeetingOpendedPanel.USERS;
+    get localParticipant(): LocalParticipant {
+        return this._localParticipant!;
     }
 
-    get isSettingsPanelOpen(): boolean {
-        return this.openedPanel === MeetingOpendedPanel.SETTINGS;
+    get doctorParticipant(): LocalParticipant {
+        return this._doctorParticipant!;
     }
 
-    //endregion
-
-
-
-
-    // Meeting Client Event Listeners
-    public addMeetingClientEventListeners() {
-        if (this._boundOnUsersJoined) this.meetingClient.on("users-joined", this._boundOnUsersJoined);
-        if (this._boundOnUsersLeft) this.meetingClient.on("users-left", this._boundOnUsersLeft);
-        if (this._boundOnUserUpdated) this.meetingClient.on("users-updated", this._boundOnUserUpdated);
-        if (this._boundOnPassivelyStopShare) this.meetingClient.on("passively-stop-share", this._boundOnPassivelyStopShare);
-        if (this._boundOnPeerShareStateChange) this.meetingClient.on("peer-share-state-change", this._boundOnPeerShareStateChange);
-        if (this._boundOnActiveShareChange) this.meetingClient.on("active-share-change", this._boundOnActiveShareChange);
+    get patientParticipant(): LocalParticipant {
+        return this._patientParticipant!;
     }
 
-    public removeMeetingClientEventListeners() {
-        if (this._boundOnUsersJoined) this.meetingClient.off("users-joined", this._boundOnUsersJoined);
-        if (this._boundOnUsersLeft) this.meetingClient.off("users-left", this._boundOnUsersLeft);
-        if (this._boundOnPassivelyStopShare) this.meetingClient.off("passively-stop-share", this._boundOnPassivelyStopShare);
-        if (this._boundOnPeerShareStateChange) this.meetingClient.off("peer-share-state-change", this._boundOnPeerShareStateChange);
-        if (this._boundOnActiveShareChange) this.meetingClient.off("active-share-change", this._boundOnActiveShareChange);
+    get localParticipantId(): string {
+        if (this._localParticipant) {
+            return this._localParticipant.id;
+        }
+        return this._guestParticipantLocalId!;
     }
-    //endregion
 
-    //#region Load Meeting Details
+    /**
+     * Gets the profile picture URL for a participant by their userIdentity.
+     * Returns undefined if no profile picture is available.
+     */
+    getProfilePictureUrl(userIdentity: string): string | null | undefined {
+        return this.profilePictureMap.get(userIdentity);
+    }
+    //#endregion
+
+    //#region Participant Update
+    private createParticipant(
+        id: string,
+        name: string,
+        profilePictureUrl: string | undefined | null,
+        role: AttendeeRole
+    ): LocalParticipant {
+        return { id, name, profilePictureUrl, role };
+    }
+
+    private setParticipants(meetingDetails: MeetingDetails) {
+        const { attendeeRole, doctorInfo, patientInfo } = meetingDetails;
+
+        this._doctorParticipant = this.createParticipant(
+            doctorInfo.doctorId,
+            formatFullName(doctorInfo.firstName, doctorInfo.lastName),
+            doctorInfo.profilePictureUrl,
+            AttendeeRole.DOCTOR
+        );
+
+        this._patientParticipant = this.createParticipant(
+            patientInfo.patientId,
+            patientInfo.name,
+            patientInfo.profilePictureUrl,
+            AttendeeRole.PATIENT
+        );
+
+        // Populate profile picture map for avatar display
+        this.profilePictureMap.set(doctorInfo.doctorId, doctorInfo.profilePictureUrl ?? null);
+        this.profilePictureMap.set(patientInfo.patientId, patientInfo.profilePictureUrl ?? null);
+
+        switch (attendeeRole) {
+            case AttendeeRole.DOCTOR:
+                this._localParticipant = this._doctorParticipant;
+                break;
+            case AttendeeRole.PATIENT:
+                this._localParticipant = this._patientParticipant;
+                break;
+            case AttendeeRole.CO_HOST:
+            case AttendeeRole.CO_PARTICIPANT:
+                this._guestParticipantLocalId = meetingDetails.guestUserId!;
+                this._localParticipant = null;
+                break;
+            default:
+                throw new Error(`Invalid attendee role: ${attendeeRole}`);
+        }
+    }
+    //#endregion
+
+    //#region Data Loading
     async loadMeetingDetails() {
         try {
-            logger.debug("Fetching meeting details for link:", this.startOptions.meetingLink);
             runInAction(() => {
-                this.initLoadState = DataState.loading();
+                this.initDataState = DataState.loading();
             });
-            const meetingDetails = (await getMeetingDetails(this.startOptions.meetingLink)).getOrThrow();
-            logger.debug("Fetched meeting details successfully", meetingDetails);
+            const meetingDetails = (await getMeetingDetails(this.meetingLink)).getOrThrow();
+            const meetingConfig = (await getMeetingConfig(this.meetingLink)).getOrThrow();
+            this.setParticipants(meetingDetails);
             runInAction(() => {
-                this.initLoadState = DataState.data(undefined);
                 this._meetingDetails = meetingDetails;
+                this._meetingConfig = meetingConfig;
+                this.initDataState = DataState.data(undefined);
             });
-
-            // Start the timer after details are loaded
-            this.timerStore.startTimer();
         }
         catch (error) {
-            logger.error("Failed to fetch meeting details", error);
+            logger.error("Failed to load meeting details", error);
             const appError = toAppError(error);
             runInAction(() => {
-                this.initLoadState = DataState.error(appError);
+                this.initDataState = DataState.error(appError);
             });
         }
     }
     //#endregion
-
-    toggleSettings(): void {
-        logger.debug("Toggling settings panel, Current state:", this.isSettingsPanelOpen ? "Open" : "Closed");
-        runInAction(() => {
-            this.openedPanel = this.isSettingsPanelOpen ? MeetingOpendedPanel.NONE : MeetingOpendedPanel.SETTINGS;
-        });
-        logger.debug("Toggled settings panel. New state:", this.isSettingsPanelOpen ? "Open" : "Closed");
-    }
-
-
-    //#region Toggle Chat
-    toggleChat(): void {
-        logger.debug("Toggling chat panel, Current state:", this.isChatPanelOpen ? "Open" : "Closed");
-        runInAction(() => {
-            this.openedPanel = this.isChatPanelOpen ? MeetingOpendedPanel.NONE : MeetingOpendedPanel.CHAT;
-        });
-        logger.debug("Toggled chat panel. New state:", this.isChatPanelOpen ? "Open" : "Closed");
-    }
-    //#endregion
-
-    //#region Toggle Participants
-    toggleParticipants(): void {
-        logger.debug("Toggling participants panel, Current state:", this.isParticipantsPanelOpen ? "Open" : "Closed");
-        runInAction(() => {
-            this.openedPanel = this.isParticipantsPanelOpen ? MeetingOpendedPanel.NONE : MeetingOpendedPanel.USERS;
-        });
-        logger.debug("Toggled participants panel. New state:", this.isParticipantsPanelOpen ? "Open" : "Closed");
-    }
-    //#endregion
-
-    //region Pin/Unpin Meeting User
-    setPinnedParticipantId(meetingUserId: number | null) {
-        runInAction(() => {
-            this.pinnedMeetingUserId = meetingUserId;
-        });
-        logger.debug("Set pinned meeting user ID:", meetingUserId);
-    }
-    //endregion
-
-
-
-    participantVideoElementId(participantId: number): string {
-        return `participant-video-${participantId}`;
-    }
-
 }

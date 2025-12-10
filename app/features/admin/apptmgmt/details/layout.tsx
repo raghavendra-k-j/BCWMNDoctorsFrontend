@@ -20,6 +20,8 @@ import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
 import { copyPatientApptLink } from "../utils/copy-patient-link";
 import { ApptDetailsStore } from "./store";
 import { useApptId } from "./utils";
+import { RescheduleAppointmentModel } from "../reschedule/view";
+import { CancelDialog } from "../cancel/cancel-dialog";
 
 
 /* 
@@ -97,26 +99,26 @@ function LoadedView() {
     return (
         <>
             <AppointmentDetailsHeader />
-            {/* <Observer>
+            <Observer>
                 {() => store.isCancelDialogOpen ? (
-                    <CancelAppointmentModel
+                    <CancelDialog
                         isOpen={() => store.isCancelDialogOpen}
-                        appointmentId={apptDetails.id}
+                        appointmentId={apptDetails.apptId}
                         onAppointmentCancelled={() => { store.onAppointmentCancelled(); }}
                         onClose={() => store.setCancelDialogOpen(false)}
                     />
                 ) : null}
-            </Observer> */}
-            {/* <Observer>
+            </Observer>
+            <Observer>
                 {() => store.resheduleDialogOpen ? (
                     <RescheduleAppointmentModel
                         isOpen={() => store.resheduleDialogOpen}
-                        appointmentId={apptDetails.apptId}
+                        appointmentId={parseInt(apptDetails.apptId, 10)}
                         onAppointmentRescheduled={() => { store.onAppointmentRescheduled(); }}
                         onClose={() => store.setRescheduleDialogOpen(false)}
                     />
                 ) : null}
-            </Observer> */}
+            </Observer>
             <Outlet />
         </>
     );
@@ -244,6 +246,7 @@ export function AppointmentDetailsHeader() {
                             More Actions
                             <ChevronDown className="size-4" />
                         </Button>}>
+                        <ActionPopoverItem label="Confirm appointment" onClick={() => store.confirmAppointment()} />
                         <ActionPopoverItem label="Reschedule appointment" onClick={() => store.setRescheduleDialogOpen(true)} />
                         <ActionPopoverItem variant={"destructive"} label="Cancel appointment" onClick={() => store.setCancelDialogOpen(true)} />
                     </ActionPopover>

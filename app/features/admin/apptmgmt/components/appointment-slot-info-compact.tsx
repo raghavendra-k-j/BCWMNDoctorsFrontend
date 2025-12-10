@@ -1,6 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { CalendarAvatar } from "@/ui/components/calendar-avatar";
 import React from "react";
+import { apptMgmtNamespace } from "@/i18n/namespaces";
 
 interface AppointmentSlotInfoCompactProps {
     startsAt: Date;
@@ -9,6 +11,8 @@ interface AppointmentSlotInfoCompactProps {
 }
 
 export function AppointmentSlotInfoCompact({ startsAt, endsAt, trailingActions }: AppointmentSlotInfoCompactProps) {
+    const { t } = useTranslation(apptMgmtNamespace);
+
     return (
         <div className="px-4 py-3">
             <div className="flex items-start gap-4">
@@ -19,6 +23,9 @@ export function AppointmentSlotInfoCompact({ startsAt, endsAt, trailingActions }
                     className="rounded-lg"
                 />
                 <div className="flex-1">
+                    <div className="text-xs text-secondary uppercase tracking-wide mb-0.5">
+                        {t("labels.datetime")}
+                    </div>
                     <div className="text-base-m font-medium">
                         {formatDate(startsAt)}
                     </div>
@@ -37,3 +44,4 @@ export function AppointmentSlotInfoCompact({ startsAt, endsAt, trailingActions }
         </div>
     );
 }
+

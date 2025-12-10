@@ -1,0 +1,12 @@
+{
+    "actions": {
+        "save": "Save",
+        "cancel": "Cancel",
+        "back": "Back",
+        "close": "Close",
+        "ok": "OK",
+        "done": "Done",
+        "retry": "Retry",
+        "submit": "Submit"
+    }
+}

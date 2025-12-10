@@ -5,10 +5,13 @@ import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { 
     createObstetricHistoryEndpoint,
+     getObstetricHistoryEndpoint,
+      updateObstetricHistoryEndpoint,
     getObstetricSummaryEndpoint, 
     createObstetricSummaryEndpoint,
     updateObstetricSummaryEndpoint,
-    getObstetricHistoryEndpoint,
+   
+   
 } from "./endpoints";
 import { 
     ObstetricSummaryResponse,
@@ -90,7 +93,7 @@ export async function updateObstetricSummary(
             totalMiscarriages: req.totalMiscarriages ?? null,
         };
         logger.info("💾 Updating obstetric summary:", payload);
-        const response = await api.client.put(
+        const response = await api.client.post(
             updateObstetricSummaryEndpoint(patientId),
             payload
         );
@@ -151,6 +154,40 @@ export async function createObstetricHistory(
         return ResEither.data(ObstetricHistoryItem.fromJson(response.data));
     } catch (error: any) {
         logger.error("❌ Error saving obstetric history:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+/**
+ * PUT - Update obstetric history for a patient
+ */
+export async function updateObstetricHistory(
+    patientId: number,
+    pregnancyNo: number,
+    req: Omit<ObstetricHistoryCreateReq, 'patientId' | 'pregnancyNo'>
+): Promise<ResEither<AppError, ObstetricHistoryItem>> {
+    try {
+        const payload: ObstetricHistoryCreateReq = {
+            patientId: patientId,
+            pregnancyNo: pregnancyNo,
+            pregnancyYear: req.pregnancyYear?.trim() || null,
+            pregnancyOutcome: req.pregnancyOutcome?.trim() || null,
+            gestationalAge: req.gestationalAge?.trim() || null,
+            modeOfDelivery: req.modeOfDelivery?.trim() || null,
+            babyGender: req.babyGender?.trim() || null,
+            babyWeight: req.babyWeight?.trim() || null,
+            risks: req.risks?.trim() || null,
+            remarks: req.remarks?.trim() || null,
+        };
+        logger.info("💾 Updating obstetric history:", payload);
+        const response = await api.client.post(
+            updateObstetricHistoryEndpoint(patientId, pregnancyNo),
+            payload
+        );
+        logger.info("✅ Obstetric history updated:", response.data);
+        return ResEither.data(ObstetricHistoryItem.fromJson(response.data));
+    } catch (error: any) {
+        logger.error("❌ Error updating obstetric history:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

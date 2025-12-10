@@ -6,12 +6,14 @@ import { APPT_MAX_FUTURE_DAYS } from "@/domain/appt/const/appt-const";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
 import { queryDoctorSlots } from "@/domain/appt/services/apptmgmt-service";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { PagedRes } from "@/domain/common/models/paged-res";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce } from "@/features/shared/utils/debounce";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
+import { InputValue } from "@/ui/utils/input-value";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -41,6 +43,7 @@ export class SlotSelectStore {
     appointmentDate: Date = new Date();
     selectedPatient: PatientListItem | null = null;
     selectedSlot: SelectedSlot | null = null;
+    consultationMode: InputValue<ConsultationMode> = new InputValue(ConsultationMode.ONLINE);
 
     // Search and Pagination
     searchQuery: string = '';
@@ -76,6 +79,7 @@ export class SlotSelectStore {
             selectedPatient: observable.ref,
             isPatientSelectorOpen: observable,
             selectedSlot: observable.ref,
+            consultationMode: observable.ref,
             selectSlot: action,
             setDate: action,
             selectPatient: action,

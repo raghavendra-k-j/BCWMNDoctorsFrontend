@@ -78,8 +78,6 @@ function PageInner() {
                     </div>
                 </AdminSubAppBarActions>
             </AdminSubAppBar>
-
-            <UnderDevelopmentBanner />
             <AdminScrollableContainer>
                 <Observer>
                     {() => (

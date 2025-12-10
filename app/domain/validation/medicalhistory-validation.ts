@@ -141,6 +141,18 @@ export function buildPresentMedicationValidator({
     });
   }
 
+  // Check if field contains only numbers
+  rules.push((value: string) => {
+    if (value && value.trim().length > 0) {
+      const trimmedValue = value.trim();
+      // Check if the value contains only digits (with optional decimal point)
+      if (/^\d+(\.\d+)?$/.test(trimmedValue)) {
+        return `${label} cannot contain only numbers`;
+      }
+    }
+    return "";
+  });
+
   rules.push(
     min(
       PRESENT_MEDICATION_MIN_LENGTH,
@@ -154,7 +166,6 @@ export function buildPresentMedicationValidator({
 
   return composeRules<string>(rules);
 }
-
 /**
  * Validator for Allergies field
  */

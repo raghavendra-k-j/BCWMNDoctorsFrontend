@@ -3,7 +3,7 @@
   "page_title_edit": "Edit",
   
   "section_summary_title": "Obstetric Summary",
-  "section_history_title": "Pregrancy  Outcome",
+  "section_history_title": "Pregnancy  Outcome",
   
   "field_gravida_label": "Gravida",
   "field_gravida_placeholder": "Enter Value",
@@ -111,5 +111,7 @@
   "delete_error_at_least_one_row": "At least one row is required",
    "dialog_delete_title": "Delete Obstetric History",
   "dialog_delete_item_name": "this obstetric history record",
-  "button_delete": "Delete"
+  "button_delete": "Delete",
+  "button_keep_editing": "Keep Editing",
+  "dialog_unsaved_summary_changes_description": "You have unsaved changes in the obstetric summary. Are you sure you want to cancel? Your changes will be lost."
 }

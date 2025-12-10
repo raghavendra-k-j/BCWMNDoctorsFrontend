@@ -8,7 +8,7 @@ export const createObstetricSummaryEndpoint = () =>
     `/dev/api/patients/obstetricsummary`;
 
 
-// PUT - Update obstetric summary
+//  - Update obstetric summary
 export const updateObstetricSummaryEndpoint = (patientId: number) => 
     `/dev/api/patients/obstetricsummary/${patientId}/update`;
 
@@ -20,3 +20,7 @@ export const getObstetricHistoryEndpoint = (patientId: number) =>
 // POST - Create obstetric history
 export const createObstetricHistoryEndpoint = () => 
     `/dev/api/patients/obstetrichistory`;
+
+// Update obstetric history
+export const updateObstetricHistoryEndpoint = (patientId: number, pregnancyNo: number) => 
+    `/dev/api/patients/obstetrichistory/${patientId}/${pregnancyNo}/update`;

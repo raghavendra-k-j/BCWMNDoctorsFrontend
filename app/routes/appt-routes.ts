@@ -5,6 +5,10 @@ export const adminAppointmentRoutes = [
     route("new-appointment", "./features/admin/apptmgmt/create/page.tsx", {
         id: "new-appointment",
     }),
+  // Calendar View Route - ADD THIS
+    route("calendar", "./features/admin/apptmgmt/calendar/page.tsx", {
+        id: "appointments-calendar",
+    }),
 
     // Appointment Routes
     route(

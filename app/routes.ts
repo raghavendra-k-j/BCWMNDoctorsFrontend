@@ -50,6 +50,10 @@ const patientRoutes = [
 
         route("visits", "./features/patient/visits/page.tsx"),
         route("lab-records", "./features/patient/lab-records/page.tsx"),
+        route("consultation-form", "./features/patient/consultation-form/page.tsx", { id: "patient-consultation-form-redirect" }),
+        route("consultation-form/:patientId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-view" }),
+        route("consultation-form/:patientId/add", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-add" }),
+        route("consultation-form/:patientId/edit/:consultationId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-edit" }),
         //route("upload-report", "./features/patient/uploadreports/page.tsx")
         route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
         route("me", "./features/patient/my-profile/page.tsx"),
@@ -168,8 +172,7 @@ export default [
             route("*", "./features/site/not-found/page.tsx")
         ]),
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
+        route("meeting/:meetingLink", "./features/meeting/page.tsx"),
         route("pg-testing", "./features/pgtesting/page.tsx"),
-        route("videocall", "./features/videocall/page.tsx"),
-        route("meeting/:meetingLink", "./features/meeting/view.tsx"),
     ]),
 ] satisfies RouteConfig;

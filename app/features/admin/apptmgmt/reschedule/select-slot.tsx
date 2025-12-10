@@ -78,7 +78,7 @@ function Main({ className }: { className?: string } = {}) {
             currentPage={() => store.currentPage}
             totalItems={() => {
                 if (store.slotsListState.isLoaded) {
-                    return store.slotsQueryRes.pageInfo.totalItems;
+                    return store.slotsQueryRes.totalElements;
                 }
                 return 0;
             }}

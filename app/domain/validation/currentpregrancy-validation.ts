@@ -16,13 +16,7 @@ import { max, min } from '@/core/validation/string';
 import { composeRules } from '@/core/validation/validator';
 
 
-/**
- * Validator for Last Menstrual Period (LMP) Date
- * Medical Context:
- * - LMP is used to calculate gestational age and estimated due date
- * - Standard calculation: EDD = LMP + 280 days (Naegele's rule)
- * - Must be in the past and within reasonable tracking period
- */
+
 export function buildLmpDateValidator(isRequired: boolean = false) {
     const rules: any[] = [];
 
@@ -60,13 +54,7 @@ export function buildLmpDateValidator(isRequired: boolean = false) {
     return composeRules<Date | null>(rules);
 }
 
-/**
- * Validator for Estimated Due Date (EDD)
- * Medical Context:
- * - Calculated as LMP + 280 days (40 weeks)
- * - Full-term pregnancy: 37-42 weeks (259-294 days)
- * - Validates relationship with LMP if provided
- */
+
 export function buildEddDateValidator(
     isRequired: boolean = false,
     lmpDate?: Date | null
@@ -118,13 +106,8 @@ export function buildEddDateValidator(
     return composeRules<Date | null>(rules);
 }
 
-/**
- * Validator for Scan EDD (Ultrasound-based estimated due date)
- * Medical Context:
- * - First trimester ultrasound (before 14 weeks) is most accurate for dating
- * - Scan EDD typically differs ±7-14 days from calculated EDD
- * - When discrepancy > 7 days in first trimester, scan EDD is preferred
- */
+
+
 export function buildScanEddDateValidator(
     isRequired: boolean = false,
     eddDate?: Date | null
@@ -169,15 +152,7 @@ export function buildScanEddDateValidator(
     return composeRules<Date | null>(rules);
 }
 
-/**
- * Validator for Pregnancy End Date
- * Medical Context:
- * - Must be after LMP and within reasonable pregnancy duration
- * - Preterm: < 37 weeks (259 days)
- * - Term: 37-42 weeks (259-294 days)
- * - Post-term: > 42 weeks (294 days)
- * - Validates against both LMP and EDD
- */
+
 export function buildPregnancyEndDateValidator(
     isRequired: boolean = false,
     lmpDate?: Date | null,
@@ -267,14 +242,13 @@ export function buildPregnancyEndDateValidator(
 
     return composeRules<Date | null>(rules);
 }
+// export function buildPregnancyEndDateValidator(
+//     isRequired: boolean = false
+// ) {
+//     return composeRules<string>([]);
+// }
 
-/**
- * Validator for Pregnancy Outcome
- * Medical Context:
- * - Common outcomes: Live Birth, Stillbirth, Miscarriage, Abortion, Ectopic, Molar
- * - Free text field to accommodate detailed descriptions
- * - Examples: "Live Birth - Male, 3.2kg", "Miscarriage at 8 weeks"
- */
+
 export function buildPregnancyOutcomeValidator(
     isRequired: boolean = false
 ) {
@@ -295,15 +269,6 @@ export function buildPregnancyOutcomeValidator(
     return composeRules<string>(rules);
 }
 
-/**
- * Validator for Gestational Age at Delivery (in weeks)
- * Medical Context:
- * - Extremely preterm: < 28 weeks
- * - Very preterm: 28-32 weeks
- * - Moderate preterm: 32-37 weeks
- * - Term: 37-42 weeks
- * - Post-term: > 42 weeks
- */
 export function buildGestationalAgeValidator(
     isRequired: boolean = false
 ) {
@@ -328,15 +293,6 @@ export function buildGestationalAgeValidator(
     return composeRules<number | null>(rules);
 }
 
-/**
- * Validator for Birth Weight (in grams)
- * Medical Context:
- * - Extremely low birth weight: < 1000g
- * - Very low birth weight: < 1500g
- * - Low birth weight: < 2500g
- * - Normal: 2500-4000g
- * - Macrosomia: > 4000g
- */
 export function buildBirthWeightValidator(
     isRequired: boolean = false
 ) {

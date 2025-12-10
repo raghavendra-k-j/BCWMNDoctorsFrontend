@@ -14,6 +14,7 @@
   --color-gigas-800: #4b3f94;
   --color-gigas-900: #403976;
   --color-gigas-950: #262145;
+  --color-gigas-1000: #19172d;
 
   /* Primary Colors */
   --color-primary-50: var(--color-gigas-50);
@@ -27,6 +28,7 @@
   --color-primary-800: var(--color-gigas-800);
   --color-primary-900: var(--color-gigas-900);
   --color-primary-950: var(--color-gigas-950);
+  --color-primary-1000: var(--color-gigas-1000);
   --color-primary: var(--color-gigas-600);
 
 
@@ -121,6 +123,10 @@
 
   /* On Colors */
   --color-on-primary: white;
+  --color-on-primary-secondary: rbga(255, 255, 255, 0.8);
+  --color-on-primary-tertiary: rbga(255, 255, 255, 0.6);
+
+
   --color-on-error: white;
   --color-on-destructive: white;
   --color-on-success: white;

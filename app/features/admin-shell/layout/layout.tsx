@@ -1,3 +1,4 @@
+import { InAppMeetingLayout } from "@/features/meeting/in-app";
 import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { Button } from "@/ui/components/button";
@@ -19,37 +20,34 @@ import { AdminLayoutContext, useAdminLayoutStore } from "./context";
 import { AdminMenuList } from "./menu";
 import { AdminLayoutStore } from "./store";
 import styles from "./styles.module.css";
-import Page from "@/features/admin-shell/layout/lock";
 
 
 function AdminAppBar() {
     const sidebarStore = useAdminLayoutStore();
     return (
-    <div className={cn("shadow-xs z-50 flex items-center justify-between px-4", styles.appbar)}>
-        
-        <div className="flex items-center gap-2">
-            <Button
-                className="flex lg:hidden shadow-none"
-                variant="ghost"
-                onClick={() => sidebarStore.openDrawer()}
-            >
-                <Menu className="size-5" />
-                
-            </Button>
-            <BrandLogo
-                showImage={false}
-                whiteLogo={true}
-                textClassName="text-lg lg:text-xl"
-                imageClassName="h-7 w-auto"
-                hideText={false}
-            />
-        </div>
-        {/* RIGHT SECTION - Lock Page + Profile */}
-      <div className="flex items-center gap-0 ml-auto p-0">
-        <Page />
-        <AppBarUserProfile isDarkBg={true} />
-      </div>
-    </div>);
+        <div className={cn("shadow-xs z-50 flex items-center justify-between px-4", styles.appbar)}>
+
+            <div className="flex items-center gap-2">
+                <Button
+                    className="flex lg:hidden shadow-none"
+                    variant="ghost"
+                    onClick={() => sidebarStore.openDrawer()}
+                >
+                    <Menu className="size-5" />
+
+                </Button>
+                <BrandLogo
+                    showImage={false}
+                    whiteLogo={true}
+                    textClassName="text-lg lg:text-xl"
+                    imageClassName="h-7 w-auto"
+                    hideText={false}
+                />
+            </div>
+            <div className="flex items-center gap-2 ml-auto p-0">
+                <AppBarUserProfile isDarkBg={true} />
+            </div>
+        </div>);
 }
 
 
@@ -62,32 +60,32 @@ function PersistentSidebar() {
 
 function DrawerSidebar() {
     const sidebarStore = useAdminLayoutStore();
-    return (    
+    return (
         <>
-        <Observer>
-            {() => (<Drawer
-                open={sidebarStore.isDrawerOpen}
-                onOpenChange={(open) => !open && sidebarStore.closeDrawer()}
-                direction="left">
-                <DrawerContent>
-                    <DialogHeader className="px-4 py-2 border-b border-default flex flex-row items-center justify-between gap-2">
-                        <div>
-                            <DialogTitle className="text-lg font-bold mb-0">Menu</DialogTitle>
-                            <VisuallyHidden>
-                                <DialogDescription>Admin navigation menu</DialogDescription>
-                            </VisuallyHidden>
-                        </div>
-                        <Button
-                            onClick={() => sidebarStore.closeDrawer()}
-                            variant="ghost"
-                            className="shadow-none">
-                            <X className="size-5" />
-                        </Button>
-                    </DialogHeader>
-                    <AdminMenuList />
-                </DrawerContent>
-            </Drawer>)}
-        </Observer>
+            <Observer>
+                {() => (<Drawer
+                    open={sidebarStore.isDrawerOpen}
+                    onOpenChange={(open) => !open && sidebarStore.closeDrawer()}
+                    direction="left">
+                    <DrawerContent>
+                        <DialogHeader className="px-4 py-2 border-b border-default flex flex-row items-center justify-between gap-2">
+                            <div>
+                                <DialogTitle className="text-lg font-bold mb-0">Menu</DialogTitle>
+                                <VisuallyHidden>
+                                    <DialogDescription>Admin navigation menu</DialogDescription>
+                                </VisuallyHidden>
+                            </div>
+                            <Button
+                                onClick={() => sidebarStore.closeDrawer()}
+                                variant="ghost"
+                                className="shadow-none">
+                                <X className="size-5" />
+                            </Button>
+                        </DialogHeader>
+                        <AdminMenuList />
+                    </DrawerContent>
+                </Drawer>)}
+            </Observer>
         </>
     );
 }
@@ -123,7 +121,7 @@ function AdminLayoutInner() {
     }, [isMdUp, store.isDrawerOpen]);
 
     return (<div className="flex flex-col h-full overflow-hidden">
-        <AdminAppBar /> 
+        <AdminAppBar />
         <div className="flex flex-1 overflow-hidden relative">
             <Observer>
                 {() => isMdUp ? <PersistentSidebar /> : store.isDrawerOpen ? <DrawerSidebar /> : null}
@@ -146,12 +144,12 @@ export function AdminLayout() {
         });
     }
     const store = storeRef.current;
-
     return (
-        <AdminLayoutContext.Provider value={store}>
-            {/* <Page></Page> */}
-             <AdminLayoutInner />
-        </AdminLayoutContext.Provider>
+        <InAppMeetingLayout>
+            <AdminLayoutContext.Provider value={store}>
+                <AdminLayoutInner />
+            </AdminLayoutContext.Provider>
+        </InAppMeetingLayout>
     );
 }
 

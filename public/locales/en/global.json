@@ -11,6 +11,8 @@
   "btn_close": "Close",
   "btn_activate": "Activate",
   "btn_deactivate": "Deactivate",
+  "btn_retry": "Retry",
+  "btn_back": "Back",
   
   "err_form_validation_failed": "Some fields have errors. Please review, correct and submit.",
   "err_file_type_not_allowed": "File type '{{uploadedType}}' is not allowed. Allowed types: {{allowedTypes}}.",

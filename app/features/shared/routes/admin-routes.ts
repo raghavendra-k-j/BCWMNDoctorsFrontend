@@ -29,6 +29,7 @@ export const adminSettingsNotificationSettingsSMSRoute = "/admin/notification-se
 export const adminSettingsNotificationSettingsWhatsappRoute = "/admin/notification-settings/whatsapp";
 
 export const adminAppointmentsListRoute = "/admin/appointments";
+export const adminAppointmentscalendarRoute = "/admin/calendar";
 export const adminAppointmentDetailsRoute = "/admin/appointments/:apptId";
 export const adminAppointmentDetailsOverviewRoute = "/admin/appointments/:appointmentId/overview";
 export const adminAppointmentDetailsPaymentsRoute = "/admin/appointments/:appointmentId/payments";
@@ -45,7 +46,20 @@ export const adminPatientDetailsProfileRoute = "/admin/patients/:patientId/profi
 export const adminPatientDetailsObstetricHistoryRoute = "/admin/patients/:patientId/obstetric-history";
 export const adminPatientDetailsMedicalHistoryRoute = "/admin/patients/:patientId/medical-history";
 export const adminPatientDetailsCurrentPregnancyRoute = "/admin/patients/:patientId/current-pregnancy";
+// Add these route constants
+export const adminPatientDetailsConsultationFormRoute = "/admin/patients/:patientId/consultation-form";
+export const adminPatientDetailsConsultationFormAddRoute = "/admin/patients/:patientId/consultation-form/add";
+export const adminPatientDetailsConsultationFormEditRoute = "/admin/patients/:patientId/consultation-form/edit/:consultationId";
 
+// Add these helper functions
+export const buildConsultationFormRoute = (patientId: number | string) => 
+  `/admin/patients/${patientId}/consultation-form`;
+
+export const buildConsultationFormAddRoute = (patientId: number | string) => 
+  `/admin/patients/${patientId}/consultation-form/add`;
+
+export const buildConsultationFormEditRoute = (patientId: number | string, consultationId: string) => 
+  `/admin/patients/${patientId}/consultation-form/edit/${consultationId}`;
 export const adminMyAppointmentsRoute = "/admin/my-appointments";
 
 export const adminNotificationsEmailConfigRoute = "/admin/notification-settings/email/configuration";

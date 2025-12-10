@@ -24,4 +24,12 @@ export class ApptSlotInfo {
             endsAt: new Date(json.endsAt),
         });
     }
+
+    toJson(): JsonObject {
+        return {
+            slotId: this.slotId,
+            startsAt: this.startsAt.toISOString(),
+            endsAt: this.endsAt.toISOString(),
+        };
+    }
 }

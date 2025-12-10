@@ -5,7 +5,7 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { adminPatientDetailsOverviewRoute, adminPatientDetailsProfileRoute, adminPatientDetailsObstetricHistoryRoute, adminPatientDetailsMedicalHistoryRoute, adminPatientDetailsCurrentPregnancyRoute, adminPatientsListRoute } from "@/features/shared/routes/admin-routes";
+import { adminPatientDetailsOverviewRoute, adminPatientDetailsProfileRoute, adminPatientDetailsObstetricHistoryRoute, adminPatientDetailsMedicalHistoryRoute, adminPatientDetailsCurrentPregnancyRoute, adminPatientsListRoute,   adminPatientDetailsConsultationFormRoute } from "@/features/shared/routes/admin-routes";
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -113,21 +113,26 @@ function NavigationSection() {
                     to={patientDetailsTabRoute(adminPatientDetailsProfileRoute, store.patientId)}>
                     {t('patient_details_tab_profile', { ns: patientManagementNamespace })}
                 </AdminNavTabsTrigger>
-
+  <AdminNavTabsTrigger
+                    to={patientDetailsTabRoute(adminPatientDetailsMedicalHistoryRoute, store.patientId)}>
+                    {t('patient_details_tab_medical_history', { ns: patientManagementNamespace })}
+                </AdminNavTabsTrigger>
                 <AdminNavTabsTrigger
                     to={patientDetailsTabRoute(adminPatientDetailsObstetricHistoryRoute, store.patientId)}>
                     {t('patient_details_tab_obstetric_history', { ns: patientManagementNamespace })}
                 </AdminNavTabsTrigger>
 
-                <AdminNavTabsTrigger
-                    to={patientDetailsTabRoute(adminPatientDetailsMedicalHistoryRoute, store.patientId)}>
-                    {t('patient_details_tab_medical_history', { ns: patientManagementNamespace })}
-                </AdminNavTabsTrigger>
+              
 
                 <AdminNavTabsTrigger
                     to={patientDetailsTabRoute(adminPatientDetailsCurrentPregnancyRoute, store.patientId)}>
                     {t('patient_details_tab_current_pregnancy', { ns: patientManagementNamespace })}
                 </AdminNavTabsTrigger>
+   
+<AdminNavTabsTrigger
+  to={patientDetailsTabRoute(adminPatientDetailsConsultationFormRoute, store.patientId)}>
+  {t('patient_details_tab_consultation_form', { ns: patientManagementNamespace })}
+</AdminNavTabsTrigger>
             </AdminNavTabsList>
         </AdminNavTabs>
     );

@@ -9,7 +9,6 @@ import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../create/store";
-import type { DoctorFeeListItem } from "@/domain/usermgmt/models/doctor-fee-list-item";
 
 //region Context and Hooks
 export const ReviewContext = createContext<ConfirmCreateApptStore | null>(null);
@@ -39,17 +38,16 @@ export class ConfirmCreateApptStore {
     //region Create Appointment
     buildCreateApptReq(): CreateApptReq {
         const consulationDetailsStore = this.parentStore.consultationDetailsStore;
-        const feeType = this.selectedFeeType;
-        const customAmountString = consulationDetailsStore.customFeeAmount.value;
-        const customFeeAmount = feeType.isCustom ? Number(customAmountString) : null;
+        const customAmountString = consulationDetailsStore.fee.value;
         const req: CreateApptReq = {
             reason: consulationDetailsStore.reason.value,
             symptoms: consulationDetailsStore.symptoms.value,
-            consultationType: consulationDetailsStore.speciality.value!.value,
             patientId: this.parentStore.slotSelectionStore.selectedPatient!.patientId,
             slotId: this.parentStore.slotSelectionStore.selectedSlot!.slot.slotId,
-            feeId: feeType.feeId,
-            customFeeAmount: customFeeAmount,
+            consultationMode: this.parentStore.slotSelectionStore.consultationMode.value!.value,
+            apptTypeId: this.parentStore.consultationDetailsStore.apptType.value!.value,
+            clinicalCategoryId: this.parentStore.consultationDetailsStore.clinicalCategory.value!.value,
+            feeAmount: Number(customAmountString),
         };
         return req;
     }
@@ -77,10 +75,6 @@ export class ConfirmCreateApptStore {
         }
     }
     //endregion
-
-    get selectedFeeType(): DoctorFeeListItem {
-        return this.parentStore.consultationDetailsStore.feeType.value!;
-    }
 
     gotoConsulationDetails(): void {
         this.parentStore.changeStepView(CreateApptStepId.CONSULTATION_DETAILS);

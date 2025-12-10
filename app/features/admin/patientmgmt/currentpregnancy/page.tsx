@@ -1,455 +1,444 @@
-// import { toAppError } from "@/core/error/app-error-factory";
-// import { formatDate } from "@/core/utils/date-fmt";
-// import { useSessionStore } from "@/features/session/context";
-// import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-// import {
-//     AdminActionsGroup,
-//     AdminPageHeaderBar,
-//     AdminTitleGroup
-// } from "@/features/shared/components/admin-containers/admin-page-header-container";
-// import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-// import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-// import { CreateButton } from "@/features/shared/components/button/create-button";
-// import {
-//     DataTable,
-//     DataTableFooter,
-//     type ColumnDef
-// } from "@/features/shared/components/datatable";
-// import {
-//     DataTableEmpty,
-//     DataTableError
-// } from "@/features/shared/components/datatable/data-table-state-views";
-// import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-// import { commonNamespace, pregnancyNamespace } from "@/i18n/namespaces";
-// import { Baby, Edit } from "lucide-react";
-// import { Observer } from "mobx-react-lite";
-// import { useEffect, useMemo, useRef } from "react";
-// import { useTranslation } from "react-i18next";
-// import type { PregnancyListItem } from "../currentpregnancy/model";
-// import { PregnancyUpsertView } from "../currentpregnancy/modal/view";
-// import {
-//     PregnanciesListContext,
-//     PregnanciesListStore,
-//     usePregnanciesListStore
-// } from "./store";
-
-// export default function PregnanciesListPage() {
-//     const sessionStore = useSessionStore();
-//     const storeRef = useRef<PregnanciesListStore | null>(null);
-    
-//     if (!storeRef.current) {
-//         storeRef.current = new PregnanciesListStore({ sessionStore });
-//     }
-//     const store = storeRef.current;
-//     const { t } = useTranslation([pregnancyNamespace, commonNamespace]);
-
-//     useEffect(() => {
-//         if (store.pregnanciesListState.isInit) {
-//             store.loadPregnanciesList();
-//         }
-//     }, []);
-
-//     return (
-//         <PregnanciesListContext.Provider value={store}>
-//             <AdminFixedMain>
-//                 {/* Header */}
-//                 <AdminPageHeaderBar>
-//                     {/* Title */}
-//                     <AdminTitleGroup>
-//                         <AdminPageCrumb
-//                             title={t('pregnancies_page_title')}
-//                             icon={Baby}
-//                         />
-//                     </AdminTitleGroup>
-
-//                     {/* Actions */}
-//                     <AdminActionsGroup>
-//                         <CreateButton
-//                             text={t('pregnancies_btn_create')}
-//                             onClick={() => store.openPregnancyUpsertModal()}
-//                         />
-//                     </AdminActionsGroup>
-//                 </AdminPageHeaderBar>
-
-//                 {/* Table */}
-//                 <PregnanciesTable />
-
-//                 {/* Upsert Modal */}
-//                 <Observer>
-//                     {() => {
-//                         const modalState = store.upsertModalState;
-//                         if (!modalState?.isOpen) {
-//                             return null;
-//                         }
-//                         return (
-//                             <PregnancyUpsertView
-//                                 patientPregId={modalState.patientPregId}
-//                                 patientId={modalState.patientId}
-//                                 mode={modalState.mode}
-//                                 onClose={() => store.closeUpsertModal()}
-//                                 onSave={() => {
-//                                     store.closeUpsertModal();
-//                                     store.resetAndLoadPregnanciesList();
-//                                 }}
-//                             />
-//                         );
-//                     }}
-//                 </Observer>
-//             </AdminFixedMain>
-//         </PregnanciesListContext.Provider>
-//     );
-// }
-
-// function PregnanciesTable() {
-//     const store = usePregnanciesListStore();
-//     const { t } = useTranslation([pregnancyNamespace, commonNamespace]);
-    
-//     const columns = useMemo<ColumnDef<PregnancyListItem>[]>(() => {
-//         const baseColumns: ColumnDef<PregnancyListItem>[] = [
-//             // {
-//             //     id: "patientId",
-//             //     headerRenderFn: () => t('pregnancies_table_col_patient_id'),
-//             //     cellRenderFn: (pregnancy: PregnancyListItem) => pregnancy.patientId.toString(),
-//             //     width: { kind: "flex", weight: 1, min: 120 },
-//             // },
-//             {
-//                 id: "lmpDate",
-//                 headerRenderFn: () => t('pregnancies_table_col_lmp_date'),
-//                 cellRenderFn: (pregnancy: PregnancyListItem) => 
-//                     pregnancy.lmpDate ? formatDate(pregnancy.lmpDate) : '-',
-//                 width: { kind: "flex", weight: 1, min: 140 },
-//             },
-//             {
-//                 id: "eddDate",
-//                 headerRenderFn: () => t('pregnancies_table_col_edd_date'),
-//                 cellRenderFn: (pregnancy: PregnancyListItem) => 
-//                     pregnancy.eddDate ? formatDate(pregnancy.eddDate) : '-',
-//                 width: { kind: "flex", weight: 1, min: 140 },
-//             },
-//             {
-//                 id: "scanEDD",
-//                 headerRenderFn: () => t('pregnancies_table_col_scan_edd'),
-//                 cellRenderFn: (pregnancy: PregnancyListItem) => 
-//                     pregnancy.scanEDD ? formatDate(pregnancy.scanEDD) : '-',
-//                 width: { kind: "flex", weight: 1, min: 140 },
-//             },
-//             {
-//                 id: "endDate",
-//                 headerRenderFn: () => t('pregnancies_table_col_end_date'),
-//                 cellRenderFn: (pregnancy: PregnancyListItem) => 
-//                     pregnancy.endDate ? formatDate(pregnancy.endDate) : '-',
-//                 width: { kind: "flex", weight: 1, min: 140 },
-//             },
-//             {
-//                 id: "outCome",
-//                 headerRenderFn: () => t('pregnancies_table_col_outcome'),
-//                 cellRenderFn: (pregnancy: PregnancyListItem) => pregnancy.outCome || '-',
-//                 width: { kind: "flex", weight: 2, min: 200 },
-//             },
-//             {
-//                 id: "actions",
-//                 headerRenderFn: () => t('pregnancies_table_col_actions'),
-//                 cellRenderFn: (pregnancy: PregnancyListItem) => (
-//                     <ActionCell
-//                         actions={[
-//                             {
-//                                 label: t('action_edit', { ns: commonNamespace }),
-//                                 icon: Edit,
-//                                 onClick: () => store.openPregnancyUpsertModal({ 
-//                                     patientPregId: pregnancy.patientPregId,
-//                                     patientId: pregnancy.patientId 
-//                                 })
-//                             }
-//                         ]}
-//                     />
-//                 ),
-//                 width: { kind: "flex", weight: 1, min: 80 },
-//             },
-//         ];
-
-//         return baseColumns;
-//     }, [t, store]);
-
-//     return (
-//         <AdminDataTableContainer>
-//             <DataTable
-//                 columns={columns}
-//                 isInit={() => store.pregnanciesListState.isInit}
-//                 isLoading={() => store.pregnanciesListState.isLoading}
-//                 isError={() => store.pregnanciesListState.isError}
-//                 isLoaded={() => store.pregnanciesListState.isLoaded}
-//                 getError={() => store.pregnanciesListState.error}
-//                 getData={() => store.pregnanciesList}
-//                 onRowClick={(pregnancy: PregnancyListItem) => 
-//                     store.openPregnancyUpsertModal({ 
-//                         patientPregId: pregnancy.patientPregId,
-//                         patientId: pregnancy.patientId 
-//                     })
-//                 }
-//                 errorRenderFn={(error) => {
-//                     const appError = toAppError(error);
-//                     return (
-//                         <DataTableError
-//                             // message={appError.message}
-//                             // description={appError.description}
-//                             // retryOptions={{ onRetry: () => store.loadPregnanciesList() }}
-//                         />
-//                     );
-//                 }}
-//                 emptyRenderFn={() => (
-//                     <DataTableEmpty
-//                         description={t('pregnancies_empty_no_data')}
-//                     />
-//                 )}
-//             />
-
-//             <Observer>
-//                 {() => store.pregnanciesListState.isLoaded ? (
-//                     <DataTableFooter
-//                         currentPage={store.currentPage}
-//                         pageSize={store.pageSize}
-//                         totalItems={store.pregnanciesRes.totalElements}
-//                         onPageChange={(page) => store.changePage(page)}
-//                         onPageSizeChange={(size) => store.changePageSize(size)}
-//                     />
-//                 ) : null}
-//             </Observer>
-//         </AdminDataTableContainer>
-//     );
-// }
-
-import { toAppError } from "@/core/error/app-error-factory";
-import { formatDate } from "@/core/utils/date-fmt";
-import { useSessionStore } from "@/features/session/context";
+// Updated page.tsx with unsaved changes warning
+import { SaveButton } from "@/features/shared/components/button/save-button";
+import {
+  DetailPanelCard,
+  DetailPanelContent,
+  DetailPanelHeader,
+  DetailPanelTitle
+} from "@/features/shared/components/card/detail-panel-card";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import {
-    AdminActionsGroup,
-    AdminPageHeaderBar,
-    AdminTitleGroup
-} from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { CreateButton } from "@/features/shared/components/button/create-button";
-import {
-    DataTable,
-    DataTableFooter,
-    type ColumnDef
-} from "@/features/shared/components/datatable";
-import {
-    DataTableEmpty,
-    DataTableError
-} from "@/features/shared/components/datatable/data-table-state-views";
-import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { commonNamespace, pregnancyNamespace } from "@/i18n/namespaces";
-import { Baby, Edit } from "lucide-react";
+import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { Button } from "@/ui/components/button";
+import { DateFormField } from "@/ui/components/date-field/date-form-field";
+import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
+import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useBlocker, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
-import type { PregnancyListItem } from "../currentpregnancy/model";
-import { PregnancyUpsertView } from "../currentpregnancy/modal/view";
-import {
-    PregnanciesListContext,
-    PregnanciesListStore,
-    usePregnanciesListStore
-} from "./store";
+import { pregnancyNamespace } from "@/i18n/namespaces";
+import { cn } from "@/ui/utils/cn";
+import { CurrentPregnancyContext, useCurrentPregnancyStore } from "./context";
+import { CurrentPregnancyStore } from "./store";
 
-export default function PregnanciesListPage() {
-    const sessionStore = useSessionStore();
-    const storeRef = useRef<PregnanciesListStore | null>(null);
-    
-    if (!storeRef.current) {
-        storeRef.current = new PregnanciesListStore({ sessionStore });
-    }
-    const store = storeRef.current;
-    const { t } = useTranslation([pregnancyNamespace, commonNamespace]);
 
-    useEffect(() => {
-        if (store.pregnanciesListState.isInit) {
-            store.loadPregnanciesList();
-        }
-    }, []);
+// ============================================================================
+// CREATE FORM - For new pregnancy entry
+// ============================================================================
+function CreatePregnancyForm() {
+  const { t } = useTranslation([pregnancyNamespace]);
+  const store = useCurrentPregnancyStore();
 
-    return (
-        <PregnanciesListContext.Provider value={store}>
-            <AdminFixedMain>
-                {/* Header */}
-                <AdminPageHeaderBar>
-                    {/* Title */}
-                    <AdminTitleGroup>
-                        <AdminPageCrumb
-                            title={t('pregnancies_page_title')}
-                            icon={Baby}
-                        />
-                    </AdminTitleGroup>
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await store.createNewPregnancy();
+  };
 
-                    {/* Actions */}
-                    <AdminActionsGroup>
-                        <CreateButton
-                            text={t('pregnancies_btn_create')}
-                            onClick={() => store.openPregnancyUpsertModal()}
-                        />
-                    </AdminActionsGroup>
-                </AdminPageHeaderBar>
+  return (
+    <form onSubmit={handleSubmit} autoComplete="off">
+      <DetailPanelCard>
+        <DetailPanelHeader>
+          <div className="flex justify-between items-center">
+            <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
+            <SaveButton
+              text={store.submitState.isLoading ? t("button_saving") : t("button_save")}
+              type="submit"
+              loading={store.submitState.isLoading}
+              disabled={store.submitState.isLoading}
+            />
+          </div>
+        </DetailPanelHeader>
 
-                {/* Temporary development banner */}
-                <div className="mb-4">
-                    <UnderDevelopmentBanner />
+        <DetailPanelContent className="p-6">
+          <Observer>
+            {() => (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <DateFormField
+                    id="input-lmp-date"
+                    label={t("field_lmp_date_label")}
+                    placeholder={t("field_lmp_date_placeholder")}
+                    field={store.lmpDate}
+                    disabled={store.submitState.isLoading}
+                  />
+                  
+                  <DateFormField
+                    id="input-edd-date"
+                    label={t("field_edd_date_label")}
+                    placeholder={t("field_edd_date_placeholder")}
+                    field={store.eddDate}
+                    disabled={store.submitState.isLoading}
+                  />
+                  
+                  <DateFormField
+                    id="input-scan-edd-date"
+                    label={t("field_scan_edd_date_label")}
+                    placeholder={t("field_scan_edd_date_placeholder")}
+                    field={store.scanEddDate}
+                    disabled={store.submitState.isLoading}
+                  />
+                  
+                  <DateFormField
+                    id="input-pregnancy-end-date"
+                    label={t("field_pregnancy_end_date_label")}
+                    placeholder={t("field_pregnancy_end_date_placeholder")}
+                    field={store.pregnancyEndDate}
+                    disabled={store.submitState.isLoading}
+                  />
                 </div>
 
-                {/* Table */}
-                <PregnanciesTable />
-
-                {/* Upsert Modal */}
-                <Observer>
-                    {() => {
-                        const modalState = store.upsertModalState;
-                        if (!modalState?.isOpen) {
-                            return null;
-                        }
-                        return (
-                            <PregnancyUpsertView
-                                patientPregId={modalState.patientPregId}
-                                patientId={modalState.patientId}
-                                mode={modalState.mode}
-                                onClose={() => store.closeUpsertModal()}
-                                onSave={() => {
-                                    store.closeUpsertModal();
-                                    store.resetAndLoadPregnanciesList();
-                                }}
-                            />
-                        );
-                    }}
-                </Observer>
-            </AdminFixedMain>
-        </PregnanciesListContext.Provider>
-    );
+                <TextareaFormField
+                  rows={2}
+                  id="input-pregnancy-outcome"
+                  label={t("field_pregnancy_outcome_label")}
+                  placeholder={t("field_pregnancy_outcome_placeholder")}
+                  field={store.pregnancyOutcome}
+                  disabled={store.submitState.isLoading}
+                />
+              </div>
+            )}
+          </Observer>
+        </DetailPanelContent>
+      </DetailPanelCard>
+    </form>
+  );
 }
 
-function PregnanciesTable() {
-    const store = usePregnanciesListStore();
-    const { t } = useTranslation([pregnancyNamespace, commonNamespace]);
-    
-    const columns = useMemo<ColumnDef<PregnancyListItem>[]>(() => {
-        const baseColumns: ColumnDef<PregnancyListItem>[] = [
-            {
-                id: "lmpDate",
-                headerRenderFn: () => t('pregnancies_table_col_lmp_date'),
-                cellRenderFn: (pregnancy: PregnancyListItem) => 
-                    pregnancy.lmpDate ? formatDate(pregnancy.lmpDate) : '-',
-                width: { kind: "flex", weight: 1, min: 140 },
-            },
-            {
-                id: "eddDate",
-                headerRenderFn: () => t('pregnancies_table_col_edd_date'),
-                cellRenderFn: (pregnancy: PregnancyListItem) => 
-                    pregnancy.eddDate ? formatDate(pregnancy.eddDate) : '-',
-                width: { kind: "flex", weight: 1, min: 140 },
-            },
-            {
-                id: "scanEDD",
-                headerRenderFn: () => t('pregnancies_table_col_scan_edd'),
-                cellRenderFn: (pregnancy: PregnancyListItem) => 
-                    pregnancy.scanEDD ? formatDate(pregnancy.scanEDD) : '-',
-                width: { kind: "flex", weight: 1, min: 140 },
-            },
-            {
-                id: "endDate",
-                headerRenderFn: () => t('pregnancies_table_col_end_date'),
-                cellRenderFn: (pregnancy: PregnancyListItem) => 
-                    pregnancy.endDate ? formatDate(pregnancy.endDate) : '-',
-                width: { kind: "flex", weight: 1, min: 140 },
-            },
-            {
-                id: "outCome",
-                headerRenderFn: () => t('pregnancies_table_col_outcome'),
-                cellRenderFn: (pregnancy: PregnancyListItem) => pregnancy.outCome || '-',
-                width: { kind: "flex", weight: 2, min: 200 },
-            },
-            {
-                id: "actions",
-                headerRenderFn: () => t('pregnancies_table_col_actions'),
-                cellRenderFn: (pregnancy: PregnancyListItem) => (
-                    <ActionCell
-                        actions={[
-                            {
-                                label: t('action_edit', { ns: commonNamespace }),
-                                icon: Edit,
-                                onClick: () => store.openPregnancyUpsertModal({ 
-                                    patientPregId: pregnancy.patientPregId,
-                                    patientId: pregnancy.patientId 
-                                })
-                            }
-                        ]}
-                    />
-                ),
-                width: { kind: "flex", weight: 1, min: 80 },
-            },
-        ];
+// ============================================================================
+// VIEW SCREEN - Display saved pregnancy data (read-only)
+// ============================================================================
+function ViewPregnancyScreen() {
+  const { t } = useTranslation([pregnancyNamespace]);
+  const store = useCurrentPregnancyStore();
 
-        return baseColumns;
-    }, [t, store]);
+  return (
+    <DetailPanelCard>
+      <DetailPanelHeader>
+        <div className="flex justify-between items-center">
+          <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
+          <Button variant="outline" onClick={() => store.enterEditMode()}>
+            {t("button_edit")}
+          </Button>
+        </div>
+      </DetailPanelHeader>
 
-    return (
-        <AdminDataTableContainer>
+      <DetailPanelContent className="p-6">
+        <Observer>
+          {() => (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <DateFormField
+                  id="view-lmp-date"
+                  label={t("field_lmp_date_label")}
+                  placeholder={t("field_lmp_date_placeholder")}
+                  field={store.lmpDate}
+                  disabled={true}
+                />
+                
+                <DateFormField
+                  id="view-edd-date"
+                  label={t("field_edd_date_label")}
+                  placeholder={t("field_edd_date_placeholder")}
+                  field={store.eddDate}
+                  disabled={true}
+                />
+                
+                <DateFormField
+                  id="view-scan-edd-date"
+                  label={t("field_scan_edd_date_label")}
+                  placeholder={t("field_scan_edd_date_placeholder")}
+                  field={store.scanEddDate}
+                  disabled={true}
+                />
+                
+                <DateFormField
+                  id="view-pregnancy-end-date"
+                  label={t("field_pregnancy_end_date_label")}
+                  placeholder={t("field_pregnancy_end_date_placeholder")}
+                  field={store.pregnancyEndDate}
+                  disabled={true}
+                />
+              </div>
+
+              <TextareaFormField
+                rows={5}
+                id="view-pregnancy-outcome"
+                label={t("field_pregnancy_outcome_label")}
+                placeholder={t("field_pregnancy_outcome_placeholder")}
+                field={store.pregnancyOutcome}
+                disabled={true}
+              />
+            </div>
+          )}
+        </Observer>
+      </DetailPanelContent>
+    </DetailPanelCard>
+  );
+}
+
+// ============================================================================
+// EDIT SCREEN - Modify existing pregnancy data
+// ============================================================================
+function EditPregnancyScreen() {
+  const { t } = useTranslation([pregnancyNamespace]);
+  const store = useCurrentPregnancyStore();
+  const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await store.updateExistingPregnancy();
+  };
+
+  const handleCancel = () => {
+    // Check for unsaved changes
+    if (store.hasUnsavedChanges) {
+      setShowUnsavedChangesDialog(true);
+    } else {
+      store.cancelEdit();
+    }
+  };
+
+  const handleCancelWithRevert = () => {
+    setShowUnsavedChangesDialog(false);
+    store.cancelEdit();
+  };
+
+  const handleStayOnPage = () => {
+    setShowUnsavedChangesDialog(false);
+  };
+
+  return (
+    <>
+      <form onSubmit={handleSubmit} autoComplete="off">
+        <DetailPanelCard>
+          <DetailPanelHeader>
+            <div className="flex justify-between items-center">
+              <DetailPanelTitle>{t("section_current_pregnancy_title")} - Edit</DetailPanelTitle>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  type="button"
+                  onClick={handleCancel}
+                  disabled={store.submitState.isLoading}
+                >
+                  {t("button_cancel")}
+                </Button>
+                <SaveButton
+                  text={
+                    store.submitState.isLoading
+                      ? t("button_saving")
+                      : t("button_save_changes")
+                  }
+                  type="submit"
+                  loading={store.submitState.isLoading}
+                  disabled={store.submitState.isLoading}
+                />
+              </div>
+            </div>
+          </DetailPanelHeader>
+
+          <DetailPanelContent className="p-6">
             <Observer>
-                {() => {
-                    // Show empty state immediately on init (page load) before any data is loaded
-                    if (store.pregnanciesListState.isInit) {
-                        return (
-                            <DataTableEmpty
-                                description={t('pregnancies_empty_no_data')}
-                            />
-                        );
-                    }
+              {() => (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <DateFormField
+                      id="edit-lmp-date"
+                      label={t("field_lmp_date_label")}
+                      placeholder={t("field_lmp_date_placeholder")}
+                      field={store.lmpDate}
+                      disabled={store.submitState.isLoading}
+                    />
+                    
+                    <DateFormField
+                      id="edit-edd-date"
+                      label={t("field_edd_date_label")}
+                      placeholder={t("field_edd_date_placeholder")}
+                      field={store.eddDate}
+                      disabled={store.submitState.isLoading}
+                    />
+                    
+                    <DateFormField
+                      id="edit-scan-edd-date"
+                      label={t("field_scan_edd_date_label")}
+                      placeholder={t("field_scan_edd_date_placeholder")}
+                      field={store.scanEddDate}
+                      disabled={store.submitState.isLoading}
+                    />
+                    
+                    <DateFormField
+                      id="edit-pregnancy-end-date"
+                      label={t("field_pregnancy_end_date_label")}
+                      placeholder={t("field_pregnancy_end_date_placeholder")}
+                      field={store.pregnancyEndDate}
+                      disabled={store.submitState.isLoading}
+                    />
+                  </div>
 
-                    // Show the data table for all other states (loading, loaded, error)
-                    return (
-                        <>
-                            <DataTable
-                                columns={columns}
-                                isInit={() => false} // Never init since we handle it above
-                                isLoading={() => store.pregnanciesListState.isLoading}
-                                isError={() => store.pregnanciesListState.isError}
-                                isLoaded={() => store.pregnanciesListState.isLoaded}
-                                getError={() => store.pregnanciesListState.error}
-                                getData={() => store.pregnanciesListState.value?.content || []}
-                                onRowClick={(pregnancy: PregnancyListItem) => 
-                                    store.openPregnancyUpsertModal({ 
-                                        patientPregId: pregnancy.patientPregId,
-                                        patientId: pregnancy.patientId 
-                                    })
-                                }
-                                errorRenderFn={(error) => {
-                                    const appError = toAppError(error);
-                                    return (
-                                        <DataTableError
-                                            message={appError.message}
-                                            description={appError.description}
-                                            retryOptions={{ onRetry: () => store.loadPregnanciesList() }}
-                                        />
-                                    );
-                                }}
-                                emptyRenderFn={() => (
-                                    <DataTableEmpty
-                                        description={t('pregnancies_empty_no_data')}
-                                    />
-                                )}
-                            />
-
-                            {store.pregnanciesListState.isLoaded && store.pregnanciesListState.value && (
-                                <DataTableFooter
-                                    currentPage={store.currentPage}
-                                    pageSize={store.pageSize}
-                                    totalItems={store.pregnanciesListState.value.totalElements}
-                                    onPageChange={(page) => store.changePage(page)}
-                                    onPageSizeChange={(size) => store.changePageSize(size)}
-                                />
-                            )}
-                        </>
-                    );
-                }}
+                  <TextareaFormField
+                    rows={2}
+                    id="edit-pregnancy-outcome"
+                    label={t("field_pregnancy_outcome_label")}
+                    placeholder={t("field_pregnancy_outcome_placeholder")}
+                    field={store.pregnancyOutcome}
+                    disabled={store.submitState.isLoading}
+                  />
+                </div>
+              )}
             </Observer>
-        </AdminDataTableContainer>
-    );
+          </DetailPanelContent>
+        </DetailPanelCard>
+      </form>
+
+      <ConfirmationDialog
+        open={showUnsavedChangesDialog}
+        onOpenChange={setShowUnsavedChangesDialog}
+        title="Unsaved Changes"
+        description="You have unsaved changes. Are you sure you want to cancel? Your changes will be lost."
+        confirmLabel="Discard Changes"
+        cancelLabel="Stay on Page"
+        onConfirm={handleCancelWithRevert}
+        onCancel={handleStayOnPage}
+        variant="destructive"
+      />
+    </>
+  );
 }
+
+// ============================================================================
+// PAGE INNER - Handles loading and mode switching
+// ============================================================================
+function PageInner() {
+  const { t } = useTranslation([pregnancyNamespace]);
+  const store = useCurrentPregnancyStore();
+  const { patientId } = useParams<{ patientId: string }>();
+  const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
+
+  const hasLoadedRef = useRef(false);
+
+  // Navigation blocker for unsaved changes
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      store.hasUnsavedChanges &&
+      currentLocation.pathname !== nextLocation.pathname
+  );
+
+  useEffect(() => {
+    if (patientId && !hasLoadedRef.current) {
+      console.log("🔄 Loading pregnancy data for patient:", patientId);
+      store.loadPregnancyData(Number(patientId));
+      hasLoadedRef.current = true;
+    }
+  }, [patientId]);
+
+  useEffect(() => {
+    hasLoadedRef.current = false;
+  }, [patientId]);
+
+  // Handle navigation blocker
+  useEffect(() => {
+    if (blocker.state === "blocked") {
+      setShowUnsavedChangesDialog(true);
+    }
+  }, [blocker.state]);
+
+  const handleDiscardChanges = () => {
+    setShowUnsavedChangesDialog(false);
+    blocker.proceed?.();
+  };
+
+  const handleStayOnPage = () => {
+    setShowUnsavedChangesDialog(false);
+    blocker.reset?.();
+  };
+
+  return (
+    <AdminFixedMain>
+      <AdminScrollableContainer>
+        <Observer>
+          {() => {
+            console.log("🎯 Render - Mode:", store.mode, "Load State:", store.loadState);
+            
+            // Loading state
+            if (store.loadState.isLoading) {
+              return (
+                <div className="flex items-center justify-center h-full">
+                  <AdminPageLoader />
+                </div>
+              );
+            }
+
+            // Error state
+            if (store.loadState.isError) {
+              return (
+                <div className="flex items-center justify-center h-full">
+                  <AdminPageError
+                    appError={store.loadState.error}
+                    onRetry={() => {
+                      if (patientId) {
+                        hasLoadedRef.current = false;
+                        store.loadPregnancyData(Number(patientId));
+                        hasLoadedRef.current = true;
+                      }
+                    }}
+                  />
+                </div>
+              );
+            }
+
+            // Loaded - show appropriate screen based on mode
+            if (store.loadState.isLoaded) {
+              return (
+                <>
+                  <div className={cn("space-y-5 p-5")}>
+                    {store.mode === "create" && <CreatePregnancyForm />}
+                    {store.mode === "view" && <ViewPregnancyScreen />}
+                    {store.mode === "edit" && <EditPregnancyScreen />}
+                  </div>
+
+                  <ConfirmationDialog
+                    open={showUnsavedChangesDialog}
+                    onOpenChange={setShowUnsavedChangesDialog}
+                    title="Unsaved Changes"
+                    description="You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost."
+                    confirmLabel="Discard Changes"
+                    cancelLabel="Stay on Page"
+                    onConfirm={handleDiscardChanges}
+                    onCancel={handleStayOnPage}
+                    variant="destructive"
+                  />
+                </>
+              );
+            }
+
+            return null;
+          }}
+        </Observer>
+      </AdminScrollableContainer>
+    </AdminFixedMain>
+  );
+}
+
+// ============================================================================
+// MAIN PAGE COMPONENT
+// ============================================================================
+export default function CurrentPregnancyPage() {
+  const { t } = useTranslation([pregnancyNamespace]);
+  const storeRef = useRef<CurrentPregnancyStore | null>(null);
+  if(!storeRef.current) {
+    storeRef.current = new CurrentPregnancyStore({
+      t: t
+    });
+  }
+  const store = storeRef.current;
+
+  return (
+    <CurrentPregnancyContext.Provider value={store}>
+      <PageInner />
+    </CurrentPregnancyContext.Provider>
+  );
+}
+
+export { useCurrentPregnancyStore } from "./context";

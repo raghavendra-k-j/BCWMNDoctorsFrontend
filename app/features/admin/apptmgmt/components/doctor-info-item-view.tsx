@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
+import { apptMgmtNamespace } from "@/i18n/namespaces";
 
 type DoctorInfoItemViewProps = {
     doctorId: string | number;
@@ -16,6 +18,8 @@ export function DoctorInfoItemView({
     specialization,
     trailing,
 }: DoctorInfoItemViewProps) {
+    const { t } = useTranslation(apptMgmtNamespace);
+
     return (
         <div className="flex items-start gap-4 px-4 py-3">
             <Avatar
@@ -27,6 +31,9 @@ export function DoctorInfoItemView({
                 className="rounded-lg"
             />
             <div className="flex-1">
+                <div className="text-xs text-secondary uppercase tracking-wide mb-0.5">
+                    {t("labels.doctor")}
+                </div>
                 <div className="font-medium text-base-m">{fullName}</div>
                 {specialization && <Badge variant="secondary">{specialization}</Badge>}
             </div>

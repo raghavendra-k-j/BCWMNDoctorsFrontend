@@ -1,5 +1,4 @@
 import { formatFullName } from "@/core/utils/name";
-import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
 import { Button } from "@/ui/components/button";
@@ -10,7 +9,6 @@ import { ConsultationDetailsPanel } from "../components/consultation-details-pan
 import { CreateApptFooter } from "../components/create-appt-components";
 import { DoctorInfoItemView } from "../components/doctor-info-item-view";
 import { PatientInfoItemView } from "../components/patient-info-item-view";
-import { PaymentInfoItem } from "../components/payment-info-item";
 import { useCreateApptStore } from "../create/store";
 import { ReviewContext, useReviewStore } from "./store";
 
@@ -25,21 +23,20 @@ export function ConfirmCreateApptView() {
 
                 {/* Main Content Grid */}
                 <div className="grid grid-cols-12 gap-6">
-                    {/* Left Side - Appointment & Consultation Details */}
-                    <div className="col-span-12 lg:col-span-7 space-y-6">
+                    {/* Left Side - Appointment Details */}
+                    <div className="col-span-12 lg:col-span-6">
                         <AppointmentDetailsCard />
-
-                        {/* Consulation Details */}
-                        <ConsultationDetailsPanel
-                            specialty={consulatonDetailsStore.speciality.value!.label}
-                            reason={consulatonDetailsStore.reason.value}
-                            symptoms={consulatonDetailsStore.symptoms.value}
-                        />
                     </div>
 
-                    {/* Right Side - Payment Summary */}
-                    <div className="col-span-12 lg:col-span-5">
-                        <PaymentCard />
+                    {/* Right Side - Consultation Details with Payment Info */}
+                    <div className="col-span-12 lg:col-span-6">
+                        <ConsultationDetailsPanel
+                            specialty={consulatonDetailsStore.clinicalCategory.value!.label}
+                            reason={consulatonDetailsStore.reason.value}
+                            symptoms={consulatonDetailsStore.symptoms.value}
+                            appointmentType={consulatonDetailsStore.apptType.value?.label}
+                            fee={consulatonDetailsStore.fee.value}
+                        />
                     </div>
                 </div>
             </AdminScrollableContainer>
@@ -116,47 +113,4 @@ function AppointmentDetailsCard() {
             </DetailPanelContent>
         </DetailPanelCard>
     );
-}
-
-/* 
-import { cn } from "@/ui/utils/cn";
-import React from "react";
-
-interface PaymentInfoItemProps {
-    label: React.ReactNode;
-    value?: React.ReactNode;
-    labelClassName?: string;
-    valueClassName?: string;
-    containerClassName?: string;
-}
-
-export function PaymentInfoItem({ label, value, labelClassName = "text-sm", valueClassName = "text-sm font-semibold", containerClassName }: PaymentInfoItemProps) {
-    return (
-        <div className={cn("flex items-center justify-between py-2 px-4", containerClassName)}>
-            <div className={cn(labelClassName)}>{label}</div>
-            <div className={cn(valueClassName)}>{value || "-"}</div>
-        </div>
-    );
-}
-*/
-
-function PaymentCard() {
-    const store = useReviewStore();
-    const feeType = store.selectedFeeType;
-    const customFeeAmount = store.parentStore.consultationDetailsStore.customFeeAmount.value;
-    return (<DetailPanelCard>
-        <DetailPanelHeader>
-            <DetailPanelTitle>Payment Summary</DetailPanelTitle>
-        </DetailPanelHeader>
-        <DetailPanelContent>
-            <PaymentInfoItem
-                label={"Fee Type"}
-                value={feeType.feeType}
-            />
-            <PaymentInfoItem
-                label={"Amount"}
-                value={feeType.isCustom ? formatAmtWithSymbol(Number(customFeeAmount)) : formatAmtWithSymbol(feeType.amount)}
-            />
-        </DetailPanelContent>
-    </DetailPanelCard>);
 }

@@ -70,9 +70,13 @@ export const ObstetricSummaryCreateReqSchema = z.object({
   totalMiscarriages: z.number().nullable().optional()
 });
 
-export type ObstetricSummaryCreateReq = z.infer<
-  typeof ObstetricSummaryCreateReqSchema
->;
+export type ObstetricSummaryCreateReq = z.infer <
+typeof ObstetricSummaryCreateReqSchema>;
+
+// export type ObstetricSummaryCreateReq = z.infer<
+//   typeof ObstetricSummaryCreateReqSchema
+// >;
+
 
 // Obstetric History Item Response Model
 export type ObstetricHistoryItemProps = {
@@ -155,7 +159,7 @@ export const ObstetricHistoryCreateReqSchema = z.object({
   pregnancyNo: z.number().nullable().optional(),
   pregnancyYear: z
     .string()
-    .regex(/^\d{4}$/)
+    .regex(/^\d{4}$/, "Pregnancy year must be a 4-digit year")
     .nullable()
     .optional(),
   pregnancyOutcome: z.string().nullable().optional(),
@@ -169,4 +173,11 @@ export const ObstetricHistoryCreateReqSchema = z.object({
 
 export type ObstetricHistoryCreateReq = z.infer<
   typeof ObstetricHistoryCreateReqSchema
+>;
+
+// Obstetric History Update Request Schema (can reuse the same schema)
+export const ObstetricHistoryUpdateReqSchema = ObstetricHistoryCreateReqSchema;
+
+export type ObstetricHistoryUpdateReq = z.infer<
+  typeof ObstetricHistoryUpdateReqSchema
 >;

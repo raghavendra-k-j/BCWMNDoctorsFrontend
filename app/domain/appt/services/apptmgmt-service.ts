@@ -126,6 +126,7 @@ export async function getConsulationTypes(): Promise<ResEither<AppError, Consult
     }
 }
 
+
 export async function confirmAppointment(apptId: string): Promise<ResEither<AppError, ApptDetails>> {
     try {
         const res = await api.client.post(confirmAppointmentEndpoint(apptId));

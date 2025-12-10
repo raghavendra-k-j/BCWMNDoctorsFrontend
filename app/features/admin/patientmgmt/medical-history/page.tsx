@@ -27,6 +27,7 @@ import { medicalHistoryNamespace } from "@/i18n/namespaces";
 import { AdminPageCrumbSeparator } from "@/features/shared/components/patient-containers/patient-page-title";
 import { AutoTextareaFormField } from "@/ui/components/textarea-field/AutoTextareaFormField";
 
+import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
 export default function MedicalHistoryPage() {
   const { t } = useTranslation([medicalHistoryNamespace]);
   const storeRef = useRef<MedicalHistoryStore | null>(null);
@@ -244,7 +245,7 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
               <div className="medical-history-form grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Past History with Risk Checkbox */}
                 <div className="space-y-3">
-                  <TextareaFormField
+                  <AutoTextareaFormField
                     id="input-past-history"
                     label={store.t("field_past_history_label")}
                     placeholder={store.t("field_past_history_placeholder")}
@@ -277,7 +278,7 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
 
                 {/* Personal History with Risk Checkbox */}
                 <div className="space-y-3">
-                  {/* <AutoTextareaFormField
+                  <AutoTextareaFormField
   id="input-personal-history"
   label={store.t("field_personal_history_label")}
   placeholder={store.t("field_personal_history_placeholder")}
@@ -285,15 +286,15 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
   minRows={3}
   maxRows={10}
   disabled={isDisabled}
-/> */}
-                  <TextareaFormField
+/>
+                  {/* <TextareaFormField
                     id="input-personal-history"
                     label={store.t("field_personal_history_label")}
                     placeholder={store.t("field_personal_history_placeholder")}
                     field={store.personalHistory}
                     rows={3}
                     disabled={isDisabled}
-                  />
+                  /> */}
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
                       <Checkbox
@@ -319,7 +320,7 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
 
                 {/* Family History with Risk Checkbox */}
                 <div className="space-y-3">
-                  <TextareaFormField
+                  <AutoTextareaFormField
                     id="input-family-history"
                     label={store.t("field_family_history_label")}
                     placeholder={store.t("field_family_history_placeholder")}
@@ -351,17 +352,18 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
                 </div>
 
                 {/* Present Medication */}
-                <TextareaFormField
+                <AutoTextareaFormField
                   id="input-present-medication"
                   label={store.t("field_present_medication_label")}
                   placeholder={store.t("field_present_medication_placeholder")}
                   field={store.presentMedication}
                   rows={3}
                   disabled={isDisabled}
+                    inputFormatters={[locationFormatter()]}
                 />
 
                 {/* Allergies */}
-                <TextareaFormField
+                <AutoTextareaFormField
                   id="input-allergies"
                   label={store.t("field_allergies_label")}
                   placeholder={store.t("field_allergies_placeholder")}
@@ -371,7 +373,7 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
                 />
 
                 {/* Surgical History */}
-                <TextareaFormField
+                <AutoTextareaFormField
                   id="input-surgical-history"
                   label={store.t("field_surgical_history_label")}
                   placeholder={store.t("field_surgical_history_placeholder")}

@@ -18,7 +18,6 @@ export function StaffProfileEditView() {
   const staffProfileStore = useStaffProfileStore();
   const upsertStoreRef = useRef<StaffUpsertStore | null>(null);
   const { t } = useTranslation([staffManagementNamespace, commonNamespace]);
-
   if (!upsertStoreRef.current) {
     upsertStoreRef.current = new StaffUpsertStore({
       staffDetails: staffDetailsStore.staffDetails,

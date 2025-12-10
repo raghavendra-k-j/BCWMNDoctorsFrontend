@@ -1,3 +1,4 @@
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
@@ -5,6 +6,7 @@ import { Button } from "@/ui/components/button";
 import { DateInput } from "@/ui/components/date-input";
 import { Field, FieldLabel, FieldReqMark } from "@/ui/components/field";
 import { SearchInput } from "@/ui/components/search-input";
+import { SelectField } from "@/ui/components/select-field/select-field";
 import { cn } from "@/ui/utils/cn";
 import clsx from "clsx";
 import { ChevronRight } from "lucide-react";
@@ -16,6 +18,7 @@ import { DoctorSlotList } from "../components/doctor-slot-list";
 import { SelectedPatientView } from "../components/selected-patient-view";
 import { useCreateApptStore } from "../create/store";
 import { SlotSelectContext, useSlotSelectStore } from "./store";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 
 export function SlotSelectView() {
@@ -90,6 +93,20 @@ function DateAndPatientView({ className }: { className?: string }) {
                         placeholder="Select Appointment Date" />)}
                 </Observer>
             </Field>
+
+            {/* Consultation Mode */}
+            <VisuallyHidden>
+                <SelectField
+                    label="Consultation Mode"
+                    required
+                    field={store.consultationMode}
+                    options={ConsultationMode.list}
+                    valueGetter={(v) => v.value}
+                    valueSetter={(val) => ConsultationMode.requireFromValue(val)}
+                    optionLabelGetter={(o) => o.label}
+                    optionValueGetter={(o) => o.value}
+                />
+            </VisuallyHidden>
 
             {/* Patient Selection Field */}
             <Field>
