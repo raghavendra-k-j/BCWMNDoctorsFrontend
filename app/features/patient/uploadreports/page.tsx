@@ -1,4 +1,4 @@
-// src/pages/upload-file/UploadFilePage.tsx 
+// src/pages/upload-file/UploadFilePage.tsx
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useParams } from "react-router-dom";
@@ -54,25 +54,28 @@ const UploadFilePageInner: React.FC = observer(() => {
     if (id) {
       const loadData = async () => {
         store.setLoading(true);
-        
+
         try {
-          // Load appointment details
           const requestBody = {
             apptId: id,
             pageNumber: 0,
             pageSize: 1,
           };
-          
-          const result = await getAppointmentById(requestBody);
-          if (result.isData()) {
-            const response = result.getData();
+
+          const apptResult = await getAppointmentById(requestBody);
+          if (apptResult.isData()) {
+            const response = apptResult.getData();
             const appt = response.content.length > 0 ? response.content[0] : null;
             store.setAppointment(appt);
           }
 
-          // Load existing reports
-          const reports = await fetchPatientReportsByAppointment(id);
-          store.loadReportsFromAPI(reports);
+          const reportsRes = await fetchPatientReportsByAppointment(id);
+          if (reportsRes.isData()) {
+            store.loadReportsFromAPI(reportsRes.getData());
+          } else {
+            const err = reportsRes.getError();
+            store.setGlobalError(err?.message || "Failed to load reports");
+          }
         } catch (error) {
           console.error("Failed to load data:", error);
           store.setGlobalError("Failed to load reports");
@@ -85,20 +88,19 @@ const UploadFilePageInner: React.FC = observer(() => {
     }
   }, [id]);
 
-  const handleOpenModal = () => {
-    setIsModalOpen(true);
-  };
+  const handleOpenModal = () => setIsModalOpen(true);
 
   const handleDeleteReport = (rowId: number) => {
     store.removeRow(rowId);
   };
 
   const handleReportSaved = async () => {
-    // Refresh reports list after successful upload
     if (id) {
       try {
-        const reports = await fetchPatientReportsByAppointment(id);
-        store.loadReportsFromAPI(reports);
+        const reportsRes = await fetchPatientReportsByAppointment(id);
+        if (reportsRes.isData()) {
+          store.loadReportsFromAPI(reportsRes.getData());
+        }
       } catch (error) {
         console.error("Failed to refresh reports:", error);
       }
@@ -107,22 +109,14 @@ const UploadFilePageInner: React.FC = observer(() => {
 
   return (
     <div className="flex flex-col w-full h-full bg-gray-50">
-      {/* Admin Page Crumb Header */}
+      {/* Header */}
       <div className="bg-surface border-b border-default flex flex-col">
-        {/* Desktop view */}
         <div className="hidden sm:flex items-center px-6 py-3 gap-2">
-          <AdminPageCrumb
-            title="Appointments"
-            variant="inactive"
-            to={PatientAppointmentsRoute}
-          />
+          <AdminPageCrumb title="Appointments" variant="inactive" to={PatientAppointmentsRoute} />
 
           <AdminPageCrumbSeparator />
 
-          <AdminPageCrumb
-            title="Upload Report"
-            variant="active"
-          />
+          <AdminPageCrumb title="Upload Report" variant="active" />
 
           {store.appointment && (
             <>
@@ -138,28 +132,21 @@ const UploadFilePageInner: React.FC = observer(() => {
 
                 <PageTitleItem
                   label="Date"
-                  value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(store.appointment.slotStartsAt)})`}
+                  value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(
+                    store.appointment.slotStartsAt
+                  )})`}
                 />
               </div>
             </>
           )}
         </div>
 
-        {/* Mobile view */}
+        {/* Mobile Header */}
         <div className="sm:hidden">
           <div className="flex items-center px-4 py-3 gap-2 flex-wrap">
-            <AdminPageCrumb
-              title="Appointments"
-              variant="inactive"
-              to="/patient/appointments"
-            />
-
+            <AdminPageCrumb title="Appointments" variant="inactive" to="/patient/appointments" />
             <AdminPageCrumbSeparator />
-
-            <AdminPageCrumb
-              title="Upload Report"
-              variant="active"
-            />
+            <AdminPageCrumb title="Upload Report" variant="active" />
           </div>
 
           {store.appointment && (
@@ -172,12 +159,13 @@ const UploadFilePageInner: React.FC = observer(() => {
                   labelClassName="text-xs"
                   valueClassName="text-xs font-medium"
                 />
-                
                 <div className="flex items-center gap-4">
                   <PageTitleItem
                     className="text-sm"
                     label="Date"
-                    value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(store.appointment.slotStartsAt)})`}
+                    value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(
+                      store.appointment.slotStartsAt
+                    )})`}
                     labelClassName="text-xs"
                     valueClassName="text-xs font-medium"
                   />
@@ -191,14 +179,9 @@ const UploadFilePageInner: React.FC = observer(() => {
       {/* Upload Section */}
       <div className="flex-1 overflow-auto p-3 md:p-6">
         <Card className="p-3 md:p-4">
-          {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <h3 className="text-lg font-semibold">Uploaded Reports</h3>
-            <Button 
-              onClick={handleOpenModal} 
-              className="flex items-center justify-center gap-2 w-full sm:w-auto"
-              disabled={store.isLoading}
-            >
+            <Button onClick={handleOpenModal} className="flex items-center gap-2" disabled={store.isLoading}>
               <Plus className="h-4 w-4" /> Add Report
             </Button>
           </div>
@@ -207,15 +190,14 @@ const UploadFilePageInner: React.FC = observer(() => {
             <p className="text-destructive text-sm mb-3">{store.globalError}</p>
           )}
 
-          {/* Loading State */}
+          {/* Loading */}
           {store.isLoading ? (
             <div className="flex flex-col items-center justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-gray-400 mb-3" />
               <p className="text-sm text-gray-500">Loading reports...</p>
             </div>
           ) : store.rows.length === 0 ? (
-            /* Empty State */
-            <div className="flex flex-col items-center justify-center py-12 px-4">
+            <div className="flex flex-col items-center py-12 px-4">
               <div className="w-16 h-16 mb-4 rounded-full bg-gray-100 flex items-center justify-center">
                 <FileText className="h-8 w-8 text-gray-400" />
               </div>
@@ -223,16 +205,13 @@ const UploadFilePageInner: React.FC = observer(() => {
               <p className="text-sm text-gray-500 text-center mb-6">
                 Upload medical reports, test results, or scans for this appointment
               </p>
-              <Button 
-                onClick={handleOpenModal}
-                className="flex items-center gap-2"
-              >
+              <Button onClick={handleOpenModal} className="flex items-center gap-2">
                 <Plus className="h-4 w-4" /> Add Your First Report
               </Button>
             </div>
           ) : (
             <>
-              {/* Desktop Table View */}
+              {/* Desktop Table */}
               <div className="hidden md:block">
                 <div className="overflow-x-auto rounded-md border border-gray-200">
                   <table className="min-w-full border-collapse">
@@ -252,7 +231,12 @@ const UploadFilePageInner: React.FC = observer(() => {
                         <tr key={row.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3 text-sm text-gray-900">{index + 1}</td>
                           <td className="px-4 py-3 text-sm text-gray-900">{row.reportTypeLabel}</td>
-                          <td className="px-4 py-3 text-sm text-gray-900">{row.dateOfTest || "-"}</td>
+
+                          {/* UPDATED FORMAT DATE */}
+                          <td className="px-4 py-3 text-sm text-gray-900">
+                            {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
+                          </td>
+
                           <td className="px-4 py-3 text-sm text-gray-500">{row.facilityName || "-"}</td>
                           <td className="px-4 py-3">
                             {(row.fileName || row.files.length > 0) && (
@@ -264,6 +248,7 @@ const UploadFilePageInner: React.FC = observer(() => {
                               </div>
                             )}
                           </td>
+
                           <td className="px-4 py-3">
                             <Button
                               variant="ghost"
@@ -287,11 +272,10 @@ const UploadFilePageInner: React.FC = observer(() => {
                   <Card key={row.id} className="p-4 border border-gray-200">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-semibold text-base text-gray-900">Report #{index + 1}</span>
-                        </div>
+                        <span className="font-semibold text-base text-gray-900">Report #{index + 1}</span>
                         <p className="text-sm font-medium text-gray-700">{row.reportTypeLabel}</p>
                       </div>
+
                       <Button
                         variant="ghost"
                         size="sm"
@@ -303,13 +287,15 @@ const UploadFilePageInner: React.FC = observer(() => {
                     </div>
 
                     <div className="space-y-2 text-sm">
+
+                      {/* UPDATED FORMAT DATE */}
                       {row.dateOfTest && (
                         <div className="flex items-center gap-2">
                           <span className="text-gray-500">Date:</span>
-                          <span className="text-gray-900">{row.dateOfTest}</span>
+                          <span className="text-gray-900">{formatDate(row.dateOfTest)}</span>
                         </div>
                       )}
-                      
+
                       {row.facilityName && (
                         <div className="flex items-center gap-2">
                           <span className="text-gray-500">Facility:</span>
@@ -334,7 +320,7 @@ const UploadFilePageInner: React.FC = observer(() => {
         </Card>
       </div>
 
-      {/* Add Report Modal */}
+      {/* Modal */}
       <UploadFileModal
         isOpen={isModalOpen}
         onOpenChange={setIsModalOpen}
@@ -346,7 +332,6 @@ const UploadFilePageInner: React.FC = observer(() => {
 
 const UploadFilePage: React.FC = () => {
   const storeRef = React.useRef<UploadFileStore | null>(null);
-
   if (!storeRef.current) storeRef.current = new UploadFileStore();
 
   return (

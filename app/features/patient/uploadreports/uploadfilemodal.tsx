@@ -1,5 +1,4 @@
 // src/pages/upload-file/UploadFileModal.tsx
-
 import React, { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { UploadFileContext } from "./context";
@@ -27,6 +26,8 @@ import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-di
 import { Check, X, Upload } from "lucide-react";
 import { toast } from "@/ui/components/toast";
 import { uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
+import type { AppError } from "@/core/error/app-error";
+import { ResEither } from "@/core/utils/res-either";
 
 const MAX_MODAL_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -51,7 +52,9 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
     const [modalDateOfTest, setModalDateOfTest] = useState("");
     const [modalFacilityName, setModalFacilityName] = useState("");
     const [modalDescription, setModalDescription] = useState("");
-    const [modalTestSource, setModalTestSource] = useState<"internal" | "external" | "">("");
+    const [modalTestSource, setModalTestSource] = useState<
+      "internal" | "external" | ""
+    >("");
 
     const [showCancelWarning, setShowCancelWarning] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
@@ -146,8 +149,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
       setIsSaving(true);
 
       try {
-        // Call the complete upload service
-        const result = await uploadReportComplete(modalFile, {
+        const res = await uploadReportComplete(modalFile, {
           appointmentId: String(store.appointment.apptId),
           reportType: modalReportType,
           dateOfTest: modalDateOfTest,
@@ -156,20 +158,17 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
           description: modalDescription,
         });
 
-        if (result.status === "success") {
+        if (res.isData()) {
           toast.success("Report uploaded successfully");
           resetModalFields();
           onOpenChange(false);
-          // Call onSave to trigger refresh
           onSave();
         } else {
-          toast.error(result.message || "Failed to upload report");
+          toast.error(res.getError()?.message || "Failed to upload report");
         }
       } catch (error) {
         console.error("Upload error:", error);
-        toast.error(
-          error instanceof Error ? error.message : "Failed to upload report"
-        );
+        toast.error(error instanceof Error ? error.message : "Failed to upload report");
       } finally {
         setIsSaving(false);
       }

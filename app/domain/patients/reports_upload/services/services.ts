@@ -1,4 +1,8 @@
 // src/domain/patients/reports_upload/services/services.ts
+import type { AppError } from "@/core/error/app-error";
+import { ResEither } from "@/core/utils/res-either";
+import { api } from "@/infra/api/api";
+
 
 import type {
   FileUploadResponse,
@@ -7,98 +11,103 @@ import type {
   PatientUploadedReportResponse,
 } from "../models/model";
 
+import {
+  FileUploadResponseSchema,
+  ReportUploadResponseSchema,
+  PatientUploadedReportsArraySchema,
+} from "../models/model";
+
+/**
+ * Base URL for patient uploaded report endpoints.
+ * If you want to change base URL, do it here.
+ */
 const API_BASE_URL = "http://45.194.46.34:20040/dev/api/patient/patientuploadedreport";
 
 /**
  * Fetch existing reports for an appointment
+ * Returns ResEither<AppError, PatientUploadedReportResponse[]>
  */
 export async function fetchPatientReportsByAppointment(
   appointmentId: string
-): Promise<PatientUploadedReportResponse[]> {
+): Promise<ResEither<AppError, PatientUploadedReportResponse[]>> {
   try {
-    const response = await fetch(
-      `${API_BASE_URL}/patientuploadedreport/${appointmentId}`,
-      {
-        method: "GET",
-        headers: {
-          accept: "*/*",
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Fetch reports failed: ${response.statusText}`);
-    }
-
-    const data: PatientUploadedReportResponse[] = await response.json();
-    return data;
+    const response = await api.client.get(`${API_BASE_URL}/patientuploadedreport/${appointmentId}`);
+    const raw = response.data;
+    // parse via zod (if parsing fails, throw)
+    const parsed = PatientUploadedReportsArraySchema.parse(raw);
+    return ResEither.data(parsed);
   } catch (error) {
-    console.error("Fetch reports error:", error);
-    throw error;
+    const appError = (error as AppError) ?? { message: "Unknown error" } as AppError;
+    return ResEither.error(appError);
   }
 }
 
 /**
  * Step 1: Upload a single file to get the URL
+ * Returns ResEither<AppError, FileUploadResponse>
  */
-export async function uploadFileToServer(file: File): Promise<FileUploadResponse> {
-  const formData = new FormData();
-  formData.append("file", file);
-
+export async function uploadFileToServer(
+  file: File
+): Promise<ResEither<AppError, FileUploadResponse>> {
   try {
-    const response = await fetch(`${API_BASE_URL}/upload`, {
-      method: "POST",
-      body: formData,
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await api.client.post(`${API_BASE_URL}/upload`, formData, {
       headers: {
+        "Content-Type": "multipart/form-data",
         accept: "*/*",
       },
     });
 
-    if (!response.ok) {
-      throw new Error(`Upload failed: ${response.statusText}`);
-    }
-
-    const data: FileUploadResponse = await response.json();
-    return data;
+    const raw = response.data;
+    const parsed = FileUploadResponseSchema.parse(raw);
+    return ResEither.data(parsed);
   } catch (error) {
-    console.error("File upload error:", error);
-    throw error;
+    const appError = (error as AppError) ?? { message: "File upload failed" } as AppError;
+    return ResEither.error(appError);
   }
 }
 
 /**
  * Step 2: Create patient uploaded reports
+ * Accepts array of PatientUploadedReportDTO
+ * Returns ResEither<AppError, ReportUploadResponse>
  */
 export async function createPatientReports(
   reports: PatientUploadedReportDTO[]
-): Promise<ReportUploadResponse> {
+): Promise<ResEither<AppError, ReportUploadResponse>> {
   try {
-    const response = await fetch(API_BASE_URL, {
-      method: "POST",
+    const response = await api.client.post(API_BASE_URL, reports, {
       headers: {
         "Content-Type": "application/json",
         accept: "*/*",
       },
-      body: JSON.stringify(reports),
     });
 
-    if (!response.ok) {
-      throw new Error(`Create reports failed: ${response.statusText}`);
+    const raw = response.data;
+    // In case API returns full object, try parsing. If API returns nothing meaningful,
+    // return a success default.
+    try {
+      const parsed = ReportUploadResponseSchema.parse(raw);
+      return ResEither.data(parsed);
+    } catch {
+      // fallback success shape if API doesn't return standard shape
+      return ResEither.data({
+        status: "success",
+        message: "Reports created successfully",
+        totalReports: reports.length,
+      } as ReportUploadResponse);
     }
-
-    return {
-      status: "success",
-      message: "Reports created successfully",
-      totalReports: reports.length,
-    };
   } catch (error) {
-    console.error("Create reports error:", error);
-    throw error;
+    const appError = (error as AppError) ?? { message: "Create reports failed" } as AppError;
+    return ResEither.error(appError);
   }
 }
 
 /**
  * Complete upload flow: Upload file + Create report
+ * Returns ResEither<AppError, ReportUploadResponse>
  */
 export async function uploadReportComplete(
   file: File,
@@ -107,38 +116,41 @@ export async function uploadReportComplete(
     reportType: string;
     dateOfTest: string;
     facilityName: string;
-    testSource: string;
+    testSource: string; // "internal" | "external"
     description?: string;
     branchId?: number;
     visitId?: number;
     doctorId?: number;
   }
-): Promise<ReportUploadResponse> {
+): Promise<ResEither<AppError, ReportUploadResponse>> {
   try {
-    console.log("📤 Uploading file to server...");
-    const uploadResult = await uploadFileToServer(file);
-    console.log("✅ File uploaded:", uploadResult);
+    // 1) upload file
+    const uploadRes = await uploadFileToServer(file);
+    if (!uploadRes.isData()) {
+      return ResEither.error(uploadRes.getError());
+    }
+    const uploadResult = uploadRes.getData();
 
-    console.log("📝 Creating report record...");
-    const reportDTO: PatientUploadedReportDTO = {
+    // 2) create DTO and call createPatientReports
+    const dto: PatientUploadedReportDTO = {
       appointmentId: reportData.appointmentId,
       reportType: reportData.reportType,
       reportUrl: uploadResult.url,
       reportDoneAt: new Date(reportData.dateOfTest).toISOString(),
+      // DTO expects string for location
       reportDoneLocation: reportData.testSource,
       reportDoneFacilityName: reportData.facilityName,
       description: reportData.description || "",
     };
 
-    const createResult = await createPatientReports([reportDTO]);
-    console.log("✅ Report created successfully");
+    const createRes = await createPatientReports([dto]);
+    if (!createRes.isData()) {
+      return ResEither.error(createRes.getError());
+    }
 
-    return createResult;
+    return ResEither.data(createRes.getData());
   } catch (error) {
-    console.error("❌ Upload failed:", error);
-    return {
-      status: "error",
-      message: error instanceof Error ? error.message : "Upload failed",
-    };
+    const appError = (error as AppError) ?? { message: "Upload flow failed" } as AppError;
+    return ResEither.error(appError);
   }
 }

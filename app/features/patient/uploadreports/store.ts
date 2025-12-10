@@ -1,5 +1,4 @@
 // src/pages/upload-file/store.ts
-
 import { makeObservable, observable, action } from "mobx";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
@@ -10,10 +9,10 @@ export interface UploadedReport {
   reportType: string;
   reportTypeLabel: string;
   files: File[];
-  dateOfTest: string;
+  dateOfTest: Date;
   facilityName: string;
   description: string;
-  testSource: "internal" | "external";
+  testSource: string;
   reportUrl?: string;
   fileName?: string;
 }
@@ -72,12 +71,14 @@ export class UploadFileStore {
     this.rows = apiReports.map((report) => {
       const reportTypeLabel =
         reportTypeLabels[report.reportType] || report.reportType;
-      
+
       // Extract filename from URL
-      const fileName = report.reportUrl.split('/').pop() || 'Unknown file';
-      
-      // Format date for display
-      const dateOfTest = new Date(report.reportDoneAt).toISOString().split('T')[0];
+      const fileName = report.reportUrl.split("/").pop() || "Unknown file";
+
+      // Format date for display - keep yyyy-mm-dd
+      const dateOfTest = report.reportDoneAt instanceof Date
+        ? report.reportDoneAt.toISOString().split("T")[0]
+        : new Date(String(report.reportDoneAt)).toISOString().split("T")[0];
 
       return {
         id: report.patientUploadedReportId,
@@ -85,13 +86,13 @@ export class UploadFileStore {
         reportType: report.reportType,
         reportTypeLabel,
         files: [], // We don't have File objects for existing reports
-        dateOfTest,
+        dateOfTest: new Date(dateOfTest),
         facilityName: report.reportDoneFacilityName,
         description: report.description || "",
         testSource: report.reportDoneLocation ? "internal" : "external",
         reportUrl: report.reportUrl,
         fileName,
-      };
+      } as UploadedReport;
     });
   }
 }
