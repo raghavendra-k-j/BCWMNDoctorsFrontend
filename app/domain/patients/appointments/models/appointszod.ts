@@ -3,17 +3,19 @@ import { z } from "zod";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 
+// appointszod.ts
 export const ApptListItemSchema = z.object({
     apptId: z.string(),
     apptCode: z.string(),
     apptUid: z.string(),
+    patientId: z.string().optional(), 
+    doctorId: z.string().optional(),  // Made optional
     patientName: z.string(),
     doctorFirstName: z.string(),
     doctorLastName: z.string(),
     slotStartsAt: z.string().transform(val => new Date(val)),
     slotEndsAt: z.string().transform(val => new Date(val)),
     status: z.string().transform((s) => ApptStatus.requireFromValue(s)),
-    // CHANGED: Make paymentStatus nullable and handle null values
     paymentStatus: z.string()
         .nullable()
         .transform((s) => s ? ApptPaymentStatus.requireFromValue(s) : null),

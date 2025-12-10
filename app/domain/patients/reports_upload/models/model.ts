@@ -1,32 +1,56 @@
-// ----------------------------------------
-// Report Upload Data Models
-// ----------------------------------------
+// src/domain/patients/reports_upload/models/model.ts
 
-export interface UploadedReportFile {
+// ----------------------------------------
+// File Upload Response (from upload endpoint)
+// ----------------------------------------
+export interface FileUploadResponse {
   fileName: string;
-  fileSize: number;     // bytes
-  mimeType: string;
+  filePath: string;
+  url: string;
 }
 
-export interface ReportUploadRowDTO {
-  reportType: string;   // "test" | "scan"
-  files: UploadedReportFile[];
+// ----------------------------------------
+// Patient Uploaded Report (for CREATE endpoint)
+// ----------------------------------------
+export interface PatientUploadedReportDTO {
+  appointmentId: string;
+  //patientId: string;
+  visitType?: string;
+  reportType: string;
+  reportUrl: string;
+  reportDoneAt: string; // ISO date string from dateOfTest
+  reportDoneLocation: boolean; // true = Internal, false = External
+  reportDoneFacilityName: string;
+  reviewedAt?: string;
+  description?: string;
+
 }
 
-/**
- * Complete payload the frontend will send to the backend
- */
-export interface ReportUploadRequest {
-  appointmentId: number;
-  uploadedBy: string; // optional (patient or user id, if needed)
-  rows: ReportUploadRowDTO[];
-}
-
-/**
- * Backend expected response after upload
- */
+// ----------------------------------------
+// Report Upload Response
+// ----------------------------------------
 export interface ReportUploadResponse {
   status: "success" | "error";
   message: string;
   totalReports?: number;
+}
+
+// ----------------------------------------
+// Legacy interfaces (kept for compatibility)
+// ----------------------------------------
+export interface UploadedReportFile {
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+}
+
+export interface ReportUploadRowDTO {
+  reportType: string;
+  files: UploadedReportFile[];
+}
+
+export interface ReportUploadRequest {
+  appointmentId: string;
+  uploadedBy: string;
+  rows: ReportUploadRowDTO[];
 }

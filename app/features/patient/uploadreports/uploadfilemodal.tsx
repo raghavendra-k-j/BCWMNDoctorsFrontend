@@ -1,9 +1,8 @@
 // src/pages/upload-file/UploadFileModal.tsx
+
 import React, { useState } from "react";
 import { observer } from "mobx-react-lite";
-import { UploadFileStore } from "./store";
 import { UploadFileContext } from "./context";
-
 import { Button } from "@/ui/components/button/button";
 import { Input } from "@/ui/components/input";
 import { Textarea } from "@/ui/components/textarea";
@@ -15,7 +14,6 @@ import {
   SelectItem,
   SelectValue,
 } from "@/ui/components/select";
-
 import {
   ActionDialog,
   ActionDialogBody,
@@ -28,22 +26,13 @@ import {
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Check, X, Upload } from "lucide-react";
 import { toast } from "@/ui/components/toast";
-
-import {
-  buildReportUploadPayload,
-  uploadReports,
-} from "@/domain/patients/reports_upload/services/services";
+import { uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
 
 const MAX_MODAL_FILE_SIZE = 10 * 1024 * 1024;
 
 const reportTypeOptions = [
   { value: "test", label: "Test Report" },
   { value: "scan", label: "Scan Report" },
-  { value: "blood", label: "Blood Test" },
-  { value: "xray", label: "X-Ray" },
-  { value: "ct", label: "CT Scan" },
-  { value: "mri", label: "MRI" },
-  { value: "ultrasound", label: "Ultrasound" },
   { value: "other", label: "Other" },
 ];
 
@@ -62,7 +51,8 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
     const [modalDateOfTest, setModalDateOfTest] = useState("");
     const [modalFacilityName, setModalFacilityName] = useState("");
     const [modalDescription, setModalDescription] = useState("");
-    const [modalTestSource, setModalTestSource] = useState("");
+    const [modalTestSource, setModalTestSource] = useState<"internal" | "external" | "">("");
+
     const [showCancelWarning, setShowCancelWarning] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
 
@@ -74,7 +64,6 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
       modalDescription !== "" ||
       modalTestSource !== "";
 
-    // Facility Name also required now
     const isFormValid =
       !!modalFile &&
       !!modalReportType &&
@@ -149,6 +138,11 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
         return;
       }
 
+      if (!modalTestSource) {
+        toast.error("Please select test source");
+        return;
+      }
+
       setIsSaving(true);
 
       try {
@@ -156,21 +150,21 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
           reportTypeOptions.find((opt) => opt.value === modalReportType)
             ?.label || modalReportType;
 
-        const tempRow = {
-          id: Date.now(),
+        // Call the complete upload service
+        const result = await uploadReportComplete(modalFile, {
+          appointmentId: (store.appointment.apptId),
           reportType: modalReportType,
-          files: [modalFile],
-        };
-
-        const payload = buildReportUploadPayload(
-          Number(store.appointment.apptId),
-          [tempRow]
-        );
-        const result = await uploadReports(payload);
+          dateOfTest: modalDateOfTest,
+          facilityName: modalFacilityName,
+          testSource: modalTestSource,
+          description: modalDescription,
+        });
 
         if (result.status === "success") {
+          // Add to local store for UI display
           store.addReport({
             id: Date.now(),
+            appointmentId: (store.appointment.apptId),
             reportType: modalReportType,
             reportTypeLabel,
             files: [modalFile],
@@ -183,12 +177,15 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
           toast.success("Report uploaded successfully");
           resetModalFields();
           onOpenChange(false);
+          onSave();
         } else {
           toast.error(result.message || "Failed to upload report");
         }
       } catch (error) {
         console.error("Upload error:", error);
-        toast.error("Failed to upload report");
+        toast.error(
+          error instanceof Error ? error.message : "Failed to upload report"
+        );
       } finally {
         setIsSaving(false);
       }
@@ -252,7 +249,9 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                     </Label>
                     <Select
                       value={modalTestSource}
-                      onValueChange={setModalTestSource}
+                      onValueChange={(val) =>
+                        setModalTestSource(val as "internal" | "external")
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select source" />

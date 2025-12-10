@@ -1,58 +1,120 @@
-// ----------------------------------------------------
-// Report Upload Service
-// ----------------------------------------------------
+// src/domain/patients/reports_upload/services/services.ts
+
 import type {
-  ReportUploadRequest,
+  FileUploadResponse,
+  PatientUploadedReportDTO,
   ReportUploadResponse,
-  UploadedReportFile,
 } from "../models/model";
 
+const API_BASE_URL = "http://45.194.46.34:20040/dev/api/patient/patientuploadedreport";
+
 /**
- * Converts a File object from the browser into a DTO
+ * Step 1: Upload a single file to get the URL
  */
-function convertFileToDTO(file: File): UploadedReportFile {
-  return {
-    fileName: file.name,
-    fileSize: file.size,
-    mimeType: file.type,
-  };
+export async function uploadFileToServer(file: File): Promise<FileUploadResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/upload`, {
+      method: "POST",
+      body: formData,
+      headers: {
+        accept: "*/*",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Upload failed: ${response.statusText}`);
+    }
+
+    const data: FileUploadResponse = await response.json();
+    return data;
+  } catch (error) {
+    console.error("File upload error:", error);
+    throw error;
+  }
 }
 
 /**
- * Prepare the final payload
+ * Step 2: Create patient uploaded reports
  */
-export function buildReportUploadPayload(
-  appointmentId: number,
-  rows: { reportType: string; files: File[] }[]
-): ReportUploadRequest {
-  return {
-    appointmentId,
-    uploadedBy: "patient", // optional: adjust when auth added
-    rows: rows.map((row) => ({
-      reportType: row.reportType,
-      files: row.files.map(convertFileToDTO),
-    })),
-  };
-}
-
-/**
- * MOCK Upload API (replace when backend ready)
- *
- * This simulates a real backend POST call.
- */
-export async function uploadReports(
-  payload: ReportUploadRequest
+export async function createPatientReports(
+  reports: PatientUploadedReportDTO[]
 ): Promise<ReportUploadResponse> {
-  console.log("📤 Sending upload payload to backend...");
-  console.log(JSON.stringify(payload, null, 2));
+  try {
+    const response = await fetch(API_BASE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        accept: "*/*",
+      },
+      body: JSON.stringify(reports),
+    });
 
-  // Simulated delay
-  await new Promise((res) => setTimeout(res, 900));
+    if (!response.ok) {
+      throw new Error(`Create reports failed: ${response.statusText}`);
+    }
 
-  // Mock API success response
-  return {
-    status: "success",
-    message: "Reports uploaded successfully! (mock)",
-    totalReports: payload.rows.length,
-  };
+    // Backend might return the created reports or just success
+    // Adjust based on actual response
+    return {
+      status: "success",
+      message: "Reports created successfully",
+      totalReports: reports.length,
+    };
+  } catch (error) {
+    console.error("Create reports error:", error);
+    throw error;
+  }
+}
+
+/**
+ * Complete upload flow: Upload file + Create report
+ */
+export async function uploadReportComplete(
+  file: File,
+  reportData: {
+    appointmentId: string;
+    reportType: string;
+    dateOfTest: string;
+    facilityName: string;
+    testSource: "internal" | "external";
+    description?: string;
+    branchId?: number;
+  
+    visitId?: number;
+    doctorId?: number;
+  }
+): Promise<ReportUploadResponse> {
+  try {
+    // Step 1: Upload the file
+    console.log("📤 Uploading file to server...");
+    const uploadResult = await uploadFileToServer(file);
+    console.log("✅ File uploaded:", uploadResult);
+
+    // Step 2: Create the report record
+    console.log("📝 Creating report record...");
+    const reportDTO: PatientUploadedReportDTO = {
+      appointmentId: reportData.appointmentId,
+      //patientId: reportData.patientId,
+      reportType: reportData.reportType,
+      reportUrl: uploadResult.url,
+      reportDoneAt: new Date(reportData.dateOfTest).toISOString(),
+      reportDoneLocation: reportData.testSource === "internal",
+      reportDoneFacilityName: reportData.facilityName,
+      description: reportData.description || "",
+    };
+
+    const createResult = await createPatientReports([reportDTO]);
+    console.log("✅ Report created successfully");
+
+    return createResult;
+  } catch (error) {
+    console.error("❌ Upload failed:", error);
+    return {
+      status: "error",
+      message: error instanceof Error ? error.message : "Upload failed",
+    };
+  }
 }

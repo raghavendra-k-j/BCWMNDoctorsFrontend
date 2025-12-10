@@ -1,16 +1,19 @@
 // src/pages/upload-file/store.ts
+
 import { makeObservable, observable, action } from "mobx";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 
 export interface UploadedReport {
   id: number;
+  appointmentId: string;
   reportType: string;
   reportTypeLabel: string;
   files: File[];
   dateOfTest: string;
   facilityName: string;
   description: string;
-  testSource: string;
+  testSource: "internal" | "external";
+  reportUrl?: string; // URL returned from backend
 }
 
 export class UploadFileStore {
@@ -23,7 +26,6 @@ export class UploadFileStore {
       appointment: observable,
       rows: observable,
       globalError: observable,
-
       setAppointment: action,
       addReport: action,
       removeRow: action,
