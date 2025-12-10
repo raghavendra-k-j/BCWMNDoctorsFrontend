@@ -18,6 +18,7 @@ import { DoctorSlotList } from "../components/doctor-slot-list";
 import { SelectedPatientView } from "../components/selected-patient-view";
 import { useCreateApptStore } from "../create/store";
 import { SlotSelectContext, useSlotSelectStore } from "./store";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 
 export function SlotSelectView() {
@@ -94,16 +95,18 @@ function DateAndPatientView({ className }: { className?: string }) {
             </Field>
 
             {/* Consultation Mode */}
-            <SelectField
-                label="Consultation Mode"
-                required
-                field={store.consultationMode}
-                options={ConsultationMode.list}
-                valueGetter={(v) => v.value}
-                valueSetter={(val) => ConsultationMode.requireFromValue(val)}
-                optionLabelGetter={(o) => o.label}
-                optionValueGetter={(o) => o.value}
-            />
+            <VisuallyHidden>
+                <SelectField
+                    label="Consultation Mode"
+                    required
+                    field={store.consultationMode}
+                    options={ConsultationMode.list}
+                    valueGetter={(v) => v.value}
+                    valueSetter={(val) => ConsultationMode.requireFromValue(val)}
+                    optionLabelGetter={(o) => o.label}
+                    optionValueGetter={(o) => o.value}
+                />
+            </VisuallyHidden>
 
             {/* Patient Selection Field */}
             <Field>

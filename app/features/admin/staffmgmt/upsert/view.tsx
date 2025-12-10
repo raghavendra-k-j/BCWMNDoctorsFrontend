@@ -222,18 +222,6 @@ function ProfessionalInformationView() {
               </div>
             </>
           )}
-
-          {/* Registration Certificate and Signature */}
-          {store.isUpdate && (
-            <>
-              <div className="col-span-12 lg:col-span-6">
-                <StaffRegistrationCertificateView />
-              </div>
-              <div className="col-span-12 lg:col-span-6">
-                <StaffDigitalSignatureView />
-              </div>
-            </>
-          )}
         </div>
       </DetailPanelContent>
     </DetailPanelCard>

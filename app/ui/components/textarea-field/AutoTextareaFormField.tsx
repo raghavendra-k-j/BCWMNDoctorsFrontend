@@ -180,7 +180,21 @@ const AutoTextareaFormField = forwardRef<HTMLTextAreaElement, AutoTextareaFormFi
               disabled={field.isDisabled}
               minRows={minRows}
               maxRows={maxRows}
-              className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className={cn(
+                `block w-full min-h-[80px] resize-none
+                rounded-(--input-radius)
+                border border-(--input-border-color)
+                bg-(--input-bg)
+                px-(--input-padding-x) py-(--input-padding-y)
+                [font-size:var(--input-font-size)] text-(--input-text-color)
+                shadow-(--input-shadow)
+                placeholder:text-(--input-placeholder-color)
+                focus:outline-none
+                focus:ring-2
+                focus:ring-(--input-ring-color)
+                focus:ring-offset-(--input-ring-offset-color)
+                disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled)`
+              )}
               {...props}
             />
           )}
