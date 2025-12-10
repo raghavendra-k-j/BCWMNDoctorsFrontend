@@ -1,0 +1,207 @@
+import { z } from 'zod';
+
+// ============ PRESCRIPTION API SCHEMA ============
+
+const PrescriptionApiSchema = z.object({
+    presscriptionId: z.number().optional(),
+    patientId: z.number().optional(),
+    doctorId: z.number().optional(),
+    noteId: z.number().optional().nullable(),
+    visitDate: z.string().optional().nullable(),
+    medName: z.string().default(""),
+    meanTime: z.string().optional().default(""),
+    dose: z.string().default(""),
+    frequency: z.string().default(""),
+    duration: z.string().default(""),
+    instructions: z.string().default(""),
+    url: z.string().optional().nullable(),
+}).transform(data => ({
+    id: data.presscriptionId,
+    patientId: data.patientId,
+    doctorId: data.doctorId,
+    noteId: data.noteId,
+    visitDate: data.visitDate,
+    medName: data.medName,
+    mealTime: data.meanTime,
+    dose: data.dose,
+    frequency: data.frequency,
+    duration: data.duration,
+    instructions: data.instructions,
+    url: data.url,
+}));
+
+// ============ PRESCRIPTION MODELS ============
+
+export const PrescriptionDataSchema = z.object({
+    id: z.number().optional(),
+    patientId: z.number().optional(),
+    doctorId: z.number().optional(),
+    noteId: z.number().optional().nullable(),
+    visitDate: z.string().optional().nullable(),
+    medName: z.string().default(""),
+    mealTime: z.string().optional().default(""),
+    dose: z.string().default(""),
+    frequency: z.string().default(""),
+    duration: z.string().default(""),
+    instructions: z.string().default(""),
+    url: z.string().optional().nullable(),
+});
+
+export type PrescriptionData = z.infer<typeof PrescriptionDataSchema>;
+
+// ============ INVESTIGATION API SCHEMA ============
+
+const InvestigationApiSchema = z.object({
+    investigationId: z.number().optional(),
+    patientId: z.number().optional(),
+    doctorId: z.number().optional(),
+    noteId: z.number().optional().nullable(),
+    prescribedAt: z.string().optional().nullable(),
+    test: z.string().default(""),
+    scans: z.string().default(""),
+    doctorPresUrl: z.string().optional().nullable(),
+    testUpdatedStatus: z.string().optional().nullable(),
+    scanUpdatedStatus: z.string().optional().nullable(),
+}).transform(data => ({
+    id: data.investigationId,
+    patientId: data.patientId,
+    doctorId: data.doctorId,
+    noteId: data.noteId,
+    prescribedAt: data.prescribedAt,
+    test: data.test,
+    scans: data.scans,
+    doctorPresUrl: data.doctorPresUrl,
+    testUpdatedStatus: data.testUpdatedStatus,
+    scanUpdatedStatus: data.scanUpdatedStatus,
+}));
+
+// ============ INVESTIGATION MODELS ============
+
+export const InvestigationDataSchema = z.object({
+    id: z.number().optional(),
+    patientId: z.number().optional(),
+    doctorId: z.number().optional(),
+    noteId: z.number().optional().nullable(),
+    prescribedAt: z.string().optional().nullable(),
+    test: z.string().default(""),
+    scans: z.string().default(""),
+    doctorPresUrl: z.string().optional().nullable(),
+    testUpdatedStatus: z.string().optional().nullable(),
+    scanUpdatedStatus: z.string().optional().nullable(),
+});
+
+export type InvestigationData = z.infer<typeof InvestigationDataSchema>;
+
+// ============ VISIT HISTORY ENTITY API SCHEMA ============
+
+const VisitHistoryEntityApiSchema = z.object({
+    visitHistoryId: z.number().optional().nullable(),
+    visitId: z.number().optional().nullable(),
+    appointmentId: z.number().optional().nullable(),
+    consultationMode: z.string().default("").nullable(),
+    patientId: z.number().optional().nullable(),
+    doctorId: z.number().optional().nullable(),
+    doctorName: z.string().optional().nullable(),
+    visitDate: z.string().default("").nullable(),
+    symptoms: z.string().default("").nullable(),
+    diagnosis: z.string().default("").nullable(),
+    complaints: z.string().default("").nullable(),
+    risks: z.string().default("").nullable(),
+    planOfManagement: z.string().default("").nullable(),
+    doctorPrivateNotes: z.string().default("").nullable(),
+    followupDate: z.string().default("").nullable(),
+}).transform(data => ({
+    visitHistoryId: data.visitHistoryId ?? 0,
+    visitId: data.visitId ?? 0,
+    appointmentId: data.appointmentId ?? 0,
+    consultationMode: data.consultationMode ?? "",
+    patientId: data.patientId ?? 0,
+    doctorId: data.doctorId ?? 0,
+    doctorName: data.doctorName,
+    visitDate: data.visitDate ?? "",
+    symptoms: data.symptoms ?? "",
+    diagnosis: data.diagnosis ?? "",
+    complaints: data.complaints ?? "",
+    risks: data.risks ?? "",
+    planOfManagement: data.planOfManagement ?? "",
+    doctorPrivateNotes: data.doctorPrivateNotes ?? "",
+    followUpDate: data.followupDate ?? "",
+}));
+
+// ============ API RESPONSE SCHEMA ============
+
+const ConsultationApiResponseSchema = z.object({
+    visitHistoryEntity: VisitHistoryEntityApiSchema,
+    prescriptions: z.array(PrescriptionApiSchema).default([]),
+    investigations: z.array(InvestigationApiSchema).default([]),
+});
+
+// ============ CONSULTATION RECORD MODEL ============
+
+export const ConsultationRecordSchema = z.object({
+    visitHistoryId: z.number().optional().nullable().transform(val => val ?? 0),
+    visitId: z.number().optional().nullable().transform(val => val ?? 0),
+    appointmentId: z.number().optional().nullable().transform(val => val ?? 0),
+    consultationMode: z.string().default("").nullable().transform(val => val ?? ""),
+    patientId: z.number().optional().nullable().transform(val => val ?? 0),
+    doctorId: z.number().optional().nullable().transform(val => val ?? 0),
+    doctorName: z.string().optional().nullable(),
+    visitDate: z.string().default("").nullable().transform(val => val ?? ""),
+    symptoms: z.string().default("").nullable().transform(val => val ?? ""),
+    diagnosis: z.string().default("").nullable().transform(val => val ?? ""),
+    complaints: z.string().default("").nullable().transform(val => val ?? ""),
+    risks: z.string().default("").nullable().transform(val => val ?? ""),
+    planOfManagement: z.string().default("").nullable().transform(val => val ?? ""),
+    doctorPrivateNotes: z.string().default("").nullable().transform(val => val ?? ""),
+    followUpDate: z.string().default("").nullable().transform(val => val ?? ""),
+    prescriptions: z.array(PrescriptionDataSchema).default([]).nullable().transform(val => val ?? []),
+    investigations: z.array(InvestigationDataSchema).default([]).nullable().transform(val => val ?? []),
+});
+
+export type ConsultationRecord = z.infer<typeof ConsultationRecordSchema>;
+
+// ============ PARSE FUNCTIONS ============
+
+/**
+ * Parse consultation list response - handles both array and single object responses
+ */
+export function parseConsultationList(apiResponse: any): ConsultationRecord[] {
+    // If it's an array, parse each item
+    if (Array.isArray(apiResponse)) {
+        return apiResponse.map(item => {
+            // Check if item has visitHistoryEntity wrapper (detail endpoint format)
+            if (item.visitHistoryEntity) {
+                const parsed = ConsultationApiResponseSchema.parse(item);
+                return {
+                    ...parsed.visitHistoryEntity,
+                    prescriptions: parsed.prescriptions,
+                    investigations: parsed.investigations,
+                };
+            }
+            // Otherwise it's a flat object (list endpoint format)
+            // Need to handle the flat structure with followupDate
+            const flatItem = {
+                ...item,
+                followUpDate: item.followUpDate || item.followupDate || "",
+            };
+            return ConsultationRecordSchema.parse(flatItem);
+        });
+    }
+    
+    // Single object - check if it has visitHistoryEntity wrapper
+    if (apiResponse.visitHistoryEntity) {
+        const parsed = ConsultationApiResponseSchema.parse(apiResponse);
+        return [{
+            ...parsed.visitHistoryEntity,
+            prescriptions: parsed.prescriptions,
+            investigations: parsed.investigations,
+        }];
+    }
+    
+    // Single flat object
+    const flatItem = {
+        ...apiResponse,
+        followUpDate: apiResponse.followUpDate || apiResponse.followupDate || "",
+    };
+    return [ConsultationRecordSchema.parse(flatItem)];
+}

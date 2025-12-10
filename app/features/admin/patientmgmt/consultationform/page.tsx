@@ -41,8 +41,8 @@ import { ConsultationFormContext, useConsultationFormStore } from "./context";
 import { GenericFilterPopover } from "./fliter";
 import { useConsultationColumns } from "./columtable";
 import { PrescriptionSection } from "./presciption";
-import AppointmentDetails from "./appointment";
-import LastVisitStatus from "./lastvisit";
+import AppointmentDetails from "./appdetails/appointment";
+import LastVisitStatus from "./lastvisit/lastvisit";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 
 // Visit Type Options
@@ -55,11 +55,11 @@ class VisitType {
   static readonly POSTNATAL = new VisitType("Postnatal", "Postnatal");
   static readonly GYNAE = new VisitType("Gynae", "Gynae");
   static readonly TRIAGE = new VisitType("Triage", "Triage");
-  static readonly ONLINE = new VisitType("Online", "Online");
+  // static readonly ONLINE = new VisitType("Online", "Online");
 
 
   static readonly values = [
-    VisitType.ONLINE,
+    // VisitType.ONLINE,
     VisitType.ANTENATAL,
     VisitType.POSTNATAL,
     VisitType.GYNAE,
