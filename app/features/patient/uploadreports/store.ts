@@ -10,6 +10,7 @@ export interface UploadedReport {
   dateOfTest: string;
   facilityName: string;
   description: string;
+  testSource: string;
 }
 
 export class UploadFileStore {
