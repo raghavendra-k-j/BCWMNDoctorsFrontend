@@ -8,6 +8,7 @@ import { AdminPageError } from "@/features/shared/components/states/admin-page-e
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsCalendarRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
 import { globalNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { appEnv } from "@/core/config/app-env";
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -115,10 +116,12 @@ function NavigationSection() {
                         {t('staff_details_tab_unavailability')}
                     </AdminNavTabsTrigger>
 
-                    <AdminNavTabsTrigger
-                        to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
-                        {t('staff_details_tab_calendar')}
-                    </AdminNavTabsTrigger>
+                    {appEnv.isDevelopmentMode && (
+                        <AdminNavTabsTrigger
+                            to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
+                            {t('staff_details_tab_calendar')}
+                        </AdminNavTabsTrigger>
+                    )}
                 </>)}
             </AdminNavTabsList>
         </AdminNavTabs>
