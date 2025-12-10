@@ -281,7 +281,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                 <div className="col-span-2 grid grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label>
-                      Test Source <span className="text-red-500">*</span>
+                      Where test was done? <span className="text-red-500">*</span>
                     </Label>
                     <Select
                       value={modalTestSource}
@@ -293,15 +293,15 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                         <SelectValue placeholder="Select source" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="internal">Internal</SelectItem>
-                        <SelectItem value="external">External</SelectItem>
+                        <SelectItem value="internal">At this hospital</SelectItem>
+                        <SelectItem value="external">At another lab / hospital</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
                     <Label>
-                      Facility Name <span className="text-red-500">*</span>
+                      Hospital/Lab Name <span className="text-red-500">*</span>
                     </Label>
                     <Input
                       placeholder="e.g., City General Hospital"
@@ -314,7 +314,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                 {/* File Upload */}
                 <div className="col-span-2 space-y-2">
                   <Label>
-                    File {!isEditMode && <span className="text-red-500">*</span>}
+                    Upload Report {!isEditMode && <span className="text-red-500">*</span>}
                     {isEditMode && (
                       <span className="text-sm text-gray-500 ml-2">
                         (Optional - leave empty to keep existing file)
@@ -386,9 +386,9 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
                 {/* Description */}
                 <div className="col-span-2 space-y-2">
-                  <Label>Description</Label>
+                  <Label>Description </Label>
                   <Textarea
-                    placeholder="Brief description..."
+                    placeholder="Why the test was done..."
                     value={modalDescription}
                     onChange={(e) => setModalDescription(e.target.value)}
                     rows={3}

@@ -8,10 +8,12 @@ import { UploadFileContext } from "./context";
 import { PatientAppointmentsRoute } from "@/features/shared/routes/patient-routes";
 
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/patient-containers/patient-page-title";
+import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 
 import { Button } from "@/ui/components/button/button";
 import { Card } from "@/ui/components/card";
-import { Plus, Trash2, FileText, Loader2, Edit } from "lucide-react";
+import { Plus, FileText, Loader2, Edit, Trash2 } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 
@@ -48,6 +50,8 @@ const UploadFilePageInner: React.FC = observer(() => {
   const { id } = useParams<{ id: string }>();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [reportToDelete, setReportToDelete] = useState<number | null>(null);
 
   // Load appointment and reports
   useEffect(() => {
@@ -99,7 +103,16 @@ const UploadFilePageInner: React.FC = observer(() => {
   };
 
   const handleDeleteReport = (rowId: number) => {
-    store.removeRow(rowId);
+    setReportToDelete(rowId);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDeleteReport = () => {
+    if (reportToDelete) {
+      store.removeRow(reportToDelete);
+      setDeleteDialogOpen(false);
+      setReportToDelete(null);
+    }
   };
 
   const handleReportSaved = async () => {
@@ -113,6 +126,35 @@ const UploadFilePageInner: React.FC = observer(() => {
         console.error("Failed to refresh reports:", error);
       }
     }
+  };
+
+  // Helper function to render file link
+  const renderFileLink = (row: typeof store.rows[0]) => {
+    const fileName = row.fileName || (row.files.length > 0 ? row.files[0].name : null);
+    const fileUrl = row.reportUrl; // Use reportUrl from the UploadedReport interface
+    
+    if (!fileName) return null;
+
+    if (fileUrl) {
+      return (
+        <a
+          href={fileUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2 text-blue-600 hover:underline"
+        >
+          <FileText className="h-4 w-4" />
+          <span className="truncate max-w-[200px]">{fileName}</span>
+        </a>
+      );
+    }
+
+    return (
+      <div className="flex items-center gap-2 text-sm text-gray-700">
+        <FileText className="h-4 w-4 text-gray-400" />
+        <span className="truncate max-w-[200px]">{fileName}</span>
+      </div>
+    );
   };
 
   return (
@@ -243,36 +285,26 @@ const UploadFilePageInner: React.FC = observer(() => {
                             {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-500">{row.facilityName || "-"}</td>
-                          <td className="px-4 py-3">
-                            {(row.fileName || row.files.length > 0) && (
-                              <div className="flex items-center gap-2 text-sm text-gray-700">
-                                <FileText className="h-4 w-4 text-gray-400" />
-                                <span className="truncate max-w-[200px]">
-                                  {row.fileName || row.files[0].name}
-                                </span>
-                              </div>
-                            )}
+                          <td className="px-4 py-3 text-sm">
+                            {renderFileLink(row)}
                           </td>
 
                           <td className="px-4 py-3">
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleEditReport(row)}
-                                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleDeleteReport(row.id)}
-                                className="text-destructive hover:text-destructive hover:bg-red-50"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
+                            <ActionCell
+                              actions={[
+                                {
+                                  label: "Edit",
+                                  icon: Edit,
+                                  onClick: () => handleEditReport(row)
+                                },
+                                {
+                                  label: "Delete",
+                                  icon: Trash2,
+                                  onClick: () => handleDeleteReport(row.id),
+                                  variant: "destructive"
+                                }
+                              ]}
+                            />
                           </td>
                         </tr>
                       ))}
@@ -291,24 +323,22 @@ const UploadFilePageInner: React.FC = observer(() => {
                         <p className="text-sm font-medium text-gray-700">{row.reportTypeLabel}</p>
                       </div>
 
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleEditReport(row)}
-                          className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 -mr-2"
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDeleteReport(row.id)}
-                          className="text-destructive hover:text-destructive hover:bg-red-50 -mr-2"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+                      <ActionCell
+                        actions={[
+                          {
+                            label: "Edit",
+                            icon: Edit,
+                            onClick: () => handleEditReport(row)
+                          },
+                          {
+                            label: "Delete",
+                            icon: Trash2,
+                            onClick: () => handleDeleteReport(row.id),
+                            variant: "destructive"
+                          }
+                        ]}
+                        
+                      />
                     </div>
 
                     <div className="space-y-2 text-sm">
@@ -327,11 +357,8 @@ const UploadFilePageInner: React.FC = observer(() => {
                       )}
 
                       {(row.fileName || row.files.length > 0) && (
-                        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-100">
-                          <FileText className="h-4 w-4 text-gray-400" />
-                          <span className="text-gray-700 truncate">
-                            {row.fileName || row.files[0].name}
-                          </span>
+                        <div className="mt-2 pt-2 border-t border-gray-100">
+                          {renderFileLink(row)}
                         </div>
                       )}
                     </div>
@@ -348,6 +375,15 @@ const UploadFilePageInner: React.FC = observer(() => {
         isOpen={isModalOpen}
         onOpenChange={setIsModalOpen}
         onSave={handleReportSaved}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmationDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title="Delete Report"
+        description="Are you sure you want to delete this report? This action cannot be undone."
+        onConfirm={confirmDeleteReport}
       />
     </div>
   );
