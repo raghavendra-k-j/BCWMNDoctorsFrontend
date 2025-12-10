@@ -4,6 +4,7 @@ import { Observer } from "mobx-react-lite";
 
 // Import your actual components
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
@@ -43,6 +44,19 @@ import { PrescriptionSection } from "./presciption";
 import AppointmentDetails from "./appointment";
 import LastVisitStatus from "./lastvisit";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
+
+// Visit Type Options
+class VisitType {
+  constructor(public value: string, public label: string) {}
+
+  static readonly ONLINE = new VisitType("Online", "Online");
+  static readonly OFFLINE = new VisitType("Offline", "Offline");
+
+  static readonly values = [
+    VisitType.ONLINE,
+    VisitType.OFFLINE
+  ];
+}
 
 // Helper functions to build routes - context-aware for patient vs admin
 const buildConsultationFormRoute = (patientId: string | number) => {
@@ -792,11 +806,14 @@ function VisitInformationSection() {
                 className="lg:col-span-4"
               />
               
-              <TextFormField
+              <SelectFormField
                 id="input-visit-type"
                 label="Visit Type"
-                placeholder="Visit type"
-                field={store.visitType}
+                placeholder="Select visit type"
+                field={store.visitType as any}
+                options={VisitType.values.map(t => t.value)}
+                optionValue={(value) => value}
+                optionLabel={(value) => VisitType.values.find(t => t.value === value)?.label || value}
                 className="lg:col-span-4"
               />
               
@@ -973,14 +990,38 @@ function FollowUpSection() {
       <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
         <Observer>
           {() => (
-            <DateFormField
-              id="input-follow-up-date"
-              label="Follow-up Date"
-              placeholder="Select follow-up date"
-              field={store.followUpDate}
-              className="lg:col-span-4"
-              // disabled
-            />
+            <>
+              <SelectFormField
+                id="input-follow-up-type"
+                label="Follow-up Type"
+                placeholder="Select type"
+                field={store.followUpType as any}
+                options={["days", "weeks", "date"]}
+                optionValue={(val) => val}
+                optionLabel={(val) => val === "date" ? "Next Date" : val.charAt(0).toUpperCase() + val.slice(1)}
+                className="lg:col-span-4"
+              />
+              
+              {store.followUpType.value !== "date" && (
+                <TextFormField
+                  id="input-follow-up-value"
+                  label={store.followUpType.value === "days" ? "Number of Days" : "Number of Weeks"}
+                  placeholder="Enter number"
+                  field={store.followUpValue}
+                  type="number"
+                  className="lg:col-span-4"
+                />
+              )}
+              
+              <DateFormField
+                id="input-follow-up-date"
+                label="Follow-up Date"
+                placeholder="Select follow-up date"
+                field={store.followUpDate}
+                className="lg:col-span-4"
+                disabled={store.followUpType.value !== "date"}
+              />
+            </>
           )}
         </Observer>
       </FormSectionContent>

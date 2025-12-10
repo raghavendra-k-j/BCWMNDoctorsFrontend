@@ -78,6 +78,8 @@ export class ConsultationFormStore {
   labTests!: FieldState<string>;
   scansImaging!: FieldState<string>;
   followUpDate!: FieldState<Date | null>;
+  followUpType!: FieldState<string>;
+  followUpValue!: FieldState<string>;
   
   // Prescription Management
   prescriptionsList: PrescriptionRow[] = [];
@@ -156,6 +158,33 @@ export class ConsultationFormStore {
     });
   }
   
+  private calculateFollowUpDate() {
+    const type = this.followUpType.value;
+    const valueStr = this.followUpValue.value;
+    
+    if (type === "date") {
+      // Manual mode, do nothing
+      return;
+    }
+    
+    if (!valueStr || isNaN(Number(valueStr))) {
+      // Invalid input, clear date
+      this.followUpDate.set(null);
+      return;
+    }
+    
+    const value = parseInt(valueStr, 10);
+    const date = new Date();
+    
+    if (type === "days") {
+      date.setDate(date.getDate() + value);
+    } else if (type === "weeks") {
+      date.setDate(date.getDate() + (value * 7));
+    }
+    
+    this.followUpDate.set(date);
+  }
+  
   // Filters
   statusFilters: string[] = [];
   fromDate: string = "";
@@ -178,6 +207,13 @@ export class ConsultationFormStore {
         if (!newValue || !newValue.trim() && this.visibleToPatient.value) {
           this.visibleToPatient.set(false);
         }
+      }
+    );
+    
+    reaction(
+      () => [this.followUpType.value, this.followUpValue.value],
+      () => {
+        this.calculateFollowUpDate();
       }
     );
   }
@@ -245,6 +281,21 @@ export class ConsultationFormStore {
 
     this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
       validator: buildFollowUpDateValidator({ label: "Follow-up Date", mode: "add" })
+    });
+    
+    this.followUpType = this.form.field<string>("followUpType", "date", {
+      validator: composeRules<string>([])
+    });
+    
+    this.followUpValue = this.form.field<string>("followUpValue", "", {
+      validator: composeRules<string>([
+        (value) => {
+          if (this.followUpType.value !== "date" && value && isNaN(Number(value))) {
+            return "Must be a number";
+          }
+          return null;
+        }
+      ])
     });
   }
   
@@ -699,6 +750,10 @@ export class ConsultationFormStore {
       this.followUpDate.set(null);
     }
     
+    // Default to "date" mode when loading
+    this.followUpType.set("date");
+    this.followUpValue.set("");
+    
     this.prescriptionsList = [];
     if (consultation.prescriptions && Array.isArray(consultation.prescriptions) && consultation.prescriptions.length > 0) {
       consultation.prescriptions.forEach((prescription, index) => {
@@ -744,6 +799,8 @@ export class ConsultationFormStore {
     this.labTests.set("");
     this.scansImaging.set("");
     this.followUpDate.set(null);
+    this.followUpType.set("date");
+    this.followUpValue.set("");
     
     this.prescriptionsList = [];
     this.resetPrescriptionModalFields();
