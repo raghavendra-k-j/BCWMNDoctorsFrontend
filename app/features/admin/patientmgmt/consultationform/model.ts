@@ -29,7 +29,7 @@ export const PrescriptionApiSchema = z.object({
     noteId: data.noteId ?? undefined, 
     visitDate: undefined,
     medName: data.medName,
-    medIntakeTiming: data.medIntakeTiming ?? "", // Map meanTime to medIntakeTiming
+    medIntakeTiming: data.medIntakeTiming ?? "", //  medIntakeTiming
     dose: data.dose,
     frequency: data.frequency,
     duration: data.duration,
