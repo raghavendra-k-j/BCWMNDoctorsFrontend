@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { formatPhone } from "@/core/utils/phone-fmt";
 import { Avatar } from "@/ui/components/avatar";
-import { apptMgmtNamespace } from "@/i18n/namespaces";
+import { apptMgmtOldNamespace } from "@/i18n/namespaces";
 
 interface PatientInfoItemViewProps {
     patientId: string;
@@ -13,7 +13,7 @@ interface PatientInfoItemViewProps {
 }
 
 export function PatientInfoItemView({ patientId, name, phone, email, profilePicUrl, trailing }: PatientInfoItemViewProps) {
-    const { t } = useTranslation(apptMgmtNamespace);
+    const { t } = useTranslation(apptMgmtOldNamespace);
 
     return (
         <div className="flex items-start gap-4 px-4 py-3">

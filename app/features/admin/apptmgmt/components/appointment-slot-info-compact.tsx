@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { CalendarAvatar } from "@/ui/components/calendar-avatar";
 import React from "react";
-import { apptMgmtNamespace } from "@/i18n/namespaces";
+import { apptMgmtOldNamespace } from "@/i18n/namespaces";
 
 interface AppointmentSlotInfoCompactProps {
     startsAt: Date;
@@ -11,7 +11,7 @@ interface AppointmentSlotInfoCompactProps {
 }
 
 export function AppointmentSlotInfoCompact({ startsAt, endsAt, trailingActions }: AppointmentSlotInfoCompactProps) {
-    const { t } = useTranslation(apptMgmtNamespace);
+    const { t } = useTranslation(apptMgmtOldNamespace);
 
     return (
         <div className="px-4 py-3">

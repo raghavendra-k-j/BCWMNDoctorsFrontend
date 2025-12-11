@@ -68,28 +68,34 @@ export class UpsertDoctorAvailabilityReq {
     }
 
     toJson(): JsonObject {
-    return {
-        doctorAvailabilityId: this.id,
-        doctorId: this.userId,
-        consultationType: "ONLINE",
-        dayOfWeek: this.daysOfWeek.map(d => d.value.toUpperCase()),
-        startTime: `${this.startTime.hours}:${String(this.startTime.minutes).padStart(2, '0')}`,
-        endTime: `${this.endTime.hours}:${String(this.endTime.minutes).padStart(2, '0')}`,
-        slotDuration: this.slotDuration,
-        breakSlots: this.breakSlots.flatMap(b =>
-            b.slots.map(s => ({
-                day: b.dayOfWeek.value.toUpperCase(),
-                start: `${s.startTime.hours}:${String(s.startTime.minutes).padStart(2, '0')}`,
-                end: `${s.endTime.hours}:${String(s.endTime.minutes).padStart(2, '0')}`
-            }))
-        ),
-        bufferTime: 0,
-        isRecurring: this.isRecurring,
-        effectiveFrom: this.effectiveFrom.toISOString().split('T')[0],
-        effectiveTo: this.effectiveTo.toISOString().split('T')[0],
-        generateSlotsOnHolidays: this.generateSlotsOnHolidays,
-        isActive: this.isActive
-    };
-}
+        const formatTime = (time: { hours: number; minutes: number }) => {
+            const hours = String(time.hours).padStart(2, '0');
+            const minutes = String(time.minutes).padStart(2, '0');
+            return `${hours}:${minutes}:00`;
+        };
+
+        return {
+            doctorAvailabilityId: this.id,
+            doctorId: this.userId,
+            consultationType: "ONLINE",
+            dayOfWeek: this.daysOfWeek.map(d => d.value.toUpperCase()),
+            startTime: formatTime(this.startTime),
+            endTime: formatTime(this.endTime),
+            slotDuration: this.slotDuration,
+            breakSlots: this.breakSlots.flatMap(b =>
+                b.slots.map(s => ({
+                    day: b.dayOfWeek.value.toUpperCase(),
+                    start: formatTime(s.startTime),
+                    end: formatTime(s.endTime)
+                }))
+            ),
+            bufferTime: 0,
+            isRecurring: this.isRecurring,
+            effectiveFrom: this.effectiveFrom.toISOString().split('T')[0],
+            effectiveTo: this.effectiveTo.toISOString().split('T')[0],
+            generateSlotsOnHolidays: this.generateSlotsOnHolidays,
+            isActive: this.isActive
+        };
+    }
 
 }

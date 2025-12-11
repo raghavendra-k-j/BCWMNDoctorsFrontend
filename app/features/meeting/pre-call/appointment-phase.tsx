@@ -1,3 +1,4 @@
+import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 import { formatApptId } from "@/features/shared/utils/appt-formatter";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
@@ -5,7 +6,6 @@ import { Badge } from "@/ui/components/badge";
 import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
 import { Input } from "@/ui/components/input/input";
 import { personNameFormatter } from "@/ui/input-formatters/identity-formatters";
-import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 import { Calendar, Hash } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { MeetingPageContent } from "../components/page-components";
@@ -72,13 +72,10 @@ export function AppointmentDetailsPhase() {
                 <div className="p-4 border-t border-(--meeting-border-default)">
                     <Observer>
                         {() => {
-                            let buttonLabel: string;
-                            if (preCallStore.isMeetingTime) {
-                                buttonLabel = t("actions.joinMeeting");
-                            }
-                            else {
-                                buttonLabel = t("actions.getReady");
-                            }
+                            const { isPast } = preCallStore.countdown;
+                            const buttonLabel = isPast
+                                ? t("actions.joinMeeting")
+                                : t("actions.getReady");
                             return (
                                 <JoinMeetingButton
                                     label={buttonLabel}
@@ -102,16 +99,16 @@ function AppointmentScheduleTile() {
     const meetingStore = preCallStore.meetingStore;
     const { t } = preCallStore;
     const { startsAt, endsAt } = meetingStore.meetingDetails;
-    
+
     // Check if local participant is host or co-host
     const localParticipant = meetingStore.optLocalParticipant;
     const isHostOrCoHost = localParticipant && (
-        localParticipant.role === AttendeeRole.DOCTOR || 
+        localParticipant.role === AttendeeRole.DOCTOR ||
         localParticipant.role === AttendeeRole.CO_HOST
     );
 
     // Get formatted schedule based on role
-    const { dateText, timeText } = isHostOrCoHost 
+    const { dateText, timeText } = isHostOrCoHost
         ? formatScheduleForHost(startsAt, endsAt)
         : formatScheduleForParticipant(startsAt);
 

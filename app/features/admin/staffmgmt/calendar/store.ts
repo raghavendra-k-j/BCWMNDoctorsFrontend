@@ -1,13 +1,15 @@
-import { makeObservable, observable, runInAction } from "mobx";
-import { generateSlots as generateSlotsSvc } from '@/domain/usermgmt/services/staffs-service';
-import type { GenerateSlotsReq } from '@/domain/appt/models/generate-slots-req';
-import { toast } from 'sonner';
-import { listDoctorSlots } from '@/domain/usermgmt/services/staffs-service';
-import type { SlotInfo } from '@/domain/appt/models/doctor-slot';
 import { createContext, useContext } from "react";
+import { makeObservable, observable, runInAction } from "mobx";
+import { toast } from 'sonner';
+import type { CreateTimeSlotReq, DoctorTimeslot } from '@/domain/appt/models/doctor-timeslot';
+import { createDoctorTimeslot, listDoctorTimeslots } from '@/domain/usermgmt/services/staffs-service';
 
+// ────────────────────────────────────────────────────────────────────────────
+// Context
+// ────────────────────────────────────────────────────────────────────────────
 
 export const StaffCalendarContext = createContext<StaffCalendarStore | null>(null);
+
 export const useStaffCalendarStore = () => {
     const store = useContext(StaffCalendarContext);
     if (!store) {
@@ -16,68 +18,85 @@ export const useStaffCalendarStore = () => {
     return store;
 };
 
+// ────────────────────────────────────────────────────────────────────────────
+// Store
+// ────────────────────────────────────────────────────────────────────────────
 
 export class StaffCalendarStore {
-    staffId: string;
-    selectedDate: Date | null = null;
-    isLoading: boolean = false;
-    slotsList: SlotInfo[] | null = null;
-    isListing: boolean = false;
+    doctorId: number;
+    
+    // Timeslot list
+    timeslots: DoctorTimeslot[] = [];
+    isLoadingTimeslots: boolean = false;
+    
+    // Create timeslot
+    isCreatingTimeslot: boolean = false;
 
-    constructor({ staffId }: { staffId: string }) {
-        this.staffId = staffId;
+    constructor({ doctorId }: { doctorId: number }) {
+        this.doctorId = doctorId;
         makeObservable(this, {
-            selectedDate: observable,
-            isLoading: observable,
-            slotsList: observable,
-            isListing: observable,
+            timeslots: observable,
+            isLoadingTimeslots: observable,
+            isCreatingTimeslot: observable,
         });
     }
 
-    async generateSlots(date: Date | null) {
-        if (!date) {
-            toast.error("Please select a date to generate slots");
-            return;
-        }
+    // ────────────────────────────────────────────────────────────────────────
+    // List Timeslots
+    // ────────────────────────────────────────────────────────────────────────
+    
+    async loadTimeslots() {
         try {
             runInAction(() => {
-                this.isLoading = true;
+                this.isLoadingTimeslots = true;
             });
-            const req: GenerateSlotsReq = { doctorId: this.staffId, date };
-            const res = await generateSlotsSvc(this.staffId, req);
-            const slots = res.getOrThrow();
-            // Do not store generated slots in the UI; just show a success toast and reload the listed slots
-            toast.success('Slots generated successfully');
-            try { await this.listSlots(); } catch (e) { /* ignore errors while auto-refreshing */ }
-        }
-        catch (error) {
-            toast.error("Failed to generate slots");
-        }
-        finally {
+            
+            const res = await listDoctorTimeslots(this.doctorId);
+            const timeslots = res.getOrThrow();
+            
             runInAction(() => {
-                this.isLoading = false;
+                this.timeslots = timeslots;
+            });
+        } catch (error) {
+            toast.error("Failed to load timeslots");
+        } finally {
+            runInAction(() => {
+                this.isLoadingTimeslots = false;
             });
         }
     }
 
-    async listSlots(startDate?: Date, endDate?: Date) {
+    // ────────────────────────────────────────────────────────────────────────
+    // Create Timeslot
+    // ────────────────────────────────────────────────────────────────────────
+    
+    async createTimeslot(startsAt: string, endsAt: string): Promise<boolean> {
         try {
             runInAction(() => {
-                this.isListing = true;
+                this.isCreatingTimeslot = true;
             });
-            const res = await listDoctorSlots(this.staffId, startDate, endDate);
-            const slots = res.getOrThrow();
+            
+            const req: CreateTimeSlotReq = {
+                doctorId: this.doctorId,
+                startsAt,
+                endsAt,
+            };
+            
+            const res = await createDoctorTimeslot(req);
+            const slotId = res.getOrThrow();
+            
+            toast.success(`Timeslot created successfully (ID: ${slotId})`);
+            
+            // Reload the list after creating
+            await this.loadTimeslots();
+            
+            return true;
+        } catch (error) {
+            toast.error("Failed to create timeslot");
+            return false;
+        } finally {
             runInAction(() => {
-                this.slotsList = slots;
-            });
-            toast.success('Slots listed successfully');
-        }
-        catch (error) {
-            toast.error("Failed to list slots");
-        }
-        finally {
-            runInAction(() => {
-                this.isListing = false;
+                this.isCreatingTimeslot = false;
             });
         }
     }

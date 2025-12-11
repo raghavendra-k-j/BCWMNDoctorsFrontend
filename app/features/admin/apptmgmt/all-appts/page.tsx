@@ -6,7 +6,7 @@ import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/featur
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
-import { apptMgmtNamespace, commonNamespace } from "@/i18n/namespaces";
+import { apptMgmtOldNamespace, commonNamespace } from "@/i18n/namespaces";
 import { DateRangePicker, DateRangeTrigger } from "@/ui/components/daterange-picker";
 import { SearchInput } from "@/ui/components/search-input";
 import { Calendar } from "lucide-react";
@@ -23,7 +23,7 @@ export default function AllApptsListPage() {
     const sessionStore = useSessionStore();
     const storeRef = useRef<AllApptsListStore | null>(null);
     const navigate = useNavigate();
-    const { t } = useTranslation([apptMgmtNamespace, commonNamespace]);
+    const { t } = useTranslation([apptMgmtOldNamespace, commonNamespace]);
     if (!storeRef.current) {
         storeRef.current = new AllApptsListStore({
             t: t,
@@ -58,7 +58,7 @@ function Header() {
     return (<AdminPageHeaderBar>
         <AdminTitleGroup>
             <AdminPageCrumb
-                title={t(titleKey, { ns: apptMgmtNamespace })}
+                title={t(titleKey, { ns: apptMgmtOldNamespace })}
                 icon={Calendar}
             />
         </AdminTitleGroup>
@@ -67,7 +67,7 @@ function Header() {
             <Headernew />
             <CreateButton
                 onClick={() => store.navigate(adminNewAppointmentRoute)}
-                text={t("btn_new_appt", { ns: apptMgmtNamespace })}
+                text={t("btn_new_appt", { ns: apptMgmtOldNamespace })}
             />
         </AdminActionsGroup>
     </AdminPageHeaderBar>);
