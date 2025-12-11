@@ -44,7 +44,7 @@ import type {
 
 export interface PrescriptionRow {
   medicineName: FieldState<string>;
-  mealTime: FieldState<string>; 
+  medIntakeTiming: FieldState<string>; 
   dose: FieldState<string>;
   frequency: FieldState<string>;
   duration: FieldState<string>;
@@ -283,7 +283,7 @@ export class ConsultationFormStore {
       validator: buildFollowUpDateValidator({ label: "Follow-up Date", mode: "add" })
     });
     
-    this.followUpType = this.form.field<string>("followUpType", "date", {
+    this.followUpType = this.form.field<string>("followUpType", "", {
       validator: composeRules<string>([])
     });
     
@@ -488,11 +488,11 @@ export class ConsultationFormStore {
           }
         ])
       }),
-      mealTime: this.prescriptionForm.field<string>("mealTime", "", {
+      medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming", "", {
         validator: composeRules<string>([
           (value) => {
             if (value && value.trim().length > 50) {
-              return "mealTime must not exceed 50 characters";
+              return "medIntakeTiming must not exceed 50 characters";
             }
             return null;
           }
@@ -550,8 +550,8 @@ export class ConsultationFormStore {
     if (this.prescriptionModalFields.dose) {
       this.prescriptionModalFields.dose.set(row.dose.value);
     }
-    if (this.prescriptionModalFields.mealTime) {
-      this.prescriptionModalFields.mealTime.set(row.mealTime.value);
+    if (this.prescriptionModalFields.medIntakeTiming) {
+      this.prescriptionModalFields.medIntakeTiming.set(row.medIntakeTiming.value);
     }
     if (this.prescriptionModalFields.frequency) {
       this.prescriptionModalFields.frequency.set(row.frequency.value);
@@ -576,8 +576,8 @@ export class ConsultationFormStore {
     if (this.prescriptionModalFields.dose) {
       this.prescriptionModalFields.dose.set("");
     }
-    if (this.prescriptionModalFields.mealTime) {
-      this.prescriptionModalFields.mealTime.set("");
+    if (this.prescriptionModalFields.medIntakeTiming) {
+      this.prescriptionModalFields.medIntakeTiming.set("");
     }
     if (this.prescriptionModalFields.frequency) {
       this.prescriptionModalFields.frequency.set("");
@@ -621,7 +621,7 @@ export class ConsultationFormStore {
       const prescriptionRow: PrescriptionRow = {
         medicineName: this.prescriptionForm.field<string>("medicineName_saved_" + Date.now(), this.prescriptionModalFields.medicineName?.value || ""),
         dose: this.prescriptionForm.field<string>("dose_saved_" + Date.now(), this.prescriptionModalFields.dose?.value || ""),
-        mealTime: this.prescriptionForm.field<string>("mealTime_saved_" + Date.now(), this.prescriptionModalFields.mealTime?.value || ""),
+        medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming_saved_" + Date.now(), this.prescriptionModalFields.medIntakeTiming?.value || ""),
         frequency: this.prescriptionForm.field<string>("frequency_saved_" + Date.now(), this.prescriptionModalFields.frequency?.value || ""),
         duration: this.prescriptionForm.field<string>("duration_saved_" + Date.now(), this.prescriptionModalFields.duration?.value || ""),
         route: this.prescriptionForm.field<string>("route_saved_" + Date.now(), this.prescriptionModalFields.route?.value || ""),
@@ -731,7 +731,7 @@ export class ConsultationFormStore {
   
   private populateForm(consultation: ConsultationRecord) {
     this.visitNumber.set(consultation.visitId?.toString() || "");
-    this.visitType.set(consultation.consultationMode || "string");
+    this.visitType.set(consultation.visitCategory || "string");
     this.seenBy.set(consultation.doctorName || "");
     this.chiefComplaints.set(consultation.complaints || "");
     this.symptoms.set(consultation.symptoms || "");
@@ -743,15 +743,17 @@ export class ConsultationFormStore {
     if (consultation.followUpDate) {
       try {
         this.followUpDate.set(new Date(consultation.followUpDate));
+        // If we have a date, default to "date" mode so it's visible/editable
+        this.followUpType.set("date");
       } catch (e) {
         this.followUpDate.set(null);
+        this.followUpType.set("");
       }
     } else {
       this.followUpDate.set(null);
+      this.followUpType.set("");
     }
     
-    // Default to "date" mode when loading
-    this.followUpType.set("date");
     this.followUpValue.set("");
     
     this.prescriptionsList = [];
@@ -760,7 +762,7 @@ export class ConsultationFormStore {
         const prescriptionRow: PrescriptionRow = {
           medicineName: this.prescriptionForm.field<string>("medicineName_loaded_" + index + "_" + Date.now(), prescription.medName || ""),
           dose: this.prescriptionForm.field<string>("dose_loaded_" + index + "_" + Date.now(), prescription.dose || ""),
-          mealTime: this.prescriptionForm.field<string>("mealTime_loaded_" + index + "_" + Date.now(), prescription.mealTime || ""),
+          medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming_loaded_" + index + "_" + Date.now(), prescription.medIntakeTiming || ""),
           frequency: this.prescriptionForm.field<string>("frequency_loaded_" + index + "_" + Date.now(), prescription.frequency || ""),
           duration: this.prescriptionForm.field<string>("duration_loaded_" + index + "_" + Date.now(), prescription.duration || ""),
           route: this.prescriptionForm.field<string>("route_loaded_" + index + "_" + Date.now(), ""),
@@ -799,7 +801,7 @@ export class ConsultationFormStore {
     this.labTests.set("");
     this.scansImaging.set("");
     this.followUpDate.set(null);
-    this.followUpType.set("date");
+    this.followUpType.set("");
     this.followUpValue.set("");
     
     this.prescriptionsList = [];
@@ -850,7 +852,7 @@ export class ConsultationFormStore {
       const lowerQuery = this.searchQuery.toLowerCase();
       this.consultations = this.allConsultations.filter(consultation =>
         consultation.doctorId.toString().toLowerCase().includes(lowerQuery) ||
-        consultation.consultationMode.toLowerCase().includes(lowerQuery)
+        consultation.visitCategory.toLowerCase().includes(lowerQuery)
       );
     }
     this.totalItems = this.consultations.length;
@@ -905,7 +907,7 @@ private async addConsultationRecord(): Promise<boolean> {
     .map(p => ({
       medName: p.medicineName.value.trim(),
       dose: p.dose.value.trim(),
-      mealTime: p.mealTime.value.trim(),
+      medIntakeTiming: p.medIntakeTiming.value.trim(),
       frequency: p.frequency.value.trim(),
       duration: p.duration.value.trim(),
       instructions: p.instructions.value.trim()
@@ -927,7 +929,7 @@ private async addConsultationRecord(): Promise<boolean> {
     visitHistoryId: 0,
     visitId: Number(this.visitNumber.value) || 0,
     appointmentId: this.currentAppointmentId || null,
-    consultationMode: this.visitType.value || "string",
+    visitCategory: this.visitType.value || "string",
     patientId: this.currentPatientId || 0,
     doctorId: 0,
     visitDate: new Date().toISOString(),
@@ -1016,7 +1018,7 @@ private async updateConsultationRecord(): Promise<boolean> {
     .map(p => ({
       medName: p.medicineName.value.trim(),
       dose: p.dose.value.trim(),
-      mealTime: p.mealTime.value.trim(),
+      medIntakeTiming: p.medIntakeTiming.value.trim(),
       frequency: p.frequency.value.trim(),
       duration: p.duration.value.trim(),
       instructions: p.instructions.value.trim()
@@ -1038,7 +1040,7 @@ private async updateConsultationRecord(): Promise<boolean> {
     visitHistoryId: originalConsultation.visitHistoryId,
     visitId: originalConsultation.visitId,
     appointmentId: originalConsultation.appointmentId,
-    consultationMode: this.visitType.value || "string",
+    visitCategory: this.visitType.value || "string",
     patientId: this.currentPatientId || 0,
     doctorId: originalConsultation.doctorId,
     visitDate: originalConsultation.visitDate,

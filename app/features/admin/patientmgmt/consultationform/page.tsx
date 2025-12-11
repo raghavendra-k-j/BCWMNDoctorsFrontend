@@ -41,20 +41,29 @@ import { ConsultationFormContext, useConsultationFormStore } from "./context";
 import { GenericFilterPopover } from "./fliter";
 import { useConsultationColumns } from "./columtable";
 import { PrescriptionSection } from "./presciption";
-import AppointmentDetails from "./appointment";
-import LastVisitStatus from "./lastvisit";
+import AppointmentDetails from "./appdetails/appointment";
+import LastVisitStatus from "./lastvisit/lastvisit";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 
 // Visit Type Options
 class VisitType {
   constructor(public value: string, public label: string) {}
 
-  static readonly ONLINE = new VisitType("Online", "Online");
-  static readonly OFFLINE = new VisitType("Offline", "Offline");
+
+
+  static readonly ANTENATAL = new VisitType("Antenatal", "Antenatal");
+  static readonly POSTNATAL = new VisitType("Postnatal", "Postnatal");
+  static readonly GYNAE = new VisitType("Gynae", "Gynae");
+  static readonly TRIAGE = new VisitType("Triage", "Triage");
+  // static readonly ONLINE = new VisitType("Online", "Online");
+
 
   static readonly values = [
-    VisitType.ONLINE,
-    VisitType.OFFLINE
+    // VisitType.ONLINE,
+    VisitType.ANTENATAL,
+    VisitType.POSTNATAL,
+    VisitType.GYNAE,
+    VisitType.TRIAGE
   ];
 }
 
@@ -808,8 +817,8 @@ function VisitInformationSection() {
               
               <SelectFormField
                 id="input-visit-type"
-                label="Visit Type"
-                placeholder="Select visit type"
+                label="Visit Category "
+                placeholder="Select Visit Category "
                 field={store.visitType as any}
                 options={VisitType.values.map(t => t.value)}
                 optionValue={(value) => value}
@@ -923,11 +932,12 @@ function ClinicalAssessmentSection() {
                 <div className="lg:col-span-6 space-y-2">
                   <TextareaFormField
                     id="input-doctor-notes"
-                    label="Doctor Notes"
+                    label="Doctor Private Notes"
                     placeholder="Enter additional observations"
                     field={store.doctorNotes}
                     rows={4}
                   />
+                  <label>These will not be visible to the patient or printed</label>
                 </div>
               )}
             </>
@@ -991,18 +1001,91 @@ function FollowUpSection() {
         <Observer>
           {() => (
             <>
-              <SelectFormField
-                id="input-follow-up-type"
-                label="Follow-up Type"
-                placeholder="Select type"
-                field={store.followUpType as any}
-                options={["days", "weeks", "date"]}
-                optionValue={(val) => val}
-                optionLabel={(val) => val === "date" ? "Next Date" : val.charAt(0).toUpperCase() + val.slice(1)}
-                className="lg:col-span-4"
-              />
+              {/* Radio Button Group */}
+              <div className="lg:col-span-4">
+                <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                  Follow-up Type
+                </Label>
+                <div className="space-y-2 mt-2">
+                  <div 
+                    className={cn(
+                      "flex items-center p-2 rounded-md cursor-pointer transition-colors",
+                      "hover:bg-gray-50",
+                      store.followUpType.value === "weeks" && "bg-blue-50 border border-blue-200"
+                    )}
+                    onClick={() => store.followUpType.set("weeks")}
+                  >
+                    <input
+                      type="radio"
+                      id="follow-up-weeks"
+                      name="followUpType"
+                      value="weeks"
+                      checked={store.followUpType.value === "weeks"}
+                      onChange={(e) => store.followUpType.set(e.target.value)}
+                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    />
+                    <Label 
+                      htmlFor="follow-up-weeks" 
+                      className="ml-2 text-sm font-medium text-gray-700 cursor-pointer"
+                    >
+                      Weeks
+                    </Label>
+                  </div>
+
+                  <div 
+                    className={cn(
+                      "flex items-center p-2 rounded-md cursor-pointer transition-colors",
+                      "hover:bg-gray-50",
+                      store.followUpType.value === "days" && "bg-blue-50 border border-blue-200"
+                    )}
+                    onClick={() => store.followUpType.set("days")}
+                  >
+                    <input
+                      type="radio"
+                      id="follow-up-days"
+                      name="followUpType"
+                      value="days"
+                      checked={store.followUpType.value === "days"}
+                      onChange={(e) => store.followUpType.set(e.target.value)}
+                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    />
+                    <Label 
+                      htmlFor="follow-up-days" 
+                      className="ml-2 text-sm font-medium text-gray-700 cursor-pointer"
+                    >
+                      Days
+                    </Label>
+                  </div>
+
+                  <div 
+                    className={cn(
+                      "flex items-center p-2 rounded-md cursor-pointer transition-colors",
+                      "hover:bg-gray-50",
+                      store.followUpType.value === "date" && "bg-blue-50 border border-blue-200"
+                    )}
+                    onClick={() => store.followUpType.set("date")}
+                  >
+                    <input
+                      type="radio"
+                      id="follow-up-date"
+                      name="followUpType"
+                      value="date"
+                      checked={store.followUpType.value === "date"}
+                      onChange={(e) => store.followUpType.set(e.target.value)}
+                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                    />
+                    <Label 
+                      htmlFor="follow-up-date" 
+                      className="ml-2 text-sm font-medium text-gray-700 cursor-pointer"
+                    >
+                      Date
+                    </Label>
+                  </div>
+                </div>
+              </div>
               
-              {store.followUpType.value !== "date" && (
+              {/* Number Input (Weeks/Days) */}
+              {["days", "weeks"].includes(store.followUpType.value) && (
                 <TextFormField
                   id="input-follow-up-value"
                   label={store.followUpType.value === "days" ? "Number of Days" : "Number of Weeks"}
@@ -1013,6 +1096,7 @@ function FollowUpSection() {
                 />
               )}
               
+              {/* Date Picker */}
               <DateFormField
                 id="input-follow-up-date"
                 label="Follow-up Date"
