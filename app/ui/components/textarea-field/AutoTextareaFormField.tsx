@@ -132,6 +132,7 @@ const AutoTextareaFormField = forwardRef<HTMLTextAreaElement, AutoTextareaFormFi
       minRows = 3,
       maxRows,
       inputFormatters,
+      disabled,
       ...props
     },
     ref
@@ -161,6 +162,9 @@ const AutoTextareaFormField = forwardRef<HTMLTextAreaElement, AutoTextareaFormFi
       }
     }
 
+    // Use disabled prop if provided, otherwise fall back to field.isDisabled
+    const isDisabled = disabled !== undefined ? disabled : field.isDisabled;
+
     return (
       <Field className={cn("gap-1", className)}>
         <FieldLabel htmlFor={id} tooltip={tooltip}>
@@ -177,10 +181,15 @@ const AutoTextareaFormField = forwardRef<HTMLTextAreaElement, AutoTextareaFormFi
               onBlur={handleBlur}
               name={name}
               placeholder={placeholder}
-              disabled={field.isDisabled}
+              disabled={isDisabled}
               minRows={minRows}
               maxRows={maxRows}
-              className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className={cn(
+                "flex min-h-[80px] w-full rounded-md border px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors",
+                isDisabled 
+                  ? "bg-gray-50 border-gray-200 cursor-not-allowed shadow-inner text-gray-700" 
+                  : "bg-white border-input hover:border-gray-400"
+              )}
               {...props}
             />
           )}
