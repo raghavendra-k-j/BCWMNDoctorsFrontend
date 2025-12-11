@@ -38,7 +38,7 @@ import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormS
 
 export default function PatientConsultationPage() {
   // HARDCODED PATIENT ID FOR TESTING
-  const HARDCODED_PATIENT_ID = 10012025121011;
+  const HARDCODED_PATIENT_ID = 1001202512091;
   
   const storeRef = useRef<PatientConsultationStore | null>(null);
   const [viewMoreData, setViewMoreData] = useState<{
@@ -139,7 +139,7 @@ export default function PatientConsultationPage() {
                     />
                     <span className="text-slate-400 mx-2">/</span>
                     <AdminPageCrumb 
-                      title={`Visit #${store.currentVisitId}`}
+                      title={`Visit (${store.currentVisitId})`}
                       variant="active" 
                       icon={Eye} 
                     />
@@ -163,7 +163,7 @@ export default function PatientConsultationPage() {
               {viewMoreData?.title}
               {viewMoreData?.visitNumber && (
                 <span className="text-sm text-muted-foreground ml-2">
-                  (Visit #{viewMoreData.visitNumber})
+                  (Visit ({viewMoreData.visitNumber}))
                 </span>
               )}
             </DialogTitle>
@@ -326,27 +326,27 @@ function ConsultationTableContent({
       }
     },
     {
-      id: "consultationMode",
-      headerRenderFn: () => "Category",
+      id: "visitCategory",
+      headerRenderFn: () => "Visit Category",
       cellRenderFn: (row: ConsultationRecord) =>
         renderTruncatedCell(
-          row.consultationMode || "",
+          row.visitCategory || "",
           "Category",
           row.visitId.toString(),
           18
         )
     },
-    {
-      id: "doctorName",
-      headerRenderFn: () => "Doctor",
-      cellRenderFn: (row: ConsultationRecord) =>
-        renderTruncatedCell(
-          row.doctorName || "",
-          "Doctor",
-          row.visitId.toString(),
-          18
-        )
-    },
+    // {
+    //   id: "doctorName",
+    //   headerRenderFn: () => "Doctor",
+    //   cellRenderFn: (row: ConsultationRecord) =>
+    //     renderTruncatedCell(
+    //       row.doctorName || "",
+    //       "Doctor",
+    //       row.visitId.toString(),
+    //       18
+    //     )
+    // },
     {
       id: "complaints",
       headerRenderFn: () => "Chief Complaints",
@@ -568,33 +568,75 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
   return (
     <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
       <div className="space-y-4 p-4">
-        {/* SECTION 1: Visit Information - Card */}
-        <div className="bg-white rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-          <div className="bg-gradient-to-r from-slate-100 to-slate-50 px-3 py-2 border-b border-slate-200">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              Visit Information
-            </h3>
-          </div>
-          
-          <div className="p-3">
-            <div className="grid grid-cols-3 gap-4 mb-3">
-              <div>
-                <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wide mb-1">Visit Number</p>
-                <p className="text-sm text-gray-800">{consultation.visitId}</p>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wide mb-1">Visit Type</p>
-                <p className="text-sm text-gray-800">{consultation.consultationMode}</p>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wide mb-1">Seen By (Doctor)</p>
-                <p className="text-sm text-gray-800">{consultation.doctorName || "-"}</p>
+        {/* SECTION 1: Top Row - Visit Information & Treatment Plan */}
+        <div className="grid grid-cols-2 gap-4">
+          {/* Visit Information Card */}
+          <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-slate-200">
+            <div className="bg-gradient-to-r from-slate-100 to-slate-50 px-4 py-3 border-b border-slate-200">
+              <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                VISIT INFORMATION
+              </h3>
+            </div>
+            
+            <div className="p-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">VISIT NUMBER</p>
+                  <p className="text-sm font-medium text-slate-900">{consultation.visitId}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">VISIT TYPE</p>
+                  <p className="text-sm font-medium text-slate-900">{consultation.visitCategory}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">SEEN BY</p>
+                  <p className="text-sm font-medium text-slate-900">{consultation.doctorName || "-"}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">VISIT DATE</p>
+                  <p className="text-sm font-medium text-slate-900 flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {formatDate(new Date(consultation.visitDate))}
+                  </p>
+                </div>
               </div>
             </div>
-            <div className="pt-2 border-t border-slate-100">
-              <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wide mb-1">Visit Date</p>
-              <p className="text-sm text-gray-800">{formatDate(new Date(consultation.visitDate))}</p>
+          </div>
+
+          {/* Treatment Plan Card */}
+          <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-emerald-200">
+            <div className="bg-gradient-to-r from-emerald-100 to-emerald-50 px-4 py-3 border-b border-emerald-200">
+              <h3 className="text-sm font-bold text-emerald-700 uppercase tracking-wide flex items-center gap-2">
+                <ClipboardList className="h-4 w-4" />
+                TREATMENT PLAN
+              </h3>
+            </div>
+            
+            <div className="p-4">
+              <div className="mb-2">
+                <div className="flex items-center gap-2 mb-2">
+                  <ClipboardList className="h-4 w-4 text-emerald-600" />
+                  <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wide">PLAN OF MANAGEMENT</h4>
+                </div>
+                <p className={cn(
+                  "text-sm text-gray-700 leading-relaxed mb-3",
+                  !expandedSections.planOfManagement && "line-clamp-3"
+                )}>
+                  {consultation.planOfManagement || "No treatment plan specified"}
+                </p>
+                {consultation.planOfManagement && consultation.planOfManagement.length > 150 && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => toggleSection("planOfManagement")}
+                      className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-md transition-colors"
+                    >
+                      {expandedSections.planOfManagement ? "Show Less" : "Show More"}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -608,178 +650,123 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
           
           <div className="grid grid-cols-2 gap-3">
             {/* Chief Complaints Card */}
-            <div className="bg-white rounded-lg border border-purple-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-              <div className="bg-gradient-to-r from-purple-100 to-purple-50 px-3 py-2 border-b border-purple-200">
-                <div className="flex items-center gap-2">
-                  <div className="p-1 bg-purple-100 rounded">
-                    <AlertCircle className="h-3 w-3 text-purple-600" />
-                  </div>
-                  <h4 className="text-[11px] font-bold text-purple-700 uppercase tracking-wide">Chief Complaints</h4>
-                </div>
+            <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-purple-200">
+              <div className="bg-gradient-to-r from-purple-100 to-purple-50 px-4 py-3 border-b border-purple-200">
+                <h4 className="text-sm font-bold text-purple-700 uppercase tracking-wide flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4" />
+                  CHIEF COMPLAINTS
+                </h4>
               </div>
-              <div className="p-3">
-                <div className="flex items-start gap-2">
-                  <p
-                    className={cn(
-                      "text-gray-700 text-xs leading-relaxed flex-1",
-                      !expandedSections.complaints && "line-clamp-3"
-                    )}
-                  >
-                    {consultation.complaints || "No complaints recorded"}
-                  </p>
-                  {consultation.complaints && consultation.complaints.length > 80 && (
+              <div className="p-4">
+                <p className={cn(
+                  "text-sm text-gray-700 leading-relaxed mb-3",
+                  !expandedSections.complaints && "line-clamp-3"
+                )}>
+                  {consultation.complaints || "No complaints recorded"}
+                </p>
+                {consultation.complaints && consultation.complaints.length > 100 && (
+                  <div className="flex justify-end">
                     <button
                       type="button"
                       onClick={() => toggleSection("complaints")}
-                      className="p-1 text-purple-600 hover:text-white hover:bg-purple-600 rounded-full transition-all flex-shrink-0"
+                      className="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-md transition-colors"
                     >
-                      <MoreHorizontal className="h-3.5 w-3.5" />
+                      {expandedSections.complaints ? "Show Less" : "Show More"}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Symptoms Card */}
-            <div className="bg-white rounded-lg border border-purple-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-              <div className="bg-gradient-to-r from-purple-100 to-purple-50 px-3 py-2 border-b border-purple-200">
-                <div className="flex items-center gap-2">
-                  <div className="p-1 bg-purple-100 rounded">
-                    <Activity className="h-3 w-3 text-purple-600" />
-                  </div>
-                  <h4 className="text-[11px] font-bold text-purple-700 uppercase tracking-wide">Symptoms</h4>
-                </div>
+            <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-indigo-200">
+              <div className="bg-gradient-to-r from-indigo-100 to-indigo-50 px-4 py-3 border-b border-indigo-200">
+                <h4 className="text-sm font-bold text-indigo-700 uppercase tracking-wide flex items-center gap-2">
+                  <Activity className="h-4 w-4" />
+                  SYMPTOMS
+                </h4>
               </div>
-              <div className="p-3">
-                <div className="flex items-start gap-2">
-                  <p
-                    className={cn(
-                      "text-gray-700 text-xs leading-relaxed flex-1",
-                      !expandedSections.symptoms && "line-clamp-3"
-                    )}
-                  >
-                    {consultation.symptoms || "No symptoms recorded"}
-                  </p>
-                  {consultation.symptoms && consultation.symptoms.length > 80 && (
+              <div className="p-4">
+                <p className={cn(
+                  "text-sm text-gray-700 leading-relaxed mb-3",
+                  !expandedSections.symptoms && "line-clamp-3"
+                )}>
+                  {consultation.symptoms || "No symptoms recorded"}
+                </p>
+                {consultation.symptoms && consultation.symptoms.length > 100 && (
+                  <div className="flex justify-end">
                     <button
                       type="button"
                       onClick={() => toggleSection("symptoms")}
-                      className="p-1 text-purple-600 hover:text-white hover:bg-purple-600 rounded-full transition-all flex-shrink-0"
+                      className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-md transition-colors"
                     >
-                      <MoreHorizontal className="h-3.5 w-3.5" />
+                      {expandedSections.symptoms ? "Show Less" : "Show More"}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Diagnosis Card */}
-            <div className="bg-white rounded-lg border border-purple-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-              <div className="bg-gradient-to-r from-purple-100 to-purple-50 px-3 py-2 border-b border-purple-200">
-                <div className="flex items-center gap-2">
-                  <div className="p-1 bg-purple-100 rounded">
-                    <Stethoscope className="h-3 w-3 text-purple-600" />
-                  </div>
-                  <h4 className="text-[11px] font-bold text-purple-700 uppercase tracking-wide">Diagnosis</h4>
-                </div>
+            <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-blue-200">
+              <div className="bg-gradient-to-r from-blue-100 to-blue-50 px-4 py-3 border-b border-blue-200">
+                <h4 className="text-sm font-bold text-blue-700 uppercase tracking-wide flex items-center gap-2">
+                  <Stethoscope className="h-4 w-4" />
+                  DIAGNOSIS
+                </h4>
               </div>
-              <div className="p-3">
-                <div className="flex items-start gap-2">
-                  <p
-                    className={cn(
-                      "text-gray-700 text-xs leading-relaxed flex-1",
-                      !expandedSections.diagnosis && "line-clamp-3"
-                    )}
-                  >
-                    {consultation.diagnosis || "No diagnosis recorded"}
-                  </p>
-                  {consultation.diagnosis && consultation.diagnosis.length > 80 && (
+              <div className="p-4">
+                <p className={cn(
+                  "text-sm text-gray-700 leading-relaxed mb-3",
+                  !expandedSections.diagnosis && "line-clamp-3"
+                )}>
+                  {consultation.diagnosis || "No diagnosis recorded"}
+                </p>
+                {consultation.diagnosis && consultation.diagnosis.length > 100 && (
+                  <div className="flex justify-end">
                     <button
                       type="button"
                       onClick={() => toggleSection("diagnosis")}
-                      className="p-1 text-purple-600 hover:text-white hover:bg-purple-600 rounded-full transition-all flex-shrink-0"
+                      className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-md transition-colors"
                     >
-                      <MoreHorizontal className="h-3.5 w-3.5" />
+                      {expandedSections.diagnosis ? "Show Less" : "Show More"}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Risks & Warnings Card */}
-            <div className="bg-white rounded-lg border border-red-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-              <div className="bg-gradient-to-r from-red-100 to-red-50 px-3 py-2 border-b border-red-200">
-                <div className="flex items-center gap-2">
-                  <div className="p-1 bg-red-100 rounded">
-                    <AlertCircle className="h-3 w-3 text-red-600" />
-                  </div>
-                  <h4 className="text-[11px] font-bold text-red-700 uppercase tracking-wide">Risks & Warnings</h4>
-                </div>
+            <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-red-200">
+              <div className="bg-gradient-to-r from-red-100 to-red-50 px-4 py-3 border-b border-red-200">
+                <h4 className="text-sm font-bold text-red-700 uppercase tracking-wide flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4" />
+                  RISKS 
+                </h4>
               </div>
-              <div className="p-3">
-                <div className="flex items-start gap-2">
-                  <p
-                    className={cn(
-                      "text-gray-700 text-xs leading-relaxed flex-1",
-                      !expandedSections.risks && "line-clamp-3"
-                    )}
-                  >
-                    {consultation.risks || "No risks identified"}
-                  </p>
-                  {consultation.risks && consultation.risks.length > 80 && (
+              <div className="p-4">
+                <p className={cn(
+                  "text-sm text-gray-700 leading-relaxed mb-3",
+                  !expandedSections.risks && "line-clamp-3"
+                )}>
+                  {consultation.risks || "No risks identified"}
+                </p>
+                {consultation.risks && consultation.risks.length > 100 && (
+                  <div className="flex justify-end">
                     <button
                       type="button"
                       onClick={() => toggleSection("risks")}
-                      className="p-1 text-red-600 hover:text-white hover:bg-red-600 rounded-full transition-all flex-shrink-0"
+                      className="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-md transition-colors"
                     >
-                      <MoreHorizontal className="h-3.5 w-3.5" />
+                      {expandedSections.risks ? "Show Less" : "Show More"}
                     </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* SECTION 3: Treatment Plan - Card */}
-        <div className="bg-white rounded-lg border border-blue-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-          <div className="bg-gradient-to-r from-blue-100 to-blue-50 px-3 py-2 border-b border-blue-200">
-            <h3 className="text-sm font-bold text-blue-800 uppercase tracking-wide flex items-center gap-2">
-              <ClipboardList className="h-4 w-4" />
-              Treatment Plan
-            </h3>
-          </div>
-          
-          <div className="p-3">
-            <div className="group">
-              <div className="flex items-center gap-2 mb-1.5">
-                <div className="p-1 bg-blue-100 rounded group-hover:bg-blue-200 transition-colors">
-                  <ClipboardList className="h-3 w-3 text-blue-600" />
-                </div>
-                <label className="text-[11px] font-bold text-blue-700 uppercase tracking-wide">Plan of Management</label>
-              </div>
-              <div className="flex items-start gap-2 pl-7">
-                <p
-                  className={cn(
-                    "text-gray-700 text-xs leading-relaxed flex-1",
-                    !expandedSections.planOfManagement && "line-clamp-2"
-                  )}
-                >
-                  {consultation.planOfManagement || "No treatment plan specified"}
-                </p>
-                {consultation.planOfManagement && consultation.planOfManagement.length > 60 && (
-                  <button
-                    type="button"
-                    onClick={() => toggleSection("planOfManagement")}
-                    className="p-1 text-blue-600 hover:text-white hover:bg-blue-600 rounded-full transition-all flex-shrink-0"
-                  >
-                    <MoreHorizontal className="h-3.5 w-3.5" />
-                  </button>
+                  </div>
                 )}
               </div>
             </div>
           </div>
         </div>
+
       </div>
     </FormCard>
   );
@@ -787,6 +774,15 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
 
 // Tests & Scans View Component
 function TestsScansView({ consultation }: { consultation: ConsultationRecord }) {
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+  
+  const toggleSection = (section: string) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
+
   const hasInvestigations = consultation.investigations && consultation.investigations.length > 0;
   const tests = hasInvestigations ? consultation.investigations.map(inv => inv.test).filter(Boolean).join(', ') : "";
   const scans = hasInvestigations ? consultation.investigations.map(inv => inv.scans).filter(Boolean).join(', ') : "";
@@ -801,29 +797,71 @@ function TestsScansView({ consultation }: { consultation: ConsultationRecord }) 
   }
 
   return (
-    <div className="space-y-4">
-      {/* Tests & Scans Card - Light Green */}
-      <div className="bg-green-50 border border-green-200 rounded-lg p-5">
-        <div className="flex items-start gap-2 mb-3">
-          <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <span className="text-green-600 text-xs">🧪</span>
-          </div>
-          <h3 className="text-sm font-semibold text-green-700 uppercase">Tests & Scans</h3>
-        </div>
-        <div className="ml-7 text-green-800">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="mb-3">
-              <p className="text-xs font-medium text-green-600 mb-1">Lab Tests Prescribed</p>
-              <p className="text-sm leading-relaxed whitespace-pre-wrap">{tests || "-"}</p>
+    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
+      <div className="space-y-4 p-4">
+        <div className="grid grid-cols-2 gap-4">
+          {/* Lab Tests Card */}
+          <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-teal-200">
+            <div className="bg-gradient-to-r from-teal-100 to-teal-50 px-4 py-3 border-b border-teal-200">
+              <h3 className="text-sm font-bold text-teal-700 uppercase tracking-wide flex items-center gap-2">
+                <TestTube className="h-4 w-4" />
+                LAB TESTS PRESCRIBED
+              </h3>
             </div>
-            <div className="mb-3">
-              <p className="text-xs font-medium text-green-600 mb-1">Scans/Imaging Prescribed</p>
-              <p className="text-sm leading-relaxed whitespace-pre-wrap">{scans || "-"}</p>
+            
+            <div className="p-4">
+              <p className={cn(
+                "text-sm text-gray-700 leading-relaxed mb-3",
+                !expandedSections.tests && "line-clamp-5"
+              )}>
+                {tests || "No lab tests prescribed"}
+              </p>
+              {tests && tests.length > 150 && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => toggleSection("tests")}
+                    className="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-md transition-colors"
+                  >
+                    {expandedSections.tests ? "Show Less" : "Show More"}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Scans/Imaging Card */}
+          <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-cyan-200">
+            <div className="bg-gradient-to-r from-cyan-100 to-cyan-50 px-4 py-3 border-b border-cyan-200">
+              <h3 className="text-sm font-bold text-cyan-700 uppercase tracking-wide flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                SCANS/IMAGING PRESCRIBED
+              </h3>
+            </div>
+            
+            <div className="p-4">
+              <p className={cn(
+                "text-sm text-gray-700 leading-relaxed mb-3",
+                !expandedSections.scans && "line-clamp-5"
+              )}>
+                {scans || "No scans/imaging prescribed"}
+              </p>
+              {scans && scans.length > 150 && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => toggleSection("scans")}
+                    className="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold rounded-md transition-colors"
+                  >
+                    {expandedSections.scans ? "Show Less" : "Show More"}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </FormCard>
   );
 }
 
@@ -839,75 +877,112 @@ function PrescriptionsView({ consultation }: { consultation: ConsultationRecord 
   }
 
   return (
-    <div className="space-y-4">
-      {consultation.prescriptions.map((prescription, index) => (
-        <div key={index} className="bg-blue-50 border border-blue-200 rounded-lg p-5">
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start gap-2">
-              <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="text-blue-600 text-xs">💊</span>
-              </div>
-              <h3 className="text-base font-semibold text-blue-900">
-                {prescription.medName || "Unnamed Medicine"}
-              </h3>
-            </div>
-            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
-              #{index + 1}
-            </span>
+    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
+      <div className="p-4">
+        <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-blue-200">
+          <div className="bg-gradient-to-r from-blue-100 to-blue-50 px-4 py-3 border-b border-blue-200">
+            <h3 className="text-sm font-bold text-blue-700 uppercase tracking-wide flex items-center gap-2">
+              <Pill className="h-4 w-4" />
+              PRESCRIPTIONS ({consultation.prescriptions.length})
+            </h3>
           </div>
           
-          <div className="ml-7 text-blue-800">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
-              <div>
-                <p className="text-xs font-medium text-blue-600 mb-1">Dose</p>
-                <p className="text-sm">{prescription.dose || "-"}</p>
-              </div>
-              <div>
-                <p className="text-xs font-medium text-blue-600 mb-1">Meal Time</p>
-                <p className="text-sm">{prescription.mealTime || "-"}</p>
-              </div>
-              <div>
-                <p className="text-xs font-medium text-blue-600 mb-1">Frequency</p>
-                <p className="text-sm">{prescription.frequency || "-"}</p>
-              </div>
-              <div>
-                <p className="text-xs font-medium text-blue-600 mb-1">Duration</p>
-                <p className="text-sm">{prescription.duration || "-"}</p>
-              </div>
-            </div>
-            
-            {prescription.instructions && (
-              <div className="pt-3 border-t border-blue-200">
-                <p className="text-xs font-medium text-blue-600 mb-1">Instructions</p>
-                <p className="text-sm">{prescription.instructions}</p>
-              </div>
-            )}
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="bg-blue-50 border-b border-blue-200">
+                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">#</th>
+                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Medicine Name</th>
+                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Dose</th>
+                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Meal Time</th>
+                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Frequency</th>
+                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Duration</th>
+                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Instructions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-blue-100">
+                {consultation.prescriptions.map((prescription, index) => (
+                  <tr key={index} className="hover:bg-blue-50 transition-colors">
+                    <td className="px-4 py-3 text-sm font-medium text-blue-600">
+                      {index + 1}
+                    </td>
+                    <td className="px-4 py-3 text-sm font-semibold text-gray-900">
+                      {prescription.medName || "Unnamed Medicine"}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-700">
+                      {prescription.dose || "-"}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-700">
+                      {prescription.mealTime || "-"}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-700">
+                      {prescription.frequency || "-"}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-700">
+                      {prescription.duration || "-"}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-700 max-w-xs">
+                      {prescription.instructions || "-"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
-      ))}
-    </div>
+      </div>
+    </FormCard>
   );
 }
 
 // Follow-Up View Component
 function FollowUpView({ consultation }: { consultation: ConsultationRecord }) {
-  const InfoCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <div className="bg-white border rounded-lg p-6 shadow-sm">
-      <h3 className="text-sm font-semibold text-slate-700 mb-4 border-b pb-2">{title}</h3>
-      {children}
-    </div>
-  );
+  const hasFollowUp = consultation.followUpDate;
 
   return (
-    <div className="space-y-6">
-      <InfoCard title="Follow-Up Appointment">
-        <div>
-          <p className="text-xs font-medium text-slate-500 mb-1">Follow-up Date</p>
-          <p className="text-sm text-slate-900">
-            {consultation.followUpDate ? formatDate(new Date(consultation.followUpDate)) : "No follow-up scheduled"}
-          </p>
+    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
+      <div className="p-4">
+        <div className="w-full max-w-2xl">
+          <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-amber-200">
+            <div className="bg-gradient-to-r from-amber-100 to-amber-50 px-4 py-3 border-b border-amber-200">
+              <h3 className="text-sm font-bold text-amber-700 uppercase tracking-wide flex items-center gap-2">
+                <Calendar className="h-4 w-4" />
+              FOLLOW-UP
+              </h3>
+            </div>
+            
+            <div className="p-6">
+              {hasFollowUp ? (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3 p-4 bg-amber-50 rounded-lg border border-amber-200">
+                    <div className="p-3 bg-amber-100 rounded-full">
+                      <Calendar className="h-6 w-6 text-amber-600" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-amber-600 uppercase tracking-wide mb-1">
+                        Follow-up Scheduled
+                      </p>
+                      <p className="text-lg font-bold text-amber-900">
+                        {formatDate(new Date(consultation.followUpDate))}
+                      </p>
+                    </div>
+                  </div>
+
+                 
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <div className="p-4 bg-gray-100 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                    <Calendar className="h-8 w-8 text-gray-400" />
+                  </div>
+                  <p className="text-gray-500 font-medium">No follow-up appointment scheduled</p>
+                  <p className="text-sm text-gray-400 mt-1">Patient can schedule a follow-up if needed</p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      </InfoCard>
-    </div>
+      </div>
+    </FormCard>
   );
 }

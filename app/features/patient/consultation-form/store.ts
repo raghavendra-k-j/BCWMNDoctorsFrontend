@@ -156,7 +156,7 @@ export class PatientConsultationStore {
             const lowerQuery = this.searchQuery.toLowerCase();
             filtered = filtered.filter(consultation =>
                 consultation.doctorName?.toLowerCase().includes(lowerQuery) ||
-                consultation.consultationMode.toLowerCase().includes(lowerQuery) ||
+                consultation.visitCategory.toLowerCase().includes(lowerQuery) ||
                 consultation.diagnosis.toLowerCase().includes(lowerQuery) ||
                 consultation.complaints.toLowerCase().includes(lowerQuery)
             );

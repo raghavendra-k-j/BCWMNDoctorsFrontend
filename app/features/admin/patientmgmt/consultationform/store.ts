@@ -731,7 +731,7 @@ export class ConsultationFormStore {
   
   private populateForm(consultation: ConsultationRecord) {
     this.visitNumber.set(consultation.visitId?.toString() || "");
-    this.visitType.set(consultation.consultationMode || "string");
+    this.visitType.set(consultation.visitCategory || "string");
     this.seenBy.set(consultation.doctorName || "");
     this.chiefComplaints.set(consultation.complaints || "");
     this.symptoms.set(consultation.symptoms || "");
@@ -852,7 +852,7 @@ export class ConsultationFormStore {
       const lowerQuery = this.searchQuery.toLowerCase();
       this.consultations = this.allConsultations.filter(consultation =>
         consultation.doctorId.toString().toLowerCase().includes(lowerQuery) ||
-        consultation.consultationMode.toLowerCase().includes(lowerQuery)
+        consultation.visitCategory.toLowerCase().includes(lowerQuery)
       );
     }
     this.totalItems = this.consultations.length;
@@ -929,7 +929,7 @@ private async addConsultationRecord(): Promise<boolean> {
     visitHistoryId: 0,
     visitId: Number(this.visitNumber.value) || 0,
     appointmentId: this.currentAppointmentId || null,
-    consultationMode: this.visitType.value || "string",
+    visitCategory: this.visitType.value || "string",
     patientId: this.currentPatientId || 0,
     doctorId: 0,
     visitDate: new Date().toISOString(),
@@ -1040,7 +1040,7 @@ private async updateConsultationRecord(): Promise<boolean> {
     visitHistoryId: originalConsultation.visitHistoryId,
     visitId: originalConsultation.visitId,
     appointmentId: originalConsultation.appointmentId,
-    consultationMode: this.visitType.value || "string",
+    visitCategory: this.visitType.value || "string",
     patientId: this.currentPatientId || 0,
     doctorId: originalConsultation.doctorId,
     visitDate: originalConsultation.visitDate,

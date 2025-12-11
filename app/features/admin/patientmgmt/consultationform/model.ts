@@ -110,7 +110,7 @@ export const ConsultationRecordSchema = z.object({
     visitHistoryId: z.number().optional().nullable().transform(val => val ?? 0),
     visitId: z.number().optional().nullable().transform(val => val ?? 0),
     appointmentId: z.number().optional().nullable().transform(val => val ?? 0),
-    consultationMode: z.string().default("").nullable().transform(val => val ?? ""),
+    visitCategory: z.string().default("").nullable().transform(val => val ?? ""),
     patientId: z.number().optional().nullable().transform(val => val ?? 0),
     doctorId: z.number().optional().nullable().transform(val => val ?? 0),
     doctorName: z.string().optional().nullable(),
@@ -157,8 +157,8 @@ export const ConsultationDetailResponseSchema = z.object({
         branchId: z.number().optional().nullable(),
         visitId: z.number().optional().nullable().transform(val => val ?? 0),
         appointmentId: z.number().optional().nullable().transform(val => val ?? 0),
-        consultationMode: z.string().nullable().default("").transform(val => val ?? ""),
-        visitCategory: z.string().optional().nullable(),
+        visitCategory: z.string().nullable().default("").transform(val => val ?? ""),
+        // visitCategory: z.string().optional().nullable(),
         patientId: z.number().optional().nullable().transform(val => val ?? 0),
         pregnancyId: z.number().optional().nullable(),
         doctorId: z.number().optional().nullable().transform(val => val ?? 0),
@@ -195,7 +195,7 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         visitHistoryId: entity.id || entity.visitHistoryId || 0,
         visitId: entity.visitId,
         appointmentId: entity.appointmentId,
-        consultationMode: entity.consultationMode,
+        visitCategory: entity.visitCategory,
         patientId: entity.patientId,
         doctorId: entity.doctorId,
         doctorName: entity.doctorName,
@@ -229,7 +229,7 @@ export interface CreateConsultationRequest {
     visitHistoryId: number;
     visitId: number;
     appointmentId: number | null;
-    consultationMode: string;
+    visitCategory: string;
     patientId: number;
     doctorId: number;
     visitDate: string;

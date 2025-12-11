@@ -86,11 +86,11 @@ export function useConsultationColumns({
         }
       },
       {
-        id: "consultationMode",
-        headerRenderFn: () => "Category",
+        id: "visitCategory",
+        headerRenderFn: () => "visitCategory",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
-            row.consultationMode || "",
+            row.visitCategory || "",
             "Consultation Type",
             row.visitId.toString(),
             18

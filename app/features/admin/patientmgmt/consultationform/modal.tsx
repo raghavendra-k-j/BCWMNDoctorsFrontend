@@ -144,8 +144,8 @@ export function AddPrescriptionModal({
                     <div className="col-span-6">
                       <SelectFormField
                         id="input-mealTime"
-                        label="Medicine mealTime"
-                        placeholder="Select mealTime"
+                        label="Medicine Time"
+                        placeholder="Select Medicine Time"
                         field={store.prescriptionModalFields.mealTime as any}
                         options={MedicinemealTime.values.map(t => t.value)}
                         optionValue={(value) => value}
