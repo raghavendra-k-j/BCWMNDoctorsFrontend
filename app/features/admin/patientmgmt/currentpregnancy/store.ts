@@ -14,8 +14,9 @@ import {
     buildEddDateValidator, 
     buildScanEddDateValidator, 
     buildPregnancyEndDateValidator, 
-    buildPregnancyOutcomeValidator 
+    // buildPregnancyOutcomeValidator 
 } from "@/domain/validation/currentpregrancy-validation";
+import { buildPregnancyOutcomeValidator } from "@/domain/validation/currentpregrancy-validation";
 
 export interface CurrentPregnancyStoreProps {
     t: TFunction;
@@ -34,7 +35,7 @@ export class CurrentPregnancyStore {
 
     // Data
     patientId: number | null = null;
-    patientPregId: number | null = null;
+    patientPregId: number = 0;
     pregnancyData: PregnancyDetailsDto | null = null;
     
     // States
@@ -196,7 +197,7 @@ export class CurrentPregnancyStore {
             runInAction(() => {
                 if (data) {
                     this.pregnancyData = data;
-                    this.patientPregId = data.patientPregId ?? null;
+                    this.patientPregId = data.patientPregId ?? 0;
                     
                     // Parse and set field values
                     this.lmpDate.value = this.parseDate(data.lmpDate);
@@ -218,7 +219,7 @@ export class CurrentPregnancyStore {
                     logger.info("✅ Loaded existing data, mode: view");
                 } else {
                     this.pregnancyData = null;
-                    this.patientPregId = null;
+                    this.patientPregId = 0;
                     this.mode = "create";
                     this.captureInitialValues(); // Capture empty state
                     logger.info("ℹ️ No data found, mode: create");
@@ -317,7 +318,7 @@ export class CurrentPregnancyStore {
 
             runInAction(() => {
                 this.pregnancyData = savedData;
-                this.patientPregId = savedData.patientPregId ?? null;
+                this.patientPregId = savedData.patientPregId ?? 0;
                 
                 // Update fields with saved data
                 this.lmpDate.value = this.parseDate(savedData.lmpDate);
@@ -347,8 +348,8 @@ export class CurrentPregnancyStore {
 
     // Update existing pregnancy
     async updateExistingPregnancy(): Promise<boolean> {
-        if (!this.patientId || !this.patientPregId) {
-            toast.error("Patient ID or Pregnancy ID is missing. Cannot save.");
+        if (!this.patientId) {
+            toast.error("Patient ID is missing. Cannot save.");
             return false;
         }
 
