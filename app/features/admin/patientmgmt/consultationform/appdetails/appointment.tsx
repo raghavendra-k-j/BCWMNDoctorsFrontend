@@ -109,12 +109,26 @@ export default function AppointmentDetails({ className, patientId }: Appointment
     );
   }
 
-  // No data state
-  if (!data) {
+  // No data state - check if data is null OR if all important fields are null
+  const hasNoAppointmentData = !data || (
+    !data.appointmentId &&
+    !data.appointmentDate &&
+    !data.appointmentTime &&
+    !data.appointmentType &&
+    !data.paymentStatus
+  );
+
+  if (hasNoAppointmentData) {
     return (
       <div className={className}>
-        <div className="px-3 py-2.5 bg-gray-50 border-l-4 border-gray-500">
-          <span className="text-xs text-gray-700">No appointment data available</span>
+        <div className="px-3 py-2.5 bg-gradient-to-r from-gray-50 to-gray-100 border-l-4 border-gray-400 shadow-sm">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 bg-gray-200 rounded shadow-sm">
+              <Calendar className="h-3.5 w-3.5 text-gray-600" />
+            </div>
+            <span className="font-semibold text-xs text-gray-900">Appointment Details</span>
+            <span className="text-xs text-gray-600">No appointment details available</span>
+          </div>
         </div>
       </div>
     );
@@ -190,8 +204,8 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[10px] font-medium text-blue-600 uppercase tracking-wide">Payment</div>
-                  <div className={cn("inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border mt-0.5", getPaymentStatusColor(data.paymentStatus))}>
-                    {data.paymentStatus}
+                  <div className={cn("inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border mt-0.5", getPaymentStatusColor(data.paymentStatus || ""))}>
+                    {data.paymentStatus || '-'}
                   </div>
                 </div>
               </div>

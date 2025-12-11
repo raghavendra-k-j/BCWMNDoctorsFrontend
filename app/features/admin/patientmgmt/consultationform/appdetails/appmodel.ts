@@ -16,13 +16,13 @@ export type PatientReport = z.infer<typeof PatientReportSchema>;
 // ============ APPOINTMENT DATA MODEL ============
 
 export interface AppointmentData {
-    appointmentId: number;
-    patientId: number;
-    appointmentDate: string;
-    appointmentTime: string;
-    appointmentType: string;
-    status: string;
-    paymentStatus: string;
+    appointmentId: number | null;
+    patientId: number | null;
+    appointmentDate: string | null;
+    appointmentTime: string | null;
+    appointmentType: string | null;
+    status: string | null;
+    paymentStatus: string | null;
     amount: number | null;
     attachedReports: Array<{
         id: number;
@@ -38,14 +38,14 @@ export interface AppointmentData {
 // ============ API RESPONSE MODELS ============
 
 export const AppointmentApiResponseSchema = z.object({
-    appointmentId: z.number(),
-    patientId: z.number(),
-    aptDate: z.string(),
-    status: z.string(),
-    startTime: z.string(),
-    consultationType: z.string(),
+    appointmentId: z.number().nullable(),
+    patientId: z.number().nullable(),
+    aptDate: z.string().nullable(),
+    status: z.string().nullable(),
+    startTime: z.string().nullable(),
+    consultationType: z.string().nullable(),
     amount: z.number().nullable(),
-    paymentStatus: z.string(),
+    paymentStatus: z.string().nullable(),
 });
 
 export type AppointmentApiResponse = z.infer<typeof AppointmentApiResponseSchema>;
