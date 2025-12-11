@@ -20,7 +20,7 @@ export const PrescriptionApiSchema = z.object({
     duration: z.string().nullable().default("").transform(val => val ?? ""),
     instructions: z.string().nullable().default("").transform(val => val ?? ""),
     url: z.string().optional().nullable(),
-    mealTime: z.string().optional().nullable(), // API uses 'meanTime' instead of 'mealTime'
+    medIntakeTiming: z.string().optional().nullable(), // API uses 'meanTime' instead of 'medIntakeTiming'
     tableName: z.string().optional().nullable(),
 }).transform(data => ({
     id: data.presscriptionId ?? undefined,
@@ -29,7 +29,7 @@ export const PrescriptionApiSchema = z.object({
     noteId: data.noteId ?? undefined, 
     visitDate: undefined,
     medName: data.medName,
-    mealTime: data.mealTime ?? "", // Map meanTime to mealTime
+    medIntakeTiming: data.medIntakeTiming ?? "", // Map meanTime to medIntakeTiming
     dose: data.dose,
     frequency: data.frequency,
     duration: data.duration,
@@ -44,7 +44,7 @@ export const PrescriptionDataSchema = z.object({
     noteId: z.number().optional(),
     visitDate: z.string().optional().nullable(),
     medName: z.string().default(""),
-    mealTime: z.string().optional().default(""),
+    medIntakeTiming: z.string().optional().default(""),
     dose: z.string().default(""),
     frequency: z.string().default(""),
     duration: z.string().default(""),

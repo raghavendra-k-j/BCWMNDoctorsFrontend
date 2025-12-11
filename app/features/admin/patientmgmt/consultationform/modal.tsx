@@ -140,13 +140,13 @@ export function AddPrescriptionModal({
                     </div>
                   )}
 
-                  {store.prescriptionModalFields.mealTime && (
+                  {store.prescriptionModalFields.medIntakeTiming && (
                     <div className="col-span-6">
                       <SelectFormField
                         id="input-mealTime"
                         label="Medicine Time"
                         placeholder="Select Medicine Time"
-                        field={store.prescriptionModalFields.mealTime as any}
+                        field={store.prescriptionModalFields.medIntakeTiming as any}
                         options={MedicinemealTime.values.map(t => t.value)}
                         optionValue={(value) => value}
                         optionLabel={(value) => MedicinemealTime.values.find(t => t.value === value)?.label || value}
