@@ -1,12 +1,16 @@
-// domain/patient/models/LabRecordModel.ts
+// domain/patient/models/lab_record_model.ts
 
 export interface LabRecord {
   id: number;
-  testName: string;
-  testDate: string;
-  conductedBy: string;
-  suggestedBy: string;
-  reportUploadedDate?: string;
-  reportUrl?: string;
-  paymentStatus: "Completed" | "Pending";
+
+  /** Test Info */
+  reportType: string;              // NEW
+  reportName: string;              // NEW
+  reportUrl: string;               // NEW
+
+  reportDoneAt: string;            // NEW (ISO date)
+  reportDoneFacilityName: string;  // NEW
+  reportDoneLocation: "Internal" | "External"; // NEW
+
+  
 }

@@ -21,7 +21,7 @@ export function LabRecordsHeader() {
 
   return (
     <AdminHeaderContainer>
-      <AdminPageTitle title="Lab Records" icon={FileText} />
+      <AdminPageTitle title="Medical Records" icon={FileText} />
 
       {/* ✅ Desktop View */}
       <div className="hidden sm:flex items-center gap-3">

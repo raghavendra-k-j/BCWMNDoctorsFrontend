@@ -60,79 +60,54 @@ function LabRecordsTable() {
   const { t } = useTranslation(patientNamespace);
 
   const columns = useMemo(
-    () => [
-      {
-        id: "testName",
-        headerRenderFn: () => t("test_name_label"),
-        cellRenderFn: (r: LabRecord) => <TwoColCell primaryText={r.testName} />,
-      },
-      {
-        id: "testDate",
-        headerRenderFn: () => t("test_date_label"),
-        cellRenderFn: (r: LabRecord) => formatDate(new Date(r.testDate)),
-      },
-      {
-        id: "conductedBy",
-        headerRenderFn: () => t("conducted_by_label"),
-        cellRenderFn: (r: LabRecord) => r.conductedBy,
-      },
-      {
-        id: "suggestedBy",
-        headerRenderFn: () => t("suggested_by_label"),
-        cellRenderFn: (r: LabRecord) => r.suggestedBy,
-      },
-      {
-        id: "report",
-        headerRenderFn: () => t("report_label"),
-        cellRenderFn: (r: LabRecord) =>
-          r.reportUrl ? (
-            <a
-              href={r.reportUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 text-blue-600 hover:underline"
-            >
-              <FileText size={14} /> {r.reportUrl.split("/").pop()}
-            </a>
-          ) : (
-            <span className="text-gray-500 flex items-center gap-1">
-              <FileText size={14} /> {t("report_not_uploaded")}
-            </span>
-          ),
-      },
-      {
-        id: "paymentStatus",
-        headerRenderFn: () => t("payment_label"),
-        cellRenderFn: (r: LabRecord) => (
-          <Badge
-            variant={r.paymentStatus === "Completed" ? "default" : "secondary"}
+  () => [
+    {
+      id: "reportType",
+      headerRenderFn: () => t("report_type"),
+      cellRenderFn: (r: LabRecord) => <TwoColCell primaryText={r.reportType} />,
+    },
+    {
+      id: "reportName",
+      headerRenderFn: () => t("report_name"),
+      cellRenderFn: (r: LabRecord) =>
+        r.reportUrl ? (
+          <a
+            href={r.reportUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 text-blue-600 hover:underline"
           >
-            {t(
-              r.paymentStatus === "Completed"
-                ? "payment_completed"
-                : "payment_pending"
-            )}
-          </Badge>
+            <FileText size={14} /> {r.reportName}
+          </a>
+        ) : (
+          <span className="text-gray-500 flex items-center gap-1">
+            <FileText size={14} /> {t("report_not_uploaded")}
+          </span>
         ),
-      },
-      {
-        id: "actions",
-        headerRenderFn: () => t("actions_label"),
-        cellRenderFn: (r: LabRecord) => (
-          <ActionCell
-            actions={[
-              {
-                label: t("preview_action"),
-                icon: Eye,
-                onClick: () => setPreview(r),
-              },
-            ]}
-          />
-        ),
-      },
-    ],
-    [t]
-  );
+    },
+    {
+      id: "reportDoneAt",
+      headerRenderFn: () => t("done_at"),
+      cellRenderFn: (r: LabRecord) =>
+        formatDate(new Date(r.reportDoneAt)),
+    },
+    {
+      id: "reportDoneFacilityName",
+      headerRenderFn: () => t("facility_name"),
+      cellRenderFn: (r: LabRecord) => r.reportDoneFacilityName,
+    },
+    {
+      id: "reportDoneLocation",
+      headerRenderFn: () => t("location"),
+      cellRenderFn: (r: LabRecord) => (
+        <Badge variant="outline">
+          {r.reportDoneLocation === "Internal" ? t("internal") : t("external")}
+        </Badge>
+      ),
+    },
+  ],
+  [t]
+);
 
   return (
     <div className="flex flex-col min-h-0 flex-1">
@@ -161,74 +136,78 @@ function LabRecordsTable() {
       </div>
 
       {/* Mobile Table */}
-      <div className="block sm:hidden flex-1 overflow-hidden">
-        <Observer>
-          {() => (
-            <div className="h-full flex flex-col">
-              <div className="overflow-y-auto flex-1 p-2">
-                <div className="grid grid-cols-1 gap-4">
-                  {store.currentRecords.map((record) => (
-                    <div
-                      key={record.id}
-                      className="border rounded-lg p-4 shadow-sm bg-white flex flex-col gap-2"
+      {/* Mobile Table */}
+<div className="block sm:hidden flex-1 overflow-hidden">
+  <Observer>
+    {() => (
+      <div className="h-full flex flex-col">
+        <div className="overflow-y-auto flex-1 p-2">
+          <div className="grid grid-cols-1 gap-4">
+            {store.currentRecords.map((record) => (
+              <div
+                key={record.id}
+                className="border rounded-lg p-4 shadow-sm bg-white flex flex-col gap-3"
+              >
+                <p className="font-semibold text-lg">{record.reportType}</p>
+
+                {/* Report Name */}
+                <p className="text-gray-700">
+                  <strong>{t("report_name")}:</strong>{" "}
+                  {record.reportUrl ? (
+                    <a
+                      href={record.reportUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 underline inline-flex items-center gap-1"
                     >
-                      <h3 className="font-semibold text-lg">{record.testName}</h3>
-                      <p className="text-gray-600">
-                        {t("test_date_label")}: {formatDate(new Date(record.testDate))}
-                      </p>
-                      <p className="text-gray-600">
-                        {t("conducted_by_label")}: {record.conductedBy}
-                      </p>
-                      <p className="text-gray-600">
-                        {t("suggested_by_label")}: {record.suggestedBy}
-                      </p>
-                      <p className="text-gray-600">
-                        {t("report_label")}:{" "}
-                        {record.reportUrl ? (
-                          <a
-                            href={record.reportUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-600 hover:underline"
-                          >
-                            {record.reportUrl.split("/").pop()}
-                          </a>
-                        ) : (
-                          t("report_not_uploaded")
-                        )}
-                      </p>
-                      <Badge
-                        variant={
-                          record.paymentStatus === "Completed"
-                            ? "default"
-                            : "secondary"
-                        }
-                      >
-                        {t(
-                          record.paymentStatus === "Completed"
-                            ? "payment_completed"
-                            : "payment_pending"
-                        )}
-                      </Badge>
-                      <button
-                        onClick={() => setPreview(record)}
-                        className="mt-2 bg-primary-600 text-white px-3 py-1 rounded-md"
-                      >
-                        {t("preview_action")}
-                      </button>
-                    </div>
-                  ))}
-                  {store.currentRecords.length === 0 && (
-                    <p className="text-center text-gray-500 mt-6">
-                      {t("no_lab_records")}
-                    </p>
+                      <FileText size={14} />
+                      {record.reportName}
+                    </a>
+                  ) : (
+                    t("report_not_uploaded")
                   )}
+                </p>
+
+                {/* Done at */}
+                <p className="text-gray-700">
+                  <strong>{t("done_at")}:</strong>{" "}
+                  {formatDate(new Date(record.reportDoneAt))}
+                </p>
+
+                {/* Facility */}
+                <p className="text-gray-700">
+                  <strong>{t("facility_name")}:</strong>{" "}
+                  {record.reportDoneFacilityName}
+                </p>
+
+                {/* Location */}
+                <div>
+                  <Badge variant="outline">
+                    {record.reportDoneLocation === "Internal"
+                      ? t("internal")
+                      : t("external")}
+                  </Badge>
                 </div>
+
+                <button
+                  onClick={() => setPreview(record)}
+                  className="mt-2 bg-primary-600 text-white px-3 py-2 rounded-md"
+                >
+                  {t("preview_action")}
+                </button>
               </div>
-            </div>
-          )}
-        </Observer>
+            ))}
+
+            {store.currentRecords.length === 0 && (
+              <p className="text-center text-gray-500 mt-6">{t("no_lab_records")}</p>
+            )}
+          </div>
+        </div>
       </div>
+    )}
+  </Observer>
+</div>
+
 
       {/* Desktop Footer */}
       <div className="hidden sm:block">
@@ -260,34 +239,7 @@ function LabRecordsTable() {
         </Observer>
       </div>
 
-      {/* Preview Modal */}
-      {preview && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-lg p-6 w-[400px]">
-            <h2 className="text-lg font-semibold mb-3">
-              {preview.testName} - {t("preview_label")}
-            </h2>
-            <p className="text-gray-700 mb-3">
-              {t("conducted_by_label")}: {preview.conductedBy}
-            </p>
-            <p className="text-gray-700 mb-3">
-              {t("suggested_by_label")}: {preview.suggestedBy}
-            </p>
-            <p className="text-gray-700 mb-3">
-              {t("test_date_label")}: {formatDate(new Date(preview.testDate))}
-            </p>
-            <p className="text-gray-700 mb-6">
-              {t("report_label")}: {preview.reportUrl || t("report_not_uploaded")}
-            </p>
-            <button
-              onClick={() => setPreview(null)}
-              className="bg-gray-200 px-4 py-2 rounded-md"
-            >
-              {t("close_button")}
-            </button>
-          </div>
-        </div>
-      )}
+
     </div>
   );
 }

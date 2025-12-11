@@ -56,7 +56,7 @@ export class PatientLabRecordsStore {
     try {
       const filtered = filterLabRecords(this.records, {
         searchText: this.searchText,
-        paymentStatus: this.paymentFilter,
+        //paymentStatus: this.paymentFilter,
         fromDate: this.fromDate,
         toDate: this.toDate,
       });
