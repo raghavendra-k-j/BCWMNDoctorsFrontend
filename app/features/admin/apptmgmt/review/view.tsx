@@ -34,10 +34,10 @@ export function ConfirmCreateApptView() {
                     {/* Right Side - Consultation Details with Payment Info */}
                     <div className="col-span-12 lg:col-span-6">
                         <ConsultationDetailsPanel
-                            specialty={consulatonDetailsStore.clinicalCategory.value!.label}
+                            clinicalCategory={consulatonDetailsStore.clinicalCategory.value!.name}
                             reason={consulatonDetailsStore.reason.value}
                             symptoms={consulatonDetailsStore.symptoms.value}
-                            appointmentType={consulatonDetailsStore.apptType.value?.label}
+                            appointmentType={consulatonDetailsStore.apptType.value?.name}
                             fee={consulatonDetailsStore.fee.value}
                         />
                     </div>

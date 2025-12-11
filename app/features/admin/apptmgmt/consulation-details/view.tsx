@@ -141,7 +141,7 @@ function MainForm() {
             id="appointment-reason-input"
             field={store.reason}
             required
-            minRows={1}
+            minRows={2}
             maxRows={5}
         />
 

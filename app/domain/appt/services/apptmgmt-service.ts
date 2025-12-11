@@ -9,7 +9,7 @@ import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import type { QueryApptsReq } from '@/domain/appt/models/query-appt-models';
 import type { QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, queryDoctorSlotsEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { cancelAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, queryDoctorSlotsEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptPaymentInfo } from '../models/appt-payment-info';
@@ -83,9 +83,17 @@ export async function getApptPaymentDetails(apptId: string): Promise<ResEither<A
 }
 
 
-export async function cancelAppointment(req: CancellationReq): Promise<ResEither<AppError, ApptDetails>> {
-    // Dummy implementation: return the appointment details using existing endpoint
-    return getApptDetails(req.appointmentId);
+export async function cancelAppointment(apptId: string, req: CancellationReq): Promise<ResEither<AppError, ApptDetails>> {
+    try {
+        const response = await api.client.post(cancelAppointmentEndpoint(apptId), req);
+        const details = ApptDetails.fromJson(response.data);
+        return ResEither.data(details);
+    }
+    catch (error) {
+        logger.error('Error cancelling appointment:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
 }
 
 export async function getCancellationMetadata(appointmentId: string): Promise<ResEither<AppError, ApptCancelMetaData>> {
