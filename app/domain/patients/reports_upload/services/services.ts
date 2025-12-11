@@ -2,6 +2,7 @@
 import type { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
+import { facilityConfig } from "@/core/config/facility-config";
 
 import type {
   FileUploadResponse,
@@ -28,8 +29,14 @@ export async function fetchPatientReportsByAppointment(
   try {
     const response = await api.client.get(`${API_BASE_URL}/patientuploadedreport/${appointmentId}`);
     const raw = response.data;
-    const parsed = PatientUploadedReportsArraySchema.parse(raw);
-    return ResEither.data(parsed);
+    try {
+      const parsed = PatientUploadedReportsArraySchema.parse(raw);
+      return ResEither.data(parsed);
+    } catch (parseErr) {
+      // Response doesn't match the detailed schema (legacy/simplified backend).
+      // Return the raw payload instead and let the caller/store handle mapping.
+      return ResEither.data(raw as any);
+    }
   } catch (error) {
     const appError = (error as AppError) ?? { message: "Unknown error" } as AppError;
     return ResEither.error(appError);
@@ -43,10 +50,11 @@ export async function uploadFileToServer(
   file: File
 ): Promise<ResEither<AppError, FileUploadResponse>> {
   try {
+    //const Id = facilityConfig.branchId;
     const formData = new FormData();
     formData.append("file", file);
-
-    const response = await api.client.post(`${API_BASE_URL}/upload`, formData, {
+    
+    const response = await api.client.post(`/dev/api/patient/patientuploadedreport/upload/100`, formData, {
       headers: {
         "Content-Type": "multipart/form-data",
         accept: "*/*",
@@ -69,7 +77,15 @@ export async function createPatientReports(
   reports: PatientUploadedReportDTO[]
 ): Promise<ResEither<AppError, ReportUploadResponse>> {
   try {
-    const response = await api.client.post(API_BASE_URL, reports, {
+    const branchId = facilityConfig.branchId;
+
+    // Inject branchId into every report → mandatory
+    const reportsWithBranch = reports.map(r => ({
+      ...r,
+      branchId,
+    }));
+
+    const response = await api.client.post(API_BASE_URL, reportsWithBranch, {
       headers: {
         "Content-Type": "application/json",
         accept: "*/*",
@@ -85,13 +101,14 @@ export async function createPatientReports(
         status: "success",
         message: "Reports created successfully",
         totalReports: reports.length,
-      } as ReportUploadResponse);
+      });
     }
   } catch (error) {
-    const appError = (error as AppError) ?? { message: "Create reports failed" } as AppError;
+    const appError = (error as AppError) ?? { message: "Create reports failed" };
     return ResEither.error(appError);
   }
 }
+
 
 /**
  * Update existing patient uploaded report
@@ -141,7 +158,7 @@ export async function uploadReportComplete(
     facilityName: string;
     testSource: string;
     description?: string;
-    branchId?: number;
+    branchId: number;
     visitId?: number;
     doctorId?: number;
     patientId?: number;
@@ -190,6 +207,7 @@ export async function uploadReportComplete(
     } else {
       // Create new report
       const dto: PatientUploadedReportDTO = {
+        branchId: reportData.branchId,
         appointmentId: reportData.appointmentId,
         reportType: reportData.reportType,
         reportUrl: reportUrl,

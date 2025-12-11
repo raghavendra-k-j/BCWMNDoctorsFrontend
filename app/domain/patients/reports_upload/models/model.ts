@@ -60,6 +60,7 @@ export const PatientUploadedReportDTOSchema = z.object({
   reportDoneFacilityName: z.string(),
   reviewedAt: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
+  branchId: z.number(),
 });
 export type PatientUploadedReportDTO = z.infer<
   typeof PatientUploadedReportDTOSchema

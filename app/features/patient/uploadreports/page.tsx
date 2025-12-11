@@ -21,6 +21,8 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 
 import { UploadFileModal } from "./uploadfilemodal";
 import { fetchPatientReportsByAppointment } from "@/domain/patients/reports_upload/services/services";
+import { logger } from "@/core/utils/logger";
+import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 
 function PageTitleItem({
   className,
@@ -392,6 +394,20 @@ const UploadFilePageInner: React.FC = observer(() => {
 const UploadFilePage: React.FC = () => {
   const storeRef = React.useRef<UploadFileStore | null>(null);
   if (!storeRef.current) storeRef.current = new UploadFileStore();
+  const params = useParams<{ id: string }>();
+  const appointmentId = params.id;
+  logger.info(`UploadFilePage rendered for appointmentId: ${appointmentId}`);
+
+
+  useEffect(() => {
+    const apptDetails = getApptDetails(appointmentId!);
+    apptDetails.then((appt) => {
+      logger.info(`Fetched appointment details for id ${appointmentId}: ${JSON.stringify(appt)}`);
+    }).catch((error) => {
+      logger.error(`Failed to fetch appointment details for id ${appointmentId}: ${error}`);
+    });
+  }, []);
+
 
   return (
     <UploadFileContext.Provider value={storeRef.current}>

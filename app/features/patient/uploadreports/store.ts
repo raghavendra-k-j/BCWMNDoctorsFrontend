@@ -1,7 +1,8 @@
-// src/pages/upload-file/store.ts
 import { makeObservable, observable, action } from "mobx";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
+
+import { REPORT_TYPE_LABELS } from "@/domain/patients/reports_upload/constants/reportconstants";
 
 export interface UploadedReport {
   id: number;
@@ -15,18 +16,11 @@ export interface UploadedReport {
   testSource: string;
   reportUrl?: string;
   fileName?: string;
-  // Fields needed for update
   branchId?: number;
   patientId?: number;
   visitId?: number;
   doctorId?: number;
 }
-
-const reportTypeLabels: Record<string, string> = {
-  test: "Test Report",
-  scan: "Scan Report",
-  other: "Other",
-};
 
 export class UploadFileStore {
   appointment: ApptListItem | null = null;
@@ -42,6 +36,7 @@ export class UploadFileStore {
       globalError: observable,
       isLoading: observable,
       editingReport: observable,
+
       setAppointment: action,
       addReport: action,
       removeRow: action,
@@ -81,49 +76,42 @@ export class UploadFileStore {
     this.editingReport = null;
   }
 
-  /**
-   * Load existing reports from API response
-   */
-loadReportsFromAPI(apiReports: PatientUploadedReportResponse[]) {
-  this.rows = apiReports.map((report) => {
-    // Safe reportTypeLabel
-    const reportTypeLabel =
-      report.reportType && reportTypeLabels[report.reportType]
-        ? reportTypeLabels[report.reportType]
-        : report.reportType || "Unknown";
+  loadReportsFromAPI(apiReports: any[]) {
+    this.rows = apiReports.map((report) => {
+      // Support both detailed `PatientUploadedReportResponse` and a simplified
+      // backend response that contains: { id, fileName, fileType, uploadDate, fileUrl }
 
-    // Safe fileName
-    const fileName =
-      report.reportUrl && report.reportUrl.length > 0
-        ? report.reportUrl.split("/").pop() || "Unknown file"
-        : "Unknown file";
+      const id = report.patientUploadedReportId ?? report.id;
+      const appointmentId = report.appointmentId != null ? String(report.appointmentId) : "";
 
-    // Safe dateOfTest
-    const dateOfTest =
-      report.reportDoneAt instanceof Date
-        ? report.reportDoneAt
-        : report.reportDoneAt
-        ? new Date(report.reportDoneAt)
-        : null;
+      const reportUrl = report.reportUrl ?? report.fileUrl ?? undefined;
+      const fileNameFromUrl = reportUrl ? String(reportUrl).split("/").pop() : undefined;
+      const fileName = report.fileName ?? fileNameFromUrl ?? undefined;
 
-    return {
-      id: report.patientUploadedReportId,
-      appointmentId: String(report.appointmentId),
-      reportType: report.reportType || "other",
-      reportTypeLabel,
-      files: [],
-      dateOfTest: dateOfTest || new Date(), // fallback to today if null
-      facilityName: report.reportDoneFacilityName || "-",
-      description: report.description || "",
-      testSource: report.reportDoneLocation || "external",
-      reportUrl: report.reportUrl || "",
-      fileName,
-      branchId: report.branchId,
-      patientId: report.patientId || undefined,
-      visitId: report.visitId || undefined,
-      doctorId: report.doctorId || undefined,
-    } as UploadedReport;
-  });
+      const rawDate = report.reportDoneAt ?? report.uploadDate ?? report.reportDoneAt;
+      const dateOfTest = rawDate instanceof Date ? rawDate : rawDate ? new Date(rawDate) : new Date();
+
+      const reportType = report.reportType ?? "other";
+      const reportTypeLabel = REPORT_TYPE_LABELS[reportType] ?? reportType ?? "Unknown";
+
+      return {
+        id,
+        appointmentId,
+        reportType,
+        reportTypeLabel,
+        files: [],
+        dateOfTest,
+        facilityName: report.reportDoneFacilityName || "-",
+        description: report.description || "",
+        testSource: report.reportDoneLocation || "external",
+        reportUrl,
+        fileName,
+        branchId: report.branchId ?? undefined,
+        patientId: report.patientId ?? undefined,
+        visitId: report.visitId ?? undefined,
+        doctorId: report.doctorId ?? undefined,
+      } as UploadedReport;
+    });
+  }
 }
 
-}
