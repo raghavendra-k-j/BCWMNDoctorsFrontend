@@ -1,16 +1,22 @@
-// domain/patient/models/lab_record_model.ts
+// domain/patients/labrecords/models/lab_record_model.ts
+import { z } from "zod";
 
-export interface LabRecord {
-  id: number;
+export const LabRecordSchema = z.object({
+  id: z.number(),
+  reportType: z.string(),
+  reportName: z.string(),
+  reportUrl: z.string(),
+  reportDoneAt: z.string().transform(val => new Date(val)),
+  reportDoneFacilityName: z.string(),
+  reportDoneLocation: z.enum(["Internal", "External"]),
+});
 
-  /** Test Info */
-  reportType: string;              // NEW
-  reportName: string;              // NEW
-  reportUrl: string;               // NEW
+export const LabRecordListResponseSchema = z.object({
+  content: z.array(LabRecordSchema),
+  totalElements: z.number(),
+  pageNumber: z.number(),
+  pageSize: z.number(),
+});
 
-  reportDoneAt: string;            // NEW (ISO date)
-  reportDoneFacilityName: string;  // NEW
-  reportDoneLocation: "Internal" | "External"; // NEW
-
-  
-}
+export type LabRecord = z.infer<typeof LabRecordSchema>;
+export type LabRecordListResponse = z.infer<typeof LabRecordListResponseSchema>;
