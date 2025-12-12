@@ -3,7 +3,7 @@ import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/component
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
-import { commonNamespace } from "@/i18n/namespaces";
+import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
 import { Calendar, CalendarPlus, Check } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -17,7 +17,7 @@ import { CreateApptContext, CreateApptStepId, CreateApptStore, useCreateApptStor
 
 
 export default function CreateAppointmentPage() {
-    const { t } = useTranslation([commonNamespace]);
+    const { t } = useTranslation([apptMgmtNamespace]);
     const storeRef = useRef<CreateApptStore | null>(null);
     const navigate = useNavigate();
 
@@ -42,7 +42,7 @@ export default function CreateAppointmentPage() {
                     <AdminTitleGroup>
 
                         <AdminPageCrumb
-                            title="Appointments"
+                            title={t('create.breadcrumb.appointments')}
                             variant="inactive"
                             to={adminAppointmentsListRoute}
                             icon={Calendar}
@@ -51,7 +51,7 @@ export default function CreateAppointmentPage() {
                         <AdminPageCrumbSeparator />
 
                         <AdminPageCrumb
-                            title="Create Appointment"
+                            title={t('create.breadcrumb.create')}
                             variant="active"
                             icon={CalendarPlus}
                         />

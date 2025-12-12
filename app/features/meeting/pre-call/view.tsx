@@ -51,16 +51,17 @@ export function PreCallView() {
                     leading={
                         <Observer>
                             {() => (
-                                preCallStore.currentPhase === PreCallPhase.DEVICE_SETUP ? (
-                                    <MeetingButton
-                                        variant={"ghost"}
-                                        onClick={() => preCallStore.goToAppointmentDetails()}>
-                                        <ArrowLeft className="size-5" />
-                                        {t("actions.back", { ns: baseNamespace })}
-                                    </MeetingButton>
-                                ) : (
+                                <div className="flex items-center gap-2">
+                                    {preCallStore.currentPhase === PreCallPhase.DEVICE_SETUP && (
+                                        <MeetingButton
+                                            variant={"ghost"}
+                                            onClick={() => preCallStore.goToAppointmentDetails()}>
+                                            <ArrowLeft className="size-5" />
+                                            {t("actions.back", { ns: baseNamespace })}
+                                        </MeetingButton>
+                                    )}
                                     <MeetingAppBarLogo />
-                                )
+                                </div>
                             )}
                         </Observer>
                     }

@@ -15,8 +15,6 @@ export type CreateApptReq = z.infer<typeof CreateApptReqSchema>;
 
 export const CancellationReqSchema = z.object({
     reason: z.string(),
-    amount: z.number(),
-    appointmentId: z.string(),
 });
 
 export type CancellationReq = z.infer<typeof CancellationReqSchema>;

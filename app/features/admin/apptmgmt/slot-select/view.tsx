@@ -2,26 +2,29 @@ import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
+import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { DateInput } from "@/ui/components/date-input";
 import { Field, FieldLabel, FieldReqMark } from "@/ui/components/field";
 import { SearchInput } from "@/ui/components/search-input";
 import { SelectField } from "@/ui/components/select-field/select-field";
 import { cn } from "@/ui/utils/cn";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import clsx from "clsx";
 import { ChevronRight } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { PatientSelector } from "../../patient-selector/view";
 import { CreateApptFooter } from "../components/create-appt-components";
 import { DoctorSlotList } from "../components/doctor-slot-list";
 import { SelectedPatientView } from "../components/selected-patient-view";
 import { useCreateApptStore } from "../create/store";
 import { SlotSelectContext, useSlotSelectStore } from "./store";
-import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 
 export function SlotSelectView() {
+    const { t } = useTranslation([apptMgmtNamespace]);
     const parentStore = useCreateApptStore();
     const store = parentStore.slotSelectionStore;
 
@@ -62,7 +65,7 @@ export function SlotSelectView() {
                     <Button
                         onClick={() => store.gotoConsultationDetails()}
                         disabled={!store.canGoToConsulationDetails}>
-                        Next
+                        {t('slot.actions.next')}
                     </Button>
                 )}
             </Observer>
@@ -71,6 +74,7 @@ export function SlotSelectView() {
 }
 
 function DateAndPatientView({ className }: { className?: string }) {
+    const { t } = useTranslation([apptMgmtNamespace]);
     const store = useSlotSelectStore();
 
     return (
@@ -78,26 +82,26 @@ function DateAndPatientView({ className }: { className?: string }) {
 
             {/* Header */}
             <PanelHeader>
-                <PanelTitle>Appointment Details</PanelTitle>
-                <PanelDescription>Select appointment date and patient</PanelDescription>
+                <PanelTitle>{t('slot.title')}</PanelTitle>
+                <PanelDescription>{t('slot.description')}</PanelDescription>
             </PanelHeader>
 
             {/* Appointment Date */}
             <Field>
-                <FieldLabel htmlFor="appointment-date-input">Appointment Date  <FieldReqMark /></FieldLabel>
+                <FieldLabel htmlFor="appointment-date-input">{t('slot.fields.date')}  <FieldReqMark /></FieldLabel>
                 <Observer>
                     {() => (<DateInput
                         id="appointment-date-input"
                         value={store.appointmentDate}
                         onDateChange={(date) => store.setDate(date)}
-                        placeholder="Select Appointment Date" />)}
+                        placeholder={t('slot.placeholders.date')} />)}
                 </Observer>
             </Field>
 
             {/* Consultation Mode */}
             <VisuallyHidden>
                 <SelectField
-                    label="Consultation Mode"
+                    label={t('slot.fields.mode')}
                     required
                     field={store.consultationMode}
                     options={ConsultationMode.list}
@@ -110,7 +114,7 @@ function DateAndPatientView({ className }: { className?: string }) {
 
             {/* Patient Selection Field */}
             <Field>
-                <FieldLabel htmlFor="select-patient-button">Select Patient <FieldReqMark /></FieldLabel>
+                <FieldLabel htmlFor="select-patient-button">{t('slot.fields.patient')} <FieldReqMark /></FieldLabel>
                 <Observer>
                     {() => (
                         <div className={clsx(store.selectedPatient && "space-y-3")}>
@@ -121,7 +125,7 @@ function DateAndPatientView({ className }: { className?: string }) {
                                     className="flex-1 justify-between"
                                     onClick={() => store.setPatientSelectorOpen(true)}
                                 >
-                                    {store.selectedPatient === null ? "Select Patient" : "Change Patient"}
+                                    {store.selectedPatient === null ? t('slot.actions.select') : t('slot.actions.change')}
                                     <ChevronRight className="size-4" />
                                 </Button>
                                 <Button
@@ -129,7 +133,7 @@ function DateAndPatientView({ className }: { className?: string }) {
                                     className="flex-1 justify-start"
                                     onClick={() => store.parentStore.navigate(adminNewPatientRoute)}
                                 >
-                                    New Patient
+                                    {t('slot.actions.new')}
                                 </Button>
                             </div>
                             {store.selectedPatient && (
@@ -186,17 +190,18 @@ function SlotListMain({ className }: { className?: string }) {
 
 
 function SlotListHeader() {
+    const { t } = useTranslation([apptMgmtNamespace]);
     const store = useSlotSelectStore();
     return (<div className="px-6 py-2 border-b border-default">
         <div className="flex flex-row items-center justify-between gap-4">
-            <h2 className="text-lg font-semibold">Available Doctors</h2>
+            <h2 className="text-lg font-semibold">{t('slot.doctors.title')}</h2>
             <div className="flex-1 max-w-md">
                 <Observer>
                     {() => (
                         <SearchInput
                             value={store.searchQuery}
                             onTextChanged={(query) => store.changeSearchQuery(query)}
-                            placeholder="Search doctors by name, email or phone number"
+                            placeholder={t('slot.doctors.search')}
                         />
                     )}
                 </Observer>

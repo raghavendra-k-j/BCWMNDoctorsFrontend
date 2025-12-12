@@ -157,13 +157,14 @@ export function SurfacePanelTile({
     );
 }
 
-export function JoinMeetingButton({label, className, onClick, loading}: {label: string; className?: string; onClick?: () => void; loading?: boolean}) {
+export function JoinMeetingButton({label, className, onClick, loading, disabled}: {label: string; className?: string; onClick?: () => void; loading?: boolean; disabled?: boolean}) {
     return (
         <MeetingButton
             size="lg"
             onClick={onClick}
             className={cn("font-bold", className)}
             loading={loading}
+            disabled={disabled}
         >
             <Video className="size-5" />
             {label}

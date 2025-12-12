@@ -32,3 +32,7 @@ export const upsertDoctorAvailabilityEndpoint = 'dev/api/doctor/availability';
 //Doctor unavailability endpoints
 export const queryDoctorUnavailabilitiesEndpoint = (doctorId: string) => `dev/api/doctor/nonworkingdays/${doctorId}`;
 export const upsertDoctorUnavailabilityEndpoint = 'dev/api/doctor/nonworkingdays';
+
+// Doctor timeslot endpoints (raw slot management)
+export const createDoctorTimeslotEndpoint = 'dev/api/doctor-timeslots';
+export const listDoctorTimeslotsEndpoint = (doctorId: number) => `dev/api/doctor-timeslots/${doctorId}`;

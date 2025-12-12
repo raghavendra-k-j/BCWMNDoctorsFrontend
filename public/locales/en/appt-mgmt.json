@@ -1,0 +1,78 @@
+{
+  "create": {
+    "title": "Create Appointment",
+    "breadcrumb": {
+      "appointments": "Appointments",
+      "create": "Create Appointment"
+    },
+    "steps": {
+      "slot": "Slot & Patient",
+      "consultation": "Consultation Details",
+      "review": "Review"
+    }
+  },
+  "slot": {
+    "title": "Appointment Details",
+    "description": "Select appointment date and patient",
+    "fields": {
+      "date": "Appointment Date",
+      "mode": "Consultation Mode",
+      "patient": "Select Patient"
+    },
+    "placeholders": {
+      "date": "Select Appointment Date"
+    },
+    "actions": {
+      "next": "Next",
+      "select": "Select Patient",
+      "change": "Change Patient",
+      "new": "New Patient"
+    },
+    "doctors": {
+      "title": "Available Doctors",
+      "search": "Search doctors by name, email or phone number"
+    },
+    "errors": {
+      "past": "Appointment date cannot be in the past. Please select today or a future date.",
+      "future": "Appointment date cannot be after {{maxDate}}. Please select an available date."
+    }
+  },
+  "consultation": {
+    "title": "Consultation Details",
+    "description": "Provide consultation details for the appointment",
+    "fields": {
+      "category": "Clinical Category",
+      "type": "Consultation Type",
+      "fee": "Fee",
+      "reason": "Reason",
+      "symptoms": "Symptoms"
+    },
+    "placeholders": {
+      "category": "Select clinical category",
+      "type": "Select consultation type",
+      "fee": "Enter fee amount"
+    },
+    "validation": {
+      "type": "Consultation type is required",
+      "category": "Clinical category is required",
+      "selecttypefirst": "Please select a consultation type first"
+    },
+    "actions": {
+      "back": "Back",
+      "next": "Next"
+    },
+    "status": {
+      "feeLoading": "Loading doctor fee..."
+    }
+  },
+  "review": {
+    "title": "Appointment Details",
+    "actions": {
+      "back": "Back",
+      "create": "Create Appointment"
+    },
+    "success": {
+      "created": "Appointment created successfully."
+    }
+  }
+}

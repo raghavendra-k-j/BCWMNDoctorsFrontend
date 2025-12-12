@@ -35,6 +35,10 @@ export class ConfirmCreateApptStore {
         });
     }
 
+    get t() {
+        return this.parentStore.t;
+    }
+
     //region Create Appointment
     buildCreateApptReq(): CreateApptReq {
         const consulationDetailsStore = this.parentStore.consultationDetailsStore;
@@ -62,7 +66,7 @@ export class ConfirmCreateApptStore {
             runInAction(() => {
                 this.createState = DataState.data(undefined);
             });
-            toast.success("Appointment created successfully.");
+            toast.success(this.t('review.success.created'));
             this.parentStore.navigate(
                 replaceRouteParams(adminAppointmentDetailsRoute, { apptId: apptDetails.apptId }),
                 { replace: true }
