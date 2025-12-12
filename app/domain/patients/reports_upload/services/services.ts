@@ -228,3 +228,17 @@ export async function uploadReportComplete(
     return ResEither.error(appError);
   }
 }
+export async function deletePatientUploadedReport(
+  id: number
+): Promise<ResEither<AppError, any>> {
+  try {
+    const response = await api.client.post(
+      `/dev/api/patient/patientuploadedreport/${id}/delete`
+    );
+
+    return ResEither.data(response.data);
+  } catch (error) {
+    const appError = error as AppError;
+    return ResEither.error(appError);
+  }
+}

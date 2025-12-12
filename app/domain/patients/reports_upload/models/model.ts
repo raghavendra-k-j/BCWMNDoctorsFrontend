@@ -24,7 +24,8 @@ export const PatientUploadedReportResponseSchema = z.object({
     .nullable()
     .transform((val) => (val ? new Date(val) : null)), // Nullable date
   reportDoneLocation: z.string(),
-  reportDoneFacilityName: z.string(),
+  //reportDoneFacilityName: z.string(),
+  facilityName: z.string(),  // Renamed field
   reviewedAt: z.string()
     .nullable()
     .transform((val) => (val ? new Date(val) : null)),

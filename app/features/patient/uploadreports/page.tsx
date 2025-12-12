@@ -109,13 +109,17 @@ const UploadFilePageInner: React.FC = observer(() => {
     setDeleteDialogOpen(true);
   };
 
-  const confirmDeleteReport = () => {
-    if (reportToDelete) {
-      store.removeRow(reportToDelete);
-      setDeleteDialogOpen(false);
-      setReportToDelete(null);
-    }
-  };
+const confirmDeleteReport = async () => {
+  if (!reportToDelete) return;
+
+  const success = await store.removeRowFromServer(reportToDelete);
+
+  if (success) {
+    setDeleteDialogOpen(false);
+    setReportToDelete(null);
+  }
+};
+
 
   const handleReportSaved = async () => {
     if (id) {

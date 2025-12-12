@@ -236,7 +236,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
                 {/* File Upload */}
                 <div className="col-span-2 space-y-2">
-                  <Label>Upload Report {!isEditMode ? "*" : "(optional)"}</Label>
+                  <Label>Upload Report {!isEditMode ? <span className="text-red-500">*</span> : "(optional)"}</Label>
                   <div className="relative border-2 border-dashed rounded-xl p-6 text-center hover:bg-blue-50/30 cursor-pointer">
                     <input type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" className="absolute inset-0 opacity-0 cursor-pointer" onChange={handleFileChange} />
                     {modalFile ? (

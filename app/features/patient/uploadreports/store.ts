@@ -3,6 +3,7 @@ import type { ApptListItem } from "@/domain/patients/appointments/models/appoint
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
 
 import { REPORT_TYPE_LABELS } from "@/domain/patients/reports_upload/constants/reportconstants";
+import { deletePatientUploadedReport } from "@/domain/patients/reports_upload/services/services";
 
 export interface UploadedReport {
   id: number;
@@ -76,23 +77,38 @@ export class UploadFileStore {
     this.editingReport = null;
   }
 
+  async removeRowFromServer(id: number): Promise<boolean> {
+    const res = await deletePatientUploadedReport(id);
+
+    if (res.isError()) {
+      this.setGlobalError(res.getError()?.message || "Failed to delete report");
+      return false;
+    }
+
+    this.removeRow(id);
+    return true;
+  }
+
   loadReportsFromAPI(apiReports: any[]) {
     this.rows = apiReports.map((report) => {
-      // Support both detailed `PatientUploadedReportResponse` and a simplified
-      // backend response that contains: { id, fileName, fileType, uploadDate, fileUrl }
-
       const id = report.patientUploadedReportId ?? report.id;
-      const appointmentId = report.appointmentId != null ? String(report.appointmentId) : "";
+      const appointmentId =
+        report.appointmentId != null ? String(report.appointmentId) : "";
 
       const reportUrl = report.reportUrl ?? report.fileUrl ?? undefined;
-      const fileNameFromUrl = reportUrl ? String(reportUrl).split("/").pop() : undefined;
+      const fileNameFromUrl = reportUrl
+        ? String(reportUrl).split("/").pop()
+        : undefined;
       const fileName = report.fileName ?? fileNameFromUrl ?? undefined;
 
-      const rawDate = report.reportDoneAt ?? report.uploadDate ?? report.reportDoneAt;
-      const dateOfTest = rawDate instanceof Date ? rawDate : rawDate ? new Date(rawDate) : new Date();
+      const rawDate =
+        report.reportDoneAt ?? report.uploadDate ?? report.reportDoneAt;
+      const dateOfTest =
+        rawDate instanceof Date ? rawDate : rawDate ? new Date(rawDate) : new Date();
 
       const reportType = report.reportType ?? "other";
-      const reportTypeLabel = REPORT_TYPE_LABELS[reportType] ?? reportType ?? "Unknown";
+      const reportTypeLabel =
+        REPORT_TYPE_LABELS[reportType] ?? reportType ?? "Unknown";
 
       return {
         id,
@@ -101,7 +117,7 @@ export class UploadFileStore {
         reportTypeLabel,
         files: [],
         dateOfTest,
-        facilityName: report.reportDoneFacilityName || "-",
+        facilityName: report.facilityName || "-",
         description: report.description || "",
         testSource: report.reportDoneLocation || "external",
         reportUrl,
@@ -114,4 +130,3 @@ export class UploadFileStore {
     });
   }
 }
-
