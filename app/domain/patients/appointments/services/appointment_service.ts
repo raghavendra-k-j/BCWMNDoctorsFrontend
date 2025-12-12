@@ -97,7 +97,7 @@ export async function getAppointmentById(
 ): Promise<ResEither<AppError, any>> {
   try {
     const response = await api.client.post(
-      `/dev/api/v2/appointments/query`,
+      `/dev/api/appointments/query`,
       requestBody
     );
 

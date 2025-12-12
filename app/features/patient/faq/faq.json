@@ -1,0 +1,67 @@
+[
+  {
+    "id": "1",
+    "question": "What is tele-consultation?",
+    "answer": "The clinical video modality of tele-health platform using interactive live video technology allows a health care provider who is not located in the same location as a patient to view, diagnose, monitor, and treat medical conditions of the patient in real time."
+  },
+{
+  "id": "2",
+  "question": "How do I register an appointment?",
+  "answer": "You can call the hospital listed numbers to book an appointment.\n To book an appointment Call us at: 8069207101"
+},
+  {
+    "id": "3",
+    "question": "Can I choose my doctor for consultation?",
+    "answer": "A list of selected doctors are providing online consultation across varied specialities at this time. You will be able to select among these doctors to consult online. If you don't see your doctor in the list and you are an existing patient and have a follow up appointment, please get in touch with one of our staff members to explain your condition."
+  },
+  {
+    "id": "4",
+    "question": "How do I make a payment?",
+    "answer": "Payment can be made securely through our online payment gateway. We accept all major credit cards, debit cards, and UPI payments. You will receive a payment confirmation via email and SMS after successful transaction."
+  },
+  {
+    "id": "5",
+    "question": "What device do I need to use?",
+    "answer": "You can use any device with a camera and microphone - smartphone, tablet, laptop, or desktop computer. Ensure you have a stable internet connection for uninterrupted video consultation. We recommend using Chrome or Safari browsers for the best experience."
+  },
+  {
+    "id": "6",
+    "question": "What happens if my device is not working or there is a problem logging in to the application?",
+    "answer": "If you face any technical difficulties, please contact our technical support team. You can also try refreshing the page, clearing browser cache, or switching to a different browser. Our support team is available 24/7 to assist you."
+  },
+  {
+    "id": "7",
+    "question": "How do I access my medical records?",
+    "answer": "You can access all your medical records, prescriptions, lab reports, and visit history through the Medical Records section in this portal. All documents are securely stored and can be downloaded or shared with other healthcare providers as needed."
+  },
+  {
+    "id": "8",
+    "question": "Can I reschedule or cancel my appointment?",
+    "answer": "Yes, you can reschedule or cancel your appointment through the Appointments section. Please note that cancellations made less than 24 hours before the scheduled time may be subject to cancellation charges as per our policy."
+  },
+  {
+    "id": "9",
+    "question": "Is my data secure?",
+    "answer": "Yes, we take data security very seriously. All your personal and medical information is encrypted and stored securely in compliance with healthcare data protection regulations. We never share your data with third parties without your explicit consent."
+  },
+  {
+    "id": "10",
+    "question": "How do I get my prescription after consultation?",
+    "answer": "After your consultation, the doctor will upload your prescription to the portal. You will receive a notification and can access it from the Medical Records section. You can download, print, or share the prescription with pharmacies directly from the portal."
+  },
+  {
+    "id": "11",
+    "question": "Is there a timer/ time restriction for my appointment?",
+    "answer": "The consultation duration will depend on the time slot you choose while booking the appointment"
+  },
+  {
+    "id": "12",
+    "question": "What is your refund policy?",
+    "answer": "First off, we hope that you don’t have to book and cancel an appointment with us. But, in case you still need to do that we will be happy to consider you. You may either use the credit towards your next appointment or allow us 28 working days to return it to the original mode of payment. Please note that the refund of handling charges is not possible. In addition, you might have to incur a small of cancellation."
+  },
+  { 
+    "id": "13",
+    "question": "How to upload lab reports prior to my appointment?",
+    "answer":  "After logging into your account, navigate to the appointment section for the specific consultaion in actions column click on upload reports option it will navigate to upload report page, click on upload files button that opens a dialog box fill in the deatils and choose the files from your device and click on upload button to complete the process."
+  }
+]
