@@ -74,6 +74,7 @@ export function useConsultationColumns({
       },
       {
         id: "visitDate",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Visit Date",
         cellRenderFn: (row: ConsultationRecord) => {
           const dateStr = formatDate(new Date(row.visitDate));

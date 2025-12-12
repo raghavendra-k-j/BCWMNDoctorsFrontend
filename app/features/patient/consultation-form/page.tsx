@@ -314,6 +314,7 @@ function ConsultationTableContent({
     },
     {
       id: "visitDate",
+        width:{kind:"flex",min:160},
       headerRenderFn: () => "Visit Date",
       cellRenderFn: (row: ConsultationRecord) => {
         const dateStr = formatDate(new Date(row.visitDate));
@@ -336,17 +337,17 @@ function ConsultationTableContent({
           18
         )
     },
-    // {
-    //   id: "doctorName",
-    //   headerRenderFn: () => "Doctor",
-    //   cellRenderFn: (row: ConsultationRecord) =>
-    //     renderTruncatedCell(
-    //       row.doctorName || "",
-    //       "Doctor",
-    //       row.visitId.toString(),
-    //       18
-    //     )
-    // },
+    {
+      id: "risks",
+      headerRenderFn: () => "Risks",
+      cellRenderFn: (row: ConsultationRecord) =>
+        renderTruncatedCell(
+          row.risks || "",
+          "Risks",
+          row.visitId.toString(),
+          18
+        )
+    },
     {
       id: "complaints",
       headerRenderFn: () => "Chief Complaints",
