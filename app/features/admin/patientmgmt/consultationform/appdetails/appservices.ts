@@ -43,12 +43,11 @@ export async function fetchAppointmentDetails(
         
         // Fetch patient reports using appointmentId
         let reports: Array<{
-            patientUploadedReportId: number;
-            reportUrl: string;
-            reportType: string | null;
-            description: string | null;
-            reportDoneFacilityName: string | null;
-            reportDoneAt: string | null;
+            id: number;
+            fileName: string | null;
+            fileType: string | null;
+            uploadDate: string | null;
+            fileUrl: string | null;
         }> = [];
         try {
             const reportsResponse = await api.client.get(
@@ -85,6 +84,8 @@ export async function fetchAppointmentDetails(
 
 // ============ FETCH PATIENT REPORTS ONLY ============
 
+import { formatDate } from '@/core/utils/date-fmt';
+
 /**
  * Fetch only patient reports for a specific appointment
  * Useful if you already have appointment data and just need reports
@@ -115,12 +116,12 @@ export async function fetchPatientReportsOnly(
         
         const reports = parsePatientReports(response.data);
         const transformedReports = reports.map(report => ({
-            id: report.patientUploadedReportId,
-            url: report.reportUrl,
-            name: report.reportType || 'Report',
-            description: report.description || '',
-            facilityName: report.reportDoneFacilityName || 'Unknown Facility',
-            reportDoneAt: report.reportDoneAt || 'N/A',
+            id: report.id,
+            url: report.fileUrl || '',
+            name: report.fileName || 'Report',
+            description: report.fileType || '',
+            facilityName: 'Patient Uploaded',
+            reportDoneAt: report.uploadDate ? formatDate(new Date(report.uploadDate)) : 'N/A',
         }));
         
         logger.info("Patient reports fetched successfully", { 

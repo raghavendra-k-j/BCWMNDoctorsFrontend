@@ -3,12 +3,11 @@ import { z } from 'zod';
 // ============ PATIENT REPORT MODEL ============
 
 export const PatientReportSchema = z.object({
-    patientUploadedReportId: z.number(),
-    reportUrl: z.string(),
-    reportType: z.string().nullable(),
-    description: z.string().nullable(),
-    reportDoneFacilityName: z.string().nullable(),
-    reportDoneAt: z.string().nullable(),
+    id: z.number(),
+    fileName: z.string().nullable(),
+    fileType: z.string().nullable(),
+    uploadDate: z.string().nullable(),
+    fileUrl: z.string().nullable(),
 });
 
 export type PatientReport = z.infer<typeof PatientReportSchema>;
@@ -93,12 +92,12 @@ export function parseAppointmentResponse(
         paymentStatus: apiResponse.paymentStatus,
         amount: apiResponse.amount,
         attachedReports: reports.map(report => ({
-            id: report.patientUploadedReportId,
-            url: report.reportUrl,
-            name: report.reportType || 'Report',
-            description: report.description || '',
-            facilityName: report.reportDoneFacilityName || 'Unknown Facility',
-            reportDoneAt: report.reportDoneAt || 'N/A',
+            id: report.id,
+            url: report.fileUrl || '',
+            name: report.fileName || 'Report',
+            description: report.fileType || '',
+            facilityName: 'Patient Uploaded', // Default since not in API
+            reportDoneAt: report.uploadDate ? formatDate(new Date(report.uploadDate)) : 'N/A',
         })),
     };
 }
