@@ -109,17 +109,16 @@ const UploadFilePageInner: React.FC = observer(() => {
     setDeleteDialogOpen(true);
   };
 
-const confirmDeleteReport = async () => {
-  if (!reportToDelete) return;
+  const confirmDeleteReport = async () => {
+    if (!reportToDelete) return;
 
-  const success = await store.removeRowFromServer(reportToDelete);
+    const success = await store.removeRowFromServer(reportToDelete);
 
-  if (success) {
-    setDeleteDialogOpen(false);
-    setReportToDelete(null);
-  }
-};
-
+    if (success) {
+      setDeleteDialogOpen(false);
+      setReportToDelete(null);
+    }
+  };
 
   const handleReportSaved = async () => {
     if (id) {
@@ -137,7 +136,7 @@ const confirmDeleteReport = async () => {
   // Helper function to render file link
   const renderFileLink = (row: typeof store.rows[0]) => {
     const fileName = row.fileName || (row.files.length > 0 ? row.files[0].name : null);
-    const fileUrl = row.reportUrl; // Use reportUrl from the UploadedReport interface
+    const fileUrl = row.reportUrl;
     
     if (!fileName) return null;
 
@@ -376,11 +375,12 @@ const confirmDeleteReport = async () => {
         </Card>
       </div>
 
-      {/* Modal */}
+      {/* Modal - CHANGED: Pass appointmentId prop */}
       <UploadFileModal
         isOpen={isModalOpen}
         onOpenChange={setIsModalOpen}
         onSave={handleReportSaved}
+        appointmentId={id!}
       />
 
       {/* Delete Confirmation Dialog */}
@@ -402,7 +402,6 @@ const UploadFilePage: React.FC = () => {
   const appointmentId = params.id;
   logger.info(`UploadFilePage rendered for appointmentId: ${appointmentId}`);
 
-
   useEffect(() => {
     const apptDetails = getApptDetails(appointmentId!);
     apptDetails.then((appt) => {
@@ -410,8 +409,7 @@ const UploadFilePage: React.FC = () => {
     }).catch((error) => {
       logger.error(`Failed to fetch appointment details for id ${appointmentId}: ${error}`);
     });
-  }, []);
-
+  }, [appointmentId]);
 
   return (
     <UploadFileContext.Provider value={storeRef.current}>

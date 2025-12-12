@@ -1,4 +1,4 @@
-// src/pages/upload-file/uploadFileModal.tsx
+// src/pages/upload-file/uploadfilemodal.tsx
 
 import React, { useState, useEffect, useContext } from "react";
 import { observer } from "mobx-react-lite";
@@ -30,14 +30,16 @@ import { uploadReportComplete } from "@/domain/patients/reports_upload/services/
 import { REPORT_TYPE_OPTIONS } from "@/domain/patients/reports_upload/constants/reportconstants";
 import { validateReportForm } from "@/domain/validation/reportvalidations";
 import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
+
 interface UploadFileModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: () => void;
+  appointmentId: string; // ADDED: Accept appointmentId as prop
 }
 
 export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
-  ({ isOpen, onOpenChange, onSave }) => {
+  ({ isOpen, onOpenChange, onSave, appointmentId }) => { // CHANGED: Added appointmentId
     const store = useContext(UploadFileContext)!;
 
     const [modalReportType, setModalReportType] = useState("");
@@ -116,23 +118,17 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
       if (Object.keys(fieldErrors).length > 0) return;
 
-      if (!store.appointment) {
-        toast.error("Appointment details missing.");
-        return;
-      }
-
       setIsSaving(true);
 
       try {
         const baseData = {
-      
-          appointmentId: String(store.appointment.apptId),
+          appointmentId: appointmentId, // CHANGED: Use the prop instead of store.appointment.apptId
           reportType: modalReportType,
           dateOfTest: modalDateOfTest,
           facilityName: modalFacilityName,
           testSource: modalTestSource,
           description: modalDescription,
-           branchId: facilityConfig.branchId,  
+          branchId: facilityConfig.branchId,  
         };
 
         if (isEditMode && store.editingReport) {
@@ -140,8 +136,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
             ...baseData,
             reportId: store.editingReport.id,
             existingReportUrl: store.editingReport.reportUrl,
-            //branchId: store.editingReport.branchId!,
-            branchId:facilityConfig.branchId, 
+            branchId: facilityConfig.branchId, 
             patientId: store.editingReport.patientId,
             visitId: store.editingReport.visitId,
             doctorId: store.editingReport.doctorId,
@@ -228,7 +223,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Hospital/Faciltiy Name <span className="text-red-500">*</span></Label>
+                    <Label>Hospital/Facility Name <span className="text-red-500">*</span></Label>
                     <Input placeholder="e.g. City Hospital" value={modalFacilityName} onChange={(e) => setModalFacilityName(e.target.value)} />
                     {errors.facilityName && <p className="text-red-600 text-sm mt-1">{errors.facilityName}</p>}
                   </div>
