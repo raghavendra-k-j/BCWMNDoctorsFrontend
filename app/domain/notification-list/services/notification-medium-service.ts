@@ -62,7 +62,8 @@ class NotificationMediumService {
         sms: item.notifSmsEnabled ?? false,
         whatsapp: item.notifWhatsappEnabled ?? false,
         inAppPush: item.notifInappEnabled ?? false,
-        notifCode: item.notifCode ?? "", // Store notifCode for editing
+        notifCode: item.notifCode ?? "",
+        id: item.id ?? "", // ✅ FIXED: Now capturing id from backend
       }));
 
       return ResEither.data({
@@ -114,6 +115,7 @@ class NotificationMediumService {
         whatsapp: data.notifWhatsappEnabled ?? false,
         inAppPush: data.notifInappEnabled ?? false,
         notifCode: data.notifCode ?? "",
+        id: data.id ?? "", // ✅ FIXED: Now capturing id from backend
       };
 
       return ResEither.data(mapped);
@@ -128,13 +130,13 @@ class NotificationMediumService {
   ): Promise<ResEither<AppError, null>> {
     try {
       const reqBody = {
-        //notifCode: notifCode,
         notifName: changes.label,
         notifDescription: changes.description,
         notifSmsEnabled: changes.sms,
         notifEmailEnabled: changes.email,
         notifWhatsappEnabled: changes.whatsapp,
         notifInappEnabled: changes.inAppPush,
+        id: changes.id, // ✅ FIXED: Now properly passing id to backend
       };
 
       await api.client.post(
@@ -160,21 +162,18 @@ class NotificationMediumService {
     }
   }
 
- async deleteUseCase(notifCode: string): Promise<ResEither<AppError, null>> {
-  try {
-    // 🔥 Call backend POST /deactivate
-    const response = await api.client.post(
-      `/dev/api/api/notification-channel/${notifCode}/deactivate`
-    );
+  async deleteUseCase(notifCode: string): Promise<ResEither<AppError, null>> {
+    try {
+      const response = await api.client.post(
+        `/dev/api/api/notification-channel/${notifCode}/deactivate`
+      );
 
-    // Backend does not return a structured response → treat as success
-    return ResEither.data(null);
-  } catch (error) {
-    const apiError = AppError.fromAny(error);
-    return ResEither.error(apiError);
+      return ResEither.data(null);
+    } catch (error) {
+      const apiError = AppError.fromAny(error);
+      return ResEither.error(apiError);
+    }
   }
-}
-
 }
 
 function delay(ms: number) {

@@ -1,38 +1,50 @@
-// src/pages/upload-file/store.ts
 import { makeObservable, observable, action } from "mobx";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
-import { validateCompleteRow } from "@/domain/validation/report-upload-validation";
+import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
+
+import { REPORT_TYPE_LABELS } from "@/domain/patients/reports_upload/constants/reportconstants";
+
+export interface UploadedReport {
+  id: number;
+  appointmentId: string;
+  reportType: string;
+  reportTypeLabel: string;
+  files: File[];
+  dateOfTest: Date;
+  facilityName: string;
+  description: string;
+  testSource: string;
+  reportUrl?: string;
+  fileName?: string;
+  branchId?: number;
+  patientId?: number;
+  visitId?: number;
+  doctorId?: number;
+}
 
 export class UploadFileStore {
   appointment: ApptListItem | null = null;
-
-  rows: { id: number; reportType: string; files: File[] }[] = [
-    { id: 1, reportType: "", files: [] },
-  ];
-
-  reportTypeErrors: Record<number, string[]> = {};
-  fileErrors: Record<number, string[]> = {};
+  rows: UploadedReport[] = [];
   globalError: string = "";
+  isLoading: boolean = false;
+  editingReport: UploadedReport | null = null;
 
   constructor() {
     makeObservable(this, {
       appointment: observable,
       rows: observable,
-      reportTypeErrors: observable,
-      fileErrors: observable,
       globalError: observable,
+      isLoading: observable,
+      editingReport: observable,
 
       setAppointment: action,
-      addRow: action,
+      addReport: action,
       removeRow: action,
-      setReportType: action,
-      addFilesToRow: action,
-      removeFileFromRow: action,
-
-      validateRow: action,
-      validateAllRows: action,
-      safeAddRow: action,
       setGlobalError: action,
+      setLoading: action,
+      loadReportsFromAPI: action,
+      setEditingReport: action,
+      clearEditingReport: action,
     });
   }
 
@@ -44,81 +56,62 @@ export class UploadFileStore {
     this.globalError = msg;
   }
 
-  addRow() {
-    this.rows.push({
-      id: Date.now(),
-      reportType: "",
-      files: [],
-    });
+  setLoading(loading: boolean) {
+    this.isLoading = loading;
+  }
+
+  addReport(report: UploadedReport) {
+    this.rows.push(report);
   }
 
   removeRow(id: number) {
     this.rows = this.rows.filter((r) => r.id !== id);
   }
 
-  setReportType(id: number, value: string) {
-    this.rows = this.rows.map((row) =>
-      row.id === id ? { ...row, reportType: value } : row
-    );
+  setEditingReport(report: UploadedReport | null) {
+    this.editingReport = report;
   }
 
-  addFilesToRow(id: number, newFiles: File[]) {
-    const row = this.rows.find((r) => r.id === id);
-    if (row) {
-      row.files = [...row.files, ...newFiles];
-    }
+  clearEditingReport() {
+    this.editingReport = null;
   }
 
-  removeFileFromRow(id: number, fileIndex: number) {
-    const row = this.rows.find((r) => r.id === id);
-    if (row) {
-      row.files.splice(fileIndex, 1);
-    }
-  }
+  loadReportsFromAPI(apiReports: any[]) {
+    this.rows = apiReports.map((report) => {
+      // Support both detailed `PatientUploadedReportResponse` and a simplified
+      // backend response that contains: { id, fileName, fileType, uploadDate, fileUrl }
 
-  // ------------------------------------------
-  // VALIDATION
-  // ------------------------------------------
-  validateRow(rowId: number): boolean {
-    const row = this.rows.find((r) => r.id === rowId);
-    if (!row) return false;
+      const id = report.patientUploadedReportId ?? report.id;
+      const appointmentId = report.appointmentId != null ? String(report.appointmentId) : "";
 
-    const result = validateCompleteRow(row.reportType, row.files);
+      const reportUrl = report.reportUrl ?? report.fileUrl ?? undefined;
+      const fileNameFromUrl = reportUrl ? String(reportUrl).split("/").pop() : undefined;
+      const fileName = report.fileName ?? fileNameFromUrl ?? undefined;
 
-    this.reportTypeErrors[rowId] = result.reportTypeErrors;
-    this.fileErrors[rowId] = result.fileErrors;
+      const rawDate = report.reportDoneAt ?? report.uploadDate ?? report.reportDoneAt;
+      const dateOfTest = rawDate instanceof Date ? rawDate : rawDate ? new Date(rawDate) : new Date();
 
-    return result.isValid;
-  }
+      const reportType = report.reportType ?? "other";
+      const reportTypeLabel = REPORT_TYPE_LABELS[reportType] ?? reportType ?? "Unknown";
 
-  validateAllRows(): boolean {
-    if (this.rows.length === 0) {
-      this.globalError = "Please add at least one report row.";
-      return false;
-    }
-
-    const allValid = this.rows.every((r) => this.validateRow(r.id));
-
-    if (!allValid) {
-      this.globalError = "Fix errors before uploading.";
-      return false;
-    }
-
-    this.globalError = "";
-    return true;
-  }
-
-  // Add new row only if last row is valid
-  safeAddRow() {
-    if (this.rows.length > 0) {
-      const lastRow = this.rows[this.rows.length - 1];
-      if (!this.validateRow(lastRow.id)) {
-        this.globalError = "Complete the previous row before adding a new one.";
-        return;
-      }
-    }
-
-    this.globalError = "";
-    this.addRow();
+      return {
+        id,
+        appointmentId,
+        reportType,
+        reportTypeLabel,
+        files: [],
+        dateOfTest,
+        facilityName: report.reportDoneFacilityName || "-",
+        description: report.description || "",
+        testSource: report.reportDoneLocation || "external",
+        reportUrl,
+        fileName,
+        branchId: report.branchId ?? undefined,
+        patientId: report.patientId ?? undefined,
+        visitId: report.visitId ?? undefined,
+        doctorId: report.doctorId ?? undefined,
+      } as UploadedReport;
+    });
   }
 }
+

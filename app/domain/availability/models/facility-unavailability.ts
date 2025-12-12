@@ -1,8 +1,10 @@
 import type { JsonObject } from "@/core/types/json";
 import { StaffActor } from "@/domain/common/models/staff-actor";
 import { TimeValue } from "@/domain/common/models/time-value";
+import { th } from "date-fns/locale";
 
 export type FacilityUnavailabilityProps = {
+    transId: number;
     holidayId: number;
     reason: string;
     startDate: Date;
@@ -14,6 +16,7 @@ export type FacilityUnavailabilityProps = {
 };
 
 export class FacilityUnavailability {
+    public readonly transId: number;
     public readonly holidayId: number;
     public readonly reason: string;
     public readonly startDate: Date;
@@ -23,6 +26,7 @@ export class FacilityUnavailability {
     public readonly endTime: TimeValue | null;
     public readonly description: string | null;
     constructor(props: FacilityUnavailabilityProps) {
+        this.transId = props.transId;
         this.holidayId = props.holidayId;
               this.reason = props.reason;
         this.startDate = props.startDate;
@@ -35,6 +39,7 @@ export class FacilityUnavailability {
 
     static fromJson(json: JsonObject): FacilityUnavailability {
     return new FacilityUnavailability({
+        transId: json.transId,  // ✅ NEW
         holidayId: json.holidayId,  // ✅ FIXED
 
         reason: json.reason ?? "",  // safer than ||
