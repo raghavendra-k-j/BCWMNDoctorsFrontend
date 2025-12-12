@@ -1,0 +1,116 @@
+{
+  "list": {
+    "title": "Configurations",
+    "search": {
+      "placeholder": "Search configurations by key"
+    },
+    "empty": {
+      "nodata": "No configurations available",
+      "nosearchresults": "No configurations match your search"
+    }
+  },
+
+  "table": {
+    "columns": {
+      "key": "Config Key",
+      "value": "Value",
+      "datatype": "Data Type",
+      "group": "Group",
+      "updatedat": "Last Updated",
+      "actions": "Actions"
+    }
+  },
+
+  "modal": {
+    "title": {
+      "create": "Create Configuration",
+      "edit": "Edit Configuration"
+    }
+  },
+
+  "form": {
+    "fields": {
+      "key": "Config Key",
+      "value": "Value",
+      "value.json": "Value (JSON Object)",
+      "value.list": "Value (Array)",
+      "datatype": "Data Type",
+      "group": "Config Group"
+    },
+    "placeholders": {
+      "key": "Enter configuration key (e.g., appointment.default_duration)",
+      "datatype": "Select data type",
+      "group": "Enter group name (optional)",
+      "value": {
+        "string": "Enter a text value",
+        "number": "Enter a number (e.g., 42, 3.14)",
+        "json": "{\n  \"key\": \"value\",\n  \"enabled\": true\n}",
+        "list": "[\n  \"item1\",\n  \"item2\"\n]"
+      }
+    },
+    "descriptions": {
+      "key": "A unique identifier for this configuration. Use dot notation for grouping (e.g., appointment.default_duration).",
+      "group": "Optional. Use groups to organize related configurations (e.g., 'notification', 'appointment').",
+      "value": {
+        "string": "Enter any text value. This will be stored as a string.",
+        "number": "Enter a numeric value. Supports integers and decimals (e.g., 30, 3.14, -10).",
+        "boolean": "Check to set the value to true, uncheck for false.",
+        "json": "Enter a valid JSON object. Use curly braces {} to define the object with key-value pairs.",
+        "list": "Enter a valid JSON array. Use square brackets [] to define the list. Example: [\"option1\", \"option2\"] or [1, 2, 3]"
+      }
+    },
+    "labels": {
+      "boolean": {
+        "true": "True (Enabled)",
+        "false": "False (Disabled)"
+      }
+    }
+  },
+
+  "actions": {
+    "create": "Create Config"
+  },
+
+  "filter": {
+    "group": {
+      "all": "All Groups",
+      "placeholder": "Filter by group"
+    }
+  },
+
+  "delete": {
+    "title": "Delete Configuration",
+    "description": "Are you sure you want to delete the configuration \"{{key}}\"? This action cannot be undone."
+  },
+
+  "validation": {
+    "key": {
+      "required": "Config key is required",
+      "length": "Config key must be between {{min}} and {{max}} characters"
+    },
+    "value": {
+      "required": "Value is required",
+      "invalidjson": "Invalid JSON format",
+      "invalidnumber": "Please enter a valid number",
+      "invalidarray": "Value must be a JSON array",
+      "invalidobject": "Value must be a JSON object"
+    },
+    "datatype": {
+      "required": "Data type is required"
+    },
+    "formerrors": "Please fix the errors in the form"
+  },
+
+  "messages": {
+    "success": {
+      "created": "Configuration created successfully",
+      "updated": "Configuration updated successfully",
+      "deleted": "Configuration deleted successfully"
+    },
+    "error": {
+      "loadfailed": "Failed to load configurations",
+      "savefailed": "Failed to save configuration",
+      "deletefailed": "Failed to delete configuration"
+    }
+  }
+}

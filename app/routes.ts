@@ -76,7 +76,9 @@ const adminDashboardRoutes = [
 
 const adminAppConfig = [
   route("application-config", "./features/admin/application-config/page.tsx"),
+  route("configs", "./features/configmgmt/list/page.tsx", { id: "configs-list" }),
 ];
+
 
 const adminStaffManagementRoutes = [
     // route("roles", "./features/admin/rolemgmt/page.tsx", { id: "roles" }),
