@@ -419,7 +419,7 @@ function ConsultationTableContent({
             isLoading={() => store.loadState.isLoading}
             isError={() => store.loadState.isError}
             isLoaded={() => store.loadState.isLoaded}
-            getError={() => store.loadState.error}
+            getError={() => store.loadState.error ?? new Error("Unknown Error")}
             getData={() => store.consultations}
             errorRenderFn={(error) => {
               const appError = toAppError(error);
