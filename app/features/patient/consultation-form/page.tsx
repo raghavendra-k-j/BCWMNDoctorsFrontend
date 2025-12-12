@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
-import { FileText, Eye, Calendar, Pill, TestTube, Stethoscope, AlertCircle, Activity, ClipboardList, MoreHorizontal } from "lucide-react";
+import { FileText, Eye, Calendar, Pill, TestTube } from "lucide-react";
 
 // Import components
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
@@ -35,6 +35,7 @@ import type { ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { cn } from "@/ui/utils/cn";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
+import { FormDataItem } from "@/features/shared/components/form/form-data-item";
 
 export default function PatientConsultationPage() {
   // HARDCODED PATIENT ID FOR TESTING
@@ -526,7 +527,7 @@ function ConsultationDetailContent({ store }: { store: PatientConsultationStore 
                   <Pill className="w-4 h-4" />
                   Prescriptions
                 </button>
-                <button
+                {/* <button
                   type="button"
                   onClick={() => setActiveTab('Nextappointment')}
                   className={cn(
@@ -538,7 +539,7 @@ function ConsultationDetailContent({ store }: { store: PatientConsultationStore 
                 >
                   <Calendar className="w-4 h-4" />
                   Next Appointment
-                </button>
+                </button> */}
               </nav>
             </div>
 
@@ -547,7 +548,7 @@ function ConsultationDetailContent({ store }: { store: PatientConsultationStore 
               {activeTab === 'form' && <VisitFormView consultation={store.selectedConsultation} />}
               {activeTab === 'TestsScansSection' && <TestsScansView consultation={store.selectedConsultation} />}
               {activeTab === 'prescriptions' && <PrescriptionsView consultation={store.selectedConsultation} />}
-              {activeTab === 'Nextappointment' && <FollowUpView consultation={store.selectedConsultation} />}
+              {/* {activeTab === 'Nextappointment' && <FollowUpView consultation={store.selectedConsultation} />} */}
             </div>
           </div>
         );
@@ -558,233 +559,91 @@ function ConsultationDetailContent({ store }: { store: PatientConsultationStore 
 
 // Visit Form View Component
 function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
-
-  const toggleSection = (section: string) => {
-    setExpandedSections(prev => ({
-      ...prev,
-      [section]: !prev[section]
-    }));
-  };
-
   return (
-    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
-      <div className="space-y-4 p-4">
-        {/* SECTION 1: Top Row - Visit Information & Treatment Plan */}
-        <div className="grid grid-cols-2 gap-4">
-          {/* Visit Information Card */}
-          <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-slate-200">
-            <div className="bg-gradient-to-r from-slate-100 to-slate-50 px-4 py-3 border-b border-slate-200">
-              <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                VISIT INFORMATION
-              </h3>
-            </div>
-            
-            <div className="p-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">VISIT NUMBER</p>
-                  <p className="text-sm font-medium text-slate-900">{consultation.visitId}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">VisitCategory</p>
-                  <p className="text-sm font-medium text-slate-900">{consultation.visitCategory}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">SEEN BY</p>
-                  <p className="text-sm font-medium text-slate-900">{consultation.doctorName || "-"}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">VISIT DATE</p>
-                  <p className="text-sm font-medium text-slate-900 flex items-center gap-1">
-                    <Calendar className="h-3.5 w-3.5" />
-                    {formatDate(new Date(consultation.visitDate))}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto divide-y divide-default">
+      {/* Visit Information */}
+      <FormCardSection>
+        <FormSectionHeader>
+          <FormSectionTitle>Visit Information</FormSectionTitle>
+        </FormSectionHeader>
+        <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
+          <FormDataItem 
+            label="Visit Number" 
+            value={consultation.visitId} 
+            className="lg:col-span-4" 
+          />
+          <FormDataItem 
+            label="Visit Category" 
+            value={consultation.visitCategory} 
+            className="lg:col-span-4" 
+          />
+          <FormDataItem 
+            label="Seen By (Doctor)" 
+            value={consultation.doctorName || "-"} 
+            className="lg:col-span-4" 
+          />
+          {/* Keeping Visit Date as it's essential data, usually fits well or wraps */}
+          <FormDataItem 
+            label="Visit Date" 
+            value={formatDate(new Date(consultation.visitDate))} 
+            className="lg:col-span-4" 
+          />
+          <FormDataItem 
+            label="Next Appointment Date" 
+            value={consultation.followUpDate ? formatDate(new Date(consultation.followUpDate)) : "-"} 
+            className="lg:col-span-4" 
+          />
+        </FormSectionContent>
+      </FormCardSection>
 
-          {/* Treatment Plan Card */}
-          <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-emerald-200">
-            <div className="bg-gradient-to-r from-emerald-100 to-emerald-50 px-4 py-3 border-b border-emerald-200">
-              <h3 className="text-sm font-bold text-emerald-700 uppercase tracking-wide flex items-center gap-2">
-                <ClipboardList className="h-4 w-4" />
-                TREATMENT PLAN
-              </h3>
-            </div>
-            
-            <div className="p-4">
-              <div className="mb-2">
-                <div className="flex items-center gap-2 mb-2">
-                  <ClipboardList className="h-4 w-4 text-emerald-600" />
-                  <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wide">PLAN OF MANAGEMENT</h4>
-                </div>
-                <p className={cn(
-                  "text-sm text-gray-700 leading-relaxed mb-3",
-                  !expandedSections.planOfManagement && "line-clamp-3"
-                )}>
-                  {consultation.planOfManagement || "No treatment plan specified"}
-                </p>
-                {consultation.planOfManagement && consultation.planOfManagement.length > 150 && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => toggleSection("planOfManagement")}
-                      className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-md transition-colors"
-                    >
-                      {expandedSections.planOfManagement ? "Show Less" : "Show More"}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* Patient Complaints & Symptoms */}
+      <FormCardSection>
+        <FormSectionHeader>
+          <FormSectionTitle>Patient Complaints & Symptoms</FormSectionTitle>
+        </FormSectionHeader>
+        <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
+          <FormDataItem 
+            label="Chief Complaints" 
+            value={consultation.complaints || "No complaints recorded"} 
+            className="lg:col-span-6" 
+          />
+          <FormDataItem 
+            label="Symptoms" 
+            value={consultation.symptoms || "No symptoms recorded"} 
+            className="lg:col-span-6" 
+          />
+        </FormSectionContent>
+      </FormCardSection>
 
-        {/* SECTION 2: Clinical Assessment - Grid of Cards */}
-        <div className="space-y-3">
-          <h3 className="text-sm font-bold text-purple-800 uppercase tracking-wide flex items-center gap-2 px-1">
-            <Stethoscope className="h-4 w-4" />
-            Clinical Assessment
-          </h3>
-          
-          <div className="grid grid-cols-2 gap-3">
-            {/* Chief Complaints Card */}
-            <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-purple-200">
-              <div className="bg-gradient-to-r from-purple-100 to-purple-50 px-4 py-3 border-b border-purple-200">
-                <h4 className="text-sm font-bold text-purple-700 uppercase tracking-wide flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4" />
-                  CHIEF COMPLAINTS
-                </h4>
-              </div>
-              <div className="p-4">
-                <p className={cn(
-                  "text-sm text-gray-700 leading-relaxed mb-3",
-                  !expandedSections.complaints && "line-clamp-3"
-                )}>
-                  {consultation.complaints || "No complaints recorded"}
-                </p>
-                {consultation.complaints && consultation.complaints.length > 100 && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => toggleSection("complaints")}
-                      className="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-md transition-colors"
-                    >
-                      {expandedSections.complaints ? "Show Less" : "Show More"}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Symptoms Card */}
-            <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-indigo-200">
-              <div className="bg-gradient-to-r from-indigo-100 to-indigo-50 px-4 py-3 border-b border-indigo-200">
-                <h4 className="text-sm font-bold text-indigo-700 uppercase tracking-wide flex items-center gap-2">
-                  <Activity className="h-4 w-4" />
-                  SYMPTOMS
-                </h4>
-              </div>
-              <div className="p-4">
-                <p className={cn(
-                  "text-sm text-gray-700 leading-relaxed mb-3",
-                  !expandedSections.symptoms && "line-clamp-3"
-                )}>
-                  {consultation.symptoms || "No symptoms recorded"}
-                </p>
-                {consultation.symptoms && consultation.symptoms.length > 100 && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => toggleSection("symptoms")}
-                      className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-md transition-colors"
-                    >
-                      {expandedSections.symptoms ? "Show Less" : "Show More"}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Diagnosis Card */}
-            <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-blue-200">
-              <div className="bg-gradient-to-r from-blue-100 to-blue-50 px-4 py-3 border-b border-blue-200">
-                <h4 className="text-sm font-bold text-blue-700 uppercase tracking-wide flex items-center gap-2">
-                  <Stethoscope className="h-4 w-4" />
-                  DIAGNOSIS
-                </h4>
-              </div>
-              <div className="p-4">
-                <p className={cn(
-                  "text-sm text-gray-700 leading-relaxed mb-3",
-                  !expandedSections.diagnosis && "line-clamp-3"
-                )}>
-                  {consultation.diagnosis || "No diagnosis recorded"}
-                </p>
-                {consultation.diagnosis && consultation.diagnosis.length > 100 && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => toggleSection("diagnosis")}
-                      className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-md transition-colors"
-                    >
-                      {expandedSections.diagnosis ? "Show Less" : "Show More"}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Risks & Warnings Card */}
-            <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-red-200">
-              <div className="bg-gradient-to-r from-red-100 to-red-50 px-4 py-3 border-b border-red-200">
-                <h4 className="text-sm font-bold text-red-700 uppercase tracking-wide flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4" />
-                  RISKS 
-                </h4>
-              </div>
-              <div className="p-4">
-                <p className={cn(
-                  "text-sm text-gray-700 leading-relaxed mb-3",
-                  !expandedSections.risks && "line-clamp-3"
-                )}>
-                  {consultation.risks || "No risks identified"}
-                </p>
-                {consultation.risks && consultation.risks.length > 100 && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => toggleSection("risks")}
-                      className="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-md transition-colors"
-                    >
-                      {expandedSections.risks ? "Show Less" : "Show More"}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
+      {/* Clinical Assessment */}
+      <FormCardSection>
+        <FormSectionHeader>
+          <FormSectionTitle>Clinical Assessment</FormSectionTitle>
+        </FormSectionHeader>
+        <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
+          <FormDataItem 
+            label="Diagnosis" 
+            value={consultation.diagnosis || "No diagnosis recorded"} 
+            className="lg:col-span-6" 
+          />
+          <FormDataItem 
+            label="Risks" 
+            value={consultation.risks || "No risks identified"} 
+            className="lg:col-span-6" 
+          />
+          <FormDataItem 
+            label="Plan of Management" 
+            value={consultation.planOfManagement || "No treatment plan specified"} 
+            className="lg:col-span-12" 
+          />
+        </FormSectionContent>
+      </FormCardSection>
     </FormCard>
   );
 }
 
 // Tests & Scans View Component
 function TestsScansView({ consultation }: { consultation: ConsultationRecord }) {
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
-  
-  const toggleSection = (section: string) => {
-    setExpandedSections(prev => ({
-      ...prev,
-      [section]: !prev[section]
-    }));
-  };
-
   const hasInvestigations = consultation.investigations && consultation.investigations.length > 0;
   const tests = hasInvestigations ? consultation.investigations.map(inv => inv.test).filter(Boolean).join(', ') : "";
   const scans = hasInvestigations ? consultation.investigations.map(inv => inv.scans).filter(Boolean).join(', ') : "";
@@ -799,70 +658,25 @@ function TestsScansView({ consultation }: { consultation: ConsultationRecord }) 
   }
 
   return (
-    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
-      <div className="space-y-4 p-4">
-        <div className="grid grid-cols-2 gap-4">
-          {/* Lab Tests Card */}
-          <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-teal-200">
-            <div className="bg-gradient-to-r from-teal-100 to-teal-50 px-4 py-3 border-b border-teal-200">
-              <h3 className="text-sm font-bold text-teal-700 uppercase tracking-wide flex items-center gap-2">
-                <TestTube className="h-4 w-4" />
-                LAB TESTS PRESCRIBED
-              </h3>
-            </div>
-            
-            <div className="p-4">
-              <p className={cn(
-                "text-sm text-gray-700 leading-relaxed mb-3",
-                !expandedSections.tests && "line-clamp-5"
-              )}>
-                {tests || "No lab tests prescribed"}
-              </p>
-              {tests && tests.length > 150 && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => toggleSection("tests")}
-                    className="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-md transition-colors"
-                  >
-                    {expandedSections.tests ? "Show Less" : "Show More"}
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Scans/Imaging Card */}
-          <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-cyan-200">
-            <div className="bg-gradient-to-r from-cyan-100 to-cyan-50 px-4 py-3 border-b border-cyan-200">
-              <h3 className="text-sm font-bold text-cyan-700 uppercase tracking-wide flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                SCANS/IMAGING PRESCRIBED
-              </h3>
-            </div>
-            
-            <div className="p-4">
-              <p className={cn(
-                "text-sm text-gray-700 leading-relaxed mb-3",
-                !expandedSections.scans && "line-clamp-5"
-              )}>
-                {scans || "No scans/imaging prescribed"}
-              </p>
-              {scans && scans.length > 150 && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => toggleSection("scans")}
-                    className="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold rounded-md transition-colors"
-                  >
-                    {expandedSections.scans ? "Show Less" : "Show More"}
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto divide-y divide-default">
+      {/* Tests & Scans Section */}
+      <FormCardSection>
+        <FormSectionHeader>
+          <FormSectionTitle>Tests & Scans</FormSectionTitle>
+        </FormSectionHeader>
+        <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
+          <FormDataItem 
+            label="Lab Tests Prescribed" 
+            value={tests || "No lab tests prescribed"} 
+            className="lg:col-span-6" 
+          />
+          <FormDataItem 
+            label="Scans/Imaging Prescribed" 
+            value={scans || "No scans/imaging prescribed"} 
+            className="lg:col-span-6" 
+          />
+        </FormSectionContent>
+      </FormCardSection>
     </FormCard>
   );
 }
