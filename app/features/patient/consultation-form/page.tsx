@@ -560,38 +560,37 @@ function ConsultationDetailContent({ store }: { store: PatientConsultationStore 
 // Visit Form View Component
 function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
   return (
-    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto divide-y divide-default">
+    <FormCard className="divide-y divide-default">
       {/* Visit Information */}
       <FormCardSection>
         <FormSectionHeader>
           <FormSectionTitle>Visit Information</FormSectionTitle>
         </FormSectionHeader>
-        <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
+        <FormSectionContent className="grid grid-cols-1 lg:grid-cols-5 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Visit Number" 
             value={consultation.visitId} 
-            className="lg:col-span-4" 
+            className="lg:col-span-1" 
           />
           <FormDataItem 
             label="Visit Category" 
             value={consultation.visitCategory} 
-            className="lg:col-span-4" 
+            className="lg:col-span-1" 
           />
           <FormDataItem 
             label="Seen By (Doctor)" 
             value={consultation.doctorName || "-"} 
-            className="lg:col-span-4" 
+            className="lg:col-span-1" 
           />
-          {/* Keeping Visit Date as it's essential data, usually fits well or wraps */}
           <FormDataItem 
             label="Visit Date" 
             value={formatDate(new Date(consultation.visitDate))} 
-            className="lg:col-span-4" 
+            className="lg:col-span-1" 
           />
           <FormDataItem 
             label="Next Appointment Date" 
             value={consultation.followUpDate ? formatDate(new Date(consultation.followUpDate)) : "-"} 
-            className="lg:col-span-4" 
+            className="lg:col-span-1" 
           />
         </FormSectionContent>
       </FormCardSection>
@@ -658,7 +657,7 @@ function TestsScansView({ consultation }: { consultation: ConsultationRecord }) 
   }
 
   return (
-    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto divide-y divide-default">
+    <FormCard className="divide-y divide-default">
       {/* Tests & Scans Section */}
       <FormCardSection>
         <FormSectionHeader>
@@ -681,7 +680,7 @@ function TestsScansView({ consultation }: { consultation: ConsultationRecord }) 
   );
 }
 
-// Prescriptions View Component
+// PrescriptionsView Component
 function PrescriptionsView({ consultation }: { consultation: ConsultationRecord }) {
   if (!consultation.prescriptions || consultation.prescriptions.length === 0) {
     return (
@@ -693,51 +692,47 @@ function PrescriptionsView({ consultation }: { consultation: ConsultationRecord 
   }
 
   return (
-    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
-      <div className="p-4">
-        <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-blue-200">
-          <div className="bg-gradient-to-r from-blue-100 to-blue-50 px-4 py-3 border-b border-blue-200">
-            <h3 className="text-sm font-bold text-blue-700 uppercase tracking-wide flex items-center gap-2">
-              <Pill className="h-4 w-4" />
-              PRESCRIPTIONS ({consultation.prescriptions.length})
-            </h3>
-          </div>
-          
+    <FormCard className="">
+      <FormCardSection>
+        <FormSectionHeader>
+          <FormSectionTitle>Prescriptions ({consultation.prescriptions.length})</FormSectionTitle>
+        </FormSectionHeader>
+        <FormSectionContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-blue-50 border-b border-blue-200">
-                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">#</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Medicine Name</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Dose</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Meal Time</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Frequency</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Duration</th>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-blue-700 uppercase tracking-wide">Instructions</th>
+                <tr className="bg-muted/50 border-b border-default">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">#</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Medicine Name</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Dose</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Meal Time</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Frequency</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Duration</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Instructions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-blue-100">
+              <tbody className="divide-y divide-default">
                 {consultation.prescriptions.map((prescription, index) => (
-                  <tr key={index} className="hover:bg-blue-50 transition-colors">
-                    <td className="px-4 py-3 text-sm font-medium text-blue-600">
+                  <tr key={index} className="hover:bg-muted/30 transition-colors">
+                    <td className="px-4 py-3 text-sm font-medium text-muted-foreground">
                       {index + 1}
                     </td>
-                    <td className="px-4 py-3 text-sm font-semibold text-gray-900">
+                    <td className="px-4 py-3 text-sm font-medium text-foreground">
                       {prescription.medName || "Unnamed Medicine"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
+                    <td className="px-4 py-3 text-sm text-foreground">
                       {prescription.dose || "-"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
+                    <td className="px-4 py-3 text-sm text-foreground">
                       {prescription.mealTime || "-"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
+                    <td className="px-4 py-3 text-sm text-foreground">
                       {prescription.frequency || "-"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
+                    <td className="px-4 py-3 text-sm text-foreground">
                       {prescription.duration || "-"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700 max-w-xs">
+                    <td className="px-4 py-3 text-sm text-foreground max-w-xs">
                       {prescription.instructions || "-"}
                     </td>
                   </tr>
@@ -745,8 +740,8 @@ function PrescriptionsView({ consultation }: { consultation: ConsultationRecord 
               </tbody>
             </table>
           </div>
-        </div>
-      </div>
+        </FormSectionContent>
+      </FormCardSection>
     </FormCard>
   );
 }
