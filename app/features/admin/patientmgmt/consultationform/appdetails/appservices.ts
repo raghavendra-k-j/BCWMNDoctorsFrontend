@@ -49,21 +49,24 @@ export async function fetchAppointmentDetails(
             uploadDate: string | null;
             fileUrl: string | null;
         }> = [];
-        try {
-            const reportsResponse = await api.client.get(
-                fetchPatientReportsEndpoint(appointmentData.appointmentId),
-                {
-                    headers: {
-                        'accept': '*/*'
+
+        if (appointmentData.appointmentId !== null) {
+            try {
+                const reportsResponse = await api.client.get(
+                    fetchPatientReportsEndpoint(appointmentData.appointmentId),
+                    {
+                        headers: {
+                            'accept': '*/*'
+                        }
                     }
-                }
-            );
-            
-            logger.info("Raw reports API response:", reportsResponse.data);
-            reports = parsePatientReports(reportsResponse.data);
-        } catch (reportsError) {
-            // Log error but don't fail the entire request if reports fetch fails
-            logger.warn("Failed to fetch patient reports", { error: reportsError });
+                );
+                
+                logger.info("Raw reports API response:", reportsResponse.data);
+                reports = parsePatientReports(reportsResponse.data);
+            } catch (reportsError) {
+                // Log error but don't fail the entire request if reports fetch fails
+                logger.warn("Failed to fetch patient reports", { error: reportsError });
+            }
         }
         
         // Transform to AppointmentData format

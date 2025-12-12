@@ -588,7 +588,7 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
                   <p className="text-sm font-medium text-slate-900">{consultation.visitId}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">VISIT TYPE</p>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">VisitCategory</p>
                   <p className="text-sm font-medium text-slate-900">{consultation.visitCategory}</p>
                 </div>
                 <div>
