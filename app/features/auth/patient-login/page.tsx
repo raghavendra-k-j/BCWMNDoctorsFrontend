@@ -95,7 +95,7 @@ export default function PatientLoginPage() {
                                     disabled={store.loginState.isLoading}
                                 >
                                     {store.loginState.isLoading ? store.t("action_login_in_progress", { ns: authCommonsNamespace }) : store.t("action_login", { ns: authCommonsNamespace })}
-                                    <ArrowRight className="w-4 h-4" />
+                                    <ArrowRight className="size-4" />
                                 </Button>
                             )}
                         </Observer>
