@@ -21,7 +21,15 @@ import {
     LAB_TESTS_MIN_LENGTH,
     LAB_TESTS_MAX_LENGTH,
     SCANS_IMAGING_MIN_LENGTH,
-    SCANS_IMAGING_MAX_LENGTH
+    SCANS_IMAGING_MAX_LENGTH,
+    MEDICINE_NAME_MIN_LENGTH,
+    MEDICINE_NAME_MAX_LENGTH,
+    DOSE_MAX_LENGTH,
+    MED_INTAKE_TIMING_MAX_LENGTH,
+    FREQUENCY_MAX_LENGTH,
+    DURATION_MAX_LENGTH,
+    ROUTE_MAX_LENGTH,
+    INSTRUCTIONS_MAX_LENGTH
 } from "../common/const/consultform-const";
 
 
@@ -295,4 +303,167 @@ export function buildVisibleToPatientValidator(getDoctorNotes: () => string) {
             return null;
         }
     ]);
+}
+
+export function buildMedicineNameValidator({
+    label = "Medicine Name"
+}: {
+    label?: string;
+} = {}) {
+    const rules: Rule<string>[] = [];
+    
+    rules.push(
+        (value: string) => {
+            if (!value || !value.trim()) {
+                return `${label} is required`;
+            }
+            if (value.trim().length < MEDICINE_NAME_MIN_LENGTH) {
+                return `${label} must be at least ${MEDICINE_NAME_MIN_LENGTH} characters`;
+            }
+            if (value.trim().length > MEDICINE_NAME_MAX_LENGTH) {
+                return `${label} must not exceed ${MEDICINE_NAME_MAX_LENGTH} characters`;
+            }
+            return null;
+        }
+    );
+    
+    return composeRules<string>(rules);
+}
+
+/**
+ * Validator for Dose field
+ * Optional field
+ */
+export function buildDoseValidator({
+    label = "Dose"
+}: {
+    label?: string;
+} = {}) {
+    const rules: Rule<string>[] = [];
+    
+    rules.push(
+        (value: string) => {
+            if (value && value.trim().length > DOSE_MAX_LENGTH) {
+                return `${label} must not exceed ${DOSE_MAX_LENGTH} characters`;
+            }
+            return null;
+        }
+    );
+    
+    return composeRules<string>(rules);
+}
+
+/**
+ * Validator for Medicine Intake Timing field
+ * Optional field
+ */
+export function buildMedIntakeTimingValidator({
+    label = "Medicine Intake Timing"
+}: {
+    label?: string;
+} = {}) {
+    const rules: Rule<string>[] = [];
+    
+    rules.push(
+        (value: string) => {
+            if (value && value.trim().length > MED_INTAKE_TIMING_MAX_LENGTH) {
+                return `${label} must not exceed ${MED_INTAKE_TIMING_MAX_LENGTH} characters`;
+            }
+            return null;
+        }
+    );
+    
+    return composeRules<string>(rules);
+}
+
+/**
+ * Validator for Frequency field
+ * Optional field
+ */
+export function buildFrequencyValidator({
+    label = "Frequency"
+}: {
+    label?: string;
+} = {}) {
+    const rules: Rule<string>[] = [];
+    
+    rules.push(
+        (value: string) => {
+            if (value && value.trim().length > FREQUENCY_MAX_LENGTH) {
+                return `${label} must not exceed ${FREQUENCY_MAX_LENGTH} characters`;
+            }
+            return null;
+        }
+    );
+    
+    return composeRules<string>(rules);
+}
+
+/**
+ * Validator for Duration field
+ * Optional field
+ */
+export function buildDurationValidator({
+    label = "Duration"
+}: {
+    label?: string;
+} = {}) {
+    const rules: Rule<string>[] = [];
+    
+    rules.push(
+        (value: string) => {
+            if (value && value.trim().length > DURATION_MAX_LENGTH) {
+                return `${label} must not exceed ${DURATION_MAX_LENGTH} characters`;
+            }
+            return null;
+        }
+    );
+    
+    return composeRules<string>(rules);
+}
+
+/**
+ * Validator for Route field
+ * Optional field
+ */
+export function buildRouteValidator({
+    label = "Route"
+}: {
+    label?: string;
+} = {}) {
+    const rules: Rule<string>[] = [];
+    
+    rules.push(
+        (value: string) => {
+            if (value && value.trim().length > ROUTE_MAX_LENGTH) {
+                return `${label} must not exceed ${ROUTE_MAX_LENGTH} characters`;
+            }
+            return null;
+        }
+    );
+    
+    return composeRules<string>(rules);
+}
+
+/**
+ * Validator for Instructions field
+ * Optional field
+ */
+export function buildInstructionsValidator({
+    label = "Instructions"
+}: {
+    label?: string;
+} = {}) {
+    const rules: Rule<string>[] = [];
+    
+    rules.push(
+        (value: string) => {
+            if (value && value.trim().length > INSTRUCTIONS_MAX_LENGTH) {
+                return `${label} must not exceed ${INSTRUCTIONS_MAX_LENGTH} characters`;
+            }
+            return null;
+        }
+    );
+    
+    return composeRules<string>(rules);
 }

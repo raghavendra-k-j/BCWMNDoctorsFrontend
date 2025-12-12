@@ -17,7 +17,14 @@ import {
   buildDoctorNotesValidator,
   buildLabTestsValidator,
   buildScansImagingValidator,
-  buildFollowUpDateValidator
+  buildFollowUpDateValidator,
+  buildDoseValidator,
+  buildDurationValidator,
+  buildFrequencyValidator,
+  buildInstructionsValidator,
+  buildMedicineNameValidator,
+  buildMedIntakeTimingValidator,
+  buildRouteValidator
 } from "@/domain/validation/consultform-validation";
 
 // Import services
@@ -261,13 +268,13 @@ export class ConsultationFormStore {
     
     this.visibleToPatient = this.form.field<boolean>("visibleToPatient", false, {
       validator: composeRules<boolean>([
-        (value: boolean | null | undefined) => {
-          const notesValue = this.doctorNotes.value;
-          if (value && (!notesValue || !notesValue.trim())) {
-            return "Doctor Notes must be filled before making it visible to patient";
-          }
-          return null;
-        }
+        // (value: boolean | null | undefined) => {
+        //   const notesValue = this.doctorNotes.value;
+        //   if (value && (!notesValue || !notesValue.trim())) {
+        //     return "Doctor Notes must be filled before making it visible to patient";
+        //   }
+        //   return null;
+        // }
       ])
     });
     
@@ -459,89 +466,115 @@ export class ConsultationFormStore {
   }
   
   // ============ PRESCRIPTION MANAGEMENT ============
-  
   initializePrescriptionModalFields() {
-    this.prescriptionModalFields = {
-      medicineName: this.prescriptionForm.field<string>("medicineName", "", {
-        validator: composeRules<string>([
-          (value) => {
-            if (!value || !value.trim()) {
-              return "Medicine name is required";
-            }
-            if (value.trim().length < 2) {
-              return "Medicine name must be at least 2 characters";
-            }
-            if (value.trim().length > 200) {
-              return "Medicine name must not exceed 200 characters";
-            }
-            return null;
-          }
-        ])
-      }),
-      dose: this.prescriptionForm.field<string>("dose", "", {
-        validator: composeRules<string>([
-          (value) => {
-            if (value && value.trim().length > 100) {
-              return "Dose must not exceed 100 characters";
-            }
-            return null;
-          }
-        ])
-      }),
-      medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming", "", {
-        validator: composeRules<string>([
-          (value) => {
-            if (value && value.trim().length > 50) {
-              return "medIntakeTiming must not exceed 50 characters";
-            }
-            return null;
-          }
-        ])
-      }),
-      frequency: this.prescriptionForm.field<string>("frequency", "", {
-        validator: composeRules<string>([
-          (value) => {
-            if (value && value.trim().length > 100) {
-              return "Frequency must not exceed 100 characters";
-            }
-            return null;
-          }
-        ])
-      }),
-      duration: this.prescriptionForm.field<string>("duration", "", {
-        validator: composeRules<string>([
-          (value) => {
-            if (value && value.trim().length > 100) {
-              return "Duration must not exceed 100 characters";
-            }
-            return null;
-          }
-        ])
-      }),
-      route: this.prescriptionForm.field<string>("route", "", {
-        validator: composeRules<string>([
-          (value) => {
-            if (value && value.trim().length > 100) {
-              return "Route must not exceed 100 characters";
-            }
-            return null;
-          }
-        ])
-      }),
-      instructions: this.prescriptionForm.field<string>("instructions", "", {
-        validator: composeRules<string>([
-          (value) => {
-            if (value && value.trim().length > 500) {
-              return "Instructions must not exceed 500 characters";
-            }
-            return null;
-          }
-        ])
-      })
-    };
+  this.prescriptionModalFields = {
+    medicineName: this.prescriptionForm.field<string>("medicineName", "", {
+      validator: buildMedicineNameValidator({ label: "Medicine Name" })
+    }),
+    dose: this.prescriptionForm.field<string>("dose", "", {
+      validator: buildDoseValidator({ label: "Dose" })
+    }),
+    medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming", "", {
+      validator: buildMedIntakeTimingValidator({ label: "Medicine Intake Timing" })
+    }),
+    frequency: this.prescriptionForm.field<string>("frequency", "", {
+      validator: buildFrequencyValidator({ label: "Frequency" })
+    }),
+    duration: this.prescriptionForm.field<string>("duration", "", {
+      validator: buildDurationValidator({ label: "Duration" })
+    }),
+    route: this.prescriptionForm.field<string>("route", "", {
+      validator: buildRouteValidator({ label: "Route" })
+    }),
+    instructions: this.prescriptionForm.field<string>("instructions", "", {
+      validator: buildInstructionsValidator({ label: "Instructions" })
+    })
+  };
+  
+  this.prescriptionForm.captureInitialState();
+}
+  // initializePrescriptionModalFields() {
+  //   this.prescriptionModalFields = {
+  //     medicineName: this.prescriptionForm.field<string>("medicineName", "", {
+  //       validator: composeRules<string>([
+  //         (value) => {
+  //           if (!value || !value.trim()) {
+  //             return "Medicine name is required";
+  //           }
+  //           if (value.trim().length < 2) {
+  //             return "Medicine name must be at least 2 characters";
+  //           }
+  //           if (value.trim().length > 200) {
+  //             return "Medicine name must not exceed 200 characters";
+  //           }
+  //           return null;
+  //         }
+  //       ])
+  //     }),
+  //     dose: this.prescriptionForm.field<string>("dose", "", {
+  //       validator: composeRules<string>([
+  //         (value) => {
+  //           if (value && value.trim().length > 100) {
+  //             return "Dose must not exceed 100 characters";
+  //           }
+  //           return null;
+  //         }
+  //       ])
+  //     }),
+  //     medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming", "", {
+  //       validator: composeRules<string>([
+  //         (value) => {
+  //           if (value && value.trim().length > 50) {
+  //             return "medIntakeTiming must not exceed 50 characters";
+  //           }
+  //           return null;
+  //         }
+  //       ])
+  //     }),
+  //     frequency: this.prescriptionForm.field<string>("frequency", "", {
+  //       validator: composeRules<string>([
+  //         (value) => {
+  //           if (value && value.trim().length > 100) {
+  //             return "Frequency must not exceed 100 characters";
+  //           }
+  //           return null;
+  //         }
+  //       ])
+  //     }),
+  //     duration: this.prescriptionForm.field<string>("duration", "", {
+  //       validator: composeRules<string>([
+  //         (value) => {
+  //           if (value && value.trim().length > 100) {
+  //             return "Duration must not exceed 100 characters";
+  //           }
+  //           return null;
+  //         }
+  //       ])
+  //     }),
+  //     route: this.prescriptionForm.field<string>("route", "", {
+  //       validator: composeRules<string>([
+  //         (value) => {
+  //           if (value && value.trim().length > 100) {
+  //             return "Route must not exceed 100 characters";
+  //           }
+  //           return null;
+  //         }
+  //       ])
+  //     }),
+  //     instructions: this.prescriptionForm.field<string>("instructions", "", {
+  //       validator: composeRules<string>([
+  //         (value) => {
+  //           if (value && value.trim().length > 500) {
+  //             return "Instructions must not exceed 500 characters";
+  //           }
+  //           return null;
+  //         }
+  //       ])
+  //     })
+  //   };
     
-    this.prescriptionForm.captureInitialState();
-  }
+  //   this.prescriptionForm.captureInitialState();
+  // }
   
   populatePrescriptionModalFields(row: PrescriptionRow) {
     if (this.prescriptionModalFields.medicineName) {
