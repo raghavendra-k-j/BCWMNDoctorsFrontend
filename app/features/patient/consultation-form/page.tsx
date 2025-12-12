@@ -37,9 +37,16 @@ import { cn } from "@/ui/utils/cn";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
 import { FormDataItem } from "@/features/shared/components/form/form-data-item";
 
+import { useSessionStore } from "@/features/session/context";
+
+
+
 export default function PatientConsultationPage() {
-  // HARDCODED PATIENT ID FOR TESTING
-  const HARDCODED_PATIENT_ID = 1001202512112;
+  const sessionStore = useSessionStore();
+  // Ensure patientId is a number as expected by the service
+  // const patientId = Number(sessionStore.patientUser.id);
+  const patientId = 1001202512111;
+
   
   const storeRef = useRef<PatientConsultationStore | null>(null);
   const [viewMoreData, setViewMoreData] = useState<{
@@ -55,10 +62,10 @@ export default function PatientConsultationPage() {
   const store = storeRef.current;
 
   useEffect(() => {
-    if (store.loadState.isInit) {
-      store.loadConsultations(HARDCODED_PATIENT_ID);
+    if (store.loadState.isInit && patientId) {
+      store.loadConsultations(patientId);
     }
-  }, []);
+  }, [patientId]);
 
   const handleViewMore = (data: {
     title: string;
@@ -69,12 +76,16 @@ export default function PatientConsultationPage() {
   };
 
   const handleRetry = () => {
-    store.loadConsultations(HARDCODED_PATIENT_ID);
+    if (patientId) {
+      store.loadConsultations(patientId);
+    }
   };
 
   const handleViewDetail = async (visitId: number) => {
-    await store.viewConsultation(HARDCODED_PATIENT_ID, visitId);
-    store.enterDetailMode(visitId);
+    if (patientId) {
+      await store.viewConsultation(patientId, visitId);
+      store.enterDetailMode(visitId);
+    }
   };
 
   const handleBackToList = () => {
@@ -417,7 +428,7 @@ function ConsultationTableContent({
             isLoading={() => store.loadState.isLoading}
             isError={() => store.loadState.isError}
             isLoaded={() => store.loadState.isLoaded}
-            getError={() => store.loadState.error}
+            getError={() => store.loadState.error ?? new Error("Unknown Error")}
             getData={() => store.consultations}
             errorRenderFn={(error) => {
               const appError = toAppError(error);
@@ -559,6 +570,26 @@ function ConsultationDetailContent({ store }: { store: PatientConsultationStore 
 
 // Visit Form View Component
 function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
+  const renderList = (text: string | null | undefined) => {
+    if (!text) return null;
+    
+    const allItems = text.split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+      
+    if (allItems.length === 0) return null;
+    
+    return (
+      <ul className="space-y-1.5 mt-1">
+        {allItems.map((item, i) => (
+          <li key={i} className="flex items-start gap-2 text-sm">
+            <span className="leading-relaxed">{item}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  };
+
   return (
     <FormCard className="divide-y divide-default">
       {/* Visit Information */}
@@ -603,12 +634,12 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
         <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Chief Complaints" 
-            value={consultation.complaints || "No complaints recorded"} 
+            value={renderList(consultation.complaints) || "No complaints recorded"} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Symptoms" 
-            value={consultation.symptoms || "No symptoms recorded"} 
+            value={renderList(consultation.symptoms) || "No symptoms recorded"} 
             className="lg:col-span-6" 
           />
         </FormSectionContent>
@@ -622,17 +653,17 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
         <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Diagnosis" 
-            value={consultation.diagnosis || "No diagnosis recorded"} 
+            value={renderList(consultation.diagnosis) || "No diagnosis recorded"} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Risks" 
-            value={consultation.risks || "No risks identified"} 
+            value={renderList(consultation.risks) || "No risks identified"} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Plan of Management" 
-            value={consultation.planOfManagement || "No treatment plan specified"} 
+            value={renderList(consultation.planOfManagement) || "No treatment plan specified"} 
             className="lg:col-span-12" 
           />
         </FormSectionContent>
@@ -644,8 +675,28 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
 // Tests & Scans View Component
 function TestsScansView({ consultation }: { consultation: ConsultationRecord }) {
   const hasInvestigations = consultation.investigations && consultation.investigations.length > 0;
-  const tests = hasInvestigations ? consultation.investigations.map(inv => inv.test).filter(Boolean).join(', ') : "";
-  const scans = hasInvestigations ? consultation.investigations.map(inv => inv.scans).filter(Boolean).join(', ') : "";
+
+  const renderList = (items: string[]) => {
+    const allItems = items
+      .flatMap(item => item ? item.split(',') : [])
+      .map(s => s.trim())
+      .filter(Boolean);
+      
+    if (allItems.length === 0) return null;
+    
+    return (
+      <ul className="space-y-1.5 mt-1">
+        {allItems.map((item, i) => (
+          <li key={i} className="flex items-start gap-2 text-sm">
+            <span className="leading-relaxed">{item}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  };
+
+  const testItems = hasInvestigations ? consultation.investigations.map(inv => inv.test) : [];
+  const scanItems = hasInvestigations ? consultation.investigations.map(inv => inv.scans) : [];
 
   if (!hasInvestigations) {
     return (
@@ -666,12 +717,12 @@ function TestsScansView({ consultation }: { consultation: ConsultationRecord }) 
         <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Lab Tests Prescribed" 
-            value={tests || "No lab tests prescribed"} 
+            value={renderList(testItems) || "No lab tests prescribed"} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Scans/Imaging Prescribed" 
-            value={scans || "No scans/imaging prescribed"} 
+            value={renderList(scanItems) || "No scans/imaging prescribed"} 
             className="lg:col-span-6" 
           />
         </FormSectionContent>
@@ -705,7 +756,7 @@ function PrescriptionsView({ consultation }: { consultation: ConsultationRecord 
                   <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">#</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Medicine Name</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Dose</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Meal Time</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Medication Timing</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Frequency</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Duration</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Instructions</th>
@@ -724,7 +775,9 @@ function PrescriptionsView({ consultation }: { consultation: ConsultationRecord 
                       {prescription.dose || "-"}
                     </td>
                     <td className="px-4 py-3 text-sm text-foreground">
-                      {prescription.mealTime || "-"}
+                      {prescription.medIntakeTiming 
+                        ? prescription.medIntakeTiming.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ') 
+                        : "-"}
                     </td>
                     <td className="px-4 py-3 text-sm text-foreground">
                       {prescription.frequency || "-"}

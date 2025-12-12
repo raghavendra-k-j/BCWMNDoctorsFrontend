@@ -188,24 +188,6 @@ const handleSubmit = async (e: React.FormEvent) => {
     navigateToList();
   }
 };
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   console.log("=== Form Submit Handler Called ===");
-  //   console.log("Current mode:", store.mode);
-  //   console.log("Is Add Mode:", store.isAddMode);
-  //   console.log("Is Edit Mode:", store.isEditMode);
-    
-  //   const success = await store.saveConsultation();
-  //   console.log("Save result:", success);
-    
-  //   if (success !== false) {
-  //     console.log("Save successful, exiting form mode and navigating to list");
-  //     store.exitFormMode();
-  //     navigateToList();
-  //   } else {
-  //     console.log("Save failed, staying on form");
-  //   }
-  // };
 
   const handleRetry = () => {
     if (store.currentPatientId) {
@@ -283,26 +265,7 @@ const handleSubmit = async (e: React.FormEvent) => {
   </Observer>
 </AdminTitleGroup>
 
-          {/* <AdminTitleGroup>
-            <Observer>
-              {() => (
-                <>
-                  {store.isViewMode && (
-                    <AdminPageCrumb title="Consultation History" variant="active" icon={FileText} />
-                  )}
-                  
-                  {store.isAddMode && (
-                    <AdminPageCrumb title="Add Consultation" variant="active" icon={FileText} />
-
-                  )}
-                  
-                  {store.isEditMode && (
-                    <AdminPageCrumb title="Edit Consultation" variant="active" icon={FileText} />
-                  )}
-                </>
-              )}
-            </Observer>
-          </AdminTitleGroup> */}
+         
 
           <Observer>
             {() => {
