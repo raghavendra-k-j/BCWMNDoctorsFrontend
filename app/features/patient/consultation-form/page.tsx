@@ -38,7 +38,7 @@ import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormS
 
 export default function PatientConsultationPage() {
   // HARDCODED PATIENT ID FOR TESTING
-  const HARDCODED_PATIENT_ID = 1001202512091;
+  const HARDCODED_PATIENT_ID = 1001202512112;
   
   const storeRef = useRef<PatientConsultationStore | null>(null);
   const [viewMoreData, setViewMoreData] = useState<{
@@ -314,6 +314,7 @@ function ConsultationTableContent({
     },
     {
       id: "visitDate",
+        width:{kind:"flex",min:160},
       headerRenderFn: () => "Visit Date",
       cellRenderFn: (row: ConsultationRecord) => {
         const dateStr = formatDate(new Date(row.visitDate));
@@ -336,17 +337,17 @@ function ConsultationTableContent({
           18
         )
     },
-    // {
-    //   id: "doctorName",
-    //   headerRenderFn: () => "Doctor",
-    //   cellRenderFn: (row: ConsultationRecord) =>
-    //     renderTruncatedCell(
-    //       row.doctorName || "",
-    //       "Doctor",
-    //       row.visitId.toString(),
-    //       18
-    //     )
-    // },
+    {
+      id: "risks",
+      headerRenderFn: () => "Risks",
+      cellRenderFn: (row: ConsultationRecord) =>
+        renderTruncatedCell(
+          row.risks || "",
+          "Risks",
+          row.visitId.toString(),
+          18
+        )
+    },
     {
       id: "complaints",
       headerRenderFn: () => "Chief Complaints",
@@ -371,6 +372,7 @@ function ConsultationTableContent({
     },
     {
       id: "followUpDate",
+        width:{kind:"flex",min:160},
       headerRenderFn: () => "Follow-up Date",
       cellRenderFn: (row: ConsultationRecord) => {
         if (!row.followUpDate) return "-";

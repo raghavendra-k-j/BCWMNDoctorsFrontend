@@ -40,7 +40,7 @@ import { useSessionStore } from "@/features/session/context";
 import { ConsultationFormContext, useConsultationFormStore } from "./context";
 import { GenericFilterPopover } from "./fliter";
 import { useConsultationColumns } from "./columtable";
-import { PrescriptionSection } from "./presciption";
+import { PrescriptionSection } from "./presciptiontab/presciption";
 import AppointmentDetails from "./appdetails/appointment";
 import LastVisitStatus from "./lastvisit/lastvisit";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
@@ -67,19 +67,13 @@ class VisitType {
   ];
 }
 
-// Helper functions to build routes - context-aware for patient vs admin
+// Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
-  const isPatientContext = window.location.pathname.startsWith('/patient');
-  return isPatientContext 
-    ? `/patient/consultation-form/${patientId}`
-    : `/admin/patients/${patientId}/consultation-form`;
+  return `/admin/patients/${patientId}/consultation-form`;
 };
 
 const buildConsultationFormAddRoute = (patientId: string | number) => {
-  const isPatientContext = window.location.pathname.startsWith('/patient');
-  return isPatientContext
-    ? `/patient/consultation-form/${patientId}/add`
-    : `/admin/patients/${patientId}/consultation-form/add`;
+  return `/admin/patients/${patientId}/consultation-form/add`;
 };
 
 // Main component
@@ -88,9 +82,6 @@ export default function ConsultationFormPage() {
   const location = useLocation();
   const storeRef = useRef<ConsultationFormStore | null>(null);
   const sessionStore = useSessionStore();
-  
-  // Detect if we're in patient context (vs admin context)
-  const isPatientContext = location.pathname.startsWith('/patient');
 
   if (!storeRef.current) {
     storeRef.current = new ConsultationFormStore(sessionStore);
@@ -147,9 +138,6 @@ function PageInner() {
     content: string;
     visitNumber: string;
   } | null>(null);
-  
-  // Detect if we're in patient context
-  const isPatientContext = location.pathname.startsWith('/patient');
 
   const handleEdit = (consultationId: string) => {
     console.log("handleEdit called with consultationId:", consultationId);
@@ -330,21 +318,18 @@ const handleSubmit = async (e: React.FormEvent) => {
                       Cancel
                     </Button>
 
-                    {/* Hide Save/Update button for patients */}
-                    {!isPatientContext && (
-                      <SaveButton
-                        text={
-                          store.submitState.isLoading
-                            ? "Saving..."
-                            : store.isEditMode
-                            ? "Update Visit"
-                            : "Save Visit"
-                        }
-                        type="submit"
-                        loading={store.submitState.isLoading}
-                        disabled={store.submitState.isLoading}
-                      />
-                    )}
+                    <SaveButton
+                      text={
+                        store.submitState.isLoading
+                          ? "Saving..."
+                          : store.isEditMode
+                          ? "Update Visit"
+                          : "Save Visit"
+                      }
+                      type="submit"
+                      loading={store.submitState.isLoading}
+                      disabled={store.submitState.isLoading}
+                    />
                   </AdminActionsGroup>
                 );
               }
@@ -363,15 +348,12 @@ const handleSubmit = async (e: React.FormEvent) => {
                     }}
                   />
 
-                  {/* Hide Add Consultation button for patients */}
-                  {!isPatientContext && (
-                    <Button
-                      variant="default"
-                      onClick={handleAddNew}
-                    >
-                      Add Visit 
-                    </Button>
-                  )}
+                  <Button
+                    variant="default"
+                    onClick={handleAddNew}
+                  >
+                    Add Visit 
+                  </Button>
                 </AdminActionsGroup>
               );
             }}
@@ -456,16 +438,12 @@ function ConsultationTableContent({
   }) => void;
 }) {
   const store = useConsultationFormStore();
-  const location = useLocation();
-  
-  // Detect if we're in patient context
-  const isPatientContext = location.pathname.startsWith('/patient');
   
   const columns = useConsultationColumns({
     onEdit: handleEdit, 
     store,
     onViewMore: handleViewMore,
-    isPatientContext
+    isPatientContext: false
   });
 
   return (
@@ -514,11 +492,7 @@ function ConsultationTableContent({
 
 export function ConsultationFormContent() {
   const store = useConsultationFormStore();
-  const location = useLocation();
   const [activeTab, setActiveTab] = useState<'form' | 'prescriptions'|'TestsScansSection'|'Nextappointment'>('form');
-  
-  // Detect if we're in patient context
-  const isPatientContext = location.pathname.startsWith('/patient');
 
 
   return (
@@ -594,46 +568,43 @@ export function ConsultationFormContent() {
               </FormCard>
             </div>
            
-            {/* Hide right sidebar (Appointment Details & Last Visit) for patients */}
-            {!isPatientContext && (
-              <div className="lg:col-span-1">
-                <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
-                  <AppointmentDetails patientId={store.currentPatientId || undefined} />
-                  <Observer>
-                    {() => {
-                      const patientId = store.currentPatientId;
-                      const visitId = store.lastVisitId;
-                      const currentVisitNumber = store.visitNumber.value;
-                      
-                      // For the first visit (visit number = 1), show no previous data message
-                      if (currentVisitNumber === "1") {
-                        return (
-                          <div className="text-xs text-gray-500 p-3">
-                            No previous visit data available (First Visit)
-                          </div>
-                        );
-                      }
-                      
-                      // Only render if both IDs are available and it's not the first visit
-                      if (!patientId || !visitId) {
-                        return (
-                          <div className="text-xs text-gray-500 p-3">
-                            No previous visit data available
-                          </div>
-                        );
-                      }
-                      
+            <div className="lg:col-span-1">
+              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
+                <AppointmentDetails patientId={store.currentPatientId || undefined} />
+                <Observer>
+                  {() => {
+                    const patientId = store.currentPatientId;
+                    const visitId = store.lastVisitId;
+                    const currentVisitNumber = store.visitNumber.value;
+                    
+                    // For the first visit (visit number = 1), show no previous data message
+                    if (currentVisitNumber === "1") {
                       return (
-                        <LastVisitStatus 
-                          patientId={patientId} 
-                          visitId={visitId}
-                        />
+                        <div className="text-xs text-gray-500 p-3">
+                          No previous visit data available (First Visit)
+                        </div>
                       );
-                    }}
-                  </Observer>
-                </FormCard>
-              </div>
-            )}
+                    }
+                    
+                    // Only render if both IDs are available and it's not the first visit
+                    if (!patientId || !visitId) {
+                      return (
+                        <div className="text-xs text-gray-500 p-3">
+                          No previous visit data available
+                        </div>
+                      );
+                    }
+                    
+                    return (
+                      <LastVisitStatus 
+                        patientId={patientId} 
+                        visitId={visitId}
+                      />
+                    );
+                  }}
+                </Observer>
+              </FormCard>
+            </div>
           </div>
         </div>
       )}
@@ -885,10 +856,6 @@ function PatientComplaintsSection() {
 // Clinical Assessment Section
 function ClinicalAssessmentSection() {
   const store = useConsultationFormStore();
-  const location = useLocation();
-  
-  // Detect if we're in patient context
-  const isPatientContext = location.pathname.startsWith('/patient');
   
   return (
     <FormCardSection>
@@ -927,19 +894,16 @@ function ClinicalAssessmentSection() {
                 className="lg:col-span-6"
               />
               
-              {/* Hide Doctor Notes for patients */}
-              {!isPatientContext && (
-                <div className="lg:col-span-6 space-y-2">
-                  <TextareaFormField
-                    id="input-doctor-notes"
-                    label="Doctor Private Notes"
-                    placeholder="Enter additional observations"
-                    field={store.doctorNotes}
-                    rows={4}
-                  />
-                  <label>These will not be visible to the patient or printed</label>
-                </div>
-              )}
+              <div className="lg:col-span-6 space-y-2">
+                <TextareaFormField
+                  id="input-doctor-notes"
+                  label="Doctor Private Notes"
+                  placeholder="Enter additional observations"
+                  field={store.doctorNotes}
+                  rows={4}
+                />
+                <label>These will not be visible to the patient or printed</label>
+              </div>
             </>
           )}
         </Observer>

@@ -3,8 +3,8 @@ import { useMemo } from "react";
 import { Edit, Trash2 } from "lucide-react";
 import { type ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { useConsultationFormStore } from "./context";
-import type { PrescriptionRow } from "./store";
+import { useConsultationFormStore } from "../context";
+import type { PrescriptionRow } from "../store";
 
 interface UsePrescriptionColumnsProps {
   onEdit: (index: number, row: PrescriptionRow) => void;

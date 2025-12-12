@@ -13,20 +13,10 @@ import {
     parsePatientReports,
     type AppointmentData,
 } from "./appmodel";
-
-// ============ API ENDPOINTS ============
-
-/**
- * GET - Fetch appointment details for a patient
- */
-const fetchAppointmentDetailsEndpoint = (patientId: number) => 
-    `/dev/api/api/visit-history/appointment/${patientId}`;
-
-/**
- * GET - Fetch patient uploaded reports for an appointment
- */
-const fetchPatientReportsEndpoint = (appointmentId: number) => 
-    `/dev/api/patient/patientuploadedreport/patientuploadedreport/${appointmentId}`;
+import {
+    fetchAppointmentDetailsEndpoint,
+    fetchPatientReportsEndpoint,
+} from "./appoitnmentendpoint";
 
 // ============ FETCH APPOINTMENT DETAILS ============
 

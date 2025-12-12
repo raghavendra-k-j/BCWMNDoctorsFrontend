@@ -17,7 +17,7 @@ import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-di
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useConsultationFormStore } from "./context";
+import { useConsultationFormStore } from "../context";
 
 // Medicine mealTime Options
 class MedicinemealTime {
