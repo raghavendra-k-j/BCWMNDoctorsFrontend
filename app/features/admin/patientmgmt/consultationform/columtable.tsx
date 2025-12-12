@@ -63,6 +63,7 @@ export function useConsultationColumns({
     () => [
       {
         id: "visitId",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Visit Number",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
@@ -88,6 +89,7 @@ export function useConsultationColumns({
       },
       {
         id: "visitCategory",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "visitCategory",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
@@ -99,6 +101,7 @@ export function useConsultationColumns({
       },
       {
         id: "risks",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Risks",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
@@ -110,6 +113,7 @@ export function useConsultationColumns({
       },
       {
         id: "complaints",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Chief Complaints",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
@@ -121,6 +125,7 @@ export function useConsultationColumns({
       },
       {
         id: "diagnosis",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Diagnosis",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
@@ -132,6 +137,7 @@ export function useConsultationColumns({
       },
       {
         id: "followUpDate",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Follow-up Date",
         cellRenderFn: (row: ConsultationRecord) => {
           if (!row.followUpDate) return "-";

@@ -38,7 +38,7 @@ import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormS
 
 export default function PatientConsultationPage() {
   // HARDCODED PATIENT ID FOR TESTING
-  const HARDCODED_PATIENT_ID = 1001202512091;
+  const HARDCODED_PATIENT_ID = 1001202512112;
   
   const storeRef = useRef<PatientConsultationStore | null>(null);
   const [viewMoreData, setViewMoreData] = useState<{
@@ -372,6 +372,7 @@ function ConsultationTableContent({
     },
     {
       id: "followUpDate",
+        width:{kind:"flex",min:160},
       headerRenderFn: () => "Follow-up Date",
       cellRenderFn: (row: ConsultationRecord) => {
         if (!row.followUpDate) return "-";

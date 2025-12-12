@@ -56,18 +56,38 @@ export type PatientReportsApiResponse = z.infer<typeof PatientReportsApiResponse
 
 // ============ TRANSFORM FUNCTIONS ============
 
+import { formatDate, formatTime } from '@/core/utils/date-fmt';
+
 /**
  * Transform appointment API response to AppointmentData format
+ * Extracts date and time from startTime field
  */
 export function parseAppointmentResponse(
     apiResponse: AppointmentApiResponse,
     reports: PatientReport[]
 ): AppointmentData {
+    // Parse startTime to extract date and time
+    let appointmentDate: string | null = null;
+    let appointmentTime: string | null = null;
+    
+    if (apiResponse.startTime) {
+        try {
+            const startTimeDate = new Date(apiResponse.startTime);
+            appointmentDate = formatDate(startTimeDate);
+            appointmentTime = formatTime(startTimeDate);
+        } catch (error) {
+            console.error('Error parsing startTime:', error);
+        }
+    }
+    
+    // Use aptDate if available, otherwise use parsed date from startTime
+    const finalDate = apiResponse.aptDate || appointmentDate;
+    
     return {
         appointmentId: apiResponse.appointmentId,
         patientId: apiResponse.patientId,
-        appointmentDate: apiResponse.aptDate,
-        appointmentTime: apiResponse.startTime,
+        appointmentDate: finalDate,
+        appointmentTime: appointmentTime,
         appointmentType: apiResponse.consultationType,
         status: apiResponse.status,
         paymentStatus: apiResponse.paymentStatus,
