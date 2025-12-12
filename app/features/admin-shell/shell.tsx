@@ -1,8 +1,6 @@
 /* 
 A wrapper for the admin portal
 */
-
-
 import { facilityConfig } from "@/core/config/facility-config";
 import { Navigate } from "react-router";
 import { useSessionStore } from "../session/context";

@@ -1,12 +1,12 @@
-import { useSessionStore } from "@/features/session/context";
 import { Permissions } from "@/domain/auth/models/permissions";
+import { useSessionStore } from "@/features/session/context";
 import {
+    adminAppConfigRoute,
     adminAppointmentscalendarRoute,
     adminAppointmentsListRoute,
     adminDoctorListRoute,
     adminHomeRoute,
     adminInventoryListRoute,
-    adminMyProfileRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
     adminNotificationsEmailConfigRoute,
@@ -17,8 +17,7 @@ import {
     adminNotificationswhattsappTemplatesRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
-    adminStaffsListRoute,
-    adminAppConfigRoute
+    adminStaffsListRoute
 } from "@/features/shared/routes/admin-routes";
 import type { TFunction } from "i18next";
 import {
@@ -53,8 +52,6 @@ export function AdminMenuList() {
     const user = store.adminUser;
     const sessionRole = user.sessionRole;
     const { t } = useTranslation("admin");
-
-
     return <PermissionBasedMenu sessionRole={sessionRole} t={t} />;
 }
 
