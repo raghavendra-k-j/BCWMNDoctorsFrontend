@@ -1,5 +1,5 @@
-import { getPatientHomePath } from "@/features/shared/utils/auth-nav-util";
-import { patientAuthNamespace, commonNamespace, authCommonsNamespace } from "@/i18n/namespaces";
+import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
+import { authCommonsNamespace, baseNamespace, patientAuthNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
 import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
@@ -10,18 +10,19 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useSessionStore } from "../../session/context";
-import { AuthLayout, AuthCard, AuthCardHeader } from "../components/auth-layout";
+import { AuthCard, AuthCardHeader, AuthLayout } from "../components/auth-layout";
 import { PatientLoginContext, PatientLoginStore } from "./store";
 
 export default function PatientLoginPage() {
     const storeRef = useRef<PatientLoginStore | null>(null);
     const sessionStore = useSessionStore();
-    const { t } = useTranslation([patientAuthNamespace, authCommonsNamespace, commonNamespace]);
+    const { t } = useTranslation([patientAuthNamespace, authCommonsNamespace, baseNamespace]);
     const navigate = useNavigate();
 
     useEffect(() => {
         if (sessionStore.isPatientLoggedIn) {
-            navigate(getPatientHomePath());
+            // If already logged in then redirect to patient home page
+            navigate(patientHomePageRoute);
         }
     }, [sessionStore.isPatientLoggedIn, navigate]);
 

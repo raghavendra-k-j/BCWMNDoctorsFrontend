@@ -3,9 +3,10 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import type { LoginReq } from "@/domain/auth/models/login-models";
 import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
+import { UserType } from "@/domain/common/models/user-type";
 import { buildIdentifierValidator, buildLoginPasswordValidator } from "@/domain/validation/auth-validators";
 import { getForgotPasswordPath, navigateToPatientHome } from "@/features/shared/utils/auth-nav-util";
-import { patientAuthNamespace, commonNamespace, authCommonsNamespace } from "@/i18n/namespaces";
+import { authCommonsNamespace, commonNamespace } from "@/i18n/namespaces";
 import { toast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
@@ -102,10 +103,9 @@ export class PatientLoginStore {
             const req: LoginReq = {
                 identifier: this.identifierField.value,
                 password: this.passwordField.value,
-                facilityId: facilityConfig.facilityId,
-                branchId: facilityConfig.branchId
+                facilityId: String(facilityConfig.facilityId),
             };
-            const result = (await login(req)).getOrThrow();
+            const result = (await login({ userType: UserType.PATIENT, req })).getOrThrow();
             this.sessionStore.updateSession({
                 currentUser: result.currentUser,
                 authToken: result.authToken
