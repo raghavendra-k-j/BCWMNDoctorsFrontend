@@ -281,20 +281,25 @@ function PermissionBasedMenu({
 
 
             {/* Staff */}
-            {true && (
+            {(sessionRole.hasPermission(Permissions.STAFF_VIEW) ||
+                sessionRole.hasPermission(Permissions.ROLE_VIEW)) && (
                 <>
                     <NavSeparator />
                     <NavSection label={t("menu_section_staff_management")}>
-                        <NavLinkItem
-                            to={adminStaffsListRoute}
-                            label={t("menu_all_staffs")}
-                            icon={Users}
-                        />
-                        <NavLinkItem
-                            to={adminDoctorListRoute}
-                            label={t("menu_doctors")}
-                            icon={Stethoscope}
-                        />
+                        {sessionRole.hasPermission(Permissions.STAFF_VIEW) && (
+                            <NavLinkItem
+                                to={adminStaffsListRoute}
+                                label={t("menu_all_staffs")}
+                                icon={Users}
+                            />
+                        )}
+                        {sessionRole.hasPermission(Permissions.STAFF_VIEW) && (
+                            <NavLinkItem
+                                to={adminDoctorListRoute}
+                                label={t("menu_doctors")}
+                                icon={Stethoscope}
+                            />
+                        )}
                         {sessionRole.hasPermission(Permissions.ROLE_VIEW) && (
                             <NavLinkItem
                                 to={adminRolesListRoute}
