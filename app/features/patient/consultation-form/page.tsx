@@ -35,10 +35,12 @@ import type { ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { cn } from "@/ui/utils/cn";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
+import { useSessionStore } from "@/features/session/context";
 
 export default function PatientConsultationPage() {
   // HARDCODED PATIENT ID FOR TESTING
-  const HARDCODED_PATIENT_ID = 1001202512112;
+  const sessionStore = useSessionStore();
+  const HARDCODED_PATIENT_ID = sessionStore.patientUser.id;
   
   const storeRef = useRef<PatientConsultationStore | null>(null);
   const [viewMoreData, setViewMoreData] = useState<{
