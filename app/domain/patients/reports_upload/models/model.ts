@@ -1,9 +1,7 @@
 // src/domain/patients/reports_upload/models/model.ts
 import { z } from "zod";
 
-// ----------------------------------------
 // API Response from GET endpoint
-// ----------------------------------------
 export const PatientUploadedReportResponseSchema = z.object({
   createdAt: z.string().transform((val) => new Date(val)),
   updatedAt: z.string().transform((val) => new Date(val)),
@@ -20,23 +18,18 @@ export const PatientUploadedReportResponseSchema = z.object({
   visitId: z.number().nullable(),
   doctorId: z.number().nullable(),
   visitType: z.string().nullable(),
-  reportType: z.string(),
-  reportUrl: z.string(),
-  reportDoneAt: z.string().transform((val) => new Date(val)),
-
-  // backend returns boolean for reportDoneLocation
-  //reportDoneLocation: z.boolean(),
-reportDoneLocation: z.string(),
-
-  reportDoneFacilityName: z.string(),
-
-  // convert to Date | null when present
-  reviewedAt: z
-    .string()
+  reportType: z.string().nullable(),       // Nullable now
+  reportUrl: z.string().nullable(),        // Nullable now
+  reportDoneAt: z.string()
+    .nullable()
+    .transform((val) => (val ? new Date(val) : null)), // Nullable date
+  reportDoneLocation: z.string(),
+  //reportDoneFacilityName: z.string(),
+  facilityName: z.string(),  // Renamed field
+  reviewedAt: z.string()
     .nullable()
     .transform((val) => (val ? new Date(val) : null)),
-
-  description: z.string(),
+  description: z.string().nullable(),      // Nullable now
   doctorComments: z.string().nullable(),
   tableName: z.string(),
 });
@@ -49,9 +42,7 @@ export type PatientUploadedReportResponse = z.infer<
   typeof PatientUploadedReportResponseSchema
 >;
 
-// ----------------------------------------
-// File Upload Response (from upload endpoint)
-// ----------------------------------------
+// File Upload Response
 export const FileUploadResponseSchema = z.object({
   fileName: z.string(),
   filePath: z.string(),
@@ -59,28 +50,46 @@ export const FileUploadResponseSchema = z.object({
 });
 export type FileUploadResponse = z.infer<typeof FileUploadResponseSchema>;
 
-// ----------------------------------------
 // Patient Uploaded Report (for CREATE endpoint)
-// ----------------------------------------
 export const PatientUploadedReportDTOSchema = z.object({
   appointmentId: z.string(),
   visitType: z.string().optional(),
-  reportType: z.string(),
-  reportUrl: z.string(),
-  reportDoneAt: z.string(),
-  // DTO uses string for location ("internal" | "external")
+  reportType: z.string().optional().nullable(),
+  reportUrl: z.string().optional().nullable(),
+  reportDoneAt: z.string().optional().nullable(),
   reportDoneLocation: z.string(),
   reportDoneFacilityName: z.string(),
-  reviewedAt: z.string().optional(),
-  description: z.string().optional(),
+  reviewedAt: z.string().optional().nullable(),
+  description: z.string().optional().nullable(),
+  branchId: z.number(),
 });
 export type PatientUploadedReportDTO = z.infer<
   typeof PatientUploadedReportDTOSchema
 >;
 
-// ----------------------------------------
+// Patient Uploaded Report Update DTO (for UPDATE endpoint)
+export const PatientUploadedReportUpdateDTOSchema = z.object({
+  patientUploadedReportId: z.number(),
+  appointmentId: z.number(),
+  branchId: z.number().nullish(),
+  patientId: z.number().nullish(),
+  visitId: z.number().nullish(),
+  doctorId: z.number().nullish(),
+  visitType: z.string().nullable(),
+  reportType: z.string().nullable(),
+  reportUrl: z.string().nullable(),
+  reportDoneAt: z.string().nullable(),
+  reportDoneLocation: z.string(),
+  reportDoneFacilityName: z.string(),
+  reviewedAt: z.string().nullable(),
+  description: z.string().nullish(),
+  doctorComments: z.string().nullable(),
+});
+export type PatientUploadedReportUpdateDTO = z.infer<
+  typeof PatientUploadedReportUpdateDTOSchema
+>;
+
 // Report Upload Response
-// ----------------------------------------
 export const ReportUploadResponseSchema = z.object({
   status: z.enum(["success", "error"]),
   message: z.string(),
@@ -88,9 +97,7 @@ export const ReportUploadResponseSchema = z.object({
 });
 export type ReportUploadResponse = z.infer<typeof ReportUploadResponseSchema>;
 
-// ----------------------------------------
-// Legacy interfaces (kept for compatibility)
-// ----------------------------------------
+// Legacy interfaces
 export const UploadedReportFileSchema = z.object({
   fileName: z.string(),
   fileSize: z.number(),

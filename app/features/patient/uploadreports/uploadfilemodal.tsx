@@ -1,11 +1,11 @@
-// src/pages/upload-file/UploadFileModal.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { observer } from "mobx-react-lite";
 import { UploadFileContext } from "./context";
 import { Button } from "@/ui/components/button/button";
 import { Input } from "@/ui/components/input";
 import { Textarea } from "@/ui/components/textarea";
 import { Label } from "@/ui/components/label";
+import { facilityConfig } from "@/core/config/facility-config";
 import {
   Select,
   SelectTrigger,
@@ -16,36 +16,36 @@ import {
 import {
   ActionDialog,
   ActionDialogBody,
-  ActionDialogCloseButton,
   ActionDialogContent,
   ActionDialogFooter,
   ActionDialogHeader,
   ActionDialogTitle,
 } from "@/ui/components/dialog/action-dialog";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
-import { Check, X, Upload } from "lucide-react";
+import { Check, Upload, AlertCircle } from "lucide-react";
 import { toast } from "@/ui/components/toast";
 import { uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
-import type { AppError } from "@/core/error/app-error";
-import { ResEither } from "@/core/utils/res-either";
-
-const MAX_MODAL_FILE_SIZE = 10 * 1024 * 1024;
-
-const reportTypeOptions = [
-  { value: "test", label: "Test Report" },
-  { value: "scan", label: "Scan Report" },
-  { value: "other", label: "Other" },
-];
+import { REPORT_TYPE_OPTIONS } from "@/domain/patients/reports_upload/constants/reportconstants";
+import {
+  validateReportForm,
+  validateReportFile,
+  validateDateOfTest,
+  validateFacilityName,
+  validateReportType,
+  validateTestSource,
+} from "@/domain/validation/reportvalidations";
+import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
 
 interface UploadFileModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: () => void;
+  appointmentId: string;
 }
 
 export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
-  ({ isOpen, onOpenChange, onSave }) => {
-    const store = React.useContext(UploadFileContext)!;
+  ({ isOpen, onOpenChange, onSave, appointmentId }) => {
+    const store = useContext(UploadFileContext)!;
 
     const [modalReportType, setModalReportType] = useState("");
     const [modalFile, setModalFile] = useState<File | null>(null);
@@ -58,133 +58,234 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
     const [showCancelWarning, setShowCancelWarning] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const [isEditMode, setIsEditMode] = useState(false);
 
-    const hasUnsavedChanges =
-      modalReportType !== "" ||
-      modalFile !== null ||
-      modalDateOfTest !== "" ||
-      modalFacilityName !== "" ||
-      modalDescription !== "" ||
-      modalTestSource !== "";
+    const [errors, setErrors] = useState<ReportFormErrors>({});
+    const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
 
-    const isFormValid =
-      !!modalFile &&
-      !!modalReportType &&
-      !!modalDateOfTest &&
-      !!modalTestSource &&
-      !!modalFacilityName;
-
-    const handleCloseModal = () => {
-      if (hasUnsavedChanges) {
-        setShowCancelWarning(true);
-      } else {
-        resetModalFields();
-        onOpenChange(false);
+    useEffect(() => {
+      if (isOpen && store.editingReport) {
+        const r = store.editingReport;
+        setIsEditMode(true);
+        setModalReportType(r.reportType);
+        setModalFile(null);
+        setModalDateOfTest(
+          r.dateOfTest
+            ? new Date(r.dateOfTest).toISOString().split("T")[0]
+            : ""
+        );
+        setModalFacilityName(r.facilityName);
+        setModalDescription(r.description || "");
+        setModalTestSource(r.testSource as "internal" | "external");
+      } else if (isOpen) {
+        resetModal();
       }
-    };
+    }, [isOpen, store.editingReport]);
 
-    const resetModalFields = () => {
+    const resetModal = () => {
       setModalReportType("");
       setModalFile(null);
       setModalDateOfTest("");
       setModalFacilityName("");
       setModalDescription("");
       setModalTestSource("");
+      setIsEditMode(false);
+      setErrors({});
+      setTouchedFields(new Set());
+    };
+
+    const hasUnsavedChanges =
+      modalReportType ||
+      modalFile ||
+      modalDateOfTest ||
+      modalFacilityName ||
+      modalDescription ||
+      modalTestSource;
+
+    const closeModalSafely = () => {
+      if (hasUnsavedChanges) setShowCancelWarning(true);
+      else {
+        resetModal();
+        store.clearEditingReport();
+        onOpenChange(false);
+      }
+    };
+
+    // Mark field as touched
+    const markTouched = (field: string) => {
+      setTouchedFields((prev) => new Set(prev).add(field));
+    };
+
+    // Real-time validation handlers
+    const handleReportTypeChange = (value: string) => {
+      setModalReportType(value);
+      markTouched("reportType");
+      
+      const error = validateReportType(value);
+      setErrors((prev) => ({
+        ...prev,
+        reportType: error || undefined,
+      }));
+    };
+
+    const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      setModalDateOfTest(value);
+      markTouched("dateOfTest");
+
+      const error = validateDateOfTest(value);
+      setErrors((prev) => ({
+        ...prev,
+        dateOfTest: error || undefined,
+      }));
+    };
+
+    const handleTestSourceChange = (value: string) => {
+      setModalTestSource(value as "internal" | "external");
+      markTouched("testSource");
+
+      const error = validateTestSource(value);
+      setErrors((prev) => ({
+        ...prev,
+        testSource: error || undefined,
+      }));
+    };
+
+    const handleFacilityNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      setModalFacilityName(value);
+      markTouched("facilityName");
+
+      const error = validateFacilityName(value);
+      setErrors((prev) => ({
+        ...prev,
+        facilityName: error || undefined,
+      }));
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0] ?? null;
-      if (!file) return;
+      const selected = e.target.files?.[0] ?? null;
+      markTouched("file");
 
-      const allowed = [
-        "application/pdf",
-        "image/jpeg",
-        "image/png",
-        "application/msword",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      ];
+      if (selected) {
+        const fileError = validateReportFile(selected);
 
-      if (
-        !allowed.includes(file.type) &&
-        !file.name.match(/\.(pdf|jpe?g|png|docx?|txt)$/i)
-      ) {
-        toast.error("Allowed file types: PDF, JPG, PNG, DOC, DOCX");
-        return;
+        if (fileError) {
+          //toast.error(fileError);
+          setModalFile(null);
+          setErrors((prev) => ({
+            ...prev,
+            file: fileError,
+          }));
+          e.target.value = "";
+          return;
+        }
+
+        setErrors((prev) => ({
+          ...prev,
+          file: undefined,
+        }));
       }
 
-      if (file.size === 0) {
-        toast.error("File is empty");
-        return;
-      }
-
-      if (file.size > MAX_MODAL_FILE_SIZE) {
-        toast.error("File exceeds 10 MB");
-        return;
-      }
-
-      setModalFile(file);
+      setModalFile(selected);
     };
 
     const handleSaveReport = async () => {
-      if (!isFormValid) {
-        toast.error("Please fill in all required fields");
-        return;
-      }
+      // Mark all fields as touched on submit
+      setTouchedFields(
+        new Set([
+          "reportType",
+          "dateOfTest",
+          "testSource",
+          "facilityName",
+          "file",
+        ])
+      );
 
-      if (!store.appointment) {
-        toast.error("Appointment details missing.");
-        return;
-      }
+      const fieldErrors = validateReportForm({
+        reportType: modalReportType,
+        dateOfTest: modalDateOfTest,
+        testSource: modalTestSource,
+        facilityName: modalFacilityName,
+        isEditMode,
+        file: modalFile,
+      });
 
-      if (!modalFile) {
-        toast.error("Please select a file");
-        return;
-      }
+      setErrors(fieldErrors);
 
-      if (!modalTestSource) {
-        toast.error("Please select test source");
+      if (Object.keys(fieldErrors).length > 0) {
+        toast.error("Please fix all errors before submitting.");
         return;
       }
 
       setIsSaving(true);
 
       try {
-        const res = await uploadReportComplete(modalFile, {
-          appointmentId: String(store.appointment.apptId),
+        const baseData = {
+          appointmentId,
           reportType: modalReportType,
           dateOfTest: modalDateOfTest,
           facilityName: modalFacilityName,
           testSource: modalTestSource,
           description: modalDescription,
-        });
+          branchId: facilityConfig.branchId,
+        };
 
-        if (res.isData()) {
-          toast.success("Report uploaded successfully");
-          resetModalFields();
-          onOpenChange(false);
-          onSave();
+        if (isEditMode && store.editingReport) {
+          const res = await uploadReportComplete(modalFile, {
+            ...baseData,
+            reportId: store.editingReport.id,
+            existingReportUrl: store.editingReport.reportUrl,
+            patientId: store.editingReport.patientId,
+            visitId: store.editingReport.visitId,
+            doctorId: store.editingReport.doctorId,
+          });
+
+          if (!res.isData()) {
+            toast.error(res.getError()?.message || "Failed to update report");
+          } else {
+            toast.success("Report updated successfully");
+            onSave();
+            resetModal();
+            store.clearEditingReport();
+            onOpenChange(false);
+          }
         } else {
-          toast.error(res.getError()?.message || "Failed to upload report");
+          const res = await uploadReportComplete(modalFile!, baseData);
+
+          if (!res.isData()) {
+            toast.error(res.getError()?.message || "Failed to upload report");
+          } else {
+            toast.success("Report uploaded successfully");
+            onSave();
+            resetModal();
+            onOpenChange(false);
+          }
         }
       } catch (error) {
         console.error("Upload error:", error);
-        toast.error(error instanceof Error ? error.message : "Failed to upload report");
+        toast.error("Unexpected error occurred. Please try again.");
       } finally {
         setIsSaving(false);
       }
+    };
+
+    // Helper to show error only if field is touched
+    const showError = (field: string) => {
+      return touchedFields.has(field) && errors[field as keyof ReportFormErrors];
     };
 
     return (
       <>
         <ActionDialog
           open={isOpen}
-          onOpenChange={(open) => {
-            if (!open) handleCloseModal();
-          }}
+          onOpenChange={(o) => !o && closeModalSafely()}
         >
           <ActionDialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <ActionDialogHeader>
-              <ActionDialogTitle>Add New Report</ActionDialogTitle>
+              <ActionDialogTitle>
+                {isEditMode ? "Edit Report" : "Upload Report"}
+              </ActionDialogTitle>
             </ActionDialogHeader>
 
             <ActionDialogBody className="p-6">
@@ -196,19 +297,27 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                   </Label>
                   <Select
                     value={modalReportType}
-                    onValueChange={setModalReportType}
+                    onValueChange={handleReportTypeChange}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger
+                      className={showError("reportType") ? "border-red-500" : ""}
+                    >
                       <SelectValue placeholder="Select report type" />
                     </SelectTrigger>
                     <SelectContent>
-                      {reportTypeOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
+                      {REPORT_TYPE_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  {showError("reportType") && (
+                    <div className="flex items-center gap-1 text-red-600 text-sm">
+                      <AlertCircle className="h-4 w-4" />
+                      <span>{errors.reportType}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Date of Test */}
@@ -219,128 +328,154 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                   <Input
                     type="date"
                     value={modalDateOfTest}
-                    onChange={(e) => setModalDateOfTest(e.target.value)}
+                    onChange={handleDateChange}
+                    onBlur={() => markTouched("dateOfTest")}
+                    max={new Date().toISOString().split("T")[0]}
+                    className={showError("dateOfTest") ? "border-red-500" : ""}
                   />
+                  {showError("dateOfTest") && (
+                    <div className="flex items-center gap-1 text-red-600 text-sm">
+                      <AlertCircle className="h-4 w-4" />
+                      <span>{errors.dateOfTest}</span>
+                    </div>
+                  )}
                 </div>
 
-                {/* TEST SOURCE + FACILITY NAME ON SAME LINE */}
+                {/* Source & Facility */}
                 <div className="col-span-2 grid grid-cols-2 gap-6">
-                  {/* Test Source */}
                   <div className="space-y-2">
                     <Label>
-                      Test Source <span className="text-red-500">*</span>
+                      Where the test was done?{" "}
+                      <span className="text-red-500">*</span>
                     </Label>
                     <Select
                       value={modalTestSource}
-                      onValueChange={(val) =>
-                        setModalTestSource(val as "internal" | "external")
-                      }
+                      onValueChange={handleTestSourceChange}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger
+                        className={showError("testSource") ? "border-red-500" : ""}
+                      >
                         <SelectValue placeholder="Select source" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="internal">Internal</SelectItem>
-                        <SelectItem value="external">External</SelectItem>
+                        <SelectItem value="internal">
+                          At this hospital
+                        </SelectItem>
+                        <SelectItem value="external">
+                          Another lab / hospital
+                        </SelectItem>
                       </SelectContent>
                     </Select>
+                    {showError("testSource") && (
+                      <div className="flex items-center gap-1 text-red-600 text-sm">
+                        <AlertCircle className="h-4 w-4" />
+                        <span>{errors.testSource}</span>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Facility Name */}
                   <div className="space-y-2">
                     <Label>
-                      Facility Name <span className="text-red-500">*</span>
+                      Hospital/Facility Name{" "}
+                      <span className="text-red-500">*</span>
                     </Label>
                     <Input
-                      placeholder="e.g., City General Hospital"
                       value={modalFacilityName}
-                      onChange={(e) => setModalFacilityName(e.target.value)}
+                      onChange={handleFacilityNameChange}
+                      onBlur={() => markTouched("facilityName")}
+                      placeholder="Enter facility name"
+                      maxLength={100}
+                      className={showError("facilityName") ? "border-red-500" : ""}
                     />
+                    {showError("facilityName") && (
+                      <div className="flex items-center gap-1 text-red-600 text-sm">
+                        <AlertCircle className="h-4 w-4" />
+                        <span>{errors.facilityName}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {/* File Upload */}
                 <div className="col-span-2 space-y-2">
                   <Label>
-                    File <span className="text-red-500">*</span>
+                    Upload Report{" "}
+                    {!isEditMode && <span className="text-red-500">*</span>}
                   </Label>
-
                   <div
-                    className={`relative border-2 border-dashed rounded-xl p-6 text-center ${
-                      modalFile
-                        ? "border-green-300 bg-green-50"
-                        : "border-gray-300 hover:border-blue-300 hover:bg-blue-50/30"
+                    className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
+                      showError("file")
+                        ? "border-red-500 bg-red-50"
+                        : "hover:border-gray-400"
                     }`}
                   >
                     <input
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                      className="absolute inset-0 opacity-0 cursor-pointer"
                       onChange={handleFileChange}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     />
-
                     {modalFile ? (
                       <div className="flex items-center justify-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-                          <Check className="h-5 w-5 text-green-600" />
-                        </div>
-                        <div className="text-left flex-1 min-w-0">
-                          <p className="font-medium text-gray-900 text-sm truncate">
-                            {modalFile.name}
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            {(modalFile.size / 1024 / 1024).toFixed(2)} MB
-                          </p>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setModalFile(null);
-                          }}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
+                        <Check className="text-green-600" />
+                        <span className="text-sm font-medium">
+                          {modalFile.name}
+                        </span>
+                      </div>
+                    ) : isEditMode && store.editingReport?.fileName ? (
+                      <div className="text-sm">
+                        <p className="text-gray-600">Current file:</p>
+                        <p className="font-medium">
+                          {store.editingReport.fileName}
+                        </p>
                       </div>
                     ) : (
-                      <>
-                        <Upload className="h-10 w-10 mx-auto mb-3 text-gray-400" />
-                        <p className="text-gray-900 font-medium">
-                          Click to select file
+                      <div className="space-y-2">
+                        <Upload className="h-10 w-10 mx-auto text-gray-400" />
+                        <p className="text-sm text-gray-600">
+                          Click to select a file
                         </p>
-                        <p className="text-sm text-gray-500 mt-1">
-                          PDF, JPG, PNG, DOC (max 10MB)
+                        <p className="text-xs text-gray-500">
+                          PDF, JPG, PNG, DOC, DOCX (max 10 MB)
                         </p>
-                      </>
+                      </div>
                     )}
                   </div>
+                  {showError("file") && (
+                    <div className="flex items-center gap-1 text-red-600 text-sm">
+                      <AlertCircle className="h-4 w-4" />
+                      <span>{errors.file}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Description */}
-                <div className="col-span-2 space-y-2">
-                  <Label>Description</Label>
+                <div className="col-span-2">
+                  <Label>Description (Optional)</Label>
                   <Textarea
-                    placeholder="Brief description..."
+                    rows={3}
                     value={modalDescription}
                     onChange={(e) => setModalDescription(e.target.value)}
-                    rows={3}
-                    className="resize-none"
+                    placeholder="Add notes about this test why was it done, etc."
+                    maxLength={250}
                   />
+                  <p className="text-xs text-gray-500 mt-1">
+                    {modalDescription.length}/250 characters
+                  </p>
                 </div>
               </div>
             </ActionDialogBody>
 
             <ActionDialogFooter>
-              <Button variant="outline" onClick={handleCloseModal}>
+              <Button variant="outline" onClick={closeModalSafely}>
                 Cancel
               </Button>
-              <Button
-                variant="default"
-                onClick={handleSaveReport}
-                disabled={!isFormValid || isSaving}
-              >
-                {isSaving ? "Uploading..." : "Upload Report"}
+              <Button disabled={isSaving} onClick={handleSaveReport}>
+                {isSaving
+                  ? "Saving..."
+                  : isEditMode
+                  ? "Update Report"
+                  : "Upload Report"}
               </Button>
             </ActionDialogFooter>
           </ActionDialogContent>
@@ -350,14 +485,14 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
           open={showCancelWarning}
           onOpenChange={setShowCancelWarning}
           title="Unsaved Changes"
-          description="You have unsaved changes. Discard them?"
+          description="You have unsaved changes. Are you sure you want to discard them?"
           confirmLabel="Discard"
-          cancelLabel="Stay"
+          cancelLabel="Continue Editing"
           onConfirm={() => {
-            resetModalFields();
+            resetModal();
+            store.clearEditingReport();
             onOpenChange(false);
           }}
-          onCancel={() => setShowCancelWarning(false)}
           variant="destructive"
         />
       </>

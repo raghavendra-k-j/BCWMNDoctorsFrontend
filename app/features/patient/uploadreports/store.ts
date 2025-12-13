@@ -1,7 +1,9 @@
-// src/pages/upload-file/store.ts
 import { makeObservable, observable, action } from "mobx";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
+
+import { REPORT_TYPE_LABELS } from "@/domain/patients/reports_upload/constants/reportconstants";
+import { deletePatientUploadedReport } from "@/domain/patients/reports_upload/services/services";
 
 export interface UploadedReport {
   id: number;
@@ -15,19 +17,18 @@ export interface UploadedReport {
   testSource: string;
   reportUrl?: string;
   fileName?: string;
+  branchId?: number;
+  patientId?: number;
+  visitId?: number;
+  doctorId?: number;
 }
-
-const reportTypeLabels: Record<string, string> = {
-  test: "Test Report",
-  scan: "Scan Report",
-  other: "Other",
-};
 
 export class UploadFileStore {
   appointment: ApptListItem | null = null;
   rows: UploadedReport[] = [];
   globalError: string = "";
   isLoading: boolean = false;
+  editingReport: UploadedReport | null = null;
 
   constructor() {
     makeObservable(this, {
@@ -35,12 +36,16 @@ export class UploadFileStore {
       rows: observable,
       globalError: observable,
       isLoading: observable,
+      editingReport: observable,
+
       setAppointment: action,
       addReport: action,
       removeRow: action,
       setGlobalError: action,
       setLoading: action,
       loadReportsFromAPI: action,
+      setEditingReport: action,
+      clearEditingReport: action,
     });
   }
 
@@ -64,34 +69,63 @@ export class UploadFileStore {
     this.rows = this.rows.filter((r) => r.id !== id);
   }
 
-  /**
-   * Load existing reports from API response
-   */
-  loadReportsFromAPI(apiReports: PatientUploadedReportResponse[]) {
+  setEditingReport(report: UploadedReport | null) {
+    this.editingReport = report;
+  }
+
+  clearEditingReport() {
+    this.editingReport = null;
+  }
+
+  async removeRowFromServer(id: number): Promise<boolean> {
+    const res = await deletePatientUploadedReport(id);
+
+    if (res.isError()) {
+      this.setGlobalError(res.getError()?.message || "Failed to delete report");
+      return false;
+    }
+
+    this.removeRow(id);
+    return true;
+  }
+
+  loadReportsFromAPI(apiReports: any[]) {
     this.rows = apiReports.map((report) => {
+      const id = report.patientUploadedReportId ?? report.id;
+      const appointmentId =
+        report.appointmentId != null ? String(report.appointmentId) : "";
+
+      const reportUrl = report.reportUrl ?? report.fileUrl ?? undefined;
+      const fileNameFromUrl = reportUrl
+        ? String(reportUrl).split("/").pop()
+        : undefined;
+      const fileName = report.fileName ?? fileNameFromUrl ?? undefined;
+
+      const rawDate =
+        report.reportDoneAt ?? report.uploadDate ?? report.reportDoneAt;
+      const dateOfTest =
+        rawDate instanceof Date ? rawDate : rawDate ? new Date(rawDate) : new Date();
+
+      const reportType = report.reportType ?? "other";
       const reportTypeLabel =
-        reportTypeLabels[report.reportType] || report.reportType;
-
-      // Extract filename from URL
-      const fileName = report.reportUrl.split("/").pop() || "Unknown file";
-
-      // Format date for display - keep yyyy-mm-dd
-      const dateOfTest = report.reportDoneAt instanceof Date
-        ? report.reportDoneAt.toISOString().split("T")[0]
-        : new Date(String(report.reportDoneAt)).toISOString().split("T")[0];
+        REPORT_TYPE_LABELS[reportType] ?? reportType ?? "Unknown";
 
       return {
-        id: report.patientUploadedReportId,
-        appointmentId: String(report.appointmentId),
-        reportType: report.reportType,
+        id,
+        appointmentId,
+        reportType,
         reportTypeLabel,
-        files: [], // We don't have File objects for existing reports
-        dateOfTest: new Date(dateOfTest),
-        facilityName: report.reportDoneFacilityName,
+        files: [],
+        dateOfTest,
+        facilityName: report.facilityName || "-",
         description: report.description || "",
-        testSource: report.reportDoneLocation ? "internal" : "external",
-        reportUrl: report.reportUrl,
+        testSource: report.reportDoneLocation || "external",
+        reportUrl,
         fileName,
+        branchId: report.branchId ?? undefined,
+        patientId: report.patientId ?? undefined,
+        visitId: report.visitId ?? undefined,
+        doctorId: report.doctorId ?? undefined,
       } as UploadedReport;
     });
   }

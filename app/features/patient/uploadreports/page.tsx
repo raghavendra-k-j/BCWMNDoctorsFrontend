@@ -1,4 +1,4 @@
-// src/pages/upload-file/UploadFilePage.tsx
+// src/pages/upload-file/UploadFilePage.tsx 
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useParams } from "react-router-dom";
@@ -8,10 +8,12 @@ import { UploadFileContext } from "./context";
 import { PatientAppointmentsRoute } from "@/features/shared/routes/patient-routes";
 
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/patient-containers/patient-page-title";
+import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 
 import { Button } from "@/ui/components/button/button";
 import { Card } from "@/ui/components/card";
-import { Plus, Trash2, FileText, Loader2 } from "lucide-react";
+import { Plus, FileText, Loader2, Edit, Trash2 } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 
@@ -19,6 +21,8 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 
 import { UploadFileModal } from "./uploadfilemodal";
 import { fetchPatientReportsByAppointment } from "@/domain/patients/reports_upload/services/services";
+import { logger } from "@/core/utils/logger";
+import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 
 function PageTitleItem({
   className,
@@ -48,6 +52,8 @@ const UploadFilePageInner: React.FC = observer(() => {
   const { id } = useParams<{ id: string }>();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [reportToDelete, setReportToDelete] = useState<number | null>(null);
 
   // Load appointment and reports
   useEffect(() => {
@@ -88,10 +94,30 @@ const UploadFilePageInner: React.FC = observer(() => {
     }
   }, [id]);
 
-  const handleOpenModal = () => setIsModalOpen(true);
+  const handleOpenModal = () => {
+    store.clearEditingReport();
+    setIsModalOpen(true);
+  };
+
+  const handleEditReport = (row: typeof store.rows[0]) => {
+    store.setEditingReport(row);
+    setIsModalOpen(true);
+  };
 
   const handleDeleteReport = (rowId: number) => {
-    store.removeRow(rowId);
+    setReportToDelete(rowId);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDeleteReport = async () => {
+    if (!reportToDelete) return;
+
+    const success = await store.removeRowFromServer(reportToDelete);
+
+    if (success) {
+      setDeleteDialogOpen(false);
+      setReportToDelete(null);
+    }
   };
 
   const handleReportSaved = async () => {
@@ -105,6 +131,35 @@ const UploadFilePageInner: React.FC = observer(() => {
         console.error("Failed to refresh reports:", error);
       }
     }
+  };
+
+  // Helper function to render file link
+  const renderFileLink = (row: typeof store.rows[0]) => {
+    const fileName = row.fileName || (row.files.length > 0 ? row.files[0].name : null);
+    const fileUrl = row.reportUrl;
+    
+    if (!fileName) return null;
+
+    if (fileUrl) {
+      return (
+        <a
+          href={fileUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2 text-blue-600 hover:underline"
+        >
+          <FileText className="h-4 w-4" />
+          <span className="truncate max-w-[200px]">{fileName}</span>
+        </a>
+      );
+    }
+
+    return (
+      <div className="flex items-center gap-2 text-sm text-gray-700">
+        <FileText className="h-4 w-4 text-gray-400" />
+        <span className="truncate max-w-[200px]">{fileName}</span>
+      </div>
+    );
   };
 
   return (
@@ -231,33 +286,30 @@ const UploadFilePageInner: React.FC = observer(() => {
                         <tr key={row.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3 text-sm text-gray-900">{index + 1}</td>
                           <td className="px-4 py-3 text-sm text-gray-900">{row.reportTypeLabel}</td>
-
-                          {/* UPDATED FORMAT DATE */}
                           <td className="px-4 py-3 text-sm text-gray-900">
                             {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
                           </td>
-
                           <td className="px-4 py-3 text-sm text-gray-500">{row.facilityName || "-"}</td>
-                          <td className="px-4 py-3">
-                            {(row.fileName || row.files.length > 0) && (
-                              <div className="flex items-center gap-2 text-sm text-gray-700">
-                                <FileText className="h-4 w-4 text-gray-400" />
-                                <span className="truncate max-w-[200px]">
-                                  {row.fileName || row.files[0].name}
-                                </span>
-                              </div>
-                            )}
+                          <td className="px-4 py-3 text-sm">
+                            {renderFileLink(row)}
                           </td>
 
                           <td className="px-4 py-3">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleDeleteReport(row.id)}
-                              className="text-destructive hover:text-destructive hover:bg-red-50"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            <ActionCell
+                              actions={[
+                                {
+                                  label: "Edit",
+                                  icon: Edit,
+                                  onClick: () => handleEditReport(row)
+                                },
+                                {
+                                  label: "Delete",
+                                  icon: Trash2,
+                                  onClick: () => handleDeleteReport(row.id),
+                                  variant: "destructive"
+                                }
+                              ]}
+                            />
                           </td>
                         </tr>
                       ))}
@@ -276,19 +328,25 @@ const UploadFilePageInner: React.FC = observer(() => {
                         <p className="text-sm font-medium text-gray-700">{row.reportTypeLabel}</p>
                       </div>
 
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDeleteReport(row.id)}
-                        className="text-destructive hover:text-destructive hover:bg-red-50 -mr-2"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <ActionCell
+                        actions={[
+                          {
+                            label: "Edit",
+                            icon: Edit,
+                            onClick: () => handleEditReport(row)
+                          },
+                          {
+                            label: "Delete",
+                            icon: Trash2,
+                            onClick: () => handleDeleteReport(row.id),
+                            variant: "destructive"
+                          }
+                        ]}
+                        
+                      />
                     </div>
 
                     <div className="space-y-2 text-sm">
-
-                      {/* UPDATED FORMAT DATE */}
                       {row.dateOfTest && (
                         <div className="flex items-center gap-2">
                           <span className="text-gray-500">Date:</span>
@@ -304,11 +362,8 @@ const UploadFilePageInner: React.FC = observer(() => {
                       )}
 
                       {(row.fileName || row.files.length > 0) && (
-                        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-100">
-                          <FileText className="h-4 w-4 text-gray-400" />
-                          <span className="text-gray-700 truncate">
-                            {row.fileName || row.files[0].name}
-                          </span>
+                        <div className="mt-2 pt-2 border-t border-gray-100">
+                          {renderFileLink(row)}
                         </div>
                       )}
                     </div>
@@ -320,11 +375,21 @@ const UploadFilePageInner: React.FC = observer(() => {
         </Card>
       </div>
 
-      {/* Modal */}
+      {/* Modal - CHANGED: Pass appointmentId prop */}
       <UploadFileModal
         isOpen={isModalOpen}
         onOpenChange={setIsModalOpen}
         onSave={handleReportSaved}
+        appointmentId={id!}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmationDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title="Delete Report"
+        description="Are you sure you want to delete this report? This action cannot be undone."
+        onConfirm={confirmDeleteReport}
       />
     </div>
   );
@@ -333,6 +398,18 @@ const UploadFilePageInner: React.FC = observer(() => {
 const UploadFilePage: React.FC = () => {
   const storeRef = React.useRef<UploadFileStore | null>(null);
   if (!storeRef.current) storeRef.current = new UploadFileStore();
+  const params = useParams<{ id: string }>();
+  const appointmentId = params.id;
+  logger.info(`UploadFilePage rendered for appointmentId: ${appointmentId}`);
+
+  useEffect(() => {
+    const apptDetails = getApptDetails(appointmentId!);
+    apptDetails.then((appt) => {
+      logger.info(`Fetched appointment details for id ${appointmentId}: ${JSON.stringify(appt)}`);
+    }).catch((error) => {
+      logger.error(`Failed to fetch appointment details for id ${appointmentId}: ${error}`);
+    });
+  }, [appointmentId]);
 
   return (
     <UploadFileContext.Provider value={storeRef.current}>

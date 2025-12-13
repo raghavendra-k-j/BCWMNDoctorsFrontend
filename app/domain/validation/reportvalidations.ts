@@ -1,0 +1,118 @@
+// src/pages/upload-file/validations/reportValidations.ts
+
+import {
+  ALLOWED_REPORT_FILE_EXTENSIONS_REGEX,
+  ALLOWED_REPORT_FILE_TYPES,
+  MAX_REPORT_FILE_SIZE,
+} from "@/domain/patients/reports_upload/constants/reportconstants";
+
+export interface ReportFormFields {
+  reportType: string;
+  dateOfTest: string;
+  testSource: string;
+  facilityName: string;
+  isEditMode: boolean;
+  file: File | null;
+}
+
+export interface ReportFormErrors {
+  reportType?: string;
+  dateOfTest?: string;
+  testSource?: string;
+  facilityName?: string;
+  file?: string;
+}
+
+/** Validate individual file */
+export function validateReportFile(file: File | null): string | null {
+  if (!file) return "Please select a file.";
+
+  if (
+    !ALLOWED_REPORT_FILE_TYPES.includes(file.type) &&
+    !ALLOWED_REPORT_FILE_EXTENSIONS_REGEX.test(file.name)
+  ) {
+    return "Allowed file types: PDF, JPG, PNG, DOC, DOCX";
+  }
+
+  if (file.size <= 0) return "File is empty.";
+
+  if (file.size > MAX_REPORT_FILE_SIZE) return "File exceeds 10 MB.";
+
+  return null;
+}
+
+/** Validate date of test - real-time validation */
+export function validateDateOfTest(dateStr: string): string | null {
+  if (!dateStr) return "Please select a date of test.";
+
+  const selected = new Date(dateStr);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (isNaN(selected.getTime())) {
+    return "Invalid date format.";
+  }
+
+  if (selected > today) {
+    return "Date of test cannot be in the future.";
+  }
+
+  return null;
+}
+
+/** Validate facility name - real-time validation */
+export function validateFacilityName(name: string): string | null {
+  const trimmed = name.trim();
+  
+  if (!trimmed) return "Facility name is required.";
+  
+  if (trimmed.length < 2) {
+    return "Facility name must be at least 2 characters.";
+  }
+  
+  if (trimmed.length > 100) {
+    return "Facility name cannot exceed 100 characters.";
+  }
+  
+  return null;
+}
+
+/** Validate report type - real-time validation */
+export function validateReportType(type: string): string | null {
+  if (!type) return "Report type is required.";
+  return null;
+}
+
+/** Validate test source - real-time validation */
+export function validateTestSource(source: string): string | null {
+  if (!source) return "Please select where the test was done.";
+  return null;
+}
+
+/** Validate entire form and return errors object */
+export function validateReportForm(fields: ReportFormFields): ReportFormErrors {
+  const errors: ReportFormErrors = {};
+
+  const reportTypeError = validateReportType(fields.reportType);
+  if (reportTypeError) errors.reportType = reportTypeError;
+
+  const dateError = validateDateOfTest(fields.dateOfTest);
+  if (dateError) errors.dateOfTest = dateError;
+
+  const testSourceError = validateTestSource(fields.testSource);
+  if (testSourceError) errors.testSource = testSourceError;
+
+  const facilityError = validateFacilityName(fields.facilityName);
+  if (facilityError) errors.facilityName = facilityError;
+
+  if (!fields.isEditMode && !fields.file) {
+    errors.file = "Please upload a report file.";
+  }
+
+  if (fields.file) {
+    const fileError = validateReportFile(fields.file);
+    if (fileError) errors.file = fileError;
+  }
+
+  return errors;
+}
