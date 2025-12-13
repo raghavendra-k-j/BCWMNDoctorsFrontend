@@ -301,7 +301,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                 <AdminActionsGroup className="flex-1 justify-end">
                   <SearchInput
                     className="w-full max-w-sm"
-                    placeholder="Search by doctor name..."
+                    placeholder="Search by  VisitCategory ..."
                     onTextChanged={(text) => store.changeSearchQuery(text)}
                   />
                   <GenericFilterPopover

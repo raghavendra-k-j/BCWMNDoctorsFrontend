@@ -155,6 +155,18 @@ export default function PatientConsultationPage() {
                       variant="active" 
                       icon={Eye} 
                     />
+                    {store.selectedConsultation && (
+                      <div className="hidden md:flex items-center text-sm text-muted-foreground ml-6 gap-6">
+                        <span className="flex items-center gap-2">
+                          <span>Seen by:</span>
+                          <span className="font-medium text-foreground">{store.selectedConsultation.doctorName || '-'}</span>
+                        </span>
+                        <span className="flex items-center gap-2">
+                          <span>Visit Date:</span>
+                          <span className="font-medium text-foreground">{formatDate(new Date(store.selectedConsultation.visitDate))}</span>
+                        </span>
+                      </div>
+                    )}
                   </AdminTitleGroup>
                 </AdminPageHeaderBar>
 
@@ -538,19 +550,6 @@ function ConsultationDetailContent({ store }: { store: PatientConsultationStore 
                   <Pill className="w-4 h-4" />
                   Prescriptions
                 </button>
-                {/* <button
-                  type="button"
-                  onClick={() => setActiveTab('Nextappointment')}
-                  className={cn(
-                    "flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors",
-                    activeTab === 'Nextappointment'
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-                  )}
-                >
-                  <Calendar className="w-4 h-4" />
-                  Next Appointment
-                </button> */}
               </nav>
             </div>
 
@@ -559,7 +558,6 @@ function ConsultationDetailContent({ store }: { store: PatientConsultationStore 
               {activeTab === 'form' && <VisitFormView consultation={store.selectedConsultation} />}
               {activeTab === 'TestsScansSection' && <TestsScansView consultation={store.selectedConsultation} />}
               {activeTab === 'prescriptions' && <PrescriptionsView consultation={store.selectedConsultation} />}
-              {/* {activeTab === 'Nextappointment' && <FollowUpView consultation={store.selectedConsultation} />} */}
             </div>
           </div>
         );
@@ -597,25 +595,10 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
         <FormSectionHeader>
           <FormSectionTitle>Visit Information</FormSectionTitle>
         </FormSectionHeader>
-        <FormSectionContent className="grid grid-cols-1 lg:grid-cols-5 gap-4 p-4 lg:p-6">
-          <FormDataItem 
-            label="Visit Number" 
-            value={consultation.visitId} 
-            className="lg:col-span-1" 
-          />
+        <FormSectionContent className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Visit Category" 
             value={consultation.visitCategory} 
-            className="lg:col-span-1" 
-          />
-          <FormDataItem 
-            label="Seen By (Doctor)" 
-            value={consultation.doctorName || "-"} 
-            className="lg:col-span-1" 
-          />
-          <FormDataItem 
-            label="Visit Date" 
-            value={formatDate(new Date(consultation.visitDate))} 
             className="lg:col-span-1" 
           />
           <FormDataItem 
@@ -698,15 +681,6 @@ function TestsScansView({ consultation }: { consultation: ConsultationRecord }) 
   const testItems = hasInvestigations ? consultation.investigations.map(inv => inv.test) : [];
   const scanItems = hasInvestigations ? consultation.investigations.map(inv => inv.scans) : [];
 
-  if (!hasInvestigations) {
-    return (
-      <div className="text-center py-12">
-        <TestTube className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-        <p className="text-slate-500">No tests or scans prescribed for this visit</p>
-      </div>
-    );
-  }
-
   return (
     <FormCard className="divide-y divide-default">
       {/* Tests & Scans Section */}
@@ -733,17 +707,12 @@ function TestsScansView({ consultation }: { consultation: ConsultationRecord }) 
 
 // PrescriptionsView Component
 function PrescriptionsView({ consultation }: { consultation: ConsultationRecord }) {
-  if (!consultation.prescriptions || consultation.prescriptions.length === 0) {
-    return (
-      <div className="text-center py-12">
-        <Pill className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-        <p className="text-slate-500">No prescriptions for this visit</p>
-      </div>
-    );
-  }
+  const hasPrescriptions = consultation.prescriptions && consultation.prescriptions.length > 0;
 
   // Prepare data with index
-  const data = consultation.prescriptions.map((p, i) => ({ ...p, index: i }));
+  const data = hasPrescriptions 
+    ? consultation.prescriptions.map((p, i) => ({ ...p, index: i }))
+    : [];
   type PrescriptionWithIndex = typeof data[0];
 
   const columns: ColumnDef<PrescriptionWithIndex>[] = [
@@ -751,7 +720,6 @@ function PrescriptionsView({ consultation }: { consultation: ConsultationRecord 
       id: "index",
       headerRenderFn: () => "#",
       cellRenderFn: (row) => row.index + 1,
-      // width: { kind: "fixed", width: 50 }
     },
     {
       id: "medName",
@@ -798,10 +766,12 @@ function PrescriptionsView({ consultation }: { consultation: ConsultationRecord 
   ];
 
   return (
-    <FormCard >
+    <FormCard>
       <FormCardSection>
         <FormSectionHeader>
-          <FormSectionTitle>Prescriptions ({consultation.prescriptions.length})</FormSectionTitle>
+          <FormSectionTitle>
+            Prescriptions {hasPrescriptions && `(${consultation.prescriptions.length})`}
+          </FormSectionTitle>
         </FormSectionHeader>
         <FormSectionContent className="p-4">
           <AdminDataTableContainer>
@@ -815,64 +785,12 @@ function PrescriptionsView({ consultation }: { consultation: ConsultationRecord 
               getData={() => data}
               errorRenderFn={() => null}
               emptyRenderFn={() => (
-                <DataTableEmpty description="No prescriptions found." />
+                <DataTableEmpty description="No prescriptions for this visit" />
               )}
             />
           </AdminDataTableContainer>
         </FormSectionContent>
       </FormCardSection>
-    </FormCard>
-  );
-}
-
-// Follow-Up View Component
-function FollowUpView({ consultation }: { consultation: ConsultationRecord }) {
-  const hasFollowUp = consultation.followUpDate;
-
-  return (
-    <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
-      <div className="p-4">
-        <div className="w-full max-w-2xl">
-          <div className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-amber-200">
-            <div className="bg-gradient-to-r from-amber-100 to-amber-50 px-4 py-3 border-b border-amber-200">
-              <h3 className="text-sm font-bold text-amber-700 uppercase tracking-wide flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-              FOLLOW-UP
-              </h3>
-            </div>
-            
-            <div className="p-6">
-              {hasFollowUp ? (
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 p-4 bg-amber-50 rounded-lg border border-amber-200">
-                    <div className="p-3 bg-amber-100 rounded-full">
-                      <Calendar className="h-6 w-6 text-amber-600" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-amber-600 uppercase tracking-wide mb-1">
-                        Follow-up Scheduled
-                      </p>
-                      <p className="text-lg font-bold text-amber-900">
-                        {formatDate(new Date(consultation.followUpDate))}
-                      </p>
-                    </div>
-                  </div>
-
-                 
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <div className="p-4 bg-gray-100 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                    <Calendar className="h-8 w-8 text-gray-400" />
-                  </div>
-                  <p className="text-gray-500 font-medium">No follow-up appointment scheduled</p>
-                  <p className="text-sm text-gray-400 mt-1">Patient can schedule a follow-up if needed</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
     </FormCard>
   );
 }
