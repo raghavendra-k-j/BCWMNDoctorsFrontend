@@ -97,12 +97,12 @@ export class FacilityUnavailabilityStore {
         this.openUpsertDrawer(holidayId);
     }
 
-    onClickDelete(holidayId: number) {
-        this.openDeleteConfirmation(holidayId);
+    onClickDelete(transId: number) {
+        this.openDeleteConfirmation(transId);
     }
 
-    openDeleteConfirmation(holidayId: number) {
-        this.deletingHolidayId = holidayId;
+    openDeleteConfirmation(transId: number) {
+        this.deletingHolidayId = transId;
         this.isDeleteConfirmationOpen = true;
     }
 
@@ -111,14 +111,14 @@ export class FacilityUnavailabilityStore {
         this.deletingHolidayId = null;
     }
 
-    async deleteUnavailability(holidayId: number) {
+    async deleteUnavailability(transId: number) {
         try {
             runInAction(() => {
                 this.isDeleteInProgress = true;
             });
             
             // Call the actual delete API
-            const result = await deleteFacilityUnavailability(holidayId);
+            const result = await deleteFacilityUnavailability(transId);
             
             if (result.isError()) {
                 throw result.error;

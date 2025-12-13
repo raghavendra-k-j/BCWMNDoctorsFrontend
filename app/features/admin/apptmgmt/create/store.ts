@@ -56,15 +56,15 @@ export class CreateApptStore {
     // Initialize the steps
     steps: CreateApptStep[];
 
-    constructor(props: CreateApptStoreProps) {
-        this.navigate = props.navigate;
-        this.t = props.t;
+    constructor({ navigate, t }: CreateApptStoreProps) {
+        this.navigate = navigate;
+        this.t = t;
 
         // Initialize the steps
         this.steps = [
-            { id: CreateApptStepId.SLOT_AND_PATIENT, label: "Slot & Patient" },
-            { id: CreateApptStepId.CONSULTATION_DETAILS, label: "Consulation Details" },
-            { id: CreateApptStepId.REVIEW_AND_CONFIRM, label: "Review" },
+            { id: CreateApptStepId.SLOT_AND_PATIENT, label: this.t('create.steps.slot') },
+            { id: CreateApptStepId.CONSULTATION_DETAILS, label: this.t('create.steps.consultation') },
+            { id: CreateApptStepId.REVIEW_AND_CONFIRM, label: this.t('create.steps.review') },
         ];
 
         // Initialize sub-stores

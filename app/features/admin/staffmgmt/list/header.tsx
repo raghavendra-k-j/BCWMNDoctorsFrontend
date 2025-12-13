@@ -29,7 +29,6 @@ export function FilterByRolePopover() {
                 store.changeRoleFilters(new Set(Array.from(keys).map(k => Number(k))));
             }}
             keyExtractor={(r) => r.roleId}
-            keyExtractor={(r) => r.roleId}
             itemRenderer={(role, isSelected, toggle) => (
                 <MultipleSelectListItem
                     label={role.name}

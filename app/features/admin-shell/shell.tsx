@@ -1,12 +1,10 @@
 /* 
 A wrapper for the admin portal
 */
-
-
 import { facilityConfig } from "@/core/config/facility-config";
 import { Navigate } from "react-router";
 import { useSessionStore } from "../session/context";
-import { adminLoginRoute } from "../shared/routes/admin-auth-routes";
+import { adminLoginRoute } from "../shared/routes/auth-routes";
 import { AdminLayout } from "./layout/layout";
 
 export const clientLoader = async () => {

@@ -1,9 +1,13 @@
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
 import { required } from "@/core/validation/common";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
-import { getApptTypes, getClinicalCategories } from "@/domain/common/services/shared-medical-data-service";
-import { buildConsultationSymptomsValidator } from "@/domain/validation/appointment-validations";
+import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
+import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
+import { getDoctorFeeByApptType } from "@/domain/usermgmt/services/doctor-consultation-fee-service";
+import { buildConsultationReasonValidator, buildConsultationSymptomsValidator, buildFeeAmountValidator } from "@/domain/validation/appointment-validations";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -26,13 +30,15 @@ export const useConsultationDetailsStore = () => {
 //region Store
 export class ConsultationDetailsStore {
 
-
+    //#region Properties
     parentStore: CreateApptStore;
 
     // Initial Data
     apptTypes: ApptType[] = [];
     clinicalCategories: ClinicalCategory[] = [];
+    feeInfo: DoctorConsultationFee | null = null;
     initDataState: DataState<undefined> = DataState.init();
+    feeLoadingState: DataState<undefined> = DataState.init();
 
     // Form Fields
     form = new FieldsController();
@@ -41,36 +47,47 @@ export class ConsultationDetailsStore {
     reason!: FieldState<string>;
     symptoms!: FieldState<string>;
     fee!: FieldState<string>;
+    //#endregion
 
+    //#region Constructor
     constructor({ parentStore }: { parentStore: CreateApptStore }) {
         this.parentStore = parentStore;
         makeObservable(this, {
             initDataState: observable.ref,
+            feeInfo: observable.ref,
+            feeLoadingState: observable.ref,
         });
 
         // Initialize form fields
         this.apptType = this.form.field<ApptType | null>("apptType", null, {
-            validator: required("Consultation type is required"),
+            validator: required(this.t('consultation.validation.type')),
         });
         this.clinicalCategory = this.form.field<ClinicalCategory | null>("clinicalCategory", null, {
-            validator: required("Clinical category is required"),
+            validator: required(this.t('consultation.validation.category')),
         });
         this.reason = this.form.field<string>("reason", '', {
-            validator: required("Reason is required"),
+            validator: buildConsultationReasonValidator(),
         });
         this.symptoms = this.form.field<string>("symptoms", '', {
             validator: buildConsultationSymptomsValidator({ required: false }),
         });
         this.fee = this.form.field<string>("fee", '', {
-            validator: (value: string) => {
-                if (!value || value.trim() === '') return null;
-                const num = parseFloat(value);
-                if (isNaN(num)) return "Fee must be a valid number";
-                if (num < 0) return "Fee cannot be negative";
-                return null;
-            },
+            validator: buildFeeAmountValidator({
+                required: true,
+            }),
         });
     }
+    //#endregion
+
+    //#region Common Getters
+    get t() {
+        return this.parentStore.t;
+    }
+
+    get selectedDoctorId(): string {
+        return this.parentStore.slotSelectionStore.selectedSlot!.doctor!.doctorId;
+    }
+    //#endregion
 
     //region Loading Initial Data
     async loadInitData() {
@@ -78,15 +95,18 @@ export class ConsultationDetailsStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            const apptTypes = (await getApptTypes()).getOrThrow();
-            const clinicalCategories = (await getClinicalCategories()).getOrThrow();
-            this.apptTypes = apptTypes;
-            this.clinicalCategories = clinicalCategories;
+            const [apptTypesResult, clinicalCategoriesResult] = await Promise.all([
+                getApptTypes(),
+                getClinicalCategories(),
+            ]);
+            this.apptTypes = apptTypesResult.getOrThrow();
+            this.clinicalCategories = clinicalCategoriesResult.getOrThrow();
             runInAction(() => {
                 this.initDataState = DataState.data(undefined);
             });
         }
         catch (error) {
+            logger.error("loadInitData: ", error);
             const appError = AppError.fromAny(error);
             runInAction(() => {
                 this.initDataState = DataState.error(appError);
@@ -95,8 +115,50 @@ export class ConsultationDetailsStore {
     }
     //endregion
 
+    //region Fee Management
+    updateFeeInfo(feeInfo: DoctorConsultationFee | null) {
+        runInAction(() => {
+            this.feeInfo = feeInfo;
+        });
+    }
 
+    //#region Load Fee Info
+    async loadFeeInfo() {
+        try {
+            runInAction(() => {
+                this.feeLoadingState = DataState.loading();
+            });
+            let feeInfo = (await getDoctorFeeByApptType({
+                doctorId: this.selectedDoctorId,
+                apptTypeId: this.apptType.value!.apptTypeId,
+            })).getOrThrow();
+            runInAction(() => {
+                this.feeInfo = feeInfo;
+                this.feeLoadingState = DataState.data(undefined);
+                // Set the default fee amount from the loaded doctor consultation fee
+                if (feeInfo) {
+                    this.fee.set(feeInfo.feeAmount.toString());
+                }
+            });
+        }
+        catch (error) {
+            logger.debug("loadFeeInfoForApptType: ", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.feeLoadingState = DataState.error(appError);
+            });
+        }
+    }
 
+    onApptTypeChange(apptType: ApptType | null) {
+        if (apptType) {
+            this.loadFeeInfo();
+        }
+        else {
+            this.updateFeeInfo(null);
+        }
+    }
+    //endregion
 
     //region Navigation
     gotoReview() {

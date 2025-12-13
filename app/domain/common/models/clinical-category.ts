@@ -1,25 +1,12 @@
-import type { JsonObject } from "@/core/types/json";
+import { z } from "zod";
 
-export class ClinicalCategory {
-  public readonly clinicalCategoryId: string;
-  public readonly type: string;
-  public readonly name: string;
+export const ClinicalCategorySchema = z.object({
+  clinicalCategoryId: z.string(),
+  name: z.string(),
+});
 
-  // Derived properties for UI compatibility
-  public get value(): string { return this.clinicalCategoryId; }
-  public get label(): string { return this.name; }
+export type ClinicalCategory = z.infer<typeof ClinicalCategorySchema>;
 
-  constructor({ clinicalCategoryId, type, name }: { clinicalCategoryId: string; type: string; name: string }) {
-    this.clinicalCategoryId = clinicalCategoryId;
-    this.type = type;
-    this.name = name;
-  }
-
-  static fromJson(json: JsonObject): ClinicalCategory {
-    return new ClinicalCategory({
-      clinicalCategoryId: json.clinicalCategoryId,
-      type: json.type,
-      name: json.name,
-    });
-  }
+export function parseClinicalCategory(json: unknown): ClinicalCategory {
+  return ClinicalCategorySchema.parse(json);
 }

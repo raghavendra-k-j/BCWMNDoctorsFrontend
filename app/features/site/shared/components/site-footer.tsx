@@ -3,8 +3,8 @@ import { facilityConfig } from "@/core/config/facility-config";
 import { SECTION_ID_DOCTORS, SECTION_ID_SERVICES } from "../../home/const";
 import { useSiteStore } from "@/features/site-shell/context";
 import { useTranslation } from "react-i18next";
-import { patientLoginRoute } from "@/features/shared/routes/patient-auth-routes";
-import { adminLoginRoute } from "@/features/shared/routes/admin-auth-routes";
+import { patientLoginRoute } from "@/features/shared/routes/auth-routes";
+import { adminLoginRoute } from "@/features/shared/routes/auth-routes";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
 
 function FooterBackground() {

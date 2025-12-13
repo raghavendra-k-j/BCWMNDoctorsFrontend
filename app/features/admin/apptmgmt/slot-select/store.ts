@@ -104,13 +104,13 @@ export class SlotSelectStore {
         const picked = date ? toUTCDate(date) : today;
 
         if (picked < today) {
-            toast.error("Appointment date cannot be in the past. Please select today or a future date.");
+            toast.error(this.t('slot.errors.past'));
             return;
         }
 
         const maxDate = this.maxFutureDate;
         if (picked > maxDate) {
-            toast.error(`Appointment date cannot be after ${formatDate(maxDate)}. Please select an available date.`);
+            toast.error(this.t('slot.errors.future', { maxDate: formatDate(maxDate) }));
             return;
         }
 

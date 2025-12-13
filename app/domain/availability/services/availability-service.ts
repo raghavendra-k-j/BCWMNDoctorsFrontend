@@ -76,10 +76,16 @@ export async function upsertFacilityUnavailability(
 }
 
 export async function deleteFacilityUnavailability(
-    holidayId: number
+    transId: number
 ): Promise<ResEither<AppError, void>> {
     try {
-        await api.client.post(`/dev/api/facilityholiday/${holidayId}/cancel`);
+        const facilityId = facilityConfig.facilityId;
+        const branchId = facilityConfig.branchId;
+
+        await api.client.post(
+            `/dev/api/facilityholiday/${facilityId}/${branchId}/${transId}/cancel`
+        );
+
         return ResEither.data(undefined);
     }
     catch (error) {
@@ -87,6 +93,7 @@ export async function deleteFacilityUnavailability(
         return ResEither.error(apiError);
     }
 }
+
 
 // User Availability Services
 export async function queryAvailability(req: QueryAvailabilityReq): Promise<ResEither<AppError, QueryAvailabilityRes>> {

@@ -3,7 +3,7 @@ import { cn } from "@/ui/utils/cn";
 import React from "react";
 
 interface ConsultationDetailsPanelProps {
-    specialty: string;
+    clinicalCategory: string;
     reason: string;
     symptoms: string | null;
     appointmentType?: string;
@@ -11,7 +11,7 @@ interface ConsultationDetailsPanelProps {
     className?: string;
 }
 
-export function ConsultationDetailsPanel({ specialty, reason, symptoms, appointmentType, fee, className }: ConsultationDetailsPanelProps) {
+export function ConsultationDetailsPanel({ clinicalCategory, reason, symptoms, appointmentType, fee, className }: ConsultationDetailsPanelProps) {
     return (
         <DetailPanelCard className={cn(className)}>
             <DetailPanelHeader>
@@ -19,8 +19,8 @@ export function ConsultationDetailsPanel({ specialty, reason, symptoms, appointm
             </DetailPanelHeader>
             <DetailPanelContent>
                 <ConsultationDetailItem
-                    label="Specialty"
-                    value={specialty}
+                    label="Clinical Category"
+                    value={clinicalCategory}
                 />
                 <ConsultationDetailItem
                     label="Reason"

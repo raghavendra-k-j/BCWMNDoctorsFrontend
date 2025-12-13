@@ -4,6 +4,7 @@ import { logger } from "@/core/utils/logger";
 import type { LoginReq } from "@/domain/auth/models/login-models";
 import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { buildIdentifierValidator, buildLoginPasswordValidator } from "@/domain/validation/auth-validators";
+import { UserType } from "@/domain/common/models/user-type";
 import { getForgotPasswordPath, navigateToAdminHome } from "@/features/shared/utils/auth-nav-util";
 import { authCommonsNamespace, commonNamespace } from "@/i18n/namespaces";
 import { toast } from "@/ui/components/toast";
@@ -106,10 +107,9 @@ export class StaffLoginStore {
             const req: LoginReq = {
                 identifier: this.identifierField.value,
                 password: this.passwordField.value,
-                facilityId: facilityConfig.facilityId,
-                branchId: facilityConfig.branchId
+                facilityId: String(facilityConfig.facilityId),
             };
-            const result = (await login(req)).getOrThrow();
+            const result = (await login({ userType: UserType.STAFF, req })).getOrThrow();
             this.sessionStore.updateSession({
                 currentUser: result.currentUser,
                 authToken: result.authToken

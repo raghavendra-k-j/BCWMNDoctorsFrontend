@@ -1,9 +1,11 @@
 import { formatFullName } from "@/core/utils/name";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
+import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Separator } from "@/ui/components/separator";
 import { Observer } from "mobx-react-lite";
+import { useTranslation } from "react-i18next";
 import { AppointmentSlotInfoCompact } from "../components/appointment-slot-info-compact";
 import { ConsultationDetailsPanel } from "../components/consultation-details-panel";
 import { CreateApptFooter } from "../components/create-appt-components";
@@ -13,6 +15,7 @@ import { useCreateApptStore } from "../create/store";
 import { ReviewContext, useReviewStore } from "./store";
 
 export function ConfirmCreateApptView() {
+    const { t } = useTranslation([apptMgmtNamespace]);
     const parentStore = useCreateApptStore();
     const store = parentStore.confirmationStore;
     const consulatonDetailsStore = parentStore.consultationDetailsStore;
@@ -31,10 +34,10 @@ export function ConfirmCreateApptView() {
                     {/* Right Side - Consultation Details with Payment Info */}
                     <div className="col-span-12 lg:col-span-6">
                         <ConsultationDetailsPanel
-                            specialty={consulatonDetailsStore.clinicalCategory.value!.label}
+                            clinicalCategory={consulatonDetailsStore.clinicalCategory.value!.name}
                             reason={consulatonDetailsStore.reason.value}
                             symptoms={consulatonDetailsStore.symptoms.value}
-                            appointmentType={consulatonDetailsStore.apptType.value?.label}
+                            appointmentType={consulatonDetailsStore.apptType.value?.name}
                             fee={consulatonDetailsStore.fee.value}
                         />
                     </div>
@@ -48,12 +51,12 @@ export function ConfirmCreateApptView() {
                         variant="outline"
                         onClick={() => store.gotoConsulationDetails()}
                     >
-                        Back
+                        {t('review.actions.back')}
                     </Button>
                     <Button
                         loading={store.createState.isLoading}
                         onClick={() => store.createAppointment()}>
-                        Create Appointment
+                        {t('review.actions.create')}
                     </Button>
                 </CreateApptFooter>)}
             </Observer>
@@ -66,6 +69,7 @@ export function ConfirmCreateApptView() {
 
 
 function AppointmentDetailsCard() {
+    const { t } = useTranslation([apptMgmtNamespace]);
     const store = useReviewStore();
     const parentStore = store.parentStore;
     const appointmentDate = parentStore.appointmentDate;
@@ -78,7 +82,7 @@ function AppointmentDetailsCard() {
 
             {/* Header */}
             <DetailPanelHeader>
-                <DetailPanelTitle>Appointment Details</DetailPanelTitle>
+                <DetailPanelTitle>{t('review.title')}</DetailPanelTitle>
             </DetailPanelHeader>
 
 
@@ -114,26 +118,3 @@ function AppointmentDetailsCard() {
         </DetailPanelCard>
     );
 }
-
-/* 
-import { cn } from "@/ui/utils/cn";
-import React from "react";
-
-interface PaymentInfoItemProps {
-    label: React.ReactNode;
-    value?: React.ReactNode;
-    labelClassName?: string;
-    valueClassName?: string;
-    containerClassName?: string;
-}
-
-export function PaymentInfoItem({ label, value, labelClassName = "text-sm", valueClassName = "text-sm font-semibold", containerClassName }: PaymentInfoItemProps) {
-    return (
-        <div className={cn("flex items-center justify-between py-2 px-4", containerClassName)}>
-            <div className={cn(labelClassName)}>{label}</div>
-            <div className={cn(valueClassName)}>{value || "-"}</div>
-        </div>
-    );
-}
-*/
-

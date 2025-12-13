@@ -40,6 +40,7 @@ export default function AddNotificationUseCase({
   const [errors, setErrors] = useState<{ label?: string; mediums?: string }>({});
   const [isLoading, setIsLoading] = useState(false);
   const [notifCode, setNotifCode] = useState<string>("");
+  const [id, setId] = useState<string>(""); // ✅ ADDED: State to store id
 
   // Load data when in edit mode
   useEffect(() => {
@@ -53,6 +54,7 @@ export default function AddNotificationUseCase({
             setLabel(result.label);
             setDescription(result.description);
             setNotifCode(result.notifCode || "");
+            setId(result.id || ""); // ✅ FIXED: Now storing id from loaded data
             
             const mediums = new Set<NotificationMediumType>();
             if (result.email) mediums.add("email");
@@ -122,6 +124,7 @@ export default function AddNotificationUseCase({
       whatsapp: selectedMediums.has("whatsapp"),
       inAppPush: selectedMediums.has("inAppPush"),
       notifCode: notifCode,
+      id: id, // ✅ FIXED: Now passing id to update function
     };
 
     if (isEditMode && notifCode) {

@@ -44,8 +44,8 @@ import { useSessionStore } from "@/features/session/context";
 export default function PatientConsultationPage() {
   const sessionStore = useSessionStore();
   // Ensure patientId is a number as expected by the service
-  // const patientId = Number(sessionStore.patientUser.id);
-  const patientId = 1001202512111;
+  const patientId = Number(sessionStore.patientUser.id);
+ 
 
   
   const storeRef = useRef<PatientConsultationStore | null>(null);

@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { formatPhone } from "@/core/utils/phone-fmt";
 import { Avatar } from "@/ui/components/avatar";
+import { apptMgmtOldNamespace } from "@/i18n/namespaces";
 
 interface PatientInfoItemViewProps {
     patientId: string;
@@ -11,6 +13,8 @@ interface PatientInfoItemViewProps {
 }
 
 export function PatientInfoItemView({ patientId, name, phone, email, profilePicUrl, trailing }: PatientInfoItemViewProps) {
+    const { t } = useTranslation(apptMgmtOldNamespace);
+
     return (
         <div className="flex items-start gap-4 px-4 py-3">
             <Avatar
@@ -22,6 +26,9 @@ export function PatientInfoItemView({ patientId, name, phone, email, profilePicU
                 className="rounded-lg"
             />
             <div className="flex-1">
+                <div className="text-xs text-secondary uppercase tracking-wide mb-0.5">
+                    {t("labels.patient")}
+                </div>
                 <div className="font-medium text-base-m">{name}</div>
                 <div className="space-x-1 text-secondary text-sm">
                     {phone && <span>{formatPhone(phone)}</span>}

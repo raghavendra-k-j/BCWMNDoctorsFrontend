@@ -1,6 +1,6 @@
 import { makeObservable } from "mobx";
 
-export class AdminStore {
+export class PatientStore {
 
     constructor() {
         makeObservable(this, {});

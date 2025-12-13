@@ -2,22 +2,19 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { required } from "@/core/validation/common";
 import { max, min } from "@/core/validation/string";
 import { composeRules } from "@/core/validation/validator";
-import { ApptDetails } from "@/domain/appt/models/appt-details";
-import type { ApptCancelMetaData, CancellationReq } from "@/domain/appt/models/appt-upsert-models";
-import { cancelAppointment, getApptDetails, getCancellationMetadata } from "@/domain/appt/services/apptmgmt-service";
+import { cancelAppointment } from "@/domain/appt/services/apptmgmt-service";
 import { CANCEL_REASON_MAX_LENGTH, CANCEL_REASON_MIN_LENGTH } from "@/domain/common/const/consulation-const";
 import { Button } from "@/ui/components/button";
 import { ActionDialog, ActionDialogBody, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
-import { TextField } from "@/ui/components/text-field";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { toast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
-import { InputValue } from '@/ui/utils/input-value';
 import { runInAction } from "mobx";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 // Types
 export type CancelDialogProps = {
@@ -47,13 +44,9 @@ class CancelDialogStore {
     successMessage: ReactNode;
 
     readonly form = new FieldsController();
-    reason!: FieldState<string>;
-    refundAmount: InputValue<string> = new InputValue<string>("");
-    initState: DataState<void> = DataState.init();
+    reason: FieldState<string>;
+    refundAmount: FieldState<string>;
     submitState: DataState<void> = DataState.init();
-
-    _appointmentDetails: ApptDetails | null = null;
-    _metadata: ApptCancelMetaData | null = null;
 
     constructor(props: CancelDialogProps) {
         this.appointmentId = props.appointmentId.toString();
@@ -65,47 +58,16 @@ class CancelDialogStore {
         this.reason = this.form.field<string>('reason', '', {
             validator: buildCancelReasonValidator(),
         });
-        this.refundAmount.validator = (value) => {
-            // Basic numeric validation if present
-            if (!value || value.trim() === '') return null;
-            const amount = parseFloat(value);
-            if (isNaN(amount)) return 'Must be a number';
-            return null;
-        };
-    }
 
-    get appointmentDetails(): ApptDetails {
-        return this._appointmentDetails!;
-    }
-
-    get metadata(): ApptCancelMetaData {
-        return this._metadata!;
-    }
-
-    async loadInitData(): Promise<void> {
-        try {
-            runInAction(() => {
-                this.initState = DataState.loading();
-            });
-            const detailsRes = (await getApptDetails(this.appointmentId)).getOrThrow();
-            const metaRes = (await getCancellationMetadata(this.appointmentId)).getOrThrow();
-            this._appointmentDetails = detailsRes;
-            this._metadata = metaRes;
-            runInAction(() => {
-                this.initState = DataState.data(undefined);
-            });
-            this.populateInitData();
-        }
-        catch (error) {
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.initState = DataState.error(appError);
-            });
-        }
-    }
-
-    populateInitData() {
-        this.refundAmount.value = this.metadata.defaultRefundAmount?.toString() ?? '';
+        this.refundAmount = this.form.field<string>('refundAmount', '', {
+            validator: (value) => {
+                if (!value || value.trim() === '') return null;
+                const amount = parseFloat(value);
+                if (isNaN(amount)) return 'Must be a valid number';
+                if (amount < 0) return 'Amount cannot be negative';
+                return null;
+            },
+        });
     }
 
     validateForm(): boolean {
@@ -114,38 +76,36 @@ class CancelDialogStore {
             toast.error('Please fix the errors in the form.');
             return false;
         }
-        // Additional refund validations for confirmed appts
-        if (this.appointmentDetails.status?.isConfirmed) {
-            if (!this.metadata.canEditRefundAmount && this.refundAmount.value !== this.metadata.defaultRefundAmount.toString()) {
-                toast.error('Refund amount cannot be edited for this appointment.');
-                return false;
-            }
-            const amount = parseFloat(this.refundAmount.value || '0');
-            if (isNaN(amount) || amount < this.metadata.minRefundAmount || amount > this.metadata.maxRefundAmount) {
-                toast.error(`Refund should be between ${this.metadata.minRefundAmount} and ${this.metadata.maxRefundAmount}.`);
-                return false;
-            }
-        }
         return true;
     }
 
     async submitForm(): Promise<void> {
         if (!this.validateForm()) return;
+
         try {
-            runInAction(() => { this.submitState = DataState.loading(); });
-            const req: CancellationReq = {
+            runInAction(() => {
+                this.submitState = DataState.loading();
+            });
+
+            const result = await cancelAppointment(this.appointmentId, {
                 reason: this.reason.value,
-                amount: parseFloat(this.refundAmount.value || '0'),
-                appointmentId: this.appointmentId,
-            } as CancellationReq;
-            const res = (await cancelAppointment(req)).getOrThrow();
-            runInAction(() => { this.submitState = DataState.data(undefined); });
+            });
+
+            result.getOrThrow();
+
+            runInAction(() => {
+                this.submitState = DataState.data(undefined);
+            });
+
             toast.success(this.successMessage);
             this.onAppointmentCancelled();
         }
         catch (error) {
             const appError = toAppError(error);
-            runInAction(() => { this.submitState = DataState.error(appError); });
+            runInAction(() => {
+                this.submitState = DataState.error(appError);
+            });
+            toast.error(appError.message);
         }
     }
 }
@@ -157,11 +117,6 @@ export function CancelDialog(props: CancelDialogProps) {
         storeRef.current = new CancelDialogStore(props);
     }
     const store = storeRef.current;
-    useEffect(() => {
-        if (store.initState.isInit) {
-            void store.loadInitData();
-        }
-    }, [store]);
 
     return (
         <ActionDialog open={props.isOpen()} onOpenChange={(isOpen) => !isOpen && props.onClose()}>
@@ -171,40 +126,38 @@ export function CancelDialog(props: CancelDialogProps) {
                 </ActionDialogHeader>
                 <ActionDialogBody className="p-6">
                     <Observer>
-                        {() => {
-                            if (store.initState.isLoading) {
-                                return (<div>Loading...</div>);
-                            }
-                            if (store.initState.isError) {
-                                return (<div className="text-red-600">{store.initState.error?.message}</div>);
-                            }
-                            // Loaded
-                            return (<div className="space-y-4">
+                        {() => (
+                            <div className="space-y-4">
                                 <TextareaFormField
                                     rows={3}
                                     id="input-cancel-reason"
                                     label="Reason for cancellation"
                                     placeholder="Enter reason..."
                                     field={store.reason}
+                                    required
                                 />
-                                {store.appointmentDetails.status.isConfirmed && (
-                                    <TextField
-                                        id="input-refund-amount"
-                                        label="Refund Amount (INR)"
-                                        placeholder="Enter refund amount"
-                                        field={store.refundAmount}
-                                        type="number"
-                                        disabled={!store.metadata.canEditRefundAmount}
-                                    />
-                                )}
-                            </div>);
-                        }}
+                                <TextFormField
+                                    id="input-refund-amount"
+                                    label="Refund Amount"
+                                    placeholder="Enter refund amount"
+                                    field={store.refundAmount}
+                                    type="number"
+                                />
+                            </div>
+                        )}
                     </Observer>
                 </ActionDialogBody>
                 <ActionDialogFooter>
-                    <Button onClick={() => props.onClose()} variant="outline">Cancel</Button>
                     <Observer>
-                        {() => (<Button loading={store.submitState.isLoading} onClick={() => store.submitForm()} variant="destructive">Confirm Cancellation</Button>)}
+                        {() => (
+                            <Button
+                                onClick={() => store.submitForm()}
+                                variant="destructive"
+                                loading={store.submitState.isLoading}
+                            >
+                                Cancel Appointment
+                            </Button>
+                        )}
                     </Observer>
                 </ActionDialogFooter>
             </ActionDialogContent>

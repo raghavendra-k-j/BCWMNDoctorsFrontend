@@ -1,18 +1,16 @@
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
+import { getApptTypesEndpoint, getClinicalCategoriesEndpoint } from "@/features/shared/endpoints/master-data";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { ApptType } from "../models/appt-type";
-import { ClinicalCategory } from "../models/clinical-category";
-
-const getClinicalCategoriesEndpoint = 'dev/api/v2/appointments/clinical-categories';
-const getAppointmentTypesEndpoint = 'dev/api/v2/appointments/appointment-types';
+import { parseApptType, type ApptType } from "../models/appt-type";
+import { parseClinicalCategory, type ClinicalCategory } from "../models/clinical-category";
 
 export async function getClinicalCategories(): Promise<ResEither<AppError, ClinicalCategory[]>> {
     try {
         const response = await api.client.get(getClinicalCategoriesEndpoint);
-        const categories = (response.data as any[]).map(ClinicalCategory.fromJson);
+        const categories = (response.data).map(parseClinicalCategory);
         return ResEither.data(categories);
     }
     catch (error) {
@@ -24,8 +22,8 @@ export async function getClinicalCategories(): Promise<ResEither<AppError, Clini
 
 export async function getApptTypes(): Promise<ResEither<AppError, ApptType[]>> {
     try {
-        const response = await api.client.get(getAppointmentTypesEndpoint);
-        const types = (response.data as any[]).map(ApptType.fromJson);
+        const response = await api.client.get(getApptTypesEndpoint);
+        const types = (response.data).map(parseApptType);
         return ResEither.data(types);
     }
     catch (error) {

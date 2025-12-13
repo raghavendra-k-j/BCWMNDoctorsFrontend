@@ -1,13 +1,13 @@
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { useAllApptsListStore } from "@/features/admin/apptmgmt/all-appts/store";
-import { apptMgmtNamespace } from "@/i18n/namespaces";
+import { apptMgmtOldNamespace } from "@/i18n/namespaces";
 import { MultipleSelectList, MultipleSelectListItem } from "@/ui/components/select-list";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { FilterButton } from "../../../shared/components/button/filter-button";
 
 export function FilterByPaymentStatusPopover() {
-    const { t } = useTranslation([apptMgmtNamespace]);
+    const { t } = useTranslation([apptMgmtOldNamespace]);
     const store = useAllApptsListStore();
     return (
         <Observer>
