@@ -679,7 +679,7 @@ export class ConsultationFormStore {
   
   private populateForm(consultation: ConsultationRecord) {
     this.visitNumber.set(consultation.visitId?.toString() || "");
-    this.visitType.set(consultation.visitCategory || "string");
+    this.visitType.set(consultation.visitCategory || "");
     this.seenBy.set(consultation.doctorName || "");
     this.chiefComplaints.set(consultation.complaints || "");
     this.symptoms.set(consultation.symptoms || "");
@@ -879,7 +879,7 @@ private async addConsultationRecord(): Promise<boolean> {
     visitHistoryId: 0,
     visitId: Number(this.visitNumber.value) || 0,
     appointmentId: this.currentAppointmentId || null,
-    visitCategory: this.visitType.value || "string",
+    visitCategory: this.visitType.value || "",
     patientId: this.currentPatientId || 0,
     doctorId: 0,
     visitDate: new Date().toISOString(),
@@ -997,7 +997,7 @@ private async updateConsultationRecord(): Promise<boolean> {
     visitHistoryId: originalConsultation.visitHistoryId,
     visitId: originalConsultation.visitId,
     appointmentId: originalConsultation.appointmentId,
-    visitCategory: this.visitType.value || "string",
+    visitCategory: this.visitType.value || "",
     patientId: this.currentPatientId || 0,
     doctorId: originalConsultation.doctorId,
     visitDate: originalConsultation.visitDate,
