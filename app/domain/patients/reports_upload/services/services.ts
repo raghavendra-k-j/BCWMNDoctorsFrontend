@@ -50,7 +50,6 @@ export async function uploadFileToServer(
   file: File
 ): Promise<ResEither<AppError, FileUploadResponse>> {
   try {
-    //const Id = facilityConfig.branchId;
     const formData = new FormData();
     formData.append("file", file);
     
@@ -109,7 +108,6 @@ export async function createPatientReports(
   }
 }
 
-
 /**
  * Update existing patient uploaded report
  */
@@ -159,9 +157,9 @@ export async function uploadReportComplete(
     testSource: string;
     description?: string;
     branchId: number;
+    patientId: string; // Changed from optional to required
     visitId?: number;
     doctorId?: number;
-    patientId?: number;
     reportId?: number; // If present, we're editing
     existingReportUrl?: string; // Keep existing URL if no new file
   }
@@ -185,7 +183,7 @@ export async function uploadReportComplete(
         patientUploadedReportId: reportData.reportId,
         appointmentId: parseInt(reportData.appointmentId),
         branchId: reportData.branchId,
-        patientId: reportData.patientId,
+        patientId: parseInt(reportData.patientId), // Added patientId parsing
         visitId: reportData.visitId,
         doctorId: reportData.doctorId,
         visitType: "string",
@@ -212,9 +210,11 @@ export async function uploadReportComplete(
         reportType: reportData.reportType,
         reportUrl: reportUrl,
         reportDoneAt: new Date(reportData.dateOfTest).toISOString(),
+        //reportDoneAt: reportData.dateOfTest, // send YYYY-MM-DD as-is
         reportDoneLocation: reportData.testSource,
         reportDoneFacilityName: reportData.facilityName,
         description: reportData.description || "",
+        patientId: parseInt(reportData.patientId), // Added patientId parsing
       };
 
       const createRes = await createPatientReports([dto]);
@@ -228,6 +228,7 @@ export async function uploadReportComplete(
     return ResEither.error(appError);
   }
 }
+
 export async function deletePatientUploadedReport(
   id: number
 ): Promise<ResEither<AppError, any>> {

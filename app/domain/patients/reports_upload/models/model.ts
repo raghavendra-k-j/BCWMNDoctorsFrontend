@@ -18,18 +18,17 @@ export const PatientUploadedReportResponseSchema = z.object({
   visitId: z.number().nullable(),
   doctorId: z.number().nullable(),
   visitType: z.string().nullable(),
-  reportType: z.string().nullable(),       // Nullable now
-  reportUrl: z.string().nullable(),        // Nullable now
+  reportType: z.string().nullable(),
+  reportUrl: z.string().nullable(),
   reportDoneAt: z.string()
     .nullable()
-    .transform((val) => (val ? new Date(val) : null)), // Nullable date
+    .transform((val) => (val ? new Date(val) : null)),
   reportDoneLocation: z.string(),
-  //reportDoneFacilityName: z.string(),
-  facilityName: z.string(),  // Renamed field
+  facilityName: z.string(),
   reviewedAt: z.string()
     .nullable()
     .transform((val) => (val ? new Date(val) : null)),
-  description: z.string().nullable(),      // Nullable now
+  description: z.string().nullable(),
   doctorComments: z.string().nullable(),
   tableName: z.string(),
 });
@@ -62,6 +61,7 @@ export const PatientUploadedReportDTOSchema = z.object({
   reviewedAt: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
   branchId: z.number(),
+  patientId: z.number().optional(), // Added patientId
 });
 export type PatientUploadedReportDTO = z.infer<
   typeof PatientUploadedReportDTOSchema

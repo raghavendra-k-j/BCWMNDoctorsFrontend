@@ -23,6 +23,7 @@ import { UploadFileModal } from "./uploadfilemodal";
 import { fetchPatientReportsByAppointment } from "@/domain/patients/reports_upload/services/services";
 import { logger } from "@/core/utils/logger";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
+import { useSessionStore } from "@/features/session/context";
 
 function PageTitleItem({
   className,
@@ -50,6 +51,8 @@ function PageTitleItem({
 const UploadFilePageInner: React.FC = observer(() => {
   const store = React.useContext(UploadFileContext)!;
   const { id } = useParams<{ id: string }>();
+  const sessionStore = useSessionStore()
+  const patientId = sessionStore.patientUser.id.toString()
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -374,13 +377,14 @@ const UploadFilePageInner: React.FC = observer(() => {
           )}
         </Card>
       </div>
-
+    
       {/* Modal - CHANGED: Pass appointmentId prop */}
       <UploadFileModal
         isOpen={isModalOpen}
         onOpenChange={setIsModalOpen}
         onSave={handleReportSaved}
         appointmentId={id!}
+        patientId={patientId}
       />
 
       {/* Delete Confirmation Dialog */}
@@ -399,6 +403,8 @@ const UploadFilePage: React.FC = () => {
   const storeRef = React.useRef<UploadFileStore | null>(null);
   if (!storeRef.current) storeRef.current = new UploadFileStore();
   const params = useParams<{ id: string }>();
+  const sessionStore = useSessionStore()
+  const patientId = sessionStore.patientUser.id.toString()
   const appointmentId = params.id;
   logger.info(`UploadFilePage rendered for appointmentId: ${appointmentId}`);
 
