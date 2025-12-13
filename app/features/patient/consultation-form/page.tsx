@@ -634,12 +634,12 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
         <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Chief Complaints" 
-            value={renderList(consultation.complaints) || "No complaints recorded"} 
+            value={renderList(consultation.complaints) || "-"} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Symptoms" 
-            value={renderList(consultation.symptoms) || "No symptoms recorded"} 
+            value={renderList(consultation.symptoms) || "-"} 
             className="lg:col-span-6" 
           />
         </FormSectionContent>
@@ -653,17 +653,17 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
         <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Diagnosis" 
-            value={renderList(consultation.diagnosis) || "No diagnosis recorded"} 
+            value={renderList(consultation.diagnosis) || "-"} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Risks" 
-            value={renderList(consultation.risks) || "No risks identified"} 
+            value={renderList(consultation.risks) || "-"} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Plan of Management" 
-            value={renderList(consultation.planOfManagement) || "No treatment plan specified"} 
+            value={renderList(consultation.planOfManagement) || "-"} 
             className="lg:col-span-12" 
           />
         </FormSectionContent>
@@ -717,12 +717,12 @@ function TestsScansView({ consultation }: { consultation: ConsultationRecord }) 
         <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Lab Tests Prescribed" 
-            value={renderList(testItems) || "No lab tests prescribed"} 
+            value={renderList(testItems) || "-"} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Scans/Imaging Prescribed" 
-            value={renderList(scanItems) || "No scans/imaging prescribed"} 
+            value={renderList(scanItems) || "-"} 
             className="lg:col-span-6" 
           />
         </FormSectionContent>
@@ -742,57 +742,83 @@ function PrescriptionsView({ consultation }: { consultation: ConsultationRecord 
     );
   }
 
+  // Prepare data with index
+  const data = consultation.prescriptions.map((p, i) => ({ ...p, index: i }));
+  type PrescriptionWithIndex = typeof data[0];
+
+  const columns: ColumnDef<PrescriptionWithIndex>[] = [
+    {
+      id: "index",
+      headerRenderFn: () => "#",
+      cellRenderFn: (row) => row.index + 1,
+      // width: { kind: "fixed", width: 50 }
+    },
+    {
+      id: "medName",
+      headerRenderFn: () => "Medicine Name",
+      cellRenderFn: (row) => (
+        <span className="font-medium text-foreground">
+          {row.medName || "Unnamed Medicine"}
+        </span>
+      ),
+      width: { kind: "flex", min: 150 }
+    },
+    {
+      id: "dose",
+      headerRenderFn: () => "Dose",
+      cellRenderFn: (row) => row.dose || "-",
+      width: { kind: "flex", min: 100 }
+    },
+    {
+      id: "medIntakeTiming",
+      headerRenderFn: () => "Medication Timing",
+      cellRenderFn: (row) => row.medIntakeTiming 
+        ? row.medIntakeTiming.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ') 
+        : "-",
+      width: { kind: "flex", min: 150 }
+    },
+    {
+      id: "frequency",
+      headerRenderFn: () => "Frequency",
+      cellRenderFn: (row) => row.frequency || "-",
+      width: { kind: "flex", min: 100 }
+    },
+    {
+      id: "duration",
+      headerRenderFn: () => "Duration",
+      cellRenderFn: (row) => row.duration || "-",
+      width: { kind: "flex", min: 100 }
+    },
+    {
+      id: "instructions",
+      headerRenderFn: () => "Instructions",
+      cellRenderFn: (row) => row.instructions || "-",
+      width: { kind: "flex", min: 200 }
+    }
+  ];
+
   return (
-    <FormCard className="">
+    <FormCard >
       <FormCardSection>
         <FormSectionHeader>
           <FormSectionTitle>Prescriptions ({consultation.prescriptions.length})</FormSectionTitle>
         </FormSectionHeader>
-        <FormSectionContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-muted/50 border-b border-default">
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">#</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Medicine Name</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Dose</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Medication Timing</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Frequency</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Duration</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Instructions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-default">
-                {consultation.prescriptions.map((prescription, index) => (
-                  <tr key={index} className="hover:bg-muted/30 transition-colors">
-                    <td className="px-4 py-3 text-sm font-medium text-muted-foreground">
-                      {index + 1}
-                    </td>
-                    <td className="px-4 py-3 text-sm font-medium text-foreground">
-                      {prescription.medName || "Unnamed Medicine"}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-foreground">
-                      {prescription.dose || "-"}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-foreground">
-                      {prescription.medIntakeTiming 
-                        ? prescription.medIntakeTiming.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ') 
-                        : "-"}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-foreground">
-                      {prescription.frequency || "-"}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-foreground">
-                      {prescription.duration || "-"}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-foreground max-w-xs">
-                      {prescription.instructions || "-"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <FormSectionContent className="p-4">
+          <AdminDataTableContainer>
+            <DataTable
+              columns={columns}
+              isInit={() => false}
+              isLoading={() => false}
+              isError={() => false}
+              isLoaded={() => true}
+              getError={() => new Error("No error")}
+              getData={() => data}
+              errorRenderFn={() => null}
+              emptyRenderFn={() => (
+                <DataTableEmpty description="No prescriptions found." />
+              )}
+            />
+          </AdminDataTableContainer>
         </FormSectionContent>
       </FormCardSection>
     </FormCard>
