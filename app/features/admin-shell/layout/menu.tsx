@@ -1,12 +1,12 @@
-import { useSessionStore } from "@/features/session/context";
 import { Permissions } from "@/domain/auth/models/permissions";
+import { useSessionStore } from "@/features/session/context";
 import {
+    adminAppConfigRoute,
     adminAppointmentscalendarRoute,
     adminAppointmentsListRoute,
     adminDoctorListRoute,
     adminHomeRoute,
     adminInventoryListRoute,
-    adminMyProfileRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
     adminNotificationsEmailConfigRoute,
@@ -17,8 +17,7 @@ import {
     adminNotificationswhattsappTemplatesRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
-    adminStaffsListRoute,
-    adminAppConfigRoute
+    adminStaffsListRoute
 } from "@/features/shared/routes/admin-routes";
 import type { TFunction } from "i18next";
 import {
@@ -53,8 +52,6 @@ export function AdminMenuList() {
     const user = store.adminUser;
     const sessionRole = user.sessionRole;
     const { t } = useTranslation("admin");
-
-
     return <PermissionBasedMenu sessionRole={sessionRole} t={t} />;
 }
 
@@ -284,20 +281,25 @@ function PermissionBasedMenu({
 
 
             {/* Staff */}
-            {true && (
+            {(sessionRole.hasPermission(Permissions.STAFF_VIEW) ||
+                sessionRole.hasPermission(Permissions.ROLE_VIEW)) && (
                 <>
                     <NavSeparator />
                     <NavSection label={t("menu_section_staff_management")}>
-                        <NavLinkItem
-                            to={adminStaffsListRoute}
-                            label={t("menu_all_staffs")}
-                            icon={Users}
-                        />
-                        <NavLinkItem
-                            to={adminDoctorListRoute}
-                            label={t("menu_doctors")}
-                            icon={Stethoscope}
-                        />
+                        {sessionRole.hasPermission(Permissions.STAFF_VIEW) && (
+                            <NavLinkItem
+                                to={adminStaffsListRoute}
+                                label={t("menu_all_staffs")}
+                                icon={Users}
+                            />
+                        )}
+                        {sessionRole.hasPermission(Permissions.STAFF_VIEW) && (
+                            <NavLinkItem
+                                to={adminDoctorListRoute}
+                                label={t("menu_doctors")}
+                                icon={Stethoscope}
+                            />
+                        )}
                         {sessionRole.hasPermission(Permissions.ROLE_VIEW) && (
                             <NavLinkItem
                                 to={adminRolesListRoute}

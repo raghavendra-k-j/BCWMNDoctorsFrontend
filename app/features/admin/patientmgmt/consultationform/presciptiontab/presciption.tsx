@@ -14,11 +14,11 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useConsultationFormStore } from "./context";
-import { usePrescriptionColumns } from "./column";
+import { useConsultationFormStore } from "../context";
+import { usePrescriptionColumns } from "./presciptioncolumn";
 import { AddPrescriptionModal } from "./modal";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
-import type { PrescriptionRow } from "./store";
+import type { PrescriptionRow } from "../store";
 
 export function PrescriptionSection() {
   const { t } = useTranslation();

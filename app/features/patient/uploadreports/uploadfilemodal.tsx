@@ -6,6 +6,7 @@ import { Input } from "@/ui/components/input";
 import { Textarea } from "@/ui/components/textarea";
 import { Label } from "@/ui/components/label";
 import { facilityConfig } from "@/core/config/facility-config";
+import { facilityConfig } from "@/core/config/facility-config";
 import {
   Select,
   SelectTrigger,
@@ -52,9 +53,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
     const [modalDateOfTest, setModalDateOfTest] = useState("");
     const [modalFacilityName, setModalFacilityName] = useState("");
     const [modalDescription, setModalDescription] = useState("");
-    const [modalTestSource, setModalTestSource] = useState<
-      "internal" | "external" | ""
-    >("");
+    const [modalTestSource, setModalTestSource] = useState<"internal" | "external" | "">("");
 
     const [showCancelWarning, setShowCancelWarning] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
@@ -82,6 +81,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
       }
     }, [isOpen, store.editingReport]);
 
+    const resetModal = () => {
     const resetModal = () => {
       setModalReportType("");
       setModalFile(null);
@@ -250,7 +250,26 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
             store.clearEditingReport();
             onOpenChange(false);
           }
+          if (!res.isData()) {
+            toast.error(res.getError()?.message || "Failed to update report");
+          } else {
+            toast.success("Report updated successfully");
+            onSave();
+            resetModal();
+            store.clearEditingReport();
+            onOpenChange(false);
+          }
         } else {
+          const res = await uploadReportComplete(modalFile!, baseData);
+
+          if (!res.isData()) {
+            toast.error(res.getError()?.message || "Failed to upload report");
+          } else {
+            toast.success("Report uploaded successfully");
+            onSave();
+            resetModal();
+            onOpenChange(false);
+          }
           const res = await uploadReportComplete(modalFile!, baseData);
 
           if (!res.isData()) {
@@ -429,6 +448,8 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                           {store.editingReport.fileName}
                         </p>
                       </div>
+                    ) : isEditMode && store.editingReport?.fileName ? (
+                      <p>Current file: {store.editingReport.fileName}</p>
                     ) : (
                       <div className="space-y-2">
                         <Upload className="h-10 w-10 mx-auto text-gray-400" />
@@ -481,6 +502,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
           </ActionDialogContent>
         </ActionDialog>
 
+        {/* Unsaved changes dialog */}
         <ConfirmationDialog
           open={showCancelWarning}
           onOpenChange={setShowCancelWarning}
@@ -489,6 +511,8 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
           confirmLabel="Discard"
           cancelLabel="Continue Editing"
           onConfirm={() => {
+            resetModal();
+            store.clearEditingReport();
             resetModal();
             store.clearEditingReport();
             onOpenChange(false);

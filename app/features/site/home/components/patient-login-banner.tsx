@@ -1,6 +1,6 @@
 import { LogIn, User } from "lucide-react";
 import { Link } from "react-router";
-import { patientLoginRoute } from "@/features/shared/routes/patient-auth-routes";
+import { patientLoginRoute } from "@/features/shared/routes/auth-routes";
 
 export function PatientLoginBanner() {
     return (

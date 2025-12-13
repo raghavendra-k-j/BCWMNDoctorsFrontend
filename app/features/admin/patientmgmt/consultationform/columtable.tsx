@@ -63,6 +63,7 @@ export function useConsultationColumns({
     () => [
       {
         id: "visitId",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Visit Number",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
@@ -74,6 +75,7 @@ export function useConsultationColumns({
       },
       {
         id: "visitDate",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Visit Date",
         cellRenderFn: (row: ConsultationRecord) => {
           const dateStr = formatDate(new Date(row.visitDate));
@@ -86,29 +88,32 @@ export function useConsultationColumns({
         }
       },
       {
-        id: "consultationMode",
-        headerRenderFn: () => "Type",
+        id: "visitCategory",
+          width:{kind:"flex",min:160},
+        headerRenderFn: () => "visitCategory",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
-            row.consultationMode || "",
+            row.visitCategory || "",
             "Consultation Type",
             row.visitId.toString(),
             18
           )
       },
-      // {
-      //   id: "doctorId",
-      //   headerRenderFn: () => "Doctor",
-      //   cellRenderFn: (row: ConsultationRecord) =>
-      //     renderTruncatedCell(
-      //       `Dr. ${row.doctorId}`,
-      //       "Doctor",
-      //       row.visitId.toString(),
-      //       18
-      //     )
-      // },
+      {
+        id: "risks",
+          width:{kind:"flex",min:160},
+        headerRenderFn: () => "Risks",
+        cellRenderFn: (row: ConsultationRecord) =>
+          renderTruncatedCell(
+            ` ${row.risks}`,
+            "risks",
+            row.visitId.toString(),
+            18
+          )
+      },
       {
         id: "complaints",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Chief Complaints",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
@@ -120,6 +125,7 @@ export function useConsultationColumns({
       },
       {
         id: "diagnosis",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Diagnosis",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
@@ -131,6 +137,7 @@ export function useConsultationColumns({
       },
       {
         id: "followUpDate",
+          width:{kind:"flex",min:160},
         headerRenderFn: () => "Follow-up Date",
         cellRenderFn: (row: ConsultationRecord) => {
           if (!row.followUpDate) return "-";

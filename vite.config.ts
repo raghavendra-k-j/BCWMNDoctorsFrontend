@@ -11,14 +11,18 @@ export default defineConfig(({ mode }) => {
     host: true,
   };
 
-  const keyPath = env.LOCAL_SSL_KEY_PEM || 'C:\\SSL\\key.pem';
-  const certPath = env.LOCAL_SSL_CERT_PEM || 'C:\\SSL\\cert.pem';
+  const sslEnabled = env.LOCAL_SSL_ENABLED === 'true';
 
-  if (fs.existsSync(keyPath) && fs.existsSync(certPath)) {
-    serverConfig.https = {
-      key: fs.readFileSync(keyPath),
-      cert: fs.readFileSync(certPath),
-    };
+  if (sslEnabled) {
+    const keyPath = env.LOCAL_SSL_KEY_PEM;
+    const certPath = env.LOCAL_SSL_CERT_PEM;
+
+    if (fs.existsSync(keyPath) && fs.existsSync(certPath)) {
+      serverConfig.https = {
+        key: fs.readFileSync(keyPath),
+        cert: fs.readFileSync(certPath),
+      };
+    }
   }
 
   return {
@@ -37,3 +41,4 @@ export default defineConfig(({ mode }) => {
     },
   };
 });
+

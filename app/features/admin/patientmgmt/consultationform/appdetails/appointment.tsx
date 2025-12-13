@@ -1,48 +1,16 @@
 import { useState, useEffect } from "react";
 import { ChevronDown, ChevronUp, Calendar, Clock, FileText, CreditCard, Paperclip, MessageSquare, MoreHorizontal } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
+import { fetchAppointmentDetails } from "./appservices";
+import type { AppointmentData } from "./appmodel";
 
 interface AppointmentDetailsProps {
   className?: string;
   patientId?: number;
 }
 
-interface AppointmentData {
-  appointmentDate: string;
-  appointmentTime: string;
-  appointmentType: string;
-  reasonForConsultation: string;
-  paymentStatus: string;
-  attachedReports: { name: string; url: string }[];
-}
-
-// API Response interface based on the image
-interface ApiAppointmentResponse {
-  appointmentId: number;
-  patientId: number;
-  aptDate: string; // Format: "2024-12-05"
-  status: string;
-  startTime: string; // Format: "INITIATED"
-  consultationType: string; // Format: "In-Clinic Consultation"
-  amount: number;
-  paymentStatus: string; // Format: "INITIATED"
-}
-
-const API_BASE_URL = "http://45.194.46.34:20040/dev/api/api";
-
-// Dummy data for fields not provided by API
+// Dummy data for reason - not provided by API
 const dummyReasonForConsultation = "Patient presenting for comprehensive follow-up consultation regarding chronic migraine management and ongoing medication review. Previous treatment included prophylactic medications (Topiramate 100mg daily) and acute treatment protocols (Sumatriptan 50mg as needed). Patient reports moderate improvement in frequency but continues to experience severe episodes 2-3 times per week, particularly during high-stress periods at work. Associated symptoms include photophobia, phonophobia, nausea, and occasional visual auras. Patient also mentions sleep disturbances and requests evaluation for potential sleep-related triggers. Family history significant for migraines (mother and maternal grandmother). Current lifestyle factors include irregular sleep schedule, high caffeine intake (4-5 cups daily), and limited physical activity. Patient interested in discussing alternative treatment options including CGRP inhibitors, Botox therapy, and comprehensive lifestyle modification strategies. Also requesting referral to neurologist for specialized evaluation and consideration of advanced imaging studies.";
-
-const dummyAttachedReports = [
-  { name: "Blood_Test_Report_Complete_Metabolic_Panel.pdf", url: "#" },
-  { name: "CT_Scan_Brain_Results_2024.pdf", url: "#" },
-  { name: "MRI_Report_Detailed_Analysis.pdf", url: "#" },
-  { name: "Previous_Consultation_Notes_Jan2024.pdf", url: "#" },
-  { name: "Medication_History_Full_Record.pdf", url: "#" },
-  { name: "Lab_Results_Thyroid_Function_Test.pdf", url: "#" },
-  { name: "Cardiology_Clearance_Letter.pdf", url: "#" },
-  { name: "Allergy_Test_Results_Comprehensive.pdf", url: "#" }
-];
 
 export default function AppointmentDetails({ className, patientId }: AppointmentDetailsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -56,74 +24,40 @@ export default function AppointmentDetails({ className, patientId }: Appointment
   useEffect(() => {
     console.log("useEffect triggered, patientId:", patientId);
     if (patientId) {
-      fetchAppointmentDetails(patientId);
+      loadAppointmentDetails(patientId);
     } else {
       console.warn("No patientId provided to AppointmentDetails");
     }
   }, [patientId]);
 
-  const fetchAppointmentDetails = async (patId: number) => {
+  const loadAppointmentDetails = async (patId: number) => {
     setIsLoading(true);
     setError(null);
 
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}/visit-history/appointment/${patId}`,
-        {
-          method: "GET",
-          headers: {
-            accept: "*/*"
-          }
-        }
-      );
+    const result = await fetchAppointmentDetails(patId);
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch appointment details: ${response.status}`);
-      }
-
-      const apiData: ApiAppointmentResponse = await response.json();
-      console.log("=== Appointment API Response ===");
-      console.log("Raw API Data:", apiData);
-      console.log("API Response Keys:", Object.keys(apiData));
-      console.log("apiData.aptDate:", apiData.aptDate);
-
-      // Format date using the same approach as in columtable.tsx
-      const formatDate = (dateStr: string) => {
-        if (!dateStr) return "-";
-        try {
-          const date = new Date(dateStr);
-          return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-          });
-        } catch (error) {
-          console.error("Error formatting date:", error);
-          return "-";
-        }
-      };
-
-      // Map API response to AppointmentData
-      const mappedData: AppointmentData = {
-        appointmentDate: formatDate(apiData.aptDate),
-        appointmentTime: apiData.startTime || "-",
-        appointmentType: apiData.consultationType || "-",
-        paymentStatus: apiData.paymentStatus || "-",
-        // Fields not provided by API - use dummy data
-        reasonForConsultation: dummyReasonForConsultation,
-        attachedReports: dummyAttachedReports
-      };
-
-      console.log("Mapped Data:", mappedData);
-      console.log("Formatted Date:", mappedData.appointmentDate);
-      
-      setData(mappedData);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch appointment details");
-      console.error("Error fetching appointment details:", err);
-    } finally {
+    if (result.isError()) {
+      console.error("Error fetching appointment details:", result.error);
+      setError(result.error.message || "Failed to load appointment details");
       setIsLoading(false);
+      return;
     }
+
+    if (!result.data) {
+      setError("No appointment data received");
+      setIsLoading(false);
+      return;
+    }
+
+    // Add dummy reason for consultation since API doesn't provide it
+    const appointmentData = {
+      ...result.data,
+      reasonForConsultation: dummyReasonForConsultation
+    };
+
+    console.log("Appointment details loaded:", appointmentData);
+    setData(appointmentData);
+    setIsLoading(false);
   };
 
   const getPaymentStatusColor = (status: string) => {
@@ -141,33 +75,67 @@ export default function AppointmentDetails({ className, patientId }: Appointment
     }
   };
 
-  // Show loading or error state
+  // Show loading state
   if (isLoading) {
     return (
-      <div className="px-3 py-2.5 bg-blue-50 border-l-4 border-blue-500">
-        <span className="text-xs text-blue-700">Loading appointment details...</span>
+      <div className={className}>
+        <div className="px-3 py-2.5 bg-gradient-to-r from-blue-50 to-blue-100 border-l-4 border-blue-500 shadow-sm">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 bg-blue-200 rounded shadow-sm">
+              <Calendar className="h-3.5 w-3.5 text-blue-700" />
+            </div>
+            <span className="font-semibold text-xs text-blue-900">Appointment Details</span>
+            <span className="text-xs text-blue-700">Loading...</span>
+          </div>
+        </div>
       </div>
     );
   }
 
+  // Show error state
   if (error) {
     return (
-      <div className="px-3 py-2.5 bg-red-50 border-l-4 border-red-500">
-        <span className="text-xs text-red-700">Error: {error}</span>
+      <div className={className}>
+        <div className="px-3 py-2.5 bg-gradient-to-r from-red-50 to-red-100 border-l-4 border-red-500 shadow-sm">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 bg-red-200 rounded shadow-sm">
+              <Calendar className="h-3.5 w-3.5 text-red-700" />
+            </div>
+            <span className="font-semibold text-xs text-red-900">Error loading appointment</span>
+            <span className="text-xs text-red-700">{error}</span>
+          </div>
+        </div>
       </div>
     );
   }
 
-  if (!data) {
+  // No data state - check if data is null OR if all important fields are null
+  const hasNoAppointmentData = !data || (
+    !data.appointmentId &&
+    !data.appointmentDate &&
+    !data.appointmentTime &&
+    !data.appointmentType &&
+    !data.paymentStatus
+  );
+
+  if (hasNoAppointmentData) {
     return (
-      <div className="px-3 py-2.5 bg-gray-50 border-l-4 border-gray-500">
-        <span className="text-xs text-gray-700">No appointment data available</span>
+      <div className={className}>
+        <div className="px-3 py-2.5 bg-gradient-to-r from-gray-50 to-gray-100 border-l-4 border-gray-400 shadow-sm">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 bg-gray-200 rounded shadow-sm">
+              <Calendar className="h-3.5 w-3.5 text-gray-600" />
+            </div>
+            <span className="font-semibold text-xs text-gray-900">Appointment Details</span>
+            <span className="text-xs text-gray-600">No appointment details available</span>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div>
+    <div className={className}>
       {/* Accordion Header */}
       <button
         type="button"
@@ -236,8 +204,8 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[10px] font-medium text-blue-600 uppercase tracking-wide">Payment</div>
-                  <div className={cn("inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border mt-0.5", getPaymentStatusColor(data.paymentStatus))}>
-                    {data.paymentStatus}
+                  <div className={cn("inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border mt-0.5", getPaymentStatusColor(data.paymentStatus || ""))}>
+                    {data.paymentStatus || '-'}
                   </div>
                 </div>
               </div>
@@ -264,7 +232,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                       {data.reasonForConsultation}
                     </p>
                     
-                    {data.reasonForConsultation.length > 150 && (
+                    {(data.reasonForConsultation?.length ?? 0)  > 150 && (
                       <button
                         type="button"
                         onClick={() => setShowFullReason(!showFullReason)}
@@ -292,13 +260,14 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                   </span>
                 </div>
                 <div className="px-3 grid grid-cols-3 gap-2">
-                  {data.attachedReports.map((report, index) => (
+                  {data.attachedReports.map((report) => (
                     <a
-                      key={index}
+                      key={report.id}
                       href={report.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="group flex items-center gap-1.5 px-2.5 py-2 bg-white text-blue-700 rounded-lg text-[10px] font-medium hover:bg-blue-50 hover:shadow-md transition-all border border-blue-200 hover:border-blue-300"
+                      title={`${report.description} - ${report.facilityName} (${report.reportDoneAt})`}
                     >
                       <Paperclip className="h-3 w-3 flex-shrink-0 group-hover:rotate-12 transition-transform" />
                       <span className="truncate flex-1">{report.name}</span>

@@ -1,6 +1,6 @@
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
-import { adminLoginRoute } from "@/features/shared/routes/admin-auth-routes";
-import { patientLoginRoute } from "@/features/shared/routes/patient-auth-routes";
+import { adminLoginRoute } from "@/features/shared/routes/auth-routes";
+import { patientLoginRoute } from "@/features/shared/routes/auth-routes";
 import { useSiteStore } from "@/features/site-shell/context";
 import { ChevronDown, Menu, Phone, X } from "lucide-react";
 import React from "react";

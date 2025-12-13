@@ -9,34 +9,13 @@ import {
   ClipboardList,
   TestTube,
   ScanLine,
-  Pill,
   FileText,
   MoreHorizontal
 } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
-
-// API Response Type
-interface Investigation {
-  investigationId: number;
-  test: string | null;
-  scans: string | null;
-  prescribedAt: string | null;
-  testUpdatedStatus: string | null;
-  scanUpdatedStatus: string | null;
-}
-
-interface LastVisitData {
-  visitDate: string | null;
-  visitId: number | null;
-  complaints: string | null;
-  symptoms: string | null;
-  diagnosis: string | null;
-  risks: string | null;
-  planOfManagement: string | null;
-  doctorPrivateNotes: string | null;
-  tests?: string | null;
-  scans?: string | null;
-}
+import { formatDate } from "@/core/utils/date-fmt";
+import { fetchLastVisit } from "./lastvservice";
+import type { LastVisitData } from "./lastvmodel";
 
 interface LastVisitStatusProps {
   className?: string;
@@ -54,35 +33,36 @@ export default function LastVisitStatus({
     Record<string, boolean>
   >({});
   const [data, setData] = useState<LastVisitData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // ------------ Fetch API Data ------------
+  // ------------ Fetch API Data using Service ------------
   useEffect(() => {
-    async function fetchLastVisit() {
-      try {
-        const res = await fetch(
-          `http://45.194.46.34:20040/dev/api/api/visit-history/${patientId}/${visitId}`
-        );
-        const apiResponse = await res.json();
-        console.log("Last Visit API Response:", apiResponse);
-        
-        // Extract data from nested structure
-        // API returns: { visitHistoryEntity: {...}, prescriptions: [], investigations: [] }
-        const visitData = apiResponse.visitHistoryEntity || apiResponse;
-        const investigations: Investigation[] = apiResponse.investigations || [];
-        
-        // Extract test and scans from first investigation (if exists)
-        if (investigations.length > 0) {
-          visitData.tests = investigations[0].test;
-          visitData.scans = investigations[0].scans;
-        }
-        
-        setData(visitData);
-      } catch (err) {
-        console.error("Error fetching visit history:", err);
+    async function loadLastVisit() {
+      setIsLoading(true);
+      setError(null);
+
+      const result = await fetchLastVisit(patientId, visitId);
+
+      if (result.isError()) {
+        console.error("Error fetching last visit:", result.error);
+        setError(result.error.message || "Failed to load visit data");
+        setIsLoading(false);
+        return;
       }
+
+      // Handle undefined data
+      if (!result.data) {
+        setError("No visit data received");
+        setIsLoading(false);
+        return;
+      }
+
+      setData(result.data);
+      setIsLoading(false);
     }
 
-    fetchLastVisit();
+    loadLastVisit();
   }, [patientId, visitId]);
 
   const toggleSection = (section: string) => {
@@ -92,9 +72,50 @@ export default function LastVisitStatus({
     }));
   };
 
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className={className}>
+        <div className="w-full px-3 py-2.5 flex items-center justify-between bg-gradient-to-r from-purple-50 to-purple-100 border-l-4 border-purple-500 shadow-sm">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 bg-purple-200 rounded shadow-sm">
+              <History className="h-3.5 w-3.5 text-purple-700" />
+            </div>
+            <span className="font-semibold text-xs text-purple-900">
+              Last Visit Status
+            </span>
+            <span className="text-xs text-purple-700">Loading...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className={className}>
+        <div className="w-full px-3 py-2.5 flex items-center justify-between bg-gradient-to-r from-red-50 to-red-100 border-l-4 border-red-500 shadow-sm">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 bg-red-200 rounded shadow-sm">
+              <AlertCircle className="h-3.5 w-3.5 text-red-700" />
+            </div>
+            <span className="font-semibold text-xs text-red-900">
+              Error loading visit data
+            </span>
+            <span className="text-xs text-red-700">{error}</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // No data state
   if (!data) {
     return (
-      <div className="text-xs text-gray-500 p-3">Loading last visit...</div>
+      <div className={className}>
+        <div className="text-xs text-gray-500 p-3">No visit data available</div>
+      </div>
     );
   }
 
@@ -120,7 +141,7 @@ export default function LastVisitStatus({
 
           {/* Show ONLY visitDate + visitId */}
           <span className="text-xs text-purple-700">
-            {data.visitDate || "No Date"} • Visit ({data.visitId})
+            {data.visitDate ? formatDate(new Date(data.visitDate)) : "No Date"} • Visit ({data.visitId})
           </span>
         </div>
 

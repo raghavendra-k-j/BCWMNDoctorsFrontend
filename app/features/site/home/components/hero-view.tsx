@@ -1,7 +1,7 @@
 import { Battery, Calendar, Camera, CheckCircle, Lock, MicOff, Phone, Signal, Wifi } from "lucide-react";
 import { Link } from "react-router";
 import { useSiteHomeStore } from "../context";
-import { patientLoginRoute } from "@/features/shared/routes/patient-auth-routes";
+import { patientLoginRoute } from "@/features/shared/routes/auth-routes";
 import { useTranslation } from "react-i18next";
 
 function HeroLeftContent() {

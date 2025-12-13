@@ -10,8 +10,8 @@ export function parseLoginRes(json: JsonObject): LoginRes {
     const authToken = AuthToken.fromJson(json.authToken);
     let currentUser: CurrentUser = parseCurrentUser(json.user);
     return new LoginRes({
-        token: authToken,
-        user: currentUser
+        authToken: authToken,
+        currentUser: currentUser
     });
 }
 
@@ -35,7 +35,10 @@ export function buildJsonFromCurrentUser(user: CurrentUser): JsonObject {
     };
     if (user.userType.isPatient) {
         const patient = user as PatientUser;
-        json.fullName = patient.fullName;
+        json.name = patient.name;
+        json.email = patient.email;
+        json.phone = patient.phone;
+        json.profilePictureUrl = patient.profilePictureUrl;
     }
     else if (user.userType.isStaff) {
         const admin = user as CurrentStaffUser;

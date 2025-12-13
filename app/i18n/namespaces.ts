@@ -20,3 +20,4 @@ export const globalNamespace = "global";
 export const meetingNamespaceOld = "meeting-old";
 export const meetingNamespace = "meeting";
 export const apptMgmtNamespace = "appt-mgmt";
+export const configMgmtNamespace = "configmgmt";

@@ -7,9 +7,7 @@ import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 export const ApptListItemSchema = z.object({
     apptId: z.string(),
     apptCode: z.string(),
-    apptUid: z.string(),
-    patientId: z.string().optional(), 
-    doctorId: z.string().optional(),  // Made optional
+    apptUid: z.string(), 
     patientName: z.string(),
     doctorFirstName: z.string(),
     doctorLastName: z.string(),

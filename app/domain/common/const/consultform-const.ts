@@ -46,3 +46,33 @@ export const LAB_TESTS_MAX_LENGTH = 1000;
 // Scans/Imaging
 export const SCANS_IMAGING_MIN_LENGTH = 3;
 export const SCANS_IMAGING_MAX_LENGTH = 1000;
+
+
+
+// Medicine Name
+export const MEDICINE_NAME_MIN_LENGTH = 2;
+export const MEDICINE_NAME_MAX_LENGTH = 200;
+
+// Dose
+export const DOSE_MIN_LENGTH = 0;
+export const DOSE_MAX_LENGTH = 100;
+
+// Medicine Intake Timing
+export const MED_INTAKE_TIMING_MIN_LENGTH = 0;
+export const MED_INTAKE_TIMING_MAX_LENGTH = 50;
+
+// Frequency
+export const FREQUENCY_MIN_LENGTH = 0;
+export const FREQUENCY_MAX_LENGTH = 100;
+
+// Duration
+export const DURATION_MIN_LENGTH = 0;
+export const DURATION_MAX_LENGTH = 100;
+
+// Route
+export const ROUTE_MIN_LENGTH = 0;
+export const ROUTE_MAX_LENGTH = 100;
+
+// Instructions
+export const INSTRUCTIONS_MIN_LENGTH = 0;
+export const INSTRUCTIONS_MAX_LENGTH = 500;

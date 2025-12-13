@@ -1,22 +1,23 @@
-import { getAdminLoginPath } from "@/features/shared/utils/auth-nav-util";
+import { getPatientLoginPath } from "@/features/shared/utils/auth-nav-util";
 import { Navigate } from "react-router";
 import { useSessionStore } from "../session/context";
+import { PatientLayout } from "./layout/patient-layout";
 import { AdminLayout } from "./layout/layout";
 
 export const clientLoader = async () => {
     return null;
 };
 
-export default function AdminShell() {
+export default function PatientShell() {
     const session = useSessionStore();
-    if (!session.isAdminLoggedIn) {
+    if (!session.isPatientLoggedIn) {
         return (<Navigate
-            to={getAdminLoginPath()}
+            to={getPatientLoginPath()}
             replace={true}
         />);
     }
     return <>
-        <title>Admin Portal</title>
+        <title>Patient Portal</title>
         <AdminLayout />
     </>;
 }

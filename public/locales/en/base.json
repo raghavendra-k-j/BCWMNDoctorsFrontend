@@ -7,6 +7,8 @@
         "ok": "OK",
         "done": "Done",
         "retry": "Retry",
-        "submit": "Submit"
+        "submit": "Submit",
+        "edit": "Edit",
+        "delete": "Delete"
     }
 }
