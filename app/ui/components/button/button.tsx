@@ -20,14 +20,18 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-on-primary hover:bg-primary-700",
+        "default": "bg-primary text-on-primary hover:bg-primary-700",
+        "secondary": "bg-neutral-200/50 text-on-neutral-200/50 hover:bg-neutral-300/50",
         "primary-outlined": "border border-primary bg-surface text-primary hover:bg-primary-50",
-        destructive: "bg-destructive text-on-destructive hover:bg-destructive-700 focus-visible:ring-destructive/20",
+        "primary-soft": "bg-primary/10 text-primary hover:bg-primary/20",
+        "destructive": "bg-destructive text-on-destructive hover:bg-destructive-700 focus-visible:ring-destructive/20",
         "destructive-outline": "border border-destructive bg-surface text-destructive hover:bg-destructive-50 focus-visible:ring-destructive/20",
-        success: "bg-success text-on-success hover:bg-success-700 focus-visible:ring-success/20",
-        outline: "border border-neutral-300/70 bg-surface hover:bg-neutral-300 hover:text-strong",
-        ghost: "hover:bg-primary-50 hover:text-primary shadow-none hover:shadow-none",
-        link: "text-primary underline-offset-4 hover:underline",
+        "destructive-soft": "bg-destructive/5 text-destructive hover:bg-destructive/10",
+        "success": "bg-success text-on-success hover:bg-success-700 focus-visible:ring-success/20",
+        "success-soft": "bg-success/10 text-success hover:bg-success/20",
+        "outline": "border border-neutral-300/70 bg-surface hover:bg-neutral-300 hover:text-strong",
+        "ghost": "hover:bg-primary-50 hover:text-primary shadow-none hover:shadow-none",
+        "link": "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

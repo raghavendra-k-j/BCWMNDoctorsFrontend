@@ -113,8 +113,8 @@ function LoadedView() {
                 {() => store.resheduleDialogOpen ? (
                     <RescheduleAppointmentModel
                         isOpen={() => store.resheduleDialogOpen}
-                        appointmentId={parseInt(apptDetails.apptId, 10)}
-                        onAppointmentRescheduled={() => { store.onAppointmentRescheduled(); }}
+                        apptId={parseInt(apptDetails.apptId, 10)}
+                        onApptRescheduled={() => { store.onAppointmentRescheduled(); }}
                         onClose={() => store.setRescheduleDialogOpen(false)}
                     />
                 ) : null}

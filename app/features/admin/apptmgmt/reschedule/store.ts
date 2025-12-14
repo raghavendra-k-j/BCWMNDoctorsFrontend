@@ -1,122 +1,129 @@
-import { AppError } from "@/core/error/app-error";
-import { formatDate } from "@/core/utils/date-fmt";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { toUTCDate } from "@/core/utils/utc-date";
+import { type ApptConfigurations } from "@/domain/appt/models/appt-configurations";
 import { ApptDetails } from "@/domain/appt/models/appt-details";
-import type { DoctorSlotListItem, SlotInfo, DoctorInfo } from "@/domain/appt/models/doctor-slot";
+import { RescheduleReqSchema } from "@/domain/appt/models/appt-upsert-models";
+import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
-import type { RescheduleReq } from "@/domain/appt/models/appt-upsert-models";
-import { getApptDetails, queryDoctorSlots, rescheduleAppointment } from "@/domain/appt/services/apptmgmt-service";
-import { debounce } from "@/features/shared/utils/debounce";
-import { DataState } from "@/ui/utils/data-state";
-import { InputValue } from "@/ui/utils/input-value";
-import { action, makeObservable, observable, runInAction } from "mobx";
-import type { SelectedSlot } from "../models/selected-slot";
-import { RescheduleStep } from "./reshedule-step";
-import { validateInputValues } from "@/ui/utils/input-value-utils";
-import { toast } from "@/ui/components/toast";
-import { buildCancelReasonValidator } from "@/domain/validation/appointment-validations";
+import { getApptConfigurations, getApptDetails, queryAppointmentsAvailabilitySearch, rescheduleAppointment } from "@/domain/appt/services/apptmgmt-service";
+import { checkRescheduleEligibility } from "@/domain/appt/utils/appt-helpers";
 import { PagedRes } from "@/domain/common/models/paged-res";
+import { buildApptChangeReasonValidator } from "@/domain/validation/appointment-validations";
+import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
+import { debounce } from "@/features/shared/utils/debounce";
+import { humanReadableMinutes } from "@/features/shared/utils/time-format";
+import { errorToast, successToast } from "@/ui/components/toast";
+import { FieldState } from "@/ui/forms/field-state";
+import { FieldsController } from "@/ui/forms/fields-controller";
+import { DataState } from "@/ui/utils/data-state";
+import { addDays, startOfDay } from "date-fns";
+import type { TFunction } from "i18next";
+import { action, makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
+import type { SelectedSlot } from "../models/selected-slot";
 
-export type RescheduleAppointmentStoreProps = {
-    appointmentId: number;
-    onAppointmentRescheduled: () => void;
-    onClose: () => void;
+
+//#region Types and Enums
+export enum RescheduleStep {
+    SELECT_SLOT,
+    CONFIRM,
 }
 
-export class RescheduleAppointmentStore {
+export type RescheduleApptStoreProps = {
+    t: TFunction;
+    apptId: string;
+    onApptRescheduled: () => void;
+    onClose: () => void;
+}
+//#endregion
 
-    appointmentId: number;
-    onAppointmentRescheduled: () => void;
+
+//#region Context and Hooks
+export const RescheduleApptContext = createContext<RescheduleApptStore | null>(null);
+export const useRescheduleApptStore = () => {
+    const store = useContext(RescheduleApptContext);
+    if (!store) {
+        throw new Error("useRescheduleApptStore must be used within a RescheduleApptContext.Provider");
+    }
+    return store;
+};
+//#endregion
+
+
+//#region Store
+export class RescheduleApptStore {
+
+    //#region Properties
+    t: TFunction;
+    apptId: string;
+    onApptRescheduled: () => void;
     onClose: () => void;
 
     currentStep: RescheduleStep = RescheduleStep.SELECT_SLOT;
 
-    _appointmentDetails: ApptDetails | null = null;
-    initDataState: DataState<undefined> = DataState.init();
+    _apptConfigurations: ApptConfigurations | null = null;
+    _apptDetails: ApptDetails | null = null;
 
     // Slot selection state
-    appointmentDate: Date = new Date();
-    selectedSlot: SelectedSlot | null = null;
-    searchQuery: string = '';
-    currentPage: number = 1;
-    pageSize: number = 10;
-    slotsListState: DataState<PagedRes<DoctorSlotListItem>> = DataState.init();
-    reason = new InputValue<string>('');
+    form = new FieldsController();
 
+    apptDate: Date = new Date();
+    selectedSlot: SelectedSlot | null = null;
+    reason = new FieldState<string>('');
+
+    searchQuery: string = '';
+    currentPage: number = DEFAULT_PAGE_NUMBER;
+    pageSize: number = DEFAULT_PAGE_SIZE;
+
+    initDataState: DataState<undefined> = DataState.init();
+    slotsListState: DataState<PagedRes<DoctorSlotListItem>> = DataState.init();
     rescheduleState: DataState<void> = DataState.init();
 
     private debouncedLoadSlots: () => void;
+    //#endregion
 
-    constructor(props: RescheduleAppointmentStoreProps) {
-        this.appointmentId = props.appointmentId;
-        this.onAppointmentRescheduled = props.onAppointmentRescheduled;
+
+    //#region Constructor
+    constructor(props: RescheduleApptStoreProps) {
+        this.t = props.t;
+        this.apptId = props.apptId;
+        this.onApptRescheduled = props.onApptRescheduled;
         this.onClose = props.onClose;
         makeObservable(this, {
-            initDataState: observable.ref,
-            appointmentDate: observable.ref,
-            selectedSlot: observable.ref,
             currentStep: observable.ref,
+
             searchQuery: observable,
             currentPage: observable,
             pageSize: observable,
-            slotsListState: observable.ref,
-            rescheduleState: observable.ref,
-
             changeSearchQuery: action,
             changePage: action,
             changePageSize: action,
-            selectSlot: action,
+
+            apptDate: observable.ref,
+            setApptDate: action,
+            selectedSlot: observable.ref,
+            setSelectedSlot: action,
+
+            gotoConfirmStep: action,
+            gotoSelectSlotStep: action,
+
+            initDataState: observable.ref,
+            slotsListState: observable.ref,
+            rescheduleState: observable.ref,
         });
         this.debouncedLoadSlots = debounce({ callback: () => this.loadDoctors() });
-        const cancelReasonValidator = buildCancelReasonValidator();
-        this.reason.validator = (value) => cancelReasonValidator(value);
+        this.form.field("reason", "", { validator: buildApptChangeReasonValidator() });
     }
+    //#endregion
 
 
-    gotoConfirmStep() {
-        if (!this.selectedSlot) {
-            return;
-        }
-        runInAction(() => {
-            this.currentStep = RescheduleStep.CONFIRM;
-        });
-    }
-
-    get canGoToConfirmStep(): boolean {
-        return this.selectedSlot !== null;
-    }
-
-
-    async loadInitData() {
-        try {
-            runInAction(() => {
-                this.initDataState = DataState.loading();
-            });
-            const detailsRes = (await getApptDetails(this.appointmentId.toString())).getOrThrow();
-
-            this._appointmentDetails = detailsRes;
-            runInAction(() => {
-                this.appointmentDate = detailsRes.slotInfo.startsAt;
-            });
-
-            // Load slots for the appointment date
-            await this.loadDoctors();
-
-            runInAction(() => {
-                this.initDataState = DataState.data(undefined);
-            });
-        }
-        catch (error) {
-            const appError = AppError.fromAny(error);
-            runInAction(() => {
-                this.initDataState = DataState.error(appError);
-            });
-        }
-    }
-
+    //#region Common Getters
     get details(): ApptDetails {
-        return this._appointmentDetails!;
+        return this._apptDetails!;
+    }
+
+    get configurations(): ApptConfigurations {
+        return this._apptConfigurations!;
     }
 
     get slotsQueryRes(): PagedRes<DoctorSlotListItem> {
@@ -126,36 +133,141 @@ export class RescheduleAppointmentStore {
     get doctorList(): DoctorSlotListItem[] {
         return this.slotsQueryRes.content;
     }
+    //#endregion
 
-    maxFutureDate(): Date {
-        const base = new Date();
-        base.setDate(base.getDate() + 7);
-        return toUTCDate(base);
+
+    //#region Reschedule Validation
+    /**
+     * Gets the reschedule eligibility result using the centralized helper.
+     */
+    private get _rescheduleEligibility() {
+        if (!this._apptDetails || !this._apptConfigurations) {
+            return null;
+        }
+        return checkRescheduleEligibility(
+            this._apptDetails.status,
+            this._apptDetails.slotInfo.startsAt,
+            this._apptConfigurations.staffRescheduleMinLeadTimeMinutes
+        );
     }
 
-    setDate(date: Date | null) {
-        const today = toUTCDate(new Date());
-        const picked = date ? toUTCDate(date) : today;
+    /**
+     * Returns true if rescheduling is allowed (both status and time window checks pass).
+     */
+    get canReschedule(): boolean {
+        const eligibility = this._rescheduleEligibility;
+        return eligibility?.canReschedule ?? false;
+    }
 
-        if (picked < today) {
-            toast.error("Appointment date cannot be in the past. Please select today or a future date.");
-            return;
+    /**
+     * Returns the reason why rescheduling is blocked, or null if rescheduling is allowed.
+     */
+    get rescheduleBlockedReason(): string | null {
+        if (!this._apptDetails || !this._apptConfigurations) {
+            return null;
         }
 
-        const maxDate = this.maxFutureDate();
-        if (picked > maxDate) {
-            toast.error(`Appointment date cannot be after ${formatDate(maxDate)}. Please select an available date.`);
-            return;
+        const eligibility = this._rescheduleEligibility;
+        if (!eligibility || eligibility.canReschedule) {
+            return null;
         }
 
-        runInAction(() => {
-            this.appointmentDate = picked;
-            this.selectedSlot = null;
-        });
+        if (eligibility.blockedReason === 'status') {
+            const status = this._apptDetails.status;
+            return this.t('reschedule.errors.invalidstatus', { status: status.label });
+        }
+
+        if (eligibility.blockedReason === 'window') {
+            const leadTimeMinutes = this._apptConfigurations.staffRescheduleMinLeadTimeMinutes;
+            const humanReadableTime = humanReadableMinutes(leadTimeMinutes);
+            return this.t('reschedule.errors.outsidewindow', { time: humanReadableTime });
+        }
+
+        return null;
+    }
+
+    /**
+     * Returns a human-readable notice message about the minimum lead time for rescheduling.
+     * Returns empty string if lead time is 0 (no restriction).
+     * Example: "Rescheduling is only allowed at least 1 day before the appointment."
+     */
+    get rescheduleNoticeMessage(): string {
+        if (!this._apptConfigurations) {
+            return '';
+        }
+        const leadTimeMinutes = this._apptConfigurations.staffRescheduleMinLeadTimeMinutes;
+
+        // Don't show notice if there's no lead time restriction
+        if (leadTimeMinutes <= 0) {
+            return '';
+        }
+
+        const humanReadableTime = humanReadableMinutes(leadTimeMinutes);
+        return this.t('reschedule.notice.leadtime', { time: humanReadableTime });
+    }
+    //#endregion
+
+
+    //#region Navigation
+    gotoConfirmStep() {
+        if (!this.selectedSlot) {
+            return;
+        }
+        this.currentStep = RescheduleStep.CONFIRM;
+    }
+
+    get canGoToConfirmStep(): boolean {
+        return this.selectedSlot !== null;
+    }
+
+    gotoSelectSlotStep(): void {
+        this.currentStep = RescheduleStep.SELECT_SLOT;
+    }
+    //#endregion
+
+
+    //#region Init Data Loading
+    async loadInitData() {
+        try {
+            runInAction(() => {
+                this.initDataState = DataState.loading();
+            });
+            const [apptDetailsRes, apptConfigurationsRes] = await Promise.all([
+                getApptDetails(this.apptId),
+                getApptConfigurations()
+            ]);
+            this._apptDetails = apptDetailsRes.getOrThrow();
+            this._apptConfigurations = apptConfigurationsRes.getOrThrow();
+            await this.loadDoctors();
+            runInAction(() => {
+                this.initDataState = DataState.data(undefined);
+            });
+        }
+        catch (error) {
+            logger.error("Error loading appointment details", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.initDataState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
+
+
+    //#region Set Appointment Date
+    setApptDate(date: Date | null) {
+        logger.debug("setApptDate: input", date);
+        const todayDate = startOfDay(new Date());
+        const picked = date ? startOfDay(date) : todayDate;
+        this.apptDate = picked;
+        logger.debug("setApptDate: output", this.apptDate);
+        this.selectedSlot = null;
         this.loadDoctors();
     }
+    //#endregion
 
-    selectSlot(item: DoctorSlotListItem, slot: SlotInfo) {
+    setSelectedSlot(item: DoctorSlotListItem, slot: SlotInfo) {
         if (this.selectedSlot && this.selectedSlot.doctor.doctorId === item.doctor.doctorId && this.selectedSlot.slot.slotId === slot.slotId) {
             this.selectedSlot = null;
         } else {
@@ -179,13 +291,13 @@ export class RescheduleAppointmentStore {
 
     changeSearchQuery(query: string) {
         this.searchQuery = query;
-        this.currentPage = 1;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
         this.debouncedLoadSlots();
     }
 
     changePageSize(pageSize: number) {
         this.pageSize = pageSize;
-        this.currentPage = 1;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadDoctors();
     }
 
@@ -195,78 +307,77 @@ export class RescheduleAppointmentStore {
     }
 
     async loadDoctors() {
-        if (!this.appointmentDate) {
+        if (!this.apptDate) {
+            logger.debug("loadDoctors: apptDate is null");
             return;
         }
         try {
             runInAction(() => {
                 this.slotsListState = DataState.loading();
             });
+            const startsAt = startOfDay(this.apptDate);
+            const endsAt = addDays(startsAt, 1);
             const req: QueryDoctorSlotsReq = {
-                appointmentDate: this.appointmentDate,
                 searchQuery: this.searchQuery,
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                isReschedule: true,
             };
-            const res = (await queryDoctorSlots(req)).getOrThrow();
+            const res = (await queryAppointmentsAvailabilitySearch(req)).getOrThrow();
             runInAction(() => {
                 this.slotsListState = DataState.data(res);
             });
         }
         catch (error) {
-            const appError = AppError.fromAny(error);
+            logger.error("Error loading doctors", error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.slotsListState = DataState.error(appError);
             });
         }
     }
 
-    validateConfirmStep(): boolean {
-        const fields = [this.reason];
-        let isValid = validateInputValues(fields);
-        if (!isValid) {
-            return false;
-        }
-        return true;
-    }
 
+
+    //#region Reschedule Appointment
     async rescheduleAppointment() {
         try {
-            if (!this.validateConfirmStep()) {
+            logger.debug("Rescheduling appointment");
+            const isValid = this.form.validateForm();
+            if (!isValid) {
+                logger.debug("Form is not valid");
                 return;
             }
             runInAction(() => {
                 this.rescheduleState = DataState.loading();
             });
-            const req: RescheduleReq = {
-                appointmentId: this.appointmentId.toString(),
-                reason: this.reason.value,
+
+            const req = RescheduleReqSchema.parse({
+                appointmentId: this.apptId.toString(),
                 slotId: this.selectedSlot!.slot.slotId,
-            };
+                reason: this.reason.value,
+            });
             const res = (await rescheduleAppointment(req)).getOrThrow();
             runInAction(() => {
                 this.rescheduleState = DataState.data(undefined);
             });
-            toast.success("Appointment rescheduled successfully.");
-            this.onAppointmentRescheduled();
+            successToast(this.t('reschedule.success.rescheduled'));
+            this.onApptRescheduled();
         }
         catch (error) {
             logger.error("Failed to reschedule appointment", error);
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.rescheduleState = DataState.error(appError);
             });
-            toast.error(appError.message, {
+            errorToast(appError.message, {
                 description: appError.description,
             });
         }
     }
-
-    gotoSelectSlotStep(): void {
-        runInAction(() => {
-            this.currentStep = RescheduleStep.SELECT_SLOT;
-        });
-    }
-
+    //#endregion
 
 }
+//#endregion

@@ -3,7 +3,7 @@ import { required } from "@/core/validation/common";
 import { max, min } from "@/core/validation/string";
 import { composeRules } from "@/core/validation/validator";
 import { cancelAppointment } from "@/domain/appt/services/apptmgmt-service";
-import { CANCEL_REASON_MAX_LENGTH, CANCEL_REASON_MIN_LENGTH } from "@/domain/common/const/consulation-const";
+import { CHANGE_REASON_MAX_LENGTH, CHANGE_REASON_MIN_LENGTH } from "@/domain/common/const/consulation-const";
 import { Button } from "@/ui/components/button";
 import { ActionDialog, ActionDialogBody, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
@@ -30,8 +30,8 @@ export type CancelDialogProps = {
 function buildCancelReasonValidator() {
     return composeRules([
         required('Cancellation reason is required'),
-        min(CANCEL_REASON_MIN_LENGTH, `Reason must be at least {{min}} characters`),
-        max(CANCEL_REASON_MAX_LENGTH, `Reason must be at most {{max}} characters`),
+        min(CHANGE_REASON_MIN_LENGTH, `Reason must be at least {{min}} characters`),
+        max(CHANGE_REASON_MAX_LENGTH, `Reason must be at most {{max}} characters`),
     ]);
 }
 

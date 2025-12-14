@@ -201,4 +201,8 @@
   /* Data Table specific */
   --data-table-max-height: calc(100vh - 300px);
   --data-table-header-sticky-bg: var(--color-neutral-200);
+
+
+  --panel-card-radius: 8px;
+
 }

@@ -1,5 +1,7 @@
 
-export const queryDoctorSlotsEndpoint = 'dev/api/appointments/doctor-slots/query';
+
+export const apptConfigurationsEndpoint = 'dev/api/appointments/configurations';
+export const appointmentsAvailabilitySearchEndpoint = 'dev/api/appointments/availability/search';
 export const createAppointmentEndpoint = 'dev/api/appointments/create';
 export const queryAppointmentsEndpoint = 'dev/api/appointments/query';
 

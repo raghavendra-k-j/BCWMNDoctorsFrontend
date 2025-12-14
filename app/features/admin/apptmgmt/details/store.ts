@@ -3,12 +3,11 @@ import { logger } from "@/core/utils/logger";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import { confirmAppointment, getApptDetails, getApptPaymentDetails } from "@/domain/appt/services/apptmgmt-service";
+import { loadingToast, updateToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
-import { createContext, useContext } from "react";
-import { PAYMENT_AUTO_REFRESH_INTERVAL_MS } from "../const";
-import { toast, type ToastId } from "@/ui/components/toast";
 import type { NavigateFunction } from "react-router";
+import { PAYMENT_AUTO_REFRESH_INTERVAL_MS } from "../const";
 
 
 
@@ -194,19 +193,16 @@ export class ApptDetailsStore {
 
 
     async confirmAppointment() {
-        let toastId: ToastId;
-        try {
-            toastId = toast.loading("Confirming appointment...");
+        const toastId = loadingToast("Confirming appointment...");
+        try {   
             const res = (await confirmAppointment(this.apptId!)).getOrThrow();
-            toast.success("Appointment confirmed successfully!", {
-                id: toastId,
-            });
+            updateToast(toastId, "success", "Appointment confirmed successfully!");
             this.loadAppointmentDetails();
         }
         catch (error) {
             logger.error("Error confirming appointment:", error);
             const appError = toAppError(error);
-            toast.error(appError.message, { description: appError.description, id: toastId });
+            updateToast(toastId, "error", appError.message, { description: appError.description });
         }
     }
 

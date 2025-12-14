@@ -7,18 +7,33 @@ import type { ApptCancelMetaData, CancellationReq, CreateApptReq, RescheduleReq 
 import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import type { QueryApptsReq } from '@/domain/appt/models/query-appt-models';
-import type { QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
+import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { cancelAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, queryDoctorSlotsEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
+import { ApptConfigurationsSchema, type ApptConfigurations } from '../models/appt-configurations';
 import { ApptPaymentInfo } from '../models/appt-payment-info';
 import type { ConsultationSpecialty } from '../models/consultation-specialty';
 
-
-export async function queryDoctorSlots(req: QueryDoctorSlotsReq): Promise<ResEither<AppError, PagedRes<DoctorSlotListItem>>> {
+export async function getApptConfigurations(): Promise<ResEither<AppError, ApptConfigurations>> {
     try {
-        const response = await api.client.post(queryDoctorSlotsEndpoint, req);
+        const response = await api.client.get(apptConfigurationsEndpoint);
+        const configurations = ApptConfigurationsSchema.parse(response.data);
+        return ResEither.data(configurations);
+    }
+    catch (error) {
+        logger.error('Error fetching appointment configurations:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+
+export async function queryAppointmentsAvailabilitySearch(req: QueryDoctorSlotsReq): Promise<ResEither<AppError, PagedRes<DoctorSlotListItem>>> {
+    try {
+        const parsedReq = QueryDoctorSlotsReqSchema.parse(req);
+        const response = await api.client.post(appointmentsAvailabilitySearchEndpoint, parsedReq);
         const result = PagedRes.fromJson(response.data, DoctorSlotListItemSchema.parse);
         return ResEither.data(result);
     }

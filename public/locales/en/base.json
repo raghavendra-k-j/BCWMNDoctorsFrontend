@@ -9,6 +9,26 @@
         "retry": "Retry",
         "submit": "Submit",
         "edit": "Edit",
-        "delete": "Delete"
+        "delete": "Delete",
+        "next": "Next",
+        "previous": "Previous"
+    },
+    "pagination": {
+        "btn-first": "First",
+        "btn-prev": "Prev",
+        "btn-next": "Next",
+        "btn-last": "Last",
+        "aria-first": "Go to first page",
+        "aria-prev": "Go to previous page",
+        "aria-next": "Go to next page",
+        "aria-last": "Go to last page",
+        "aria-current": "Page {{current}} of {{total}}",
+        "aria-gotopage": "Go to page, current page is {{page}}",
+        "go-to-page": "Go to page:",
+        "per-page": "per page",
+        "no-results": "No results",
+        "range_one": "Record {{start}} of {{total}}",
+        "range_other": "Records {{start}} to {{end}} of {{total}}",
+        "jump-tooltip": "Click to jump to page"
     }
 }

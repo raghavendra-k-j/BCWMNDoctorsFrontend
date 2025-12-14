@@ -1,6 +1,11 @@
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import type { ApptConfigurations } from "@/domain/appt/models/appt-configurations";
+import { getApptConfigurations } from "@/domain/appt/services/apptmgmt-service";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
+import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { action, makeObservable, observable } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import { ConsultationDetailsStore } from "../consulation-details/store";
@@ -46,6 +51,9 @@ export class CreateApptStore {
     navigate: NavigateFunction;
     t: TFunction;
 
+    initDataState: DataState<void> = DataState.init();
+    _configurations: ApptConfigurations | null = null;
+
     currentStepId: CreateApptStepId = CreateApptStepId.SLOT_AND_PATIENT;
 
     // Sub-stores
@@ -68,13 +76,14 @@ export class CreateApptStore {
         ];
 
         // Initialize sub-stores
-        this.slotSelectionStore = new SlotSelectStore({ t: this.t, parentStore: this });
+        this.slotSelectionStore = new SlotSelectStore({ parentStore: this });
         this.consultationDetailsStore = new ConsultationDetailsStore({ parentStore: this });
         this.confirmationStore = new ConfirmCreateApptStore({ parentStore: this });
 
         makeObservable(this, {
             currentStepId: observable.ref,
             changeStepView: action,
+            initDataState: observable.ref,
         });
     }
 
@@ -87,7 +96,11 @@ export class CreateApptStore {
     }
 
     get appointmentDate(): Date {
-        return this.slotSelectionStore.appointmentDate;
+        return this.slotSelectionStore.apptDate;
+    }
+
+    get configurations(): ApptConfigurations {
+        return this._configurations!;
     }
 
     //region Step Management
@@ -111,5 +124,21 @@ export class CreateApptStore {
         return stepIndex > this.getCurrentStepIndex();
     }
     //endregion
+
+    //#region Init Data Loading
+    async loadInitData() {
+        try {
+            runInAction(() => this.initDataState = DataState.loading());
+            const configurations = (await getApptConfigurations()).getOrThrow();
+            this._configurations = configurations;
+            runInAction(() => this.initDataState = DataState.data(undefined));
+        }
+        catch (error) {
+            logger.error("CreateApptStore.loadInitData", error);
+            const appError = toAppError(error);
+            runInAction(() => this.initDataState = DataState.error(appError));
+        }
+    }
+    //#endregion
 
 }

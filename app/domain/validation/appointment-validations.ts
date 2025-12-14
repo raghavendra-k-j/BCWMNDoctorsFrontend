@@ -1,7 +1,7 @@
 import { required } from "@/core/validation/common";
 import { max, min } from "@/core/validation/string";
 import { composeRules, type Rule } from "@/core/validation/validator";
-import { CANCEL_REASON_MAX_LENGTH, CANCEL_REASON_MIN_LENGTH, CONSULTATION_REASON_MAX_LENGTH, CONSULTATION_REASON_MIN_LENGTH, CONSULTATION_SYMPTOMS_MAX_LENGTH, CONSULTATION_SYMPTOMS_MIN_LENGTH } from "../common/const/consulation-const";
+import { CHANGE_REASON_MAX_LENGTH, CHANGE_REASON_MIN_LENGTH, CONSULTATION_REASON_MAX_LENGTH, CONSULTATION_REASON_MIN_LENGTH, CONSULTATION_SYMPTOMS_MAX_LENGTH, CONSULTATION_SYMPTOMS_MIN_LENGTH } from "../common/const/consulation-const";
 
 export function buildConsultationReasonValidator() {
     return composeRules([
@@ -21,11 +21,11 @@ export function buildConsultationSymptomsValidator({ required: isRequired = fals
     return composeRules(rules);
 }
 
-export function buildCancelReasonValidator() {
+export function buildApptChangeReasonValidator() {
     return composeRules([
         required("Reason is required"),
-        min(CANCEL_REASON_MIN_LENGTH, "Reason must be at least {{min}} characters"),
-        max(CANCEL_REASON_MAX_LENGTH, "Reason must be less than {{max}} characters")
+        min(CHANGE_REASON_MIN_LENGTH, "Reason must be at least {{min}} characters"),
+        max(CHANGE_REASON_MAX_LENGTH, "Reason must be less than {{max}} characters")
     ]);
 }
 

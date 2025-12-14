@@ -1,10 +1,40 @@
 {
-  "create": {
-    "title": "Create Appointment",
-    "breadcrumb": {
-      "appointments": "Appointments",
-      "create": "Create Appointment"
+  "appts-list": {
+    "page-title": "Online Appointments"
+  },
+  "my-appts-list": {
+    "page-title": "My Online Appointments"
+  },
+  "labels": {
+    "appt-date": "Appointment Date"
+  },
+  "patientSelect": {
+    "label": "Patient",
+    "select": "Select Patient",
+    "change": "Select Different",
+    "remove": "Clear Selection",
+    "new": "New Patient",
+    "empty": "No patient selected. Search for an existing patient or register a new one.",
+    "details": {
+      "patientId": "Patient ID",
+      "dob": "Date of Birth",
+      "phone": "Phone",
+      "email": "Email"
+    }
+  },
+  "slotSelection": {
+    "title": "Available Doctors",
+    "searchPlaceholder": "Search doctors by name, email or phone number",
+    "empty": {
+      "default": "No slots available for this date.",
+      "withSearch": "No results matched your search."
     },
+    "doctor": {
+      "experience": "{{years}}y experience"
+    }
+  },
+  "create": {
+    "page-title": "New Online Appointment",
     "steps": {
       "slot": "Slot & Patient",
       "consultation": "Consultation Details",
@@ -73,6 +103,36 @@
     },
     "success": {
       "created": "Appointment created successfully."
+    }
+  },
+  "reschedule": {
+    "title": "Reschedule Appointment",
+    "fields": {
+      "date": "Select Date",
+      "search": "Search doctors by name, email or phone number",
+      "reason": "Reason for rescheduling"
+    },
+    "placeholders": {
+      "reason": "Add a brief reason"
+    },
+    "sections": {
+      "selectedslot": "Selected reschedule slot"
+    },
+    "actions": {
+      "close": "Close",
+      "reviewconfirm": "Review & Confirm",
+      "changeslot": "Change slot",
+      "confirmreschedule": "Confirm Reschedule"
+    },
+    "notice": {
+      "leadtime": "Rescheduling is only allowed at least {{time}} before the appointment."
+    },
+    "errors": {
+      "invalidstatus": "This appointment cannot be rescheduled because it is currently {{status}}. Only Tentative or Confirmed appointments can be rescheduled.",
+      "outsidewindow": "This appointment can no longer be rescheduled. Rescheduling must be done at least {{time}} before the appointment."
+    },
+    "success": {
+      "rescheduled": "Appointment rescheduled successfully."
     }
   }
 }
