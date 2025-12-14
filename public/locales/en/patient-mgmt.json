@@ -104,5 +104,21 @@
   "patient_updated_loading_message": "Updating patient...",
   "patient_updated_success_message": "Patient updated successfully",
   "deactivate_patient_modal_title": "Deactivate Patient",
-  "deactivate_patient_success_message": "Patient deactivated successfully"
+  "deactivate_patient_success_message": "Patient deactivated successfully",
+
+  "patientSelector": {
+    "title": "Select Patient",
+    "searchPlaceholder": "Search patients by name, hospital number, phone or email...",
+    "empty": "No patients found"
+  },
+
+  "patientList": {
+    "columns": {
+      "name": "Name",
+      "hospitalNo": "Hospital Number",
+      "phone": "Phone",
+      "email": "Email",
+      "dob": "Date of Birth"
+    }
+  }
 }

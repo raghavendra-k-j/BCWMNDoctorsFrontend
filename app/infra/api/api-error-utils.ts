@@ -1,6 +1,7 @@
 import { toAppError } from '@/core/error/app-error-factory';
 import { AxiosError } from 'axios';
 import { AppError } from '../../core/error/app-error';
+import { ApiError } from './api-error';
 
 export function parseApiError(error: any): AppError {
     if (error instanceof AxiosError && error.response) {
@@ -16,9 +17,10 @@ export function parseApiError(error: any): AppError {
             title = `HTTP ${response.status}`;
             detail = null;
         }
-        return new AppError({
+        return new ApiError({
             message: title,
             description: detail,
+            statusCode: response.status,
         });
     }
     return toAppError(error);

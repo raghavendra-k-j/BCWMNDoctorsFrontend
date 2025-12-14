@@ -5,7 +5,7 @@ export class ApiError extends AppError {
 
     constructor(props: {
         message: string;
-        description: string;
+        description: string | null;
         code?: string;
         debugMessage?: string;
         statusCode: number;

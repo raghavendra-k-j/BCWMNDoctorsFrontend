@@ -4,7 +4,8 @@ import { formatPhoneSafe } from "@/core/utils/phone-fmt";
 import { formatPatientId } from "@/domain/common/utils/format-user-id";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { PanelCard } from "@/features/shared/components/card/panel-card";
-import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
+import { adminNewAppointmentRoute, adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
@@ -87,7 +88,7 @@ function DateAndPatientView({ className }: { className?: string }) {
 
             {/* Appointment Date */}
             <Field>
-                <FieldLabel htmlFor="appointment-date-input">{t('labels.appt-date')}  <FieldReqMark /></FieldLabel>
+                <FieldLabel htmlFor="appointment-date-input">{t('labels.apptDate')}  <FieldReqMark /></FieldLabel>
                 <Observer>
                     {() => (<DateInput
                         id="appointment-date-input"
@@ -111,7 +112,7 @@ function DateAndPatientView({ className }: { className?: string }) {
                             />
                             : <PatientEmptyState
                                 onSelectPatient={() => store.setPatientSelectModalOpen(true)}
-                                onNewPatient={() => store.parentStore.navigate(adminNewPatientRoute)}
+                                onNewPatient={() => store.parentStore.navigate(buildRouteUrl(adminNewPatientRoute, { ref: adminNewAppointmentRoute }))}
                             />
                     )}
                 </Observer>

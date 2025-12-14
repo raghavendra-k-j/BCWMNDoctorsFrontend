@@ -14,21 +14,21 @@
         "previous": "Previous"
     },
     "pagination": {
-        "btn-first": "First",
-        "btn-prev": "Prev",
-        "btn-next": "Next",
-        "btn-last": "Last",
-        "aria-first": "Go to first page",
-        "aria-prev": "Go to previous page",
-        "aria-next": "Go to next page",
-        "aria-last": "Go to last page",
-        "aria-current": "Page {{current}} of {{total}}",
-        "aria-gotopage": "Go to page, current page is {{page}}",
-        "go-to-page": "Go to page:",
-        "per-page": "per page",
-        "no-results": "No results",
+        "btnFirst": "First",
+        "btnPrev": "Prev",
+        "btnNext": "Next",
+        "btnLast": "Last",
+        "ariaFirst": "Go to first page",
+        "ariaPrev": "Go to previous page",
+        "ariaNext": "Go to next page",
+        "ariaLast": "Go to last page",
+        "ariaCurrent": "Page {{current}} of {{total}}",
+        "ariaGotopage": "Go to page, current page is {{page}}",
+        "goToPage": "Go to page:",
+        "perPage": "per page",
+        "noResults": "No results",
         "range_one": "Record {{start}} of {{total}}",
         "range_other": "Records {{start}} to {{end}} of {{total}}",
-        "jump-tooltip": "Click to jump to page"
+        "jumpTooltip": "Click to jump to page"
     }
 }

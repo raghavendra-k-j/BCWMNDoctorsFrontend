@@ -6,13 +6,13 @@ import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-i
 import type { QueryPatientsReq } from "@/domain/patientmgmt/models/query-patients-models";
 import { queryPatients } from "@/domain/patientmgmt/services/patients-service";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
-import { debounce } from "@/features/shared/utils/debounce";
+import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { TFunction } from 'i18next';
 
-//region Context and Hooks
+
+//#region Context and Hooks
 export const PatientSelectorContext = createContext<PatientSelectorStore | null>(null);
 export const usePatientSelectorStore = (): PatientSelectorStore => {
     const store = useContext(PatientSelectorContext);
@@ -21,18 +21,18 @@ export const usePatientSelectorStore = (): PatientSelectorStore => {
     }
     return store;
 };
-//endregion
+//#endregion
 
 
-//region Types
+//#region Types
 export type PatientSelectorProps = {
     onPatientSelect: (patient: PatientListItem) => void;
     onClose: () => void;
-    t?: TFunction;
 };
-//endregion
+//#endregion
 
 
+//#region PatientSelectorStore
 export class PatientSelectorStore {
 
     // Input Callbacks
@@ -46,16 +46,13 @@ export class PatientSelectorStore {
 
     // State
     patientsListState: DataState<PagedRes<PatientListItem>> = DataState.init();
-    t?: TFunction;
 
-    private debouncedLoadPatients: () => void;
+    private debouncedLoadPatients: DebouncedFn | null = null;
 
-    constructor({ onPatientSelect, onClose, t }: PatientSelectorProps) {
+    constructor({ onPatientSelect, onClose }: PatientSelectorProps) {
         // Input Callbacks
         this.onPatientSelect = onPatientSelect;
         this.onClose = onClose;
-        this.t = t;
-
 
         makeObservable(this, {
             // Search and Pagination
@@ -71,11 +68,23 @@ export class PatientSelectorStore {
             // State
             patientsListState: observable.ref,
         });
-
-        this.debouncedLoadPatients = debounce({
-            callback: () => this.loadPatients()
-        });
     }
+
+    //#region Lifecycle
+    mount() {
+        this.debouncedLoadPatients = debounce({ callback: () => this.loadPatients() });
+        if (this.patientsListState.isInit) {
+            this.loadPatients();
+        }
+    }
+
+    unmount() {
+        if (this.debouncedLoadPatients) {
+            this.debouncedLoadPatients.cancel();
+            this.debouncedLoadPatients = null;
+        }
+    }
+    //#endregion
 
     get patientsQueryRes(): PagedRes<PatientListItem> {
         return this.patientsListState.value!;
@@ -98,7 +107,7 @@ export class PatientSelectorStore {
     changeSearchQuery(query: string) {
         this.searchQuery = query;
         this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.debouncedLoadPatients();
+        this.debouncedLoadPatients?.();
     }
 
     changePage(page: number): void {

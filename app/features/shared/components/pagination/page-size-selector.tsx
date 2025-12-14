@@ -20,13 +20,13 @@ export function PageSizeSelector({ onPageSizeChange, value, options }: PageSizeS
     <Select onValueChange={(value) => onPageSizeChange(Number(value))} value={value.toString()}>
       <SelectTrigger className="w-auto h-8">
         <SelectValue>
-          {value} {t('pagination.per-page')}
+          {value} {t('pagination.perPage')}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {resolvedOptions.map((size) => (
           <SelectItem key={size} value={size.toString()}>
-            {size} {t('pagination.per-page')}
+            {size} {t('pagination.perPage')}
           </SelectItem>
         ))}
       </SelectContent>

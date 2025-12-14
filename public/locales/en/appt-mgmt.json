@@ -1,12 +1,9 @@
 {
-  "appts-list": {
-    "page-title": "Online Appointments"
+  "apptsList": {
+    "pageTitle": "Online Appointments"
   },
-  "my-appts-list": {
-    "page-title": "My Online Appointments"
-  },
-  "labels": {
-    "appt-date": "Appointment Date"
+  "myApptsList": {
+    "pageTitle": "My Online Appointments"
   },
   "patientSelect": {
     "label": "Patient",
@@ -34,76 +31,77 @@
     }
   },
   "create": {
-    "page-title": "New Online Appointment",
+    "pageTitle": "New Online Appointment",
     "steps": {
       "slot": "Slot & Patient",
       "consultation": "Consultation Details",
       "review": "Review"
     }
   },
-  "slot": {
-    "title": "Appointment Details",
-    "description": "Select appointment date and patient",
-    "fields": {
-      "date": "Appointment Date",
-      "mode": "Consultation Mode",
-      "patient": "Select Patient"
+  "labels": {
+    "apptDate": "Appointment Date",
+    "clinicalCategory": "Clinical Category",
+    "apptType": "Appointment Type",
+    "fee": "Consultation Fee",
+    "reason": "Reason",
+    "symptoms": "Symptoms"
+  },
+  "fields": {
+    "clinicalCategory": {
+      "placeholder": "Select clinical category"
     },
-    "placeholders": {
-      "date": "Select Appointment Date"
+    "apptType": {
+      "placeholder": "Select appointment type"
     },
-    "actions": {
-      "next": "Next",
-      "select": "Select Patient",
-      "change": "Change Patient",
-      "new": "New Patient"
+    "fee": {
+      "placeholder": "Enter consultation fee"
     },
-    "doctors": {
-      "title": "Available Doctors",
-      "search": "Search doctors by name, email or phone number"
+    "reason": {
+      "placeholder": "Enter reason for consultation"
     },
-    "errors": {
-      "past": "Appointment date cannot be in the past. Please select today or a future date.",
-      "future": "Appointment date cannot be after {{maxDate}}. Please select an available date."
+    "symptoms": {
+      "placeholder": "Enter symptoms (if any)"
     }
   },
-  "consultation": {
-    "title": "Consultation Details",
-    "description": "Provide consultation details for the appointment",
-    "fields": {
-      "category": "Clinical Category",
-      "type": "Consultation Type",
-      "fee": "Fee",
-      "reason": "Reason",
-      "symptoms": "Symptoms"
+  "validation": {
+    "clinicalCategory": {
+      "required": "Clinical category is required"
     },
-    "placeholders": {
-      "category": "Select clinical category",
-      "type": "Select consultation type",
-      "fee": "Enter fee amount"
+    "apptType": {
+      "required": "Appointment type is required",
+      "selectFirst": "Please select an appointment type first"
     },
-    "validation": {
-      "type": "Consultation type is required",
-      "category": "Clinical category is required",
-      "selecttypefirst": "Please select a consultation type first"
+    "fee": {
+      "required": "Consultation fee is required",
+      "invalid": "Consultation fee must be a valid number",
+      "negative": "Consultation fee cannot be negative",
+      "min": "Consultation fee must be at least {{min}}",
+      "max": "Consultation fee must not exceed {{max}}"
     },
-    "actions": {
-      "back": "Back",
-      "next": "Next"
-    },
-    "status": {
-      "feeLoading": "Loading doctor fee..."
+    "reason": {
+      "required": "Reason is required"
     }
   },
-  "review": {
-    "title": "Appointment Details",
-    "actions": {
-      "back": "Back",
-      "create": "Create Appointment"
+  "consultationDetails": {
+    "sectionTitle": "Consultation Details",
+    "sectionDescription": "Provide consultation details for the appointment",
+    "fee": {
+      "loading": "Loading fee...",
+      "tooltip": "Standard fee: ₹{{amount}} (You can set between ₹{{min}} - ₹{{max}})"
     },
-    "success": {
-      "created": "Appointment created successfully."
+    "fallbackFeeModal": {
+      "title": "Fee Not Available",
+      "description": "This doctor hasn't set a fee for this appointment type yet. You can use the standard consultation fee of ₹{{amount}} (allowed range: ₹{{min}} - ₹{{max}}) or select a different doctor.",
+      "actionUseDefault": "Use Default Fee",
+      "actionChangeDoctor": "Select Different Doctor"
     }
+  },
+  "actions": {
+    "newAppt": "New Appointment",
+    "createAppt": "Create Appointment"
+  },
+  "messages": {
+    "apptCreateSuccess": "Appointment created successfully."
   },
   "reschedule": {
     "title": "Reschedule Appointment",

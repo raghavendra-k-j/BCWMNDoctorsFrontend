@@ -2,7 +2,12 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { ApptConfigurations } from "@/domain/appt/models/appt-configurations";
 import { getApptConfigurations } from "@/domain/appt/services/apptmgmt-service";
+import type { ApptType } from "@/domain/common/models/appt-type";
+import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
+import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
+import { getFallbackFee } from "@/domain/usermgmt/services/doctor-consultation-fee-service";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";
@@ -53,6 +58,9 @@ export class CreateApptStore {
 
     initDataState: DataState<void> = DataState.init();
     _configurations: ApptConfigurations | null = null;
+    _apptTypes: ApptType[] = [];
+    _clinicalCategories: ClinicalCategory[] = [];
+    _fallbackFee: DoctorConsultationFee | null = null;
 
     currentStepId: CreateApptStepId = CreateApptStepId.SLOT_AND_PATIENT;
 
@@ -103,6 +111,18 @@ export class CreateApptStore {
         return this._configurations!;
     }
 
+    get apptTypes(): ApptType[] {
+        return this._apptTypes;
+    }
+
+    get clinicalCategories(): ClinicalCategory[] {
+        return this._clinicalCategories;
+    }
+
+    get fallbackFee(): DoctorConsultationFee {
+        return this._fallbackFee!;
+    }
+
     //region Step Management
     changeStepView(stepId: CreateApptStepId) {
         this.currentStepId = stepId;
@@ -129,8 +149,16 @@ export class CreateApptStore {
     async loadInitData() {
         try {
             runInAction(() => this.initDataState = DataState.loading());
-            const configurations = (await getApptConfigurations()).getOrThrow();
-            this._configurations = configurations;
+            const [configurations, apptTypes, clinicalCategories, fallbackFee] = await Promise.all([
+                getApptConfigurations(),
+                getApptTypes(),
+                getClinicalCategories(),
+                getFallbackFee(),
+            ]);
+            this._configurations = configurations.getOrThrow();
+            this._apptTypes = apptTypes.getOrThrow();
+            this._clinicalCategories = clinicalCategories.getOrThrow();
+            this._fallbackFee = fallbackFee.getOrThrow();
             runInAction(() => this.initDataState = DataState.data(undefined));
         }
         catch (error) {

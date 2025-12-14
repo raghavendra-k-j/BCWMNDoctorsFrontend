@@ -52,8 +52,8 @@ export function Pagination(props: PaginationProps) {
                         size="sm"
                         disabled={currentPage <= DEFAULT_PAGE_NUMBER || totalPages <= 1}
                         onClick={() => onPageChange(DEFAULT_PAGE_NUMBER)}
-                        aria-label={t('pagination.aria-first')}
-                        title={t('pagination.aria-first')}
+                        aria-label={t('pagination.ariaFirst')}
+                        title={t('pagination.ariaFirst')}
                     >
                         <ChevronsLeft className="size-4" />
                     </Button>
@@ -63,11 +63,11 @@ export function Pagination(props: PaginationProps) {
                         size="sm"
                         disabled={currentPage <= DEFAULT_PAGE_NUMBER || totalPages <= 1}
                         onClick={() => onPageChange(currentPage - 1)}
-                        aria-label={t('pagination.aria-prev')}
-                        title={t('pagination.aria-prev')}
+                        aria-label={t('pagination.ariaPrev')}
+                        title={t('pagination.ariaPrev')}
                     >
                         <ChevronLeft className="size-4" />
-                        {showButtonLabels && <span className="hidden md:inline ml-1">{t('pagination.btn-prev')}</span>}
+                        {showButtonLabels && <span className="hidden md:inline ml-1">{t('pagination.btnPrev')}</span>}
                     </Button>
 
                     <TooltipView
@@ -80,7 +80,7 @@ export function Pagination(props: PaginationProps) {
                         >
                             {Math.min(currentPage + 1, totalPages)} / {totalPages}
                         </Button>}
-                        content={t('pagination.jump-tooltip')}
+                        content={t('pagination.jumpTooltip')}
                     />
 
                     <Button
@@ -88,10 +88,10 @@ export function Pagination(props: PaginationProps) {
                         size="sm"
                         disabled={currentPage >= totalPages - 1 || totalPages <= 1}
                         onClick={() => onPageChange(currentPage + 1)}
-                        aria-label={t('pagination.aria-next')}
-                        title={t('pagination.aria-next')}
+                        aria-label={t('pagination.ariaNext')}
+                        title={t('pagination.ariaNext')}
                     >
-                        {showButtonLabels && <span className="hidden md:inline mr-1">{t('pagination.btn-next')}</span>}
+                        {showButtonLabels && <span className="hidden md:inline mr-1">{t('pagination.btnNext')}</span>}
                         <ChevronRight className="size-4" />
                     </Button>
 
@@ -100,8 +100,8 @@ export function Pagination(props: PaginationProps) {
                         size="sm"
                         disabled={currentPage >= totalPages - 1 || totalPages <= 1}
                         onClick={() => onPageChange(totalPages - 1)}
-                        aria-label={t('pagination.aria-last')}
-                        title={t('pagination.aria-last')}
+                        aria-label={t('pagination.ariaLast')}
+                        title={t('pagination.ariaLast')}
                     >
                         <ChevronsRight className="size-4" />
                     </Button>
@@ -148,7 +148,7 @@ function PageJumpInput(props: PageJumpInputProps) {
 
     return (
         <div className="flex items-center gap-2 animate-in fade-in slide-in-from-right-2 duration-200">
-            <span className="text-sm text-secondary whitespace-nowrap">{t('pagination.go-to-page')}</span>
+            <span className="text-sm text-secondary whitespace-nowrap">{t('pagination.goToPage')}</span>
             <Input
                 ref={inputRef}
                 type="number"
@@ -159,7 +159,7 @@ function PageJumpInput(props: PageJumpInputProps) {
                 onKeyDown={handleKeyDown}
                 onBlur={handleInputSubmit}
                 className={cn("w-16 h-8 text-center", error && "border-destructive focus-visible:ring-destructive")}
-                aria-label={t('pagination.aria-gotopage', { page: currentPage + 1 })}
+                aria-label={t('pagination.ariaGotopage', { page: currentPage + 1 })}
             />
             <span className="text-sm text-secondary">/ {totalPages}</span>
             <Button variant="ghost" size="sm" onClick={onClose} className="h-8 px-2">
@@ -187,7 +187,7 @@ export function PageInfoView(props: { startItem: number; endItem: number; totalI
                     })}
                 </span>
             ) : (
-                <span className="text-muted">{t('pagination.no-results')}</span>
+                <span className="text-muted">{t('pagination.noResults')}</span>
             )}
         </div>
     );
@@ -199,9 +199,9 @@ export function PageNumberView(props: { currentPage: number; totalPages: number;
     return (
         <TooltipView
             trigger={<div className={cn("text-default select-none text-sm text-center font-semibold", className)} role="status" aria-live="polite">
-                {t('pagination.aria-current', { current: currentPage + 1, total: totalPages })}
+                {t('pagination.ariaCurrent', { current: currentPage + 1, total: totalPages })}
             </div>}
-            content={t('pagination.jump-tooltip')}
+            content={t('pagination.jumpTooltip')}
         />
     );
 }

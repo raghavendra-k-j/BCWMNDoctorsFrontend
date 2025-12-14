@@ -50,14 +50,14 @@ export default function CreateAppointmentPage() {
                     {/* Title Group */}
                     <AdminTitleGroup>
                         <AdminPageCrumb
-                            title={sessionRoleType.isDoctor ? t('my-appts-list.page-title') : t('appts-list.page-title')}
+                            title={sessionRoleType.isDoctor ? t('myApptsList.pageTitle') : t('apptsList.pageTitle')}
                             variant="inactive"
                             to={adminAppointmentsListRoute}
                             icon={Calendar}
                         />
                         <AdminPageCrumbSeparator />
                         <AdminPageCrumb
-                            title={t('create.page-title')}
+                            title={t('create.pageTitle')}
                             variant="active"
                             icon={CalendarPlus}
                         />
