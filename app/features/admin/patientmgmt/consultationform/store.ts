@@ -955,8 +955,6 @@ private async addConsultationRecord(): Promise<boolean> {
   return true;
 }
 
-
-  
 private async updateConsultationRecord(): Promise<boolean> {
   if (!this.editingConsultationId) {
     logger.error("No consultation selected for editing");
@@ -972,18 +970,6 @@ private async updateConsultationRecord(): Promise<boolean> {
   runInAction(() => {
     this.submitState = DataState.loading();
   });
-  
-  const originalConsultation = this.allConsultations.find(
-    c => c.visitHistoryId === Number(this.editingConsultationId) || c.visitId === Number(this.editingConsultationId)
-  );
-  
-  if (!originalConsultation) {
-    runInAction(() => {
-      this.submitState = DataState.data(undefined); // Reset loading state
-    });
-    toast.error("Original consultation not found");
-    return false;
-  }
   
   // Only include prescriptions that have a medicine name (required field)
   const prescriptions: PrescriptionData[] = this.prescriptionsList
@@ -1011,14 +997,15 @@ private async updateConsultationRecord(): Promise<boolean> {
     });
   }
   
+  // Build request body directly from current form state
   const requestBody: UpdateConsultationRequest = {
-    visitHistoryId: originalConsultation.visitHistoryId,
-    visitId: originalConsultation.visitId,
-    appointmentId: originalConsultation.appointmentId,
+    visitHistoryId: Number(this.editingConsultationId),
+    visitId: Number(this.visitNumber.value),
+    appointmentId: this.currentAppointmentId,
     visitCategory: this.visitType.value || "",
     patientId: this.currentPatientId || 0,
-    doctorId: originalConsultation.doctorId,
-    visitDate: originalConsultation.visitDate,
+    doctorId: 0, // Backend will set this from session
+    visitDate: new Date().toISOString(),
     symptoms: this.symptoms.value,
     diagnosis: this.diagnosis.value,
     complaints: this.chiefComplaints.value,
@@ -1036,7 +1023,7 @@ private async updateConsultationRecord(): Promise<boolean> {
   
   const result = await updateConsultation(
     this.currentPatientId || 0,
-    originalConsultation.visitId,
+    Number(this.visitNumber.value),
     requestBody
   );
   
@@ -1059,18 +1046,151 @@ private async updateConsultationRecord(): Promise<boolean> {
     return false;
   }
   
-  runInAction(() => {
-    this.submitState = DataState.data(undefined);
-  });
+  const updatedConsultation = result.data;
   
-  // Exit form mode to return to view
-  // this.exitFormMode();
+  runInAction(() => {
+    // Update in allConsultations array
+    const allIndex = this.allConsultations.findIndex(
+      c => c.visitHistoryId === updatedConsultation.visitHistoryId
+    );
+    if (allIndex !== -1) {
+      this.allConsultations[allIndex] = updatedConsultation;
+    }
+    
+    // Update in filtered consultations array
+    const consultIndex = this.consultations.findIndex(
+      c => c.visitHistoryId === updatedConsultation.visitHistoryId
+    );
+    if (consultIndex !== -1) {
+      this.consultations[consultIndex] = updatedConsultation;
+    }
+    
+    this.submitState = DataState.data(undefined);
+    
+    // Capture the new state as baseline for detecting future changes
+    this.form.captureInitialState();
+  });
   
   logger.info("Consultation updated successfully:", result.data);
   toast.success("Consultation updated successfully");
   
   return true;
 }
+  
+// private async updateConsultationRecord(): Promise<boolean> {
+//   if (!this.editingConsultationId) {
+//     logger.error("No consultation selected for editing");
+//     toast.error("No consultation selected for editing");
+//     return false;
+//   }
+  
+//   const isValid = this.validateForm();
+//   if (!isValid) {
+//     return false;
+//   }
+  
+//   runInAction(() => {
+//     this.submitState = DataState.loading();
+//   });
+  
+//   const originalConsultation = this.allConsultations.find(
+//     c => c.visitHistoryId === Number(this.editingConsultationId) || c.visitId === Number(this.editingConsultationId)
+//   );
+  
+//   if (!originalConsultation) {
+//     runInAction(() => {
+//       this.submitState = DataState.data(undefined); // Reset loading state
+//     });
+//     toast.error("Original consultation not found");
+//     return false;
+//   }
+  
+//   // Only include prescriptions that have a medicine name (required field)
+//   const prescriptions: PrescriptionData[] = this.prescriptionsList
+//     .filter(p => p.medicineName.value.trim() !== "")
+//     .map(p => ({
+//       id: p.id || undefined,
+//       medName: p.medicineName.value.trim(),
+//       dose: p.dose.value.trim(),
+//       medIntakeTiming: p.medIntakeTiming.value.trim(),
+//       frequency: p.frequency.value.trim(),
+//       duration: p.duration.value.trim(),
+//       instructions: p.instructions.value.trim()
+//     }));
+  
+//   // Only include investigations if there's actual content
+//   const investigations: InvestigationData[] = [];
+//   const hasLabTests = this.labTests.value.trim() !== "";
+//   const hasScans = this.scansImaging.value.trim() !== "";
+  
+//   if (hasLabTests || hasScans) {
+//     investigations.push({
+//       test: hasLabTests ? this.labTests.value.trim() : "",
+//       scans: hasScans ? this.scansImaging.value.trim() : "",
+//       id: this.investigationId || undefined
+//     });
+//   }
+  
+//   const requestBody: UpdateConsultationRequest = {
+//     visitHistoryId: originalConsultation.visitHistoryId,
+//     visitId: originalConsultation.visitId,
+//     appointmentId: originalConsultation.appointmentId,
+//     visitCategory: this.visitType.value || "",
+//     patientId: this.currentPatientId || 0,
+//     doctorId: originalConsultation.doctorId,
+//     visitDate: originalConsultation.visitDate,
+//     symptoms: this.symptoms.value,
+//     diagnosis: this.diagnosis.value,
+//     complaints: this.chiefComplaints.value,
+//     risks: this.risks.value,
+//     planOfManagement: this.planOfManagement.value,
+//     doctorPrivateNotes: this.doctorNotes.value,
+//     followUpDate: this.followUpDate.value 
+//       ? new Date(this.followUpDate.value).toISOString().split('T')[0] 
+//       : "",
+//     prescriptions: prescriptions,
+//     investigations: investigations
+//   };
+  
+//   logger.info("Updating consultation with data:", requestBody);
+  
+//   const result = await updateConsultation(
+//     this.currentPatientId || 0,
+//     originalConsultation.visitId,
+//     requestBody
+//   );
+  
+//   if (result.isError()) {
+//     const appError = toAppError(result.error);
+//     runInAction(() => {
+//       this.submitState = DataState.error(appError);
+//     });
+//     logger.error("Error updating consultation:", appError);
+//     toast.error("Failed to update consultation. Please try again.");
+//     return false;
+//   }
+  
+//   if (!result.data) {
+//     const appError = toAppError(new Error("No data received from server"));
+//     runInAction(() => {
+//       this.submitState = DataState.error(appError);
+//     });
+//     toast.error("Failed to update consultation. Please try again.");
+//     return false;
+//   }
+  
+//   runInAction(() => {
+//     this.submitState = DataState.data(undefined);
+//   });
+  
+//   // Exit form mode to return to view
+//   // this.exitFormMode();
+  
+//   logger.info("Consultation updated successfully:", result.data);
+//   toast.success("Consultation updated successfully");
+  
+//   return true;
+// }
   // ============ PAGINATION ============
   
   changePage(page: number) {
