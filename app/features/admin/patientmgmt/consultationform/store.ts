@@ -50,6 +50,7 @@ import type {
 // ============ INTERFACES ============
 
 export interface PrescriptionRow {
+  id: number | null;
   medicineName: FieldState<string>;
   medIntakeTiming: FieldState<string>; 
   dose: FieldState<string>;
@@ -87,6 +88,7 @@ export class ConsultationFormStore {
   followUpDate!: FieldState<Date | null>;
   followUpType!: FieldState<string>;
   followUpValue!: FieldState<string>;
+  investigationId: number | null = null;
   
   // Prescription Management
   prescriptionsList: PrescriptionRow[] = [];
@@ -649,9 +651,15 @@ export class ConsultationFormStore {
     
     this.prescriptionModalSaveState.isLoading = true;
     this.prescriptionModalSaveState.isError = false;
+
+    let existingPrescriptionId: number | null = null;
+    if (editingIndex !== null && editingIndex >= 0) {
+      existingPrescriptionId = this.prescriptionsList[editingIndex].id
+    }
     
     try {
       const prescriptionRow: PrescriptionRow = {
+        id: existingPrescriptionId !== null ? existingPrescriptionId : this.prescriptionModalFields.id || null,
         medicineName: this.prescriptionForm.field<string>("medicineName_saved_" + Date.now(), this.prescriptionModalFields.medicineName?.value || ""),
         dose: this.prescriptionForm.field<string>("dose_saved_" + Date.now(), this.prescriptionModalFields.dose?.value || ""),
         medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming_saved_" + Date.now(), this.prescriptionModalFields.medIntakeTiming?.value || ""),
@@ -793,6 +801,7 @@ export class ConsultationFormStore {
     if (consultation.prescriptions && Array.isArray(consultation.prescriptions) && consultation.prescriptions.length > 0) {
       consultation.prescriptions.forEach((prescription, index) => {
         const prescriptionRow: PrescriptionRow = {
+          id: prescription.id || null,
           medicineName: this.prescriptionForm.field<string>("medicineName_loaded_" + index + "_" + Date.now(), prescription.medName || ""),
           dose: this.prescriptionForm.field<string>("dose_loaded_" + index + "_" + Date.now(), prescription.dose || ""),
           medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming_loaded_" + index + "_" + Date.now(), prescription.medIntakeTiming || ""),
@@ -810,6 +819,7 @@ export class ConsultationFormStore {
       const scans = consultation.investigations.map(inv => inv.scans).filter(Boolean).join(', ');
       this.labTests.set(tests || "");
       this.scansImaging.set(scans || "");
+      this.investigationId = consultation.investigations[0]?.id || null;
     } else {
       this.labTests.set("");
       this.scansImaging.set("");
@@ -836,7 +846,8 @@ export class ConsultationFormStore {
     this.followUpDate.set(null);
     this.followUpType.set("");
     this.followUpValue.set("");
-    
+    this.investigationId = null;
+
     this.prescriptionsList = [];
     this.resetPrescriptionModalFields();
     
@@ -938,6 +949,7 @@ private async addConsultationRecord(): Promise<boolean> {
   const prescriptions: PrescriptionData[] = this.prescriptionsList
     .filter(p => p.medicineName.value.trim() !== "")
     .map(p => ({
+      id: p.id || undefined,
       medName: p.medicineName.value.trim(),
       dose: p.dose.value.trim(),
       medIntakeTiming: p.medIntakeTiming.value.trim(),
@@ -954,7 +966,8 @@ private async addConsultationRecord(): Promise<boolean> {
   if (hasLabTests || hasScans) {
     investigations.push({
       test: hasLabTests ? this.labTests.value.trim() : "",
-      scans: hasScans ? this.scansImaging.value.trim() : ""
+      scans: hasScans ? this.scansImaging.value.trim() : "",
+      id: this.investigationId || undefined
     });
   }
   
@@ -1049,6 +1062,7 @@ private async updateConsultationRecord(): Promise<boolean> {
   const prescriptions: PrescriptionData[] = this.prescriptionsList
     .filter(p => p.medicineName.value.trim() !== "")
     .map(p => ({
+      id: p.id || undefined,
       medName: p.medicineName.value.trim(),
       dose: p.dose.value.trim(),
       medIntakeTiming: p.medIntakeTiming.value.trim(),
@@ -1065,7 +1079,8 @@ private async updateConsultationRecord(): Promise<boolean> {
   if (hasLabTests || hasScans) {
     investigations.push({
       test: hasLabTests ? this.labTests.value.trim() : "",
-      scans: hasScans ? this.scansImaging.value.trim() : ""
+      scans: hasScans ? this.scansImaging.value.trim() : "",
+      id: this.investigationId || undefined
     });
   }
   
