@@ -73,6 +73,22 @@ export function PrescriptionSection() {
           <div className="flex justify-between items-center">
             <DetailPanelTitle>Prescriptions</DetailPanelTitle>
             <Observer>
+  {() => (
+    <>
+      {store.isAddMode && (
+        <Button
+          variant="default"
+          type="button"
+          onClick={handleAddNew}
+          disabled={store.submitState.isLoading}
+        >
+          Add Prescription
+        </Button>
+      )}
+    </>
+  )}
+</Observer>
+            {/* <Observer>
               {() => (
                 <Button
                   variant="default"
@@ -83,7 +99,7 @@ export function PrescriptionSection() {
                   Add Prescription
                 </Button>
               )}
-            </Observer>
+            </Observer> */}
           </div>
         </DetailPanelHeader>
 

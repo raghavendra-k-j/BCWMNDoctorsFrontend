@@ -1064,7 +1064,7 @@ private async updateConsultationRecord(): Promise<boolean> {
   });
   
   // Exit form mode to return to view
-  this.exitFormMode();
+  // this.exitFormMode();
   
   logger.info("Consultation updated successfully:", result.data);
   toast.success("Consultation updated successfully");

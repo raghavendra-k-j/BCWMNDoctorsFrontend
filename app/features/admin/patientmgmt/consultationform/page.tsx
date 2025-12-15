@@ -44,6 +44,7 @@ import { PrescriptionSection } from "./presciptiontab/presciption";
 import AppointmentDetails from "./appdetails/appointment";
 import LastVisitStatus from "./lastvisit/lastvisit";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
+import { Input } from "@/ui/components/input";
 
 // Visit Type Options
 class VisitType {
@@ -183,11 +184,21 @@ const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
   const success = await store.saveConsultation();
   
-  if (success !== false) {
+  // Only navigate back on add mode, stay on form in edit mode
+  if (success && store.isAddMode) {
     store.exitFormMode();
     navigateToList();
   }
 };
+// const handleSubmit = async (e: React.FormEvent) => {
+//   e.preventDefault();
+//   const success = await store.saveConsultation();
+  
+//   if (success !== false) {
+//     store.exitFormMode();
+//     navigateToList();
+//   }
+// };
 
   const handleRetry = () => {
     if (store.currentPatientId) {
@@ -942,7 +953,7 @@ function FollowUpSection() {
                     )}
                     onClick={() => store.followUpType.set("weeks")}
                   >
-                    <input
+                    <Input
                       type="radio"
                       id="follow-up-weeks"
                       name="followUpType"
@@ -967,7 +978,7 @@ function FollowUpSection() {
                     )}
                     onClick={() => store.followUpType.set("days")}
                   >
-                    <input
+                    <Input
                       type="radio"
                       id="follow-up-days"
                       name="followUpType"
@@ -992,7 +1003,7 @@ function FollowUpSection() {
                     )}
                     onClick={() => store.followUpType.set("date")}
                   >
-                    <input
+                    <Input
                       type="radio"
                       id="follow-up-date"
                       name="followUpType"
