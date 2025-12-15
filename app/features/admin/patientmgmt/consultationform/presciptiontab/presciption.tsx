@@ -72,7 +72,7 @@ export function PrescriptionSection() {
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
             <DetailPanelTitle>Prescriptions</DetailPanelTitle>
-            <Observer>
+            {/* <Observer>
   {() => (
     <>
       {store.isAddMode && (
@@ -87,8 +87,8 @@ export function PrescriptionSection() {
       )}
     </>
   )}
-</Observer>
-            {/* <Observer>
+</Observer> */}
+            <Observer>
               {() => (
                 <Button
                   variant="default"
@@ -99,7 +99,7 @@ export function PrescriptionSection() {
                   Add Prescription
                 </Button>
               )}
-            </Observer> */}
+            </Observer>
           </div>
         </DetailPanelHeader>
 
