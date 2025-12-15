@@ -3,10 +3,10 @@ import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
 import { ApptDetails } from '@/domain/appt/models/appt-details';
 import { ApptListItemSchema, type ApptListItem } from '@/domain/appt/models/appt-list-item';
-import type { ApptCancelMetaData, CancellationReq, CreateApptReq, RescheduleReq } from '@/domain/appt/models/appt-upsert-models';
+import { CreateApptReqSchema, type ApptCancelMetaData, type CancellationReq, type CreateApptReq, type RescheduleReq } from '@/domain/appt/models/appt-upsert-models';
 import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
-import type { QueryApptsReq } from '@/domain/appt/models/query-appt-models';
+import { QueryApptsReqSchema, type QueryApptsReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
 import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint } from '@/features/shared/endpoints/apptmgmt';
@@ -46,7 +46,8 @@ export async function queryAppointmentsAvailabilitySearch(req: QueryDoctorSlotsR
 
 export async function createAppointment(req: CreateApptReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
-        const response = await api.client.post(createAppointmentEndpoint, req);
+        const parsedReq = CreateApptReqSchema.parse(req);
+        const response = await api.client.post(createAppointmentEndpoint, parsedReq);
         const details = ApptDetails.fromJson(response.data);
         return ResEither.data(details);
     }
@@ -59,7 +60,8 @@ export async function createAppointment(req: CreateApptReq): Promise<ResEither<A
 
 export async function queryAppts(req: QueryApptsReq): Promise<ResEither<AppError, PagedRes<ApptListItem>>> {
     try {
-        const response = await api.client.post(queryAppointmentsEndpoint, req);
+        const parsedReq = QueryApptsReqSchema.parse(req);
+        const response = await api.client.post(queryAppointmentsEndpoint, parsedReq);
         const result = PagedRes.fromJson(response.data, ApptListItemSchema.parse);
         return ResEither.data(result);
     }

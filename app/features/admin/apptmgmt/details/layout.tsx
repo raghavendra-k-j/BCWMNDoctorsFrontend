@@ -6,7 +6,7 @@ import { AdminFixedContainer } from "@/features/shared/components/admin-containe
 import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { adminAppointmentDetailsNotificationsRoute, adminAppointmentDetailsOverviewRoute, adminAppointmentDetailsPaymentsRoute, adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
+import { adminAppointmentDetailsOverviewRoute, adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { Button } from "@/ui/components/button/button";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action-popover";
@@ -16,12 +16,12 @@ import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { Outlet, useNavigate } from "react-router";
+import { CancelDialog } from "../cancel/cancel-dialog";
 import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
+import { RescheduleAppointmentModel } from "../reschedule/view";
 import { copyPatientApptLink } from "../utils/copy-patient-link";
 import { ApptDetailsStore } from "./store";
 import { useApptId } from "./utils";
-import { RescheduleAppointmentModel } from "../reschedule/view";
-import { CancelDialog } from "../cancel/cancel-dialog";
 
 
 /* 
@@ -112,8 +112,7 @@ function LoadedView() {
             <Observer>
                 {() => store.resheduleDialogOpen ? (
                     <RescheduleAppointmentModel
-                        isOpen={() => store.resheduleDialogOpen}
-                        apptId={parseInt(apptDetails.apptId, 10)}
+                        apptId={apptDetails.apptId}
                         onApptRescheduled={() => { store.onAppointmentRescheduled(); }}
                         onClose={() => store.setRescheduleDialogOpen(false)}
                     />

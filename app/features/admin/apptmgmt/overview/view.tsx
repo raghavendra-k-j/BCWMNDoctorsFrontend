@@ -5,16 +5,18 @@ import { useSessionStore } from "@/features/session/context";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
 import { PanelCard } from "@/features/shared/components/card/panel-card";
+import { apptMgmtOldNamespace } from "@/i18n/namespaces";
+import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import { ButtonGroup } from "@/ui/components/button-group";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover";
 import { cn } from "@/ui/utils/cn";
 import { ChevronDown, Copy, ExternalLink, Video } from "lucide-react";
 import { useRef } from "react";
-import { AppointmentSlotInfoCompact } from "../components/appointment-slot-info-compact";
+import { useTranslation } from "react-i18next";
+import { ApptDateInfo } from "../components/appt-date-info";
 import { ConsultationDetailsPanel } from "../components/consultation-details-panel";
-import { DoctorInfoItemView } from "../components/doctor-info-item-view";
-import { PatientInfoItemView } from "../components/patient-info-item-view";
+import { ApptPersonInfoItem } from "../components/appt-person-info-item";
 import { PaymentsInformation } from "../components/payment-info-card";
 import { useApptDetailsStore } from "../details/context";
 import { copyPatientApptLink } from "../utils/copy-patient-link";
@@ -90,6 +92,7 @@ function ActionHeader({ className }: { className?: string }) {
 
 
 function AppointmentDetails({ className }: { className?: string }) {
+    const { t } = useTranslation(apptMgmtOldNamespace);
     const store = useAppointmentOverviewStore();
     const detailsStore = useApptDetailsStore();
     const slot = store.details.slotInfo;
@@ -106,20 +109,23 @@ function AppointmentDetails({ className }: { className?: string }) {
                 <DetailPanelTitle>Appointment Details</DetailPanelTitle>
             </DetailPanelHeader>
             <DetailPanelContent className="divide-y divide-default">
-                <AppointmentSlotInfoCompact
+                <ApptDateInfo
                     startsAt={slot.startsAt}
                     endsAt={slot.endsAt}
+                    label={t('labels.datetime')}
                 />
-                <PatientInfoItemView
-                    patientId={patient.patientId}
-                    name={patient.name}
+                <ApptPersonInfoItem
+                    personId={patient.patientId}
+                    fullName={patient.name}
+                    label={t('labels.patient')}
                     trailing={<PatientInfoTrailing />}
                 />
-                <DoctorInfoItemView
-                    doctorId={doctor.doctorId}
+                <ApptPersonInfoItem
+                    personId={String(doctor.doctorId)}
                     fullName={formatFullName(doctor.firstName, doctor.lastName)}
                     profilePictureUrl={doctor.profilePictureUrl}
-                    specialization={doctor.speciality}
+                    label={t('labels.doctor')}
+                    subtitle={doctor.speciality && <Badge variant="secondary">{doctor.speciality}</Badge>}
                     trailing={<DoctorInfoTrailing />}
                 />
             </DetailPanelContent>

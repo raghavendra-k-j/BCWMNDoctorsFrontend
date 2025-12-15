@@ -11,13 +11,7 @@
     "change": "Select Different",
     "remove": "Clear Selection",
     "new": "New Patient",
-    "empty": "No patient selected. Search for an existing patient or register a new one.",
-    "details": {
-      "patientId": "Patient ID",
-      "dob": "Date of Birth",
-      "phone": "Phone",
-      "email": "Email"
-    }
+    "empty": "No patient selected. Search for an existing patient or register a new one."
   },
   "slotSelection": {
     "title": "Available Doctors",
@@ -44,7 +38,17 @@
     "apptType": "Appointment Type",
     "fee": "Consultation Fee",
     "reason": "Reason",
-    "symptoms": "Symptoms"
+    "symptoms": "Symptoms",
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "patientId": "Patient ID",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "dob": "Date of Birth",
+    "phone": "Phone",
+    "email": "Email",
+    "apptDetails": "Appointment Details",
+    "consultationDetails": "Consultation Details"
   },
   "fields": {
     "clinicalCategory": {
@@ -99,6 +103,9 @@
   "actions": {
     "newAppt": "New Appointment",
     "createAppt": "Create Appointment"
+  },
+  "confirmAppt": {
+    "actionConfirm": "Confirm Appointment"
   },
   "messages": {
     "apptCreateSuccess": "Appointment created successfully."

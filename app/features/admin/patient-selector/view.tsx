@@ -14,6 +14,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { PatientSelectorContext, PatientSelectorStore, type PatientSelectorProps } from "./store";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 
 
 //#region PatientSelector Component
@@ -40,6 +41,7 @@ export function PatientSelector({ onPatientSelect, onClose }: PatientSelectorPro
                 <AdminPatientTableCell
                     patientId={patient.patientId}
                     name={patient.name}
+                    profileUrl={serverFileUrlSafe(patient.profilePictureUrl)}
                 />
             ),
             width: { kind: "flex", weight: 1, min: 240 }

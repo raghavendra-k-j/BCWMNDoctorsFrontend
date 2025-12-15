@@ -13,10 +13,11 @@ import { X } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { AppointmentSlotInfoCompact } from "../components/appointment-slot-info-compact";
-import { DoctorInfoItemView } from "../components/doctor-info-item-view";
+import { ApptDateInfo } from "../components/appt-date-info";
+import { ApptPersonInfoItem } from "../components/appt-person-info-item";
 import { DoctorSlotList } from "../components/doctor-slot-list";
 import { RescheduleApptContext, RescheduleApptStore, RescheduleStep, useRescheduleApptStore } from "./store";
+import { Badge } from "@/ui/components/badge";
 
 
 //#region Main Component
@@ -244,6 +245,7 @@ function SlotListMain({ className }: { className?: string } = {}) {
             isLoaded={() => store.slotsListState.isLoaded}
             getError={() => store.slotsListState.error}
             getItems={() => store.doctorList}
+            hasSearchOrFilters={() => store.hasSearchOrFilters}
             onSlotSelect={(item, slot) => store.setSelectedSlot(item, slot)}
             isSlotSelected={(item, slot) => store.isSelectedSlot(item, slot)}
             isDoctorSelected={(item) => store.isSelectedDoctor(item)}
@@ -281,15 +283,17 @@ function RescheduleConfirmView() {
                         {store.t('reschedule.sections.selectedslot')}
                     </h3>
                 </div>
-                <DoctorInfoItemView
-                    doctorId={doctor.doctorId}
+                <ApptPersonInfoItem
+                    personId={String(doctor.doctorId)}
                     profilePictureUrl={doctor.profilePictureUrl}
                     fullName={[doctor.firstName, doctor.lastName].filter(Boolean).join(' ')}
-                    specialization={doctor.specialization}
+                    label={store.t('labels.doctor', { ns: 'appt-mgmt-old' })}
+                    subtitle={doctor.specialization && <Badge variant="secondary">{doctor.specialization}</Badge>}
                 />
-                <AppointmentSlotInfoCompact
+                <ApptDateInfo
                     startsAt={slot.startsAt}
                     endsAt={slot.endsAt}
+                    label={store.t('labels.datetime', { ns: 'appt-mgmt-old' })}
                 />
             </div>
 

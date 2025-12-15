@@ -8,7 +8,6 @@ import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slot
 import { getApptConfigurations, getApptDetails, queryAppointmentsAvailabilitySearch, rescheduleAppointment } from "@/domain/appt/services/apptmgmt-service";
 import { checkRescheduleEligibility } from "@/domain/appt/utils/appt-helpers";
 import { PagedRes } from "@/domain/common/models/paged-res";
-import { buildApptChangeReasonValidator } from "@/domain/validation/appointment-validations";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce } from "@/features/shared/utils/debounce";
 import { humanReadableMinutes } from "@/features/shared/utils/time-format";
@@ -21,6 +20,7 @@ import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { SelectedSlot } from "../models/selected-slot";
+import { buildStringValidator } from "@/domain/validation/common-validations";
 
 
 //#region Types and Enums
@@ -112,7 +112,7 @@ export class RescheduleApptStore {
             rescheduleState: observable.ref,
         });
         this.debouncedLoadSlots = debounce({ callback: () => this.loadDoctors() });
-        this.form.field("reason", "", { validator: buildApptChangeReasonValidator() });
+        this.form.field("reason", "", { validator: buildStringValidator({ required: () => true, maxLength: 255 }) });
     }
     //#endregion
 
@@ -133,6 +133,11 @@ export class RescheduleApptStore {
     get doctorList(): DoctorSlotListItem[] {
         return this.slotsQueryRes.content;
     }
+
+    get hasSearchOrFilters(): boolean {
+        return this.searchQuery.trim() !== '';
+    }
+
     //#endregion
 
 

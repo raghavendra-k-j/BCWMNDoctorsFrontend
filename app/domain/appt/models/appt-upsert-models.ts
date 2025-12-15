@@ -1,14 +1,16 @@
 import { z } from 'zod';
 
+
+
 export const CreateApptReqSchema = z.object({
     patientId: z.string(),
     slotId: z.string(),
     consultationMode: z.string(),
-    apptTypeId: z.string(),
     clinicalCategoryId: z.string(),
-    feeAmount: z.number(),
+    apptTypeId: z.string(),
     reason: z.string(),
     symptoms: z.string().optional().nullable(),
+    totalAmount: z.number(),
 });
 
 export type CreateApptReq = z.infer<typeof CreateApptReqSchema>;

@@ -7,6 +7,7 @@ import { PanelCard } from "@/features/shared/components/card/panel-card";
 import { adminNewAppointmentRoute, adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
 import { DateInput } from "@/ui/components/date-input";
@@ -235,7 +236,7 @@ function SelectedPatientCard({
                 <Avatar
                     id={patient.patientId}
                     name={patient.name}
-                    imageUrl={patient.profilePictureUrl}
+                    imageUrl={serverFileUrlSafe(patient.profilePictureUrl)}
                     sizeClass="size-10"
                     textSizeClass="text-base"
                     className="rounded-md shrink-0"
@@ -245,29 +246,29 @@ function SelectedPatientCard({
                         {patient.name}
                     </div>
                     <div className="text-sm text-secondary">
-                        {t('patientSelect.details.patientId')}: {formatPatientId(patient.patientId)}
+                        {t('labels.patientId')}: {formatPatientId(patient.patientId)}
                     </div>
                 </div>
             </div>
 
             {/* Patient details */}
-            <div className="px-4 py-3 space-y-3 border-t border-default">
+            <div className="px-4 py-3 space-y-3">
                 <PatientDetailRow
-                    label={t('patientSelect.details.dob')}
+                    label={t('labels.dob')}
                     value={formatDate(patient.dob)}
                 />
                 <PatientDetailRow
-                    label={t('patientSelect.details.phone')}
+                    label={t('labels.phone')}
                     value={formatPhoneSafe(patient.phone)}
                 />
                 <PatientDetailRow
-                    label={t('patientSelect.details.email')}
+                    label={t('labels.email')}
                     value={patient.email}
                 />
             </div>
 
             {/* Action buttons footer */}
-            <div className="flex items-center gap-2 px-4 py-2 border-t border-default">
+            <div className="flex items-center gap-2 px-4 py-2">
                 <Button
                     variant="destructive-soft"
                     size="sm"
@@ -285,7 +286,7 @@ function PatientDetailRow({ label, value }: { label: string; value: string | nul
     return (
         <div className="flex flex-col gap-0.5">
             <span className="text-secondary text-xs uppercase">{label}</span>
-            <span className="text-sm font-medium text-default">{value ?? "-"}</span>
+            <span className="text-sm">{value ?? "-"}</span>
         </div>
     );
 }

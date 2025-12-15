@@ -8,10 +8,12 @@ import { Button } from "@/ui/components/button";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { FlexTextareaFormField } from "@/ui/components/textarea-field/flex-textarea-form-field";
+import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { Observer } from "mobx-react-lite";
 import { CreateApptFooter } from "../components/create-appt-components";
 import { useCreateApptStore } from "../create/store";
 import { ConsulationDetailsContext, useConsultationDetailsStore } from "./store";
+import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 
 export function ConsultationDetailsView() {
     const parentStore = useCreateApptStore();
@@ -93,6 +95,9 @@ function MainForm() {
             required
             minRows={2}
             maxRows={5}
+            inputFormatters={[
+                sentenceTextFormatter(),
+            ]}
         />
 
         {/* Symptoms */}
@@ -103,6 +108,9 @@ function MainForm() {
             field={store.symptoms}
             minRows={1}
             maxRows={5}
+            inputFormatters={[
+                sentenceTextFormatter(),
+            ]}
         />
     </div>);
 }
@@ -131,6 +139,9 @@ function FeeInputField() {
                     field={store.fee}
                     disabled={!store.feeInfo}
                     tooltip={tooltip}
+                    inputFormatters={[
+                        digitsOnlyFormatter(),
+                    ]}
                 />
             );
         }}

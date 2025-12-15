@@ -1,87 +1,113 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { CreateApptReq } from "@/domain/appt/models/appt-upsert-models";
 import { createAppointment } from "@/domain/appt/services/apptmgmt-service";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { adminAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
-import { replaceRouteParams } from "@/features/shared/utils/route-utils";
-import { toast } from "@/ui/components/toast";
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
+import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../create/store";
 
-//region Context and Hooks
-export const ReviewContext = createContext<ConfirmCreateApptStore | null>(null);
-export const useReviewStore = () => {
-    const store = useContext(ReviewContext);
+//#region Context and Hooks
+export const ConfirmCreateApptContext = createContext<ConfirmCreateApptStore | null>(null);
+export const useConfirmCreateApptStore = () => {
+    const store = useContext(ConfirmCreateApptContext);
     if (!store) {
-        throw new Error("useReviewStore must be used within a ReviewContext.Provider");
+        throw new Error("useConfirmCreateApptStore must be used within a ConfirmCreateApptContext.Provider");
     }
     return store;
 };
-//endregion
+//#endregion
 
 
-//region Store
+//#region Store
 export class ConfirmCreateApptStore {
 
+    //#region Properties
     parentStore: CreateApptStore;
     createState: DataState<void> = DataState.init();
+    //#endregion
 
+    //#region Constructor
     constructor({ parentStore }: { parentStore: CreateApptStore }) {
         this.parentStore = parentStore;
         makeObservable(this, {
             createState: observable.ref,
         });
     }
+    //#endregion
 
-    get t() {
+    //#region Common Getters
+    get t(): TFunction {
         return this.parentStore.t;
     }
 
-    //region Create Appointment
+    get consultationDetailsStore() {
+        return this.parentStore.consultationDetailsStore;
+    }
+
+    get slotSelectionStore() {
+        return this.parentStore.slotSelectionStore;
+    }
+    //#endregion
+
+    //#region Build Request
     buildCreateApptReq(): CreateApptReq {
-        const consulationDetailsStore = this.parentStore.consultationDetailsStore;
-        const customAmountString = consulationDetailsStore.fee.value;
+        const amountString = this.consultationDetailsStore.fee.value;
         const req: CreateApptReq = {
-            reason: consulationDetailsStore.reason.value,
-            symptoms: consulationDetailsStore.symptoms.value,
-            patientId: this.parentStore.slotSelectionStore.selectedPatient!.patientId,
-            slotId: this.parentStore.slotSelectionStore.selectedSlot!.slot.slotId,
-            consultationMode: this.parentStore.slotSelectionStore.consultationMode.value!.value,
-            apptTypeId: this.parentStore.consultationDetailsStore.apptType.value!.value,
-            clinicalCategoryId: this.parentStore.consultationDetailsStore.clinicalCategory.value!.value,
-            feeAmount: Number(customAmountString),
+            reason: this.consultationDetailsStore.reason.value,
+            symptoms: this.consultationDetailsStore.symptoms.value,
+            patientId: this.slotSelectionStore.selectedPatient!.patientId,
+            slotId: this.slotSelectionStore.selectedSlot!.slot.slotId,
+            consultationMode: ConsultationMode.ONLINE.value,
+            apptTypeId: this.consultationDetailsStore.apptType.value!.apptTypeId,
+            clinicalCategoryId: this.consultationDetailsStore.clinicalCategory.value!.clinicalCategoryId,
+            totalAmount: Number(amountString),
         };
         return req;
     }
+    //#endregion
 
-    async createAppointment() {
+    //#region Create Appointment
+    async createAppointment(): Promise<void> {
         try {
             runInAction(() => {
                 this.createState = DataState.loading();
             });
             const req = this.buildCreateApptReq();
             const apptDetails = (await createAppointment(req)).getOrThrow();
+            successToast(this.t('messages.apptCreateSuccess'));
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            this.parentStore.navigate(
+                buildRouteUrl(adminAppointmentDetailsRoute, { pathParams: { apptId: apptDetails.apptId } }),
+                { replace: true }
+            );
             runInAction(() => {
                 this.createState = DataState.data(undefined);
             });
-            toast.success(this.t('review.success.created'));
-            this.parentStore.navigate(
-                replaceRouteParams(adminAppointmentDetailsRoute, { apptId: apptDetails.apptId }),
-                { replace: true }
-            );
         }
         catch (error) {
             logger.error("Error creating appointment:", error);
-            const appError = AppError.fromAny(error);
-            this.createState = DataState.error(appError);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.createState = DataState.error(appError);
+            });
+            errorToast(appError.message, {
+                description: appError.description,
+            });
         }
     }
-    //endregion
+    //#endregion
 
+    //#region Navigation
     gotoConsulationDetails(): void {
         this.parentStore.changeStepView(CreateApptStepId.CONSULTATION_DETAILS);
     }
+    //#endregion
 
 }
+//#endregion
