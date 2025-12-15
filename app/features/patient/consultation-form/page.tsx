@@ -568,24 +568,9 @@ function ConsultationDetailContent({ store }: { store: PatientConsultationStore 
 
 // Visit Form View Component
 function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
-  const renderList = (text: string | null | undefined) => {
-    if (!text) return null;
-    
-    const allItems = text.split(',')
-      .map(s => s.trim())
-      .filter(Boolean);
-      
-    if (allItems.length === 0) return null;
-    
-    return (
-      <ul className="space-y-1.5 mt-1">
-        {allItems.map((item, i) => (
-          <li key={i} className="flex items-start gap-2 text-sm">
-            <span className="leading-relaxed">{item}</span>
-          </li>
-        ))}
-      </ul>
-    );
+  const renderValue = (text: string | null | undefined) => {
+    if (!text) return "-";
+    return text.trim() || "-";
   };
 
   return (
@@ -617,12 +602,12 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
         <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Chief Complaints" 
-            value={renderList(consultation.complaints) || "-"} 
+            value={renderValue(consultation.complaints)} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Symptoms" 
-            value={renderList(consultation.symptoms) || "-"} 
+            value={renderValue(consultation.symptoms)} 
             className="lg:col-span-6" 
           />
         </FormSectionContent>
@@ -636,17 +621,17 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
         <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Diagnosis" 
-            value={renderList(consultation.diagnosis) || "-"} 
+            value={renderValue(consultation.diagnosis)} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Risks" 
-            value={renderList(consultation.risks) || "-"} 
+            value={renderValue(consultation.risks)} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Plan of Management" 
-            value={renderList(consultation.planOfManagement) || "-"} 
+            value={renderValue(consultation.planOfManagement)} 
             className="lg:col-span-12" 
           />
         </FormSectionContent>
@@ -659,27 +644,13 @@ function VisitFormView({ consultation }: { consultation: ConsultationRecord }) {
 function TestsScansView({ consultation }: { consultation: ConsultationRecord }) {
   const hasInvestigations = consultation.investigations && consultation.investigations.length > 0;
 
-  const renderList = (items: string[]) => {
-    const allItems = items
-      .flatMap(item => item ? item.split(',') : [])
-      .map(s => s.trim())
-      .filter(Boolean);
-      
-    if (allItems.length === 0) return null;
-    
-    return (
-      <ul className="space-y-1.5 mt-1">
-        {allItems.map((item, i) => (
-          <li key={i} className="flex items-start gap-2 text-sm">
-            <span className="leading-relaxed">{item}</span>
-          </li>
-        ))}
-      </ul>
-    );
+  const renderValue = (text: string | null | undefined) => {
+    if (!text) return "-";
+    return text.trim() || "-";
   };
 
-  const testItems = hasInvestigations ? consultation.investigations.map(inv => inv.test) : [];
-  const scanItems = hasInvestigations ? consultation.investigations.map(inv => inv.scans) : [];
+  const testItems = hasInvestigations ? consultation.investigations.map(inv => inv.test).join(', ') : "";
+  const scanItems = hasInvestigations ? consultation.investigations.map(inv => inv.scans).join(', ') : "";
 
   return (
     <FormCard className="divide-y divide-default">
@@ -691,12 +662,12 @@ function TestsScansView({ consultation }: { consultation: ConsultationRecord }) 
         <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
           <FormDataItem 
             label="Lab Tests Prescribed" 
-            value={renderList(testItems) || "-"} 
+            value={renderValue(testItems)} 
             className="lg:col-span-6" 
           />
           <FormDataItem 
             label="Scans/Imaging Prescribed" 
-            value={renderList(scanItems) || "-"} 
+            value={renderValue(scanItems)} 
             className="lg:col-span-6" 
           />
         </FormSectionContent>
