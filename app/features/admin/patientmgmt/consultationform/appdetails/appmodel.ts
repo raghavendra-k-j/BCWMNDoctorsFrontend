@@ -19,7 +19,7 @@ export interface AppointmentData {
     patientId: number | null;
     appointmentDate: string | null;
     appointmentTime: string | null;
-    appointmentType: string | null;
+    consultationType: string | null;
     status: string | null;
     paymentStatus: string | null;
     amount: number | null;
@@ -87,7 +87,7 @@ export function parseAppointmentResponse(
         patientId: apiResponse.patientId,
         appointmentDate: finalDate,
         appointmentTime: appointmentTime,
-        appointmentType: apiResponse.consultationType,
+        consultationType: apiResponse.consultationType,
         status: apiResponse.status,
         paymentStatus: apiResponse.paymentStatus,
         amount: apiResponse.amount,
