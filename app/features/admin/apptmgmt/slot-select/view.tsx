@@ -1,4 +1,3 @@
-import { formatDate } from "@/core/utils/date-fmt";
 import { formatInputDateString } from "@/core/utils/date-input-format";
 import { formatPhoneSafe } from "@/core/utils/phone-fmt";
 import { formatPatientId } from "@/domain/common/utils/format-user-id";
@@ -253,10 +252,6 @@ function SelectedPatientCard({
 
             {/* Patient details */}
             <div className="px-4 py-3 space-y-3">
-                <PatientDetailRow
-                    label={t('labels.dob')}
-                    value={formatDate(patient.dob)}
-                />
                 <PatientDetailRow
                     label={t('labels.phone')}
                     value={formatPhoneSafe(patient.phone)}

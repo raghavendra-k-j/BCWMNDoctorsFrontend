@@ -1,5 +1,6 @@
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
+import { joinMeetingURL } from "@/features/meeting/utils";
 import { AdminActionsGroup, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
@@ -7,27 +8,30 @@ import { AppointmentStatusBadge } from "@/features/shared/components/badges/appo
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { adminAppointmentDetailsOverviewRoute, adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
-import { replaceRouteParams } from "@/features/shared/utils/route-utils";
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
+import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action-popover";
 import { Skeleton } from "@/ui/components/skeleton/skeleton";
-import { Calendar, ChevronDown, Copy } from "lucide-react";
+import { copyToClipboard } from "@/ui/utils/copy-to-clipboard";
+import { Calendar, Copy, Link, MoreVertical } from "lucide-react";
 import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Outlet, useNavigate } from "react-router";
-import { CancelDialog } from "../cancel/cancel-dialog";
+import { CancelDialog } from "../cancel/view";
 import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
 import { RescheduleAppointmentModel } from "../reschedule/view";
-import { copyPatientApptLink } from "../utils/copy-patient-link";
 import { ApptDetailsStore } from "./store";
 import { useApptId } from "./utils";
 
 
-/* 
-Appointment Details Layout component
-*/
+import { copyMeetingLink } from "../utils/copy-meeting-link";
+import { getPaymentUrl } from "@/features/appt/pg/utils";
 
+
+//#region Main Layout
 export default function ApptDetailsLayout() {
     const apptId = useApptId();
     const navigate = useNavigate();
@@ -50,7 +54,7 @@ export default function ApptDetailsLayout() {
     // Auto-refresh payment details if status is INITIATED
     useEffect(() => {
         const disposer = reaction(
-            () => store.paymentDetailsState.isLoaded && store.paymentDetails?.status.value === ApptPaymentStatus.INITIATED.value,
+            () => store.paymentDetailsState.isLoaded && store.paymentDetails?.status.value === ApptPaymentStatus.PENDING.value,
             (shouldAutoRefresh) => {
                 if (shouldAutoRefresh) {
                     store.startAutoRefreshPaymentDetails();
@@ -91,8 +95,10 @@ export default function ApptDetailsLayout() {
         </ApptDetailsContext.Provider>
     );
 }
+//#endregion
 
 
+//#region Loaded View
 function LoadedView() {
     const store = useApptDetailsStore();
     const apptDetails = store.apptDetails;
@@ -122,8 +128,10 @@ function LoadedView() {
         </>
     );
 }
+//#endregion
 
 
+//#region Layout Skeleton
 function LayoutSkeleton() {
     return (
         <>
@@ -190,9 +198,10 @@ function LayoutSkeleton() {
         </>
     );
 }
+//#endregion
 
 
-
+//#region Appointment Title View
 function AppointmentTitleView({ apptCode, status }: { apptCode: string; status: ApptStatus }) {
     return (
         <div className="flex items-center gap-2">
@@ -201,24 +210,27 @@ function AppointmentTitleView({ apptCode, status }: { apptCode: string; status: 
         </div>
     );
 }
+//#endregion
 
+
+//#region Appointment Details Header
 export function AppointmentDetailsHeader() {
+    const { t } = useTranslation(apptMgmtNamespace);
     const store = useApptDetailsStore();
     const apptDetails = store.apptDetails;
     const apptId = store.apptId!;
-
-    const handleCopyLink = () => {
-        copyPatientApptLink(store);
-    };
+    const meetingDetails = apptDetails.meetingDetails;
+    const paymentInfo = apptDetails.paymentInfo;
 
     return (
         <div className="bg-surface border-b border-default flex flex-col">
             <div className="flex justify-between items-center px-6 py-2 min-h-[52px]">
 
-                {/* Page Title */}
+                {/* ... Title Group ... */}
                 <AdminTitleGroup>
+                    {/* ... crumbs ... */}
                     <AdminPageCrumb
-                        title="Appointments"
+                        title={t('details.breadcrumb')}
                         variant="inactive"
                         to={adminAppointmentsListRoute}
                         icon={Calendar}
@@ -236,18 +248,73 @@ export function AppointmentDetailsHeader() {
 
                 {/* Action Items */}
                 <AdminActionsGroup>
-                    <Button variant="outline" onClick={handleCopyLink}>
-                        <Copy className="size-4" />
-                        Copy Patient's Link
-                    </Button>
+
+                    {/* Copy Links Dropdown - Hide if cancelled */}
+                    {!apptDetails.status.isCancelled && (
+                        <ActionPopover trigger={
+                            <Button variant="outline" size="icon">
+                                <Link className="size-4" />
+                            </Button>}>
+
+                            {/* Meeting Links - only show if meeting details are present */}
+                            {meetingDetails && (
+                                <>
+                                    <ActionPopoverItem
+                                        icon={Copy}
+                                        label={t('actions.copyPatientLink')}
+                                        onClick={() => copyMeetingLink(
+                                            meetingDetails.patientLink,
+                                            t('messages.patientLinkCopied')
+                                        )}
+                                    />
+                                    <ActionPopoverItem
+                                        icon={Copy}
+                                        label={t('actions.copyDoctorLink')}
+                                        onClick={() => copyMeetingLink(
+                                            meetingDetails.doctorLink,
+                                            t('messages.doctorLinkCopied')
+                                        )}
+                                    />
+                                    <ActionPopoverItem
+                                        icon={Copy}
+                                        label={t('actions.copyCoHostLink')}
+                                        onClick={() => copyMeetingLink(
+                                            meetingDetails.coHostLink,
+                                            t('messages.coHostLinkCopied')
+                                        )}
+                                    />
+                                    <ActionPopoverItem
+                                        icon={Copy}
+                                        label={t('actions.copyCoParticipantLink')}
+                                        onClick={() => copyMeetingLink(
+                                            meetingDetails.coParticipantLink,
+                                            t('messages.coParticipantLinkCopied')
+                                        )}
+                                    />
+                                </>
+                            )}
+
+                            {/* Payment Link - only show if not free appointment */}
+                            {!apptDetails.isFreeAppointment && (
+                                <ActionPopoverItem
+                                    icon={Copy}
+                                    label={t('actions.copyPaymentLink')}
+                                    onClick={() => copyToClipboard(
+                                        getPaymentUrl(apptDetails.apptId),
+                                        { message: t('messages.paymentLinkCopied') }
+                                    )}
+                                />
+                            )}
+                        </ActionPopover>
+                    )}
+
+                    {/* More Actions Dropdown (3-dot menu) */}
                     <ActionPopover trigger={
-                        <Button variant="outline">
-                            More Actions
-                            <ChevronDown className="size-4" />
+                        <Button variant="outline" size="icon">
+                            <MoreVertical className="size-4" />
                         </Button>}>
-                        <ActionPopoverItem label="Confirm appointment" onClick={() => store.confirmAppointment()} />
-                        <ActionPopoverItem label="Reschedule appointment" onClick={() => store.setRescheduleDialogOpen(true)} />
-                        <ActionPopoverItem variant={"destructive"} label="Cancel appointment" onClick={() => store.setCancelDialogOpen(true)} />
+                        <ActionPopoverItem label={t('actions.rescheduleAppt')} onClick={() => store.setRescheduleDialogOpen(true)} />
+                        <ActionPopoverItem variant={"destructive"} label={t('actions.cancelAppt')} onClick={() => store.setCancelDialogOpen(true)} />
                     </ActionPopover>
                 </AdminActionsGroup>
 
@@ -257,8 +324,8 @@ export function AppointmentDetailsHeader() {
             <AdminNavTabs className="px-6">
                 <AdminNavTabsList>
                     <AdminNavTabsTrigger
-                        to={replaceRouteParams(adminAppointmentDetailsOverviewRoute, { appointmentId: apptId })}>
-                        Overview
+                        to={buildRouteUrl(adminAppointmentDetailsOverviewRoute, { pathParams: { apptId: apptId } })}>
+                        {t('details.tabs.overview')}
                     </AdminNavTabsTrigger>
                 </AdminNavTabsList>
             </AdminNavTabs>
@@ -266,3 +333,6 @@ export function AppointmentDetailsHeader() {
         </div>
     );
 }
+//#endregion
+
+

@@ -1,4 +1,3 @@
-import { formatDate } from "@/core/utils/date-fmt";
 import { formatFullName } from "@/core/utils/name";
 import { formatPhoneSafe } from "@/core/utils/phone-fmt";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
@@ -9,7 +8,6 @@ import { baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
-import { Separator } from "@/ui/components/separator";
 import { Observer } from "mobx-react-lite";
 import { ApptDateInfo } from "../components/appt-date-info";
 import { ApptPersonInfoItem } from "../components/appt-person-info-item";
@@ -112,7 +110,6 @@ function AppointmentDetailsCard() {
                     label={t('labels.patient')}
                     subtitle={<div className="text-sm text-secondary">{t('labels.patientId')}: {formatPatientId(patient.patientId)}</div>}
                     details={[
-                        { key: 'dob', label: t('labels.dob'), value: formatDate(patient.dob) },
                         { key: 'phone', label: t('labels.phone'), value: formatPhoneSafe(patient.phone) },
                         { key: 'email', label: t('labels.email'), value: patient.email },
                     ]}

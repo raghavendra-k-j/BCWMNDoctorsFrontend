@@ -176,6 +176,6 @@ export default [
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
         route("meeting/:meetingLink", "./features/meeting/page.tsx"),
         route("pay/:paymentUid", "./features/pg/page.tsx"),
-        route("pay/:orderId", "./features/pg/page.tsx"),
+        route("pay-appointment/:apptId", "./features/appt/pg/page.tsx"),
     ]),
 ] satisfies RouteConfig;

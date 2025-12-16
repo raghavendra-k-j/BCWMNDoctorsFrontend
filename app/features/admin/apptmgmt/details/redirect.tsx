@@ -7,7 +7,7 @@ export default function ApptDetailsRedirect() {
     const apptId = useApptId();
     return (<Navigate
         to={buildRouteUrl(adminAppointmentDetailsOverviewRoute, {
-            pathParams: { appointmentId: apptId }
+            pathParams: { apptId: apptId }
         })}
         replace
     />);

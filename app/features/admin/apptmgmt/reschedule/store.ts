@@ -2,14 +2,13 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { type ApptConfigurations } from "@/domain/appt/models/appt-configurations";
 import { ApptDetails } from "@/domain/appt/models/appt-details";
-import { RescheduleReqSchema } from "@/domain/appt/models/appt-upsert-models";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
 import { getApptConfigurations, getApptDetails, queryAppointmentsAvailabilitySearch, rescheduleAppointment } from "@/domain/appt/services/apptmgmt-service";
 import { checkRescheduleEligibility } from "@/domain/appt/utils/appt-helpers";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
-import { debounce } from "@/features/shared/utils/debounce";
+import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import { humanReadableMinutes } from "@/features/shared/utils/time-format";
 import { errorToast, successToast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
@@ -69,7 +68,7 @@ export class RescheduleApptStore {
 
     apptDate: Date = new Date();
     selectedSlot: SelectedSlot | null = null;
-    reason = new FieldState<string>('');
+    reason: FieldState<string>;
 
     searchQuery: string = '';
     currentPage: number = DEFAULT_PAGE_NUMBER;
@@ -79,7 +78,7 @@ export class RescheduleApptStore {
     slotsListState: DataState<PagedRes<DoctorSlotListItem>> = DataState.init();
     rescheduleState: DataState<void> = DataState.init();
 
-    private debouncedLoadSlots: () => void;
+    private debouncedLoadSlots: DebouncedFn | null = null;
     //#endregion
 
 
@@ -111,8 +110,28 @@ export class RescheduleApptStore {
             slotsListState: observable.ref,
             rescheduleState: observable.ref,
         });
+        
+        // Register reason field with form controller and assign to this.reason
+        this.reason = this.form.field<string>("reason", "", { 
+            validator: buildStringValidator({ required: () => true, maxLength: 255 }) 
+        });
+    }
+    //#endregion
+
+
+    //#region Lifecycle
+    mount() {
         this.debouncedLoadSlots = debounce({ callback: () => this.loadDoctors() });
-        this.form.field("reason", "", { validator: buildStringValidator({ required: () => true, maxLength: 255 }) });
+        if (this.initDataState.isInit) {
+            this.loadInitData();
+        }
+    }
+
+    unmount() {
+        if (this.debouncedLoadSlots) {
+            this.debouncedLoadSlots.cancel();
+            this.debouncedLoadSlots = null;
+        }
     }
     //#endregion
 
@@ -297,7 +316,7 @@ export class RescheduleApptStore {
     changeSearchQuery(query: string) {
         this.searchQuery = query;
         this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.debouncedLoadSlots();
+        this.debouncedLoadSlots?.();
     }
 
     changePageSize(pageSize: number) {
@@ -359,12 +378,11 @@ export class RescheduleApptStore {
                 this.rescheduleState = DataState.loading();
             });
 
-            const req = RescheduleReqSchema.parse({
-                appointmentId: this.apptId.toString(),
-                slotId: this.selectedSlot!.slot.slotId,
-                reason: this.reason.value,
-            });
-            const res = (await rescheduleAppointment(req)).getOrThrow();
+            const req = {
+                newSlotId: this.selectedSlot!.slot.slotId,
+                rescheduleReason: this.reason.value,
+            };
+            const res = (await rescheduleAppointment(this.apptId, req)).getOrThrow();
             runInAction(() => {
                 this.rescheduleState = DataState.data(undefined);
             });

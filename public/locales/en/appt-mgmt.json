@@ -47,8 +47,19 @@
     "dob": "Date of Birth",
     "phone": "Phone",
     "email": "Email",
+    "datetime": "Date & Time",
     "apptDetails": "Appointment Details",
-    "consultationDetails": "Consultation Details"
+    "consultationDetails": "Consultation Details",
+    "lastReschedule": {
+      "badge": "Rescheduled",
+      "badgeCount": "Rescheduled ({{count}}x)",
+      "previousSlot": "Previous Slot",
+      "reason": "Reason",
+      "rescheduledAt": "Rescheduled At",
+      "previousDoctor": "Previous Doctor",
+      "showDetails": "Show reschedule details",
+      "hideDetails": "Hide reschedule details"
+    }
   },
   "fields": {
     "clinicalCategory": {
@@ -102,13 +113,34 @@
   },
   "actions": {
     "newAppt": "New Appointment",
-    "createAppt": "Create Appointment"
+    "createAppt": "Create Appointment",
+    "joinMeeting": "Join Meeting",
+    "joinMeetingNewTab": "Join Meeting in New Tab",
+    "cancelAppt": "Cancel Appointment",
+    "rescheduleAppt": "Reschedule Appointment",
+    "copyPatientLink": "Copy Patient's Link",
+    "copyDoctorLink": "Copy Doctor's Link",
+    "copyCoHostLink": "Copy Co-Host Link",
+    "copyCoParticipantLink": "Copy Co-Participant Link",
+    "copyPaymentLink": "Copy Payment Link",
+    "moreActions": "More Actions"
+  },
+  "details": {
+    "breadcrumb": "Appointments",
+    "tabs": {
+      "overview": "Overview"
+    }
   },
   "confirmAppt": {
     "actionConfirm": "Confirm Appointment"
   },
   "messages": {
-    "apptCreateSuccess": "Appointment created successfully."
+    "apptCreateSuccess": "Appointment created successfully.",
+    "patientLinkCopied": "Patient's link copied.",
+    "doctorLinkCopied": "Doctor's link copied.",
+    "coHostLinkCopied": "Co-Host link copied.",
+    "coParticipantLinkCopied": "Co-Participant link copied.",
+    "paymentLinkCopied": "Payment link copied."
   },
   "reschedule": {
     "title": "Reschedule Appointment",
@@ -123,8 +155,10 @@
     "sections": {
       "selectedslot": "Selected reschedule slot"
     },
+    "blocked": {
+      "title": "Cannot Reschedule"
+    },
     "actions": {
-      "close": "Close",
       "reviewconfirm": "Review & Confirm",
       "changeslot": "Change slot",
       "confirmreschedule": "Confirm Reschedule"
@@ -138,6 +172,97 @@
     },
     "success": {
       "rescheduled": "Appointment rescheduled successfully."
+    }
+  },
+  "cancelAppt": {
+    "title": "Cancel Appointment",
+    
+    "patient": {
+      "subtitle": "We're sorry to see you go",
+      "description": "Please share your reason for cancelling — it helps us serve you better.",
+      "descriptionWithRefund": "Please share your reason for cancelling. Don't worry, your refund of {{amount}} will be credited within 5-7 business days.",
+      "loading": "Just a moment...",
+      "blocked": {
+        "title": "Cancellation Not Available",
+        "description": "This appointment cannot be cancelled online at this time.",
+        "helpText": "Need help? Please contact our support team."
+      },
+      "fields": {
+        "reason": "Why are you cancelling?",
+        "reasonPlaceholder": "Share your reason so we can improve..."
+      },
+      "refund": {
+        "title": "Your Refund",
+        "subtitle": "Here's what you'll receive back",
+        "noPayment": "No payment was made — nothing to refund.",
+        "freeAppt": "This was a complimentary appointment.",
+        "fullRefund": "Full refund",
+        "fullRefundNote": "Great news! You'll receive a complete refund.",
+        "partialRefund": "{{percentage}}% refund",
+        "partialRefundNote": "Based on our policy, a partial refund applies.",
+        "paidAmount": "You paid",
+        "refundRate": "Refund rate",
+        "refundAmount": "You'll receive",
+        "windowPassed": "The full refund period has ended, but you'll still receive a partial refund."
+      },
+      "actions": {
+        "confirm": "Yes, Cancel My Appointment",
+        "keepAppt": "Keep Appointment"
+      },
+      "success": "Your appointment has been cancelled. We hope to see you again soon!"
+    },
+    
+    "staff": {
+      "subtitle": "Cancel patient appointment",
+      "description": "Please document the reason for this cancellation.",
+      "descriptionWithRefund": "Document the cancellation reason. Refund of {{amount}} will be processed.",
+      "loading": "Loading cancellation details...",
+      "blocked": {
+        "title": "Cannot Cancel",
+        "description": "This appointment cannot be cancelled.",
+        "helpText": "Check appointment status or contact admin."
+      },
+      "fields": {
+        "reason": "Cancellation Reason",
+        "reasonPlaceholder": "Enter the reason for cancellation..."
+      },
+      "refund": {
+        "title": "Refund Details",
+        "subtitle": "Payment and refund breakdown",
+        "noPayment": "No payment recorded.",
+        "freeAppt": "Free appointment — no refund applicable.",
+        "fullRefund": "Full refund applicable",
+        "fullRefundNote": "Within full refund window.",
+        "partialRefund": "{{percentage}}% refund",
+        "partialRefundNote": "Outside full refund window.",
+        "paidAmount": "Payment received",
+        "refundRate": "Refund percentage",
+        "refundAmount": "Refund amount",
+        "windowPassed": "Full refund window has passed."
+      },
+      "override": {
+        "title": "Override Refund",
+        "description": "Set a custom refund amount if needed.",
+        "customRefund": "Custom Refund Amount",
+        "hint": "Leave empty to use calculated amount"
+      },
+      "actions": {
+        "confirm": "Confirm Cancellation",
+        "close": "Close"
+      },
+      "success": "Appointment cancelled successfully."
+    },
+    
+    "validation": {
+      "reasonRequired": "Please provide a cancellation reason",
+      "reasonMinLength": "Reason must be at least {{min}} characters",
+      "reasonMaxLength": "Reason must not exceed {{max}} characters",
+      "invalidAmount": "Enter a valid amount",
+      "negativeAmount": "Amount cannot be negative",
+      "exceedsPayment": "Refund cannot exceed payment amount"
+    },
+    "errors": {
+      "loadFailed": "Failed to load cancellation details. Please try again."
     }
   }
 }

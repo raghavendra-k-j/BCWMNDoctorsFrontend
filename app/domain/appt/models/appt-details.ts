@@ -1,10 +1,14 @@
 import type { JsonObject } from "@/core/types/json";
-import { ApptStatus } from "./appt-status";
-import { ApptPatientInfo } from "./appt-patient-info";
+import { parseApptType, type ApptType } from "@/domain/common/models/appt-type";
+import { parseClinicalCategory, type ClinicalCategory } from "@/domain/common/models/clinical-category";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { ApptDoctorInfo } from "./appt-doctor-info";
-import { ApptSlotInfo } from "./appt-slot-info";
-import { ApptPaymentInfo } from "./appt-payment-info";
 import { ApptMeetingDetails } from "./appt-meeting-details";
+import { ApptPatientInfo } from "./appt-patient-info";
+import { ApptPaymentInfo } from "./appt-payment-info";
+import { ApptSlotInfo } from "./appt-slot-info";
+import { ApptStatus } from "./appt-status";
+import { parseLastRescheduleInfo, type LastRescheduleInfo } from "./last-reschedule-info";
 
 export type ApptDetailsProps = {
     apptId: string;
@@ -14,9 +18,13 @@ export type ApptDetailsProps = {
     patientInfo: ApptPatientInfo;
     doctorInfo: ApptDoctorInfo;
     slotInfo: ApptSlotInfo;
-    paymentInfo: ApptPaymentInfo;
+    paymentInfo: ApptPaymentInfo | null;
+    isFreeAppointment: boolean;
     meetingDetails: ApptMeetingDetails | null;
-    consultationType: string;
+    lastRescheduleInfo: LastRescheduleInfo | null;
+    consultationMode: ConsultationMode;
+    clinicalCategory: ClinicalCategory;
+    apptType: ApptType;
     reason: string;
     symptoms: string | null;
 };
@@ -29,9 +37,13 @@ export class ApptDetails {
     public readonly patientInfo: ApptPatientInfo;
     public readonly doctorInfo: ApptDoctorInfo;
     public readonly slotInfo: ApptSlotInfo;
-    public readonly paymentInfo: ApptPaymentInfo;
+    public readonly paymentInfo: ApptPaymentInfo | null;
+    public readonly isFreeAppointment: boolean;
     public readonly meetingDetails: ApptMeetingDetails | null;
-    public readonly consultationType: string;
+    public readonly lastRescheduleInfo: LastRescheduleInfo | null;
+    public readonly consultationMode: ConsultationMode;
+    public readonly clinicalCategory: ClinicalCategory;
+    public readonly apptType: ApptType;
     public readonly reason: string;
     public readonly symptoms: string | null;
 
@@ -44,8 +56,12 @@ export class ApptDetails {
         this.doctorInfo = props.doctorInfo;
         this.slotInfo = props.slotInfo;
         this.paymentInfo = props.paymentInfo;
+        this.isFreeAppointment = props.isFreeAppointment;
         this.meetingDetails = props.meetingDetails;
-        this.consultationType = props.consultationType;
+        this.lastRescheduleInfo = props.lastRescheduleInfo;
+        this.consultationMode = props.consultationMode;
+        this.clinicalCategory = props.clinicalCategory;
+        this.apptType = props.apptType;
         this.reason = props.reason;
         this.symptoms = props.symptoms;
     }
@@ -59,28 +75,15 @@ export class ApptDetails {
             patientInfo: ApptPatientInfo.fromJson(json.patientInfo),
             doctorInfo: ApptDoctorInfo.fromJson(json.doctorInfo),
             slotInfo: ApptSlotInfo.fromJson(json.slotInfo),
-            paymentInfo: ApptPaymentInfo.fromJson(json.paymentInfo),
+            paymentInfo: json.paymentInfo ? ApptPaymentInfo.fromJson(json.paymentInfo) : null,
+            isFreeAppointment: json.isFreeAppointment === true,
             meetingDetails: json.meetingDetails ? ApptMeetingDetails.fromJson(json.meetingDetails) : null,
-            consultationType: json.consultationType,
+            lastRescheduleInfo: json.lastRescheduleInfo ? parseLastRescheduleInfo(json.lastRescheduleInfo) : null,
+            consultationMode: ConsultationMode.requireFromValue(json.consultationMode),
+            clinicalCategory: parseClinicalCategory(json.clinicalCategory),
+            apptType: parseApptType(json.apptType),
             reason: json.reason,
             symptoms: json.symptoms,
         });
-    }
-
-    toJson(): JsonObject {
-        return {
-            apptId: this.apptId,
-            apptCode: this.apptCode,
-            apptUid: this.apptUid,
-            status: this.status.toJson(),
-            patientInfo: this.patientInfo.toJson(),
-            doctorInfo: this.doctorInfo.toJson(),
-            slotInfo: this.slotInfo.toJson(),
-            paymentInfo: this.paymentInfo.toJson(),
-            meetingDetails: this.meetingDetails?.toJson() ?? null,
-            consultationType: this.consultationType,
-            reason: this.reason,
-            symptoms: this.symptoms,
-        };
     }
 }

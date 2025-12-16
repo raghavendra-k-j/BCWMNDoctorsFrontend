@@ -2,8 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
-import { confirmAppointment, getApptDetails, getApptPaymentDetails } from "@/domain/appt/services/apptmgmt-service";
-import { loadingToast, updateToast } from "@/ui/components/toast";
+import { getApptDetails, getApptPaymentDetails } from "@/domain/appt/services/apptmgmt-service";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
@@ -190,22 +189,5 @@ export class ApptDetailsStore {
         }
     }
     //endregion
-
-
-    async confirmAppointment() {
-        const toastId = loadingToast("Confirming appointment...");
-        try {   
-            const res = (await confirmAppointment(this.apptId!)).getOrThrow();
-            updateToast(toastId, "success", "Appointment confirmed successfully!");
-            this.loadAppointmentDetails();
-        }
-        catch (error) {
-            logger.error("Error confirming appointment:", error);
-            const appError = toAppError(error);
-            updateToast(toastId, "error", appError.message, { description: appError.description });
-        }
-    }
-
-
 
 }

@@ -8,5 +8,6 @@ export const queryAppointmentsEndpoint = 'dev/api/appointments/query';
 export const getApptPaymentInfoEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/payment-info`;
 export const getAppointmentDetailsEndpoint = (apptId: string) => `dev/api/appointments/${apptId}`;
 export const cancelAppointmentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/cancel`;
+export const getCancellationContextEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/cancellation-context`;
 export const rescheduleAppointmentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/reschedule`;
 export const confirmAppointmentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/confirm`;

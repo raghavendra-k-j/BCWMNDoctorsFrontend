@@ -17,23 +17,19 @@ export type CreateApptReq = z.infer<typeof CreateApptReqSchema>;
 
 export const CancellationReqSchema = z.object({
     reason: z.string(),
+    // Staff custom refund amount (optional, ignored for patients)
+    customRefundAmount: z.number().optional().nullable(),
 });
 
 export type CancellationReq = z.infer<typeof CancellationReqSchema>;
 
+/**
+ * Reschedule appointment request schema.
+ * Matches backend: RescheduleApptReq (newSlotId, rescheduleReason)
+ */
 export const RescheduleReqSchema = z.object({
-    appointmentId: z.string(),
-    slotId: z.string(),
-    reason: z.string().nullable(),
+    newSlotId: z.string(),
+    rescheduleReason: z.string(),
 });
 
 export type RescheduleReq = z.infer<typeof RescheduleReqSchema>;
-
-export const ApptCancelMetaDataSchema = z.object({
-    maxRefundAmount: z.number(),
-    defaultRefundAmount: z.number(),
-    minRefundAmount: z.number(),
-    canEditRefundAmount: z.boolean(),
-});
-
-export type ApptCancelMetaData = z.infer<typeof ApptCancelMetaDataSchema>;

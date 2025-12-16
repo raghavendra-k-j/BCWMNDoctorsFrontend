@@ -3,18 +3,18 @@ import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
 import { ApptDetails } from '@/domain/appt/models/appt-details';
 import { ApptListItemSchema, type ApptListItem } from '@/domain/appt/models/appt-list-item';
-import { CreateApptReqSchema, type ApptCancelMetaData, type CancellationReq, type CreateApptReq, type RescheduleReq } from '@/domain/appt/models/appt-upsert-models';
+import { CreateApptReqSchema, RescheduleReqSchema, type CancellationReq, type CreateApptReq, type RescheduleReq } from '@/domain/appt/models/appt-upsert-models';
 import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { QueryApptsReqSchema, type QueryApptsReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getCancellationContextEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptConfigurationsSchema, type ApptConfigurations } from '../models/appt-configurations';
 import { ApptPaymentInfo } from '../models/appt-payment-info';
-import type { ConsultationSpecialty } from '../models/consultation-specialty';
+import { CancellationContextSchema, type CancellationContext } from '../models/cancellation-context';
 
 export async function getApptConfigurations(): Promise<ResEither<AppError, ApptConfigurations>> {
     try {
@@ -113,44 +113,32 @@ export async function cancelAppointment(apptId: string, req: CancellationReq): P
     }
 }
 
-export async function getCancellationMetadata(appointmentId: string): Promise<ResEither<AppError, ApptCancelMetaData>> {
+export async function getCancellationContext(apptId: string): Promise<ResEither<AppError, CancellationContext>> {
     try {
-        const metadata: ApptCancelMetaData = {
-            maxRefundAmount: 500,
-            defaultRefundAmount: 100,
-            minRefundAmount: 0,
-            canEditRefundAmount: true,
-        }
-        return ResEither.data(metadata);
+        const response = await api.client.get(getCancellationContextEndpoint(apptId));
+        const ctx = CancellationContextSchema.parse(response.data);
+        return ResEither.data(ctx);
     }
     catch (error) {
-        logger.error('Error retrieving cancellation metadata:', error);
+        logger.error('Error fetching cancellation context:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }
 
-export async function rescheduleAppointment(req: RescheduleReq): Promise<ResEither<AppError, ApptDetails>> {
-    // Dummy implementation: return the appointment details using existing endpoint
-    return getApptDetails(req.appointmentId);
-}
-
-
-export async function getConsulationTypes(): Promise<ResEither<AppError, ConsultationSpecialty[]>> {
+export async function rescheduleAppointment(apptId: string, req: RescheduleReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
-        const specialties: ConsultationSpecialty[] = [
-            { value: 'gynecology', label: 'Gynecology' },
-            { value: 'obstetrics', label: 'Obstetrics' },
-        ];
-        return ResEither.data(specialties);
+        const parsedReq = RescheduleReqSchema.parse(req);
+        const response = await api.client.post(rescheduleAppointmentEndpoint(apptId), parsedReq);
+        const details = ApptDetails.fromJson(response.data);
+        return ResEither.data(details);
     }
     catch (error) {
-        logger.error('Error fetching consultation types:', error);
+        logger.error('Error rescheduling appointment:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }
-
 
 export async function confirmAppointment(apptId: string): Promise<ResEither<AppError, ApptDetails>> {
     try {

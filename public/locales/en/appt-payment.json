@@ -1,0 +1,75 @@
+{
+    "page": {
+        "title": "Complete Payment",
+        "loading": "Loading appointment details...",
+        "error": "Unable to load appointment"
+    },
+    "appointment": {
+        "title": "Appointment Details",
+        "doctor": "Doctor",
+        "patient": "Patient",
+        "dateTime": "Date & Time",
+        "mode": "Consultation",
+        "type": "Appointment Type"
+    },
+    "payment": {
+        "title": "Payment",
+        "amountLabel": "Amount to Pay",
+        "status": "Payment Status",
+        "pending": "Payment Pending",
+        "success": "Payment Successful",
+        "failed": "Payment Failed"
+    },
+    "actions": {
+        "payNow": "Pay Now",
+        "retry": "Retry Payment",
+        "tryAgain": "Try Again",
+        "close": "Close",
+        "done": "Done"
+    },
+    "messages": {
+        "alreadyPaid": {
+            "title": "Already Paid",
+            "description": "This appointment has already been paid. No further action is required."
+        },
+        "cancelled": {
+            "title": "Appointment Cancelled",
+            "description": "This appointment has been cancelled. Payment is not available."
+        },
+        "freeAppt": {
+            "title": "Free Appointment",
+            "description": "This is a free appointment. No payment is required."
+        },
+        "noOrderId": {
+            "title": "Payment Unavailable",
+            "description": "Payment cannot be processed at this time. Please contact support for assistance.",
+            "helpText": "The payment order has not been created for this appointment."
+        },
+        "invalidLink": {
+            "title": "Invalid Link",
+            "description": "The appointment ID is missing from the URL. Please use the correct payment link.",
+            "helpText": "If you received this link via SMS or email, please contact support."
+        },
+        "processing": {
+            "title": "Processing payment...",
+            "subtitle": "Please complete the payment in the popup"
+        },
+        "success": {
+            "title": "Payment Successful!",
+            "paymentId": "Payment ID",
+            "orderId": "Order ID",
+            "appointment": "Appointment"
+        },
+        "failure": {
+            "title": "Payment Failed",
+            "genericError": "Something went wrong. Please try again.",
+            "errorCode": "Error Code",
+            "reason": "Reason"
+        },
+        "expired": {
+            "title": "Order Expired",
+            "description": "This order has expired.",
+            "helpText": "Please contact support to create a new payment order."
+        }
+    }
+}
