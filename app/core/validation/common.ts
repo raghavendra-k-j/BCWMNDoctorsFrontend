@@ -1,6 +1,9 @@
 import type { Rule } from "./validator";
 import { formatMessage } from "./validator";
 
+/**
+ * Validates that the value is not null, undefined, or empty string.
+ */
 export function required<T = any>(message?: string): Rule<T> {
     return (value: T): string | null => {
         if (value === null || value === undefined) {
@@ -13,6 +16,9 @@ export function required<T = any>(message?: string): Rule<T> {
     };
 }
 
+/**
+ * Validates using a custom function.
+ */
 export function custom<T = any>(fn: (value: T) => boolean, message: string): Rule<T> {
     return (value: T): string | null => {
         if (!fn(value)) {
@@ -22,6 +28,9 @@ export function custom<T = any>(fn: (value: T) => boolean, message: string): Rul
     };
 }
 
+/**
+ * Conditionally applies a validation rule.
+ */
 export function when<T = any>(condition: () => boolean, rule: Rule<T>): Rule<T> {
     return (value: T): string | null => {
         if (condition()) {
@@ -31,6 +40,9 @@ export function when<T = any>(condition: () => boolean, rule: Rule<T>): Rule<T> 
     };
 }
 
+/**
+ * Allows null, undefined, or empty string values, otherwise applies the rule.
+ */
 export function optional<T = any>(rule: Rule<T>): Rule<T> {
     return (value: T): string | null => {
         if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) {
@@ -40,6 +52,9 @@ export function optional<T = any>(rule: Rule<T>): Rule<T> {
     };
 }
 
+/**
+ * Validates that the value is not null or undefined.
+ */
 export function notNull<T = any>(message?: string): Rule<T> {
     return (value: T): string | null => {
         if (value === null || value === undefined) {
