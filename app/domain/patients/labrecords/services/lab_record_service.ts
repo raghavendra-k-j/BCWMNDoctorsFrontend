@@ -60,31 +60,64 @@ const dummyLabRecordsResponse: LabRecordListResponse = {
   pageSize: 10,
 };
 
-export async function getLabRecords(
-  requestBody: any
-): Promise<ResEither<AppError, any>> {
-  try {
-    // TODO: Remove dummy data when endpoint is ready
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    // Return dummy data for now
-    logger.info("Using dummy lab records data (endpoint not ready)");
-    return ResEither.data(dummyLabRecordsResponse);
+// domain/patients/labrecords/services/lab_record_service.ts
+import {
+  type LabRecord,
+  PatientUploadedReportSchema,
+} from "../models/lab_record_model";
 
-    // Uncomment below when endpoint is ready:
-    /*
-    const response = await api.client.post(
-      `/dev/api/v2/lab-records/query`,
-      requestBody
+
+type GetLabRecordsRequest = {
+  patientId: string;
+  pageNumber: number;
+  pageSize: number;
+};
+
+export async function getLabRecords(
+  requestBody: GetLabRecordsRequest
+): Promise<ResEither<AppError, LabRecordListResponse>> {
+  try {
+    const { patientId, pageNumber, pageSize } = requestBody;
+
+    const response = await api.client.get(
+      `/dev/api/patient/patientuploadedreport/${patientId}`
     );
 
-    const parsed = LabRecordListResponseSchema.parse(response.data);
-    return ResEither.data(parsed);
-    */
+    const parsedArray = PatientUploadedReportSchema.array().parse(
+      response.data
+    );
 
+    /**
+     * Map backend → UI model
+     */
+    const mapped: LabRecord[] = parsedArray.map(item => ({
+      id: item.id,
+      reportType: item.fileType ?? "Unknown",
+      reportName: item.fileUrl ?? "Unnamed Report",
+      reportUrl: item.fileUrl,
+      reportDoneAt: new Date(item.uploadDate),
+      reportDoneFacilityName: item.facilityName ?? "-",
+      reportDoneLocation: "Internal", // backend does not send this
+    }));
+
+    /**
+     * Client-side pagination
+     */
+    const start = pageNumber * pageSize;
+    const end = start + pageSize;
+
+    const pagedResponse: LabRecordListResponse = {
+      content: mapped.slice(start, end),
+      totalElements: mapped.length,
+      pageNumber,
+      pageSize,
+    };
+
+    return ResEither.data(
+      LabRecordListResponseSchema.parse(pagedResponse)
+    );
   } catch (err) {
-    logger.error("Error querying lab records:", err);
+    logger.error("Error fetching lab records:", err);
     return ResEither.error(parseApiError(err));
   }
 }
