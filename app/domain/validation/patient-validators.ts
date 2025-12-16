@@ -21,7 +21,7 @@ export function buildHospitalNoValidator({label = "Hospital Number"}: {label?: s
 }
 
 export function buildPatientDobValidator({
-    required: isRequired = () => true,
+    required: isRequired = () => false,
     maxAgeYears = PATIENT_MAX_AGE,
     minAgeYears = PATIENT_MIN_AGE,
     label = "Date of birth",
@@ -72,4 +72,45 @@ export function buildOccupationValidator({ label = "Occupation" }: { label?: str
         min(PATIENT_OCCUPATION_MIN_LENGTH, `${label} must be at least {{min}} characters long.`),
         max(PATIENT_OCCUPATION_MAX_LENGTH, `${label} cannot exceed {{max}} characters.`)
     ]);
+}
+export function buildAgeValidator({
+    label = "Age",
+    required: isRequired = () => true,
+    minAge = 0,
+    maxAge = 150
+}: {
+    label?: string;
+    required?: () => boolean;
+    minAge?: number;
+    maxAge?: number;
+} = {}) {
+    const rules: Rule<string>[] = [];
+    
+    if (isRequired()) {
+        rules.push(required(`${label} is required`));
+    }
+
+    rules.push((value: string | null | undefined) => {
+        const str = value?.trim() || '';
+        if (str.length === 0 && !isRequired()) return null;
+        if (str.length === 0 && isRequired()) return `${label} is required`;
+
+        // Check if it's a valid number
+        const age = parseInt(str);
+        if (isNaN(age)) {
+            return `${label} must be a valid number`;
+        }
+
+        // Check range
+        if (age < minAge) {
+            return `${label} must be at least ${minAge}`;
+        }
+        if (age > maxAge) {
+            return `${label} must not exceed ${maxAge}`;
+        }
+
+        return null;
+    });
+
+    return composeRules<string>(rules);
 }

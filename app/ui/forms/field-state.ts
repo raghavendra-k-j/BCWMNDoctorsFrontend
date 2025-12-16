@@ -56,6 +56,8 @@ export class FieldState<T> {
 
     touch() {
         this._touched = true;
+        // Validate on blur to show errors immediately after user leaves the field
+        this.validate();
     }
 
     setValidator(validator: FieldValidator<T>) {
