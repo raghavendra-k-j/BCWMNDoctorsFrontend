@@ -201,7 +201,16 @@ export function AppErrorBoundary({ error }: { error: unknown }) {
     let statusCode: number | null = null;
     let stack: string | undefined;
 
-    if (isRouteErrorResponse(error)) {
+    // Check if it's an AppError first (your custom error type)
+    if (error && typeof error === 'object' && 'name' in error && error.name === 'AppError') {
+        const appError = error as any;
+        title = appError.message || title;
+        userMessage = appError.description || userMessage;
+        technicalMessage = appError.debugMessage || appError.message || "";
+        stack = appError.stack;
+    }
+    // Then check for route errors
+    else if (isRouteErrorResponse(error)) {
         statusCode = error.status;
         switch (error.status) {
             case 404:
@@ -223,7 +232,10 @@ export function AppErrorBoundary({ error }: { error: unknown }) {
                 technicalMessage = `Error ${error.status}: ${error.statusText || 'Unknown error'}`;
                 break;
         }
-    } else if (error instanceof Error) {
+    }
+    // Finally check for generic Error
+    else if (error instanceof Error) {
+        title = error.message || title;
         technicalMessage = error.message;
         stack = error.stack;
     }

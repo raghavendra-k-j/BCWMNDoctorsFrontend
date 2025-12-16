@@ -45,7 +45,10 @@ export function validateReportFile(file: File | null): string | null {
 export function validateDateOfTest(dateStr: string): string | null {
   if (!dateStr) return "Please select a date of test.";
 
-  const selected = new Date(dateStr);
+  // Parse date as local (not UTC)
+  const [year, month, day] = dateStr.split("-").map(Number);
+  const selected = new Date(year, month - 1, day);
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -53,12 +56,13 @@ export function validateDateOfTest(dateStr: string): string | null {
     return "Invalid date format.";
   }
 
-  if (selected > today) {
+  if (selected.getTime() > today.getTime()) {
     return "Date of test cannot be in the future.";
   }
 
   return null;
 }
+
 
 /** Validate facility name - real-time validation */
 export function validateFacilityName(name: string): string | null {

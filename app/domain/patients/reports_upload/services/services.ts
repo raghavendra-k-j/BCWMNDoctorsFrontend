@@ -3,7 +3,7 @@ import type { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
 import { facilityConfig } from "@/core/config/facility-config";
-
+import { getLabReportById , uploadLabReporttoServer, createPatientUploadedReportEndpoint,editPatientUploadedReportEndpoint,deletePatientUploadedReportEndpoint} from "@/features/shared/endpoints/patient";
 import type {
   FileUploadResponse,
   PatientUploadedReportDTO,
@@ -18,23 +18,17 @@ import {
   PatientUploadedReportsArraySchema,
 } from "../models/model";
 
-const API_BASE_URL = "http://45.194.46.34:20040/dev/api/patient/patientuploadedreport";
 
-/**
- * Fetch existing reports for an appointment
- */
 export async function fetchPatientReportsByAppointment(
   appointmentId: string
 ): Promise<ResEither<AppError, PatientUploadedReportResponse[]>> {
   try {
-    const response = await api.client.get(`${API_BASE_URL}/patientuploadedreport/${appointmentId}`);
+    const response = await api.client.get(getLabReportById(appointmentId));
     const raw = response.data;
     try {
       const parsed = PatientUploadedReportsArraySchema.parse(raw);
       return ResEither.data(parsed);
     } catch (parseErr) {
-      // Response doesn't match the detailed schema (legacy/simplified backend).
-      // Return the raw payload instead and let the caller/store handle mapping.
       return ResEither.data(raw as any);
     }
   } catch (error) {
@@ -43,17 +37,15 @@ export async function fetchPatientReportsByAppointment(
   }
 }
 
-/**
- * Upload a single file to get the URL
- */
+
 export async function uploadFileToServer(
   file: File
 ): Promise<ResEither<AppError, FileUploadResponse>> {
   try {
     const formData = new FormData();
     formData.append("file", file);
-    
-    const response = await api.client.post(`/dev/api/patient/patientuploadedreport/upload/100`, formData, {
+    const hospitalNo = '100';
+    const response = await api.client.post(uploadLabReporttoServer(hospitalNo), formData, {
       headers: {
         "Content-Type": "multipart/form-data",
         accept: "*/*",
@@ -69,22 +61,18 @@ export async function uploadFileToServer(
   }
 }
 
-/**
- * Create patient uploaded reports
- */
+
 export async function createPatientReports(
   reports: PatientUploadedReportDTO[]
 ): Promise<ResEither<AppError, ReportUploadResponse>> {
   try {
     const branchId = facilityConfig.branchId;
-
-    // Inject branchId into every report → mandatory
     const reportsWithBranch = reports.map(r => ({
       ...r,
       branchId,
     }));
 
-    const response = await api.client.post(API_BASE_URL, reportsWithBranch, {
+    const response = await api.client.post(createPatientUploadedReportEndpoint, reportsWithBranch, {
       headers: {
         "Content-Type": "application/json",
         accept: "*/*",
@@ -108,16 +96,14 @@ export async function createPatientReports(
   }
 }
 
-/**
- * Update existing patient uploaded report
- */
+
 export async function updatePatientReport(
   id: number,
   updateData: PatientUploadedReportUpdateDTO
 ): Promise<ResEither<AppError, ReportUploadResponse>> {
   try {
     const response = await api.client.post(
-      `/dev/api/patient/patientuploadedreport/${id}/update`,
+      editPatientUploadedReportEndpoint(id),
       updateData,
       {
         headers: {
@@ -144,9 +130,7 @@ export async function updatePatientReport(
   }
 }
 
-/**
- * Complete upload flow: Upload file + Create/Update report (upsert)
- */
+
 export async function uploadReportComplete(
   file: File | null,
   reportData: {
@@ -234,7 +218,7 @@ export async function deletePatientUploadedReport(
 ): Promise<ResEither<AppError, any>> {
   try {
     const response = await api.client.post(
-      `/dev/api/patient/patientuploadedreport/${id}/delete`
+      deletePatientUploadedReportEndpoint(id),
     );
 
     return ResEither.data(response.data);

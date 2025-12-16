@@ -69,20 +69,26 @@ export function AppointmentsTable() {
         headerRenderFn: () => t("actions_label", { ns: patientNamespace }),
         sticky: "right",
         width: { kind: "flex", weight: 1, min: 100 },
-        cellRenderFn: (appt) => (
-          <ActionCell
-            actions={[
-              {
-                label: t("upload_report_action", { ns: patientNamespace }),
-                onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
-              },
-              {
-                label: t("view_details_action", { ns: patientNamespace }),
-                onClick: () => store.navigateToAppointmentDetails(appt.apptId),
-              },
-            ]}
-          />
-        ),
+        cellRenderFn: (appt) => {
+  const actions = [];
+
+  // Allow upload report ONLY for confirmed appointments
+  if (appt.status.isDraft || appt.status.isConfirmed) {
+    actions.push({
+      label: t("upload_report_action", { ns: patientNamespace }),
+      onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
+    });
+  }
+
+  // View details is always allowed
+  actions.push({
+    label: t("view_details_action", { ns: patientNamespace }),
+    onClick: () => store.navigateToAppointmentDetails(appt.apptId),
+  });
+
+  return <ActionCell actions={actions} />;
+},
+
       },
     ],
     [t, store]

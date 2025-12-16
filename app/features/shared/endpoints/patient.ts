@@ -11,3 +11,10 @@ export const getMedicalHistoryEndpoint = (patientId: number): string => `/dev/ap
 export const getObstetricHistoryEndpoint = (patientId: number): string =>`/dev/api/patients/obstetrichistory/${patientId}`;
 export const getObstetricSummaryEndpoint = (patientId: number): string =>`/dev/api/patients/obstetricsummary/${patientId}`;
 export const getAllAppointments = '/dev/api/v2/appointments/query';
+
+//upload reports endpoints
+export const getLabReportById = (appointmentId:string) =>`/dev/api/patient/patientuploadedreport/patientuploadedreport/${appointmentId}`;
+export const uploadLabReporttoServer = (hospitalNo:string)=>`dev/api/patient/patientuploadedreport/upload/${hospitalNo}`;
+export const createPatientUploadedReportEndpoint = `/dev/api/patient/patientuploadedreport`;
+export const editPatientUploadedReportEndpoint = (id: number) =>`/dev/api/patient/patientuploadedreport/${id}/update`;
+export const deletePatientUploadedReportEndpoint = (id: number) =>`/dev/api/patient/patientuploadedreport/${id}/delete`; 
