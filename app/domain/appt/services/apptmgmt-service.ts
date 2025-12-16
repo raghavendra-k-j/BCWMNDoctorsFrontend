@@ -9,7 +9,7 @@ import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { QueryApptsReqSchema, type QueryApptsReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getCancellationContextEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, capturePaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getCancellationContextEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptConfigurationsSchema, type ApptConfigurations } from '../models/appt-configurations';
@@ -147,6 +147,23 @@ export async function confirmAppointment(apptId: string): Promise<ResEither<AppE
     }
     catch (error) {
         logger.error('Error confirming appointment:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+/**
+ * Capture payment status from the payment gateway (LaserPay/Razorpay).
+ * This endpoint fetches the latest payment status from the PG and updates
+ * the appointment status accordingly (confirms if paid).
+ */
+export async function capturePayment(apptId: string): Promise<ResEither<AppError, ApptDetails>> {
+    try {
+        const res = await api.client.post(capturePaymentEndpoint(apptId));
+        return ResEither.data(ApptDetails.fromJson(res.data));
+    }
+    catch (error) {
+        logger.error('Error capturing payment:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

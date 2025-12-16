@@ -3,17 +3,22 @@
 /* ===== Page Layout ===== */
 .pageContainer {
     min-height: 100svh;
+    max-height: 100svh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 1rem;
     background: var(--color-neutral-50);
+    overflow-y: auto;
 }
 
 /* ===== Card Base ===== */
 .card {
     width: 100%;
     max-width: 480px;
+    max-height: calc(100svh - 2rem);
+    display: flex;
+    flex-direction: column;
     background: var(--color-surface);
     border-radius: 12px;
     border: 1px solid var(--color-border-default);
@@ -95,6 +100,14 @@
 /* ===== Card Content ===== */
 .cardContent {
     padding: 1.5rem;
+}
+
+/* Scrollable content - for long content like payment ready view */
+.cardScrollableContent {
+    flex: 1;
+    min-height: 0;
+    padding: 1.5rem;
+    overflow-y: auto;
 }
 
 .contentCenter {

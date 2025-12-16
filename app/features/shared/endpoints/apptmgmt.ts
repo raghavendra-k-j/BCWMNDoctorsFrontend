@@ -11,3 +11,4 @@ export const cancelAppointmentEndpoint = (apptId: string) => `dev/api/appointmen
 export const getCancellationContextEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/cancellation-context`;
 export const rescheduleAppointmentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/reschedule`;
 export const confirmAppointmentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/confirm`;
+export const capturePaymentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/capture-payment`;

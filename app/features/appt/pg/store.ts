@@ -1,7 +1,7 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatFullName } from "@/core/utils/name";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
-import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
+import { capturePayment, getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import type { RazorpayErrorResponse, RazorpayOptions } from "@/features/pg/pg.d";
 import { makeObservable, observable, computed, runInAction, action } from "mobx";
 import { RAZORPAY_KEY, RAZORPAY_SCRIPT_URL, DEFAULT_THEME_COLOR, RAZORPAY_ALERT_PATTERNS } from "./constants";
@@ -361,10 +361,8 @@ export class ApptPaymentStore {
                     this.pageState = "success";
                 });
                 
-                // Refresh page after a short delay to show updated payment status
-                setTimeout(() => {
-                    window.location.reload();
-                }, 2000);
+                // Capture payment from the payment gateway and refresh the page
+                this.capturePaymentAndReload();
             },
             prefill: this.prefill,
             theme: {
@@ -415,6 +413,26 @@ export class ApptPaymentStore {
             this.failureData = null;
             this.pageState = "ready";
         });
+    }
+
+    /**
+     * Capture payment status from the payment gateway and reload the page.
+     * This method is called after Razorpay payment success to sync the 
+     * payment status from LaserPay/Razorpay to our backend.
+     */
+    private async capturePaymentAndReload() {
+        try {
+            // Call the backend to capture payment status from PG
+            await capturePayment(this.apptId);
+        } catch (error) {
+            // Even if capture fails, we still reload - the backend webhook will sync eventually
+            console.error("Error capturing payment:", error);
+        }
+        
+        // Reload the page after a short delay to show updated status
+        setTimeout(() => {
+            window.location.reload();
+        }, 1500);
     }
     //#endregion
 

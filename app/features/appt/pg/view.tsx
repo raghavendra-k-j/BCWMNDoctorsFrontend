@@ -1,12 +1,14 @@
-import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
+import { Avatar } from "@/ui/components/avatar";
+import { CalendarAvatar } from "@/ui/components/calendar-avatar";
+import { cn } from "@/ui/utils/cn";
+import { differenceInMinutes } from "date-fns";
+import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { Observer } from "mobx-react-lite";
 import {
     ArrowRight,
-    Calendar,
     CheckCircle2,
     Loader2,
-    User,
     XCircle,
     AlertCircle,
     Ban
@@ -259,55 +261,31 @@ function PaymentReadyView() {
                         <h2 className={styles.cardTitle}>Complete Your Payment</h2>
                     </div>
 
-                    {/* Appointment Info */}
-                    <div className={styles.cardContent}>
+                    {/* Scrollable Content */}
+                    <div className={styles.cardScrollableContent}>
                         <div className={styles.appointmentInfo}>
-                            {/* Doctor */}
-                            <div className={styles.infoRow}>
-                                <div className={styles.avatar}>
-                                    {data.doctorProfilePicUrl ? (
-                                        <img src={data.doctorProfilePicUrl} alt={data.doctorName} />
-                                    ) : (
-                                        <span className={styles.avatarFallback}>
-                                            {data.doctorName.charAt(0)}
-                                        </span>
-                                    )}
-                                </div>
-                                <div className={styles.infoContent}>
-                                    <p className={styles.infoLabel}>Doctor</p>
-                                    <p className={styles.infoValue}>{data.doctorName}</p>
-                                    {data.doctorSpeciality && (
-                                        <p className={styles.infoSubtext}>{data.doctorSpeciality}</p>
-                                    )}
-                                </div>
-                            </div>
+                            {/* Doctor Info */}
+                            <PersonInfoRow
+                                personId={String(data.apptId)}
+                                name={data.doctorName}
+                                imageUrl={data.doctorProfilePicUrl}
+                                label="Doctor"
+                                subtitle={data.doctorSpeciality}
+                            />
 
-                            {/* Patient */}
-                            <div className={styles.infoRow}>
-                                <div className={styles.infoIcon}>
-                                    <User />
-                                </div>
-                                <div className={styles.infoContent}>
-                                    <p className={styles.infoLabel}>Patient</p>
-                                    <p className={styles.infoValue}>{data.patientName}</p>
-                                </div>
-                            </div>
+                            {/* Patient Info */}
+                            <PersonInfoRow
+                                personId={data.patientPhone || data.patientName}
+                                name={data.patientName}
+                                label="Patient"
+                            />
 
-                            {/* Date & Time */}
-                            <div className={styles.infoRow}>
-                                <div className={styles.infoIcon}>
-                                    <Calendar />
-                                </div>
-                                <div className={styles.infoContent}>
-                                    <p className={styles.infoLabel}>When</p>
-                                    <p className={styles.infoValue}>
-                                        {formatDate(data.appointmentDate)}
-                                    </p>
-                                    <p className={styles.infoSubtext}>
-                                        {formatTime(data.appointmentStartTime)} – {formatTime(data.appointmentEndTime)}
-                                    </p>
-                                </div>
-                            </div>
+                            {/* Date & Time Info */}
+                            <DateInfoRow
+                                startsAt={data.appointmentStartTime}
+                                endsAt={data.appointmentEndTime}
+                                label="When"
+                            />
                         </div>
 
                         {/* Amount */}
@@ -346,6 +324,80 @@ function PaymentReadyView() {
     );
 }
 //#endregion
+
+
+//#region Reusable Info Components
+
+/**
+ * Person Info Row - Uses Avatar component like ApptPersonInfoItem
+ */
+function PersonInfoRow({
+    personId,
+    name,
+    imageUrl,
+    label,
+    subtitle,
+}: {
+    personId: string;
+    name: string;
+    imageUrl?: string | null;
+    label: string;
+    subtitle?: string | null;
+}) {
+    return (
+        <div className={styles.infoRow}>
+            <Avatar
+                id={personId}
+                name={name}
+                imageUrl={imageUrl}
+                sizeClass="size-12"
+                textSizeClass="text-lg"
+                className="rounded-xl shrink-0"
+            />
+            <div className={styles.infoContent}>
+                <p className={styles.infoLabel}>{label}</p>
+                <p className={styles.infoValue}>{name}</p>
+                {subtitle && <p className={styles.infoSubtext}>{subtitle}</p>}
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Date Info Row - Uses CalendarAvatar component like ApptDateInfo
+ */
+function DateInfoRow({
+    startsAt,
+    endsAt,
+    label,
+}: {
+    startsAt: Date;
+    endsAt: Date;
+    label: string;
+}) {
+    const durationMins = differenceInMinutes(endsAt, startsAt);
+
+    return (
+        <div className={styles.infoRow}>
+            <CalendarAvatar
+                date={startsAt}
+                sizeClass="size-12"
+                textSizeClass="text-lg"
+                className="rounded-xl shrink-0"
+            />
+            <div className={styles.infoContent}>
+                <p className={styles.infoLabel}>{label}</p>
+                <p className={styles.infoValue}>{formatDate(startsAt)}</p>
+                <p className={styles.infoSubtext}>
+                    {formatTime(startsAt)} – {formatTime(endsAt)} ({durationMins} mins)
+                </p>
+            </div>
+        </div>
+    );
+}
+
+//#endregion
+
 
 //#region Processing View
 function ProcessingView() {
