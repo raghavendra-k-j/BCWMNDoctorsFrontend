@@ -113,11 +113,6 @@ function BasicInformation() {
     label={t('field_dob_label', { ns: patientManagementNamespace })}
     placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
     field={store.formStore.dob}
-    description={<Observer>{() =>
-        store.formStore.dob.value ?
-            <span>{t('field_dob_description', { ns: patientManagementNamespace, age: calculateAge(store.formStore.dob.value) })}</span>
-            : null}
-    </Observer>}
     className="lg:col-span-4 xl:col-span-3"
 />
 

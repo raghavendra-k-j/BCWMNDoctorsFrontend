@@ -4,6 +4,7 @@ import type { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import { PatientUpsertReqSchema, type PatientUpsertReq } from "@/domain/patientmgmt/models/patient-upsert-models";
 import { buildAddressLine1Validator, buildAddressLine2Validator, buildCityValidator, buildCountryValidator, buildEmailValidator, buildFullNameValidator, buildPhoneValidator, buildPincodeValidator, buildStateValidator, buildStringValidator } from "@/domain/validation/common-validations";
 import {  buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator ,buildAgeValidator} from "@/domain/validation/patient-validators";
+import { calculateAge } from "@/domain/common/utils/calender-util";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { PatientUpsertStore } from "./store";
@@ -245,7 +246,17 @@ export class PatientFormStore {
             }
         );
 
-
+        // Auto-calculate age when DOB changes
+        reaction(
+            () => this.dob.value,
+            (dob) => {
+                if (dob) {
+                    this.age.set(calculateAge(dob).toString());
+                } else {
+                    this.age.set("");
+                }
+            }
+        );
 
         // Clear age when switching to DOB field
         reaction(
