@@ -98,9 +98,11 @@ export class PatientFormStore {
         this.useDobField = this.form.field<boolean>("useDobField", true);
         this.dob = this.form.field<Date | null>("dob", null, {
             validator: (value: Date | null) => {
-                if (!this.useDobField.value) {
-                    return null; // Skip validation when using age field
+                // DOB is optional - only validate if a value is provided
+                if (!value) {
+                    return null; // No error if DOB is not provided
                 }
+                // If DOB is provided, validate it
                 return buildPatientDobValidator({
                     isUpdate: this.parentStore.isUpdate,
                     createdAt: this.parentStore.isUpdate ? this.parentStore.patientDetails?.createdAt : undefined
@@ -109,9 +111,7 @@ export class PatientFormStore {
         });
         this.age = this.form.field<string>("age", "", {
             validator: (value: string) => {
-                if (this.useDobField.value) {
-                    // return null; // Skip validation when using DOB field
-                }
+                // Age is always required
                 return buildAgeValidator({
                     label: this.t('field_age_label', { ns: patientManagementNamespace })
                 })(value);
@@ -284,11 +284,30 @@ export class PatientFormStore {
             return trimmed === '' ? null : trimmed;
         };
 
+        // Helper function to compute DOB from age
+        const computeDobFromAge = (age: number): Date => {
+            const today = new Date();
+            const birthYear = today.getFullYear() - age;
+            // Set to January 1st of the birth year as an approximation
+            return new Date(birthYear, 0, 1);
+        };
+
+        // Determine DOB - use actual DOB if provided, otherwise compute from Age (which is required)
+        let dobValue: Date | null = null;
+        if (this.dob.value) {
+            // User provided DOB - use it
+            dobValue = this.dob.value;
+        } else if (this.age.value) {
+            // DOB not provided - compute from Age (Age is required, so should always have a value)
+            const ageNum = parseInt(this.age.value);
+            dobValue = computeDobFromAge(ageNum);
+        }
+
         const rawData = {
             // Basic Info
             hospitalNo: this.autoGenerateHospitalNo.value ? null : this.hospitalNo.value,
             name: this.name.value,
-            dob: this.useDobField.value ? this.dob.value! : null,
+            dob: dobValue,
             age: this.useDobField.value ? null : (this.age.value ? parseInt(this.age.value) : null),
 
             // Contact Info
