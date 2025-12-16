@@ -137,6 +137,14 @@ export function buildAddressLine2Validator({
     if (isRequired()) {
         rules.push(required(`${label} is required`));
     }
+    rules.push((value: string | null | undefined) => {
+        if (!value || value.length === 0) return null;
+        if (value.length < ADDRESS_LINE_MIN_LENGTH) {
+            return `${label} must be at least ${ADDRESS_LINE_MIN_LENGTH} characters`;
+        }
+        return null;
+    });
+
     rules.push(
         max(ADDRESS_LINE_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
