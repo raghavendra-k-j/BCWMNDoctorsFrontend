@@ -1,11 +1,10 @@
 import { useEffect, useRef } from "react";
 import { Observer } from "mobx-react-lite";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/ui/components/card";
-import { Button } from "@/ui/components/button";
-import { CheckCircle2, XCircle, Loader2, CreditCard, AlertCircle } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, CreditCard, AlertCircle, ArrowRight } from "lucide-react";
 import type { PaymentViewProps } from "./models";
 import { PaymentStore } from "./store";
 import { PaymentContext, usePaymentStore } from "./context";
+import styles from "./style.module.css";
 
 //#region Main View
 /**
@@ -33,7 +32,7 @@ export default function PaymentView(props: PaymentViewProps) {
 
     return (
         <PaymentContext.Provider value={store}>
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4">
+            <div className={styles.pageContainer}>
                 <Observer>
                     {() => (
                         <>
@@ -54,12 +53,12 @@ export default function PaymentView(props: PaymentViewProps) {
 //#region Loading View
 function LoadingView() {
     return (
-        <Card className="w-full max-w-md border-slate-700 bg-slate-800/50 backdrop-blur-sm">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-                <Loader2 className="h-12 w-12 animate-spin text-indigo-500" />
-                <p className="mt-4 text-slate-400">Loading payment gateway...</p>
-            </CardContent>
-        </Card>
+        <div className={`${styles.card} ${styles.animateFadeIn}`}>
+            <div className={styles.loaderWrapper}>
+                <Loader2 className={styles.spinner} />
+                <p className={styles.loaderText}>Preparing payment gateway...</p>
+            </div>
+        </div>
     );
 }
 //#endregion
@@ -71,43 +70,48 @@ function PayButtonView() {
     return (
         <Observer>
             {() => (
-                <Card className="w-full max-w-md border-slate-700 bg-slate-800/50 backdrop-blur-sm">
-                    <CardHeader className="text-center">
-                        <div 
-                            className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full"
-                            style={{ backgroundColor: `${store.themeColor}20` }}
-                        >
-                            <CreditCard className="h-8 w-8" style={{ color: store.themeColor }} />
+                <div className={`${styles.card} ${styles.animateFadeIn}`}>
+                    {/* Header */}
+                    <div className={styles.cardHeader}>
+                        <div className={styles.iconWrapper}>
+                            <CreditCard />
                         </div>
-                        <CardTitle className="text-xl text-white">Complete Payment</CardTitle>
-                    </CardHeader>
-                    <CardContent className="text-center">
-                        <p className="text-slate-400">
+                        <h2 className={styles.cardTitle}>Complete Payment</h2>
+                    </div>
+
+                    {/* Content */}
+                    <div className={`${styles.cardContent} ${styles.contentTextCenter}`}>
+                        <p className={styles.description}>
                             Click below to proceed with your payment securely via Razorpay.
                         </p>
-                        <div className="mt-4 rounded-lg bg-slate-700/50 p-3">
-                            <p className="text-xs text-slate-500">Order ID</p>
-                            <p className="font-mono text-sm text-slate-300">{store.orderId}</p>
+
+                        {/* Order ID */}
+                        <div className={styles.detailRow}>
+                            <p className={styles.detailRowLabel}>Order ID</p>
+                            <p className={styles.detailRowValue}>{store.orderId}</p>
                         </div>
+
+                        {/* Customer Name (if available) */}
                         {store.prefill.name && (
-                            <div className="mt-2 rounded-lg bg-slate-700/50 p-3">
-                                <p className="text-xs text-slate-500">Customer</p>
-                                <p className="text-sm text-slate-300">{store.prefill.name}</p>
+                            <div className={styles.detailRow}>
+                                <p className={styles.detailRowLabel}>Customer</p>
+                                <p className={styles.detailRowValue}>{store.prefill.name}</p>
                             </div>
                         )}
-                    </CardContent>
-                    <CardFooter>
-                        <Button
+                    </div>
+
+                    {/* Footer */}
+                    <div className={styles.cardFooter}>
+                        <button
+                            type="button"
                             onClick={() => store.initiatePayment()}
-                            className="w-full font-semibold py-6 text-lg text-white transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                            style={{ 
-                                backgroundColor: store.themeColor,
-                            }}
+                            className={styles.btnPrimary}
                         >
                             Pay Now
-                        </Button>
-                    </CardFooter>
-                </Card>
+                            <ArrowRight size={18} />
+                        </button>
+                    </div>
+                </div>
             )}
         </Observer>
     );
@@ -116,16 +120,14 @@ function PayButtonView() {
 
 //#region Processing View
 function ProcessingView() {
-    const store = usePaymentStore();
-
     return (
-        <Card className="w-full max-w-md border-slate-700 bg-slate-800/50 backdrop-blur-sm">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-                <Loader2 className="h-12 w-12 animate-spin" style={{ color: store.themeColor }} />
-                <p className="mt-4 text-slate-400">Processing payment...</p>
-                <p className="mt-2 text-sm text-slate-500">Please complete the payment in the popup</p>
-            </CardContent>
-        </Card>
+        <div className={`${styles.card} ${styles.animateFadeIn}`}>
+            <div className={styles.loaderWrapper}>
+                <Loader2 className={styles.spinner} />
+                <p className={styles.loaderText}>Processing payment...</p>
+                <p className={styles.loaderSubtext}>Please complete the payment in the popup</p>
+            </div>
+        </div>
     );
 }
 //#endregion
@@ -136,27 +138,35 @@ function SuccessView() {
     const data = store.successData!;
 
     return (
-        <Card className="w-full max-w-md border-emerald-500/20 bg-slate-800/50 backdrop-blur-sm">
-            <CardHeader className="text-center">
-                <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/10 animate-in zoom-in duration-300">
-                    <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+        <div className={`${styles.cardSuccess} ${styles.animateFadeIn}`}>
+            {/* Header */}
+            <div className={styles.cardHeader}>
+                <div className={styles.iconWrapperSuccess}>
+                    <CheckCircle2 />
                 </div>
-                <CardTitle className="text-2xl text-white">Payment Successful!</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-                <DetailRow label="Payment ID" value={data.razorpay_payment_id} />
-                <DetailRow label="Order ID" value={data.razorpay_order_id} />
-                <DetailRow label="Signature" value={data.razorpay_signature} truncate />
-            </CardContent>
-            <CardFooter>
-                <Button
+                <h2 className={styles.cardTitle}>Payment Successful!</h2>
+            </div>
+
+            {/* Content */}
+            <div className={styles.cardContent}>
+                <div className={styles.detailStack}>
+                    <DetailRow label="Payment ID" value={data.razorpay_payment_id} />
+                    <DetailRow label="Order ID" value={data.razorpay_order_id} />
+                    <DetailRow label="Signature" value={data.razorpay_signature} truncate />
+                </div>
+            </div>
+
+            {/* Footer */}
+            <div className={styles.cardFooter}>
+                <button
+                    type="button"
                     onClick={() => window.close()}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-4"
+                    className={styles.btnSuccess}
                 >
                     Done
-                </Button>
-            </CardFooter>
-        </Card>
+                </button>
+            </div>
+        </div>
     );
 }
 //#endregion
@@ -188,37 +198,47 @@ function FailureView() {
 
     // Generic failure
     return (
-        <Card className="w-full max-w-md border-red-500/20 bg-slate-800/50 backdrop-blur-sm">
-            <CardHeader className="text-center">
-                <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-red-500/10 animate-in zoom-in duration-300">
-                    <XCircle className="h-10 w-10 text-red-500" />
+        <div className={`${styles.cardError} ${styles.animateFadeIn}`}>
+            {/* Header */}
+            <div className={styles.cardHeader}>
+                <div className={styles.iconWrapperError}>
+                    <XCircle />
                 </div>
-                <CardTitle className="text-2xl text-white">Payment Failed</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
+                <h2 className={styles.cardTitle}>Payment Failed</h2>
+            </div>
+
+            {/* Content */}
+            <div className={`${styles.cardContent} ${styles.contentTextCenter}`}>
                 {data ? (
-                    <div className="space-y-3">
-                        <p className="text-red-400">{data.description}</p>
-                        <div className="rounded-lg bg-slate-700/50 p-3 text-left space-y-2">
-                            <DetailRow label="Error Code" value={data.code} />
-                            <DetailRow label="Reason" value={data.reason} />
+                    <>
+                        <p className={`${styles.statusMessage} ${styles.statusMessageError}`}>
+                            {data.description}
+                        </p>
+                        <div className={styles.errorContainer}>
+                            <div className={styles.detailStack}>
+                                <DetailRow label="Error Code" value={data.code} />
+                                <DetailRow label="Reason" value={data.reason} />
+                            </div>
                         </div>
-                    </div>
+                    </>
                 ) : (
-                    <p className="text-slate-400">
+                    <p className={styles.description}>
                         Something went wrong. Please try again.
                     </p>
                 )}
-            </CardContent>
-            <CardFooter>
-                <Button
+            </div>
+
+            {/* Footer */}
+            <div className={styles.cardFooter}>
+                <button
+                    type="button"
                     onClick={() => store.retry()}
-                    className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-4"
+                    className={styles.btnError}
                 >
                     Retry Payment
-                </Button>
-            </CardFooter>
-        </Card>
+                </button>
+            </div>
+        </div>
     );
 }
 //#endregion
@@ -226,30 +246,36 @@ function FailureView() {
 //#region Already Paid View
 function AlreadyPaidView({ description }: { description?: string }) {
     return (
-        <Card className="w-full max-w-md border-blue-500/20 bg-slate-800/50 backdrop-blur-sm">
-            <CardHeader className="text-center">
-                <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-blue-500/10 animate-in zoom-in duration-300">
-                    <CheckCircle2 className="h-10 w-10 text-blue-500" />
+        <div className={`${styles.cardInfo} ${styles.animateFadeIn}`}>
+            {/* Header */}
+            <div className={styles.cardHeader}>
+                <div className={styles.iconWrapperInfo}>
+                    <CheckCircle2 />
                 </div>
-                <CardTitle className="text-2xl text-white">Already Paid</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-                <p className="text-blue-400">
+                <h2 className={styles.cardTitle}>Already Paid</h2>
+            </div>
+
+            {/* Content */}
+            <div className={`${styles.cardContent} ${styles.contentTextCenter}`}>
+                <p className={`${styles.statusMessage} ${styles.statusMessageInfo}`}>
                     {description || "This order has already been paid."}
                 </p>
-                <p className="mt-3 text-sm text-slate-400">
+                <p className={styles.helpText}>
                     No further action is required. You can close this page.
                 </p>
-            </CardContent>
-            <CardFooter>
-                <Button
+            </div>
+
+            {/* Footer */}
+            <div className={styles.cardFooter}>
+                <button
+                    type="button"
                     onClick={() => window.close()}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4"
+                    className={styles.btnInfo}
                 >
                     Close
-                </Button>
-            </CardFooter>
-        </Card>
+                </button>
+            </div>
+        </div>
     );
 }
 //#endregion
@@ -257,30 +283,36 @@ function AlreadyPaidView({ description }: { description?: string }) {
 //#region Order Expired View
 function OrderExpiredView({ description }: { description?: string }) {
     return (
-        <Card className="w-full max-w-md border-amber-500/20 bg-slate-800/50 backdrop-blur-sm">
-            <CardHeader className="text-center">
-                <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-amber-500/10 animate-in zoom-in duration-300">
-                    <AlertCircle className="h-10 w-10 text-amber-500" />
+        <div className={`${styles.cardWarning} ${styles.animateFadeIn}`}>
+            {/* Header */}
+            <div className={styles.cardHeader}>
+                <div className={styles.iconWrapperWarning}>
+                    <AlertCircle />
                 </div>
-                <CardTitle className="text-2xl text-white">Order Expired</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-                <p className="text-amber-400">
+                <h2 className={styles.cardTitle}>Order Expired</h2>
+            </div>
+
+            {/* Content */}
+            <div className={`${styles.cardContent} ${styles.contentTextCenter}`}>
+                <p className={`${styles.statusMessage} ${styles.statusMessageWarning}`}>
                     {description || "This order has expired."}
                 </p>
-                <p className="mt-3 text-sm text-slate-400">
+                <p className={styles.helpText}>
                     Please create a new order to proceed with payment.
                 </p>
-            </CardContent>
-            <CardFooter>
-                <Button
+            </div>
+
+            {/* Footer */}
+            <div className={styles.cardFooter}>
+                <button
+                    type="button"
                     onClick={() => window.close()}
-                    className="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-4"
+                    className={styles.btnWarning}
                 >
                     Close
-                </Button>
-            </CardFooter>
-        </Card>
+                </button>
+            </div>
+        </div>
     );
 }
 //#endregion
@@ -288,30 +320,36 @@ function OrderExpiredView({ description }: { description?: string }) {
 //#region Order Not Found View
 function OrderNotFoundView({ description }: { description?: string }) {
     return (
-        <Card className="w-full max-w-md border-slate-500/20 bg-slate-800/50 backdrop-blur-sm">
-            <CardHeader className="text-center">
-                <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-slate-500/10 animate-in zoom-in duration-300">
-                    <AlertCircle className="h-10 w-10 text-slate-400" />
+        <div className={`${styles.cardMuted} ${styles.animateFadeIn}`}>
+            {/* Header */}
+            <div className={styles.cardHeader}>
+                <div className={styles.iconWrapperMuted}>
+                    <AlertCircle />
                 </div>
-                <CardTitle className="text-2xl text-white">Order Not Found</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-                <p className="text-slate-400">
+                <h2 className={styles.cardTitle}>Order Not Found</h2>
+            </div>
+
+            {/* Content */}
+            <div className={`${styles.cardContent} ${styles.contentTextCenter}`}>
+                <p className={`${styles.statusMessage} ${styles.statusMessageMuted}`}>
                     {description || "The order could not be found."}
                 </p>
-                <p className="mt-3 text-sm text-slate-500">
+                <p className={styles.helpText}>
                     Please verify the order ID and try again.
                 </p>
-            </CardContent>
-            <CardFooter>
-                <Button
+            </div>
+
+            {/* Footer */}
+            <div className={styles.cardFooter}>
+                <button
+                    type="button"
                     onClick={() => window.close()}
-                    className="w-full bg-slate-600 hover:bg-slate-700 text-white font-semibold py-4"
+                    className={styles.btnMuted}
                 >
                     Close
-                </Button>
-            </CardFooter>
-        </Card>
+                </button>
+            </div>
+        </div>
     );
 }
 //#endregion
@@ -319,9 +357,9 @@ function OrderNotFoundView({ description }: { description?: string }) {
 //#region Detail Row
 function DetailRow({ label, value, truncate }: { label: string; value: string; truncate?: boolean }) {
     return (
-        <div className="rounded-lg bg-slate-700/50 p-3">
-            <p className="text-xs text-slate-500">{label}</p>
-            <p className={`font-mono text-sm text-slate-300 ${truncate ? "truncate" : ""}`}>
+        <div className={styles.detailRow}>
+            <p className={styles.detailRowLabel}>{label}</p>
+            <p className={truncate ? styles.detailRowValueTruncate : styles.detailRowValue}>
                 {value}
             </p>
         </div>

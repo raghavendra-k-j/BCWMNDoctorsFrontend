@@ -81,3 +81,16 @@
 .custom-date-picker input[type="date"]::-ms-clear {
   display: none;
 }
+
+.custom-datetime-picker input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.custom-datetime-picker input[type="datetime-local"]::-moz-calendar-picker-indicator {
+  display: none;
+}
+
+.custom-datetime-picker input[type="datetime-local"]::-ms-clear {
+  display: none;
+}

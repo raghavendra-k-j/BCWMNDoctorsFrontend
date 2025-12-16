@@ -8,6 +8,7 @@ export function MenuContainer({ children }: { children: React.ReactNode }) {
     return <div className={clsx("flex flex-col", styles.menuList)}>{children}</div>;
 }
 
+
 export type NavLinkItemProps = {
     to: string;
     label: string;

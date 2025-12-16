@@ -76,7 +76,7 @@ const adminDashboardRoutes = [
 
 const adminAppConfig = [
   route("application-config", "./features/admin/application-config/page.tsx"),
-  route("configs", "./features/configmgmt/list/page.tsx", { id: "configs-list" }),
+  route("configurations", "./features/configmgmt/list/page.tsx", { id: "configs-list" }),
 ];
 
 
@@ -175,6 +175,7 @@ export default [
         ]),
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
         route("meeting/:meetingLink", "./features/meeting/page.tsx"),
-        route("pay/:orderId", "./features/pg/page.tsx"),
+        route("pay/:paymentUid", "./features/pg/page.tsx"),
+        route("pay-appointment/:apptId", "./features/appt/pg/page.tsx"),
     ]),
 ] satisfies RouteConfig;
