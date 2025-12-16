@@ -11,7 +11,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useSessionStore } from "../../session/context";
-import { AuthLayout, AuthCard, AuthCardHeader } from "../components/auth-layout";
+import { AuthLayout, AuthCard, AuthCardHeader } from "../components/auth-layout-new";
 import { StaffLoginContext, StaffLoginStore } from "./store";
 
 export default function StaffLoginPage() {
