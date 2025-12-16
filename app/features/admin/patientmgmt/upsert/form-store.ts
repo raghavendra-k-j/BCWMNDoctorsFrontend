@@ -26,7 +26,6 @@ export class PatientFormStore {
 
     // Basic Info
     hospitalNo!: FieldState<string>;
-    autoGenerateHospitalNo!: FieldState<boolean>;
     name!: FieldState<string>;
     dob!: FieldState<Date | null>;
     age!: FieldState<string>;
@@ -81,14 +80,8 @@ export class PatientFormStore {
     //region Form Initialization
     private initFormFields(): void {
         // Basic Info
-        this.autoGenerateHospitalNo = this.form.field<boolean>("autoGenerateHospitalNo", false);
         this.hospitalNo = this.form.field<string>("hospitalNo", "", {
-            validator: (value: string) => {
-                if (this.autoGenerateHospitalNo.value) {
-                    return null; // Skip validation when auto-generating
-                }
-                return buildHospitalNoValidator({})(value);
-            },
+            validator: buildHospitalNoValidator({}),
         });
         this.name = this.form.field<string>("name", "", {
             validator: buildFullNameValidator({
@@ -252,15 +245,7 @@ export class PatientFormStore {
             }
         );
 
-        // Clear hospital number when auto-generate is enabled
-        reaction(
-            () => this.autoGenerateHospitalNo.value,
-            (autoGenerate) => {
-                if (autoGenerate) {
-                    this.hospitalNo.set("");
-                }
-            }
-        );
+
 
         // Clear age when switching to DOB field
         reaction(
@@ -305,7 +290,7 @@ export class PatientFormStore {
 
         const rawData = {
             // Basic Info
-            hospitalNo: this.autoGenerateHospitalNo.value ? null : this.hospitalNo.value,
+            hospitalNo: this.hospitalNo.value?.trim() || undefined,
             name: this.name.value,
             dob: dobValue,
             age: this.useDobField.value ? null : (this.age.value ? parseInt(this.age.value) : null),
@@ -364,13 +349,7 @@ export class PatientFormStore {
         }
     }
 
-    onAutoGenerateHospitalNoChange(checked: boolean): void {
-        this.autoGenerateHospitalNo.set(checked);
-        if (checked) {
-            this.hospitalNo.set("");
-            this.hospitalNo.clearError();
-        }
-    }
+
 
     onToggleDobAgeField(): void {
         this.useDobField.set(!this.useDobField.value);

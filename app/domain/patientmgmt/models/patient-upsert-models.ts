@@ -2,7 +2,7 @@ import { optionalString } from '@/core/schema/common';
 import { z } from 'zod';
 
 export const PatientUpsertReqSchema = z.object({
-  hospitalNo: optionalString,
+  hospitalNo: z.string().optional().nullable(),
   name: z.string(),
   dob: z.date().nullable(),
   age: z.number().nullable().optional(),
