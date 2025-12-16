@@ -87,17 +87,17 @@ function BasicInformation() {
                     <div className="flex-1 min-w-0">
 
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-                           <div className="lg:col-span-6 xl:col-span-4">
-                               <TextFormField
-                                id="input-hospital-no"
-                                label={t('field_hospital_number_label', { ns: patientManagementNamespace })}
-                                placeholder={t('field_hospital_number_placeholder', { ns: patientManagementNamespace })}
-                                field={store.formStore.hospitalNo}
-                                inputFormatters={[hospitalNumberFormatter()]}
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
+                            <div className="lg:col-span-12 xl:col-span-4">
+                                <TextFormField
+                                    id="input-hospital-no"
+                                    label={t('field_hospital_number_label', { ns: patientManagementNamespace })}
+                                    placeholder={t('field_hospital_number_placeholder', { ns: patientManagementNamespace })}
+                                    field={store.formStore.hospitalNo}
+                                    inputFormatters={[hospitalNumberFormatter()]}
+                                    className="lg:col-span-6 xl:col-span-4"
+                                />
 
-</div>
+                            </div>
                             <TextFormField
                                 id="input-name"
                                 label={t('field_patient_name_label', { ns: patientManagementNamespace })}
@@ -107,24 +107,25 @@ function BasicInformation() {
                                 inputFormatters={[personNameFormatter()]}
                                 className="lg:col-span-6 xl:col-span-4"
                             />
-                            
-<DateFormField
-    id="input-dob"
-    label={t('field_dob_label', { ns: patientManagementNamespace })}
-    placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
-    field={store.formStore.dob}
-    className="lg:col-span-4 xl:col-span-3"
-/>
 
-<TextFormField
-    id="input-age"
-    label={t('field_age_label', { ns: patientManagementNamespace })}
-    placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
-    field={store.formStore.age}
-    inputFormatters={[digitsOnlyFormatter()]}
-    className="lg:col-span-2 xl:col-span-1"
-    required
-/>
+                            <DateFormField
+                                id="input-dob"
+                                label={t('field_dob_label', { ns: patientManagementNamespace })}
+                                placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
+                                field={store.formStore.dob}
+                                className="lg:col-span-6 xl:col-span-4"
+                            />
+
+                            <TextFormField
+                                id="input-age"
+                                label={t('field_age_label', { ns: patientManagementNamespace })}
+                                placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
+                                field={store.formStore.age}
+                                inputFormatters={[digitsOnlyFormatter()]}
+                                // className="lg:col-span-2 xl:col-span-1"
+                                className="lg:col-span-6 xl:col-span-4"
+                                required
+                            />
 
 
                             <PhoneFormField
@@ -135,39 +136,39 @@ function BasicInformation() {
                                 required
                                 className="lg:col-span-6 xl:col-span-4"
                             />
-<div className="lg:col-span-6 xl:col-span-4">
-    <div className="flex items-start justify-between mb-1.5">
-        <label htmlFor="input-whatsapp-number" className="text-sm font-medium text-gray-700">
-            {t('field_whatsapp_label', { ns: patientManagementNamespace })}
-        </label>
-        <Observer>
-            {() => (
-                <div className="flex items-center gap-2">
-                    <Checkbox
-                        id="same-as-phone"
-                        checked={store.formStore.sameAsPhone.value}
-                        onCheckedChange={(checked) => 
-                            store.formStore.onSameAsPhoneChange(!!checked)
-                        }
-                    />
-                    <label 
-                        htmlFor="same-as-phone"
-                        className="text-sm font-medium text-primary hover:underline cursor-pointer select-none whitespace-nowrap"
-                    >
-                        {t('field_whatsapp_action_same_as_phone', { ns: patientManagementNamespace })}
-                    </label>
-                </div>
-            )}
-        </Observer>
-    </div>
-    <PhoneFormField
-        id="input-whatsapp-number"
-        label="" // Empty label since we're handling it above
-        placeholder={t('field_whatsapp_placeholder', { ns: patientManagementNamespace })}
-        field={store.formStore.whatsappNo}
-        // disabled={store.formStore.sameAsPhone.value}
-    />
-</div>
+                            <div className="lg:col-span-6 xl:col-span-4">
+                                <div className="flex items-start justify-between mb-1.5">
+                                    <label htmlFor="input-whatsapp-number" className="text-sm font-medium text-gray-700">
+                                        {t('field_whatsapp_label', { ns: patientManagementNamespace })}
+                                    </label>
+                                    <Observer>
+                                        {() => (
+                                            <div className="flex items-center gap-2">
+                                                <Checkbox
+                                                    id="same-as-phone"
+                                                    checked={store.formStore.sameAsPhone.value}
+                                                    onCheckedChange={(checked) =>
+                                                        store.formStore.onSameAsPhoneChange(!!checked)
+                                                    }
+                                                />
+                                                <label
+                                                    htmlFor="same-as-phone"
+                                                    className="text-sm font-medium text-primary hover:underline cursor-pointer select-none whitespace-nowrap"
+                                                >
+                                                    {t('field_whatsapp_action_same_as_phone', { ns: patientManagementNamespace })}
+                                                </label>
+                                            </div>
+                                        )}
+                                    </Observer>
+                                </div>
+                                <PhoneFormField
+                                    id="input-whatsapp-number"
+                                    label="" // Empty label since we're handling it above
+                                    placeholder={t('field_whatsapp_placeholder', { ns: patientManagementNamespace })}
+                                    field={store.formStore.whatsappNo}
+                                // disabled={store.formStore.sameAsPhone.value}
+                                />
+                            </div>
 
                             <PhoneFormField
                                 id="input-phone-secondary"
@@ -222,8 +223,8 @@ function AddressInformation() {
                     required
                     inputFormatters={[addressFormatter()]}
                     className="lg:col-span-12"
-                    //   onBlur={() => store.formStore.addressLine1.validate()}
-                    
+                //   onBlur={() => store.formStore.addressLine1.validate()}
+
                 />
                 <TextFormField
                     id="input-address-line2"
@@ -232,7 +233,7 @@ function AddressInformation() {
                     field={store.formStore.addressLine2}
                     inputFormatters={[addressFormatter()]}
                     className="lg:col-span-12"
-          
+
                 />
                 <TextFormField
                     id="input-city"
