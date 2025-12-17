@@ -12,7 +12,7 @@ import {
     DetailPanelTitle,
 } from "@/features/shared/components/card/detail-panel-card";
 import { canEditStaff } from "@/features/shared/permission/staffmgmt";
-import { globalNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { baseNamespace, staffMgmtNewNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar/avatar";
 import { Button } from "@/ui/components/button/button";
@@ -49,6 +49,7 @@ function ProfilePictureView() {
 
 
 //region Basic Information
+//region Basic Information
 function BasicInformationView() {
     const staffDetailsStore = useStaffDetailsStore();
     const staffDetails = staffDetailsStore.staffDetails;
@@ -68,52 +69,52 @@ function BasicInformationView() {
                     <div className="flex justify-end">
                         {canEditStaff(staffDetailsStore.actor) && (
                             <Button variant="outline" size="sm" onClick={() => store.enterEditMode()}>
-                                {t('edit_profile_btn')}
+                                {t('actions.editProfile', { ns: staffMgmtNewNamespace })}
                             </Button>
                         )}
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <DetailPanelItem
-                            label={t('first_name_label', { ns: staffManagementNamespace })}
+                            label={t('fields.firstname.label', { ns: staffMgmtNewNamespace })}
                             value={staffDetails.firstName}
                         />
                         <DetailPanelItem
-                            label={t('last_name_label', { ns: staffManagementNamespace })}
+                            label={t('fields.lastname.label', { ns: staffMgmtNewNamespace })}
                             value={staffDetails.lastName}
                         />
                         <DetailPanelItem
-                            label={t('username_label', { ns: staffManagementNamespace })}
+                            label={t('fields.username.label', { ns: staffMgmtNewNamespace })}
                             value={staffDetails.username}
                         />
                         <DetailPanelItem
-                            label={t('gender_label', { ns: staffManagementNamespace })}
+                            label={t('fields.gender.label', { ns: staffMgmtNewNamespace })}
                             value={staffDetails.gender.label}
                         />
                         <DetailPanelItem
-                            label={t('phone_label', { ns: staffManagementNamespace })}
+                            label={t('fields.phone.label', { ns: staffMgmtNewNamespace })}
                             value={formatPhoneSafe(staffDetails.phone)}
                         />
                         <DetailPanelItem
-                            label={t('email_label', { ns: staffManagementNamespace })}
+                            label={t('fields.email.label', { ns: staffMgmtNewNamespace })}
                             value={staffDetails.email}
                         />
                         <DetailPanelItem
-                            label={t('role_label', { ns: staffManagementNamespace })}
+                            label={t('fields.role.label', { ns: staffMgmtNewNamespace })}
                             value={staffDetails.role.name}
                         />
                         {staffDetails.profilePictureUrl && (<DetailPanelItem
-                            label={t('profile_picture_visibility_label', { ns: staffManagementNamespace })}
-                            value={staffDetails.showProfilePicture ? t('profile_picture_visible_val', { ns: staffManagementNamespace }) : t('profile_picture_hidden_val', { ns: staffManagementNamespace })}
+                            label={t('profile.photo.visibility', { ns: staffMgmtNewNamespace })}
+                            value={staffDetails.showProfilePicture ? t('profile.photo.visible', { ns: staffMgmtNewNamespace }) : t('profile.photo.hidden', { ns: staffMgmtNewNamespace })}
                         />)}
                         <DetailPanelItem
-                            label={t('account_status_label', { ns: staffManagementNamespace })}
+                            label={t('fields.status.label', { ns: staffMgmtNewNamespace })}
                             value={<ActiveStatusBadge isActive={staffDetails.isActive} />}
                         />
                         {staffDetails.inactivatedReason && (
                             <DetailPanelItem
                                 className="col-span-1 md:col-span-2 lg:col-span-3"
-                                label={t('inactivated_reason_label', { ns: staffManagementNamespace })}
+                                label={t('fields.inactivereason.label', { ns: staffMgmtNewNamespace })}
                                 value={<ReadMore
                                 >
                                     {staffDetails.inactivatedReason}
@@ -141,28 +142,28 @@ function ProfessionalInformationView() {
     return (
         <DetailPanelCard>
             <DetailPanelHeader>
-                <DetailPanelTitle>{t('professional_info_heading')}</DetailPanelTitle>
+                <DetailPanelTitle>{t('upsert.sections.professional', { ns: staffMgmtNewNamespace })}</DetailPanelTitle>
             </DetailPanelHeader>
             <DetailPanelContent className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-6 p-4 lg:p-6">
                 <DetailPanelItem
-                    label={t('qualification_label', { ns: staffManagementNamespace })}
+                    label={t('fields.qualification.label', { ns: staffMgmtNewNamespace })}
                     value={doctorDetails.qualification}
                 />
                 <DetailPanelItem
-                    label={t('speciality_label', { ns: staffManagementNamespace })}
+                    label={t('fields.speciality.label', { ns: staffMgmtNewNamespace })}
                     value={doctorDetails.speciality}
                 />
                 <DetailPanelItem
-                    label={t('reg_no_label', { ns: staffManagementNamespace })}
+                    label={t('fields.registration.label', { ns: staffMgmtNewNamespace })}
                     value={doctorDetails.registrationNo}
                 />
                 <DetailPanelItem
-                    label={t('career_start_label', { ns: staffManagementNamespace })}
+                    label={t('fields.careerstart.label', { ns: staffMgmtNewNamespace })}
                     value={formatDateSafe(doctorDetails.careerStartDate)}
                 />
                 <DetailPanelItem
-                    label={t('experience_label', { ns: staffManagementNamespace })}
-                    value={doctorDetails.yearsOfExperience != null ? t('unit_year', { count: doctorDetails.yearsOfExperience, ns: globalNamespace }) : undefined}
+                    label={t('fields.experience.label', { ns: staffMgmtNewNamespace })}
+                    value={doctorDetails.yearsOfExperience != null ? t('unit_year', { count: doctorDetails.yearsOfExperience, ns: baseNamespace }) : undefined}
                 />
             </DetailPanelContent>
             <DetailPanelSeparator />
@@ -181,11 +182,11 @@ function RegistrationCertificateView() {
     const t = store.t;
     return (
         <DetailPanelItem
-            label={t('reg_certificate_label', { ns: staffManagementNamespace })}
+            label={t('upsert.media.certificate.label', { ns: staffMgmtNewNamespace })}
             value={doctorDetails.registrationCertificateUrl ? (
                 <div className="flex items-center gap-2">
                     <i className="fa-solid fa-file-pdf text-xl text-destructive"></i>
-                    <span className="text-sm">{t('reg_certificate_uploaded_val', { ns: staffManagementNamespace })}</span>
+                    <span className="text-sm">{t('upsert.media.certificate.uploaded', { ns: staffMgmtNewNamespace })}</span>
                     <Button variant="ghost" size="sm" onClick={() => window.open(serverFileUrlSafe(doctorDetails.registrationCertificateUrl!) as string, '_blank')}>
                         <i className="fa-regular fa-eye"></i>
                     </Button>
@@ -200,7 +201,7 @@ function RegistrationCertificateView() {
                 </div>
             ) : (
                 <div className="border border-default text-tertiary rounded-lg px-4 py-2 mt-2 min-h-24">
-                    {t('reg_certificate_none_msg', { ns: staffManagementNamespace })}
+                    {t('upsert.media.certificate.empty', { ns: staffMgmtNewNamespace })}
                 </div>
             )}
         />
@@ -227,12 +228,12 @@ function DigitalSignatureView() {
     const t = store.t;
 
     return (<DetailPanelItem
-        label={t('digital_signature_label', { ns: staffManagementNamespace })}
+        label={t('upsert.media.signature.label', { ns: staffMgmtNewNamespace })}
         value={digitalSignatureURL ? <img
             src={serverFileUrlSafe(digitalSignatureURL!) || undefined}
-            alt={t('digital_signature_label', { ns: staffManagementNamespace })}
+            alt={t('upsert.media.signature.label', { ns: staffMgmtNewNamespace })}
         /> : <div className="border border-default text-tertiary rounded-lg px-4 py-2 mt-2 min-h-24">
-            {t('digital_signature_none_msg', { ns: staffManagementNamespace })}
+            {t('upsert.media.signature.empty', { ns: staffMgmtNewNamespace })}
         </div>}
     />);
 }

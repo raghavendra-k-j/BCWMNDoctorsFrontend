@@ -21,3 +21,4 @@ export const meetingNamespaceOld = "meeting-old";
 export const meetingNamespace = "meeting";
 export const apptMgmtNamespace = "appt-mgmt";
 export const configMgmtNamespace = "configmgmt";
+export const staffMgmtNewNamespace = "staff-mgmt-new";

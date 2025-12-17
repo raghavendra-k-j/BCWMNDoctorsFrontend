@@ -1,4 +1,4 @@
-import { commonNamespace } from "@/i18n/namespaces";
+import { baseNamespace } from "@/i18n/namespaces";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select";
 import { useTranslation } from 'react-i18next';
 
@@ -9,7 +9,7 @@ interface PageSizeSelectorProps {
 }
 
 export function PageSizeSelector({ onPageSizeChange, value, options }: PageSizeSelectorProps) {
-  const { t } = useTranslation(commonNamespace);
+  const { t } = useTranslation(baseNamespace);
   const baseOptions = options || [5, 10, 25, 50, 100];
 
   const resolvedOptions = baseOptions.includes(value)
@@ -20,16 +20,17 @@ export function PageSizeSelector({ onPageSizeChange, value, options }: PageSizeS
     <Select onValueChange={(value) => onPageSizeChange(Number(value))} value={value.toString()}>
       <SelectTrigger className="w-auto h-8">
         <SelectValue>
-          {value} {t('pagination_per_page_suffix')}
+          {value} {t('pagination.perPage')}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {resolvedOptions.map((size) => (
           <SelectItem key={size} value={size.toString()}>
-            {size} {t('pagination_per_page_suffix')}
+            {size} {t('pagination.perPage')}
           </SelectItem>
         ))}
       </SelectContent>
     </Select>
   );
 }
+

@@ -7,7 +7,7 @@ import { FacilityUpdateReqSchema } from "@/domain/facilitymgmt/models/facility-u
 import { getFacilityDetailsById, getFacilityTypeOptions, updateFacilityDetails, uploadFacilityLogo } from "@/domain/facilitymgmt/services/facility-service";
 import type { SessionStore } from "@/features/session/store";
 import { facilityMgmtNamespace } from "@/i18n/namespaces";
-import { toast, type ToastId } from "@/ui/components/toast";
+import { errorToast, loadingToast, successToast, type ToastId } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -16,6 +16,7 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 
 //region Context and Hook
+// Reading file content via tool call
 export const FacilitySettingsContext = createContext<FacilitySettingsStore | null>(null);
 export const useFacilitySettingsStore = () => {
     const store = useContext(FacilitySettingsContext);
@@ -160,9 +161,9 @@ export class FacilitySettingsStore {
     }
 
     async saveFacilityDetails() {
-        let toastId: ToastId;
+        let toastId: ToastId | undefined;
         try {
-            toast.loading(this.t('save_facility_settings_in_progress_message', { ns: facilityMgmtNamespace }), { id: toastId });
+            toastId = loadingToast(this.t('facilitySettings.status.save.loading', { ns: facilityMgmtNamespace }));
             runInAction(() => {
                 this.saveState = DataState.loading();
             });
@@ -171,7 +172,7 @@ export class FacilitySettingsStore {
                 this._facilityDetails = facilityDetails;
                 this.saveState = DataState.data(undefined);
             });
-            toast.success(this.t('save_facility_settings_success_message', { ns: facilityMgmtNamespace }), { id: toastId });
+            successToast(this.t('facilitySettings.status.save.success', { ns: facilityMgmtNamespace }), { id: toastId });
         }
         catch (error) {
             logger.error("saveFacilityDetails failed:", error);
@@ -179,7 +180,7 @@ export class FacilitySettingsStore {
             runInAction(() => {
                 this.saveState = DataState.error(appError);
             });
-            toast.error(appError.message, {
+            errorToast(appError.message, {
                 description: appError.description,
                 id: toastId
             });
@@ -190,9 +191,9 @@ export class FacilitySettingsStore {
 
     //region Logo Upload
     async updateFacilityLogo(file: File | null) {
-        let toastId: ToastId;
+        let toastId: ToastId | undefined;
         try {
-            toast.loading(this.t('upload_facility_logo_in_progress_message', { ns: facilityMgmtNamespace }), { id: toastId });
+            toastId = loadingToast(this.t('facilitySettings.logo.upload.loading', { ns: facilityMgmtNamespace }));
             runInAction(() => {
                 this.logoUploadState = DataState.loading();
             });
@@ -201,6 +202,7 @@ export class FacilitySettingsStore {
                 this._facilityDetails = facilityDetails;
                 this.logoUploadState = DataState.data(undefined);
             });
+            successToast(this.t('facilitySettings.logo.upload.success', { ns: facilityMgmtNamespace }), { id: toastId });
         }
         catch (error) {
             logger.error("uploadFacilityLogo failed:", error);
@@ -208,7 +210,7 @@ export class FacilitySettingsStore {
             runInAction(() => {
                 this.logoUploadState = DataState.error(appError);
             });
-            toast.error(appError.message, {
+            errorToast(appError.message, {
                 description: appError.description,
                 id: toastId
             });

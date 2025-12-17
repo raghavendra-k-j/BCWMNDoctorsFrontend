@@ -1,8 +1,8 @@
-import { commonNamespace } from "@/i18n/namespaces";
+import { baseNamespace } from "@/i18n/namespaces";
 import { SingleSelectList, SingleSelectListItem } from "@/ui/components/select-list";
+import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { FilterButton } from "../button/filter-button";
-import { observer } from "mobx-react-lite";
 
 export type FilterByStatusProps = {
     isActive: () => boolean | null;
@@ -10,11 +10,11 @@ export type FilterByStatusProps = {
 }
 
 export const FilterByStatusPopover = observer(({ isActive, onChange }: FilterByStatusProps) => {
-    const { t } = useTranslation([commonNamespace]);
+    const { t } = useTranslation([baseNamespace]);
 
     const statusOptions = [
-        { value: true, label: t('status_filter_active') },
-        { value: false, label: t('status_filter_inactive') },
+        { value: true, label: t('filtersByStatus.active') },
+        { value: false, label: t('filtersByStatus.inactive') },
     ];
 
     const currentValue = isActive();
@@ -40,18 +40,18 @@ export const FilterByStatusPopover = observer(({ isActive, onChange }: FilterByS
                     onSelect={onSelect}
                 />
             )}
-            heading={t('status_filter_heading')}
+            heading={t('filtersByStatus.heading')}
             allowClear={true}
-            clearLabel={t('status_filter_all_status')}
+            clearLabel={t('filtersByStatus.allStatus')}
             trigger={
                 <FilterButton className="max-w-40 w-40">
                     {(() => {
                         const current = isActive();
                         if (current === null) {
-                            return <span>{t('status_filter_all_status')}</span>;
+                            return <span>{t('filtersByStatus.allStatus')}</span>;
                         }
                         const statusOption = statusOptions.find(option => option.value === current);
-                        return <span>{statusOption ? statusOption.label : t('status_filter_all_status')}</span>;
+                        return <span>{statusOption ? statusOption.label : t('filtersByStatus.allStatus')}</span>;
                     })()}
                 </FilterButton>
             }

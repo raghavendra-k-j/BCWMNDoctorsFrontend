@@ -101,7 +101,7 @@ function PaymentStatusView() {
                     iconColor: "text-white",
                     icon: CheckCircle
                 },
-                [ApptPaymentStatus.INITIATED.value]: {
+                [ApptPaymentStatus.PENDING.value]: {
                     bgColor: "bg-amber-50",
                     badgeBgColor: "bg-amber-600",
                     borderColor: "border-amber-200",

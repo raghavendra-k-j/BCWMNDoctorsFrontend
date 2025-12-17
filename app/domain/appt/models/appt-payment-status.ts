@@ -7,15 +7,13 @@ export class ApptPaymentStatus {
         this.label = label;
     }
 
-    static INITIATED = new ApptPaymentStatus({ value: "INITIATED", label: "Initiated" });
-    static PROCESSING = new ApptPaymentStatus({ value: "PROCESSING", label: "Processing" });
+    static PENDING = new ApptPaymentStatus({ value: "PENDING", label: "Pending" });
     static SUCCESS = new ApptPaymentStatus({ value: "SUCCESS", label: "Success" });
     static FAILED = new ApptPaymentStatus({ value: "FAILED", label: "Failed" });
     static CANCELLED = new ApptPaymentStatus({ value: "CANCELLED", label: "Cancelled" });
 
     public static readonly list: ApptPaymentStatus[] = [
-        ApptPaymentStatus.INITIATED,
-        ApptPaymentStatus.PROCESSING,
+        ApptPaymentStatus.PENDING,
         ApptPaymentStatus.SUCCESS,
         ApptPaymentStatus.FAILED,
         ApptPaymentStatus.CANCELLED,
@@ -23,7 +21,7 @@ export class ApptPaymentStatus {
 
     static fromValue(value: string): ApptPaymentStatus | null {
         if (value === null || value === undefined) return null;
-        const status = Object.values(this).find(s => typeof s === 'object' && (s as any).value === value) as ApptPaymentStatus | undefined;
+        const status = this.list.find(s => s.value === value);
         return status ?? null;
     }
 
@@ -40,24 +38,4 @@ export class ApptPaymentStatus {
     static fromJson(value: string): ApptPaymentStatus | null {
         return ApptPaymentStatus.fromValue(value);
     }
-    get isInitiated(): boolean {
-        return this.value === ApptPaymentStatus.INITIATED.value;
-    }
-
-    get isProcessing(): boolean {
-        return this.value === ApptPaymentStatus.PROCESSING.value;
-    }
-
-    get isSuccess(): boolean {
-        return this.value === ApptPaymentStatus.SUCCESS.value;
-    }
-
-    get isFailed(): boolean {
-        return this.value === ApptPaymentStatus.FAILED.value;
-    }
-
-    get isCancelled(): boolean {
-        return this.value === ApptPaymentStatus.CANCELLED.value;
-    }
-
 }

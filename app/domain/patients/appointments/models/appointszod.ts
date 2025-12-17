@@ -7,7 +7,6 @@ import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 export const ApptListItemSchema = z.object({
     apptId: z.string(),
     apptCode: z.string(),
-    apptUid: z.string(), 
     patientName: z.string(),
     doctorFirstName: z.string(),
     doctorLastName: z.string(),
@@ -17,6 +16,7 @@ export const ApptListItemSchema = z.object({
     paymentStatus: z.string()
         .nullable()
         .transform((s) => s ? ApptPaymentStatus.requireFromValue(s) : null),
+    isFreeAppointment: z.boolean().optional(),
     createdAt: z.string().transform(val => new Date(val)),
 });
 

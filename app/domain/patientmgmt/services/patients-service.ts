@@ -9,12 +9,13 @@ import { parsePatientDetails, type PatientDetails } from "../models/patient-deta
 import type { PatientListItem } from "../models/patient-list-item";
 import { PatientListItemSchema } from "../models/patient-list-item";
 import type { PatientUpsertReq, UploadPatientPictureReq } from "../models/patient-upsert-models";
-import type { QueryPatientsReq } from "../models/query-patients-models";
+import { QueryPatientsReqSchema, type QueryPatientsReq } from "../models/query-patients-models";
 import type { DeactivateEntityReq } from "@/domain/common/models/deactivate-entity-req";
 
 export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<AppError, PagedRes<PatientListItem>>> {
     try {
-        const response = await api.client.post(queryPatientsEndpoint, req);
+        const parsedReq = QueryPatientsReqSchema.parse(req);
+        const response = await api.client.post(queryPatientsEndpoint, parsedReq);
         const result = PagedRes.fromJson(response.data, PatientListItemSchema.parse);
         return ResEither.data(result);
     }
