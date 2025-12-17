@@ -6,7 +6,7 @@ import { AdminPageError } from "@/features/shared/components/states/admin-page-e
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { adminDoctorListRoute, adminStaffDetailsRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
-import { globalNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { baseNamespace, staffMgmtNewNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Stethoscope, UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -21,7 +21,7 @@ import { StaffUpsertForm } from "../upsert/view";
 export default function AdminNewUserPage() {
     const navigate = useNavigate();
     const storeRef = useRef<StaffUpsertStore | null>(null);
-    const { t } = useTranslation([staffManagementNamespace, globalNamespace]);
+    const { t } = useTranslation([staffMgmtNewNamespace, baseNamespace]);
     if (!storeRef.current) {
         storeRef.current = new StaffUpsertStore({
             staffDetails: null,
@@ -43,15 +43,15 @@ export default function AdminNewUserPage() {
     }, []);
 
     const { listTitle, listIcon, listRoute, newTitle } = routeType === StaffListRouteType.DOCTORS ? {
-        listTitle: t('doctors_list_page_title'),
+        listTitle: t('list.title.doctor'),
         listIcon: Stethoscope,
         listRoute: adminDoctorListRoute,
-        newTitle: t('new_doctor_page_title'),
+        newTitle: t('upsert.title.doctor'),
     } : {
-        listTitle: t('staff_list_page_title'),
+        listTitle: t('list.title.staff'),
         listIcon: Users,
         listRoute: adminStaffsListRoute,
-        newTitle: t('new_staff_page_title'),
+        newTitle: t('upsert.title.staff'),
     };
 
     return (<AdminFixedMain>
@@ -83,7 +83,7 @@ export default function AdminNewUserPage() {
                         type="button"
                         onClick={() => upsertStore.saveStaffDetails()}
                     >
-                        {t('btn_save', { ns: globalNamespace })}
+                        {t('actions.save', {ns: baseNamespace})}
                     </Button>
                 )}
             </Observer>

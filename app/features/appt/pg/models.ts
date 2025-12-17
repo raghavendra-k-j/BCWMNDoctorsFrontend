@@ -7,7 +7,7 @@ import type { ConsultationMode } from "@/domain/common/models/consulation-mode";
 
 //#region Page State
 /**
- * Payment page state - tracks the overall page lifecycle
+ * Payment page state enum tracking the lifecycle of the payment flow.
  */
 export type ApptPaymentPageState =
     | "loading"             // Fetching appointment details
@@ -24,9 +24,9 @@ export type ApptPaymentPageState =
     | "failure";            // Payment failed
 //#endregion
 
-//#region Appointment Payment Data
+//#region Data Models
 /**
- * Appointment data needed for the payment page
+ * Appointment details required for rendering the payment page.
  */
 export type ApptPaymentData = {
     apptId: string;
@@ -54,12 +54,14 @@ export type ApptPaymentData = {
 //#endregion
 
 //#region Payment Response Types
+/** Structure of a successful payment response from Razorpay. */
 export type PaymentSuccessResponse = {
     razorpay_payment_id: string;
     razorpay_order_id: string;
     razorpay_signature: string;
 };
 
+/** Structure of a failed payment response from Razorpay. */
 export type PaymentFailureResponse = {
     code: string;
     description: string;
@@ -69,7 +71,8 @@ export type PaymentFailureResponse = {
 };
 //#endregion
 
-//#region Prefill Options
+//#region Options
+/** User contact information for pre-filling the payment modal. */
 export type PaymentPrefill = {
     name?: string;
     email?: string;

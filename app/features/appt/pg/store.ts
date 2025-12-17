@@ -19,14 +19,10 @@ type ApptPaymentStoreProps = {
 };
 //#endregion
 
+//#region Store
 /**
- * ApptPaymentStore manages the complete appointment payment flow:
- * 
- * 1. Load appointment details by apptId
- * 2. Validate payment is possible (not already paid, not cancelled, etc.)
- * 3. Get pgRefId (Razorpay order ID) from ApptPaymentInfo
- * 4. Initialize Razorpay SDK
- * 5. Handle payment success/failure
+ * ApptPaymentStore manages the complete appointment payment flow including
+ * data loading, validation, and Razorpay SDK integration.
  */
 export class ApptPaymentStore {
 
@@ -114,6 +110,7 @@ export class ApptPaymentStore {
     //#endregion
 
     //#region Load Appointment
+    /** Loads appointment details and determines initial state. */
     async loadAppointment() {
         try {
             runInAction(() => {
@@ -161,72 +158,51 @@ export class ApptPaymentStore {
         }
     }
 
+    /** Validates appointment status and transitions to appropriate state. */
     private validateAndSetState(data: ApptPaymentData, isCancelled: boolean) {
-        // Check if cancelled
         if (isCancelled) {
-            runInAction(() => {
-                this.pageState = "cancelled";
-            });
+            runInAction(() => { this.pageState = "cancelled"; });
             return;
         }
 
-        // Check if free appointment
         if (data.isFreeAppointment) {
-            runInAction(() => {
-                this.pageState = "free_appointment";
-            });
+            runInAction(() => { this.pageState = "free_appointment"; });
             return;
         }
 
-        // Check if already paid
         if (data.paymentStatus.value === ApptPaymentStatus.SUCCESS.value) {
-            runInAction(() => {
-                this.pageState = "already_paid";
-            });
+            runInAction(() => { this.pageState = "already_paid"; });
             return;
         }
 
-        // Check if payment order exists
         if (!data.pgRefId) {
-            runInAction(() => {
-                this.pageState = "no_order_id";
-            });
+            runInAction(() => { this.pageState = "no_order_id"; });
             return;
         }
 
-        // All good - proceed to load SDK
-        runInAction(() => {
-            this.pageState = "loaded";
-        });
-
+        runInAction(() => { this.pageState = "loaded"; });
         this.loadSdk();
     }
     //#endregion
 
     //#region SDK Loading
+    /** Loads the Razorpay checkout script if not already present. */
     loadSdk() {
-        // Check if script already exists
         const existingScript = document.querySelector(`script[src="${RAZORPAY_SCRIPT_URL}"]`);
 
         if (existingScript) {
-            runInAction(() => {
-                this.pageState = "ready";
-            });
+            runInAction(() => { this.pageState = "ready"; });
             return;
         }
 
-        runInAction(() => {
-            this.pageState = "sdk_loading";
-        });
+        runInAction(() => { this.pageState = "sdk_loading"; });
 
         const script = document.createElement("script");
         script.src = RAZORPAY_SCRIPT_URL;
         script.async = true;
 
         script.onload = () => {
-            runInAction(() => {
-                this.pageState = "ready";
-            });
+            runInAction(() => { this.pageState = "ready"; });
         };
 
         script.onerror = () => {
@@ -248,12 +224,12 @@ export class ApptPaymentStore {
     //#endregion
 
     //#region Alert Interception
+    /** Intercepts browser alerts to handle common Razorpay error messages gracefully. */
     private interceptAlerts() {
         this.originalAlert = window.alert;
 
         window.alert = (message: string) => {
             const lowerMessage = message?.toLowerCase() || "";
-
             const isRazorpayError = RAZORPAY_ALERT_PATTERNS.some(pattern =>
                 lowerMessage.includes(pattern)
             );
@@ -266,6 +242,7 @@ export class ApptPaymentStore {
         };
     }
 
+    /** Restores original window.alert function. */
     private restoreAlerts() {
         if (this.originalAlert) {
             window.alert = this.originalAlert;
@@ -273,6 +250,7 @@ export class ApptPaymentStore {
         }
     }
 
+    /** Handles checkout errors by parsing the message and updating state. */
     private handleCheckoutError(message: string) {
         this.isProcessingRef = false;
         this.restoreAlerts();
@@ -283,6 +261,7 @@ export class ApptPaymentStore {
         });
     }
 
+    /** Parses raw error messages into structured PaymentFailureResponse. */
     private parseErrorMessage(message: string): PaymentFailureResponse {
         const lowerMessage = message?.toLowerCase() || "";
 
@@ -325,6 +304,7 @@ export class ApptPaymentStore {
         };
     }
 
+    /** Manually sets the failure state. */
     setFailure(data: PaymentFailureResponse) {
         this.failureData = data;
         this.pageState = "failure";
@@ -332,18 +312,15 @@ export class ApptPaymentStore {
     //#endregion
 
     //#region Payment Flow
+    /** Initiates the Razorpay checkout process. */
     initiatePayment() {
         if (this.pageState !== "ready" || !window.Razorpay || !this.orderId) {
             console.warn("Payment cannot be initiated: SDK not ready or missing order ID");
             return;
         }
 
-        runInAction(() => {
-            this.pageState = "processing";
-        });
+        runInAction(() => { this.pageState = "processing"; });
         this.isProcessingRef = true;
-
-        // Intercept alerts before opening checkout
         this.interceptAlerts();
 
         const options: RazorpayOptions = {
@@ -360,22 +337,16 @@ export class ApptPaymentStore {
                     };
                     this.pageState = "success";
                 });
-                
-                // Capture payment from the payment gateway and refresh the page
                 this.capturePaymentAndReload();
             },
             prefill: this.prefill,
-            theme: {
-                color: DEFAULT_THEME_COLOR,
-            },
+            theme: { color: DEFAULT_THEME_COLOR },
             modal: {
                 ondismiss: () => {
                     this.restoreAlerts();
                     if (this.isProcessingRef) {
                         this.isProcessingRef = false;
-                        runInAction(() => {
-                            this.pageState = "ready";
-                        });
+                        runInAction(() => { this.pageState = "ready"; });
                     }
                 },
             },
@@ -383,7 +354,6 @@ export class ApptPaymentStore {
 
         try {
             const rzp = new window.Razorpay(options);
-
             rzp.on("payment.failed", (response: unknown) => {
                 const errorResponse = response as RazorpayErrorResponse;
                 this.isProcessingRef = false;
@@ -399,15 +369,13 @@ export class ApptPaymentStore {
                     this.pageState = "failure";
                 });
             });
-
             rzp.open();
         } catch (error) {
-            this.handleCheckoutError(
-                error instanceof Error ? error.message : "Failed to initialize payment"
-            );
+            this.handleCheckoutError(error instanceof Error ? error.message : "Failed to initialize payment");
         }
     }
 
+    /** Resets state to ready to allow retrying payment. */
     retry() {
         runInAction(() => {
             this.failureData = null;
@@ -415,30 +383,22 @@ export class ApptPaymentStore {
         });
     }
 
-    /**
-     * Capture payment status from the payment gateway and reload the page.
-     * This method is called after Razorpay payment success to sync the 
-     * payment status from LaserPay/Razorpay to our backend.
-     */
+    /** Captures payment status via backend API and reloads the page. */
     private async capturePaymentAndReload() {
         try {
-            // Call the backend to capture payment status from PG
             await capturePayment(this.apptId);
         } catch (error) {
-            // Even if capture fails, we still reload - the backend webhook will sync eventually
             console.error("Error capturing payment:", error);
         }
-        
-        // Reload the page after a short delay to show updated status
-        setTimeout(() => {
-            window.location.reload();
-        }, 1500);
+        setTimeout(() => { window.location.reload(); }, 1500);
     }
     //#endregion
 
     //#region Cleanup
+    /** Cleans up resources (e.g., restores alert). */
     dispose() {
         this.restoreAlerts();
     }
     //#endregion
 }
+//#endregion

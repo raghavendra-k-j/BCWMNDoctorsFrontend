@@ -4,13 +4,12 @@ import { AlertCircle } from "lucide-react";
 import { ApptPaymentStore } from "./store";
 import { ApptPaymentContext } from "./context";
 import { ApptPaymentView } from "./view";
-import styles from "./style.module.css";
+import "./styles.css";
 
+//#region Page Component
 /**
- * ApptPaymentPage - Entry point for /pay-appointment/:apptId
- * 
- * Extracts apptId from URL, creates the payment store, and renders the payment view.
- * This page is designed to work without authentication (patient accesses via link).
+ * Entry point for /pay-appointment/:apptId.
+ * Handles store creation and initial data loading.
  */
 export default function ApptPaymentPage() {
     const params = useParams<{ apptId: string }>();
@@ -22,8 +21,12 @@ export default function ApptPaymentPage() {
 
     return <ApptPaymentPageInner apptId={apptId} />;
 }
+//#endregion
 
 //#region Inner Page Component
+/**
+ * Inner page component that sets up the MobX store and Context.
+ */
 function ApptPaymentPageInner({ apptId }: { apptId: string }) {
     const storeRef = useRef<ApptPaymentStore | null>(null);
 
@@ -48,29 +51,32 @@ function ApptPaymentPageInner({ apptId }: { apptId: string }) {
 //#endregion
 
 //#region Appt ID Missing View
+/**
+ * View displayed when no appointment ID is provided in the URL.
+ */
 function ApptIdMissingView() {
     return (
-        <div className={styles.pageContainer}>
-            <div className={`${styles.card} ${styles.animateFadeIn}`}>
-                <div className={styles.cardHeader}>
-                    <div className={styles.iconWrapperError}>
+        <div className="pg-page-container">
+            <div className="pg-card pg-animate-fade-in">
+                <div className="pg-card-header">
+                    <div className="pg-icon-wrapper-error">
                         <AlertCircle />
                     </div>
-                    <h2 className={styles.cardTitle}>Invalid Link</h2>
+                    <h2 className="pg-card-title">Invalid Link</h2>
                 </div>
-                <div className={`${styles.cardContent} ${styles.contentCenter}`}>
-                    <p className={styles.statusMessage}>
+                <div className="pg-card-content pg-content-center">
+                    <p className="pg-status-message">
                         The appointment ID is missing from the URL. Please use the correct payment link.
                     </p>
-                    <p className={styles.helpText}>
+                    <p className="pg-help-text">
                         If you received this link via SMS or email, please contact support.
                     </p>
                 </div>
-                <div className={styles.cardFooter}>
+                <div className="pg-card-footer">
                     <button
                         type="button"
                         onClick={() => window.close()}
-                        className={styles.btnOutline}
+                        className="pg-btn-outline"
                     >
                         Close
                     </button>

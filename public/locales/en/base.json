@@ -11,7 +11,9 @@
         "edit": "Edit",
         "delete": "Delete",
         "next": "Next",
-        "previous": "Previous"
+        "previous": "Previous",
+        "remove": "Remove",
+        "chooseFile": "Choose File"
     },
     "pagination": {
         "btnFirst": "First",
@@ -30,5 +32,11 @@
         "range_one": "Record {{start}} of {{total}}",
         "range_other": "Records {{start}} to {{end}} of {{total}}",
         "jumpTooltip": "Click to jump to page"
+    },
+    "filtersByStatus": {
+        "heading": "Status",
+        "allStatus": "All Status",
+        "active": "Active",
+        "inactive": "Inactive"
     }
 }

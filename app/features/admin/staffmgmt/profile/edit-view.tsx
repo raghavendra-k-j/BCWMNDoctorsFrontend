@@ -2,7 +2,7 @@ import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared
 import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { commonNamespace, staffManagementNamespace } from '@/i18n/namespaces';
+import { baseNamespace, staffMgmtNewNamespace } from '@/i18n/namespaces';
 import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
@@ -17,7 +17,7 @@ export function StaffProfileEditView() {
   const staffDetailsStore = useStaffDetailsStore();
   const staffProfileStore = useStaffProfileStore();
   const upsertStoreRef = useRef<StaffUpsertStore | null>(null);
-  const { t } = useTranslation([staffManagementNamespace, commonNamespace]);
+  const { t } = useTranslation([staffMgmtNewNamespace, baseNamespace]);
   if (!upsertStoreRef.current) {
     upsertStoreRef.current = new StaffUpsertStore({
       staffDetails: staffDetailsStore.staffDetails,
@@ -44,21 +44,21 @@ export function StaffProfileEditView() {
         <AdminFixedContainer>
 
           <AdminSubAppBar>
-            <AdminSubAppBarTitle>{t('edit_profile_title')}</AdminSubAppBarTitle>
+            <AdminSubAppBarTitle>{t('upsert.title.profile', { ns: staffMgmtNewNamespace })}</AdminSubAppBarTitle>
 
             <AdminSubAppBarActions>
               <Button
                 variant="outline"
                 onClick={() => staffProfileStore.enterViewMode()}
               >
-                {t('cancel_btn')}
+                {t('actions.cancel', { ns: baseNamespace })}
               </Button>
               <Observer>
                 {() => (<Button
                   loading={upsertStore.saveState.isLoading}
                   onClick={() => upsertStore.saveStaffDetails()}
                 >
-                  {t('save_btn')}
+                  {t('actions.save', { ns: baseNamespace })}
                 </Button>)}
               </Observer>
             </AdminSubAppBarActions>

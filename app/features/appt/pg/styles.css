@@ -1,7 +1,8 @@
-/* Appointment Payment Gateway - Clean, Professional Styles */
+/* Appointment Payment Gateway Styles */
+/* Using standard CSS with BEM-like naming for modularity */
 
 /* ===== Page Layout ===== */
-.pageContainer {
+.pg-page-container {
     min-height: 100svh;
     max-height: 100svh;
     display: flex;
@@ -13,7 +14,7 @@
 }
 
 /* ===== Card Base ===== */
-.card {
+.pg-card {
     width: 100%;
     max-width: 480px;
     max-height: calc(100svh - 2rem);
@@ -27,13 +28,13 @@
 }
 
 /* ===== Card Header ===== */
-.cardHeader {
+.pg-card-header {
     padding: 1.5rem;
     border-bottom: 1px solid var(--color-border-secondary);
     text-align: center;
 }
 
-.iconWrapper {
+.pg-icon-wrapper {
     margin: 0 auto 1rem;
     width: 64px;
     height: 64px;
@@ -44,53 +45,85 @@
     background: var(--color-primary-50);
 }
 
-.iconWrapper svg {
+.pg-icon-wrapper svg {
     width: 28px;
     height: 28px;
     color: var(--color-primary-600);
 }
 
 /* Success icon wrapper */
-.iconWrapperSuccess {
-    composes: iconWrapper;
+.pg-icon-wrapper-success {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: var(--color-success-50);
 }
 
-.iconWrapperSuccess svg {
+.pg-icon-wrapper-success svg {
+    width: 28px;
+    height: 28px;
     color: var(--color-success-600);
 }
 
 /* Error icon wrapper */
-.iconWrapperError {
-    composes: iconWrapper;
+.pg-icon-wrapper-error {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: var(--color-error-50);
 }
 
-.iconWrapperError svg {
+.pg-icon-wrapper-error svg {
+    width: 28px;
+    height: 28px;
     color: var(--color-error-500);
 }
 
 /* Warning icon wrapper */
-.iconWrapperWarning {
-    composes: iconWrapper;
+.pg-icon-wrapper-warning {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: var(--color-warning-50);
 }
 
-.iconWrapperWarning svg {
+.pg-icon-wrapper-warning svg {
+    width: 28px;
+    height: 28px;
     color: var(--color-warning-600);
 }
 
-/* Info icon wrapper - uses primary as fallback */
-.iconWrapperInfo {
-    composes: iconWrapper;
+/* Info icon wrapper */
+.pg-icon-wrapper-info {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: var(--color-primary-50);
 }
 
-.iconWrapperInfo svg {
+.pg-icon-wrapper-info svg {
+    width: 28px;
+    height: 28px;
     color: var(--color-primary-600);
 }
 
-.cardTitle {
+.pg-card-title {
     font-size: 1.25rem;
     font-weight: 600;
     color: var(--color-text-strong);
@@ -98,30 +131,30 @@
 }
 
 /* ===== Card Content ===== */
-.cardContent {
+.pg-card-content {
     padding: 1.5rem;
 }
 
-/* Scrollable content - for long content like payment ready view */
-.cardScrollableContent {
+/* Scrollable content */
+.pg-card-scrollable-content {
     flex: 1;
     min-height: 0;
     padding: 1.5rem;
     overflow-y: auto;
 }
 
-.contentCenter {
+.pg-content-center {
     text-align: center;
 }
 
 /* ===== Appointment Info Section ===== */
-.appointmentInfo {
+.pg-appointment-info {
     display: flex;
     flex-direction: column;
     gap: 1rem;
 }
 
-.infoRow {
+.pg-info-row {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
@@ -131,7 +164,7 @@
     border: 1px solid var(--color-border-secondary);
 }
 
-.infoIcon {
+.pg-info-icon {
     flex-shrink: 0;
     width: 40px;
     height: 40px;
@@ -143,18 +176,18 @@
     border: 1px solid var(--color-border-secondary);
 }
 
-.infoIcon svg {
+.pg-info-icon svg {
     width: 20px;
     height: 20px;
     color: var(--color-text-secondary);
 }
 
-.infoContent {
+.pg-info-content {
     flex: 1;
     min-width: 0;
 }
 
-.infoLabel {
+.pg-info-label {
     font-size: 0.75rem;
     font-weight: 500;
     color: var(--color-text-tertiary);
@@ -163,21 +196,21 @@
     margin: 0 0 0.125rem;
 }
 
-.infoValue {
+.pg-info-value {
     font-size: 0.9375rem;
     color: var(--color-text-default);
     margin: 0;
     font-weight: 500;
 }
 
-.infoSubtext {
+.pg-info-subtext {
     font-size: 0.8125rem;
     color: var(--color-text-secondary);
     margin: 0.125rem 0 0;
 }
 
 /* ===== Avatar ===== */
-.avatar {
+.pg-avatar {
     flex-shrink: 0;
     width: 40px;
     height: 40px;
@@ -189,20 +222,20 @@
     overflow: hidden;
 }
 
-.avatar img {
+.pg-avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.avatarFallback {
+.pg-avatar-fallback {
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-primary-700);
 }
 
 /* ===== Amount Section ===== */
-.amountSection {
+.pg-amount-section {
     margin-top: 1rem;
     padding: 1rem;
     background: var(--color-primary-50);
@@ -211,7 +244,7 @@
     text-align: center;
 }
 
-.amountLabel {
+.pg-amount-label {
     font-size: 0.75rem;
     font-weight: 500;
     color: var(--color-primary-700);
@@ -220,7 +253,7 @@
     margin: 0 0 0.25rem;
 }
 
-.amountValue {
+.pg-amount-value {
     font-size: 1.75rem;
     font-weight: 700;
     color: var(--color-primary-700);
@@ -228,12 +261,12 @@
 }
 
 /* ===== Card Footer ===== */
-.cardFooter {
+.pg-card-footer {
     padding: 1rem 1.5rem 1.5rem;
 }
 
 /* ===== Buttons ===== */
-.btnPrimary {
+.pg-btn-primary {
     width: 100%;
     padding: 0.875rem 1.5rem;
     font-size: 1rem;
@@ -250,50 +283,84 @@
     transition: background 0.2s ease;
 }
 
-.btnPrimary:hover {
+.pg-btn-primary:hover {
     background: var(--color-primary-700);
 }
 
-.btnPrimary:active {
+.pg-btn-primary:active {
     background: var(--color-primary-800);
 }
 
-.btnPrimary:disabled {
+.pg-btn-primary:disabled {
     background: var(--color-neutral-300);
     cursor: not-allowed;
 }
 
-.btnSuccess {
-    composes: btnPrimary;
+.pg-btn-success {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
     background: var(--color-success-600);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background 0.2s ease;
 }
 
-.btnSuccess:hover {
+.pg-btn-success:hover {
     background: var(--color-success-700);
 }
 
-.btnError {
-    composes: btnPrimary;
+.pg-btn-error {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
     background: var(--color-error-500);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background 0.2s ease;
 }
 
-.btnError:hover {
+.pg-btn-error:hover {
     background: var(--color-error-600);
 }
 
-.btnOutline {
-    composes: btnPrimary;
+.pg-btn-outline {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background 0.2s ease;
     background: transparent;
     border: 1px solid var(--color-border-default);
     color: var(--color-text-default);
 }
 
-.btnOutline:hover {
+.pg-btn-outline:hover {
     background: var(--color-neutral-100);
 }
 
 /* ===== Loading State ===== */
-.loaderWrapper {
+.pg-loader-wrapper {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -301,46 +368,46 @@
     padding: 3rem 1.5rem;
 }
 
-.spinner {
+.pg-spinner {
     width: 40px;
     height: 40px;
     color: var(--color-primary-500);
-    animation: spin 1s linear infinite;
+    animation: pg-spin 1s linear infinite;
 }
 
-@keyframes spin {
+@keyframes pg-spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
 
-.loaderText {
+.pg-loader-text {
     margin-top: 1rem;
     color: var(--color-text-secondary);
     font-size: 0.9375rem;
 }
 
-.loaderSubtext {
+.pg-loader-subtext {
     margin-top: 0.25rem;
     color: var(--color-text-tertiary);
     font-size: 0.875rem;
 }
 
 /* ===== Status Messages ===== */
-.statusMessage {
+.pg-status-message {
     font-size: 0.9375rem;
     line-height: 1.5;
     margin: 0 0 1rem;
     color: var(--color-text-secondary);
 }
 
-.helpText {
+.pg-help-text {
     margin-top: 0.75rem;
     color: var(--color-text-tertiary);
     font-size: 0.875rem;
 }
 
-/* ===== Detail Row (for success/failure) ===== */
-.detailRow {
+/* ===== Detail Row ===== */
+.pg-detail-row {
     background: var(--color-neutral-50);
     border-radius: 8px;
     padding: 0.75rem 1rem;
@@ -348,7 +415,7 @@
     border: 1px solid var(--color-border-secondary);
 }
 
-.detailRowLabel {
+.pg-detail-row-label {
     font-size: 0.6875rem;
     font-weight: 500;
     color: var(--color-text-tertiary);
@@ -357,7 +424,7 @@
     margin: 0 0 0.125rem;
 }
 
-.detailRowValue {
+.pg-detail-row-value {
     font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
     font-size: 0.8125rem;
     color: var(--color-text-default);
@@ -365,54 +432,8 @@
     word-break: break-all;
 }
 
-.detailRowValueTruncate {
-    composes: detailRowValue;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* ===== Status Cards ===== */
-.cardSuccess {
-    composes: card;
-}
-
-.cardError {
-    composes: card;
-}
-
-.cardWarning {
-    composes: card;
-}
-
-.cardInfo {
-    composes: card;
-}
-
-/* ===== Error Container ===== */
-.errorContainer {
-    background: var(--color-error-50);
-    border: 1px solid var(--color-error-200);
-    border-radius: 8px;
-    padding: 1rem;
-    margin-top: 1rem;
-}
-
-.errorContainer .detailRow {
-    background: white;
-    border-color: var(--color-error-100);
-}
-
-.errorContainer .detailRowLabel {
-    color: var(--color-error-400);
-}
-
-.errorContainer .detailRowValue {
-    color: var(--color-error-700);
-}
-
 /* ===== Animations ===== */
-@keyframes fadeInUp {
+@keyframes pgFadeInUp {
     from {
         opacity: 0;
         transform: translateY(12px);
@@ -423,42 +444,6 @@
     }
 }
 
-.animateFadeIn {
-    animation: fadeInUp 0.3s ease-out;
-}
-
-/* ===== Divider ===== */
-.divider {
-    height: 1px;
-    background: var(--color-border-secondary);
-    margin: 1rem 0;
-}
-
-/* ===== Badge ===== */
-.badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.25rem 0.5rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    border-radius: 4px;
-    background: var(--color-neutral-100);
-    color: var(--color-text-secondary);
-}
-
-.badgeSuccess {
-    background: var(--color-success-100);
-    color: var(--color-success-700);
-}
-
-.badgePending {
-    background: var(--color-warning-100);
-    color: var(--color-warning-700);
-}
-
-.badgeError {
-    background: var(--color-error-100);
-    color: var(--color-error-700);
+.pg-animate-fade-in {
+    animation: pgFadeInUp 0.3s ease-out;
 }

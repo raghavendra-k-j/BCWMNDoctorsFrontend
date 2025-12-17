@@ -171,7 +171,7 @@ function GroupFilterSelect({ t }: GroupFilterSelectProps) {
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">{t('filter.group.all', { ns: configMgmtNamespace })}</SelectItem>
-                            {groups.map((group) => (
+                            {groups.map((group: any) => (
                                 <SelectItem key={group} value={group}>
                                     {group}
                                 </SelectItem>

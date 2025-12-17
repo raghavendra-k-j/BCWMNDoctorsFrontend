@@ -1,9 +1,8 @@
 /**
  * Appointment Payment Gateway Feature
- * 
- * Provides a payment page for appointments at /pay-appointment/:apptId
  */
 
+//#region Exports
 // Utility functions
 export { getPaymentUrl, getPaymentPath, paymentRoute } from "./utils";
 
@@ -15,3 +14,4 @@ export type {
     PaymentFailureResponse,
     PaymentPrefill
 } from "./models";
+//#endregion
