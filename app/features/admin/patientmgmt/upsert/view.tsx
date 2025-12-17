@@ -20,7 +20,6 @@ import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { ProfilePictureUpload } from "./profile-picture";
 import { PatientUpsertContext, PatientUpsertStore, usePatientUpsertStore } from "./store";
-import { calculateAge } from "@/domain/common/utils/calender-util";
 import { Checkbox } from "@/ui/components/checkbox";
 
 //region Main Form
