@@ -14,7 +14,8 @@ export const getAllAppointments = '/dev/api/v2/appointments/query';
 
 //upload reports endpoints
 export const getLabReportById = (appointmentId:string) =>`/dev/api/patient/patientuploadedreport/patientuploadedreport/${appointmentId}`;
-export const uploadLabReporttoServer = (hospitalNo:string)=>`dev/api/patient/patientuploadedreport/upload/${hospitalNo}`;
+//export const uploadLabReporttoServer = (hospitalNo:string)=>`dev/api/patient/patientuploadedreport/upload/${hospitalNo}`;
+export const uploadLabReporttoServer = (patientId: number) =>`dev/api/patient/patientuploadedreport/upload/${patientId}`;
 export const createPatientUploadedReportEndpoint = `/dev/api/patient/patientuploadedreport`;
 export const editPatientUploadedReportEndpoint = (id: number) =>`/dev/api/patient/patientuploadedreport/${id}/update`;
 export const deletePatientUploadedReportEndpoint = (id: number) =>`/dev/api/patient/patientuploadedreport/${id}/delete`; 

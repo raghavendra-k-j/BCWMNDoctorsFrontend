@@ -73,7 +73,7 @@ export function AppointmentsTable() {
   const actions = [];
 
   // Allow upload report ONLY for confirmed appointments
-  if (appt.status.isDraft || appt.status.isConfirmed) {
+  if (appt.status.isDraft|| appt.status.isConfirmed) {
     actions.push({
       label: t("upload_report_action", { ns: patientNamespace }),
       onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
@@ -203,17 +203,22 @@ export function AppointmentsTable() {
 
                           {/* Action Menu */}
                           <ActionCell
-                            actions={[
-                              {
-                                label: t("upload_report_action", { ns: patientNamespace }),
-                                onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
-                              },
-                              {
-                                label: t("view_details_action", { ns: patientNamespace }),
-                                onClick: () => store.navigateToAppointmentDetails(appt.apptId),
-                              },
-                            ]}
-                          />
+  actions={[
+    ...(appt.status.isDraft || appt.status.isConfirmed
+      ? [
+          {
+            label: t("upload_report_action", { ns: patientNamespace }),
+            onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
+          },
+        ]
+      : []),
+    {
+      label: t("view_details_action", { ns: patientNamespace }),
+      onClick: () => store.navigateToAppointmentDetails(appt.apptId),
+    },
+  ]}
+/>
+
                         </div>
 
                         {/* Appointment Details */}

@@ -83,7 +83,7 @@ export const PatientUploadedReportUpdateDTOSchema = z.object({
   reportDoneFacilityName: z.string(),
   reviewedAt: z.string().nullable(),
   description: z.string().nullish(),
-  doctorComments: z.string().nullable(),
+  //doctorComments: z.string().nullable(),
 });
 export type PatientUploadedReportUpdateDTO = z.infer<
   typeof PatientUploadedReportUpdateDTOSchema
