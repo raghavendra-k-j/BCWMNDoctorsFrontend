@@ -1,4 +1,5 @@
 import { makeAutoObservable, runInAction, reaction } from "mobx";
+import { DEFAULT_PAGE_NUMBER } from "@/features/shared/const/pagination-const";
 import { DataState } from "@/ui/utils/data-state";
 import type {
   NotificationUseCaseItem,
@@ -12,7 +13,7 @@ export class NotificationMediumSettingStore {
   state = DataState.init<PaginatedResponse<NotificationUseCaseItem> | null>();
   useCases: NotificationUseCaseItem[] = [];
 
-  currentPage = 1;
+  currentPage = DEFAULT_PAGE_NUMBER;
   pageSize = 10;
   totalItems = 0;
 
@@ -53,6 +54,7 @@ export class NotificationMediumSettingStore {
 
   changePageSize(size: number) {
     this.pageSize = size;
+    this.currentPage = DEFAULT_PAGE_NUMBER;
   }
 
   /* --------------------
@@ -64,8 +66,9 @@ export class NotificationMediumSettingStore {
     });
 
     try {
+      // service expects 1-based page number, while store uses 0-based currentPage
       const res = await notificationMediumService.fetchUseCases(
-        this.currentPage,
+        this.currentPage + 1,
         this.pageSize
       );
 
@@ -91,7 +94,7 @@ export class NotificationMediumSettingStore {
   }
 
   get paginatedUseCases() {
-    const start = (this.currentPage - 1) * this.pageSize;
+    const start = this.currentPage * this.pageSize;
     return this.useCases.slice(start, start + this.pageSize);
   }
 

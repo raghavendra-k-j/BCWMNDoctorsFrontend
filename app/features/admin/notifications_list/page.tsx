@@ -214,7 +214,8 @@ function PageInner({
                 isLoading={() => store.state.isLoading}
                 isError={() => store.state.isError}
                 isLoaded={() => store.state.isLoaded}
-                getData={() => store.paginatedUseCases}
+                //getData={() => store.paginatedUseCases}
+                getData={() => store.useCases}
                 getError={() => store.state.error as any}
                 emptyRenderFn={() => <div>No use cases found.</div>}
                 errorRenderFn={(error) => <div>Error loading: {error.message}</div>}
@@ -224,7 +225,7 @@ function PageInner({
                 <DataTableFooter
                   currentPage={store.currentPage}
                   pageSize={store.pageSize}
-                  totalItems={store.useCases.length}
+                  totalItems={store.totalItems}
                   onPageChange={(page) => store.changePage(page)}
                   onPageSizeChange={(size) => store.changePageSize(size)}
                 />
