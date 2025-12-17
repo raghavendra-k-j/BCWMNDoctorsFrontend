@@ -65,7 +65,7 @@ function BasicInformationView() {
           {/* Main Form */}
           <div className="flex-1 min-w-0">
             <div className="grid grid-cols-12 gap-6">
-                <TextFormField
+              <TextFormField
                 id="input-first-name"
                 label={store.t('first_name_label', { ns: staffManagementNamespace })}
                 placeholder={store.t('first_name_ph', { ns: staffManagementNamespace })}
