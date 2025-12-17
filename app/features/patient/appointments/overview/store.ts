@@ -37,11 +37,6 @@ export class AppointmentOverviewStore {
         if (!this.details.status.isConfirmed) {
             return false;
         }
-        const adminUser = this.sessionStore.adminUser;
-        if (adminUser.sessionRole.type.isDoctor) {
-            //TODO: check if appointment is for this doctor
-            return true;
-        }
         return false;
     }
 
