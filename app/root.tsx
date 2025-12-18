@@ -6,6 +6,7 @@ import {
   ScrollRestoration,
   useLoaderData
 } from "react-router";
+import { useEffect, useRef } from "react";
 import { Toaster } from "sonner";
 import type { Route } from "./+types/root";
 import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
@@ -55,12 +56,37 @@ export const links: Route.LinksFunction = () => [
 export function Layout({ children }: { children: React.ReactNode }) {
   const loaderData = useLoaderData() as RootLoaderData | undefined;
   const connectionStatus = useReliableConnection();
+  const reloadOnceRef = useRef(0);
+
+  // If network becomes reliably available and loader data is missing,
+  // attempt a single page reload to re-run server loader and boot the app.
+  // BUT only if we haven't been offline before (wasOffline=false)
+  useEffect(() => {
+    if (
+      connectionStatus.verified && 
+      !connectionStatus.wasOffline && // Don't auto-reload if we've been offline
+      (!loaderData || !loaderData.appEnv || !loaderData.facilityConfig)
+    ) {
+      if (reloadOnceRef.current < 1) {
+        reloadOnceRef.current += 1;
+        // small delay to allow any pending state updates to settle
+        setTimeout(() => window.location.reload(), 150);
+      }
+    }
+  }, [connectionStatus.verified, connectionStatus.wasOffline, loaderData]);
 
   let content: React.ReactNode;
   let inlineScript = "";
 
-  // If offline and no loader data, show offline overlay instead of config error
-  if (!connectionStatus.online && (!loaderData || !loaderData.appEnv || !loaderData.facilityConfig)) {
+  // Show offline overlay if:
+  // 1. We've been offline at some point (wasOffline=true), OR
+  // 2. Currently not verified online AND no loader data
+  const showOfflineOverlay = 
+    connectionStatus.wasOffline || 
+    ((!connectionStatus.online || !connectionStatus.verified) && 
+     (!loaderData || !loaderData.appEnv || !loaderData.facilityConfig));
+
+  if (showOfflineOverlay) {
     content = <OfflineOverlay />;
   } else if (!loaderData || !loaderData.appEnv || !loaderData.facilityConfig) {
     const error = new Error("Loader data is missing or incomplete");

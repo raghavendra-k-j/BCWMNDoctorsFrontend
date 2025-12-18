@@ -153,45 +153,66 @@ export class PatientLabRecordsStore {
     return false;
   }
 
-  async loadRecords() {
-    try {
-      runInAction(() => {
-        this.labRecordsListState = DataState.loading();
-      });
+async loadRecords() {
+  try {
+    runInAction(() => {
+      this.labRecordsListState = DataState.loading();
+    });
 
-      const body: any = {
-        pageNumber: this.currentPage,
-        pageSize: this.pageSize,
-        patientId: this.patientId,
-      };
+    const body: any = {
+      pageNumber: this.currentPage,
+      pageSize: this.pageSize,
+      patientId: this.patientId,
+      reportType: "",
+      reportName: "",
+      reportDoneFacilityName: "",
+      reportDoneLocation: "",
+      fromDate: "",
+      toDate: "",
+      sortBy: "reportName",
+      sortDirection: "ascending"
+    };
 
-      if (this.searchQuery) body.searchQuery = this.searchQuery;
-      if (this.locationFilter.length) body.locations = this.locationFilter;
-
-      if (this.dateRangeFilter) {
-        body.reportDoneAtStart = this.dateRangeFilter.startDate.toISOString();
-        const endDate = new Date(this.dateRangeFilter.endDate);
-        endDate.setHours(23, 59, 59, 999);
-        body.reportDoneAtEnd = endDate.toISOString();
-      }
-
-      const res = await getLabRecords(body);
-
-      runInAction(() => {
-        if (res.isData()) {
-          const data: LabRecordListResponse = res.getData();
-          this.labRecordsListState = DataState.data(data);
-        } else {
-          this.labRecordsListState = DataState.error(res.getError());
-        }
-      });
-    } catch (error) {
-      const appError = toAppError(error);
-      runInAction(() => {
-        this.labRecordsListState = DataState.error(appError);
-      });
+    // Map search query to appropriate fields
+    if (this.searchQuery) {
+      // You can search across multiple fields
+      body.reportType = this.searchQuery;
+      body.reportName = this.searchQuery;
+      body.reportDoneFacilityName = this.searchQuery;
     }
+
+    // Map location filter
+    if (this.locationFilter.length > 0) {
+      // If multiple locations selected, you might need to handle this differently
+      // depending on your API. For now, joining with comma:
+      body.reportDoneLocation = this.locationFilter.join(",");
+    }
+
+    // Map date range filter
+    if (this.dateRangeFilter) {
+      body.fromDate = this.dateRangeFilter.startDate.toISOString().split('T')[0];
+      const endDate = new Date(this.dateRangeFilter.endDate);
+      endDate.setHours(23, 59, 59, 999);
+      body.toDate = endDate.toISOString().split('T')[0];
+    }
+
+    const res = await getLabRecords(body);
+
+    runInAction(() => {
+      if (res.isData()) {
+        const data: LabRecordListResponse = res.getData();
+        this.labRecordsListState = DataState.data(data);
+      } else {
+        this.labRecordsListState = DataState.error(res.getError());
+      }
+    });
+  } catch (error) {
+    const appError = toAppError(error);
+    runInAction(() => {
+      this.labRecordsListState = DataState.error(appError);
+    });
   }
+}
   //endregion
 }
 //endregion

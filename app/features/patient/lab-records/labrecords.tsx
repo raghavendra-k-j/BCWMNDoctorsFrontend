@@ -60,7 +60,7 @@ export function LabRecordsTable() {
       },
       {
         id: "reportDoneLocation",
-        headerRenderFn: () => t("location", { ns: patientNamespace }),
+        headerRenderFn: () => t("location_table", { ns: patientNamespace }),
         cellRenderFn: (record) => (
           <Badge variant="outline">
             {record.reportDoneLocation === "Internal" 

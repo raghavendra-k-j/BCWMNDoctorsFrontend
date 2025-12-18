@@ -3,17 +3,20 @@ import { useState, useEffect, useRef } from 'react';
 export interface ConnectionStatus {
   online: boolean;
   verified: boolean;
+  wasOffline: boolean; // New: tracks if we've ever gone offline
 }
 
 /**
  * Hook to reliably detect network connectivity.
  * Combines browser online/offline events with actual network verification.
+ * Once offline, stays in offline state until page reload (user action).
  * React Strict Mode compatible.
  */
 export function useReliableConnection(): ConnectionStatus {
   const [status, setStatus] = useState<ConnectionStatus>({
     online: typeof navigator !== 'undefined' ? navigator.onLine : true,
     verified: false,
+    wasOffline: false,
   });
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -33,7 +36,11 @@ export function useReliableConnection(): ConnectionStatus {
           signal: abortControllerRef.current.signal,
         });
         if (isMounted) {
-          setStatus({ online: true, verified: true });
+          setStatus((prev) => ({
+            online: true,
+            verified: true,
+            wasOffline: prev.wasOffline, // Preserve wasOffline state
+          }));
         }
       } catch (error) {
         // Ignore abort errors
@@ -41,21 +48,25 @@ export function useReliableConnection(): ConnectionStatus {
           return;
         }
         if (isMounted) {
-          setStatus({ online: false, verified: false });
+          setStatus({ online: false, verified: false, wasOffline: true });
         }
       }
     }
 
     const handleOnline = () => {
       if (isMounted) {
-        setStatus((prev) => ({ ...prev, online: true }));
+        setStatus((prev) => ({
+          ...prev,
+          online: true,
+          // Don't change wasOffline - keep it true if it was true
+        }));
         verifyConnection();
       }
     };
 
     const handleOffline = () => {
       if (isMounted) {
-        setStatus({ online: false, verified: false });
+        setStatus({ online: false, verified: false, wasOffline: true });
       }
     };
 

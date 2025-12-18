@@ -2,6 +2,8 @@ import type { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
 import { facilityConfig } from "@/core/config/facility-config";
+import { logger } from "@/core/utils/logger";
+import { parseApiError } from "@/infra/api/api-error-utils";
 
 import {
   getLabReportById,
@@ -9,6 +11,7 @@ import {
   createPatientUploadedReportEndpoint,
   editPatientUploadedReportEndpoint,
   deletePatientUploadedReportEndpoint,
+  downloadPatientReportEndpoint,
 } from "@/features/shared/endpoints/patient";
 
 import type {
@@ -42,14 +45,12 @@ export async function fetchPatientReportsByAppointment(
       return ResEither.data(raw as any);
     }
   } catch (error) {
-    const appError =
-      (error as AppError) ?? ({ message: "Unknown error" } as AppError);
-    return ResEither.error(appError);
+    return ResEither.error(error as AppError);
   }
 }
 
 /* ======================================================
-   Upload file to server (uses patientId)
+   Upload file to server
 ====================================================== */
 export async function uploadFileToServer(
   file: File,
@@ -70,13 +71,10 @@ export async function uploadFileToServer(
       }
     );
 
-    const raw = response.data;
-    const parsed = FileUploadResponseSchema.parse(raw);
+    const parsed = FileUploadResponseSchema.parse(response.data);
     return ResEither.data(parsed);
   } catch (error) {
-    const appError =
-      (error as AppError) ?? ({ message: "File upload failed" } as AppError);
-    return ResEither.error(appError);
+    return ResEither.error(error as AppError);
   }
 }
 
@@ -89,14 +87,9 @@ export async function createPatientReports(
   try {
     const branchId = facilityConfig.branchId;
 
-    const reportsWithBranch = reports.map((r) => ({
-      ...r,
-      branchId,
-    }));
-
     const response = await api.client.post(
       createPatientUploadedReportEndpoint,
-      reportsWithBranch,
+      reports.map((r) => ({ ...r, branchId })),
       {
         headers: {
           "Content-Type": "application/json",
@@ -106,9 +99,9 @@ export async function createPatientReports(
     );
 
     const raw = response.data;
+
     try {
-      const parsed = ReportUploadResponseSchema.parse(raw);
-      return ResEither.data(parsed);
+      return ResEither.data(ReportUploadResponseSchema.parse(raw));
     } catch {
       return ResEither.data({
         status: "success",
@@ -117,9 +110,7 @@ export async function createPatientReports(
       });
     }
   } catch (error) {
-    const appError =
-      (error as AppError) ?? ({ message: "Create reports failed" } as AppError);
-    return ResEither.error(appError);
+    return ResEither.error(error as AppError);
   }
 }
 
@@ -142,26 +133,24 @@ export async function updatePatientReport(
       }
     );
 
-    const raw = response.data;
     try {
-      const parsed = ReportUploadResponseSchema.parse(raw);
-      return ResEither.data(parsed);
+      return ResEither.data(
+        ReportUploadResponseSchema.parse(response.data)
+      );
     } catch {
       return ResEither.data({
         status: "success",
         message: "Report updated successfully",
         totalReports: 1,
-      } as ReportUploadResponse);
+      });
     }
   } catch (error) {
-    const appError =
-      (error as AppError) ?? ({ message: "Update report failed" } as AppError);
-    return ResEither.error(appError);
+    return ResEither.error(error as AppError);
   }
 }
 
 /* ======================================================
-   Upload + create/update report (COMPLETE FLOW)
+   Upload + Create / Edit (COMPLETE FLOW)
 ====================================================== */
 export async function uploadReportComplete(
   file: File | null,
@@ -178,11 +167,13 @@ export async function uploadReportComplete(
     doctorId?: number;
     reportId?: number;
     existingReportUrl?: string;
+    existingReportName?: string;
   }
 ): Promise<ResEither<AppError, ReportUploadResponse>> {
   try {
     let reportUrl = reportData.existingReportUrl || "";
-    const patientId = parseInt(reportData.patientId);
+    let reportName = reportData.existingReportName || "";
+    const patientId = Number(reportData.patientId);
 
     /* ---------- Upload file if provided ---------- */
     if (file) {
@@ -192,65 +183,59 @@ export async function uploadReportComplete(
         return ResEither.error(uploadRes.getError());
       }
 
-      reportUrl = uploadRes.getData().url;
+      const uploaded = uploadRes.getData();
+
+      // ✅ IMPORTANT MAPPING
+      reportName = uploaded.fileName;
+      reportUrl = uploaded.filePath; // or uploaded.url if backend expects URL
     }
 
-    /* ---------- Edit existing report ---------- */
+    /* ---------- EDIT ---------- */
     if (reportData.reportId) {
       const updateDTO: PatientUploadedReportUpdateDTO = {
         patientUploadedReportId: reportData.reportId,
-        appointmentId: parseInt(reportData.appointmentId),
+        appointmentId: Number(reportData.appointmentId),
         branchId: reportData.branchId,
         patientId,
         visitId: reportData.visitId,
         doctorId: reportData.doctorId,
         visitType: "string",
         reportType: reportData.reportType,
+
+        // ✅ FILE DATA
+        reportName,
         reportUrl,
+
         reportDoneAt: new Date(reportData.dateOfTest).toISOString(),
         reportDoneLocation: reportData.testSource,
         reportDoneFacilityName: reportData.facilityName,
         reviewedAt: new Date().toISOString(),
         description: reportData.description,
-        //doctorComments: "",
       };
 
-      const updateRes = await updatePatientReport(
-        reportData.reportId,
-        updateDTO
-      );
-
-      if (!updateRes.isData()) {
-        return ResEither.error(updateRes.getError());
-      }
-
-      return ResEither.data(updateRes.getData());
+      return updatePatientReport(reportData.reportId, updateDTO);
     }
 
-    /* ---------- Create new report ---------- */
+    /* ---------- CREATE ---------- */
     const createDTO: PatientUploadedReportDTO = {
       branchId: reportData.branchId,
       appointmentId: reportData.appointmentId,
       reportType: reportData.reportType,
+
+      // ✅ FILE DATA
+      reportName,
       reportUrl,
+
       reportDoneAt: new Date(reportData.dateOfTest).toISOString(),
       reportDoneLocation: reportData.testSource,
       reportDoneFacilityName: reportData.facilityName,
-      description: reportData.description || "",
+      description: reportData.description ?? "",
       patientId,
     };
 
-    const createRes = await createPatientReports([createDTO]);
-
-    if (!createRes.isData()) {
-      return ResEither.error(createRes.getError());
-    }
-
-    return ResEither.data(createRes.getData());
+    return createPatientReports([createDTO]);
   } catch (error) {
-    const appError =
-      (error as AppError) ?? ({ message: "Upload flow failed" } as AppError);
-    return ResEither.error(appError);
+    return ResEither.error(error as AppError);
   }
 }
 
@@ -266,7 +251,50 @@ export async function deletePatientUploadedReport(
     );
     return ResEither.data(response.data);
   } catch (error) {
-    const appError = error as AppError;
-    return ResEither.error(appError);
+    return ResEither.error(error as AppError);
   }
+}
+/* ======================================================
+   Download uploaded report
+====================================================== */
+
+export async function downloadPatientReport(
+    reportId: number,
+    fileName: string
+): Promise<ResEither<AppError, void>> {
+    try {
+        logger.info("Downloading patient report", { reportId, fileName });
+        
+        const response = await api.client.get(
+            downloadPatientReportEndpoint(reportId),
+            {
+                responseType: 'blob',
+                headers: {
+                    'accept': '*/*'
+                }
+            }
+        );
+        
+        // Create a blob from the response
+        const blob = new Blob([response.data], { type: response.headers['content-type'] });
+        
+        // Create a link element and trigger download
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', fileName); // Set the file name
+        document.body.appendChild(link);
+        link.click();
+        
+        // Clean up
+        link.parentNode?.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        
+        logger.info("Report download initiated successfully");
+        return ResEither.data(undefined);
+    } catch (error) {
+        logger.error("Error downloading patient report:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
 }

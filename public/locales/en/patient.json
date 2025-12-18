@@ -36,5 +36,11 @@
   "data_error": "An error occurred",
   "view_details_action":"View Details",
   "appointments_no_results_description":"No appointments match your search or filter criteria.",
-  "appointments_no_data_description":"No appointments have been created yet."
+  "appointments_no_data_description":"No appointments have been created yet.",
+  "report_type": "Report Type",
+  "upload_date": "Upload Date",
+  "done_at":"Test Date",
+  "facility_name":"Facility Name",
+  "report_name":"Report Name",
+  "location_table":"Location"
 }

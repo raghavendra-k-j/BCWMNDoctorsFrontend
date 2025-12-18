@@ -20,8 +20,14 @@ export function WebAppShell() {
     if (storeRef.current === null) {
         storeRef.current = new WebAppStore();
     }
-    return (<WebAppContext.Provider value={storeRef.current}>
-        {!connectionStatus.online && <OfflineOverlay />}
-        <Outlet />
-    </WebAppContext.Provider>);
+
+    // Show overlay if we've ever gone offline, even if connection is back
+    const showOfflineOverlay = connectionStatus.wasOffline;
+
+    return (
+        <WebAppContext.Provider value={storeRef.current}>
+            {showOfflineOverlay && <OfflineOverlay />}
+            <Outlet />
+        </WebAppContext.Provider>
+    );
 }

@@ -5,6 +5,7 @@ import { api } from "@/infra/api/api";
 import { logger } from "@/core/utils/logger";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { AppError } from "@/core/error/app-error";
+import { z } from "zod";
 
 /* ----------------------------- Dummy Data ----------------------------- */
 const dummyLabRecordsResponse: LabRecordListResponse = {
@@ -73,49 +74,100 @@ type GetLabRecordsRequest = {
   pageSize: number;
 };
 
+// export async function getLabRecords(
+//   requestBody: any
+// ): Promise<ResEither<AppError, any>> {
+//   try {
+//     const { patientId, pageNumber, pageSize, sortBy, sortDirection } = requestBody;
+
+//     const body = {
+//       page: pageNumber,
+//       size: pageSize,
+//       reportType: requestBody.reportType || "",
+//       reportName: requestBody.reportName || "",
+//       reportDoneFacilityName: requestBody.reportDoneFacilityName || "",
+//       reportDoneLocation: requestBody.reportDoneLocation || "",
+//       fromDate: requestBody.fromDate || "",
+//       toDate: requestBody.toDate || "",
+//       sortBy: sortBy || "reportName",
+//       sortDirection: sortDirection || "ascending"
+//     };
+
+//     const response = await api.client.post(
+//       `/dev/api/patient/patientuploadedreport/patients/${patientId}/uploaded-reports/search`,
+//       body // <-- pass the JSON body here
+//     );
+
+//     const parsedArray = PatientUploadedReportSchema.array().parse(response.data);
+
+//     return ResEither.data(parsedArray);
+//   } catch (err) {
+//     logger.error("Error fetching lab records:", err);
+//     return ResEither.error(parseApiError(err));
+//   }
+// }
+
+
+// In lab_record_service.ts
 export async function getLabRecords(
-  requestBody: GetLabRecordsRequest
-): Promise<ResEither<AppError, LabRecordListResponse>> {
+  requestBody: any
+): Promise<ResEither<AppError, any>> {
   try {
-    const { patientId, pageNumber, pageSize } = requestBody;
+    const { patientId, pageNumber, pageSize, sortBy, sortDirection } = requestBody;
 
-    const response = await api.client.get(
-      `/dev/api/patient/patientuploadedreport/${patientId}`
-    );
-
-    const parsedArray = PatientUploadedReportSchema.array().parse(
-      response.data
-    );
-
-    /**
-     * Map backend → UI model
-     */
-    const mapped: LabRecord[] = parsedArray.map(item => ({
-      id: item.id,
-      reportType: item.fileType ?? "Unknown",
-      reportName: item.fileUrl ?? "Unnamed Report",
-      reportUrl: item.fileUrl,
-      reportDoneAt: new Date(item.uploadDate),
-      reportDoneFacilityName: item.facilityName ?? "-",
-      reportDoneLocation: "Internal", // backend does not send this
-    }));
-
-    /**
-     * Client-side pagination
-     */
-    const start = pageNumber * pageSize;
-    const end = start + pageSize;
-
-    const pagedResponse: LabRecordListResponse = {
-      content: mapped.slice(start, end),
-      totalElements: mapped.length,
-      pageNumber,
-      pageSize,
+    const body = {
+      page: pageNumber,
+      size: pageSize,
+      reportType: requestBody.reportType || "",
+      reportName: requestBody.reportName || "",
+      reportDoneFacilityName: requestBody.reportDoneFacilityName || "",
+      reportDoneLocation: requestBody.reportDoneLocation || "",
+      fromDate: requestBody.fromDate || "",
+      toDate: requestBody.toDate || "",
+      sortBy: sortBy || "reportName",
+      sortDirection: sortDirection || "ascending"
     };
 
-    return ResEither.data(
-      LabRecordListResponseSchema.parse(pagedResponse)
+    const response = await api.client.post(
+      `/dev/api/patient/patientuploadedreport/patients/${patientId}/uploaded-reports/search`,
+      body
     );
+
+    // Create schema for the API response structure
+    const ApiResponseSchema = z.object({
+      content: PatientUploadedReportSchema.array(),
+      page: z.number(),
+      size: z.number(),
+      totalElements: z.number(),
+      totalPages: z.number(),
+      last: z.boolean(),
+    });
+
+    // Parse the full response object
+    const parsedResponse = ApiResponseSchema.parse(response.data);
+
+    // Transform to your UI format if needed
+    const labRecordListResponse: LabRecordListResponse = {
+      content: parsedResponse.content.map(report => ({
+        id: report.id,
+        reportType: report.fileType || "Unknown",
+        reportName: report.fileName || "Unnamed Report",
+        reportUrl: report.fileUrl,
+        reportDoneAt: new Date(report.uploadDate),
+        reportDoneFacilityName: report.facilityName || "Unknown Facility",
+        //reportDoneLocation: report.reportDoneLocation,
+         reportDoneLocation: 
+      report.reportDoneLocation?.toLowerCase() === "internal" 
+        ? "Internal" 
+        : "External",
+         //reportDoneLocation: "Internal",
+      })),
+      totalElements: parsedResponse.totalElements,
+      pageNumber: parsedResponse.page,
+      pageSize: parsedResponse.size,
+    };
+
+    return ResEither.data(labRecordListResponse);
   } catch (err) {
     logger.error("Error fetching lab records:", err);
     return ResEither.error(parseApiError(err));
