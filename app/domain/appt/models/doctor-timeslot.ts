@@ -27,7 +27,7 @@ export const DoctorTimeslotSchema = z.object({
     status: z.string(),              // "Available", "Booked", "Cancelled", etc.
     bookingDate: z.string().nullable(),
     createdBy: z.number(),
-    updatedBy: z.number(),
+    updatedBy: z.number().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),
 });

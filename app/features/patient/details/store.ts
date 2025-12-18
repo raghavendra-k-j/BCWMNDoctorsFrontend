@@ -6,7 +6,7 @@ import { getApptDetails, getApptPaymentDetails } from "@/domain/appt/services/ap
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { PAYMENT_AUTO_REFRESH_INTERVAL_MS } from "../const";
+import { PAYMENT_AUTO_REFRESH_INTERVAL_MS } from "../appointments/const";
 
 
 

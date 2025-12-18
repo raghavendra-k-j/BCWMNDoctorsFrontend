@@ -1,6 +1,9 @@
 import type { Rule } from "./validator";
 import { formatMessage } from "./validator";
 
+/**
+ * Validates that the number is greater than or equal to the minimum.
+ */
 export function minValue(minVal: number, message?: string): Rule<number | null | undefined> {
     return (value: number | null | undefined): string | null => {
         if (value === null || value === undefined || isNaN(value)) return null;
@@ -14,6 +17,9 @@ export function minValue(minVal: number, message?: string): Rule<number | null |
     };
 }
 
+/**
+ * Validates that the number is less than or equal to the maximum.
+ */
 export function maxValue(maxVal: number, message?: string): Rule<number | null | undefined> {
     return (value: number | null | undefined): string | null => {
         if (value === null || value === undefined || isNaN(value)) return null;
@@ -27,6 +33,9 @@ export function maxValue(maxVal: number, message?: string): Rule<number | null |
     };
 }
 
+/**
+ * Validates that the number is between the minimum and maximum (inclusive).
+ */
 export function between(minVal: number, maxVal: number, message?: string): Rule<number | null | undefined> {
     return (value: number | null | undefined): string | null => {
         if (value === null || value === undefined || isNaN(value)) return null;
@@ -40,6 +49,9 @@ export function between(minVal: number, maxVal: number, message?: string): Rule<
     };
 }
 
+/**
+ * Validates that the number is positive (greater than 0).
+ */
 export function positive(message?: string): Rule<number | null | undefined> {
     return (value: number | null | undefined): string | null => {
         if (value === null || value === undefined || isNaN(value)) return null;
@@ -50,6 +62,9 @@ export function positive(message?: string): Rule<number | null | undefined> {
     };
 }
 
+/**
+ * Validates that the number is negative (less than 0).
+ */
 export function negative(message?: string): Rule<number | null | undefined> {
     return (value: number | null | undefined): string | null => {
         if (value === null || value === undefined || isNaN(value)) return null;
@@ -60,6 +75,9 @@ export function negative(message?: string): Rule<number | null | undefined> {
     };
 }
 
+/**
+ * Validates that the number is an integer.
+ */
 export function integer(message?: string): Rule<number | null | undefined> {
     return (value: number | null | undefined): string | null => {
         if (value === null || value === undefined || isNaN(value)) return null;
@@ -70,6 +88,9 @@ export function integer(message?: string): Rule<number | null | undefined> {
     };
 }
 
+/**
+ * Validates the maximum number of decimal places.
+ */
 export function maxDecimals(max: number, message?: string): Rule<number | null | undefined> {
     return (value: number | null | undefined): string | null => {
         if (value === null || value === undefined || isNaN(value)) return null;

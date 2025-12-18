@@ -14,7 +14,7 @@ import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { StaffListRouteType } from "../../staffmgmt/route-type";
 import { useStaffListStore } from "./store";
-import { staffManagementNamespace } from "@/i18n/namespaces";
+import { staffMgmtNewNamespace } from "@/i18n/namespaces";
 
 export function StaffTableView() {
     const store = useStaffListStore();
@@ -25,7 +25,7 @@ export function StaffTableView() {
         const baseColumns: ColumnDef<StaffListItem>[] = [
             {
                 id: "name",
-                headerRenderFn: () => t('staff_list_column_name', { ns: staffManagementNamespace }),
+                headerRenderFn: () => t('list.columns.name', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => {
                     const fullName = `${user.firstName} ${user.lastName || ''}`.trim();
                     return (
@@ -43,25 +43,25 @@ export function StaffTableView() {
             },
             {
                 id: "email",
-                headerRenderFn: () => t('staff_list_column_email', { ns: staffManagementNamespace }),
+                headerRenderFn: () => t('list.columns.email', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.email,
                 width: { kind: "flex", min: 240 },
             },
             {
                 id: "phone",
-                headerRenderFn: () => t('staff_list_column_phone', { ns: staffManagementNamespace }),
+                headerRenderFn: () => t('list.columns.phone', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.phone,
                 width: { kind: "flex", min: 160 },
             },
             {
                 id: "role",
-                headerRenderFn: () => t('staff_list_column_role', { ns: staffManagementNamespace }),
+                headerRenderFn: () => t('list.columns.role', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.roleName,
                 width: { kind: "flex", min: 160 },
             },
             {
                 id: "activeStatus",
-                headerRenderFn: () => t('staff_list_column_status', { ns: staffManagementNamespace }),
+                headerRenderFn: () => t('list.columns.status', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => (
                     <ActiveStatusBadge isActive={user.isActive} />
                 ),
@@ -74,25 +74,25 @@ export function StaffTableView() {
         const doctorColumns: ColumnDef<StaffListItem>[] = [
             {
                 id: "qualification",
-                headerRenderFn: () => t('staff_list_column_qualification', { ns: staffManagementNamespace }),
+                headerRenderFn: () => t('list.columns.qualification', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.qualification,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "speciality",
-                headerRenderFn: () => t('staff_list_column_speciality', { ns: staffManagementNamespace }),
+                headerRenderFn: () => t('list.columns.speciality', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.speciality,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "registrationNo",
-                headerRenderFn: () => t('staff_list_column_registration_no', { ns: staffManagementNamespace }),
+                headerRenderFn: () => t('list.columns.registration', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.registrationNo,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "experience",
-                headerRenderFn: () => t('staff_list_column_experience', { ns: staffManagementNamespace }),
+                headerRenderFn: () => t('list.columns.experience', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.yearsOfExperience ? `${user.yearsOfExperience} years` : null,
                 width: { kind: "flex", min: 100 },
             },
@@ -101,7 +101,7 @@ export function StaffTableView() {
         const commonColumns: ColumnDef<StaffListItem>[] = [
             {
                 id: "createdAt",
-                headerRenderFn: () => t('staff_list_column_created_date', { ns: staffManagementNamespace }),
+                headerRenderFn: () => t('list.columns.created', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => formatDate(user.createdAt),
                 width: { kind: "flex", min: 130 },
             },
@@ -172,17 +172,17 @@ export function StaffTableView() {
 
                     if (hasFilters) {
                         messageKey = isDoctorPage
-                            ? 'doctor_list_no_results_msg'
-                            : 'staff_list_no_results_msg';
+                            ? 'list.empty.doctor.match'
+                            : 'list.empty.staff.match';
                     } else {
                         messageKey = isDoctorPage
-                            ? 'doctor_list_empty_msg'
-                            : 'staff_list_empty_msg';
+                            ? 'list.empty.doctor.default'
+                            : 'list.empty.staff.default';
                     }
 
                     return (
                         <DataTableEmpty
-                            description={t(messageKey, { ns: staffManagementNamespace })}
+                            description={t(messageKey, { ns: staffMgmtNewNamespace })}
                         />
                     );
                 }}

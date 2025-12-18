@@ -44,7 +44,7 @@ export function ActionPopoverItem({ label, children, icon: Icon, onClick, disabl
       onClick={(e) => { e.stopPropagation(); handleClick(e); }}
       disabled={disabled}
       className={cn(
-        "flex w-full items-center gap-2 rounded-(--dropdown-border-radius) px-(--dropdown-item-padding-x) py-(--dropdown-item-padding-y) text-left text-sm transition-colors hover:bg-(--dropdown-item-hover-bg) focus:bg-(--dropdown-item-focus-bg) focus:outline-none disabled:pointer-events-none disabled:opacity-50",
+        "flex w-full items-center gap-2 rounded-(--dropdown-border-radius) px-(--dropdown-item-padding-x) py-(--dropdown-item-padding-y) text-left text-sm transition-colors hover:bg-(--dropdown-item-hover-bg) focus:bg-(--dropdown-item-focus-bg) focus:outline-none disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap",
         variant === "destructive" && "text-destructive",
         !disabled && "hover:cursor-pointer",
         className

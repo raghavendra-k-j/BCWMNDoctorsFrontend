@@ -1,0 +1,449 @@
+/* Appointment Payment Gateway Styles */
+/* Using standard CSS with BEM-like naming for modularity */
+
+/* ===== Page Layout ===== */
+.pg-page-container {
+    min-height: 100svh;
+    max-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: var(--color-neutral-50);
+    overflow-y: auto;
+}
+
+/* ===== Card Base ===== */
+.pg-card {
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100svh - 2rem);
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border-radius: 12px;
+    border: 1px solid var(--color-border-default);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+/* ===== Card Header ===== */
+.pg-card-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--color-border-secondary);
+    text-align: center;
+}
+
+.pg-icon-wrapper {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-primary-50);
+}
+
+.pg-icon-wrapper svg {
+    width: 28px;
+    height: 28px;
+    color: var(--color-primary-600);
+}
+
+/* Success icon wrapper */
+.pg-icon-wrapper-success {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-success-50);
+}
+
+.pg-icon-wrapper-success svg {
+    width: 28px;
+    height: 28px;
+    color: var(--color-success-600);
+}
+
+/* Error icon wrapper */
+.pg-icon-wrapper-error {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-error-50);
+}
+
+.pg-icon-wrapper-error svg {
+    width: 28px;
+    height: 28px;
+    color: var(--color-error-500);
+}
+
+/* Warning icon wrapper */
+.pg-icon-wrapper-warning {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-warning-50);
+}
+
+.pg-icon-wrapper-warning svg {
+    width: 28px;
+    height: 28px;
+    color: var(--color-warning-600);
+}
+
+/* Info icon wrapper */
+.pg-icon-wrapper-info {
+    margin: 0 auto 1rem;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-primary-50);
+}
+
+.pg-icon-wrapper-info svg {
+    width: 28px;
+    height: 28px;
+    color: var(--color-primary-600);
+}
+
+.pg-card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text-strong);
+    margin: 0;
+}
+
+/* ===== Card Content ===== */
+.pg-card-content {
+    padding: 1.5rem;
+}
+
+/* Scrollable content */
+.pg-card-scrollable-content {
+    flex: 1;
+    min-height: 0;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.pg-content-center {
+    text-align: center;
+}
+
+/* ===== Appointment Info Section ===== */
+.pg-appointment-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.pg-info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--color-neutral-50);
+    border-radius: 8px;
+    border: 1px solid var(--color-border-secondary);
+}
+
+.pg-info-icon {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-secondary);
+}
+
+.pg-info-icon svg {
+    width: 20px;
+    height: 20px;
+    color: var(--color-text-secondary);
+}
+
+.pg-info-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.pg-info-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin: 0 0 0.125rem;
+}
+
+.pg-info-value {
+    font-size: 0.9375rem;
+    color: var(--color-text-default);
+    margin: 0;
+    font-weight: 500;
+}
+
+.pg-info-subtext {
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+    margin: 0.125rem 0 0;
+}
+
+/* ===== Avatar ===== */
+.pg-avatar {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-primary-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.pg-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pg-avatar-fallback {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-primary-700);
+}
+
+/* ===== Amount Section ===== */
+.pg-amount-section {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--color-primary-50);
+    border: 1px solid var(--color-primary-100);
+    border-radius: 8px;
+    text-align: center;
+}
+
+.pg-amount-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-primary-700);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin: 0 0 0.25rem;
+}
+
+.pg-amount-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-primary-700);
+    margin: 0;
+}
+
+/* ===== Card Footer ===== */
+.pg-card-footer {
+    padding: 1rem 1.5rem 1.5rem;
+}
+
+/* ===== Buttons ===== */
+.pg-btn-primary {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--color-primary-600);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background 0.2s ease;
+}
+
+.pg-btn-primary:hover {
+    background: var(--color-primary-700);
+}
+
+.pg-btn-primary:active {
+    background: var(--color-primary-800);
+}
+
+.pg-btn-primary:disabled {
+    background: var(--color-neutral-300);
+    cursor: not-allowed;
+}
+
+.pg-btn-success {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--color-success-600);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background 0.2s ease;
+}
+
+.pg-btn-success:hover {
+    background: var(--color-success-700);
+}
+
+.pg-btn-error {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--color-error-500);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background 0.2s ease;
+}
+
+.pg-btn-error:hover {
+    background: var(--color-error-600);
+}
+
+.pg-btn-outline {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background 0.2s ease;
+    background: transparent;
+    border: 1px solid var(--color-border-default);
+    color: var(--color-text-default);
+}
+
+.pg-btn-outline:hover {
+    background: var(--color-neutral-100);
+}
+
+/* ===== Loading State ===== */
+.pg-loader-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+}
+
+.pg-spinner {
+    width: 40px;
+    height: 40px;
+    color: var(--color-primary-500);
+    animation: pg-spin 1s linear infinite;
+}
+
+@keyframes pg-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.pg-loader-text {
+    margin-top: 1rem;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+}
+
+.pg-loader-subtext {
+    margin-top: 0.25rem;
+    color: var(--color-text-tertiary);
+    font-size: 0.875rem;
+}
+
+/* ===== Status Messages ===== */
+.pg-status-message {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    margin: 0 0 1rem;
+    color: var(--color-text-secondary);
+}
+
+.pg-help-text {
+    margin-top: 0.75rem;
+    color: var(--color-text-tertiary);
+    font-size: 0.875rem;
+}
+
+/* ===== Detail Row ===== */
+.pg-detail-row {
+    background: var(--color-neutral-50);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.75rem;
+    border: 1px solid var(--color-border-secondary);
+}
+
+.pg-detail-row-label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 0.125rem;
+}
+
+.pg-detail-row-value {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    color: var(--color-text-default);
+    margin: 0;
+    word-break: break-all;
+}
+
+/* ===== Animations ===== */
+@keyframes pgFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.pg-animate-fade-in {
+    animation: pgFadeInUp 0.3s ease-out;
+}

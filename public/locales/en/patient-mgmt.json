@@ -109,5 +109,19 @@
   "field_age_placeholder": "Age",
   "field_age_action_use_dob": "Use Date of Birth instead",
   "field_dob_action_use_age": "Use Age instead",
-  "field_hospital_number_action_auto_generate": "Auto-generate ID"
+  "field_hospital_number_action_auto_generate": "Auto-generate ID",
+  "patientSelector": {
+    "title": "Select Patient",
+    "searchPlaceholder": "Search patients by name, hospital number, phone or email...",
+    "empty": "No patients found"
+  },
+  "patientList": {
+    "columns": {
+      "name": "Name",
+      "hospitalNo": "Hospital Number",
+      "phone": "Phone",
+      "email": "Email",
+      "dob": "Date of Birth"
+    }
+  }
 }

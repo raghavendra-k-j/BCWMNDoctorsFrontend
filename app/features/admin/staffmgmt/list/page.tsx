@@ -12,7 +12,7 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { canCreateStaff, canViewStaff } from "@/features/shared/permission/staffmgmt";
 import { adminCreateStaffRoute } from "@/features/shared/routes/admin-routes";
-import { globalNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { baseNamespace, staffMgmtNewNamespace } from "@/i18n/namespaces";
 import { Stethoscope, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
@@ -23,19 +23,13 @@ import { FilterByRolePopover, SearchBar } from "./header";
 import { StaffListContext, StaffListStore, useStaffListStore } from "./store";
 import { StaffTableView } from "./table-view";
 
-
-/* 
-  "create_staff_btn": "Create Staff",
-  "create_doctor_btn": "Create Doctor",
-*/
-
 export default function StaffListPage() {
     const storeRef = useRef<StaffListStore | null>(null);
     const navigate = useNavigate();
     const location = useLocation();
     const routeType = findRouteTypeFromPath(location.pathname);
     const sessionStore = useSessionStore();
-    const { t } = useTranslation([staffManagementNamespace, globalNamespace]);
+    const { t } = useTranslation([staffMgmtNewNamespace, baseNamespace]);
 
     if (!storeRef.current || storeRef.current.routeType !== routeType) {
         storeRef.current = new StaffListStore({
@@ -100,14 +94,14 @@ function StaffListPageContent() {
     let pageIcon: typeof Users;
     let btnText: string;
     if (store.routeType === StaffListRouteType.DOCTORS) {
-        pageTitle = t('doctors_list_page_title');
+        pageTitle = t('list.title.doctor');
         pageIcon = Stethoscope;
-        btnText = t('create_doctor_btn');
+        btnText = t('actions.createDoctor');
     }
     else {
-        pageTitle = t('staff_list_page_title');
+        pageTitle = t('list.title.staff');
         pageIcon = Users;
-        btnText = t('create_staff_btn');
+        btnText = t('actions.createStaff');
     }
 
     return (
@@ -122,8 +116,8 @@ function StaffListPageContent() {
                 <AdminActionsGroup className="flex-1 justify-end">
                     <SearchBar
                         placeholder={store.routeType === StaffListRouteType.DOCTORS ?
-                            t("doctors_list_page_search_placeholder")
-                            : t("staff_list_page_search_placeholder")}
+                            t("list.search.doctor")
+                            : t("list.search.staff")}
                     />
                     {store.routeType !== StaffListRouteType.DOCTORS && <FilterByRolePopover />}
                     <FilterByStatusPopover
@@ -149,8 +143,8 @@ function StaffListPageContent() {
                             const staff = store.deactivatingStaffMember;
                             return (
                                 <DeactivateDialog
-                                    title={t('staff_deactivate_heading', { ns: staffManagementNamespace })}
-                                    successMessage={t('staff_deactivate_success_msg', { ns: staffManagementNamespace })}
+                                    title={t('deactivate.title', { ns: staffMgmtNewNamespace })}
+                                    successMessage={t('deactivate.success', { ns: staffMgmtNewNamespace })}
                                     onConfirm={(reason) => store.deactivateStaffMember(staff.staffId, reason)}
                                     onCancel={() => store.setDeactivateModalStaffMember(null)}
                                     onSuccess={() => {

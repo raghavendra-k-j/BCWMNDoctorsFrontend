@@ -28,13 +28,13 @@ export const adminSettingsNotificationSettingsEmailRoute = "/admin/notification-
 export const adminSettingsNotificationSettingsSMSRoute = "/admin/notification-settings/sms";
 export const adminSettingsNotificationSettingsWhatsappRoute = "/admin/notification-settings/whatsapp";
 
-export const adminAppointmentsListRoute = "/admin/appointments";
-export const adminAppointmentscalendarRoute = "/admin/calendar";
-export const adminAppointmentDetailsRoute = "/admin/appointments/:apptId";
-export const adminAppointmentDetailsOverviewRoute = "/admin/appointments/:appointmentId/overview";
-export const adminAppointmentDetailsPaymentsRoute = "/admin/appointments/:appointmentId/payments";
-export const adminAppointmentDetailsNotificationsRoute = "/admin/appointments/:appointmentId/notifications";
+//#region Appointments Routes
 export const adminNewAppointmentRoute = "/admin/new-appointment";
+export const adminAppointmentsListRoute = "/admin/appointments";
+export const adminAppointmentsCalendarRoute = "/admin/calendar";
+export const adminAppointmentDetailsRoute = "/admin/appointments/:apptId";
+export const adminAppointmentDetailsOverviewRoute = "/admin/appointments/:apptId/overview";
+//#endregion
 
 export const adminPatientsListRoute = "/admin/patients";
 export const adminNewPatientRoute = "/admin/new-patient";
@@ -79,4 +79,9 @@ export const adminNotificationsSmsTemplatesEditRoute = "/admin/notification-sett
 
 export const adminInventoryListRoute = "/admin/notifications-settings/usecase-list";
 
-export const adminAppConfigRoute = "/admin/application-config";
+
+
+//#region Admin Routes
+export const adminFacilitySettings = "/admin/facility-settings";
+export const adminFacilityUnavailability = "/admin/facility-unavailability";
+export const adminConfigurations = "/admin/configurations";

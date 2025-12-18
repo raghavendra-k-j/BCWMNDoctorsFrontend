@@ -1,13 +1,13 @@
-import { toast, type ToastId } from "@/ui/components/toast";
+import { successToast, errorToast, type ToastId } from "@/ui/components/toast";
 
-export async function copyToClipboard(text: string, {message}: {message?: string} = {}): Promise<ToastId> {
+export async function copyToClipboard(text: string, {message}: {message?: string} = {}): Promise<ToastId | undefined> {
     try {
         await navigator.clipboard.writeText(text);
         if (message) {
-            return toast.success(message);
+            return successToast(message);
         }
         return undefined;
     } catch (error) {
-        return toast.error("Failed to copy to clipboard");
+        return errorToast("Failed to copy to clipboard");
     }
 }

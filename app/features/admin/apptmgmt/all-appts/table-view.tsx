@@ -70,7 +70,7 @@ export function ApptsListTable() {
         {
             id: 'paymentStatus',
             headerRenderFn: () => t("appt_list_col_payment_status", { ns: apptMgmtOldNamespace }),
-            cellRenderFn: (appt) => (<AppointmentPaymentStatusBadge status={appt.paymentStatus} />),
+            cellRenderFn: (appt) => (appt.paymentStatus && <AppointmentPaymentStatusBadge status={appt.paymentStatus} />),
             width: { kind: 'flex', weight: 1, min: 140 },
         },
         {

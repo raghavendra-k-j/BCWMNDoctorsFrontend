@@ -9,7 +9,7 @@ import { cn } from "@/ui/utils/cn";
 import { CircleUserRound, Trash2, FileText, Edit } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useStaffUpsertStore } from "./store";
-import { staffManagementNamespace } from '@/i18n/namespaces';
+import { staffMgmtNewNamespace } from '@/i18n/namespaces';
 
 
 //region Profile Picture View
@@ -49,7 +49,7 @@ function StaffRegistrationCertificateContent({ openFileDialog, getInputProps }: 
                 const isImage = !!certUrl && (certUrl.endsWith('.jpg') || certUrl.endsWith('.jpeg') || certUrl.endsWith('.png'));
                 return (
                     <div className="flex flex-col gap-3">
-                        <label className="text-sm font-medium">{store.t('reg_certificate_label', { ns: staffManagementNamespace })}</label>
+                        <label className="text-sm font-medium">{store.t('upsert.media.certificate.label', { ns: staffMgmtNewNamespace })}</label>
                         <input {...getInputProps()} />
 
                         {certUrl ? (
@@ -67,7 +67,7 @@ function StaffRegistrationCertificateContent({ openFileDialog, getInputProps }: 
                                                 target="_blank" 
                                                 rel="noreferrer"
                                             >
-                                                {store.t('reg_certificate_view_download_btn', { ns: staffManagementNamespace })}
+                                                {store.t('upsert.media.certificate.view', { ns: staffMgmtNewNamespace })}
                                             </a>
                                         </div>
                                     )}
@@ -86,7 +86,7 @@ function StaffRegistrationCertificateContent({ openFileDialog, getInputProps }: 
                                                 <Trash2 className="size-4" />
                                             </Button>
                                         } 
-                                        content={store.t('reg_certificate_delete_btn', { ns: staffManagementNamespace })}
+                                        content={store.t('upsert.media.certificate.delete', { ns: staffMgmtNewNamespace })}
                                     />
                                     <Button 
                                         type="button" 
@@ -94,7 +94,7 @@ function StaffRegistrationCertificateContent({ openFileDialog, getInputProps }: 
                                         onClick={openFileDialog} 
                                         className="flex-1"
                                     >
-                                        {store.t('reg_certificate_change_btn', { ns: staffManagementNamespace })}
+                                        {store.t('upsert.media.certificate.change', { ns: staffMgmtNewNamespace })}
                                     </Button>
                                 </div>
                             </div>
@@ -109,7 +109,7 @@ function StaffRegistrationCertificateContent({ openFileDialog, getInputProps }: 
                                     <span className="whitespace-nowrap">{`up to ${formatFileSize(MEDICAL_CERT_MAX_SIZE)}`}</span>
                                 </div>
                                     <div className="text-tertiary text-sm font-semibold mt-3">
-                                    {store.t('reg_certificate_upload_ph', { ns: staffManagementNamespace })}
+                                    {store.t('upsert.media.certificate.placeholder', { ns: staffMgmtNewNamespace })}
                                 </div>
                             </div>
                         )}
@@ -146,7 +146,7 @@ function StaffDigitalSignatureContent() {
                 const url = staffDetails?.doctorDetails?.digitalSignatureUrl;
                 return (
                     <div className="flex flex-col gap-3">
-                        <label className="text-sm font-medium">{store.t('digital_signature_label', { ns: staffManagementNamespace })}</label>
+                        <label className="text-sm font-medium">{store.t('upsert.media.signature.label', { ns: staffMgmtNewNamespace })}</label>
                         <input {...getInputProps()} />
 
                         {url ? (
@@ -169,7 +169,7 @@ function StaffDigitalSignatureContent() {
                                                 <Trash2 className="size-4" />
                                             </Button>
                                         } 
-                                        content={store.t('digital_signature_delete_btn', { ns: staffManagementNamespace })}
+                                        content={store.t('upsert.media.signature.delete', { ns: staffMgmtNewNamespace })}
                                     />
                                     <Button 
                                         type="button" 
@@ -177,7 +177,7 @@ function StaffDigitalSignatureContent() {
                                         className="flex-1" 
                                         onClick={openFileDialog}
                                     >
-                                        {store.t('digital_signature_change_btn', { ns: staffManagementNamespace })}
+                                        {store.t('upsert.media.signature.change', { ns: staffMgmtNewNamespace })}
                                     </Button>
                                 </div>
                             </div>
@@ -196,7 +196,7 @@ function StaffDigitalSignatureContent() {
                                     <span className="whitespace-nowrap">{`up to ${formatFileSize(SIGNATURE_MAX_SIZE)}`}</span>
                                 </div>
                                 <div className="text-tertiary text-sm font-semibold mt-3">
-                                    {store.t('digital_signature_upload_ph', { ns: staffManagementNamespace })}
+                                    {store.t('upsert.media.signature.placeholder', { ns: staffMgmtNewNamespace })}
                                 </div>
                             </div>
                         )}
@@ -251,7 +251,7 @@ function StaffProfilePictureContent() {
                                     >
                                         <Trash2 className="size-4" />
                                     </Button>}
-                                    content={store.t('remove_btn', { ns: staffManagementNamespace })}>
+                                    content={store.t('upsert.media.photo.remove', { ns: staffMgmtNewNamespace })}>
                                 </TooltipView>
                                     <Button
                                         type="button"
@@ -259,7 +259,7 @@ function StaffProfilePictureContent() {
                                         className="flex-1"
                                         onClick={openFileDialog}
                                     >
-                                        {store.t('choose_file_btn', { ns: staffManagementNamespace })}
+                                        {store.t('upsert.media.photo.change', { ns: staffMgmtNewNamespace })}
                                     </Button>
                             </div>
                         )}
@@ -299,7 +299,7 @@ function ProfilePicturePlaceholder({
                 <span className="whitespace-nowrap">{`up to ${formatFileSize(PROFILE_PICTURE_MAX_SIZE_IN_BYTES)}`}</span>
             </div>
             <div className="text-tertiary text-sm font-semibold mt-4">
-                {store.t('profile_picture_upload_ph', { ns: staffManagementNamespace })}
+                {store.t('upsert.media.photo.placeholder', { ns: staffMgmtNewNamespace })}
                 <button
                     type="button"
                     className="underline text-primary cursor-pointer"

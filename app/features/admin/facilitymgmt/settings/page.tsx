@@ -11,7 +11,7 @@ import { AdminPageError } from "@/features/shared/components/states/admin-page-e
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canEditFacilitySettings } from "@/features/shared/permission/facilitymgmt";
-import { commonNamespace, facilityMgmtNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
@@ -30,7 +30,7 @@ import { serverFileUrl } from "@/infra/api/server-file";
 //region Main Page Component
 export default function FacilitySettingsPage() {
     const sessionStore = useSessionStore();
-    const { t } = useTranslation([facilityMgmtNamespace, commonNamespace]);
+    const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
     const storeRef = useRef<FacilitySettingsStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new FacilitySettingsStore({
@@ -60,7 +60,7 @@ export default function FacilitySettingsPage() {
                     {/* Title Group */}
                     <AdminTitleGroup>
                         <AdminPageCrumb
-                            title={store.t('facility_settings_page_title', { ns: facilityMgmtNamespace })}
+                            title={store.t('facilitySettings.title', { ns: facilityMgmtNamespace })}
                             icon={Building}
                         />
                     </AdminTitleGroup>
@@ -72,7 +72,7 @@ export default function FacilitySettingsPage() {
                                 onClick={async () => { await store.saveFacilityDetails(); }}
                                 loading={store.saveState.isLoading}
                             >
-                                {t('action_save', { ns: commonNamespace })}
+                                {t('actions.save', { ns: baseNamespace })}
                             </Button>
                         ) : null}
                     </Observer>
@@ -125,7 +125,7 @@ function MainForm() {
 //region Panels (local to this file)
 function BasicInfoPanel() {
     const store = useFacilitySettingsStore();
-    const { t } = useTranslation([facilityMgmtNamespace, commonNamespace]);
+    const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
     return (
         <DetailPanelCard>
             <DetailPanelContent className="p-4 lg:p-6">
@@ -136,8 +136,8 @@ function BasicInfoPanel() {
                         <div className="grid grid-cols-12 gap-6">
                             <TextFormField
                                 id="input-name"
-                                label={store.t('field_facility_name_label', { ns: facilityMgmtNamespace })}
-                                placeholder={store.t('field_facility_name_placeholder', { ns: facilityMgmtNamespace })}
+                                label={store.t('facilitySettings.fields.name.label', { ns: facilityMgmtNamespace })}
+                                placeholder={store.t('facilitySettings.fields.name.placeholder', { ns: facilityMgmtNamespace })}
                                 field={store.name}
                                 required
                                 className="col-span-12 lg:col-span-6"
@@ -145,8 +145,8 @@ function BasicInfoPanel() {
 
                             <SelectFormField
                                 id="input-type"
-                                label={store.t('field_facility_type_label', { ns: facilityMgmtNamespace })}
-                                placeholder={store.t('field_facility_type_placeholder', { ns: facilityMgmtNamespace })}
+                                label={store.t('facilitySettings.fields.type.label', { ns: facilityMgmtNamespace })}
+                                placeholder={store.t('facilitySettings.fields.type.placeholder', { ns: facilityMgmtNamespace })}
                                 field={store.type}
                                 options={store.facilityTypes}
                                 optionValue={(o: any) => o.value}
@@ -157,8 +157,8 @@ function BasicInfoPanel() {
 
                             <PhoneFormField
                                 id="input-phone"
-                                label={store.t('field_phone_label', { ns: facilityMgmtNamespace })}
-                                placeholder={store.t('field_phone_placeholder', { ns: facilityMgmtNamespace })}
+                                label={store.t('facilitySettings.fields.phone.label', { ns: facilityMgmtNamespace })}
+                                placeholder={store.t('facilitySettings.fields.phone.placeholder', { ns: facilityMgmtNamespace })}
                                 field={store.phone}
                                 required
                                 className="col-span-12 lg:col-span-6"
@@ -166,24 +166,24 @@ function BasicInfoPanel() {
 
                             <TextFormField
                                 id="input-email"
-                                label={store.t('field_email_label', { ns: facilityMgmtNamespace })}
-                                placeholder={store.t('field_email_placeholder', { ns: facilityMgmtNamespace })}
+                                label={store.t('facilitySettings.fields.email.label', { ns: facilityMgmtNamespace })}
+                                placeholder={store.t('facilitySettings.fields.email.placeholder', { ns: facilityMgmtNamespace })}
                                 field={store.email}
                                 className="col-span-12 lg:col-span-6"
                             />
 
                             <TextFormField
                                 id="input-website"
-                                label={store.t('field_website_label', { ns: facilityMgmtNamespace })}
-                                placeholder={store.t('field_website_placeholder', { ns: facilityMgmtNamespace })}
+                                label={store.t('facilitySettings.fields.website.label', { ns: facilityMgmtNamespace })}
+                                placeholder={store.t('facilitySettings.fields.website.placeholder', { ns: facilityMgmtNamespace })}
                                 field={store.website}
                                 className="col-span-12 lg:col-span-6"
                             />
 
                             <PhoneFormField
                                 id="input-teleconsultation-phone"
-                                label={store.t('field_teleconsultation_phone_label', { ns: facilityMgmtNamespace })}
-                                placeholder={store.t('field_teleconsultation_phone_placeholder', { ns: facilityMgmtNamespace })}
+                                label={store.t('facilitySettings.fields.teleconsultation.label', { ns: facilityMgmtNamespace })}
+                                placeholder={store.t('facilitySettings.fields.teleconsultation.placeholder', { ns: facilityMgmtNamespace })}
                                 field={store.teleconsultationPhone}
                                 className="col-span-12 lg:col-span-6"
                             />
@@ -203,15 +203,15 @@ function AddressPanel() {
         <DetailPanelCard>
 
             <DetailPanelHeader>
-                <DetailPanelTitle>{store.t('section_title_address', { ns: facilityMgmtNamespace })}</DetailPanelTitle>
+                <DetailPanelTitle>{store.t('facilitySettings.sections.address', { ns: facilityMgmtNamespace })}</DetailPanelTitle>
             </DetailPanelHeader>
 
             <DetailPanelContent className="p-4 lg:p-6 grid grid-cols-12 gap-6">
 
                 <TextFormField
                     id="input-address-line1"
-                    label={store.t('field_address_line1_label', { ns: facilityMgmtNamespace })}
-                    placeholder={store.t('field_address_line1_placeholder', { ns: facilityMgmtNamespace })}
+                    label={store.t('facilitySettings.fields.address1.label', { ns: facilityMgmtNamespace })}
+                    placeholder={store.t('facilitySettings.fields.address1.placeholder', { ns: facilityMgmtNamespace })}
                     field={store.addressLine1}
                     required
                     className="col-span-12"
@@ -222,8 +222,8 @@ function AddressPanel() {
 
                 <TextFormField
                     id="input-address-landmark"
-                    label={store.t('field_address_line2_label', { ns: facilityMgmtNamespace })}
-                    placeholder={store.t('field_address_line2_placeholder', { ns: facilityMgmtNamespace })}
+                    label={store.t('facilitySettings.fields.address2.label', { ns: facilityMgmtNamespace })}
+                    placeholder={store.t('facilitySettings.fields.address2.placeholder', { ns: facilityMgmtNamespace })}
                     field={store.addressLandmark}
                     className="col-span-12"
                     inputFormatters={[
@@ -233,8 +233,8 @@ function AddressPanel() {
 
                 <TextFormField
                     id="input-city"
-                    label={store.t('field_city_label', { ns: facilityMgmtNamespace })}
-                    placeholder={store.t('field_city_placeholder', { ns: facilityMgmtNamespace })}
+                    label={store.t('facilitySettings.fields.city.label', { ns: facilityMgmtNamespace })}
+                    placeholder={store.t('facilitySettings.fields.city.placeholder', { ns: facilityMgmtNamespace })}
                     field={store.city}
                     required
                     className="col-span-12 lg:col-span-4 xl:col-span-3"
@@ -245,8 +245,8 @@ function AddressPanel() {
 
                 <TextFormField
                     id="input-state"
-                    label={store.t('field_state_label', { ns: facilityMgmtNamespace })}
-                    placeholder={store.t('field_state_placeholder', { ns: facilityMgmtNamespace })}
+                    label={store.t('facilitySettings.fields.state.label', { ns: facilityMgmtNamespace })}
+                    placeholder={store.t('facilitySettings.fields.state.placeholder', { ns: facilityMgmtNamespace })}
                     field={store.state}
                     required
                     className="col-span-12 lg:col-span-4 xl:col-span-3"
@@ -257,8 +257,8 @@ function AddressPanel() {
 
                 <TextFormField
                     id="input-country"
-                    label={store.t('field_country_label', { ns: facilityMgmtNamespace })}
-                    placeholder={store.t('field_country_placeholder', { ns: facilityMgmtNamespace })}
+                    label={store.t('facilitySettings.fields.country.label', { ns: facilityMgmtNamespace })}
+                    placeholder={store.t('facilitySettings.fields.country.placeholder', { ns: facilityMgmtNamespace })}
                     field={store.country}
                     required
                     className="col-span-12 lg:col-span-4 xl:col-span-3"
@@ -269,8 +269,8 @@ function AddressPanel() {
 
                 <TextFormField
                     id="input-pincode"
-                    label={store.t('field_pincode_label', { ns: facilityMgmtNamespace })}
-                    placeholder={store.t('field_pincode_placeholder', { ns: facilityMgmtNamespace })}
+                    label={store.t('facilitySettings.fields.pincode.label', { ns: facilityMgmtNamespace })}
+                    placeholder={store.t('facilitySettings.fields.pincode.placeholder', { ns: facilityMgmtNamespace })}
                     field={store.pincode}
                     required
                     className="col-span-12 lg:col-span-4 xl:col-span-3"
@@ -343,7 +343,7 @@ function StaffProfilePictureContent() {
                                     >
                                         <Trash2 className="size-4" />
                                     </Button>}
-                                    content={store.t('field_profile_picture_remove', { ns: facilityMgmtNamespace })}>
+                                    content={store.t('facilitySettings.logo.actions.remove', { ns: facilityMgmtNamespace })}>
                                 </TooltipView>
                                 <Button
                                     type="button"
@@ -351,7 +351,7 @@ function StaffProfilePictureContent() {
                                     className="flex-1"
                                     onClick={openFileDialog}
                                 >
-                                    {store.t('field_profile_picture_choose_file', { ns: staffManagementNamespace })}
+                                    {store.t('facilitySettings.logo.actions.change', { ns: facilityMgmtNamespace })}
                                 </Button>
                             </div>
                         )}
@@ -391,7 +391,7 @@ function ProfilePicturePlaceholder({
                 <span className="whitespace-nowrap">{`up to ${formatFileSize(LOGO_PICTURE_MAX_SIZE_IN_BYTES)}`}</span>
             </div>
             <div className="text-tertiary text-sm font-semibold mt-4">
-                {store.t('field_profile_picture_upload_placeholder', { ns: facilityMgmtNamespace })}
+                {store.t('facilitySettings.logo.upload.placeholder', { ns: facilityMgmtNamespace })}
                 <button
                     type="button"
                     className="underline text-primary cursor-pointer"
