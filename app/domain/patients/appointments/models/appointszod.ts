@@ -9,7 +9,7 @@ export const ApptListItemSchema = z.object({
     apptCode: z.string(),
     patientName: z.string(),
     doctorFirstName: z.string(),
-    doctorLastName: z.string(),
+    doctorLastName: z.string().nullish(),
     slotStartsAt: z.string().transform(val => new Date(val)),
     slotEndsAt: z.string().transform(val => new Date(val)),
     status: z.string().transform((s) => ApptStatus.requireFromValue(s)),
