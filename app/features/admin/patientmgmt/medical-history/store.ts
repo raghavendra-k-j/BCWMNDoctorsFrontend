@@ -28,9 +28,6 @@ import {
 } from "@/domain/validation/medicalhistory-validation";
 import { type MedicalHistoryCreateReq } from "./model";
 
-// Context and Hook are defined in context.tsx to avoid circular dependencies and duplication
-
-
 //region Types
 export interface MedicalHistoryStoreProps {
   t: TFunction;
