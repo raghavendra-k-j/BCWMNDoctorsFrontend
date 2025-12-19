@@ -1,7 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { DoctorUnavailabilityNew } from "@/domain/availability/models/doctor-unavailability-new";
 import { UpsertDoctorUnavailabilityNewReq } from "@/domain/availability/models/upsert-doctor-unavailability-new-models";
-import { getDoctorUnavailabilityNewById, upsertDoctorUnavailabilityNew } from "@/domain/availability/services/doctor-unavailability-new-service";
+import {  upsertDoctorUnavailabilityNew } from "@/domain/availability/services/doctor-unavailability-new-service";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import type { TimeValue } from "@/domain/common/models/time-value";
 import { validateReason, validateStartDate, validateEndDate, validateStartTime, validateEndTime, validateNotes } from "@/domain/validation/doctor-unavailability-new-validations";
@@ -10,19 +10,21 @@ import { DataState } from "@/ui/utils/data-state";
 import { InputValue } from "@/ui/utils/input-value";
 import { FormController } from "@/ui/utils/form-controller";
 import { isSameLocalDay } from "@/ui/utils/date-compare";
-import { makeObservable, observable, runInAction, reaction } from "mobx";
+import { makeObservable, observable, runInAction, reaction, action } from "mobx";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
 
 
 type UpsertDoctorUnavailabilityStoreProps = {
     id: number | null;
-    userId: StaffId;
+    staffId: string;
     onClose: () => void;
     onSave: (id: number) => void;
 };
 
 export class UpsertDoctorUnavailabilityStore {
     id: number | null = null;
-    userId: StaffId;
+    staffId: StaffId;
     onClose: () => void;
     onSave: (id: number) => void;
 
@@ -37,13 +39,13 @@ export class UpsertDoctorUnavailabilityStore {
     isFullDate = true;
     startTime = new InputValue<TimeValue | null>(null);
     endTime = new InputValue<TimeValue | null>(null);
-    notes = new InputValue<string>("");
+    description = new InputValue<string>("");
 
     initialLoadState: DataState<undefined> = DataState.init();
-    saveState: DataState<number> = DataState.init();
+    saveState: DataState<void> = DataState.init();
 
     constructor(props: UpsertDoctorUnavailabilityStoreProps) {
-        this.userId = props.userId;
+        this.staffId = props.staffId;
         this.id = props.id;
         this.onClose = props.onClose;
         this.onSave = props.onSave;
@@ -51,6 +53,10 @@ export class UpsertDoctorUnavailabilityStore {
             isFullDate: observable,
             initialLoadState: observable.ref,
             saveState: observable.ref,
+            setFullDate: action,
+            loadInitialData: action,
+            populateInitData: action,
+            submitForm: action,
         });
         this.initFormSchema();
         this.setupFormReactions();
@@ -76,8 +82,8 @@ export class UpsertDoctorUnavailabilityStore {
         this.form.register("endDate", this.endDate);
         this.endDate.validator = (value) => validateEndDate(value, this.startDate.value);
 
-        this.form.register("notes", this.notes);
-        this.notes.validator = (value) => validateNotes(value);
+        this.form.register("description", this.description);
+        this.description.validator = (value) => validateNotes(value);
 
         // Time fields (conditionally visible based on isFullDate)
         this.form.register("startTime", this.startTime, {
@@ -127,9 +133,9 @@ export class UpsertDoctorUnavailabilityStore {
             runInAction(() => {
                 this.initialLoadState = DataState.loading();
             });
-            const fetched = (await getDoctorUnavailabilityNewById(this.id!)).getOrThrow();
+            //const fetched = (await getDoctorUnavailabilityNewById(this.id!)).getOrThrow();
             runInAction(() => {
-                this.unavailability = fetched;
+                //this.unavailability = fetched;
                 this.initialLoadState = DataState.data(undefined);
             });
             this.populateInitData();
@@ -147,10 +153,13 @@ export class UpsertDoctorUnavailabilityStore {
             this.reason.set(this.unavailability.reason);
             this.startDate.set(this.unavailability.startDate);
             this.endDate.set(this.unavailability.endDate);
-            this.isFullDate = this.unavailability.isFullDate;
+            // Use runInAction for observable mutation
+            runInAction(() => {
+                this.isFullDate = this.unavailability!.isFullDate;
+            });
             this.startTime.set(this.unavailability.startTime);
             this.endTime.set(this.unavailability.endTime);
-            this.notes.set(this.unavailability.notes || "");
+            this.description.set(this.unavailability.description || "");
         }
     }
 
@@ -165,26 +174,46 @@ export class UpsertDoctorUnavailabilityStore {
             return;
         }
         try {
-            this.saveState = DataState.loading();
+            runInAction(() => {
+                this.saveState = DataState.loading();
+            });
+            
             const upsertRequest = new UpsertDoctorUnavailabilityNewReq({
                 id: this.id,
-                userId: this.userId,
+                doctorId: this.staffId,
                 reason: this.reason.value,
-                startDate: this.startDate.value!,
-                endDate: this.endDate.value!,
-                isFullDate: this.isFullDate,
-                startTime: this.isFullDate ? null : this.startTime.value,
-                endTime: this.isFullDate ? null : this.endTime.value,
-                notes: this.notes.value || null
+                leaveFromDate: this.startDate.value!,
+                leaveToDate: this.endDate.value!,
+                isFullDay: this.isFullDate,
+                fromTime: this.isFullDate ? null : this.startTime.value,
+                toTime: this.isFullDate ? null : this.endTime.value, 
+                description: this.description.value || null
             });
-            const savedId = (await upsertDoctorUnavailabilityNew(upsertRequest)).getOrThrow();
-            this.saveState = DataState.data(savedId);
+            
+            console.log('upsertRequest:', upsertRequest);
+            console.log('upsertRequest.doctorId:', upsertRequest.doctorId);
+            
+            const savedId = (await upsertDoctorUnavailabilityNew(upsertRequest));
+            if(savedId.isError()) {
+                throw savedId.error;
+            }
+
+            
+            runInAction(() => {
+                this.saveState = DataState.data(undefined);
+            });
+            
             toast.success("Unavailability saved successfully.");
-            this.onSave(savedId);
+            this.onSave(0);
         }
         catch (error) {
-            const appError = AppError.fromAny(error);
-            this.saveState = DataState.error(appError);
+            logger.error("Failed to submit doctor unavailability form", error);
+            const appError = toAppError(error);
+            
+            runInAction(() => {
+                this.saveState = DataState.error(appError);
+            });
+            
             toast.error(appError.message, {
                 description: appError.description
             });

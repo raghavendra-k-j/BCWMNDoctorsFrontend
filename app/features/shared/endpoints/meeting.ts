@@ -1,0 +1,2 @@
+export const getMeetingDetailsEndpoint = (link: string) => `dev/api/appointments/meeting/${link}/details`;
+export const generateMeetingTokenEndpoint = (link: string) => `dev/api/appointments/meeting/${link}/token`;

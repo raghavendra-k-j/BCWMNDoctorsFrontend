@@ -1,5 +1,5 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 import type { AuthToken } from '@/domain/common/models/auth-token';
+import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 
 let _api: AxiosInstance | null = null;
 
@@ -65,4 +65,17 @@ export function addAuthInterceptor({
             return Promise.reject(error);
         }
     );
+}
+
+export function apiUrl({ path }: { path: string }) {
+    if (!_api) {
+        throw new Error("API client is not created yet. Call createApi() first.");
+    }
+    const baseURL = _api.defaults.baseURL;
+    if (!baseURL) {
+        throw new Error("API client baseURL is not set.");
+    }
+    const normalizedBaseURL = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL;
+    const normalizedPath = path.startsWith('/') ? path.slice(1) : path;
+    return `${normalizedBaseURL}/${normalizedPath}`;
 }

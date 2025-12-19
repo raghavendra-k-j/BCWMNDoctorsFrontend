@@ -1,34 +1,29 @@
+import { baseNamespace, staffMgmtNewNamespace } from "@/i18n/namespaces";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
-import { useStaffDetailsStore } from "../details/context";
+import { useTranslation } from "react-i18next";
 import { ProfileViewMode } from "../details/types";
+import { StaffProfileEditView } from "./edit-view";
 import { StaffProfileReadView } from "./read-view";
 import { StaffProfileContext, StaffProfileStore } from "./store";
-import { StaffProfileEditView } from "./edit-view";
 
 export default function StaffProfilePage() {
-    const staffDetailsStore = useStaffDetailsStore();
     const storeRef = useRef<StaffProfileStore | null>(null);
-
+    const { t } = useTranslation([staffMgmtNewNamespace, baseNamespace]);
     if (!storeRef.current) {
-        storeRef.current = new StaffProfileStore();
+        storeRef.current = new StaffProfileStore({ t });
     }
     const store = storeRef.current;
-
     return (
-        <StaffProfileContext.Provider value={storeRef.current}>
+        <StaffProfileContext.Provider value={store}>
             <Observer>
-                {() => {
-                    if (staffDetailsStore.profileViewMode === ProfileViewMode.VIEW) {
-                        return <StaffProfileReadView  />;
-                    }
-                    else {
-                        return (<StaffProfileEditView />);
-                    }
-                }}
+                {() =>
+                    store.profileViewMode === ProfileViewMode.VIEW
+                        ? <StaffProfileReadView />
+                        : <StaffProfileEditView />
+                }
             </Observer>
         </StaffProfileContext.Provider>
     );
 }
-
 

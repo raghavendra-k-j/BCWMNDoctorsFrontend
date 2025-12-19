@@ -1,16 +1,17 @@
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
-import { Separator } from "@/ui/components/separator";
 import { cn } from "@/ui/utils/cn";
 import React from "react";
 
 interface ConsultationDetailsPanelProps {
-    specialty: string;
+    clinicalCategory: string;
     reason: string;
     symptoms: string | null;
+    appointmentType?: string;
+    fee?: string | number | null;
     className?: string;
 }
 
-export function ConsultationDetailsPanel({ specialty, reason, symptoms, className }: ConsultationDetailsPanelProps) {
+export function ConsultationDetailsPanel({ clinicalCategory, reason, symptoms, appointmentType, fee, className }: ConsultationDetailsPanelProps) {
     return (
         <DetailPanelCard className={cn(className)}>
             <DetailPanelHeader>
@@ -18,19 +19,29 @@ export function ConsultationDetailsPanel({ specialty, reason, symptoms, classNam
             </DetailPanelHeader>
             <DetailPanelContent>
                 <ConsultationDetailItem
-                    label="Consultation Type"
-                    value={specialty}
+                    label="Clinical Category"
+                    value={clinicalCategory}
                 />
-                <Separator />
                 <ConsultationDetailItem
                     label="Reason"
                     value={reason}
                 />
-                <Separator />
                 <ConsultationDetailItem
                     label="Symptoms"
                     value={symptoms}
                 />
+                {appointmentType && (
+                    <ConsultationDetailItem
+                        label="Consultation Type"
+                        value={appointmentType}
+                    />
+                )}
+                {fee && (
+                    <ConsultationDetailItem
+                        label="Fee"
+                        value={fee?.toString()}
+                    />
+                )}
             </DetailPanelContent>
         </DetailPanelCard>
     );

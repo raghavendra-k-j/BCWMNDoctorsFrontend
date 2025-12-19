@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
-import { AdminStore } from "./store";
+import { PatientStore } from "./store";
 
-export const AdminContext = createContext<AdminStore | null>(null);
+export const AdminContext = createContext<PatientStore | null>(null);
 
 export const useAdminStore = () => {
     const store = useContext(AdminContext);

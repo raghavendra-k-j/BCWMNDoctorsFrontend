@@ -1,8 +1,10 @@
-import type { InputFormatter, TextEditingValue } from "@/ui/input-formatters";
 import { isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
 import type { Rule } from "./validator";
 import { formatMessage } from "./validator";
 
+/**
+ * Validates that the string length is at least the specified minimum.
+ */
 export function min(length: number, message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value?.trim() || '';
@@ -17,6 +19,9 @@ export function min(length: number, message?: string): Rule<string | null | unde
     };
 }
 
+/**
+ * Validates that the string length is at most the specified maximum.
+ */
 export function max(length: number, message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value?.trim() || '';
@@ -30,6 +35,9 @@ export function max(length: number, message?: string): Rule<string | null | unde
     };
 }
 
+/**
+ * Validates that the string length is exactly the specified length.
+ */
 export function length(len: number, message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value?.trim() || '';
@@ -44,6 +52,9 @@ export function length(len: number, message?: string): Rule<string | null | unde
     };
 }
 
+/**
+ * Validates that the string matches the regular expression.
+ */
 export function pattern(regex: RegExp, message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value?.trim() || '';
@@ -54,6 +65,9 @@ export function pattern(regex: RegExp, message?: string): Rule<string | null | u
         return null;
     };
 }
+/**
+ * Validates that the string is a valid email address.
+ */
 export function email(message?: string): Rule<string | null | undefined> {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return (value: string | null | undefined): string | null => {
@@ -67,6 +81,9 @@ export function email(message?: string): Rule<string | null | undefined> {
 }
 
 
+/**
+ * Validates that the string is a valid URL.
+ */
 export function url(message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value?.trim() || '';
@@ -80,10 +97,16 @@ export function url(message?: string): Rule<string | null | undefined> {
     };
 }
 
+/**
+ * Validates that the string contains no consecutive spaces.
+ */
 export function noConsecutiveSpaces(message?: string): Rule<string | null | undefined> {
     return noConsecutiveChars(' ', message);
 }
 
+/**
+ * Validates that the string contains only letters and numbers.
+ */
 export function alphanumeric(message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value?.trim() || '';
@@ -95,6 +118,9 @@ export function alphanumeric(message?: string): Rule<string | null | undefined> 
     };
 }
 
+/**
+ * Validates that the string contains only letters.
+ */
 export function alpha(message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value?.trim() || '';
@@ -106,6 +132,9 @@ export function alpha(message?: string): Rule<string | null | undefined> {
     };
 }
 
+/**
+ * Validates that the string contains only numbers.
+ */
 export function numeric(message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value?.trim() || '';
@@ -117,6 +146,9 @@ export function numeric(message?: string): Rule<string | null | undefined> {
     };
 }
 
+/**
+ * Validates that the string starts with the specified prefix.
+ */
 export function startsWith(prefix: string, message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value || '';
@@ -130,6 +162,9 @@ export function startsWith(prefix: string, message?: string): Rule<string | null
     };
 }
 
+/**
+ * Validates that the string ends with the specified suffix.
+ */
 export function endsWith(suffix: string, message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value || '';
@@ -143,6 +178,9 @@ export function endsWith(suffix: string, message?: string): Rule<string | null |
     };
 }
 
+/**
+ * Validates that the string contains the specified substring.
+ */
 export function contains(substring: string, message?: string): Rule<string | null | undefined> {
     return (value: string | null | undefined): string | null => {
         const str = value || '';
@@ -157,6 +195,9 @@ export function contains(substring: string, message?: string): Rule<string | nul
 }
 
 
+/**
+ * Validates that the string does not contain consecutive occurrences of a character.
+ */
 export function noConsecutiveChars(char: string, message?: string): Rule<string | null | undefined> {
     // Escape the character in case it's a special regex char (like '.')
     const charSafe = char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -174,6 +215,9 @@ export function noConsecutiveChars(char: string, message?: string): Rule<string 
     };
 }
 
+/**
+ * Validates that the string is a valid phone number.
+ */
 export function phone(
     defaultCountry: CountryCode = 'IN',
     message?: string

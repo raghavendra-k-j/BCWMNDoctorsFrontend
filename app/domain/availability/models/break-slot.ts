@@ -22,7 +22,8 @@ export class BreakSlot {
         return new BreakSlot({
             id: json.id,
             dayOfWeek: DayOfWeek.fromValue(json.dayOfWeek),
-            slots: json.slots.map((slot: JsonObject) => BreakSlotItem.fromJson(slot))
+            //slots: json.slots.map((slot: JsonObject) => BreakSlotItem.fromJson(slot))
+            slots: (json.breakSlots ?? []).map((slot: JsonObject) => BreakSlotItem.fromJson(slot))
         });
     }
 }

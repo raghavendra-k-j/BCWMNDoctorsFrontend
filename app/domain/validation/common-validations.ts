@@ -233,6 +233,32 @@ export function buildStringValidator({
     return composeRules<string>(rules);
 }
 
+export function buildStringValidatorFn({
+    label = "Field",
+    required: isRequired = () => true,
+    minLength: minLengthFn = () => 0,
+    maxLength: maxLengthFn = () => 255
+}: {
+    label?: string;
+    required?: (() => boolean) | boolean;
+    minLength?: (() => number) | number;
+    maxLength?: (() => number) | number;
+} = {}) {
+    const rules: Rule<string>[] = [];
+    const requiredValue = typeof isRequired === 'function' ? isRequired() : isRequired;
+    if (requiredValue) {
+        rules.push(required(`${label} is required.`));
+    }
+    const minLengthValue = typeof minLengthFn === 'function' ? minLengthFn() : minLengthFn;
+    const maxLengthValue = typeof maxLengthFn === 'function' ? maxLengthFn() : maxLengthFn;
+    rules.push(
+        min(minLengthValue, `${label} must be at least {{min}} characters.`),
+        max(maxLengthValue, `${label} must not exceed {{max}} characters.`)
+    );
+    return composeRules<string>(rules);
+}
+
+
 
 
 

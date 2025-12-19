@@ -22,19 +22,19 @@ import { UpsertDoctorUnavailabilityView } from "./upsert-view";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 
 export type DoctorUnavailabilityPageProps = {
-    userId: StaffId;
+    staffId: StaffId;
 };
 
-export default function DoctorUnavailabilityPage({ userId }: DoctorUnavailabilityPageProps) {
+export default function DoctorUnavailabilityPage({ staffId }: DoctorUnavailabilityPageProps) {
     const storeRef = useRef<DoctorUnavailabilityStore | null>(null);
     if (!storeRef.current) {
-        storeRef.current = new DoctorUnavailabilityStore({ userId: userId });
+        storeRef.current = new DoctorUnavailabilityStore({ staffId: staffId });
     }
     const store = storeRef.current;
     return (
         <DoctorUnavailabilityContext.Provider value={store}>
             <PageInner />
-            <DoctorUnavailabilityUpsertDrawer userId={store.userId} />
+            <DoctorUnavailabilityUpsertDrawer staffId={store.staffId} />
             <Observer>
                 {() => {
                     if (!store.isDeleteConfirmationOpen) {
@@ -140,12 +140,12 @@ function DoctorUnavailabilityTable() {
                         {
                             label: "Edit",
                             icon: Edit,
-                            onClick: () => store.onClickEdit(item.id)
+                            onClick: () => store.onClickEdit(item.doctorId)
                         },
                         {
                             label: "Delete",
                             icon: Trash2,
-                            onClick: () => store.onClickDelete(item.id),
+                            onClick: () => store.onClickDelete(item.doctorId, item.batchId),
                             variant: "destructive"
                         }
                     ]}
@@ -198,7 +198,7 @@ function DoctorUnavailabilityTable() {
 }
 
 
-function DoctorUnavailabilityUpsertDrawer({ userId }: { userId: number }) {
+function DoctorUnavailabilityUpsertDrawer({ staffId }: { staffId: string }) {
     const store = useDoctorUnavailabilityStore();
     return (
         <Observer>
@@ -214,7 +214,7 @@ function DoctorUnavailabilityUpsertDrawer({ userId }: { userId: number }) {
                 >
                     <DrawerContent className="max-w-lg!">
                         <UpsertDoctorUnavailabilityView
-                            userId={userId}
+                            staffId={staffId}
                             id={store.unavailabilityId}
                             onClose={() => store.closeUpsertDrawer()}
                             onSave={(id: number) => {

@@ -1,20 +1,31 @@
 import { AppError } from "@/core/error/app-error";
-import { parseApiError } from "@/infra/api/api-error-utils";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { AUTH_COOKIE_EXPIRY_SECONDS, KEY_ACCESS_TOKEN, KEY_TOKEN_TYPE } from "@/domain/common/const/auth-const";
 import { AuthToken } from "@/domain/common/models/auth-token";
 import { CurrentUser } from "@/domain/common/models/current-user";
 import { LoginRes } from "@/domain/common/models/login-res";
+import { UserType } from "@/domain/common/models/user-type";
 import { buildJsonFromCurrentUser, parseCurrentUser, parseLoginRes } from "@/domain/common/utils/current-user-helper";
-import { staffLoginEndpoint, staffLogoutEndpoint, staffMeEndpoint } from "@/features/shared/endpoints/common";
+import { patientLoginEndpoint, patientLogoutEndpoint, patientMeEndpoint, staffLoginEndpoint, staffLogoutEndpoint, staffMeEndpoint } from "@/features/shared/endpoints/common";
 import { api } from "@/infra/api/api";
+import { parseApiError } from "@/infra/api/api-error-utils";
 import Cookies from "js-cookie";
 import type { LoginReq } from "../models/login-models";
 
-export async function login(req: LoginReq): Promise<ResEither<AppError, LoginRes>> {
+
+// Handles login for both staff and patient
+export async function login({ userType, req }: { userType: UserType; req: LoginReq }): Promise<ResEither<AppError, LoginRes>> {
     try {
-        const response = await api.client.post(staffLoginEndpoint, req);
+        let endpoint = staffLoginEndpoint;
+        if (userType.isPatient) {
+            endpoint = patientLoginEndpoint;
+        } else if (userType.isStaff) {
+            endpoint = staffLoginEndpoint;
+        } else {
+            throw new Error(`Unsupported user type: ${userType}`);
+        }
+        const response = await api.client.post(endpoint, req);
         const loginRes = parseLoginRes(response.data);
         return ResEither.data(loginRes);
     } catch (error) {
@@ -24,9 +35,20 @@ export async function login(req: LoginReq): Promise<ResEither<AppError, LoginRes
     }
 }
 
-export async function logout(): Promise<ResEither<AppError, void>> {
+// Handles logout for both staff and patient
+export async function logout({ userType }: { userType: UserType }): Promise<ResEither<AppError, void>> {
     try {
-        await api.client.post(staffLogoutEndpoint);
+        let endpoint = staffLogoutEndpoint;
+        if (userType.isPatient) {
+            endpoint = patientLogoutEndpoint;
+        }
+        else if (userType.isStaff) {
+            endpoint = staffLogoutEndpoint;
+        }
+        else {
+            throw new Error(`Unsupported user type: ${userType}`);
+        }
+        await api.client.post(endpoint);
         return ResEither.data(undefined);
     } catch (error) {
         logger.error("Logout error:", error);
@@ -35,9 +57,21 @@ export async function logout(): Promise<ResEither<AppError, void>> {
     }
 }
 
-export async function me(): Promise<ResEither<AppError, CurrentUser>> {
+
+// Handles me for both staff and patient
+export async function me({ userType }: { userType: UserType }): Promise<ResEither<AppError, CurrentUser>> {
     try {
-        const response = await api.client.get(staffMeEndpoint);
+        let endpoint = staffMeEndpoint;
+        if (userType.isPatient) {
+            endpoint = patientMeEndpoint;
+        }
+        else if (userType.isStaff) {
+            endpoint = staffMeEndpoint;
+        }
+        else {
+            throw new Error(`Unsupported user type: ${userType}`);
+        }
+        const response = await api.client.get(endpoint);
         const currentUser = parseCurrentUser(response.data.user);
         return ResEither.data(currentUser);
     } catch (error) {
@@ -47,9 +81,12 @@ export async function me(): Promise<ResEither<AppError, CurrentUser>> {
     }
 }
 
+
+// Saves the auth token and current user to cookies and local storage
 export async function saveAuthDetails({ authToken, currentUser, rememberMe }: { authToken: AuthToken; currentUser: CurrentUser; rememberMe: boolean }): Promise<void> {
     const options: Cookies.CookieAttributes = { path: '/' };
     if (rememberMe) {
+        // Set the cookie to expire in AUTH_COOKIE_EXPIRY_SECONDS or cookie expires when browser is closed
         options.expires = AUTH_COOKIE_EXPIRY_SECONDS;
     }
     Cookies.set(KEY_ACCESS_TOKEN, authToken.accessToken, options);
@@ -57,6 +94,7 @@ export async function saveAuthDetails({ authToken, currentUser, rememberMe }: { 
     localStorage.setItem("auth/user", JSON.stringify(buildJsonFromCurrentUser(currentUser)));
 }
 
+// Gets the auth token from cookies
 export async function getAuthToken(): Promise<AuthToken | null> {
     const accessToken = Cookies.get(KEY_ACCESS_TOKEN);
     const type = Cookies.get(KEY_TOKEN_TYPE);
@@ -66,17 +104,20 @@ export async function getAuthToken(): Promise<AuthToken | null> {
     return null;
 }
 
+// Clears the auth token and current user from cookies and local storage
 export async function clearSavedAuthDetails(): Promise<void> {
     Cookies.remove(KEY_ACCESS_TOKEN, { path: '/' });
     Cookies.remove(KEY_TOKEN_TYPE, { path: '/' });
     localStorage.removeItem("auth/user");
 }
 
+// Updates the auth token in cookies
 export async function updateAuthTokenInStorage({ authToken }: { authToken: AuthToken }): Promise<void> {
     Cookies.set(KEY_ACCESS_TOKEN, authToken.accessToken, { path: '/' });
     Cookies.set(KEY_TOKEN_TYPE, authToken.type, { path: '/' });
 }
 
+// Gets the auth token and current user from cookies and local storage
 export async function getSavedAuthDetails(): Promise<{ authToken: AuthToken; currentUser: CurrentUser } | null> {
     try {
         const authToken = await getAuthToken();

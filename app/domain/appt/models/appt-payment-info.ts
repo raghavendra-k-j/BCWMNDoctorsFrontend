@@ -37,4 +37,15 @@ export class ApptPaymentInfo {
             pgRefId: json.pgRefId,
         });
     }
+
+    toJson(): JsonObject {
+        return {
+            apptPaymentId: this.apptPaymentId,
+            apptPaymentUid: this.apptPaymentUid,
+            apptId: this.apptId,
+            status: this.status.toJson(),
+            totalAmount: this.totalAmount,
+            pgRefId: this.pgRefId,
+        };
+    }
 }

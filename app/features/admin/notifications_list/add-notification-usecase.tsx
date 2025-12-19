@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Input } from "@/ui/components/input";
@@ -32,25 +32,48 @@ export default function AddNotificationUseCase({
   initialItem,
 }: AddNotificationUseCaseProps) {
   const store = useNotificationMediumSettingStore();
-  const isEditMode = Boolean(initialItem);
+  const isEditMode = Boolean(initialItem?.notifCode);
 
-  const [label, setLabel] = useState(initialItem?.label ?? "");
-  const [description, setDescription] = useState(initialItem?.description ?? "");
-  const [selectedMediums, setSelectedMediums] = useState<Set<NotificationMediumType>>(
-    new Set(
-      initialItem
-        ? Object.entries({
-            email: initialItem.email,
-            sms: initialItem.sms,
-            whatsapp: initialItem.whatsapp,
-            inAppPush: initialItem.inAppPush,
-          })
-            .filter(([, v]) => v)
-            .map(([k]) => k as NotificationMediumType)
-        : []
-    )
-  );
+  const [label, setLabel] = useState("");
+  const [description, setDescription] = useState("");
+  const [selectedMediums, setSelectedMediums] = useState<Set<NotificationMediumType>>(new Set());
   const [errors, setErrors] = useState<{ label?: string; mediums?: string }>({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [notifCode, setNotifCode] = useState<string>("");
+  const [id, setId] = useState<string>(""); // ✅ ADDED: State to store id
+
+  // Load data when in edit mode
+  useEffect(() => {
+    const loadData = async () => {
+      if (initialItem?.notifCode) {
+        setIsLoading(true);
+        try {
+          const result = await store.loadUseCaseByCode(initialItem.notifCode);
+          
+          if (result) {
+            setLabel(result.label);
+            setDescription(result.description);
+            setNotifCode(result.notifCode || "");
+            setId(result.id || ""); // ✅ FIXED: Now storing id from loaded data
+            
+            const mediums = new Set<NotificationMediumType>();
+            if (result.email) mediums.add("email");
+            if (result.sms) mediums.add("sms");
+            if (result.whatsapp) mediums.add("whatsapp");
+            if (result.inAppPush) mediums.add("inAppPush");
+            
+            setSelectedMediums(mediums);
+          }
+        } catch (error) {
+          console.error("Error loading use case:", error);
+        } finally {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadData();
+  }, [initialItem?.notifCode, store]);
 
   const toggleMedium = (medium: NotificationMediumType, checked: boolean) => {
     const newSet = new Set(selectedMediums);
@@ -79,34 +102,49 @@ export default function AddNotificationUseCase({
 
     const labelTrimmed = label.trim();
 
-    const checkRes = await notificationMediumService.checkUseCaseExists(labelTrimmed);
-    if (checkRes.isError()) {
-      setErrors({ label: "Error checking existing use cases." });
-      return;
+    // Skip existence check in edit mode
+    if (!isEditMode) {
+      const checkRes = await notificationMediumService.checkUseCaseExists(labelTrimmed);
+      if (checkRes.isError()) {
+        setErrors({ label: "Error checking existing use cases." });
+        return;
+      }
+
+      if (checkRes.getData() === true) {
+        setErrors({ label: "A use case with this label already exists." });
+        return;
+      }
     }
 
-    if (checkRes.getData() === true && !isEditMode) {
-      setErrors({ label: "A use case with this label already exists." });
-      return;
-    }
-
-    const newUseCase: NotificationUseCaseItem = {
+    const useCaseData: NotificationUseCaseItem = {
       label: labelTrimmed,
       description: description.trim(),
       email: selectedMediums.has("email"),
       sms: selectedMediums.has("sms"),
       whatsapp: selectedMediums.has("whatsapp"),
       inAppPush: selectedMediums.has("inAppPush"),
+      notifCode: notifCode,
+      id: id, // ✅ FIXED: Now passing id to update function
     };
 
-    if (isEditMode && initialItem) {
-      await store.updateUseCase(initialItem.label, newUseCase);
+    if (isEditMode && notifCode) {
+      await store.updateUseCase(notifCode, useCaseData);
     } else {
-      await store.addUseCase(newUseCase);
+      await store.addUseCase(useCaseData);
     }
 
     onCancel();
   };
+
+  if (isLoading) {
+    return (
+      <AdminFixedMain>
+        <div className="flex items-center justify-center h-full">
+          <p>Loading...</p>
+        </div>
+      </AdminFixedMain>
+    );
+  }
 
   return (
     <AdminFixedMain>

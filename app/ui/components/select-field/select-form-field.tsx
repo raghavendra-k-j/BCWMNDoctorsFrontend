@@ -31,6 +31,7 @@ export interface SelectFormFieldProps<T> {
   name?: string
   id?: string
   disabled?: boolean
+  onValueChange?: (value: T | null) => void
 }
 
 const CLEAR_VALUE = "__CLEAR_SELECTION__";
@@ -49,12 +50,14 @@ function SelectFormFieldInner<T>(
     name,
     id,
     disabled,
+    onValueChange,
   }: SelectFormFieldProps<T>,
   ref: React.ForwardedRef<HTMLButtonElement>
 ) {
   const handleChange = (value: string) => {
     if (value === CLEAR_VALUE) {
       field.set(null);
+      onValueChange?.(null);
       return;
     }
 
@@ -63,6 +66,7 @@ function SelectFormFieldInner<T>(
     );
 
     field.set(selected || null);
+    onValueChange?.(selected || null);
   };
 
   const handleBlur = () => {

@@ -28,12 +28,13 @@ export const adminSettingsNotificationSettingsEmailRoute = "/admin/notification-
 export const adminSettingsNotificationSettingsSMSRoute = "/admin/notification-settings/sms";
 export const adminSettingsNotificationSettingsWhatsappRoute = "/admin/notification-settings/whatsapp";
 
-export const adminAppointmentsListRoute = "/admin/appointments";
-export const adminAppointmentDetailsRoute = "/admin/appointments/:apptId";
-export const adminAppointmentDetailsOverviewRoute = "/admin/appointments/:appointmentId/overview";
-export const adminAppointmentDetailsPaymentsRoute = "/admin/appointments/:appointmentId/payments";
-export const adminAppointmentDetailsNotificationsRoute = "/admin/appointments/:appointmentId/notifications";
+//#region Appointments Routes
 export const adminNewAppointmentRoute = "/admin/new-appointment";
+export const adminAppointmentsListRoute = "/admin/appointments";
+export const adminAppointmentsCalendarRoute = "/admin/calendar";
+export const adminAppointmentDetailsRoute = "/admin/appointments/:apptId";
+export const adminAppointmentDetailsOverviewRoute = "/admin/appointments/:apptId/overview";
+//#endregion
 
 export const adminPatientsListRoute = "/admin/patients";
 export const adminNewPatientRoute = "/admin/new-patient";
@@ -45,7 +46,20 @@ export const adminPatientDetailsProfileRoute = "/admin/patients/:patientId/profi
 export const adminPatientDetailsObstetricHistoryRoute = "/admin/patients/:patientId/obstetric-history";
 export const adminPatientDetailsMedicalHistoryRoute = "/admin/patients/:patientId/medical-history";
 export const adminPatientDetailsCurrentPregnancyRoute = "/admin/patients/:patientId/current-pregnancy";
+// Add these route constants
+export const adminPatientDetailsConsultationFormRoute = "/admin/patients/:patientId/consultation-form";
+export const adminPatientDetailsConsultationFormAddRoute = "/admin/patients/:patientId/consultation-form/add";
+export const adminPatientDetailsConsultationFormEditRoute = "/admin/patients/:patientId/consultation-form/edit/:consultationId";
 
+// Add these helper functions
+export const buildConsultationFormRoute = (patientId: number | string) => 
+  `/admin/patients/${patientId}/consultation-form`;
+
+export const buildConsultationFormAddRoute = (patientId: number | string) => 
+  `/admin/patients/${patientId}/consultation-form/add`;
+
+export const buildConsultationFormEditRoute = (patientId: number | string, consultationId: string) => 
+  `/admin/patients/${patientId}/consultation-form/edit/${consultationId}`;
 export const adminMyAppointmentsRoute = "/admin/my-appointments";
 
 export const adminNotificationsEmailConfigRoute = "/admin/notification-settings/email/configuration";
@@ -64,3 +78,10 @@ export const adminNotificationSmsTemplatesNewRoute = "/admin/notification-settin
 export const adminNotificationsSmsTemplatesEditRoute = "/admin/notification-settings/sms/templates/:templateId";
 
 export const adminInventoryListRoute = "/admin/notifications-settings/usecase-list";
+
+
+
+//#region Admin Routes
+export const adminFacilitySettings = "/admin/facility-settings";
+export const adminFacilityUnavailability = "/admin/facility-unavailability";
+export const adminConfigurations = "/admin/configurations";

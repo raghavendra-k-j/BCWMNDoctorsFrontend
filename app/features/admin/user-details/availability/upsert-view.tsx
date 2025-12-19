@@ -4,6 +4,7 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { Button } from "@/ui/components/button";
 import { DateField } from "@/ui/components/date-field";
 import { CheckField } from "@/ui/components/check-field";
+import { CheckboxItem } from "@/ui/components/checkbox";
 import { TimeValue } from "@/domain/common/models/time-value";
 import { BreakSlotItem } from "@/domain/availability/models/break-slot-item";
 import { BreakSlot } from "@/domain/availability/models/break-slot";
@@ -18,13 +19,12 @@ import { Input } from "@/ui/components/input";
 import { Plus, Trash2, X } from "lucide-react";
 import { Separator } from "@/ui/components/separator";
 import { SelectList, SelectListItem } from "@/ui/components/select-list/select-list";
-import type { SelectListItemKey } from "@/ui/components/select-list/common";
 import { Badge } from "@/ui/components/badge";
 import { SelectField } from "@/ui/components/select-field";
 import { InputValue } from "@/ui/utils/input-value";
 
 export type UpsertDoctorAvailabilityViewProps = {
-    userId: number;
+    staffId: string;
     id: number | null;
     onClose: () => void;
     onSave: (id: number) => void;
@@ -35,8 +35,8 @@ export function UpsertDoctorAvailabilityView(props: UpsertDoctorAvailabilityView
 
     if (!storeRef.current) {
         storeRef.current = new UpsertDoctorAvailabilityStore({
-            userId: props.userId,
             id: props.id,
+            staffId: props.staffId,
             onClose: props.onClose,
             onSave: props.onSave
         });
@@ -225,9 +225,6 @@ function Main() {
                         <Input
                             id="input-slot-duration"
                             type="number"
-                            inputFormatters={[
-                                
-                            ]}
                             value={store.slotDuration.value ?? ''}
                             onChange={(e) => {
                                 store.slotDuration.value = e.target.value ? parseInt(e.target.value) : null;
@@ -267,6 +264,40 @@ function Main() {
                     placeholder="Select end date"
                 />
             </div>
+
+            <Observer>
+                {() => (
+                    <div className="flex flex-col gap-2">
+                        <Label className="text-sm font-medium">
+                            Generate slots on facility holidays
+                        </Label>
+
+                        <div className="flex items-center gap-6">
+                            {/* YES checkbox */}
+                            <CheckboxItem
+                                id="generate-holiday-slots-yes"
+                                label="Yes"
+                                checked={store.generateSlotsOnHolidays.value === true}
+                                onCheckedChange={() => (store.generateSlotsOnHolidays.value = true)}
+                            />
+
+                            {/* NO checkbox */}
+                            <CheckboxItem
+                                id="generate-holiday-slots-no"
+                                label="No"
+                                checked={store.generateSlotsOnHolidays.value === false}
+                                onCheckedChange={() => (store.generateSlotsOnHolidays.value = false)}
+                            />
+                        </div>
+
+                        {store.generateSlotsOnHolidays.error && (
+                            <p className="text-sm text-destructive">
+                                {store.generateSlotsOnHolidays.error}
+                            </p>
+                        )}
+                    </div>
+                )}
+            </Observer>
 
             {/* Status Checkboxes */}
             <div className="flex gap-4">
@@ -319,7 +350,7 @@ function BreakSlotsSection() {
 
         const day = DayOfWeek.fromValue(selectedDay.value);
         const newSlotItem = new BreakSlotItem({
-            id: Date.now(), // Temporary ID for new items
+            id: Date.now(),
             startTime: breakStartTime,
             endTime: breakEndTime,
             label: breakLabel.trim()
@@ -331,7 +362,6 @@ function BreakSlotsSection() {
         );
 
         if (existingBreakSlotIndex >= 0) {
-            // Add to existing break slot
             const existingBreakSlot = updatedBreakSlots[existingBreakSlotIndex];
             updatedBreakSlots[existingBreakSlotIndex] = new BreakSlot({
                 id: existingBreakSlot.id,
@@ -339,9 +369,8 @@ function BreakSlotsSection() {
                 slots: [...existingBreakSlot.slots, newSlotItem]
             });
         } else {
-            // Create new break slot
             const newBreakSlot = new BreakSlot({
-                id: Date.now(), // Temporary ID for new items
+                id: Date.now(),
                 dayOfWeek: day,
                 slots: [newSlotItem]
             });
@@ -376,7 +405,6 @@ function BreakSlotsSection() {
         });
 
         store.breakSlots.value = updatedBreakSlots;
-
         resetForm();
     };
 
@@ -398,7 +426,6 @@ function BreakSlotsSection() {
         const updatedSlots = breakSlot.slots.filter((_, idx) => idx !== slotIndex);
 
         if (updatedSlots.length === 0) {
-            // Remove the entire break slot if no slots left
             updatedBreakSlots.splice(breakSlotIndex, 1);
         } else {
             updatedBreakSlots[breakSlotIndex] = new BreakSlot({

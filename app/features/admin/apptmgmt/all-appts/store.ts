@@ -86,6 +86,10 @@ export class AllApptsListStore {
             patientFilter: observable.ref,
             doctorFilter: observable.ref,
             hasSearchOrFilters: computed,
+            
+            // New batch update methods
+            updateFiltersWithoutLoad: action,
+            applyFilters: action,
 
             // List State
             apptsListState: observable.ref,
@@ -97,11 +101,11 @@ export class AllApptsListStore {
         return this.sessionStore.adminUser;
     }
 
-
     //region Search and Pagination
     changeSearchQuery(searchQuery: string) {
         this.resetPageAndLoad(() => {
-            this.searchQuery = searchQuery; this.debounceLoadAppts();
+            this.searchQuery = searchQuery; 
+            this.debounceLoadAppts();
         }, true);
     }
 
@@ -140,6 +144,37 @@ export class AllApptsListStore {
 
     changeDoctorFilter(doctor: StaffListItem | null) {
         this.resetPageAndLoad(() => { this.doctorFilter = doctor; });
+    }
+
+    // NEW: Batch update method that doesn't trigger load
+    updateFiltersWithoutLoad(updates: {
+        apptStatusFilterValues?: string[];
+        paymentStatusFilterValues?: string[];
+        dateRangeFilter?: DateRange | null;
+    }) {
+        if (updates.apptStatusFilterValues !== undefined) {
+            this.apptStatusFilterValues = updates.apptStatusFilterValues;
+            this.apptStatusFilter = updates.apptStatusFilterValues.map(v => 
+                ApptStatus.requireFromValue(v)
+            );
+        }
+
+        if (updates.paymentStatusFilterValues !== undefined) {
+            this.paymentStatusFilterValues = updates.paymentStatusFilterValues;
+            this.paymentStatusFilter = updates.paymentStatusFilterValues.map(v => 
+                ApptPaymentStatus.requireFromValue(v)
+            );
+        }
+
+        if (updates.dateRangeFilter !== undefined) {
+            this.dateRangeFilter = updates.dateRangeFilter;
+        }
+    }
+
+    // NEW: Apply all filters at once with a single request
+    applyFilters() {
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
     }
     //endregion
 
@@ -205,7 +240,5 @@ export class AllApptsListStore {
         this.navigate(replaceRouteParams(adminAppointmentDetailsRoute, { apptId: apptId }));
     }
     //endregion
-
-
 }
 //endregion

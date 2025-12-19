@@ -105,7 +105,8 @@ export type ObstetricHistory = z.infer<typeof ObstetricHistorySchema>;
 -------------------------------------------------- */
 export const ObstetricSummarySchema = z.object({
   obsSummaryId: z.number().nullable().optional(),
-  branachId: z.number(),
+  //branachId: z.number(),
+  branchId: z.number(),
   patientId: z.number(),
   gravida: z.number().nullable().optional(),
   para: z.number().nullable().optional(),
@@ -114,9 +115,18 @@ export const ObstetricSummarySchema = z.object({
   totalAbortions: z.number().nullable().optional(),
   totalLivingChildren: z.number().nullable().optional(),
   totalMiscarriages: z.number().nullable().optional(),
-  createdAt: z.string().nullable().optional(),
-  creator: z.string().nullable().optional(),
-  updatedAt: z.string().nullable().optional(),
+  
 });
 
 export type ObstetricSummary = z.infer<typeof ObstetricSummarySchema>;
+
+export const CurrentPregnancySchema = z.object({
+  lmpDate: z.string().nullable().optional(),
+  eddDate: z.string().nullable().optional(),
+  scanEDD: z.string().nullable().optional(),
+  endDate: z.string().nullable().optional(),
+  outCome: z.string().nullable().optional(),
+});
+
+export type CurrentPregnancy = z.infer<typeof CurrentPregnancySchema>;
+

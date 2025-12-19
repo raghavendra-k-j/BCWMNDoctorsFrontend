@@ -3,11 +3,14 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema, SlotInfoSchema, type SlotInfo } from '@/domain/appt/models/doctor-slot';
+import type { CreateTimeSlotReq, DoctorTimeslot } from '@/domain/appt/models/doctor-timeslot';
+import { DoctorTimeslotSchema } from '@/domain/appt/models/doctor-timeslot';
 import type { GenerateSlotsReq } from '@/domain/appt/models/generate-slots-req';
 import { PagedRes } from "@/domain/common/models/paged-res";
 import {
     addDoctorFeeAdminEndpoint,
     addDoctorFeeEndpoint,
+    createDoctorTimeslotEndpoint,
     createStaffEndpoint,
     deactivateDoctorFeeEndpoint,
     deactivateStaffEndpoint,
@@ -15,6 +18,7 @@ import {
     getStaffDetailByIdEndpoint,
     listDoctorFeesEndpoint,
     listDoctorSlotsEndpoint,
+    listDoctorTimeslotsEndpoint,
     queryStaffsEndpoint,
     updateDigitalSignatureEndpoint,
     updateProfilePictureEndpoint,
@@ -216,6 +220,33 @@ export async function listDoctorSlots(staffId: string, startDate?: Date, endDate
         return ResEither.data(result);
     } catch (error) {
         logger.error("Error listing doctor slots:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//endregion
+
+//region Create Doctor Timeslot
+export async function createDoctorTimeslot(req: CreateTimeSlotReq): Promise<ResEither<AppError, number>> {
+    try {
+        const response = await api.client.post(createDoctorTimeslotEndpoint, req);
+        return ResEither.data(response.data as number); // Returns the created slot ID
+    } catch (error) {
+        logger.error("Error creating doctor timeslot:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//endregion
+
+//region List Doctor Timeslots
+export async function listDoctorTimeslots(doctorId: number): Promise<ResEither<AppError, DoctorTimeslot[]>> {
+    try {
+        const response = await api.client.get(listDoctorTimeslotsEndpoint(doctorId));
+        const result = response.data.map((item: any) => DoctorTimeslotSchema.parse(item));
+        return ResEither.data(result);
+    } catch (error) {
+        logger.error("Error listing doctor timeslots:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

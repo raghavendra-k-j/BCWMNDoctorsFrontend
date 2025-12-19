@@ -2,7 +2,7 @@ import { makeObservable, observable } from "mobx";
 
 export class AppStore {
     _appName: string = "WMN Doctors";
-    _logoPath: string = "https://ik.imagekit.io/raghu/logo_t_5D08wWR.png?updatedAt=1762907714011";
+    _logoPath: string = "https://ik.imagekit.io/raghu/wmn-logo_G38e_vT80.png";
     _slogan: string = "Your trusted healthcare management solution";
 
     constructor() {

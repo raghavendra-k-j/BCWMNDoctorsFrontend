@@ -1,9 +1,14 @@
 import type { JsonObject } from "@/core/types/json";
-import { ApptStatus } from "./appt-status";
-import { ApptPatientInfo } from "./appt-patient-info";
+import { parseApptType, type ApptType } from "@/domain/common/models/appt-type";
+import { parseClinicalCategory, type ClinicalCategory } from "@/domain/common/models/clinical-category";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { ApptDoctorInfo } from "./appt-doctor-info";
-import { ApptSlotInfo } from "./appt-slot-info";
+import { ApptMeetingDetails } from "./appt-meeting-details";
+import { ApptPatientInfo } from "./appt-patient-info";
 import { ApptPaymentInfo } from "./appt-payment-info";
+import { ApptSlotInfo } from "./appt-slot-info";
+import { ApptStatus } from "./appt-status";
+import { parseLastRescheduleInfo, type LastRescheduleInfo } from "./last-reschedule-info";
 
 export type ApptDetailsProps = {
     apptId: string;
@@ -13,8 +18,13 @@ export type ApptDetailsProps = {
     patientInfo: ApptPatientInfo;
     doctorInfo: ApptDoctorInfo;
     slotInfo: ApptSlotInfo;
-    paymentInfo: ApptPaymentInfo;
-    consultationType: string;
+    paymentInfo: ApptPaymentInfo | null;
+    isFreeAppointment: boolean;
+    meetingDetails: ApptMeetingDetails | null;
+    lastRescheduleInfo: LastRescheduleInfo | null;
+    consultationMode: ConsultationMode;
+    clinicalCategory: ClinicalCategory;
+    apptType: ApptType;
     reason: string;
     symptoms: string | null;
 };
@@ -27,8 +37,13 @@ export class ApptDetails {
     public readonly patientInfo: ApptPatientInfo;
     public readonly doctorInfo: ApptDoctorInfo;
     public readonly slotInfo: ApptSlotInfo;
-    public readonly paymentInfo: ApptPaymentInfo;
-    public readonly consultationType: string;
+    public readonly paymentInfo: ApptPaymentInfo | null;
+    public readonly isFreeAppointment: boolean;
+    public readonly meetingDetails: ApptMeetingDetails | null;
+    public readonly lastRescheduleInfo: LastRescheduleInfo | null;
+    public readonly consultationMode: ConsultationMode;
+    public readonly clinicalCategory: ClinicalCategory;
+    public readonly apptType: ApptType;
     public readonly reason: string;
     public readonly symptoms: string | null;
 
@@ -41,22 +56,32 @@ export class ApptDetails {
         this.doctorInfo = props.doctorInfo;
         this.slotInfo = props.slotInfo;
         this.paymentInfo = props.paymentInfo;
-        this.consultationType = props.consultationType;
+        this.isFreeAppointment = props.isFreeAppointment;
+        this.meetingDetails = props.meetingDetails;
+        this.lastRescheduleInfo = props.lastRescheduleInfo;
+        this.consultationMode = props.consultationMode;
+        this.clinicalCategory = props.clinicalCategory;
+        this.apptType = props.apptType;
         this.reason = props.reason;
         this.symptoms = props.symptoms;
     }
 
     static fromJson(json: JsonObject): ApptDetails {
         return new ApptDetails({
-            apptId: json.apptId,
+            apptId: json.apptId.toString(),
             apptCode: json.apptCode,
             apptUid: json.apptUid,
             status: ApptStatus.requireFromValue(json.status),
             patientInfo: ApptPatientInfo.fromJson(json.patientInfo),
             doctorInfo: ApptDoctorInfo.fromJson(json.doctorInfo),
             slotInfo: ApptSlotInfo.fromJson(json.slotInfo),
-            paymentInfo: ApptPaymentInfo.fromJson(json.paymentInfo),
-            consultationType: json.consultationType,
+            paymentInfo: json.paymentInfo ? ApptPaymentInfo.fromJson(json.paymentInfo) : null,
+            isFreeAppointment: json.isFreeAppointment === true,
+            meetingDetails: json.meetingDetails ? ApptMeetingDetails.fromJson(json.meetingDetails) : null,
+            lastRescheduleInfo: json.lastRescheduleInfo ? parseLastRescheduleInfo(json.lastRescheduleInfo) : null,
+            consultationMode: ConsultationMode.requireFromValue(json.consultationMode),
+            clinicalCategory: parseClinicalCategory(json.clinicalCategory),
+            apptType: parseApptType(json.apptType),
             reason: json.reason,
             symptoms: json.symptoms,
         });

@@ -92,5 +92,6 @@
   "patients_list_column_actions": "Actions",
   "patients_list_no_patients_found": "No patients found",
   "height_label":" Height",
-  "weight_label":" Weight"
+  "weight_label":" Weight",
+  "patient_profile_title": "Patient Profile"
 }

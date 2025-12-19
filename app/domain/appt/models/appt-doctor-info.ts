@@ -44,4 +44,17 @@ export class ApptDoctorInfo {
             speciality: json.speciality,
         });
     }
+
+    toJson(): JsonObject {
+        return {
+            doctorId: this.doctorId,
+            firstName: this.firstName,
+            lastName: this.lastName,
+            profilePictureUrl: this.profilePictureUrl,
+            showProfilePicture: this.showProfilePicture,
+            email: this.email,
+            phone: this.phone,
+            speciality: this.speciality,
+        };
+    }
 }

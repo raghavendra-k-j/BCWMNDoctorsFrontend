@@ -25,17 +25,37 @@ const patientRoutes = [
         index("./features/patient/home/redirect.tsx"),
         route("home", "./features/patient/home/page.tsx"),
         route("appointments", "./features/patient/appointments/page.tsx"),
+
+         route(
+      "appointments-details",
+      "./features/patient/appointments/details/layout.tsx",
+      [
+        // redirect to overview if needed
+        index("./features/patient/appointments/details/redirect.tsx"),
+
+        route(
+          "overview/:apptId",
+          "./features/patient/appointments/overview/page.tsx"
+        ),
+      ]
+    ),
+
+        
         route("profile", "./features/patient/profile/page.tsx", [
-            
-  route("overview", "./features/patient/profile/profilecontent.tsx"),
-  route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx"),
-  route("obstetric-history", "./features/patient/profile/obstrichistory.tsx")
-]),
+
+            route("overview", "./features/patient/profile/profilecontent.tsx"),
+            route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx"),
+            route("obstetric-history", "./features/patient/profile/obstrichistory.tsx")
+        ]),
 
         route("visits", "./features/patient/visits/page.tsx"),
         route("lab-records", "./features/patient/lab-records/page.tsx"),
+        route("consultation-form", "./features/patient/consultation-form/page.tsx", { id: "patient-consultation-form-redirect" }),
+        route("consultation-form/:patientId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-view" }),
+        route("consultation-form/:patientId/add", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-add" }),
+        route("consultation-form/:patientId/edit/:consultationId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-edit" }),
         //route("upload-report", "./features/patient/uploadreports/page.tsx")
-         route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
+        route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
         route("me", "./features/patient/my-profile/page.tsx"),
     ])
 ];
@@ -52,6 +72,11 @@ const adminHomeRoutes = [
 // Admin Dashboard Routes
 const adminDashboardRoutes = [
     route("dashboard", "./features/admin/dashboard/page.tsx"),
+];
+
+const adminAppConfig = [
+  route("application-config", "./features/admin/application-config/page.tsx"),
+  route("configurations", "./features/admin/configmgmt/list/page.tsx", { id: "configs-list" }),
 ];
 
 
@@ -80,7 +105,6 @@ const adminStaffManagementRoutes = [
             route("availability", "./features/admin/staffmgmt/availability/view.tsx", { id: "staff-availability" }),
             route("unavailability", "./features/admin/staffmgmt/unavailability/view.tsx", { id: "staff-unavailability" }),
             route("calendar", "./features/admin/staffmgmt/calendar/view.tsx", { id: "staff-calendar" }),
-            route("fees", "./features/admin/staffmgmt/details/doctor-fee/page.tsx", { id: "staff-fees" }),
         ]),
     ]),
 
@@ -131,6 +155,7 @@ const adminRoutes = [
         ...adminPatientRoutes,
         ...adminNotificationRoutes,
         ...adminFacilityRoutes,
+         ...adminAppConfig,
     ])
 ];
 
@@ -149,6 +174,7 @@ export default [
             route("*", "./features/site/not-found/page.tsx")
         ]),
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
-        route("pg-testing", "./features/pgtesting/page.tsx")
+        route("meeting/:meetingLink", "./features/meeting/page.tsx"),
+        route("pay-appointment/:apptId", "./features/appt/pg/page.tsx"),
     ]),
 ] satisfies RouteConfig;

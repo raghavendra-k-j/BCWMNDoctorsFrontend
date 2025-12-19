@@ -63,11 +63,11 @@ export async function uploadFacilityLogo(facilityId: string, logoFile: File | nu
 export async function getFacilityTypeOptions(): Promise<ResEither<AppError, Array<FacilityType>>> {
     const rawData = [
         {
-            value: "hospital",
+            value: "Hospital",
             label: "Hospital"
         },
         {
-            value: "clinic",
+            value: "Clinic",
             label: "Clinic"
         },
     ];

@@ -9,11 +9,11 @@ import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 
 type DoctorAvailabilityStoreParams = {
-    userId: StaffId;
+    staffId: StaffId;
 };
 
 export class DoctorAvailabilityStore {
-    userId: StaffId;
+    staffId: StaffId;
     searchQuery: string = '';
     currentPage: number = 1;
     pageSize: number = 10;
@@ -28,8 +28,8 @@ export class DoctorAvailabilityStore {
 
     private debouncedLoadList: () => void;
 
-    constructor({ userId }: DoctorAvailabilityStoreParams) {
-        this.userId = userId;
+    constructor({ staffId }: DoctorAvailabilityStoreParams) {
+        this.staffId = staffId;
         makeObservable(this, {
             searchQuery: observable,
             currentPage: observable,
@@ -89,7 +89,8 @@ export class DoctorAvailabilityStore {
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
             });
-            const res = (await queryDoctorAvailabilities(req)).getOrThrow();
+            const res = (await queryDoctorAvailabilities(Object.assign({ doctorId: String(this.staffId) }, req))).getOrThrow();
+
             runInAction(() => {
                 this.availabilityListState = DataState.data(res);
             });

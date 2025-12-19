@@ -1,3 +1,8 @@
 export function formatPhone(phoneNumber: string) {
-    return phoneNumber;
+    return `+91 ${phoneNumber}`;
+}
+
+export function formatPhoneSafe(phoneNumber: string | null | undefined) {
+    if(!phoneNumber) return;
+    return formatPhone(phoneNumber);
 }

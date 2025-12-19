@@ -115,7 +115,7 @@ function DetailPanelItem({
             <div className={cn("text-sm font-medium text-secondary", labelClassName)}>
                 {label}
             </div>
-            <div className={cn("text-base text-default wrap-break-word", valueClassName)}>
+            <div className={cn("text-base font-medium text-default wrap-break-word", valueClassName)}>
                 {value == null || value === "" ? "-" : value}
             </div>
         </div>
@@ -126,7 +126,7 @@ DetailPanelItem.displayName = "DetailPanelItem"
 
 function DetailPanelSeparator({ className }: { className?: string }) {
     return (
-        <div className={cn("h-px bg-border", className)} />
+        <div className={cn("h-px bg-border-default", className)} />
     );
 }
 

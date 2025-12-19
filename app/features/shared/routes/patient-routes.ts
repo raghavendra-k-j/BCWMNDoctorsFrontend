@@ -7,8 +7,10 @@ export const PateintDetailProfileRoute = "/admin/pateint/:patientId/profile";
 export const PateintDetailOverviewRoute = "/admin/users/:userId/overview";
 
 // export const adminUserDetailProfileRoute = "/admin/users/:userId/profile";
+export const patientHomePageRoute = "/patient/home"
 export const PatientProfileRoute="/patient/profile"
 export const PatientViewLabRoute="/patient/lab-records"
 export const PatientAppointmentsRoute="/patient/appointments"
 export const PatientVisitsRoute="/patient/visists"
 export const PatientUploadReportsRoute="/patient/upload-report/:id"
+export const PatientAppointmentDetailsRoute = "/patient/appointments-details/overview/:apptId";

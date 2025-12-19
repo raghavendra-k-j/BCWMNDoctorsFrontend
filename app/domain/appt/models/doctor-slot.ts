@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const DoctorInfoSchema = z.object({
-    doctorId: z.number().transform(n => n.toString()),
+    doctorId: z.coerce.string(),
     firstName: z.string(),
     lastName: z.string().nullable(),
     username: z.string().nullable(),
@@ -10,16 +10,15 @@ export const DoctorInfoSchema = z.object({
     profilePictureUrl: z.string().nullable(),
     showProfilePicture: z.boolean(),
     specialization: z.string().nullable(),
-    yearsOfExperience: z.preprocess((val) => (val === null ? 0 : val), z.number()),
+    yearsOfExperience: z.number().nullable(),
 });
 
 export type DoctorInfo = z.infer<typeof DoctorInfoSchema>;
 
 export const SlotInfoSchema = z.object({
-    slotId: z.number().transform(n => n.toString()),
+    slotId: z.coerce.string(),
     startsAt: z.string().transform(str => new Date(str)),
     endsAt: z.string().transform(str => new Date(str)),
-    status: z.string(),
 });
 
 export type SlotInfo = z.infer<typeof SlotInfoSchema>;

@@ -1,14 +1,18 @@
-import { AppError } from "@/core/error/app-error";
-import type { ConsultationSpecialty } from "@/domain/appt/models/consultation-specialty";
-import { getConsulationTypes } from "@/domain/appt/services/apptmgmt-service";
-import type { DoctorFeeListItem } from "@/domain/usermgmt/models/doctor-fee-list-item";
-import { listDoctorFees } from "@/domain/usermgmt/services/staffs-service";
-import { buildConsultationReasonValidator, buildConsultationSymptomsValidator } from "@/domain/validation/appointment-validations";
-import { required } from "@/core/validation/common";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import { CONSULTATION_REASON_MAX_LENGTH, CONSULTATION_SYMPTOMS_MAX_LENGTH } from "@/domain/common/const/consulation-const";
+import type { ApptType } from "@/domain/common/models/appt-type";
+import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
+import { getDoctorFeeByApptType } from "@/domain/usermgmt/services/doctor-consultation-fee-service";
+import { buildFeeAmountValidator } from "@/domain/validation/appointment-validations";
+import { buildNotNullValidator, buildStringValidatorFn } from "@/domain/validation/common-validations";
+import { ApiError } from "@/infra/api/api-error";
+import { errorToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../create/store";
 
@@ -27,92 +31,172 @@ export const useConsultationDetailsStore = () => {
 //region Store
 export class ConsultationDetailsStore {
 
-
+    //#region Properties
     parentStore: CreateApptStore;
 
-    // Initial Data
-    specialities: ConsultationSpecialty[] = [];
-    doctorFeeList: DoctorFeeListItem[] = [];
-    initDataState: DataState<undefined> = DataState.init();
+    // Fee Loading State
+    feeInfo: DoctorConsultationFee | null = null;
+    isFeeLoading: boolean = false;
+    isUsingFallbackFee: boolean = false;
+    fallbackFeeModalOpen: boolean = false;
 
     // Form Fields
     form = new FieldsController();
-    speciality!: FieldState<ConsultationSpecialty | null>;
-    feeType!: FieldState<DoctorFeeListItem | null>;
-    customFeeAmount!: FieldState<string>;
+    clinicalCategory!: FieldState<ClinicalCategory | null>;
+    apptType!: FieldState<ApptType | null>;
     reason!: FieldState<string>;
     symptoms!: FieldState<string>;
+    fee!: FieldState<string>;
+    //#endregion
 
+    //#region Constructor
     constructor({ parentStore }: { parentStore: CreateApptStore }) {
         this.parentStore = parentStore;
         makeObservable(this, {
-            initDataState: observable.ref,
+            feeInfo: observable,
+            isFeeLoading: observable,
+            isUsingFallbackFee: observable,
+            fallbackFeeModalOpen: observable,
+            setFallbackFeeModalOpen: action,
         });
 
         // Initialize form fields
-        this.speciality = this.form.field<ConsultationSpecialty | null>("speciality", null, {
-            validator: required("Consultation type is required"),
+        this.clinicalCategory = this.form.field<ClinicalCategory | null>("clinicalCategory", null, {
+            validator: buildNotNullValidator(this.t('labels.clinicalCategory')),
         });
-        this.feeType = this.form.field<DoctorFeeListItem | null>("feeType", null, {
-            validator: required("Fee category is required"),
+        this.apptType = this.form.field<ApptType | null>("apptType", null, {
+            validator: buildNotNullValidator(this.t('labels.apptType')),
         });
-        this.customFeeAmount = this.form.field<string>("customFeeAmount", "", {
-            validator: (value: string) => {
-                if (!this.feeType.value?.isCustom) return null;
-                const num = parseFloat(value);
-                if (isNaN(num)) return "Fee amount must be a valid number";
-                if (num <= 0) return "Fee amount must be greater than 0";
-                return null;
-            },
-        });
+        this.fee = this.form.field<string>("fee", '');
         this.reason = this.form.field<string>("reason", '', {
-            validator: buildConsultationReasonValidator(),
+            validator: buildStringValidatorFn({
+                label: this.t('labels.reason'),
+                required: () => true,
+                maxLength: () => CONSULTATION_REASON_MAX_LENGTH,
+            }),
         });
         this.symptoms = this.form.field<string>("symptoms", '', {
-            validator: buildConsultationSymptomsValidator({ required: false }),
+            validator: buildStringValidatorFn({
+                label: this.t('labels.symptoms'),
+                required: () => false,
+                maxLength: () => CONSULTATION_SYMPTOMS_MAX_LENGTH,
+            }),
+        });
+    }
+    //#endregion
+
+    //#region Common Getters
+    get t() {
+        return this.parentStore.t;
+    }
+
+    get selectedDoctorId(): string {
+        return this.parentStore.slotSelectionStore.selectedSlot!.doctor!.doctorId;
+    }
+
+    get apptTypes(): ApptType[] {
+        return this.parentStore.apptTypes;
+    }
+
+    get clinicalCategories(): ClinicalCategory[] {
+        return this.parentStore.clinicalCategories;
+    }
+
+    get fallbackFee(): DoctorConsultationFee {
+        return this.parentStore.fallbackFee;
+    }
+    //#endregion
+
+    //region Fee Management
+    setFallbackFeeModalOpen(open: boolean) {
+        this.fallbackFeeModalOpen = open;
+    }
+
+    updateFeeValidator(feeInfo: DoctorConsultationFee) {
+        this.fee.setValidator(buildFeeAmountValidator({
+            required: () => true,
+            min: () => feeInfo.minAmount,
+            max: () => feeInfo.maxAmount,
+        }));
+    }
+
+    resetFeeState() {
+        runInAction(() => {
+            this.feeInfo = null;
+            this.fee.set('');
+            this.fee.setValidator(buildFeeAmountValidator({ required: true }));
+            this.isFeeLoading = false;
+            this.isUsingFallbackFee = false;
         });
     }
 
-    // region Update Field Values
-    updateSpeciality(value: string): void {
-        const selected = this.specialities.find(s => s.value === value) || null;
-        this.speciality.set(selected);
+    applyFallbackFee() {
+        runInAction(() => {
+            this.feeInfo = this.fallbackFee;
+            this.fee.set(this.fallbackFee.feeAmount.toString());
+            this.updateFeeValidator(this.fallbackFee);
+            this.isFeeLoading = false;
+            this.isUsingFallbackFee = true;
+            this.fallbackFeeModalOpen = false;
+        });
     }
 
-    updateFeeType(value: string): void {
-        const selected = this.doctorFeeList.find(fee => String(fee.feeId) === value) || null;
-        this.feeType.set(selected);
+    changeDoctorFromFallbackModal() {
+        runInAction(() => {
+            this.fallbackFeeModalOpen = false;
+            this.resetFeeState();
+            this.apptType.set(null);
+        });
+        this.gotoSlotSelection();
     }
-    // endregion
 
-    //region Loading Initial Data
-    async loadInitData() {
+
+    //#region Fee Loading
+    async loadFeeInfo() {
         try {
             runInAction(() => {
-                this.initDataState = DataState.loading();
+                this.isFeeLoading = true;
             });
-            const doctorId = this.parentStore.slotSelectionStore.selectedSlot?.doctor.doctorId;
-            const specialities = (await getConsulationTypes()).getOrThrow();
-            const doctorFeeList = (await listDoctorFees(doctorId!)).getOrThrow();
-            this.specialities = specialities;
-            this.doctorFeeList = doctorFeeList;
+            const feeInfo = (await getDoctorFeeByApptType({
+                doctorId: this.selectedDoctorId,
+                apptTypeId: this.apptType.value!.apptTypeId,
+            })).getOrThrow();
             runInAction(() => {
-                this.initDataState = DataState.data(undefined);
+                this.feeInfo = feeInfo;
+                this.fee.set(feeInfo.feeAmount.toString());
+                this.updateFeeValidator(feeInfo);
             });
         }
         catch (error) {
-            const appError = AppError.fromAny(error);
+            logger.debug("loadFeeInfoForApptType: ", error);
+            const appError = toAppError(error);
+            if (error instanceof ApiError && error.statusCode === 404) {
+                runInAction(() => {
+                    this.fallbackFeeModalOpen = true;
+                });
+            }
+            else {
+                errorToast(appError.message, { description: appError.description });
+            }
+        }
+        finally {
             runInAction(() => {
-                this.initDataState = DataState.error(appError);
+                this.isFeeLoading = false;
             });
         }
     }
-    //endregion
+    //#endregion
 
+    
+    onApptTypeChange(apptType: ApptType | null) {
+        this.resetFeeState();
+        if (apptType) {
+            this.loadFeeInfo();
+        }
+    }
+    //#endregion
 
-
-
-    //region Navigation
+    //#region Navigation
     gotoReview() {
         if (!this.form.validateForm()) {
             return;

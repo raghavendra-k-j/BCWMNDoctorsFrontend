@@ -5,34 +5,46 @@ import { UserType } from "./user-type";
 export type PatientUserProps = {
     id: number;
     userType: UserType;
-    fullName: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    profilePictureUrl: string | null;
 }
 
 export class PatientUser extends CurrentUser {
-    public readonly _fullName: string;
+    public readonly name: string;
+    public readonly email: string | null;
+    public readonly phone: string | null;
+    public readonly profilePictureUrl: string | null;
 
-    constructor({ id, userType, fullName }: PatientUserProps) {
+    constructor({ id, userType, name, email, phone, profilePictureUrl }: PatientUserProps) {
         super({ id, userType });
-        this._fullName = fullName;
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+        this.profilePictureUrl = profilePictureUrl;
     }
 
     static fromJson(json: JsonObject): PatientUser {
         return new PatientUser({
             id: json.id,
             userType: UserType.fromValue(json.userType),
-            fullName: json.fullName
+            name: json.name,
+            email: json.email ?? null,
+            phone: json.phone ?? null,
+            profilePictureUrl: json.profilePictureUrl ?? null
         });
     }
 
     get fullName(): string {
-        return this._fullName;
+        return this.name;
     }
 
     get identifier(): string {
-        return this.id.toString();
+        return this.email ?? this.id.toString();
     }
 
     get profileUrl(): string | null {
-        return null;
+        return this.profilePictureUrl;
     }
 }

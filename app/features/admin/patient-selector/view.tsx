@@ -1,3 +1,4 @@
+import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatPhone } from "@/core/utils/phone-fmt";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
@@ -6,66 +7,70 @@ import { DataTable } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { AdminModalDataListFooter } from "@/features/shared/components/navigation/admin-model-list-footer";
 import { AdminPatientTableCell } from "@/features/shared/components/table-cells/patient-cell";
+import { patientManagementNamespace } from '@/i18n/namespaces';
 import { ActionDialog, ActionDialogCloseButton, ActionDialogContent, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
 import { SearchInput } from "@/ui/components/search-input";
 import { Observer } from "mobx-react-lite";
-import { useTranslation } from "react-i18next";
-import { patientManagementNamespace, commonNamespace } from '@/i18n/namespaces';
 import { useEffect, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { PatientSelectorContext, PatientSelectorStore, type PatientSelectorProps } from "./store";
-import { toAppError } from "@/core/error/app-error-factory";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 
+
+//#region PatientSelector Component
 export function PatientSelector({ onPatientSelect, onClose }: PatientSelectorProps) {
+    const { t } = useTranslation([patientManagementNamespace]);
     const storeRef = useRef<PatientSelectorStore | null>(null);
-    const { t } = useTranslation([patientManagementNamespace, commonNamespace]);
     if (!storeRef.current) {
-        storeRef.current = new PatientSelectorStore({ onPatientSelect, onClose, t });
+        storeRef.current = new PatientSelectorStore({ onPatientSelect, onClose });
     }
     const store = storeRef.current;
 
     useEffect(() => {
-        if (store.patientsListState.isInit) {
-            store.loadPatients();
-        }
-    }, []);
+        store.mount();
+        return () => {
+            store.unmount();
+        };
+    }, [store]);
 
     const columns: ColumnDef<PatientListItem>[] = useMemo(() => [
         {
             id: "name",
-            headerRenderFn: () => store.t ? store.t('name', { ns: commonNamespace }) : t('name', { ns: commonNamespace }),
+            headerRenderFn: () => t('patientList.columns.name'),
             cellRenderFn: (patient: PatientListItem) => (
                 <AdminPatientTableCell
                     patientId={patient.patientId}
                     name={patient.name}
+                    profileUrl={serverFileUrlSafe(patient.profilePictureUrl)}
                 />
             ),
             width: { kind: "flex", weight: 1, min: 240 }
         },
         {
             id: "hospitalNo",
-            headerRenderFn: () => store.t ? store.t('patients_list_column_hospital_no', { ns: patientManagementNamespace }) : t('patients_list_column_hospital_no', { ns: patientManagementNamespace }),
+            headerRenderFn: () => t('patientList.columns.hospitalNo'),
             cellRenderFn: (patient: PatientListItem) => patient.hospitalNo,
             width: { kind: "flex", weight: 1, min: 120 }
         },
         {
             id: "phone",
-            headerRenderFn: () => store.t ? store.t('phone', { ns: commonNamespace }) : t('phone', { ns: commonNamespace }),
+            headerRenderFn: () => t('patientList.columns.phone'),
             cellRenderFn: (patient: PatientListItem) => patient.phone && formatPhone(patient.phone),
             width: { kind: "flex", weight: 1, min: 140 }
         },
         {
             id: "email",
-            headerRenderFn: () => store.t ? store.t('email', { ns: commonNamespace }) : t('email', { ns: commonNamespace }),
+            headerRenderFn: () => t('patientList.columns.email'),
             cellRenderFn: (patient: PatientListItem) => patient.email,
             width: { kind: "flex", weight: 1, min: 200 }
         },
         {
             id: "dob",
-            headerRenderFn: () => store.t ? store.t('field_dob_label', { ns: patientManagementNamespace }) : t('field_dob_label', { ns: patientManagementNamespace }),
+            headerRenderFn: () => t('patientList.columns.dob'),
             cellRenderFn: (patient: PatientListItem) => patient.dob && formatDate(patient.dob),
             width: { kind: "flex", weight: 1, min: 120 }
         },
-    ], []);
+    ], [t]);
 
     return (
         <PatientSelectorContext.Provider value={storeRef.current}>
@@ -74,7 +79,7 @@ export function PatientSelector({ onPatientSelect, onClose }: PatientSelectorPro
 
                     {/* Header */}
                     <ActionDialogHeader className="gap-4">
-                        <ActionDialogTitle>{store.t ? store.t('patient_selector_title', { ns: patientManagementNamespace }) : t('patient_selector_title', { ns: patientManagementNamespace })}</ActionDialogTitle>
+                        <ActionDialogTitle>{t('patientSelector.title')}</ActionDialogTitle>
                         <div className="flex flex-row flex-1 gap-4 justify-end items-center">
 
                             {/* Search Input */}
@@ -82,7 +87,7 @@ export function PatientSelector({ onPatientSelect, onClose }: PatientSelectorPro
                                 {() => (<SearchInput
                                     value={store.searchQuery}
                                     onTextChanged={(text) => store.changeSearchQuery(text)}
-                                    placeholder={store.t ? store.t('patient_selector_search_placeholder', { ns: patientManagementNamespace }) : t('patient_selector_search_placeholder', { ns: patientManagementNamespace })}
+                                    placeholder={t('patientSelector.searchPlaceholder')}
                                     className="max-w-md"
                                 />)}
                             </Observer>
@@ -114,9 +119,7 @@ export function PatientSelector({ onPatientSelect, onClose }: PatientSelectorPro
                                     );
                                 }}
                                 emptyRenderFn={() => (
-                                    <DataTableEmpty
-                                        description={store.t ? store.t('patients_list_no_patients_found', { ns: patientManagementNamespace }) : t('patients_list_no_patients_found', { ns: patientManagementNamespace })}
-                                    />
+                                    <DataTableEmpty description={t('patientSelector.empty')} />
                                 )}
                                 onRowClick={onPatientSelect}
                             />
@@ -136,9 +139,9 @@ export function PatientSelector({ onPatientSelect, onClose }: PatientSelectorPro
                         ) : null}
                     </Observer>
 
-
                 </ActionDialogContent>
             </ActionDialog>
         </PatientSelectorContext.Provider>
     );
 }
+//#endregion

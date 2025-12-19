@@ -1,89 +1,113 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { CreateApptReq } from "@/domain/appt/models/appt-upsert-models";
 import { createAppointment } from "@/domain/appt/services/apptmgmt-service";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { adminAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
-import { replaceRouteParams } from "@/features/shared/utils/route-utils";
-import { toast } from "@/ui/components/toast";
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
+import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../create/store";
-import type { DoctorFeeListItem } from "@/domain/usermgmt/models/doctor-fee-list-item";
 
-//region Context and Hooks
-export const ReviewContext = createContext<ConfirmCreateApptStore | null>(null);
-export const useReviewStore = () => {
-    const store = useContext(ReviewContext);
+//#region Context and Hooks
+export const ConfirmCreateApptContext = createContext<ConfirmCreateApptStore | null>(null);
+export const useConfirmCreateApptStore = () => {
+    const store = useContext(ConfirmCreateApptContext);
     if (!store) {
-        throw new Error("useReviewStore must be used within a ReviewContext.Provider");
+        throw new Error("useConfirmCreateApptStore must be used within a ConfirmCreateApptContext.Provider");
     }
     return store;
 };
-//endregion
+//#endregion
 
 
-//region Store
+//#region Store
 export class ConfirmCreateApptStore {
 
+    //#region Properties
     parentStore: CreateApptStore;
     createState: DataState<void> = DataState.init();
+    //#endregion
 
+    //#region Constructor
     constructor({ parentStore }: { parentStore: CreateApptStore }) {
         this.parentStore = parentStore;
         makeObservable(this, {
             createState: observable.ref,
         });
     }
+    //#endregion
 
-    //region Create Appointment
+    //#region Common Getters
+    get t(): TFunction {
+        return this.parentStore.t;
+    }
+
+    get consultationDetailsStore() {
+        return this.parentStore.consultationDetailsStore;
+    }
+
+    get slotSelectionStore() {
+        return this.parentStore.slotSelectionStore;
+    }
+    //#endregion
+
+    //#region Build Request
     buildCreateApptReq(): CreateApptReq {
-        const consulationDetailsStore = this.parentStore.consultationDetailsStore;
-        const feeType = this.selectedFeeType;
-        const customAmountString = consulationDetailsStore.customFeeAmount.value;
-        const customFeeAmount = feeType.isCustom ? Number(customAmountString) : null;
+        const amountString = this.consultationDetailsStore.fee.value;
         const req: CreateApptReq = {
-            reason: consulationDetailsStore.reason.value,
-            symptoms: consulationDetailsStore.symptoms.value,
-            consultationType: consulationDetailsStore.speciality.value!.value,
-            patientId: this.parentStore.slotSelectionStore.selectedPatient!.patientId,
-            slotId: this.parentStore.slotSelectionStore.selectedSlot!.slot.slotId,
-            feeId: feeType.feeId,
-            customFeeAmount: customFeeAmount,
+            reason: this.consultationDetailsStore.reason.value,
+            symptoms: this.consultationDetailsStore.symptoms.value,
+            patientId: this.slotSelectionStore.selectedPatient!.patientId,
+            slotId: this.slotSelectionStore.selectedSlot!.slot.slotId,
+            consultationMode: ConsultationMode.ONLINE.value,
+            apptTypeId: this.consultationDetailsStore.apptType.value!.apptTypeId,
+            clinicalCategoryId: this.consultationDetailsStore.clinicalCategory.value!.clinicalCategoryId,
+            totalAmount: Number(amountString),
         };
         return req;
     }
+    //#endregion
 
-    async createAppointment() {
+    //#region Create Appointment
+    async createAppointment(): Promise<void> {
         try {
             runInAction(() => {
                 this.createState = DataState.loading();
             });
             const req = this.buildCreateApptReq();
             const apptDetails = (await createAppointment(req)).getOrThrow();
+            successToast(this.t('messages.apptCreateSuccess'));
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            this.parentStore.navigate(
+                buildRouteUrl(adminAppointmentDetailsRoute, { pathParams: { apptId: apptDetails.apptId } }),
+                { replace: true }
+            );
             runInAction(() => {
                 this.createState = DataState.data(undefined);
             });
-            toast.success("Appointment created successfully.");
-            this.parentStore.navigate(
-                replaceRouteParams(adminAppointmentDetailsRoute, { apptId: apptDetails.apptId }),
-                { replace: true }
-            );
         }
         catch (error) {
             logger.error("Error creating appointment:", error);
-            const appError = AppError.fromAny(error);
-            this.createState = DataState.error(appError);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.createState = DataState.error(appError);
+            });
+            errorToast(appError.message, {
+                description: appError.description,
+            });
         }
     }
-    //endregion
+    //#endregion
 
-    get selectedFeeType(): DoctorFeeListItem {
-        return this.parentStore.consultationDetailsStore.feeType.value!;
-    }
-
+    //#region Navigation
     gotoConsulationDetails(): void {
         this.parentStore.changeStepView(CreateApptStepId.CONSULTATION_DETAILS);
     }
+    //#endregion
 
 }
+//#endregion

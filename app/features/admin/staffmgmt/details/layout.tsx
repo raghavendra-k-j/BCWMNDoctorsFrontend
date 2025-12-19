@@ -1,4 +1,3 @@
-import type { StaffId } from "@/domain/common/types/staff-id";
 import { staffFullName } from "@/domain/usermgmt/models/staff-details";
 import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -7,13 +6,15 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsCalendarRoute, adminStaffDetailsFeesRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
-import { staffMgmtNamespace } from "@/i18n/namespaces";
+import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsCalendarRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
+import { globalNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { appEnv } from "@/core/config/app-env";
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
+import { findRouteTypeFromPath } from "../route-type";
 import { StaffDetailsContext, useStaffDetailsStore } from "./context";
 import { StaffDetailsStore } from "./store";
 import { staffDetailsTabRoute, useStaffIdFromPath } from "./utils";
@@ -22,10 +23,15 @@ export default function StaffDetailsLayout() {
     const staffId = useStaffIdFromPath();
     const sessionStore = useSessionStore();
     const storeRef = useRef<StaffDetailsStore | null>(null);
-    if (!storeRef.current) {
+    const location = useLocation();
+    const routeType = findRouteTypeFromPath(location.pathname);
+    const { t } = useTranslation([staffManagementNamespace, globalNamespace]);
+    if (!storeRef.current || storeRef.current.staffId !== staffId) {
         storeRef.current = new StaffDetailsStore({
-            staffId: staffId as StaffId,
+            staffId: staffId,
             sessionStore: sessionStore,
+            routeType: routeType,
+            t: t,
         });
     }
     const store = storeRef.current;
@@ -34,7 +40,7 @@ export default function StaffDetailsLayout() {
         if (store.staffDetailsState.isInit) {
             store.loadStaffDetails();
         }
-    }, []);
+    }, [store]);
 
     return (
         <StaffDetailsContext.Provider value={store}>
@@ -63,13 +69,14 @@ export default function StaffDetailsLayout() {
 
 export function Header() {
     const store = useStaffDetailsStore();
-    const { t } = useTranslation(staffMgmtNamespace);
+    const t = store.t;
     const staffDetails = store.staffDetails;
+
     return (
         <AdminTabbedPageHeaderBar>
             <AdminTitleGroup>
                 <AdminPageCrumb
-                    title={t('staff_details_layout_title')}
+                    title={t('staff_list_page_title')}
                     variant="inactive"
                     to={adminStaffsListRoute}
                     icon={Users}
@@ -87,7 +94,7 @@ export function Header() {
 
 function NavigationSection() {
     const store = useStaffDetailsStore();
-    const { t } = useTranslation(staffMgmtNamespace);
+    const t = store.t;
 
     return (
         <AdminNavTabs>
@@ -109,17 +116,13 @@ function NavigationSection() {
                         {t('staff_details_tab_unavailability')}
                     </AdminNavTabsTrigger>
 
-                    <AdminNavTabsTrigger
-                        to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
-                        {t('staff_details_tab_calendar')}
-                    </AdminNavTabsTrigger>
-
-                    {/* <AdminNavTabsTrigger
-                        to={staffDetailsTabRoute(adminStaffDetailsFeesRoute, store.staffId)}>
-                        {t('staff_details_tab_fee_details')}
-                    </AdminNavTabsTrigger> */}
+                    {appEnv.isDevelopmentMode && (
+                        <AdminNavTabsTrigger
+                            to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
+                            {t('staff_details_tab_calendar')}
+                        </AdminNavTabsTrigger>
+                    )}
                 </>)}
-
             </AdminNavTabsList>
         </AdminNavTabs>
     );

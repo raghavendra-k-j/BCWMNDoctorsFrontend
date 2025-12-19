@@ -1,4 +1,4 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
@@ -6,27 +6,26 @@ import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/co
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
+import { canDeactivateStaff, canViewStaff } from "@/features/shared/permission/staffmgmt";
 import { formatStaffUsername } from "@/features/shared/utils/staff-id-fmt";
-import { staffMgmtNamespace } from "@/i18n/namespaces";
+import { serverFileUrl } from "@/infra/api/server-file";
 import { Eye, PowerOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
-import { useTranslation } from 'react-i18next';
 import { StaffListRouteType } from "../../staffmgmt/route-type";
 import { useStaffListStore } from "./store";
-import { canViewStaff, canDeactivateStaff } from "@/features/shared/permission/staffmgmt";
-import { serverFileUrl } from "@/infra/api/server-file";
+import { staffMgmtNewNamespace } from "@/i18n/namespaces";
 
 export function StaffTableView() {
     const store = useStaffListStore();
-    const { t } = useTranslation(staffMgmtNamespace);
+    const t = store.t;
     const routeType = store.routeType;
 
     const columns = useMemo<ColumnDef<StaffListItem>[]>(() => {
         const baseColumns: ColumnDef<StaffListItem>[] = [
             {
                 id: "name",
-                headerRenderFn: () => t('staff_list_column_name'),
+                headerRenderFn: () => t('list.columns.name', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => {
                     const fullName = `${user.firstName} ${user.lastName || ''}`.trim();
                     return (
@@ -44,25 +43,25 @@ export function StaffTableView() {
             },
             {
                 id: "email",
-                headerRenderFn: () => t('staff_list_column_email'),
+                headerRenderFn: () => t('list.columns.email', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.email,
                 width: { kind: "flex", min: 240 },
             },
             {
                 id: "phone",
-                headerRenderFn: () => t('staff_list_column_phone'),
+                headerRenderFn: () => t('list.columns.phone', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.phone,
                 width: { kind: "flex", min: 160 },
             },
             {
                 id: "role",
-                headerRenderFn: () => t('staff_list_column_role'),
+                headerRenderFn: () => t('list.columns.role', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.roleName,
                 width: { kind: "flex", min: 160 },
             },
             {
                 id: "activeStatus",
-                headerRenderFn: () => t('staff_list_column_status'),
+                headerRenderFn: () => t('list.columns.status', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => (
                     <ActiveStatusBadge isActive={user.isActive} />
                 ),
@@ -75,25 +74,25 @@ export function StaffTableView() {
         const doctorColumns: ColumnDef<StaffListItem>[] = [
             {
                 id: "qualification",
-                headerRenderFn: () => t('staff_list_column_qualification'),
+                headerRenderFn: () => t('list.columns.qualification', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.qualification,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "speciality",
-                headerRenderFn: () => t('staff_list_column_speciality'),
+                headerRenderFn: () => t('list.columns.speciality', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.speciality,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "registrationNo",
-                headerRenderFn: () => t('staff_list_column_registration_no'),
+                headerRenderFn: () => t('list.columns.registration', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.registrationNo,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "experience",
-                headerRenderFn: () => t('staff_list_column_experience'),
+                headerRenderFn: () => t('list.columns.experience', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => user.yearsOfExperience ? `${user.yearsOfExperience} years` : null,
                 width: { kind: "flex", min: 100 },
             },
@@ -102,27 +101,27 @@ export function StaffTableView() {
         const commonColumns: ColumnDef<StaffListItem>[] = [
             {
                 id: "createdAt",
-                headerRenderFn: () => t('staff_list_column_created_date'),
+                headerRenderFn: () => t('list.columns.created', { ns: staffMgmtNewNamespace }),
                 cellRenderFn: (user) => formatDate(user.createdAt),
                 width: { kind: "flex", min: 130 },
             },
         ];
 
-        const actionColumns: ColumnDef<StaffListItem>[] = (canViewStaff(store.currentActor) || canDeactivateStaff(store.currentActor)) ? [
+        const actionColumns: ColumnDef<StaffListItem>[] = (canViewStaff(store.actor) || canDeactivateStaff(store.actor)) ? [
             {
                 id: "actions",
-                headerRenderFn: () => "Actions",
+                headerRenderFn: () => "",
                 cellRenderFn: (staff) => {
                     const actions = [
-                        ...(canViewStaff(store.currentActor) ? [{
+                        ...(canViewStaff(store.actor) ? [{
                             label: "View",
                             icon: Eye,
                             onClick: () => { store.navigateToStaffDetails(staff.staffId) }
                         }] : []),
-                        ...(staff.isActive && canDeactivateStaff(store.currentActor) ? [{
+                        ...(staff.isActive && canDeactivateStaff(store.actor) ? [{
                             label: "Deactivate",
                             icon: PowerOff,
-                            onClick: () => { store.openDeactivateModal({ staffItem: staff }); },
+                            onClick: () => { store.setDeactivateModalStaffMember(staff); },
                             variant: "destructive" as const
                         }] : [])
                     ];
@@ -152,25 +151,41 @@ export function StaffTableView() {
                 isLoading={() => store.staffListState.isLoading}
                 isError={() => store.staffListState.isError}
                 isLoaded={() => store.staffListState.isLoaded}
-                getError={() => store.staffListState.error as any}
+                getError={() => store.staffListState.error}
                 getData={() => store.staffList}
                 errorRenderFn={(error) => {
-                    const appError = AppError.fromAny(error);
+                    const appError = toAppError(error);
                     return (
                         <DataTableError
                             message={appError.message}
                             description={appError.description}
-                            retryOptions={{
-                                onRetry: () => store.loadUsersList()
-                            }}
+                            retryOptions={{ onRetry: () => store.loadUsersList() }}
                         />
                     );
                 }}
-                emptyRenderFn={() => (
-                    <DataTableEmpty
-                        description={routeType === StaffListRouteType.DOCTORS ? t('doctors_list_no_doctors_found') : t('staff_list_no_staff_found')}
-                    />
-                )}
+                emptyRenderFn={() => {
+                    const isDoctorPage = routeType === StaffListRouteType.DOCTORS;
+                    const hasFilters = store.hasSearchOrFilters();
+
+                    // Determine the correct key based on Page Type and Filter State
+                    let messageKey: string;
+
+                    if (hasFilters) {
+                        messageKey = isDoctorPage
+                            ? 'list.empty.doctor.match'
+                            : 'list.empty.staff.match';
+                    } else {
+                        messageKey = isDoctorPage
+                            ? 'list.empty.doctor.default'
+                            : 'list.empty.staff.default';
+                    }
+
+                    return (
+                        <DataTableEmpty
+                            description={t(messageKey, { ns: staffMgmtNewNamespace })}
+                        />
+                    );
+                }}
                 onRowClick={(item) => {
                     store.navigateToStaffDetails(item.staffId);
                 }}
@@ -181,8 +196,8 @@ export function StaffTableView() {
                         currentPage={store.currentPage}
                         pageSize={store.pageSize}
                         totalItems={store.staffQueryRes.totalElements}
-                        onPageChange={(page) => store.changePage(page)}
-                        onPageSizeChange={(size) => store.changePageSize(size)}
+                        onPageChange={(pageNumber) => store.changePage(pageNumber)}
+                        onPageSizeChange={(pageSize) => store.changePageSize(pageSize)}
                     />
                 ) : null}
             </Observer>

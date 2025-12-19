@@ -7,19 +7,19 @@ import {
   DetailPanelTitle
 } from "@/features/shared/components/card/detail-panel-card";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
+import { staffMgmtNewNamespace } from '@/i18n/namespaces';
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
-import { StaffProfilePictureView, StaffRegistrationCertificateView, StaffDigitalSignatureView } from "./media-view";
+import { StaffDigitalSignatureView, StaffProfilePictureView, StaffRegistrationCertificateView } from "./media-view";
 import {
   StaffUpsertContext,
   useStaffUpsertStore,
   type StaffUpsertStore
 } from "./store";
-import { staffManagementNamespace } from '@/i18n/namespaces';
 
 
 //region Main
@@ -41,15 +41,18 @@ export function StaffUpsertForm({ store }: { store: StaffUpsertStore }) {
 //endregion
 
 
+
 //region Basic Information
 function BasicInformationView() {
   const store = useStaffUpsertStore();
 
+
   return (
     <DetailPanelCard>
 
+
       <DetailPanelHeader>
-        <DetailPanelTitle>{store.t('upsert_section_basic_info', { ns: staffManagementNamespace })}</DetailPanelTitle>
+        <DetailPanelTitle>{store.t('upsert.sections.basic', { ns: staffMgmtNewNamespace })}</DetailPanelTitle>
       </DetailPanelHeader>
 
       <DetailPanelContent className="p-4">
@@ -64,8 +67,8 @@ function BasicInformationView() {
             <div className="grid grid-cols-12 gap-6">
               <TextFormField
                 id="input-first-name"
-                label={store.t('field_first_name_label', { ns: staffManagementNamespace })}
-                placeholder={store.t('field_first_name_placeholder', { ns: staffManagementNamespace })}
+                label={store.t('fields.firstname.label', { ns: staffMgmtNewNamespace })}
+                placeholder={store.t('fields.firstname.placeholder', { ns: staffMgmtNewNamespace })}
                 field={store.formStore.firstName}
                 required
                 className="col-span-4"
@@ -73,16 +76,16 @@ function BasicInformationView() {
 
               <TextFormField
                 id="input-last-name"
-                label={store.t('field_last_name_label', { ns: staffManagementNamespace })}
-                placeholder={store.t('field_last_name_placeholder', { ns: staffManagementNamespace })}
+                label={store.t('fields.lastname.label', { ns: staffMgmtNewNamespace })}
+                placeholder={store.t('fields.lastname.placeholder', { ns: staffMgmtNewNamespace })}
                 field={store.formStore.lastName}
                 className="col-span-4"
               />
 
               <TextFormField
                 id="input-username"
-                label={store.t('field_username_label', { ns: staffManagementNamespace })}
-                placeholder={store.t('field_username_placeholder', { ns: staffManagementNamespace })}
+                label={store.t('fields.username.label', { ns: staffMgmtNewNamespace })}
+                placeholder={store.t('fields.username.placeholder', { ns: staffMgmtNewNamespace })}
                 field={store.formStore.username}
                 required
                 className="col-span-4"
@@ -90,8 +93,8 @@ function BasicInformationView() {
 
               <SelectFormField
                 id="input-gender"
-                label={store.t('field_gender_label', { ns: staffManagementNamespace })}
-                placeholder={store.t('field_gender_placeholder', { ns: staffManagementNamespace })}
+                label={store.t('fields.gender.label', { ns: staffMgmtNewNamespace })}
+                placeholder={store.t('fields.gender.placeholder', { ns: staffMgmtNewNamespace })}
                 field={store.formStore.gender}
                 options={Gender.values}
                 optionValue={(g: Gender) => g.value}
@@ -102,8 +105,8 @@ function BasicInformationView() {
 
               <TextFormField
                 id="input-email"
-                label={store.t('field_email_label', { ns: staffManagementNamespace })}
-                placeholder={store.t('field_email_placeholder', { ns: staffManagementNamespace })}
+                label={store.t('fields.email.label', { ns: staffMgmtNewNamespace })}
+                placeholder={store.t('fields.email.placeholder', { ns: staffMgmtNewNamespace })}
                 field={store.formStore.email}
                 className="col-span-4"
                 required={true}
@@ -111,19 +114,19 @@ function BasicInformationView() {
 
               <PhoneFormField
                 id="input-phone"
-                label={store.t('field_phone_label', { ns: staffManagementNamespace })}
-                placeholder={store.t('field_phone_placeholder', { ns: staffManagementNamespace })}
+                label={store.t('fields.phone.label', { ns: staffMgmtNewNamespace })}
+                placeholder={store.t('fields.phone.placeholder', { ns: staffMgmtNewNamespace })}
                 field={store.formStore.phone}
                 className="col-span-4"
               />
 
               <SelectFormField
                 id="input-role"
-                label={store.t('field_role_label', { ns: staffManagementNamespace })}
+                label={store.t('fields.role.label', { ns: staffMgmtNewNamespace })}
                 required
                 className="col-span-4"
                 field={store.formStore.role}
-                placeholder={store.t('field_role_placeholder', { ns: staffManagementNamespace })}
+                placeholder={store.t('fields.role.placeholder', { ns: staffMgmtNewNamespace })}
                 options={store.roles}
                 optionValue={(r: StaffRoleBase) => r.roleId}
                 optionLabel={(r: StaffRoleBase) => r.name}
@@ -132,10 +135,10 @@ function BasicInformationView() {
               {!store.isUpdate && (
                 <TextFormField
                   id="input-password"
-                  placeholder={store.t('field_password_placeholder', { ns: staffManagementNamespace })}
+                  placeholder={store.t('fields.password.placeholder', { ns: staffMgmtNewNamespace })}
                   className="col-span-4"
                   required={true}
-                  label={store.t('field_password_label', { ns: staffManagementNamespace })}
+                  label={store.t('fields.password.label', { ns: staffMgmtNewNamespace })}
                   autoComplete="new-password"
                   field={store.formStore.password}
                   type="password"
@@ -147,9 +150,13 @@ function BasicInformationView() {
         </div>
       </DetailPanelContent>
 
+
     </DetailPanelCard>
   );
 }
+
+
+
 
 
 
@@ -161,47 +168,47 @@ function ProfessionalInformationView() {
   return (
     <DetailPanelCard>
       <DetailPanelHeader>
-        <DetailPanelTitle>{store.t('upsert_section_professional_info', { ns: staffManagementNamespace })}</DetailPanelTitle>
+        <DetailPanelTitle>{store.t('upsert.sections.professional', { ns: staffMgmtNewNamespace })}</DetailPanelTitle>
       </DetailPanelHeader>
 
       <DetailPanelContent className="px-6 py-6">
         <div className="grid grid-cols-12 gap-6">
           <TextFormField
             id="input-qualification"
-            label={store.t('field_qualification_label', { ns: staffManagementNamespace })}
-            placeholder={store.t('field_qualification_placeholder', { ns: staffManagementNamespace })}
+            label={store.t('fields.qualification.label', { ns: staffMgmtNewNamespace })}
+            placeholder={store.t('fields.qualification.placeholder', { ns: staffMgmtNewNamespace })}
             field={store.formStore.doctorQualification}
             className="col-span-4"
           />
 
           <TextFormField
             id="input-speciality"
-            label={store.t('field_speciality_label', { ns: staffManagementNamespace })}
-            placeholder={store.t('field_speciality_placeholder', { ns: staffManagementNamespace })}
+            label={store.t('fields.speciality.label', { ns: staffMgmtNewNamespace })}
+            placeholder={store.t('fields.speciality.placeholder', { ns: staffMgmtNewNamespace })}
             field={store.formStore.doctorSpeciality}
             className="col-span-4"
           />
 
           <TextFormField
             id="input-registration-number"
-            label={store.t('field_registration_no_label', { ns: staffManagementNamespace })}
-            placeholder={store.t('field_registration_no_placeholder', { ns: staffManagementNamespace })}
+            label={store.t('fields.registration.label', { ns: staffMgmtNewNamespace })}
+            placeholder={store.t('fields.registration.placeholder', { ns: staffMgmtNewNamespace })}
             field={store.formStore.doctorRegistrationNo}
             className="col-span-4"
           />
 
           <DateFormField
             id="input-career-start-date"
-            label={store.t('field_career_start_date_label', { ns: staffManagementNamespace })}
-            placeholder={store.t('field_career_start_date_placeholder', { ns: staffManagementNamespace })}
+            label={store.t('fields.careerstart.label', { ns: staffMgmtNewNamespace })}
+            placeholder={store.t('fields.careerstart.placeholder', { ns: staffMgmtNewNamespace })}
             field={store.formStore.doctorCareerStartDate}
             className="col-span-4"
           />
 
           <TextFormField
             id="input-experience"
-            label={store.t('field_experience_label', { ns: staffManagementNamespace })}
-            placeholder={store.t('field_experience_placeholder', { ns: staffManagementNamespace })}
+            label={store.t('fields.experience.label', { ns: staffMgmtNewNamespace })}
+            placeholder={store.t('fields.experience.placeholder', { ns: staffMgmtNewNamespace })}
             field={store.formStore.doctorYearsOfExperience}
             disabled
             className="col-span-4"

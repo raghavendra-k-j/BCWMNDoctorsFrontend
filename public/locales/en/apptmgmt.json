@@ -31,5 +31,11 @@
   "appt_status_filter_selected_count": "{{count}} Selected",
   "appt_payment_status_filter_selected_count": "{{count}} Selected",
   "appt_list_filter_by_appt_date_label": "Appointment Date",
-  "appt_list_filter_by_appt_date_heading": "Appointment Date"
+  "appt_list_filter_by_appt_date_heading": "Appointment Date",
+
+  "labels": {
+    "doctor": "Doctor",
+    "patient": "Patient",
+    "datetime": "Date & Time"
+  }
 }

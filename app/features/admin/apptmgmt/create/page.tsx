@@ -1,13 +1,17 @@
+import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
-import { commonNamespace } from "@/i18n/namespaces";
+import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
+import { DataStatus } from "@/ui/utils/data-state";
 import { Calendar, CalendarPlus, Check } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { ConsultationDetailsView } from "../consulation-details/view";
@@ -17,9 +21,11 @@ import { CreateApptContext, CreateApptStepId, CreateApptStore, useCreateApptStor
 
 
 export default function CreateAppointmentPage() {
-    const { t } = useTranslation([commonNamespace]);
+    const { t } = useTranslation([apptMgmtNamespace, baseNamespace]);
     const storeRef = useRef<CreateApptStore | null>(null);
     const navigate = useNavigate();
+    const sessionStore = useSessionStore();
+    const sessionRoleType = sessionStore.adminUser.sessionRole.type;
 
     if (!storeRef.current) {
         storeRef.current = new CreateApptStore({
@@ -29,63 +35,76 @@ export default function CreateAppointmentPage() {
     }
     const store = storeRef.current;
 
+    useEffect(() => {
+        if (store.initDataState.isInit) {
+            store.loadInitData();
+        }
+    }, [store]);
+
+
     return (
         <CreateApptContext.Provider value={store}>
-
             <AdminFixedMain>
-
-
                 {/* Header */}
                 <AdminPageHeaderBar>
-
-                    {/* Page Title */}
+                    {/* Title Group */}
                     <AdminTitleGroup>
-
                         <AdminPageCrumb
-                            title="Appointments"
+                            title={sessionRoleType.isDoctor ? t('myApptsList.pageTitle') : t('apptsList.pageTitle')}
                             variant="inactive"
                             to={adminAppointmentsListRoute}
                             icon={Calendar}
                         />
-
                         <AdminPageCrumbSeparator />
-
                         <AdminPageCrumb
-                            title="Create Appointment"
+                            title={t('create.pageTitle')}
                             variant="active"
                             icon={CalendarPlus}
                         />
-
                     </AdminTitleGroup>
-
                     {/* Stepper */}
-                    <CreateAppointmentStepper />
+                    <Observer>
+                        {() => {
+                            if (store.initDataState.isLoaded) {
+                                return <CreateAppointmentStepper />
+                            }
+                            return null;
+                        }}
+                    </Observer>
 
                 </AdminPageHeaderBar>
 
                 {/* Main Content */}
                 <AdminScrollableContainer>
-
                     <Observer>
                         {() => {
-                            switch (store.currentStepId) {
-                                case CreateApptStepId.SLOT_AND_PATIENT:
-                                    return <SlotSelectView />;
-                                case CreateApptStepId.CONSULTATION_DETAILS:
-                                    return <ConsultationDetailsView />;
-                                case CreateApptStepId.REVIEW_AND_CONFIRM:
-                                    return <ConfirmCreateApptView />;
-                                default:
-                                    const _never: never = store.currentStepId;
-                                    throw new Error(`Unknown view: ${_never}`);
+                            const state = store.initDataState;
+                            switch (state.state) {
+                                case DataStatus.INIT:
+                                case DataStatus.LOADING:
+                                    return (<AdminPageLoader />);
+                                case DataStatus.LOADED:
+                                    switch (store.currentStepId) {
+                                        case CreateApptStepId.SLOT_AND_PATIENT:
+                                            return <SlotSelectView />;
+                                        case CreateApptStepId.CONSULTATION_DETAILS:
+                                            return <ConsultationDetailsView />;
+                                        case CreateApptStepId.REVIEW_AND_CONFIRM:
+                                            return <ConfirmCreateApptView />;
+                                        default:
+                                            const _never: never = store.currentStepId;
+                                            throw new Error(`Unknown view: ${_never}`);
+                                    }
+                                case DataStatus.ERROR:
+                                    return (<AdminPageError
+                                        appError={state.error}
+                                        onRetry={() => store.loadInitData()}
+                                    />);
                             }
                         }}
                     </Observer>
-
                 </AdminScrollableContainer>
-
             </AdminFixedMain>
-
         </CreateApptContext.Provider>
     );
 }
@@ -104,8 +123,8 @@ function Step({ label, isCompleted, isCurrent, index, isLast }: StepProps) {
             <div
                 className={cn(
                     "size-6 rounded-full flex items-center justify-center text-sm font-semibold transition-colors",
-                    isCompleted && "bg-success text-white",
-                    isCurrent && "bg-primary text-white",
+                    isCompleted && "bg-success text-on-success",
+                    isCurrent && "bg-primary text-on-primary",
                     !isCompleted && !isCurrent && "bg-neutral-200 text-neutral-600"
                 )}
             >

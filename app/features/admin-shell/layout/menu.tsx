@@ -1,218 +1,219 @@
-import { useSessionStore } from "@/features/session/context";
 import { Permissions } from "@/domain/auth/models/permissions";
+import { useSessionStore } from "@/features/session/context";
 import {
+    adminAppointmentsCalendarRoute,
     adminAppointmentsListRoute,
+    adminConfigurations,
     adminDoctorListRoute,
+    adminFacilitySettings,
+    adminFacilityUnavailability,
     adminHomeRoute,
-    adminInventoryListRoute,
-    adminMyProfileRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
-    adminNotificationsEmailConfigRoute,
-    adminNotificationsEmailTemplatesRoute,
-    adminNotificationsmsConfigRoute,
-    adminNotificationSmsTemplatesRoute,
-    adminNotificationswhattsappConfigRoute,
-    adminNotificationswhattsappTemplatesRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
-    adminStaffsListRoute,
+    adminStaffsListRoute
 } from "@/features/shared/routes/admin-routes";
-import type { TFunction } from "i18next";
-import { Bell, Calendar, CalendarOff, CalendarPlus, FileText, Home, Mail, MessageCircle, Settings, Shield, Smartphone, Stethoscope, User, UserPlus, Users } from "lucide-react";
-import { useState } from "react";
-import { useTranslation } from 'react-i18next';
-import { MenuContainer, NavLinkItem, NavSection, NavSeparator, NavSubMenu } from "./menu-components";
+import { adminNamespace } from "@/i18n/namespaces";
+import {
+    Calendar,
+    CalendarOff,
+    CalendarPlus,
+    Home,
+    Settings,
+    Shield,
+    Stethoscope,
+    UserPlus,
+    Users
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import {
+    MenuContainer,
+    NavLinkItem,
+    NavSection,
+    NavSeparator
+} from "./menu-components";
 
-export function AdminMenuList() {
+
+//#region AppointmentsSection
+function AppointmentsSection() {
     const store = useSessionStore();
-    const user = store.adminUser;
-    const sessionRole = user.sessionRole;
-    const { t } = useTranslation('admin');
-
-    return <PermissionBasedMenu sessionRole={sessionRole} t={t} />;
-}
-
-
-function NotificationSettingsSubMenu({ t, sessionRole }: { t: TFunction; sessionRole: any }) {
-    const [isExpanded, setIsExpanded] = useState(false);
-
-    // Check if user has any notification-related permissions
-    const hasNotificationPermissions = sessionRole.hasPermission(Permissions.EMAIL_CONFIG_VIEW) ||
-        sessionRole.hasPermission(Permissions.SMS_CONFIG_VIEW) ||
-        sessionRole.hasPermission(Permissions.WHATSAPP_CONFIG_VIEW);
-
-    if (!hasNotificationPermissions) {
+    const sessionRole = store.adminUser.sessionRole;
+    const { t } = useTranslation(adminNamespace);
+    if (!sessionRole.hasPermission(Permissions.ONLINE_APPOINTMENTS_VIEW)) {
         return null;
     }
 
     return (
-        <NavSubMenu
-            label={t('menu_notification_settings')}
-            icon={Bell}
-            isExpanded={isExpanded}
-            onToggle={() => setIsExpanded((s) => !s)}
-        >
-            <NavLinkItem to={adminInventoryListRoute} label={t('menu_use_cases')} icon={FileText} />
-            <SMSSubMenu t={t} sessionRole={sessionRole} />
-            <EmailSubMenu t={t} sessionRole={sessionRole} />
-            <WhatsAppSubMenu t={t} sessionRole={sessionRole} />
-        </NavSubMenu>
-    );
-}
-
-function SMSSubMenu({ t, sessionRole }: { t: TFunction; sessionRole: any }) {
-    const [isExpanded, setIsExpanded] = useState(false);
-
-    // Check if user has SMS permissions
-    const hasSMSPermissions = sessionRole.hasPermission(Permissions.SMS_CONFIG_VIEW) ||
-        sessionRole.hasPermission(Permissions.SMS_TEMPLATE_VIEW);
-
-    if (!hasSMSPermissions) {
-        return null;
-    }
-
-    return (
-        <NavSubMenu
-            label={t('menu_sms')}
-            icon={Smartphone}
-            isExpanded={isExpanded}
-            onToggle={() => setIsExpanded((s) => !s)}
-        >
-            {sessionRole.hasPermission(Permissions.SMS_CONFIG_VIEW) && (
-                <NavLinkItem to={adminNotificationsmsConfigRoute} label={t('menu_sms_configuration')} icon={Smartphone} />
-            )}
-            {sessionRole.hasPermission(Permissions.SMS_TEMPLATE_VIEW) && (
-                <NavLinkItem to={adminNotificationSmsTemplatesRoute} label={t('menu_sms_templates')} icon={FileText} />
-            )}
-        </NavSubMenu>
-    );
-}
-
-function EmailSubMenu({ t, sessionRole }: { t: TFunction; sessionRole: any }) {
-    const [isExpanded, setIsExpanded] = useState(false);
-
-    // Check if user has email permissions
-    const hasEmailPermissions = sessionRole.hasPermission(Permissions.EMAIL_CONFIG_VIEW) ||
-        sessionRole.hasPermission(Permissions.EMAIL_TEMPLATE_VIEW);
-
-    if (!hasEmailPermissions) {
-        return null;
-    }
-
-    return (
-        <NavSubMenu
-            label={t('menu_email')}
-            icon={Mail}
-            isExpanded={isExpanded}
-            onToggle={() => setIsExpanded((s) => !s)}
-        >
-            {sessionRole.hasPermission(Permissions.EMAIL_CONFIG_VIEW) && (
-                <NavLinkItem to={adminNotificationsEmailConfigRoute} label={t('menu_email_configuration')} icon={Mail} />
-            )}
-            {sessionRole.hasPermission(Permissions.EMAIL_TEMPLATE_VIEW) && (
-                <NavLinkItem to={adminNotificationsEmailTemplatesRoute} label={t('menu_email_templates')} icon={FileText} />
-            )}
-        </NavSubMenu>
-    );
-}
-
-function WhatsAppSubMenu({ t, sessionRole }: { t: TFunction; sessionRole: any }) {
-    const [isExpanded, setIsExpanded] = useState(false);
-
-    // Check if user has WhatsApp permissions
-    const hasWhatsAppPermissions = sessionRole.hasPermission(Permissions.WHATSAPP_CONFIG_VIEW) ||
-        sessionRole.hasPermission(Permissions.WHATSAPP_TEMPLATE_VIEW);
-
-    if (!hasWhatsAppPermissions) {
-        return null;
-    }
-
-    return (
-        <NavSubMenu
-            label={t('menu_whatsapp')}
-            icon={MessageCircle}
-            isExpanded={isExpanded}
-            onToggle={() => setIsExpanded((s) => !s)}
-        >
-            {sessionRole.hasPermission(Permissions.WHATSAPP_CONFIG_VIEW) && (
-                <NavLinkItem to={adminNotificationswhattsappConfigRoute} label={t('menu_whatsapp_configuration')} icon={MessageCircle} />
-            )}
-            {sessionRole.hasPermission(Permissions.WHATSAPP_TEMPLATE_VIEW) && (
-                <NavLinkItem to={adminNotificationswhattsappTemplatesRoute} label={t('menu_whatsapp_templates')} icon={FileText} />
-            )}
-        </NavSubMenu>
-    );
-}
-
-function PermissionBasedMenu({ sessionRole, t }: { sessionRole: any; t: TFunction }) {
-    return (
-        <MenuContainer>
-            {/* Home Page - Always visible */}
-            <NavLinkItem to={adminHomeRoute} label={t('menu_home')} icon={Home} />
-
-            {/* Appointment Section */}
-            {sessionRole.hasPermission(Permissions.ONLINE_APPOINTMENTS_VIEW) && (
-                <>
-                    <NavSeparator />
-                    <NavSection label={t('menu_section_appointments')}>
-                        {sessionRole.hasPermission(Permissions.ONLINE_APPOINTMENTS_CREATE) && (
-                            <NavLinkItem to={adminNewAppointmentRoute} label={t('menu_new_appointment')} icon={CalendarPlus} end />
-                        )}
-                        <NavLinkItem to={adminAppointmentsListRoute} label={t('menu_all_appointments')} icon={Calendar} />
-                    </NavSection>
-                </>
-            )}
-
-            {/* Patients Section */}
-            {sessionRole.hasPermission(Permissions.PATIENT_VIEW) && (
-                <>
-                    <NavSeparator />
-                    <NavSection label={t('menu_section_patients')}>
-                        {sessionRole.hasPermission(Permissions.PATIENT_CREATE) && (
-                            <NavLinkItem to={adminNewPatientRoute} label={t('menu_new_patient')} icon={UserPlus} />
-                        )}
-                        <NavLinkItem to={adminPatientsListRoute} label={t('menu_all_patients')} icon={Users} />
-                    </NavSection>
-                </>
-            )}
-
-            {/* Staff Management Section */}
-            {true && (
-            // {sessionRole.hasPermission(Permissions.STAFF_VIEW) && (
-                <>
-                    <NavSeparator />
-                    <NavSection label={t('menu_section_staff_management')}>
-                        <NavLinkItem to={adminStaffsListRoute} label={t('menu_all_staffs')} icon={Users} />
-                        <NavLinkItem to={adminDoctorListRoute} label={t('menu_doctors')} icon={Stethoscope} />
-                        {sessionRole.hasPermission(Permissions.ROLE_VIEW) && (
-                            <NavLinkItem to={adminRolesListRoute} label={t('menu_roles')} icon={Shield} />
-                        )}
-                    </NavSection>
-                </>
-            )}
-
-            {/* Administration Section */}
-            {(sessionRole.hasPermission(Permissions.FACILITY_SETTINGS_VIEW) ||
-                sessionRole.hasPermission(Permissions.EMAIL_CONFIG_VIEW) ||
-                sessionRole.hasPermission(Permissions.SMS_CONFIG_VIEW) ||
-                sessionRole.hasPermission(Permissions.WHATSAPP_CONFIG_VIEW)) && (
-                    <>
-                        <NavSeparator />
-                        <NavSection label={t('menu_section_administration')}>
-                            {sessionRole.hasPermission(Permissions.FACILITY_SETTINGS_VIEW) && (
-                                <NavLinkItem to="/admin/facility-settings" label={t('menu_facility_settings')} icon={Settings} />
-                            )}
-                            {sessionRole.hasPermission(Permissions.FACILITY_SETTINGS_VIEW) && (
-                                <NavLinkItem to="/admin/facility-unavailability" label={t('menu_facility_unavailability')} icon={CalendarOff} />
-                            )}
-                            <NotificationSettingsSubMenu t={t} sessionRole={sessionRole} />
-                        </NavSection>
-                    </>
+        <>
+            <NavSeparator />
+            <NavSection label={t("navmenu.appointments-section-title")}>
+                {/* New Appointment */}
+                {sessionRole.hasPermission(Permissions.ONLINE_APPOINTMENTS_CREATE) && (
+                    <NavLinkItem
+                        to={adminNewAppointmentRoute}
+                        label={t("navmenu.new-appointment")}
+                        icon={CalendarPlus}
+                        end
+                    />
                 )}
 
+                {/* All Appointments */}
+                <NavLinkItem
+                    to={adminAppointmentsListRoute}
+                    label={sessionRole.type.isDoctor ? t("navmenu.my-appointments") : t("navmenu.all-appointments")}
+                    icon={Calendar}
+                />
+
+                {/* Calendar View */}
+                {sessionRole.type.isDoctor && (
+                    <NavLinkItem
+                        to={adminAppointmentsCalendarRoute}
+                        label={t("navmenu.calendar-view")}
+                        icon={Calendar}
+                    />
+                )}
+            </NavSection>
+        </>
+    );
+}
+//#endregion
+
+
+//#region PatientsSection
+function PatientsSection() {
+    const store = useSessionStore();
+    const sessionRole = store.adminUser.sessionRole;
+    const { t } = useTranslation(adminNamespace);
+
+    if (!sessionRole.hasPermission(Permissions.PATIENT_VIEW)) {
+        return null;
+    }
+
+    return (
+        <>
+            <NavSeparator />
+            <NavSection label={t("navmenu.patients-section-title")}>
+                {sessionRole.hasPermission(Permissions.PATIENT_CREATE) && (
+                    <NavLinkItem
+                        to={adminNewPatientRoute}
+                        label={t("navmenu.new-patient")}
+                        icon={UserPlus}
+                    />
+                )}
+                <NavLinkItem
+                    to={adminPatientsListRoute}
+                    label={t("navmenu.all-patients")}
+                    icon={Users}
+                />
+            </NavSection>
+        </>
+    );
+}
+//#endregion
+
+
+//#region StaffMgmtSection
+function StaffMgmtSection() {
+    const store = useSessionStore();
+    const sessionRole = store.adminUser.sessionRole;
+    const { t } = useTranslation(adminNamespace);
+
+    const canViewStaff = sessionRole.hasPermission(Permissions.STAFF_VIEW);
+    const canViewRoles = sessionRole.hasPermission(Permissions.ROLE_VIEW);
+
+    if (!canViewStaff && !canViewRoles) {
+        return null;
+    }
+
+    return (
+        <>
+            <NavSeparator />
+            <NavSection label={t("navmenu.staff-section-title")}>
+                {canViewStaff && (
+                    <NavLinkItem
+                        to={adminStaffsListRoute}
+                        label={t("navmenu.all-staffs")}
+                        icon={Users}
+                    />
+                )}
+                {canViewStaff && (
+                    <NavLinkItem
+                        to={adminDoctorListRoute}
+                        label={t("navmenu.doctors")}
+                        icon={Stethoscope}
+                    />
+                )}
+                {canViewRoles && (
+                    <NavLinkItem
+                        to={adminRolesListRoute}
+                        label={t("navmenu.roles")}
+                        icon={Shield}
+                    />
+                )}
+            </NavSection>
+        </>
+    );
+}
+//#endregion
+
+
+//#region AdministrationSection
+function AdministrationSection() {
+    const store = useSessionStore();
+    const sessionRole = store.adminUser.sessionRole;
+    const { t } = useTranslation(adminNamespace);
+
+    const canViewFacilitySettings = sessionRole.hasPermission(Permissions.FACILITY_SETTINGS_VIEW);
+    if (!canViewFacilitySettings) {
+        return null;
+    }
+
+    return (
+        <>
+            <NavSeparator />
+            <NavSection label={t("navmenu.administration-section-title")}>
+                {canViewFacilitySettings && (
+                    <NavLinkItem
+                        to={adminFacilitySettings}
+                        label={t("navmenu.facility-settings")}
+                        icon={Settings}
+                    />
+                )}
+                {canViewFacilitySettings && (
+                    <NavLinkItem
+                        to={adminFacilityUnavailability}
+                        label={t("navmenu.facility-unavailability")}
+                        icon={CalendarOff}
+                    />
+                )}
+                <NavLinkItem
+                    to={adminConfigurations}
+                    label={t("navmenu.app-config")}
+                    icon={Settings}
+                />
+            </NavSection>
+        </>
+    );
+}
+//#endregion
+
+
+//#region AdminMenuList
+export function AdminMenuList() {
+    const { t } = useTranslation(adminNamespace);
+    return (
+        <MenuContainer>
+            <NavLinkItem
+                to={adminHomeRoute}
+                label={t("navmenu.home")}
+                icon={Home}
+            />
+            <AppointmentsSection />
+            <PatientsSection />
+            <StaffMgmtSection />
+            <AdministrationSection />
         </MenuContainer>
     );
 }
-
-
+//#endregion

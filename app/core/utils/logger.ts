@@ -1,6 +1,6 @@
 import log from 'loglevel';
 
-log.setDefaultLevel('info');
+log.setDefaultLevel('debug');
 
 
 export { log as logger };

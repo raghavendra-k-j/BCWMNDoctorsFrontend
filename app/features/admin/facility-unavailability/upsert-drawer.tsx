@@ -83,7 +83,7 @@ export function FacilityUnavailabilityUpsertDrawer() {
                 >
                     <DrawerContent className="!max-w-lg">
                         <UpsertFacilityUnavailabilityView
-                            id={store.unavailabilityId}
+                            id={store. unavailabilityHolidayId}
                             onClose={() => store.closeUpsertDrawer()}
                             onSave={(id: number) => {
                                 store.closeUpsertDrawer();
@@ -135,19 +135,19 @@ function UpsertForm() {
             <div className="grid grid-cols-2 gap-4">
                 <DateField
                     label="From Date"
-                    field={store.startDate}
+                    field={store.fromDate}
                     placeholder="Select start date"
                 />
                 <DateField
                     label="To Date"
-                    field={store.endDate}
+                    field={store.toDate}
                     placeholder="Select end date"
                 />
             </div>
 
             <Observer>
                 {() => {
-                    if (!store.startDate.value || !store.endDate.value) {
+                    if (!store.fromDate.value || !store.toDate.value) {
                         return null;
                     }
                     return (<>
@@ -168,7 +168,7 @@ function UpsertForm() {
                                     label="Specific hours"
                                 />
                             </RadioGroup>
-                            {store.startDate.value && store.endDate.value && !store.isFullDate && (<div className="grid grid-cols-2 gap-4">
+                            {store.fromDate.value && store.toDate.value && !store.isFullDate && (<div className="grid grid-cols-2 gap-4">
                                 <TimeField
                                     label="From Time"
                                     field={store.startTime}
@@ -181,7 +181,7 @@ function UpsertForm() {
                         </div>
                         <TextAreaField
                             label="Additional Notes (Optional)"
-                            field={store.notes}
+                            field={store.description}
                             placeholder="Add any additional information"
                             rows={2}
                         />

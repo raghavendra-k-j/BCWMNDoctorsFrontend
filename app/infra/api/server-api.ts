@@ -1,4 +1,5 @@
 import axios, { type AxiosInstance } from 'axios';
+import https from 'https';
 
 let _serverApi: AxiosInstance | null = null;
 
@@ -12,7 +13,7 @@ export const serverApi = {
 };
 
 const PRINT_LOGS = true;
-const PRINT_STACK_TRACES = false;
+const PRINT_STACK_TRACES = true;
 
 
 export function createServerApi({ baseURL }: { baseURL: string }) {
@@ -24,6 +25,9 @@ export function createServerApi({ baseURL }: { baseURL: string }) {
         headers: {
             'Content-Type': 'application/json',
         },
+        httpsAgent: new https.Agent({
+            rejectUnauthorized: false
+        })
     });
 
     if (PRINT_LOGS) {

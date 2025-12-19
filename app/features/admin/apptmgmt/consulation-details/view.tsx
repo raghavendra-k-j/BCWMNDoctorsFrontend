@@ -1,149 +1,189 @@
-import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
-import type { DoctorFeeListItem } from "@/domain/usermgmt/models/doctor-fee-list-item";
+import type { ApptType } from "@/domain/common/models/appt-type";
+import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { baseNamespace } from "@/i18n/namespaces";
+import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Button } from "@/ui/components/button";
-import { Center } from "@/ui/components/center";
-import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field";
-import { RadioGroup, RadioGroupItem } from "@/ui/components/radio";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
+import { FlexTextareaFormField } from "@/ui/components/textarea-field/flex-textarea-form-field";
+import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { Observer } from "mobx-react-lite";
-import { useEffect } from "react";
 import { CreateApptFooter } from "../components/create-appt-components";
 import { useCreateApptStore } from "../create/store";
 import { ConsulationDetailsContext, useConsultationDetailsStore } from "./store";
+import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 
 export function ConsultationDetailsView() {
     const parentStore = useCreateApptStore();
-    return (<ConsulationDetailsContext.Provider value={parentStore.consultationDetailsStore}>
-        <ViewInner />
+    const store = parentStore.consultationDetailsStore;
+    const t = store.t;
+    return (<ConsulationDetailsContext.Provider value={store}>
+        <AdminFixedContainer>
+            <AdminScrollableContainer className="p-6">
+                <PanelCard className="p-6 space-y-6 shrink-0">
+
+                    {/* Header */}
+                    <PanelHeader>
+                        <PanelTitle>{t('consultationDetails.sectionTitle')}</PanelTitle>
+                        <PanelDescription>{t('consultationDetails.sectionDescription')}</PanelDescription>
+                    </PanelHeader>
+
+                    {/* Main Form */}
+                    <MainForm />
+
+                </PanelCard>
+            </AdminScrollableContainer>
+
+            {/* Next and Prev Buttons */}
+            <CreateApptFooter>
+                <Button variant="outline" onClick={() => store.gotoSlotSelection()}>{t('actions.back', { ns: baseNamespace })}</Button>
+                <Button onClick={() => store.gotoReview()}>{t('actions.next', { ns: baseNamespace })}</Button>
+            </CreateApptFooter>
+
+        </AdminFixedContainer>
+
+        {/* Fallback Fee Confirmation Dialog */}
+        <FallbackFeeConfirmDialog />
+
     </ConsulationDetailsContext.Provider>);
-}
-
-function ViewInner() {
-    const store = useConsultationDetailsStore();
-    useEffect(() => {
-        if (store.initDataState.isInit) {
-            store.loadInitData();
-        }
-    }, []);
-
-    return (<AdminFixedContainer>
-        <AdminScrollableContainer className="p-6">
-            <PanelCard className="p-6 space-y-6 shrink-0">
-
-                {/* Header */}
-                <PanelHeader>
-                    <PanelTitle>Consulation Details</PanelTitle>
-                    <PanelDescription>Provide consulation details for the appointment</PanelDescription>
-                </PanelHeader>
-
-                {/* Main Form */}
-                <Observer>
-                    {() => {
-                        if (store.initDataState.isLoaded) {
-                            return (<MainForm />);
-                        }
-                        else if (store.initDataState.isLoading) {
-                            return (<Center><AdminPageLoader /></Center>);
-                        }
-                        else if (store.initDataState.isError) {
-                            return (<AdminPageError
-                                appError={store.initDataState.error}
-                                onRetry={() => store.loadInitData()}
-                            />);
-                        }
-                        return null;
-                    }}
-                </Observer>
-
-            </PanelCard>
-        </AdminScrollableContainer>
-
-        {/* Next and Prev Buttons */}
-        <CreateApptFooter>
-            <Button variant="outline" onClick={() => store.gotoSlotSelection()}>Back</Button>
-            <Button onClick={() => store.gotoReview()}>Next</Button>
-        </CreateApptFooter>
-
-    </AdminFixedContainer>);
 }
 
 
 function MainForm() {
     const store = useConsultationDetailsStore();
+    const t = store.t;
     return (<div className="space-y-6">
 
-        {/* Consulation Type */}
-        <Field>
-            <FieldLabel>Consultation Type <FieldReqMark /></FieldLabel>
-            <Observer>
-                {() => {
-                    const consultationTypes = store.specialities;
-                    return (<>
-                        <RadioGroup
-                            id="consultation-type-radio-group"
-                            onValueChange={(value) => store.updateSpeciality(value)}
-                        >
-                            {consultationTypes.map((type) => (
-                                <div key={type.value} className="flex items-center space-x-2">
-                                    <RadioGroupItem value={type.value} id={'consultation-type-radio-' + type.value} />
-                                    <FieldLabel htmlFor={`consultation-type-radio-${type.value}`}>{type.label}</FieldLabel>
-                                </div>
-                            ))}
-                        </RadioGroup>
-                        {store.speciality.error && <FieldError>{store.speciality.error}</FieldError>}
-                    </>);
-                }}
-            </Observer>
-        </Field>
+        {/* Clinical Category, Appt Type and Fee */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+            {/* Clinical Category */}
+            <SelectFormField<ClinicalCategory>
+                label={t('labels.clinicalCategory')}
+                placeholder={t('fields.clinicalCategory.placeholder')}
+                field={store.clinicalCategory}
+                options={store.clinicalCategories}
+                optionValue={(option) => option.clinicalCategoryId}
+                optionLabel={(option) => option.name}
+                required
+            />
+
+            {/* Appointment Type */}
+            <SelectFormField<ApptType>
+                label={t('labels.apptType')}
+                placeholder={t('fields.apptType.placeholder')}
+                field={store.apptType}
+                options={store.apptTypes}
+                optionValue={(option) => option.apptTypeId}
+                optionLabel={(option) => option.name}
+                onValueChange={(apptType) => store.onApptTypeChange(apptType)}
+                required
+            />
+
+            <FeeInputField />
+
+        </div>
 
         {/* Reason */}
-        <TextareaFormField
-            label="Reason"
+        <FlexTextareaFormField
+            label={t('labels.reason')}
+            placeholder={t('fields.reason.placeholder')}
             id="appointment-reason-input"
             field={store.reason}
             required
-            rows={2}
+            minRows={2}
+            maxRows={5}
+            inputFormatters={[
+                sentenceTextFormatter(),
+            ]}
         />
 
         {/* Symptoms */}
-        <TextareaFormField
-            label="Symptoms"
+        <FlexTextareaFormField
+            label={t('labels.symptoms')}
+            placeholder={t('fields.symptoms.placeholder')}
             id="appointment-symptoms-input"
             field={store.symptoms}
-            rows={1}
+            minRows={1}
+            maxRows={5}
+            inputFormatters={[
+                sentenceTextFormatter(),
+            ]}
         />
-
-        <SelectFormField<DoctorFeeListItem>
-            label="Fee Category"
-            placeholder="Choose fee category"
-            field={store.feeType}
-            options={store.doctorFeeList}
-            optionValue={(option: DoctorFeeListItem) => option.feeId}
-            optionLabel={(option: DoctorFeeListItem) => `${option.feeType} - ${formatAmtWithSymbol(option.amount)}`}
-            required
-        />
-
-        <Observer>
-            {() => {
-                if (!store.feeType.value?.isCustom) {
-                    return null;
-                }
-                return (<TextFormField
-                    id="custom-fee-amount-input"
-                    label="Custom Fee Amount"
-                    placeholder="Enter custom fee amount"
-                    field={store.customFeeAmount}
-                    required
-                />);
-            }}
-        </Observer>
-
-
     </div>);
+}
+
+
+function FeeInputField() {
+    const store = useConsultationDetailsStore();
+    const t = store.t;
+    return (<Observer>
+        {() => {
+            const isFeeLoading = store.isFeeLoading;
+            const feeInfo = store.feeInfo;
+            let tooltip: string | undefined;
+            if (feeInfo) {
+                tooltip = t('consultationDetails.fee.tooltip', {
+                    amount: feeInfo.feeAmount,
+                    min: feeInfo.minAmount,
+                    max: feeInfo.maxAmount,
+                });
+            }
+            return (
+                <TextFormField
+                    id="appointment-fee-input"
+                    label={t('labels.fee')}
+                    placeholder={t('fields.fee.placeholder')}
+                    field={store.fee}
+                    disabled={!store.feeInfo}
+                    tooltip={tooltip}
+                    inputFormatters={[
+                        digitsOnlyFormatter(),
+                    ]}
+                />
+            );
+        }}
+    </Observer>);
+}
+
+
+/* 
+"consultationDetails": {
+    "sectionTitle": "Consultation Details",
+    "sectionDescription": "Provide consultation details for the appointment",
+    "fee": {
+      "loading": "Loading fee...",
+      "tooltip": "Default: ₹{{amount}}, Allowed range: ₹{{min}} - ₹{{max}}",
+    },
+    "fallbackFeeModal": {
+      "title": "Fee Not Available",
+      "description": "This doctor hasn't set a fee for this appointment type yet. You can use the standard consultation fee of ₹{{amount}} (allowed range: ₹{{min}} - ₹{{max}}) or select a different doctor.",
+      "actionUseDefault": "Use Default Fee",
+      "actionChangeDoctor": "Select Different Doctor"
+    }
+  },
+*/
+
+function FallbackFeeConfirmDialog() {
+    const store = useConsultationDetailsStore();
+    const t = store.t;
+    return (<Observer>
+        {() => (
+            <ConfirmationDialog
+                open={store.fallbackFeeModalOpen}
+                title={t('consultationDetails.fallbackFeeModal.title')}
+                description={t('consultationDetails.fallbackFeeModal.description', {
+                    amount: store.fallbackFee.feeAmount,
+                    min: store.fallbackFee.minAmount,
+                    max: store.fallbackFee.maxAmount,
+                })}
+                confirmLabel={t('consultationDetails.fallbackFeeModal.actionUseDefault')}
+                cancelLabel={t('consultationDetails.fallbackFeeModal.actionChangeDoctor')}
+                onConfirm={() => store.applyFallbackFee()}
+                onCancel={() => store.changeDoctorFromFallbackModal()}
+            />
+        )}
+    </Observer>);
 }
