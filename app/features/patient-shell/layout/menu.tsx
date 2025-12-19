@@ -9,10 +9,10 @@ import styles from "@/features/admin-shell/layout/styles.module.css";
 export function PatientMenuList() {
   return (
     <div className={clsx("flex flex-col", styles.menuList)}>
-      <NavLinkItem to="/patient/home" label="Home" icon={Home} />
+      {/* <NavLinkItem to="/patient/home" label="Home" icon={Home} /> */}
       <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
       <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
-      <NavLinkItem to="/patient/visits" label="Visits" icon={Stethoscope} />
+      {/* <NavLinkItem to="/patient/visits" label="Visits" icon={Stethoscope} /> */}
       <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
   <NavLinkItem to="/patient/consultation-form" label=" Visit History" icon={FileText} />
       <NavLinkItem to="/patient/faqs" label="FAQs" icon={HelpCircle} />

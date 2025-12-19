@@ -173,3 +173,17 @@ export async function getLabRecords(
     return ResEither.error(parseApiError(err));
   }
 }
+
+
+export async function viewLabReport(
+  reportId: number
+): Promise<Blob> {
+  const response = await api.client.get(
+    `/dev/api/patient/patientuploadedreport/viewreport/${reportId}`,
+    {
+      responseType: "blob", // ✅ VERY IMPORTANT
+    }
+  );
+
+  return response.data;
+}

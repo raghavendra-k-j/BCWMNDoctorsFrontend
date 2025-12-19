@@ -64,24 +64,39 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
     const [errors, setErrors] = useState<ReportFormErrors>({});
     const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
 
-    useEffect(() => {
-      if (isOpen && store.editingReport) {
-        const r = store.editingReport;
-        setIsEditMode(true);
-        setModalReportType(r.reportType);
-        setModalFile(null);
-        setModalDateOfTest(
-          r.dateOfTest
-            ? new Date(r.dateOfTest).toISOString().split("T")[0]
-            : ""
-        );
-        setModalFacilityName(r.facilityName);
-        setModalDescription(r.description || "");
-        setModalTestSource(r.testSource as "internal" | "external");
-      } else if (isOpen) {
-        resetModal();
-      }
-    }, [isOpen, store.editingReport]);
+    // In UploadFileModal.tsx, replace the date initialization in useEffect:
+
+useEffect(() => {
+  if (isOpen && store.editingReport) {
+    const r = store.editingReport;
+    setIsEditMode(true);
+    setModalReportType(r.reportType);
+    setModalFile(null);
+    
+    // ✅ FIX: Use local date formatting to prevent timezone shift
+    setModalDateOfTest(
+      r.dateOfTest ? formatDateForInput(r.dateOfTest) : ""
+    );
+    
+    setModalFacilityName(r.facilityName);
+    setModalDescription(r.description || "");
+    setModalTestSource(r.testSource as "internal" | "external");
+  } else if (isOpen) {
+    resetModal();
+  }
+}, [isOpen, store.editingReport]);
+
+// Add this helper function at the top of the file (outside component)
+function formatDateForInput(date: Date | string): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  
+  // Get local date components to avoid timezone shift
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  
+  return `${year}-${month}-${day}`;
+}
 
     const resetModal = () => {
       setModalReportType("");
