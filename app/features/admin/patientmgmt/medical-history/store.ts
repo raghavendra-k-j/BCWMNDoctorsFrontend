@@ -7,7 +7,8 @@ import {
   computed,
   runInAction,
   action,
-  reaction
+  reaction,
+  type IReactionDisposer
 } from "mobx";
 import { AppError } from "@/core/error/app-error";
 import { getMedicalHistory, createMedicalHistory, updateMedicalHistory } from "@/domain/usermgmt/services/medicalhistory-services";
@@ -15,7 +16,7 @@ import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { medicalHistoryNamespace } from "@/i18n/namespaces";
 import type { TFunction } from "i18next";
-import { createContext, useContext } from "react";
+
 import {
   validateRiskCheckbox,
   buildPastHistoryValidator,
@@ -25,20 +26,10 @@ import {
   buildAllergiesValidator,
   buildSurgicalHistoryValidator
 } from "@/domain/validation/medicalhistory-validation";
+import { type MedicalHistoryCreateReq } from "./model";
 
-//region Context and Hook
-export const MedicalHistoryContext = createContext<MedicalHistoryStore | null>(
-  null
-);
-export const useMedicalHistoryStore = () => {
-  const context = useContext(MedicalHistoryContext);
-  if (!context) {
-    throw new Error(
-      "useMedicalHistoryStore must be used within a MedicalHistoryContext.Provider"
-    );
-  }
-  return context;
-};
+// Context and Hook are defined in context.tsx to avoid circular dependencies and duplication
+
 
 //region Types
 export interface MedicalHistoryStoreProps {
@@ -49,6 +40,7 @@ export class MedicalHistoryStore {
   t: TFunction;
   private patientId: number | null = null;
   form = new FieldsController();
+  private disposers: IReactionDisposer[] = [];
 
   // Medical History Fields
   pastHistory!: FieldState<string>;
@@ -120,7 +112,7 @@ export class MedicalHistoryStore {
     // Initialize form fields with validators
     this.pastHistory = this.form.field<string>("pastHistory", "", {
       validator: buildPastHistoryValidator({
-        label: this.t("field_past_history_label", {
+        label: this.t("fields.pastHistory.label", {
           ns: medicalHistoryNamespace
         }),
         required: () => false
@@ -129,7 +121,7 @@ export class MedicalHistoryStore {
 
     this.personalHistory = this.form.field<string>("personalHistory", "", {
       validator: buildPersonalHistoryValidator({
-        label: this.t("field_personal_history_label", {
+        label: this.t("fields.personalHistory.label", {
           ns: medicalHistoryNamespace
         }),
         required: () => false
@@ -138,7 +130,7 @@ export class MedicalHistoryStore {
 
     this.familyHistory = this.form.field<string>("familyHistory", "", {
       validator: buildFamilyHistoryValidator({
-        label: this.t("field_family_history_label", {
+        label: this.t("fields.familyHistory.label", {
           ns: medicalHistoryNamespace
         }),
         required: () => false
@@ -147,7 +139,7 @@ export class MedicalHistoryStore {
 
     this.presentMedication = this.form.field<string>("presentMedication", "", {
       validator: buildPresentMedicationValidator({
-        label: this.t("field_present_medication_label", {
+        label: this.t("fields.presentMedication.label", {
           ns: medicalHistoryNamespace
         }),
         required: () => false
@@ -156,14 +148,14 @@ export class MedicalHistoryStore {
 
     this.allergies = this.form.field<string>("allergies", "", {
       validator: buildAllergiesValidator({
-        label: this.t("field_allergies_label", { ns: medicalHistoryNamespace }),
+        label: this.t("fields.allergies.label", { ns: medicalHistoryNamespace }),
         required: () => false
       })
     });
 
     this.surgicalHistory = this.form.field<string>("surgicalHistory", "", {
       validator: buildSurgicalHistoryValidator({
-        label: this.t("field_surgical_history_label", {
+        label: this.t("fields.surgicalHistory.label", {
           ns: medicalHistoryNamespace
         }),
         required: () => false
@@ -172,6 +164,11 @@ export class MedicalHistoryStore {
 
     // Auto-clear errors when user starts typing
     this.setupErrorClearingReactions();
+  }
+
+  dispose() {
+    this.disposers.forEach((dispose) => dispose());
+    this.disposers = [];
   }
 
   setEditing(value: boolean) {
@@ -260,60 +257,66 @@ export class MedicalHistoryStore {
    */
   private setupErrorClearingReactions() {
     // Monitor past history field
-    reaction(
-      () => this.pastHistory.value,
-      (value) => {
-        const trimmedValue = value.trim();
+    this.disposers.push(
+      reaction(
+        () => this.pastHistory.value,
+        (value) => {
+          const trimmedValue = value.trim();
 
-        // Clear error when user types
-        if (trimmedValue && this.pastHistoryRiskError) {
-          this.clearPastHistoryRiskError();
-        }
+          // Clear error when user types
+          if (trimmedValue && this.pastHistoryRiskError) {
+            this.clearPastHistoryRiskError();
+          }
 
-        // Uncheck risk flag when field becomes empty
-        if (!trimmedValue && this.pastHistoryHasRisk) {
-          this.pastHistoryHasRisk = false;
-          this.clearPastHistoryRiskError();
+          // Uncheck risk flag when field becomes empty
+          if (!trimmedValue && this.pastHistoryHasRisk) {
+            this.pastHistoryHasRisk = false;
+            this.clearPastHistoryRiskError();
+          }
         }
-      }
+      )
     );
 
     // Monitor personal history field
-    reaction(
-      () => this.personalHistory.value,
-      (value) => {
-        const trimmedValue = value.trim();
+    this.disposers.push(
+      reaction(
+        () => this.personalHistory.value,
+        (value) => {
+          const trimmedValue = value.trim();
 
-        // Clear error when user types
-        if (trimmedValue && this.personalHistoryRiskError) {
-          this.clearPersonalHistoryRiskError();
-        }
+          // Clear error when user types
+          if (trimmedValue && this.personalHistoryRiskError) {
+            this.clearPersonalHistoryRiskError();
+          }
 
-        // Uncheck risk flag when field becomes empty
-        if (!trimmedValue && this.personalHistoryHasRisk) {
-          this.personalHistoryHasRisk = false;
-          this.clearPersonalHistoryRiskError();
+          // Uncheck risk flag when field becomes empty
+          if (!trimmedValue && this.personalHistoryHasRisk) {
+            this.personalHistoryHasRisk = false;
+            this.clearPersonalHistoryRiskError();
+          }
         }
-      }
+      )
     );
 
     // Monitor family history field
-    reaction(
-      () => this.familyHistory.value,
-      (value) => {
-        const trimmedValue = value.trim();
+    this.disposers.push(
+      reaction(
+        () => this.familyHistory.value,
+        (value) => {
+          const trimmedValue = value.trim();
 
-        // Clear error when user types
-        if (trimmedValue && this.familyHistoryRiskError) {
-          this.clearFamilyHistoryRiskError();
-        }
+          // Clear error when user types
+          if (trimmedValue && this.familyHistoryRiskError) {
+            this.clearFamilyHistoryRiskError();
+          }
 
-        // Uncheck risk flag when field becomes empty
-        if (!trimmedValue && this.familyHistoryHasRisk) {
-          this.familyHistoryHasRisk = false;
-          this.clearFamilyHistoryRiskError();
+          // Uncheck risk flag when field becomes empty
+          if (!trimmedValue && this.familyHistoryHasRisk) {
+            this.familyHistoryHasRisk = false;
+            this.clearFamilyHistoryRiskError();
+          }
         }
-      }
+      )
     );
   }
 
@@ -359,7 +362,7 @@ export class MedicalHistoryStore {
    */
   setPastHistoryHasRisk(checked: boolean) {
     if (checked) {
-      const fieldLabel = this.t("field_past_history_label", {
+      const fieldLabel = this.t("fields.pastHistory.label", {
         ns: medicalHistoryNamespace
       });
       const validation = validateRiskCheckbox(
@@ -385,7 +388,7 @@ export class MedicalHistoryStore {
    */
   setPersonalHistoryHasRisk(checked: boolean) {
     if (checked) {
-      const fieldLabel = this.t("field_personal_history_label", {
+      const fieldLabel = this.t("fields.personalHistory.label", {
         ns: medicalHistoryNamespace
       });
       const validation = validateRiskCheckbox(
@@ -411,7 +414,7 @@ export class MedicalHistoryStore {
    */
   setFamilyHistoryHasRisk(checked: boolean) {
     if (checked) {
-      const fieldLabel = this.t("field_family_history_label", {
+      const fieldLabel = this.t("fields.familyHistory.label", {
         ns: medicalHistoryNamespace
       });
       const validation = validateRiskCheckbox(
@@ -435,21 +438,26 @@ export class MedicalHistoryStore {
   /**
    * Load medical history data from API
    */
+  /**
+   * Loads medical history for the specified patient.
+   * If no history exists, enables edit mode for initial entry.
+   * 
+   * @param patientId - The ID of the patient to load history for
+   */
   async medicalLoadProfile(patientId: number) {
     this.patientId = patientId;
-    logger.info("=== 🚀 Starting medicalLoadProfile ===");
-    logger.info("Patient ID:", patientId);
+    logger.debug("Starting medicalLoadProfile", { patientId });
 
     runInAction(() => {
       this.loadState = DataState.loading();
     });
 
     try {
-      logger.info("📡 Calling getMedicalHistory API for patient:", patientId);
+      logger.debug("Calling getMedicalHistory API", { patientId });
       const result = await getMedicalHistory(patientId);
 
       if (result.isError()) {
-        logger.error("❌ Error loading medical history:", result.error);
+        logger.error("Error loading medical history:", result.error);
         runInAction(() => {
           // Treat 404 as "no data yet" - show editable form
           this.hasData = false;
@@ -469,7 +477,7 @@ export class MedicalHistoryStore {
           this.isEditing = true;
           this.loadState = DataState.data(undefined);
           this.captureInitialValues();
-          logger.info("No medical history found - ready for initial entry");
+          logger.debug("No medical history found - ready for initial entry");
         } else {
           // Data exists - show read-only view with Edit button
           this.pastHistory.value = medicalHistory.pastHistory || "";
@@ -491,13 +499,13 @@ export class MedicalHistoryStore {
           this.isEditing = false;
           this.loadState = DataState.data(undefined);
           this.captureInitialValues();
-          logger.info("Medical history loaded - showing read-only view");
+          logger.debug("Medical history loaded - showing read-only view");
         }
       });
 
-      logger.info("=== ✅ medicalLoadProfile completed successfully ===");
+      logger.debug("medicalLoadProfile completed successfully");
     } catch (error) {
-      logger.error("❌ Unexpected error loading medical history:", error);
+      logger.error("Unexpected error loading medical history:", error);
       runInAction(() => {
         // On unexpected error, also treat as "no data"
         this.hasData = false;
@@ -509,23 +517,25 @@ export class MedicalHistoryStore {
   }
 
   /**
-   * Submit form to create or update medical history
+   * Submit form to create or update medical history.
+   * 
    * @param options.showSuccessToast - Whether to show success toast (default: true)
    * @param options.exitEditMode - Whether to exit edit mode after successful save (default: false)
+   * @returns Promise resolving to true if save was successful
    */
   async submitForm(options?: { showSuccessToast?: boolean; exitEditMode?: boolean }): Promise<boolean> {
     const showSuccessToast = options?.showSuccessToast ?? true;
     const exitEditMode = options?.exitEditMode ?? false;
     
     if (this.patientId === null) {
-      logger.error("❌ Patient ID is not set. Cannot submit form.");
-      toast.error(this.t("submit_error_missing_patient_id", { ns: medicalHistoryNamespace }));
+      logger.error("Patient ID is not set. Cannot submit form.");
+      toast.error(this.t("errors.missingPatientId", { ns: medicalHistoryNamespace }));
       return false;
     }
 
     // Check if form is completely empty
     if (this.isFormEmpty) {
-      toast.error(this.t("submit_error_empty_form", { 
+      toast.error(this.t("errors.emptyForm", { 
         ns: medicalHistoryNamespace,
         defaultValue: "Please fill in at least one field before saving"
       }));
@@ -533,7 +543,7 @@ export class MedicalHistoryStore {
     }
 
     if (!this.form.validateForm()) {
-      toast.error("Please fix validation errors before submitting");
+      toast.error(this.t("errors.validation", { ns: medicalHistoryNamespace }));
       return false;
     }
 
@@ -542,37 +552,37 @@ export class MedicalHistoryStore {
     });
 
     try {
-      const updateReq = {
+      const updateReq: MedicalHistoryCreateReq = {
         patientId: this.patientId,
         pastHistory: this.pastHistory.value || null,
+        pastHistoryHasRisk: this.pastHistoryHasRisk,
         personalHistory: this.personalHistory.value || null,
+        personalHistoryHasRisk: this.personalHistoryHasRisk,
         familyHistory: this.familyHistory.value || null,
+        familyHistoryHasRisk: this.familyHistoryHasRisk,
         presentMedication: this.presentMedication.value || null,
         allergies: this.allergies.value || null,
         surgicalHistory: this.surgicalHistory.value || null,
-        pastHistoryHasRisk: this.pastHistoryHasRisk,
-        personalHistoryHasRisk: this.personalHistoryHasRisk,
-        familyHistoryHasRisk: this.familyHistoryHasRisk,
       };
 
-      logger.info("💾 Submitting medical history for patient:", this.patientId);
+      logger.debug("Submitting medical history", { patientId: this.patientId });
       
       // Use CREATE endpoint if no data exists, UPDATE if data already exists
       let updateResult;
       if (!this.hasData) {
-        logger.info("📝 Creating medical history (first entry)");
+        logger.debug("Creating medical history (first entry)");
         updateResult = await createMedicalHistory(updateReq);
       } else {
-        logger.info("✏️ Updating medical history");
+        logger.debug("Updating medical history");
         updateResult = await updateMedicalHistory(this.patientId, updateReq);
       }
 
       if (updateResult.isError()) {
-        logger.error("❌ Medical history save failed:", updateResult.error);
+        logger.error("Medical history save failed:", updateResult.error);
         runInAction(() => {
           this.submitState = DataState.error(updateResult.error);
         });
-        toast.error(this.t("submit_error_message", { ns: medicalHistoryNamespace }));
+        toast.error(this.t("errors.submit", { ns: medicalHistoryNamespace }));
         return false;
       }
 
@@ -580,14 +590,14 @@ export class MedicalHistoryStore {
 
       // Guard against undefined data
       if (!updatedData) {
-        logger.error("❌ No data returned from save operation");
+        logger.error("No data returned from save operation");
         runInAction(() => {
           this.submitState = DataState.error(new AppError({
             message: "No data returned from save operation",
             description: null
           }));
         });
-        toast.error(this.t("submit_error_message", { ns: medicalHistoryNamespace }));
+        toast.error(this.t("errors.submit", { ns: medicalHistoryNamespace }));
         return false;
       }
 
@@ -621,16 +631,16 @@ export class MedicalHistoryStore {
       });
 
       if (showSuccessToast) {
-        toast.success(this.t("submit_success_message", { ns: medicalHistoryNamespace }));
+        toast.success(this.t("success.submit", { ns: medicalHistoryNamespace }));
       }
-      logger.info("=== ✅ Medical history saved successfully ===");
+      logger.debug("Medical history saved successfully");
       return true;
     } catch (error) {
-      logger.error("❌ Error saving medical history:", error);
+      logger.error("Error saving medical history:", error);
       runInAction(() => {
         this.submitState = DataState.init();
       });
-      toast.error(this.t("submit_error_message", { ns: medicalHistoryNamespace }));
+      toast.error(this.t("errors.submit", { ns: medicalHistoryNamespace }));
       return false;
     }
   }
