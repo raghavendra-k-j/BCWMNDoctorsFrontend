@@ -56,6 +56,80 @@ function PageTitleItem({
 }
 
 /* ------------------------------------------------------------------ */
+/* ------------------------ MOBILE CARD ------------------------------ */
+
+function MobileReportCard({
+  row,
+  index,
+  onEdit,
+  onDelete,
+  onOpenFile,
+}: {
+  row: any;
+  index: number;
+  onEdit: () => void;
+  onDelete: () => void;
+  onOpenFile: () => void;
+}) {
+  const fileName =
+    row.fileName || (row.files?.length > 0 ? row.files[0].name : null);
+
+  return (
+    <div className="bg-white rounded-xl border shadow-sm p-4 space-y-3">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="font-semibold text-base">
+          #{index + 1} 
+        </div>
+
+        <ActionCell
+          actions={[
+            {
+              label: "Edit",
+              icon: Edit,
+              onClick: onEdit,
+            },
+            {
+              label: "Delete",
+              icon: Trash2,
+              variant: "destructive",
+              onClick: onDelete,
+            },
+          ]}
+        />
+      </div>
+
+      {/* Details */}
+      <div className="text-sm text-gray-600 space-y-1">
+        <div>
+          <span className="font-medium">Report Type:</span>{" "}
+          {row.reportTypeLabel}
+        </div>
+        <div>
+          <span className="font-medium">Test Date:</span>{" "}
+          {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
+        </div>
+        <div>
+          <span className="font-medium">Facility:</span>{" "}
+          {row.facilityName || "-"}
+        </div>
+      </div>
+
+      {/* File */}
+      {fileName && row.id && (
+        <button
+          onClick={onOpenFile}
+          className="flex items-center gap-2 text-blue-600 hover:underline text-sm"
+        >
+          <FileText className="h-4 w-4" />
+          <span className="truncate">{fileName}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 
 const UploadFilePageInner: React.FC = observer(() => {
   const store = React.useContext(UploadFileContext)!;
@@ -108,7 +182,7 @@ const UploadFilePageInner: React.FC = observer(() => {
     };
 
     loadData();
-  }, [id]);
+  }, [id, store]);
 
   const handleOpenModal = () => {
     store.clearEditingReport();
@@ -142,28 +216,9 @@ const UploadFilePageInner: React.FC = observer(() => {
     }
   };
 
-  const renderFileLink = (row: typeof store.rows[0]) => {
-    const fileName =
-      row.fileName || (row.files.length > 0 ? row.files[0].name : null);
-
-    if (!fileName || !row.id) return null;
-
-    return (
-      <a
-        onClick={(e) => {
-          e.preventDefault();
-          openReport(row.id);
-        }}
-        className="flex items-center gap-2 text-blue-600 hover:underline cursor-pointer"
-      >
-        <FileText className="h-4 w-4" />
-        <span className="truncate max-w-[200px]">{fileName}</span>
-      </a>
-    );
-  };
-
   return (
     <div className="flex flex-col w-full h-full bg-gray-50">
+      {/* Breadcrumb */}
       <div className="bg-surface border-b border-default">
         <div className="hidden sm:flex items-center px-6 py-3 gap-2">
           <AdminPageCrumb
@@ -176,6 +231,7 @@ const UploadFilePageInner: React.FC = observer(() => {
         </div>
       </div>
 
+      {/* Content */}
       <div className="flex-1 overflow-auto p-3 md:p-6">
         <Card className="p-3 md:p-4">
           <div className="flex justify-between mb-4">
@@ -191,42 +247,70 @@ const UploadFilePageInner: React.FC = observer(() => {
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
           ) : (
-            <table className="w-full border border-gray-200">
-              <tbody className="divide-y divide-gray-200">
+            <>
+              {/* ================= DESKTOP TABLE ================= */}
+              <div className="hidden sm:block">
+                <table className="w-full border border-gray-200">
+                  <tbody className="divide-y divide-gray-200">
+                    {store.rows.map((row, i) => (
+                      <tr key={row.id}>
+                        <td className="p-2">{i + 1}</td>
+                        <td className="p-2">{row.reportTypeLabel}</td>
+                        <td className="p-2">
+                          {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
+                        </td>
+                        <td className="p-2">{row.facilityName || "-"}</td>
+                        <td className="p-2">
+                          <button
+                            onClick={() => openReport(row.id)}
+                            className="flex items-center gap-2 text-blue-600 hover:underline"
+                          >
+                            <FileText className="h-4 w-4" />
+                            {row.fileName}
+                          </button>
+                        </td>
+                        <td className="p-2">
+                          <ActionCell
+                            actions={[
+                              {
+                                label: "Edit",
+                                icon: Edit,
+                                onClick: () => handleEditReport(row),
+                              },
+                              {
+                                label: "Delete",
+                                icon: Trash2,
+                                variant: "destructive",
+                                onClick: () => handleDeleteReport(row.id),
+                              },
+                            ]}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* ================= MOBILE VIEW ================= */}
+              <div className="block sm:hidden space-y-3">
                 {store.rows.map((row, i) => (
-                  <tr key={row.id}>
-                    <td className="p-2">{i + 1}</td>
-                    <td className="p-2">{row.reportTypeLabel}</td>
-                    <td className="p-2">
-                      {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
-                    </td>
-                    <td className="p-2">{row.facilityName || "-"}</td>
-                    <td className="p-2">{renderFileLink(row)}</td>
-                    <td className="p-2">
-                      <ActionCell
-                        actions={[
-                          {
-                            label: "Edit",
-                            icon: Edit,
-                            onClick: () => handleEditReport(row),
-                          },
-                          {
-                            label: "Delete",
-                            icon: Trash2,
-                            variant: "destructive",
-                            onClick: () => handleDeleteReport(row.id),
-                          },
-                        ]}
-                      />
-                    </td>
-                  </tr>
+                  <MobileReportCard
+                    key={row.id}
+                    row={row}
+                    index={i}
+                    onEdit={() => handleEditReport(row)}
+                    onDelete={() => handleDeleteReport(row.id)}
+                    onOpenFile={() => openReport(row.id)}
+                  />
                 ))}
-              </tbody>
-            </table>
+              </div>
+            </>
           )}
         </Card>
       </div>
 
+      {/* Modals */}
       <UploadFileModal
         isOpen={isModalOpen}
         onOpenChange={setIsModalOpen}
