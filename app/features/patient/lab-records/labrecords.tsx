@@ -289,18 +289,16 @@ export function LabRecordsTable() {
             {() =>
               store.labRecordsListState.isLoaded ? (
                 <DataTableFooterMobile
-                  currentPage={store.currentPage + 1}
-                  pageSize={store.pageSize}
-                  totalItems={
-                    store.labRecordsListStateValue.totalElements
-                  }
-                  onPageChange={(page) =>
-                    store.changePageNumber(page)
-                  }
-                  onPageSizeChange={(size) =>
-                    store.changePageSize(size)
-                  }
-                />
+  currentPage={store.currentPage + 1} // UI is 1-based
+  pageSize={store.pageSize}
+  totalItems={store.labRecordsListStateValue.totalElements}
+  onPageChange={(page) => store.changePageNumber(page - 1)} // 🔥 convert to 0-based
+  onPageSizeChange={(size) => {
+    store.changePageSize(size);
+    store.changePageNumber(0); // 🔥 reset to first page
+  }}
+/>
+
               ) : null
             }
           </Observer>
