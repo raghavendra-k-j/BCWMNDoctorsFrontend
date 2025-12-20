@@ -73,7 +73,7 @@ export function AppointmentsTable() {
   const actions = [];
 
   // Allow upload report ONLY for confirmed appointments
-  if (appt.status.isDraft|| appt.status.isConfirmed) {
+  if (appt.status.isTentative|| appt.status.isConfirmed) {
     actions.push({
       label: t("upload_report_action", { ns: patientNamespace }),
       onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
@@ -204,7 +204,7 @@ export function AppointmentsTable() {
                           {/* Action Menu */}
                           <ActionCell
   actions={[
-    ...(appt.status.isDraft || appt.status.isConfirmed
+    ...(appt.status.isTenative || appt.status.isConfirmed
       ? [
           {
             label: t("upload_report_action", { ns: patientNamespace }),

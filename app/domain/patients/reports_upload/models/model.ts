@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/* ======================================================
-   API Response from GET endpoint
+/* ====================================================== 
+   API Response from GET endpoint 
 ====================================================== */
 export const PatientUploadedReportResponseSchema = z.object({
   createdAt: z.string().transform((val) => new Date(val)),
@@ -20,10 +20,8 @@ export const PatientUploadedReportResponseSchema = z.object({
   doctorId: z.number().nullable(),
   visitType: z.string().nullable(),
   reportType: z.string().nullable(),
-
-  reportName: z.string().nullable(), // ✅ ADDED
+  reportName: z.string().nullable(),
   reportUrl: z.string().nullable(),
-
   reportDoneAt: z.string()
     .nullable()
     .transform((val) => (val ? new Date(val) : null)),
@@ -34,6 +32,7 @@ export const PatientUploadedReportResponseSchema = z.object({
     .transform((val) => (val ? new Date(val) : null)),
   description: z.string().nullable(),
   doctorComments: z.string().nullable(),
+  reportOriginalName: z.string().nullable(), // ✅ ADDED
   tableName: z.string(),
 });
 
@@ -45,27 +44,27 @@ export type PatientUploadedReportResponse = z.infer<
   typeof PatientUploadedReportResponseSchema
 >;
 
-/* ======================================================
-   File Upload Response
+/* ====================================================== 
+   File Upload Response 
 ====================================================== */
 export const FileUploadResponseSchema = z.object({
   fileName: z.string(),
   filePath: z.string(),
   url: z.string(),
 });
+
 export type FileUploadResponse = z.infer<typeof FileUploadResponseSchema>;
 
-/* ======================================================
-   CREATE DTO
+/* ====================================================== 
+   CREATE DTO 
 ====================================================== */
 export const PatientUploadedReportDTOSchema = z.object({
   appointmentId: z.string(),
   visitType: z.string().optional(),
   reportType: z.string().optional().nullable(),
-
-  reportName: z.string().optional().nullable(), // ✅ ADDED
+  reportName: z.string().optional().nullable(),
   reportUrl: z.string().optional().nullable(),
-
+  reportOriginalName: z.string().optional().nullable(), // ✅ ADDED
   reportDoneAt: z.string().optional().nullable(),
   reportDoneLocation: z.string(),
   reportDoneFacilityName: z.string(),
@@ -79,8 +78,8 @@ export type PatientUploadedReportDTO = z.infer<
   typeof PatientUploadedReportDTOSchema
 >;
 
-/* ======================================================
-   UPDATE DTO
+/* ====================================================== 
+   UPDATE DTO 
 ====================================================== */
 export const PatientUploadedReportUpdateDTOSchema = z.object({
   patientUploadedReportId: z.number(),
@@ -91,10 +90,9 @@ export const PatientUploadedReportUpdateDTOSchema = z.object({
   doctorId: z.number().nullish(),
   visitType: z.string().nullable(),
   reportType: z.string().nullable(),
-
-  reportName: z.string().nullish(), // ✅ ADDED
+  reportName: z.string().nullish(),
   reportUrl: z.string().nullable(),
-
+  reportOriginalName: z.string().nullish(), // ✅ ADDED
   reportDoneAt: z.string().nullable(),
   reportDoneLocation: z.string(),
   reportDoneFacilityName: z.string(),
@@ -106,12 +104,13 @@ export type PatientUploadedReportUpdateDTO = z.infer<
   typeof PatientUploadedReportUpdateDTOSchema
 >;
 
-/* ======================================================
-   Report Upload Response
+/* ====================================================== 
+   Report Upload Response 
 ====================================================== */
 export const ReportUploadResponseSchema = z.object({
   status: z.enum(["success", "error"]),
   message: z.string(),
   totalReports: z.number().optional(),
 });
+
 export type ReportUploadResponse = z.infer<typeof ReportUploadResponseSchema>;

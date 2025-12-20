@@ -246,7 +246,20 @@ const UploadFilePageInner: React.FC = observer(() => {
             <div className="flex justify-center py-10">
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
-          ) : (
+          ) : store.rows.length === 0 ? (
+            <div className="flex flex-col items-center py-12 px-4">
+              <div className="w-16 h-16 mb-4 rounded-full bg-gray-100 flex items-center justify-center">
+                <FileText className="h-8 w-8 text-gray-400" />
+              </div>
+              <h4 className="text-lg font-medium text-gray-900 mb-2">No reports uploaded</h4>
+              <p className="text-sm text-gray-500 text-center mb-6">
+                Upload medical reports, test results, or scans for this appointment
+              </p>
+              <Button onClick={handleOpenModal} className="flex items-center gap-2">
+                <Plus className="h-4 w-4" /> Add Your First Report
+              </Button>
+            </div>
+          ) :(
             <>
               {/* ================= DESKTOP TABLE ================= */}
               <div className="hidden sm:block">
