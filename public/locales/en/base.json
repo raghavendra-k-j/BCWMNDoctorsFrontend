@@ -38,5 +38,8 @@
         "allStatus": "All Status",
         "active": "Active",
         "inactive": "Inactive"
+    },
+    "validation": {
+        "failed": "Some fields have errors. Please review, correct and submit."
     }
 }

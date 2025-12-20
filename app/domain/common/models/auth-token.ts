@@ -15,5 +15,4 @@ export class AuthToken {
             accessToken: json.accessToken,
         });
     }
-
 }

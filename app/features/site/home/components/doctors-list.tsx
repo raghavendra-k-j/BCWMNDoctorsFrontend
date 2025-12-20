@@ -66,14 +66,14 @@ export function DoctorsList() {
       <div className="container mx-auto px-4">
         <SectionHeader
           badgeIcon={UserRound}
-          badgeText={t('doctors_badge_text')}
+          badgeText={t('doctors.badge')}
           badgeBgGradient="from-emerald-100 to-teal-100"
           badgeTextColor="text-emerald-800"
           badgeBorderColor="border-emerald-200"
           badgeIconColor="text-emerald-600"
-          title={t('doctors_title')}
+          title={t('doctors.title')}
           titleGradient="from-slate-800 via-emerald-800 to-teal-800"
-          subtitle={t('doctors_subtitle')}
+          subtitle={t('doctors.subtitle')}
         />
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 max-w-7xl mx-auto">

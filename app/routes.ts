@@ -12,10 +12,8 @@ const siteRoutes = [
 const authRoutes = [
     route("admin-login", "./features/auth/staff-login/page.tsx"),
     route("patient-login", "./features/auth/patient-login/page.tsx"),
+    route("account-setup", "./features/auth/account-setup/page.tsx"),
     route("forgot-password", "./features/auth/forgot-password/page.tsx"),
-    route("reset-password", "./features/auth/reset-password/page.tsx"),
-    route("email-sent", "./features/auth/email-sent/page.tsx"),
-    route("change-Password", "./features/auth/change-password/page.tsx")
 ];
 
 

@@ -43,30 +43,30 @@ export function CookieConsent() {
                             </div>
                             <div className="flex-1 min-w-0">
                                 <h3 className="text-xs sm:text-sm font-semibold text-strong mb-1 sm:mb-1.5">
-                                    {t('cookie_consent_title')}
+                                    {t('cookie.title')}
                                 </h3>
                                 <p className="text-xs text-secondary leading-relaxed">
-                                    {t('cookie_consent_description')}
+                                    {t('cookie.description')}
                                 </p>
 
                                 {showDetails && (
                                     <div className="mt-3 pt-3 border-t border-primary-100">
                                         <p className="text-xs text-secondary leading-relaxed mb-2">
-                                            {t('cookie_consent_footer_text')}
+                                            {t('cookie.footer')}
                                         </p>
                                         <div className="flex flex-wrap gap-2 text-xs">
                                             <Link
                                                 to={facilityConfig.legalLinks.privacyPolicy}
                                                 className="text-primary hover:text-primary-700 underline font-medium"
                                             >
-                                                {t('cookie_consent_privacy_link')}
+                                                {t('cookie.privacy.link')}
                                             </Link>
                                             <span className="text-neutral-300">•</span>
                                             <Link
                                                 to={facilityConfig.legalLinks.termsOfService}
                                                 className="text-primary hover:text-primary-700 underline font-medium"
                                             >
-                                                {t('cookie_consent_terms_link')}
+                                                {t('cookie.terms.link')}
                                             </Link>
                                         </div>
                                     </div>
@@ -81,7 +81,7 @@ export function CookieConsent() {
                                 onClick={() => setShowDetails(!showDetails)}
                                 className="text-xs whitespace-nowrap flex-1 sm:flex-initial"
                             >
-                                {showDetails ? 'Less' : 'More'}
+                                {showDetails ? t('cookie.actions.less') : t('cookie.actions.more')}
                             </Button>
                             <Button
                                 variant="default"
@@ -89,7 +89,7 @@ export function CookieConsent() {
                                 onClick={handleAcknowledge}
                                 className="whitespace-nowrap flex-1 sm:flex-initial"
                             >
-                                {t('cookie_consent_acknowledge')}
+                                {t('cookie.actions.acknowledge')}
                             </Button>
                         </div>
                     </div>

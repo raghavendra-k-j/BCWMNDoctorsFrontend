@@ -1,14 +1,17 @@
 import { clearSavedAuthDetails } from "@/domain/auth/services/auth-service";
 import type { AuthToken } from "@/domain/common/models/auth-token";
+import { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
-import { PatientUser } from "@/domain/common/models/patient-user";
 import { addAuthInterceptor } from "@/infra/api/api";
 import { action, makeObservable, observable } from "mobx";
 
 export class SessionStore {
     _currentUser: CurrentUser | null = null;
     _authToken: AuthToken | null = null;
+
+    private _authInterceptorCleanup: (() => void) | null = null;
+    private _isMounted = false;
 
     constructor() {
         makeObservable(this, {
@@ -17,21 +20,55 @@ export class SessionStore {
             updateSession: action,
             logout: action,
         });
-        this.setUpAuthInterceptor();
     }
 
-    private setUpAuthInterceptor() {
-        addAuthInterceptor({
-            getAuthToken: () => this._authToken,
-        });
+    /**
+     * Mount the store - set up side effects
+     * Should be called once when SessionProvider mounts
+     */
+    mount(): void {
+        if (this._isMounted) {
+            console.warn("SessionStore is already mounted");
+            return;
+        }
+
+        // Set up auth interceptor
+        try {
+            this._authInterceptorCleanup = addAuthInterceptor({
+                getAuthToken: () => this._authToken
+            });
+            this._isMounted = true;
+        } catch (error) {
+            console.error("Failed to mount SessionStore:", error);
+            throw error;
+        }
+    }
+
+    /**
+     * Unmount the store - clean up side effects
+     * Should be called when SessionProvider unmounts
+     */
+    unmount(): void {
+        if (!this._isMounted) {
+            return;
+        }
+
+        // Clean up auth interceptor
+        this._authInterceptorCleanup?.();
+        this._authInterceptorCleanup = null;
+
+        this._isMounted = false;
     }
 
     get currentUser(): CurrentUser {
-        return this._currentUser!;
+        if (!this._currentUser) {
+            throw new Error("No user is currently logged in");
+        }
+        return this._currentUser;
     }
 
-    get patientUser(): PatientUser {
-        return this.currentUser as PatientUser;
+    get patientUser(): CurrentPatientUser {
+        return this.currentUser as CurrentPatientUser;
     }
 
     get adminUser(): CurrentStaffUser {
@@ -46,24 +83,32 @@ export class SessionStore {
         return this.isLoggedIn && this.currentUser.isStaff;
     }
 
-
     get isPatientLoggedIn(): boolean {
         return this.isLoggedIn && this.currentUser.isPatient;
     }
 
-    get authToken(): AuthToken {
-        return this._authToken!;
+    get authToken(): AuthToken | null {
+        return this._authToken;
     }
 
-    updateSession({ currentUser, authToken }: { currentUser?: CurrentUser | null; authToken?: AuthToken | null }) {
-        if (currentUser !== undefined) this._currentUser = currentUser;
-        if (authToken !== undefined) this._authToken = authToken;
+    updateSession({
+        currentUser,
+        authToken
+    }: {
+        currentUser?: CurrentUser | null;
+        authToken?: AuthToken | null
+    }): void {
+        if (currentUser !== undefined) {
+            this._currentUser = currentUser;
+        }
+        if (authToken !== undefined) {
+            this._authToken = authToken;
+        }
     }
 
-    logout() {
+    logout(): void {
         this._currentUser = null;
         this._authToken = null;
         clearSavedAuthDetails();
     }
-
 }

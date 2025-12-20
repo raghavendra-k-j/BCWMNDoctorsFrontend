@@ -27,14 +27,14 @@ export function ServicesGrid() {
       <div className="container mx-auto px-4">
         <SectionHeader
           badgeIcon={Stethoscope}
-          badgeText={t('services_badge_text')}
+          badgeText={t('services.badge')}
           badgeBgGradient="from-indigo-100 to-purple-100"
           badgeTextColor="text-indigo-800"
           badgeBorderColor="border-indigo-200"
           badgeIconColor="text-indigo-600"
-          title={t('services_title')}
+          title={t('services.title')}
           titleGradient="from-slate-800 via-indigo-800 to-purple-800"
-          subtitle={t('services_subtitle')}
+          subtitle={t('services.subtitle')}
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">

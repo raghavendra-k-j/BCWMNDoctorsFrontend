@@ -10,6 +10,7 @@ export const apptMgmtOldNamespace = "apptmgmt";
 export const adminAuthNamespace = "admin-auth";
 export const patientAuthNamespace = "patient-auth";
 export const authCommonsNamespace = "auth-commons";
+export const authNamespace = "auth";
 export const patientManagementNamespace = "patient-mgmt";
 export const facilityMgmtNamespace = "facility-mgmt";
 export const pregnancyNamespace = "pregnancy";

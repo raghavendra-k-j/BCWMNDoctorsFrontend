@@ -4,15 +4,18 @@ import { UserType } from "./user-type";
 export type CurrentUserProps = {
     id: number;
     userType: UserType;
+    isSetupCompleted: boolean;
 }
 
 export abstract class CurrentUser {
     public readonly id: number;
     public readonly userType: UserType;
+    public readonly isSetupCompleted: boolean;
 
-    constructor({ id, userType }: CurrentUserProps) {
+    constructor({ id, userType, isSetupCompleted }: CurrentUserProps) {
         this.id = id;
         this.userType = userType;
+        this.isSetupCompleted = isSetupCompleted;
     }
 
     abstract get fullName(): string;

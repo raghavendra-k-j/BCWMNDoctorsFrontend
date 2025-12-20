@@ -1,6 +1,5 @@
 import { getContactInfo, getDoctors, getHomePageMeta, getServices, getTestimonials } from "@/domain/site/services/site-service";
 import React from "react";
-import { SiteFooter } from "../shared/components/site-footer";
 import type { Route } from "./+types/page";
 import { DoctorsList } from "./components/doctors-list";
 import { HeroView } from "./components/hero-view";
@@ -49,7 +48,7 @@ function PageInner() {
   return (<>
     <title>{store.homePageMeta.pageTitle}</title>
     <meta name="description" content={store.homePageMeta.homePageDescription} />
-    <div className="h-full overflow-y-auto" style={{ scrollBehavior: 'smooth' }} data-scrollable="true">
+    <div>
       <HeroView />
       <ServicesGrid />
       <DoctorsList />

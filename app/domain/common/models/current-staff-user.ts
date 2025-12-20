@@ -10,6 +10,9 @@ type CurrentStaffUserProps = CurrentUserProps & {
     lastName: string;
     profilePictureUrl: string | null;
     sessionRole: StaffSessionRole;
+    isPhoneVerified: boolean;
+    isEmailVerified: boolean;
+    isSetupCompleted: boolean;
 }
 
 export class CurrentStaffUser extends CurrentUser {
@@ -19,15 +22,19 @@ export class CurrentStaffUser extends CurrentUser {
     public readonly lastName: string;
     public readonly profilePictureUrl: string | null = null;
     public readonly sessionRole: StaffSessionRole;
-    
+    public readonly isPhoneVerified: boolean;
+    public readonly isEmailVerified: boolean;
 
-    constructor({ id, userType, email, firstName, lastName, profilePictureUrl, sessionRole }: CurrentStaffUserProps) {
-        super({ id, userType });
+
+    constructor({ id, userType, email, firstName, lastName, profilePictureUrl, sessionRole, isPhoneVerified, isEmailVerified, isSetupCompleted }: CurrentStaffUserProps) {
+        super({ id, userType, isSetupCompleted });
         this.email = email;
         this.firstName = firstName;
         this.lastName = lastName;
         this.profilePictureUrl = profilePictureUrl;
         this.sessionRole = sessionRole;
+        this.isPhoneVerified = isPhoneVerified;
+        this.isEmailVerified = isEmailVerified;
     }
 
     static fromJson(json: JsonObject): CurrentStaffUser {
@@ -38,7 +45,10 @@ export class CurrentStaffUser extends CurrentUser {
             firstName: json.firstName,
             lastName: json.lastName,
             profilePictureUrl: json.profilePictureUrl,
-            sessionRole: StaffSessionRole.fromJson(json.sessionRole)
+            sessionRole: StaffSessionRole.fromJson(json.sessionRole),
+            isPhoneVerified: json.isPhoneVerified ?? false,
+            isEmailVerified: json.isEmailVerified ?? false,
+            isSetupCompleted: json.isSetupCompleted ?? false
         });
     }
 

@@ -1,18 +1,19 @@
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
-import { AUTH_COOKIE_EXPIRY_SECONDS, KEY_ACCESS_TOKEN, KEY_TOKEN_TYPE } from "@/domain/common/const/auth-const";
+import { AUTH_COOKIE_EXPIRY_SECONDS, KEY_ACCESS_TOKEN, KEY_TOKEN_TYPE, KEY_USER_TYPE } from "@/domain/common/const/auth-const";
 import { AuthToken } from "@/domain/common/models/auth-token";
 import { CurrentUser } from "@/domain/common/models/current-user";
 import { LoginRes } from "@/domain/common/models/login-res";
+import { SavedAuthToken } from "@/domain/common/models/saved-auth-token";
 import { UserType } from "@/domain/common/models/user-type";
-import { buildJsonFromCurrentUser, parseCurrentUser, parseLoginRes } from "@/domain/common/utils/current-user-helper";
-import { patientLoginEndpoint, patientLogoutEndpoint, patientMeEndpoint, staffLoginEndpoint, staffLogoutEndpoint, staffMeEndpoint } from "@/features/shared/endpoints/common";
+import { parseCurrentUser, parseLoginRes } from "@/domain/common/utils/current-user-helper";
+import { completeAccountSetupEndpoint, getAccountSetupDataEndpoint, patientLoginEndpoint, patientLogoutEndpoint, patientMeEndpoint, staffLoginEndpoint, staffLogoutEndpoint, staffMeEndpoint } from "@/features/shared/endpoints/common";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import Cookies from "js-cookie";
+import { AccountSetupDataSchema, type AccountSetupData, type AccountSetupReq } from "../models/account-setup-models";
 import type { LoginReq } from "../models/login-models";
-
 
 // Handles login for both staff and patient
 export async function login({ userType, req }: { userType: UserType; req: LoginReq }): Promise<ResEither<AppError, LoginRes>> {
@@ -72,7 +73,7 @@ export async function me({ userType }: { userType: UserType }): Promise<ResEithe
             throw new Error(`Unsupported user type: ${userType}`);
         }
         const response = await api.client.get(endpoint);
-        const currentUser = parseCurrentUser(response.data.user);
+        const currentUser = parseCurrentUser(response.data);
         return ResEither.data(currentUser);
     } catch (error) {
         logger.error("Me error:", error);
@@ -82,8 +83,8 @@ export async function me({ userType }: { userType: UserType }): Promise<ResEithe
 }
 
 
-// Saves the auth token and current user to cookies and local storage
-export async function saveAuthDetails({ authToken, currentUser, rememberMe }: { authToken: AuthToken; currentUser: CurrentUser; rememberMe: boolean }): Promise<void> {
+// Saves the auth token and user type to cookies
+export async function saveAuthDetails({ authToken, userType, rememberMe }: { authToken: AuthToken; userType: UserType; rememberMe: boolean }): Promise<void> {
     const options: Cookies.CookieAttributes = { path: '/' };
     if (rememberMe) {
         // Set the cookie to expire in AUTH_COOKIE_EXPIRY_SECONDS or cookie expires when browser is closed
@@ -91,24 +92,31 @@ export async function saveAuthDetails({ authToken, currentUser, rememberMe }: { 
     }
     Cookies.set(KEY_ACCESS_TOKEN, authToken.accessToken, options);
     Cookies.set(KEY_TOKEN_TYPE, authToken.type, options);
-    localStorage.setItem("auth/user", JSON.stringify(buildJsonFromCurrentUser(currentUser)));
+    Cookies.set(KEY_USER_TYPE, userType.value, options);
 }
 
-// Gets the auth token from cookies
-export async function getAuthToken(): Promise<AuthToken | null> {
+
+// Gets the saved auth token along with user type from cookies
+export async function getSavedAuthToken(): Promise<SavedAuthToken | null> {
     const accessToken = Cookies.get(KEY_ACCESS_TOKEN);
     const type = Cookies.get(KEY_TOKEN_TYPE);
-    if (accessToken && type) {
-        return new AuthToken({ type, accessToken });
+    const userTypeValue = Cookies.get(KEY_USER_TYPE);
+
+    if (accessToken && type && userTypeValue) {
+        const authToken = new AuthToken({ type, accessToken });
+        const userType = UserType.fromValue(userTypeValue);
+        if (userType) {
+            return new SavedAuthToken({ authToken, userType });
+        }
     }
     return null;
 }
 
-// Clears the auth token and current user from cookies and local storage
+// Clears the auth token and user type from cookies
 export async function clearSavedAuthDetails(): Promise<void> {
     Cookies.remove(KEY_ACCESS_TOKEN, { path: '/' });
     Cookies.remove(KEY_TOKEN_TYPE, { path: '/' });
-    localStorage.removeItem("auth/user");
+    Cookies.remove(KEY_USER_TYPE, { path: '/' });
 }
 
 // Updates the auth token in cookies
@@ -117,22 +125,35 @@ export async function updateAuthTokenInStorage({ authToken }: { authToken: AuthT
     Cookies.set(KEY_TOKEN_TYPE, authToken.type, { path: '/' });
 }
 
-// Gets the auth token and current user from cookies and local storage
-export async function getSavedAuthDetails(): Promise<{ authToken: AuthToken; currentUser: CurrentUser } | null> {
+
+// Gets the account setup token data
+export async function getAccountSetupData({ token, facilityId }: { token: string; facilityId: number }): Promise<ResEither<AppError, AccountSetupData>> {
     try {
-        const authToken = await getAuthToken();
-        const userJsonStr = localStorage.getItem("auth/user");
-        let currentUser = null;
-        if (userJsonStr) {
-            const userJson = JSON.parse(userJsonStr);
-            currentUser = parseCurrentUser(userJson);
-        }
-        if (authToken && currentUser) {
-            return { authToken, currentUser };
-        }
-        return null;
+        const response = await api.client.get(getAccountSetupDataEndpoint(token, facilityId));
+        const data = AccountSetupDataSchema.parse(response.data);
+        return ResEither.data(data);
     } catch (error) {
-        logger.error("Failed to get saved auth details:", error);
-        return null;
+        logger.error("Failed to get account setup data:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function completeAccountSetup({ req }: { req: AccountSetupReq }): Promise<ResEither<AppError, LoginRes>> {
+    try {
+        const response = await api.client.post(completeAccountSetupEndpoint, req);
+        const data = response.data;
+        const userType = UserType.fromValue(data.userType);
+        const nestedLoginRes = userType.isStaff ? data.staffLoginRes : data.patientLoginRes;
+        if (!nestedLoginRes) {
+            throw new Error(`Missing login response for user type: ${userType.value}`);
+        }
+        const loginRes = parseLoginRes(nestedLoginRes);
+        return ResEither.data(loginRes);
+    }
+    catch (error) {
+        logger.error("Failed to complete account setup:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
     }
 }

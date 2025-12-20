@@ -2,15 +2,20 @@ export const startupEndpoint = (facilityId: number) => `dev/api/config/facility-
 
 
 
-export const staffLoginEndpoint = 'dev/api/staff/auth/login';
-export const staffLogoutEndpoint = 'dev/api/staff/auth/logout';
-export const staffMeEndpoint = 'dev/api/staff/auth/me';
+export const staffLoginEndpoint = 'dev/api/auth/staff/login';
+export const staffLogoutEndpoint = 'dev/api/auth/staff/logout';
+export const staffMeEndpoint = 'dev/api/auth/staff/me';
 
-export const patientLoginEndpoint = 'dev/api/patient/auth/login';
-export const patientLogoutEndpoint = 'dev/api/patient/auth/logout';
-export const patientMeEndpoint = 'dev/api/patient/auth/me';
+export const patientLoginEndpoint = 'dev/api/auth/patient/login';
+export const patientLogoutEndpoint = 'dev/api/auth/patient/logout';
+export const patientMeEndpoint = 'dev/api/auth/patient/me';
 
 export const applicationconfigload = `/dev/api/api/config/load`;
 export const applicationconfigsave = `/dev/api/api/config/save`;
 export const networkSpeedTestUploadEndpoint = '/dev/api/network-speed/upload-test';
 export const networkSpeedTestDownloadEndpoint = '/dev/api/network-speed/download-test';
+export const getOnboardingContextDataEndpoint = (token: string) => `/dev/api/onboarding/context/${token}`;
+
+// Account Setup endpoints
+export const getAccountSetupDataEndpoint = (token: string, facilityId: number) => `/dev/api/account-setup/tokens/${token}?facilityId=${facilityId}`;
+export const completeAccountSetupEndpoint = '/dev/api/account-setup/complete';

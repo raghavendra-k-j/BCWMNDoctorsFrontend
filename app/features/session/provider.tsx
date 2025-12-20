@@ -1,42 +1,80 @@
 import { logger } from "@/core/utils/logger";
+import { getSavedAuthToken, me } from "@/domain/auth/services/auth-service";
 import { Center } from "@/ui/components/center";
 import { Spinner } from "@/ui/components/spinner";
 import { useEffect, useRef, useState } from "react";
 import { SessionContext } from "./context";
 import { SessionStore } from "./store";
-import { getSavedAuthDetails } from "@/domain/auth/services/auth-service";
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
+    logger.debug("SessionProvider: Rendering");
+
     const [isLoading, setIsLoading] = useState(true);
+
+    // Create store instance once
     const storeRef = useRef<SessionStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new SessionStore();
     }
     const store = storeRef.current;
+
+    // Mount/unmount store
     useEffect(() => {
-        const initializeSession = async () => {
+        logger.debug("SessionProvider: Mounting store");
+        store.mount();
+
+        return () => {
+            logger.debug("SessionProvider: Unmounting store");
+            store.unmount();
+        };
+    }, [store]);
+
+    // Initialize session
+    useEffect(() => {
+        const controller = new AbortController();
+
+        (async () => {
             try {
-                const savedAuthDetails = await getSavedAuthDetails();
-                if (savedAuthDetails) {
-                    store.updateSession({
-                        currentUser: savedAuthDetails.currentUser,
-                        authToken: savedAuthDetails.authToken
-                    });
+                const savedAuth = await getSavedAuthToken();
+                if (controller.signal.aborted) return;
+
+                if (!savedAuth) {
+                    setIsLoading(false);
+                    return;
                 }
-                else {
-                    logger.info("No saved auth details found.");
+
+                store.updateSession({ authToken: savedAuth.authToken });
+
+                const userResult = await me({ userType: savedAuth.userType });
+                if (controller.signal.aborted) return;
+
+                if (userResult.isData()) {
+                    store.updateSession({ currentUser: userResult.getData() });
+                } else {
+                    logger.warn("Failed to fetch user, clearing session");
+                    store.logout();
                 }
             } catch (error) {
-                logger.error("Failed to initialize session:", error);
+                if (!controller.signal.aborted) {
+                    logger.error("Session initialization error:", error);
+                    store.logout();
+                }
             } finally {
-                setIsLoading(false);
+                if (!controller.signal.aborted) {
+                    setIsLoading(false);
+                }
             }
-        };
-        initializeSession();
+        })();
+
+        return () => controller.abort();
     }, [store]);
 
     if (isLoading) {
-        return (<Center><Spinner /></Center>);
+        return (
+            <Center className="h-full w-full">
+                <Spinner />
+            </Center>
+        );
     }
 
     return (

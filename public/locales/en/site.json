@@ -1,61 +1,106 @@
 {
-  "nav_services": "Services",
-  "nav_our_doctors": "Our Doctors",
-  "nav_patient_login": "Patient Login",
-  "nav_admin_login": "Login",
-  "nav_more": "More",
-  "nav_about_us": "About Us",
-  "nav_privacy_policy": "Privacy Policy",
-  "nav_terms_of_service": "Terms of Service",
-  "nav_refund_policy": "Refund Policy",
-  "nav_contact_us": "Contact Us",
-  "phone_bar_text": "Book Video Consult: {{phone}}",
-  "book_appointment_button": "Book Video Consult: {{phone}}",
-  "toggle_navigation": "Toggle navigation",
-  "hero_title": "Talk to Expert Specialist Doctors Online and Get Medical Advice for Your Health Needs",
-  "hero_subtitle": "Connect with certified OB-GYNs and women's health specialists via video call. Get instant answers to your health questions, medication advice, and expert guidance.",
-  "hero_book_video_button_title": "Book Video Consult",
-  "hero_view_appointments_button_title": "Booked a Consultation?",
-  "hero_view_appointments_button_subtitle": "View Appointments",
-  "hero_badge_secure": "100% Secure & Private",
-  "hero_badge_certified": "Board-Certified Doctors",
-  "hero_perfect_for": "Perfect for:",
-  "hero_perfect_for_items": "Health questions • Prescription doubts • Follow-ups • Second opinions",
-  "hero_call_to_schedule": "Book Video Consult",
-  "hero_section_aria_label": "Online Consultation",
-  "services_badge_text": "Services",
-  "services_title": "Women's Healthcare Services",
-  "services_subtitle": "Expert care from pregnancy to wellness",
-  "testimonials_badge_text": "Patient Testimonials",
-  "testimonials_title": "What Our Patients Say",
-  "testimonials_subtitle": "Real stories. Real care.",
-  "testimonials_patient_story": "Patient Story {{number}}",
-  "testimonials_read_more": "Read More",
-  "testimonials_read_less": "Read Less",
-  "testimonials_verified_patient": "Verified Patient",
-  "testimonials_rating_summary": "{{rating}}/5 from {{count}}+ reviews",
-  "doctors_badge_text": "Our Doctors",
-  "doctors_title": "Meet Our Doctors",
-  "doctors_subtitle": "Experienced specialists in women's health and obstetrics",
-  "footer_about_title": "About {{brandName}}",
-  "footer_about_description": "{{brandName}} is a leading women’s health center in Bengaluru, offering friendly, expert care—at our clinic or by video consultation—through every stage of life. Our skilled doctors give personal attention, privacy, and modern treatments in a warm, supportive setting.",
-  "footer_contact_title": "Contact Us",
-  "footer_quick_links_title": "Quick Links",
-  "footer_quick_links_services": "Our Services",
-  "footer_quick_links_doctors": "Our Doctors",
-  "footer_call_to_book": "Book Video Consult",
-  "footer_copyright": "© {{year}} {{brandName}}. All rights reserved.",
-  "footer_developed_by": "Designed and developed by",
-  "footer_privacy_policy": "Privacy Policy",
-  "footer_terms_of_service": "Terms of Service",
-  "footer_refund_policy": "Refund Policy",
-  "footer_about_us": "About Us",
-  "footer_contact_us": "Contact Us",
-  "cookie_consent_title": "About Cookies",
-  "cookie_consent_description": "By using our platform, you agree to our use of cookies to keep you logged in, remember your preferences, and secure your health information.",
-  "cookie_consent_privacy_link": "Learn more in our Privacy Policy",
-  "cookie_consent_terms_link": "Terms of Service",
-  "cookie_consent_acknowledge": "I Understand",
-  "cookie_consent_manage": "Cookie Preferences",
-  "cookie_consent_footer_text": "By continuing to use this site, you agree to our Terms and Privacy Policy."
+  "nav": {
+    "services": "Services",
+    "doctors": "Our Doctors",
+    "more": "More",
+    "login": "Login",
+    "patient.login": "Patient Login",
+    "admin.login": "Login",
+    "about": "About Us",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "refund": "Refund Policy",
+    "contact": "Contact Us",
+    "dashboard": "Dashboard",
+    "profile": "My Profile",
+    "logout": "Logout",
+    "toggle": "Toggle navigation"
+  },
+  "header": {
+    "phone.bar": "Book Video Consult: {{phone}}",
+    "book.button": "Book Video Consult: {{phone}}"
+  },
+  "user": {
+    "type.staff": "Staff",
+    "type.patient": "Patient"
+  },
+  "hero": {
+    "title": "Talk to Expert Specialist Doctors Online and Get Medical Advice for Your Health Needs",
+    "subtitle": "Connect with certified OB-GYNs and women's health specialists via video call. Get instant answers to your health questions, medication advice, and expert guidance.",
+    "book.title": "Book Video Consult",
+    "appointments.title": "Booked a Consultation?",
+    "appointments.subtitle": "View Appointments",
+    "badge.secure": "100% Secure & Private",
+    "badge.certified": "Board-Certified Doctors",
+    "perfect.label": "Perfect for:",
+    "perfect.items": "Health questions • Prescription doubts • Follow-ups • Second opinions",
+    "call.schedule": "Book Video Consult",
+    "aria.label": "Online Consultation"
+  },
+  "services": {
+    "badge": "Services",
+    "title": "Women's Healthcare Services",
+    "subtitle": "Expert care from pregnancy to wellness"
+  },
+  "testimonials": {
+    "badge": "Patient Testimonials",
+    "title": "What Our Patients Say",
+    "subtitle": "Real stories. Real care.",
+    "story": "Patient Story {{number}}",
+    "actions": {
+      "more": "Read More",
+      "less": "Read Less"
+    },
+    "verified": "Verified Patient",
+    "rating": "{{rating}}/5 from {{count}}+ reviews"
+  },
+  "doctors": {
+    "badge": "Our Doctors",
+    "title": "Meet Our Doctors",
+    "subtitle": "Experienced specialists in women's health and obstetrics"
+  },
+  "footer": {
+    "about.title": "About {{brandName}}",
+    "about.description": "{{brandName}} is a leading women's health center in Bengaluru, offering friendly, expert care—at our clinic or by video consultation—through every stage of life. Our skilled doctors give personal attention, privacy, and modern treatments in a warm, supportive setting.",
+    "contact.title": "Contact Us",
+    "links.title": "Quick Links",
+    "links.home": "Home",
+    "links.services": "Our Services",
+    "links.doctors": "Our Doctors",
+    "cta.title": "Book Video Consult",
+    "copyright": "© {{year}} {{brandName}}. All rights reserved.",
+    "developed": "Designed and developed by",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "refund": "Refund Policy",
+    "about": "About Us",
+    "contact": "Contact Us"
+  },
+  "cookie": {
+    "title": "About Cookies",
+    "description": "By using our platform, you agree to our use of cookies to keep you logged in, remember your preferences, and secure your health information.",
+    "privacy.link": "Learn more in our Privacy Policy",
+    "terms.link": "Terms of Service",
+    "actions": {
+      "acknowledge": "I Understand",
+      "more": "More",
+      "less": "Less"
+    },
+    "footer": "By continuing to use this site, you agree to our Terms and Privacy Policy."
+  },
+  "notfound": {
+    "title": "Page Not Found",
+    "description": "Sorry, we couldn't find the page you're looking for. It might have been moved, deleted, or never existed.",
+    "actions": {
+      "home": "Go to Home"
+    }
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "We're having trouble loading this page. Please try again.",
+    "actions": {
+      "retry": "Try Again",
+      "home": "Go to Home"
+    }
+  }
 }

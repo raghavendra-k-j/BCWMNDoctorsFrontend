@@ -12,12 +12,12 @@ function HeroLeftContent() {
     <>
       <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-5xl font-black tracking-tight leading-tight lg:leading-none mb-4 lg:mb-3">
         <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 via-cyan-500 to-emerald-500">
-          {t('hero_title')}
+          {t('hero.title')}
         </span>
       </h1>
 
       <p className="text-base sm:text-lg md:text-xl text-secondary mb-6 sm:mb-8 lg:mb-6 max-w-2xl mx-auto lg:mx-0 leading-relaxed px-2 sm:px-0">
-        {t('hero_subtitle')}
+        {t('hero.subtitle')}
       </p>
 
       <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 mb-6 sm:mb-4">
@@ -27,7 +27,7 @@ function HeroLeftContent() {
         >
           <Phone size={20} className="sm:w-6 sm:h-6" />
           <div className="text-left">
-            <div className="text-xs sm:text-sm opacity-90">{t('hero_book_video_button_title')}</div>
+            <div className="text-xs sm:text-sm opacity-90">{t('hero.book.title')}</div>
             <div className="font-bold text-sm sm:text-base">{contactInfo.bookingDisplayPhone}</div>
           </div>
         </a>
@@ -38,8 +38,8 @@ function HeroLeftContent() {
         >
           <Calendar size={20} className="sm:w-6 sm:h-6" />
           <div className="text-left">
-            <div className="text-xs sm:text-sm opacity-90">{t('hero_view_appointments_button_title')}</div>
-            <div className="font-bold text-sm sm:text-base">{t('hero_view_appointments_button_subtitle')}</div>
+            <div className="text-xs sm:text-sm opacity-90">{t('hero.appointments.title')}</div>
+            <div className="font-bold text-sm sm:text-base">{t('hero.appointments.subtitle')}</div>
           </div>
         </Link>
       </div>
@@ -47,17 +47,17 @@ function HeroLeftContent() {
       <div className="flex flex-wrap justify-center lg:justify-start gap-2 sm:gap-4 mb-4">
         <span className="inline-flex items-center gap-2 rounded-full bg-linear-to-rrom-sky-50 to-blue-50 text-sky-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold border border-sky-200">
           <Lock size={14} className="sm:w-4 sm:h-4" />
-          {t('hero_badge_secure')}
+          {t('hero.badge.secure')}
         </span>
         <span className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-indigo-50 to-purple-50 text-indigo-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold border border-indigo-200">
           <CheckCircle size={14} className="sm:w-4 sm:h-4" />
-          {t('hero_badge_certified')}
+          {t('hero.badge.certified')}
         </span>
       </div>
 
       <div className="flex justify-center lg:justify-start">
         <p className="text-xs sm:text-sm text-tertiary px-2 sm:px-0">
-          <span className="font-medium">{t('hero_perfect_for')}</span> {t('hero_perfect_for_items')}
+          <span className="font-medium">{t('hero.perfect.label')}</span> {t('hero.perfect.items')}
         </p>
       </div>
     </>
@@ -111,7 +111,7 @@ function MobileDeviceMockup() {
               >
                 <div className="bg-black/50 backdrop-blur-sm rounded-lg px-6 py-3 border border-white/20 hover:bg-black/60 min-w-[200px] sm:min-w-[220px]">
                   <div className="text-center space-y-1">
-                    <div className="text-white text-xs sm:text-sm font-semibold leading-tight">{t('hero_call_to_schedule')}</div>
+                    <div className="text-white text-xs sm:text-sm font-semibold leading-tight">{t('hero.call.schedule')}</div>
                     <div className="text-white text-base sm:text-lg font-bold leading-tight">{contactInfo.bookingDisplayPhone}</div>
                   </div>
                 </div>
@@ -130,7 +130,7 @@ export function HeroView() {
   const { t } = useTranslation('site');
 
   return (
-    <section id="hero" className="relative isolate overflow-hidden bg-linear-to-br from-sky-50 via-blue-50 to-indigo-100 text-default pt-28 sm:pt-24" aria-label={t('hero_section_aria_label')}>
+    <section id="hero" className="relative isolate overflow-hidden bg-linear-to-br from-sky-50 via-blue-50 to-indigo-100 text-default pt-28 sm:pt-24" aria-label={t('hero.aria.label')}>
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div className="absolute inset-0" style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
