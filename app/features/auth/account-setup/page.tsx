@@ -1,17 +1,18 @@
 import { facilityConfig } from "@/core/config/facility-config";
 import { useSessionStore } from "@/features/session/context";
 import { authNamespace, commonNamespace } from "@/i18n/namespaces";
-import { AppErrorDialog } from "@/ui/components/alert-dialog/app-error-dialog";
+import { AppErrorModal } from "@/ui/components/alert-dialog/app-error-modal";
 import { Button } from "@/ui/components/button";
 import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
 import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
 import { Spinner } from "@/ui/components/spinner";
-import { AlertCircle, ArrowRight, CheckCircle2, Clock } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Clock, ShieldCheck } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
-import { AuthCardHeader, SplitAuthContainer } from "../components/auth-container";
+import { AuthCardHeader, AuthHeroContent, SplitAuthContainer } from "../components/auth-container";
+import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { SessionConflict } from "../components/session-conflict";
 import { AccountSetupContext, useAccountSetupContext } from "./context";
 import { AccountSetupStore } from "./store";
@@ -45,15 +46,21 @@ export default function AccountSetupPage() {
 
     const token = searchParams.get("token");
     const facilityIdParam = searchParams.get("facilityId");
-    const facilityId = facilityIdParam ? parseInt(facilityIdParam, 10) : facilityConfig.facilityId;
+    const facilityId = facilityIdParam 
+        ? parseInt(facilityIdParam, 10) 
+        : Number(facilityConfig.facilityId);
+
+    const heroContent = (
+        <AuthHeroContent
+            title={t("accountSetup.hero.title", { ns: authNamespace })}
+            subtitle={t("accountSetup.hero.subtitle", { ns: authNamespace })}
+            icon={ShieldCheck}
+        />
+    );
 
     if (!token) {
         return (
-            <SplitAuthContainer
-                variant="staff"
-                heroTitle={t("accountSetup.hero.title", { ns: authNamespace })}
-                heroSubtitle={t("accountSetup.hero.subtitle", { ns: authNamespace })}
-            >
+            <SplitAuthContainer hero={heroContent}>
                 <NoParamsView />
             </SplitAuthContainer>
         );
@@ -76,11 +83,7 @@ export default function AccountSetupPage() {
 
     return (
         <AccountSetupContext.Provider value={store}>
-            <SplitAuthContainer
-                variant="staff"
-                heroTitle={t("accountSetup.hero.title", { ns: authNamespace })}
-                heroSubtitle={t("accountSetup.hero.subtitle", { ns: authNamespace })}
-            >
+            <SplitAuthContainer hero={heroContent}>
                 <SetupMainContent />
             </SplitAuthContainer>
         </AccountSetupContext.Provider>
@@ -189,9 +192,15 @@ function SetupCompletedView() {
     const data = store.tokenData!;
     const navigate = useNavigate();
 
-    const loginPath = data.userType.isStaff
-        ? "/admin-login"
-        : "/patient-login";
+    const [searchParams] = useSearchParams();
+
+    // Preserve the redirect param if it exists, so the user is taken to their intended destination after login
+    const redirectPath = getRedirectPath(searchParams, "");
+    const loginBase = data.userType.isStaff ? "/admin-login" : "/patient-login";
+    
+    const loginPath = redirectPath 
+        ? `${loginBase}?redirect=${encodeURIComponent(redirectPath)}`
+        : loginBase;
 
     return (
         <div className="w-full max-w-[400px] mx-auto">
@@ -303,10 +312,10 @@ function SetupFormView() {
 
             <Observer>
                 {() => (
-                    <AppErrorDialog
-                        open={store.errorDialogOpen}
+                    <AppErrorModal
+                        open={store.submitState.isError || store.submitState.isLoading}
                         onOpenChange={(open) => !open && store.dismissError()}
-                        error={store.currentError}
+                        error={store.submitState.isError ? store.submitState.error : null}
                         onRetry={() => store.retryLastAction()}
                         onDismiss={() => store.dismissError()}
                     />

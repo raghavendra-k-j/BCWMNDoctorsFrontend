@@ -1,60 +1,71 @@
-import { AuthCardHeader, SplitAuthContainer } from "@/features/auth/components/auth-container";
+import { AuthCardHeader, AuthHeroContent, SplitAuthContainer } from "@/features/auth/components/auth-container";
 import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
+import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
-import { AppErrorDialog } from "@/ui/components/alert-dialog/app-error-dialog";
+import { AppErrorModal } from "@/ui/components/alert-dialog/app-error-modal";
+import { UserRound } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { useSessionStore } from "../../session/context";
 import { LoginForm } from "../components/login-form";
 import { SessionConflict } from "../components/session-conflict";
 import { PatientLoginContext, PatientLoginStore } from "./store";
 
 export default function PatientLoginPage() {
-    const storeRef = useRef<PatientLoginStore | null>(null);
     const sessionStore = useSessionStore();
     const { t } = useTranslation([authNamespace, baseNamespace]);
     const navigate = useNavigate();
 
+    const [searchParams] = useSearchParams();
+    const redirectPath = getRedirectPath(searchParams, patientHomePageRoute);
+
+    const store = useMemo(() => new PatientLoginStore({ sessionStore, navigate, t }), []);
+
     useEffect(() => {
         if (sessionStore.isPatientLoggedIn) {
-            navigate(patientHomePageRoute, { replace: true });
+            navigate(redirectPath, { replace: true });
         }
-    }, [sessionStore.isPatientLoggedIn, navigate]);
-
-    if (!storeRef.current) {
-        storeRef.current = new PatientLoginStore({
-            sessionStore: sessionStore,
-            navigate: navigate,
-            t: t,
-        });
-    }
-    const store = storeRef.current;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
+        store.setRedirectPath(redirectPath);
         store.mount();
         return () => store.unmount();
-    }, [store]);
+    }, [store, redirectPath]);
+
+    const heroContent = (
+        <AuthHeroContent
+            title={t("patientLogin.hero.title", { ns: authNamespace })}
+            subtitle={t("patientLogin.hero.subtitle", { ns: authNamespace })}
+            icon={UserRound}
+        />
+    );
 
     return (
         <Observer>
             {() => {
                 if (sessionStore.isAdminLoggedIn) {
                     return (
-                        <SplitAuthContainer variant="patient">
+                        <SplitAuthContainer hero={heroContent}>
                             <SessionConflict
-                                currentRoleLabel="Staff"
-                                targetRoleLabel="Patient Portal"
+                                currentRoleLabel={t("labels.staff", { ns: authNamespace })}
+                                targetRoleLabel={t("labels.patientPortal", { ns: authNamespace })}
                                 onLogout={() => sessionStore.logout()}
                             />
                         </SplitAuthContainer>
                     );
                 }
 
+                if (sessionStore.isPatientLoggedIn) {
+                    return <Navigate to={redirectPath} replace />;
+                }
+
                 return (
                     <PatientLoginContext.Provider value={store}>
-                        <SplitAuthContainer variant="patient">
+                        <SplitAuthContainer hero={heroContent}>
                             <AuthCardHeader
                                 title={t("patientLogin.title", { ns: authNamespace })}
                                 description={t("patientLogin.description", { ns: authNamespace })}
@@ -71,10 +82,10 @@ export default function PatientLoginPage() {
                                 loginInProgressLabel={t("actions.loginInProgress", { ns: authNamespace })}
                             />
 
-                            <AppErrorDialog
-                                open={store.errorDialogOpen}
+                            <AppErrorModal
+                                open={store.loginState.isError || store.loginState.isLoading}
                                 onOpenChange={(open) => !open && store.dismissError()}
-                                error={store.currentError}
+                                error={store.loginState.isError ? store.loginState.error : null}
                                 onRetry={() => store.login()}
                                 onDismiss={() => store.dismissError()}
                             />

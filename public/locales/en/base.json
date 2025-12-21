@@ -40,6 +40,12 @@
         "inactive": "Inactive"
     },
     "validation": {
-        "failed": "Some fields have errors. Please review, correct and submit."
+        "formHasErrors": "Some fields have errors. Please review, correct and submit."
+    },
+    "errorModal": {
+        "title": "Something went wrong",
+        "description": "Please try again later.",
+        "actionRetry": "Try Again",
+        "actionDismiss": "Dismiss"
     }
 }

@@ -1,14 +1,14 @@
+import { facilityConfig } from "@/core/config/facility-config";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { facilityConfig } from "@/core/config/facility-config";
 import type { LoginReq } from "@/domain/auth/models/login-models";
 import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { UserType } from "@/domain/common/models/user-type";
-import { buildIdentifierValidator, buildLoginPasswordValidator } from "@/domain/validation/auth-validators";
+import { buildLoginPasswordValidator, buildStaffIdentifierValidator } from "@/domain/validation/auth-validators";
 import { adminHomeRoute } from "@/features/shared/routes/admin-routes";
 import { forgotPasswordRoute } from "@/features/shared/routes/auth-routes";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
-import { toast } from "@/ui/components/toast";
+import { errorToast, toast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -17,8 +17,8 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import { SessionStore } from "../../session/store";
-import type { AppError } from "@/core/error/app-error";
 
+//#region Context, Hooks and Types
 export const StaffLoginContext = createContext<StaffLoginStore | null>(null);
 export const useStaffLoginStore = () => {
     const store = useContext(StaffLoginContext);
@@ -33,17 +33,16 @@ export interface StaffLoginStoreProps {
     navigate: NavigateFunction;
     sessionStore: SessionStore;
 }
+//#endregion
 
+//#region StaffLoginStore
 export class StaffLoginStore {
     t: TFunction;
     navigate: NavigateFunction;
     sessionStore: SessionStore;
+    redirectPath: string = adminHomeRoute;
 
     loginState: DataState<void> = DataState.init<void>();
-    
-    // Error dialog state
-    errorDialogOpen = false;
-    currentError: AppError | null = null;
 
     form = new FieldsController();
 
@@ -58,10 +57,9 @@ export class StaffLoginStore {
         makeObservable(this, {
             rememberMe: observable,
             loginState: observable.ref,
-            errorDialogOpen: observable,
-            currentError: observable.ref,
+            redirectPath: observable,
             setRememberMe: action,
-            showError: action,
+            setRedirectPath: action,
             dismissError: action,
         });
 
@@ -71,10 +69,10 @@ export class StaffLoginStore {
 
     private initFields() {
         this.identifierField = this.form.field<string>("identifier", "", {
-            validator: buildIdentifierValidator(),
+            validator: buildStaffIdentifierValidator({ t: this.t }),
         });
         this.passwordField = this.form.field<string>("password", "", {
-            validator: buildLoginPasswordValidator(),
+            validator: buildLoginPasswordValidator({ t: this.t }),
         });
     }
 
@@ -90,27 +88,21 @@ export class StaffLoginStore {
         this.rememberMe = rememberMe;
     }
 
+    setRedirectPath(path: string) {
+        this.redirectPath = path;
+    }
+
     goToForgotPassword() {
         this.navigate(forgotPasswordRoute);
     }
 
-    validateForm(): boolean {
-        return this.form.validateForm();
-    }
-
-    showError(error: AppError) {
-        this.currentError = error;
-        this.errorDialogOpen = true;
-    }
-
     dismissError() {
-        this.errorDialogOpen = false;
-        this.currentError = null;
+        this.loginState = DataState.init();
     }
 
     async login() {
-        if (!this.validateForm()) {
-            toast.error(this.t("validation.failed", { ns: baseNamespace }));
+        if (!this.form.validateForm()) {
+            errorToast(this.t("validation.formHasErrors", { ns: baseNamespace }));
             return;
         }
         try {
@@ -120,7 +112,7 @@ export class StaffLoginStore {
             const req: LoginReq = {
                 identifier: this.identifierField.value,
                 password: this.passwordField.value,
-                facilityId: String(facilityConfig.facilityId),
+                facilityId: facilityConfig.facilityId,
             };
             const result = (await login({ userType: UserType.STAFF, req })).getOrThrow();
             this.sessionStore.updateSession({
@@ -135,7 +127,6 @@ export class StaffLoginStore {
                 userType: UserType.STAFF,
                 rememberMe: this.rememberMe
             });
-            this.navigate(adminHomeRoute, { replace: true });
             toast.success(this.t("commonLogin.success", { ns: authNamespace }));
         }
         catch (error) {
@@ -143,7 +134,6 @@ export class StaffLoginStore {
             const appError = toAppError(error);
             runInAction(() => {
                 this.loginState = DataState.error(appError);
-                this.showError(appError);
             });
         }
     }

@@ -4,11 +4,11 @@ import { facilityConfig } from "@/core/config/facility-config";
 import type { LoginReq } from "@/domain/auth/models/login-models";
 import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { UserType } from "@/domain/common/models/user-type";
-import { buildIdentifierValidator, buildLoginPasswordValidator } from "@/domain/validation/auth-validators";
+import { buildLoginPasswordValidator, buildPatientIdentifierValidator } from "@/domain/validation/auth-validators";
 import { forgotPasswordRoute } from "@/features/shared/routes/auth-routes";
 import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
-import { toast } from "@/ui/components/toast";
+import { errorToast, toast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -40,14 +40,11 @@ export class PatientLoginStore {
     sessionStore: SessionStore;
     navigate: NavigateFunction;
 
-    // Error dialog state
-    errorDialogOpen = false;
-    currentError: AppError | null = null;
-
     form = new FieldsController();
 
     identifierField!: FieldState<string>;
     passwordField!: FieldState<string>;
+    redirectPath = patientHomePageRoute;
 
     t: TFunction;
 
@@ -58,10 +55,9 @@ export class PatientLoginStore {
         makeObservable(this, {
             rememberMe: observable,
             loginState: observable.ref,
-            errorDialogOpen: observable,
-            currentError: observable.ref,
+            redirectPath: observable,
             setRememberMe: action,
-            showError: action,
+            setRedirectPath: action,
             dismissError: action,
         });
 
@@ -71,10 +67,10 @@ export class PatientLoginStore {
 
     private initFields() {
         this.identifierField = this.form.field<string>("identifier", "", {
-            validator: buildIdentifierValidator(),
+            validator: buildPatientIdentifierValidator({ t: this.t }),
         });
         this.passwordField = this.form.field<string>("password", "", {
-            validator: buildLoginPasswordValidator(),
+            validator: buildLoginPasswordValidator({ t: this.t }),
         });
     }
 
@@ -90,27 +86,23 @@ export class PatientLoginStore {
         this.rememberMe = rememberMe;
     }
 
+    setRedirectPath(path: string) {
+        this.redirectPath = path;
+    }
+
     goToForgotPassword() {
         this.navigate(forgotPasswordRoute);
     }
 
-    validateForm(): boolean {
-        return this.form.validateForm();
-    }
 
-    showError(error: AppError) {
-        this.currentError = error;
-        this.errorDialogOpen = true;
-    }
 
     dismissError() {
-        this.errorDialogOpen = false;
-        this.currentError = null;
+        this.loginState = DataState.init();
     }
 
     async login() {
-        if (!this.validateForm()) {
-            toast.error(this.t("validation.failed", { ns: baseNamespace }));
+        if (!this.form.validateForm()) {
+            errorToast(this.t("validation.formHasErrors", { ns: baseNamespace }));
             return;
         }
 
@@ -121,7 +113,7 @@ export class PatientLoginStore {
             const req: LoginReq = {
                 identifier: this.identifierField.value,
                 password: this.passwordField.value,
-                facilityId: String(facilityConfig.facilityId),
+                facilityId: facilityConfig.facilityId,
             };
             const result = (await login({ userType: UserType.PATIENT, req })).getOrThrow();
             this.sessionStore.updateSession({
@@ -136,7 +128,6 @@ export class PatientLoginStore {
                 userType: UserType.PATIENT,
                 rememberMe: this.rememberMe
             });
-            this.navigate(patientHomePageRoute, { replace: true });
             toast.success(this.t("commonLogin.success", { ns: authNamespace }));
         }
         catch (error) {
@@ -144,7 +135,6 @@ export class PatientLoginStore {
             const appError = toAppError(error);
             runInAction(() => {
                 this.loginState = DataState.error(appError);
-                this.showError(appError);
             });
         }
     }

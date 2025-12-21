@@ -87,6 +87,20 @@
   --color-primary-1000: var(--color-astral-1000);
   --color-primary: var(--color-astral-600);
 
+  /* Primary Blend Colors (Indigo) */
+  --color-pblend-50: #eef2ff;
+  --color-pblend-100: #e0e7ff;
+  --color-pblend-200: #c7d2fe;
+  --color-pblend-300: #a5b4fc;
+  --color-pblend-400: #818cf8;
+  --color-pblend-500: #6366f1;
+  --color-pblend-600: #4f46e5;
+  --color-pblend-700: #4338ca;
+  --color-pblend-800: #3730a3;
+  --color-pblend-900: #312e81;
+  --color-pblend-950: #1e1b4b;
+  --color-pblend-1000: #0f0e24;
+
 
 
   /* Semantic Colors */

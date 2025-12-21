@@ -35,11 +35,6 @@ export class AccountSetupStore {
     initState: DataState<AccountSetupData> = DataState.init();
     submitState: DataState<void> = DataState.init();
 
-    // Error dialog state
-    errorDialogOpen = false;
-    currentError: AppError | null = null;
-    private lastErrorAction: 'load' | 'submit' | null = null;
-
     form = new FieldsController();
 
     passwordField!: FieldState<string>;
@@ -57,8 +52,6 @@ export class AccountSetupStore {
             initState: observable.ref,
             submitState: observable.ref,
             tacAccepted: observable,
-            errorDialogOpen: observable,
-            currentError: observable.ref,
             tokenData: computed,
             isTokenExpired: computed,
             isSetupCompleted: computed,
@@ -66,7 +59,6 @@ export class AccountSetupStore {
             mount: action,
             unmount: action,
             setTacAccepted: action,
-            showError: action,
             dismissError: action,
         });
 
@@ -140,22 +132,19 @@ export class AccountSetupStore {
         this.tacAccepted = value;
     }
 
-    showError(error: AppError, action: 'load' | 'submit') {
-        this.currentError = error;
-        this.errorDialogOpen = true;
-        this.lastErrorAction = action;
-    }
-
     dismissError() {
-        this.errorDialogOpen = false;
-        this.currentError = null;
-        this.lastErrorAction = null;
+        if (this.submitState.isError) {
+            this.submitState = DataState.init();
+        }
+        if (this.initState.isError) {
+            this.initState = DataState.init();
+        }
     }
 
     retryLastAction() {
-        if (this.lastErrorAction === 'load') {
+        if (this.initState.isError) {
             this.loadTokenDetails();
-        } else if (this.lastErrorAction === 'submit') {
+        } else if (this.submitState.isError) {
             this.completeSetup();
         }
     }
@@ -180,7 +169,6 @@ export class AccountSetupStore {
             const appError = toAppError(error);
             runInAction(() => {
                 this.initState = DataState.error(appError);
-                this.showError(appError, 'load');
             });
         }
     }
@@ -243,7 +231,6 @@ export class AccountSetupStore {
             const appError = toAppError(error);
             runInAction(() => {
                 this.submitState = DataState.error(appError);
-                this.showError(appError, 'submit');
             });
         }
     }

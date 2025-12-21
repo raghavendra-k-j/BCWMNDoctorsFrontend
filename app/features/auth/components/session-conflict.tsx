@@ -1,5 +1,4 @@
 import { Button } from "@/ui/components/button";
-import { AuthCard } from "./auth-container";
 import { AlertCircle, LogOut } from "lucide-react";
 import { useTranslation, Trans } from "react-i18next";
 import { authNamespace } from "@/i18n/namespaces";

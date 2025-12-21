@@ -26,7 +26,7 @@ function ensureConfig(): FacilityConfig {
  * All fields are loaded from the current FacilityConfig instance.
  */
 export const facilityConfig = {
-    get facilityId() { return appEnv.facilityId; },
+    get facilityId(): string { return appEnv.facilityId.toString(); },
     get branchId() { return 2001; },
     get dateFormat() { return ensureConfig().dateFormat; },
     get dateTimeFormat() { return ensureConfig().dateTimeFormat; },

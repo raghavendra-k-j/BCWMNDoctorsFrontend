@@ -119,12 +119,6 @@ export async function clearSavedAuthDetails(): Promise<void> {
     Cookies.remove(KEY_USER_TYPE, { path: '/' });
 }
 
-// Updates the auth token in cookies
-export async function updateAuthTokenInStorage({ authToken }: { authToken: AuthToken }): Promise<void> {
-    Cookies.set(KEY_ACCESS_TOKEN, authToken.accessToken, { path: '/' });
-    Cookies.set(KEY_TOKEN_TYPE, authToken.type, { path: '/' });
-}
-
 
 // Gets the account setup token data
 export async function getAccountSetupData({ token, facilityId }: { token: string; facilityId: number }): Promise<ResEither<AppError, AccountSetupData>> {

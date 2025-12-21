@@ -1,66 +1,48 @@
 "use client"
 
-import type { AppError } from "@/core/error/app-error"
+import { baseNamespace } from "@/i18n/namespaces"
 import { Button } from "@/ui/components/button/button"
 import { AlertCircle, RefreshCw } from "lucide-react"
-import * as React from "react"
+import { useTranslation } from "react-i18next"
 import {
-    AlertDialog,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
 } from "./alert-dialog"
 
-export interface AppErrorDialogProps {
+export interface ErrorModalProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  error?: AppError | null
   title?: string
+  description?: string
   retryLabel?: string
   dismissLabel?: string
-  onRetry?: () => void | Promise<void>
+  onRetry?: () => void
   onDismiss?: () => void
-  showRetry?: boolean
-  loading?: boolean
 }
 
-export function AppErrorDialog({
+export function ErrorModal({
   open,
   onOpenChange,
-  error,
-  title = "Something went wrong",
-  retryLabel = "Try Again",
-  dismissLabel = "Dismiss",
+  title,
+  description,
+  retryLabel,
+  dismissLabel,
   onRetry,
   onDismiss,
-  showRetry = true,
-  loading = false,
-}: AppErrorDialogProps) {
-  const [isRetrying, setIsRetrying] = React.useState(false)
+}: ErrorModalProps) {
+  const { t } = useTranslation(baseNamespace)
 
-  const handleRetry = async () => {
-    if (!onRetry) {
-      onOpenChange?.(false)
-      return
-    }
+  const defaultTitle = t("errorModal.title")
+  const defaultDescription = t("errorModal.description")
+  const defaultRetryLabel = t("errorModal.actionRetry")
+  const defaultDismissLabel = t("errorModal.actionDismiss")
 
-    try {
-      setIsRetrying(true)
-      const result = onRetry()
-
-      if (result instanceof Promise) {
-        await result
-      }
-
-      onOpenChange?.(false)
-    } catch (error) {
-      console.error("Retry action failed:", error)
-      // Keep dialog open on error
-    } finally {
-      setIsRetrying(false)
-    }
+  const handleRetry = () => {
+    onRetry?.()
   }
 
   const handleDismiss = () => {
@@ -68,9 +50,8 @@ export function AppErrorDialog({
     onOpenChange?.(false)
   }
 
-  // Use error message as the main title, or fallback to provided title
-  const displayTitle = error?.message || title;
-  const displayDescription = error?.description;
+  const displayTitle = title || defaultTitle
+  const displayDescription = description || defaultDescription
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -93,24 +74,23 @@ export function AppErrorDialog({
           </div>
         </AlertDialogHeader>
         <AlertDialogFooter className="mt-4 gap-2 sm:gap-0">
-          {showRetry && onRetry && (
+          {onRetry && (
             <Button
               variant="default"
               onClick={handleRetry}
-              disabled={isRetrying || loading}
-              loading={isRetrying || loading}
             >
               <RefreshCw className="size-4 mr-1.5" />
-              {retryLabel}
+              {retryLabel || defaultRetryLabel}
             </Button>
           )}
-          <Button
-            variant="outline"
-            onClick={handleDismiss}
-            disabled={isRetrying || loading}
-          >
-            {dismissLabel}
-          </Button>
+          {onDismiss && (
+            <Button
+              variant="outline"
+              onClick={handleDismiss}
+            >
+              {dismissLabel || defaultDismissLabel}
+            </Button>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

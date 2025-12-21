@@ -3,7 +3,7 @@ import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { authNamespace } from "@/i18n/namespaces";
-import { SplitAuthContainer, AuthCardHeader } from "../components/auth-container";
+import { SplitAuthContainer, AuthCardHeader, AuthHeroContent } from "../components/auth-container";
 import { Button } from "@/ui/components/button/button";
 import { Input } from "@/ui/components/input/input";
 import { Label } from "@/ui/components/label/label";
@@ -19,10 +19,13 @@ export default function ForgotPasswordPage() {
     return (
         <ForgotPasswordContext.Provider value={store}>
             <SplitAuthContainer 
-                variant="patient"
-                heroTitle={t("forgotPassword.hero.title")}
-                heroSubtitle={t("forgotPassword.hero.subtitle")}
-                heroIcon={LockKeyhole}
+                hero={
+                    <AuthHeroContent
+                        title={t("forgotPassword.hero.title")}
+                        subtitle={t("forgotPassword.hero.subtitle")}
+                        icon={LockKeyhole}
+                    />
+                }
             >
                  <Content />
             </SplitAuthContainer>
