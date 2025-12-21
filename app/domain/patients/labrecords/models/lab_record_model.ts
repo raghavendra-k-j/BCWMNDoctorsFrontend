@@ -12,6 +12,7 @@ export const PatientUploadedReportSchema = z.object({
   fileUrl: z.string(),
   facilityName: z.string().nullable(),
   description: z.string().nullable(),
+  reportOriginalName: z.string().nullable(),
   reportDoneLocation: z.string().nullable(),
 });
 

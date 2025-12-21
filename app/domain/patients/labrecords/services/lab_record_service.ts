@@ -151,7 +151,7 @@ export async function getLabRecords(
       content: parsedResponse.content.map(report => ({
         id: report.id,
         reportType: report.fileType || "Unknown",
-        reportName: report.fileName || "Unnamed Report",
+        reportName: report.reportOriginalName || "Unnamed Report",
         reportUrl: report.fileUrl,
         reportDoneAt: new Date(report.uploadDate),
         reportDoneFacilityName: report.facilityName || "Unknown Facility",

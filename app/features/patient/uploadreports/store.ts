@@ -21,6 +21,7 @@ export interface UploadedReport {
   patientId?: number;
   visitId?: number;
   doctorId?: number;
+  reportOriginalName?: string;
 }
 
 export class UploadFileStore {
@@ -126,6 +127,7 @@ export class UploadFileStore {
         patientId: report.patientId ?? undefined,
         visitId: report.visitId ?? undefined,
         doctorId: report.doctorId ?? undefined,
+        reportOriginalName: report.reportOriginalName || undefined,
       } as UploadedReport;
     });
   }

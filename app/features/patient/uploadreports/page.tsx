@@ -279,7 +279,7 @@ const UploadFilePageInner: React.FC = observer(() => {
                             className="flex items-center gap-2 text-blue-600 hover:underline"
                           >
                             <FileText className="h-4 w-4" />
-                            {row.fileName}
+                            {row.reportOriginalName}
                           </button>
                         </td>
                         <td className="p-2">

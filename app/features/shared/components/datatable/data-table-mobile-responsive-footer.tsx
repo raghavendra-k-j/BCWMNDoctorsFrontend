@@ -68,7 +68,7 @@ export function DataTableFooterMobile({
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
             className="border border-gray-300 rounded-md px-2 py-1 text-xs text-gray-700 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
           >
-            {[5, 10, 20, 50].map((size) => (
+            {[5, 10, 20, 25,50].map((size) => (
               <option key={size} value={size}>
                 {size}
               </option>
