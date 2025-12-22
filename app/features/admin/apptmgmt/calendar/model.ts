@@ -7,8 +7,8 @@ export const ApiAppointmentSchema = z.object({
     slotStartsAt: z.string().transform(str => new Date(str)),
     slotEndsAt: z.string().transform(str => new Date(str)),
     patientName: z.string(),
-    doctorFirstName: z.string(),
-    doctorLastName: z.string(),
+    doctorFirstName: z.string().nullable().optional(),
+    doctorLastName: z.string().nullable().optional(),
     doctorId: z.union([
         z.number().transform(n => n.toString()),
         z.string(),
@@ -16,7 +16,7 @@ export const ApiAppointmentSchema = z.object({
     ]).optional().transform(val => val || 'unknown'),
     status: z.string(),
     paymentStatus: z.string(),
-    apptUid: z.string(),
+    apptUid: z.string().nullable().optional(),
 });
 
 export type ApiAppointment = z.infer<typeof ApiAppointmentSchema>;
@@ -47,6 +47,10 @@ export function parseCalendarAppointment(apiAppt: ApiAppointment): CalendarAppoi
     const startDate = apiAppt.slotStartsAt;
     const endDate = apiAppt.slotEndsAt;
     
+    const firstName = apiAppt.doctorFirstName || '';
+    const lastName = apiAppt.doctorLastName || '';
+    const doctorName = firstName || lastName ? `Dr. ${firstName} ${lastName}`.trim() : 'No Doctor';
+
     return {
         id: apiAppt.apptId,
         code: apiAppt.apptCode,
@@ -54,11 +58,11 @@ export function parseCalendarAppointment(apiAppt: ApiAppointment): CalendarAppoi
         startTime: startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
         endTime: endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
         patientName: apiAppt.patientName,
-        doctorName: `Dr. ${apiAppt.doctorFirstName} ${apiAppt.doctorLastName}`,
+        doctorName: doctorName,
         doctorId: apiAppt.doctorId,
         status: apiAppt.status,
         paymentStatus: apiAppt.paymentStatus,
-        uid: apiAppt.apptUid
+        uid: apiAppt.apptUid || ''
     };
 }
 
