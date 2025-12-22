@@ -32,7 +32,7 @@ export function SplitAuthContainer({
 // It provides visual context and branding.
 function DesktopHeroSection({ hero }: { hero: React.ReactNode }) {
   return (
-    <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] flex-col min-h-screen p-8 xl:p-12 relative overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-pblend-800">
+    <div className="hidden lg:flex lg:w-[40%] flex-col min-h-screen p-8 xl:p-12 relative overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-pblend-800">
       {/* Subtle background pattern overlay */}
       <AuthBackgroundPattern />
 
@@ -87,7 +87,7 @@ function FormSection({ children }: { children: React.ReactNode }) {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="w-full lg:w-1/2 xl:w-[45%] flex flex-col min-h-screen">
+    <div className="w-full lg:w-[60%] flex flex-col min-h-screen">
       <MobileHeader />
 
       {/* Mobile-specific layout structure */}

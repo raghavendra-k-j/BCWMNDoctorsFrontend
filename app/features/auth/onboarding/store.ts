@@ -1,75 +1,68 @@
-import { action, makeObservable, observable } from "mobx";
-import type { TFunction } from "i18next";
-import { useNavigate } from "react-router";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import type { UserOnboardingStatus } from "@/domain/auth/models/verification-models";
+import { getUserOnboardingStatus } from "@/domain/auth/services/auth-service";
 import { SessionStore } from "@/features/session/store";
-import { DoctorProfileStore } from "@/features/auth/doctor-profile/store";
-import { StaffProfileStore } from "@/features/auth/staff-profile/store";
-import { VerificationStore } from "@/features/auth/verification/store";
+import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
+import { makeObservable, observable, runInAction } from "mobx";
+import { type NavigateFunction } from "react-router";
 
-export type OnboardingStep = 'verification' | 'profile';
+export type OnboardingStoreProps = {
+    sessionStore: SessionStore;
+    navigate: NavigateFunction;
+    t: TFunction;
+}
 
 export class OnboardingStore {
+
     sessionStore: SessionStore;
-    navigate: ReturnType<typeof useNavigate>;
+    navigate: NavigateFunction;
     t: TFunction;
 
-    // Sub-Stores
-    verificationStore: VerificationStore;
-    doctorProfileStore: DoctorProfileStore;
-    staffProfileStore: StaffProfileStore;
+    _onboardingStatus: UserOnboardingStatus | null = null;
+    initDataState: DataState<void> = DataState.init();
 
-    // State
-    currentStep: OnboardingStep = 'verification';
-
-    constructor({ sessionStore, navigate, t }: { sessionStore: SessionStore; navigate: ReturnType<typeof useNavigate>; t: TFunction }) {
+    constructor({ sessionStore, navigate, t }: OnboardingStoreProps) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
         this.t = t;
 
-        this.verificationStore = new VerificationStore({ sessionStore, t });
-        this.doctorProfileStore = new DoctorProfileStore({ sessionStore, navigate, t });
-        this.staffProfileStore = new StaffProfileStore({ sessionStore, t });
-
         makeObservable(this, {
-            currentStep: observable,
-            setStep: action,
-            mount: action
+            initDataState: observable.ref,
         });
     }
 
-    setStep(step: OnboardingStep) {
-        this.currentStep = step;
+    get onboardingStatus() {
+        return this._onboardingStatus!;
     }
 
-    async mount() {
-        this.verificationStore.init();
+
+
+    mount() {
+        if (this.initDataState.isInit) {
+            this.loadInitData();
+        }
+    }
+
+    unmount() {
         
-        // Determine initial step
-        // If not verified, stay on verification
-        // If verified, go to profile
-        if (this.isVerified) {
-            this.setStep('profile');
-            // Init profile data if needed
-            if (this.sessionStore.currentUser?.isStaff) {
-                // Check if doctor or generic staff
-                 // For now, trigger init of both (or strictly based on role)
-                 await this.doctorProfileStore.loadInitData();
-                 this.staffProfileStore.init();
-            }
+    }
+
+    async loadInitData() {
+        try {
+            this.initDataState = DataState.loading();
+            const response = (await getUserOnboardingStatus()).getOrThrow();
+            this._onboardingStatus = response;
+            runInAction(() => {
+                this.initDataState = DataState.data(undefined);
+            })
+        }
+        catch (error) {
+            logger.error(`loadInitData error:`, error);
+            const appError = toAppError(error);
+            this.initDataState = DataState.error(appError);
         }
     }
 
-    get isVerified() {
-        // Simplified check
-        return this.verificationStore.emailVerified && this.verificationStore.phoneVerified;
-    }
-
-    onVerificationContinue() {
-        // If verified, move to next step
-        if (this.isVerified) {
-            this.setStep('profile');
-            this.doctorProfileStore.loadInitData();
-            this.staffProfileStore.init();
-        }
-    }
 }

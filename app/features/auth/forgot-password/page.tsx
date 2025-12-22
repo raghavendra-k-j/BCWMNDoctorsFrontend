@@ -5,16 +5,16 @@ import { useTranslation } from "react-i18next";
 import { authNamespace } from "@/i18n/namespaces";
 import { SplitAuthContainer, AuthCardHeader, AuthHeroContent } from "../components/auth-container";
 import { Button } from "@/ui/components/button/button";
-import { Input } from "@/ui/components/input/input";
-import { Label } from "@/ui/components/label/label";
 import { ArrowLeft, ArrowRight, LockKeyhole, CheckCircle2 } from "lucide-react";
 import { FaWhatsapp, FaSms } from "react-icons/fa";
 import { useNavigate } from "react-router";
 import { cn } from "@/ui/utils/cn";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
 
 export default function ForgotPasswordPage() {
     const { t } = useTranslation(authNamespace);
-    const store = useMemo(() => new ForgotPasswordStore(), []);
+    const store = useMemo(() => new ForgotPasswordStore({ t }), [t]);
 
     return (
         <ForgotPasswordContext.Provider value={store}>
@@ -74,25 +74,22 @@ function IdentifierInput() {
                 description={t("forgotPassword.description")}
             />
             
-            <div className="space-y-4">
-                <div className="space-y-2">
-                    <Label>{t("forgotPassword.unified.identifierLabel")}</Label>
-                    <Input 
-                        value={store.identifier}
-                        onChange={(e) => store.setIdentifier(e.target.value)}
-                        placeholder={t("forgotPassword.unified.identifierPlaceholder")}
-                        autoFocus
-                    />
-                </div>
+            <form onSubmit={(e) => { e.preventDefault(); store.submitIdentifier(); }} className="space-y-4">
+                <TextFormField
+                    id="input-identifier"
+                    label={t("forgotPassword.unified.identifierLabel")}
+                    placeholder={t("forgotPassword.unified.identifierPlaceholder")}
+                    field={store.identifierField}
+                    autoFocus
+                />
                 <Button 
+                    type="submit"
                     className="w-full" 
-                    onClick={() => store.submitIdentifier()} 
                     loading={store.isLoading}
-                    disabled={!store.identifier}
                 >
                     Continue
                 </Button>
-            </div>
+            </form>
         </div>
     );
 }
@@ -165,22 +162,23 @@ function OtpInput() {
             
             <AuthCardHeader
                 title={t("forgotPassword.unified.otpTitle")}
-                description={t("forgotPassword.unified.otpDescription", { identifier: store.identifier })}
+                description={t("forgotPassword.unified.otpDescription", { identifier: store.maskedIdentifier || store.identifierField.value })}
             />
             
-            <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4">
+            <form onSubmit={(e) => { e.preventDefault(); store.verifyOtp(); }} className="space-y-4 animate-in fade-in slide-in-from-bottom-4">
                 <div className="space-y-2">
-                    <Label>{t("forgotPassword.otp.label")}</Label>
-                    <Input
-                        value={store.otpValue}
-                        onChange={(e) => store.setOtpValue(e.target.value)}
+                    <TextFormField
+                        id="input-otp"
+                        label={t("forgotPassword.otp.label")}
                         placeholder={t("forgotPassword.otp.placeholder")}
+                        field={store.otpField}
                         autoFocus
                     />
                     <div className="text-right">
                          <button 
+                            type="button"
                             className="text-sm text-muted-foreground hover:text-foreground"
-                            onClick={() => store.sendCode()}
+                            onClick={() => store.resendOtp()}
                             disabled={store.isLoading}
                         >
                             {t("forgotPassword.actions.resendOtp")}
@@ -188,14 +186,13 @@ function OtpInput() {
                     </div>
                 </div>
                 <Button 
+                    type="submit"
                     className="w-full" 
-                    onClick={() => store.verifyOtp()} 
                     loading={store.isLoading}
-                    disabled={!store.otpValue}
                 >
                     {t("actions.verifyOtp")}
                 </Button>
-            </div>
+            </form>
         </div>
     );
 }
@@ -211,34 +208,29 @@ function ResetPasswordForm() {
                 description={t("forgotPassword.unified.resetPasswordDescription")}
             />
             
-            <div className="space-y-4">
-                <div className="space-y-2">
-                    <Label>{t("forgotPassword.unified.newPasswordLabel")}</Label>
-                    <Input
-                        type="password"
-                        value={store.newPassword}
-                        onChange={(e) => store.setNewPassword(e.target.value)}
-                        placeholder={t("forgotPassword.unified.newPasswordPlaceholder")}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label>{t("forgotPassword.unified.confirmPasswordLabel")}</Label>
-                    <Input
-                        type="password"
-                        value={store.confirmPassword}
-                        onChange={(e) => store.setConfirmPassword(e.target.value)}
-                        placeholder={t("forgotPassword.unified.confirmPasswordPlaceholder")}
-                    />
-                </div>
+            <form onSubmit={(e) => { e.preventDefault(); store.submitNewPassword(); }} className="space-y-4">
+                <PasswordFormField
+                    id="input-new-password"
+                    label={t("forgotPassword.unified.newPasswordLabel")}
+                    placeholder={t("forgotPassword.unified.newPasswordPlaceholder")}
+                    field={store.newPasswordField}
+                />
+                
+                <PasswordFormField
+                    id="input-confirm-password"
+                    label={t("forgotPassword.unified.confirmPasswordLabel")}
+                    placeholder={t("forgotPassword.unified.confirmPasswordPlaceholder")}
+                    field={store.confirmPasswordField}
+                />
+                
                 <Button 
+                    type="submit"
                     className="w-full" 
-                    onClick={() => store.submitNewPassword()} 
                     loading={store.isLoading}
-                    disabled={!store.newPassword || !store.confirmPassword}
                 >
                     {t("forgotPassword.unified.resetPasswordAction")}
                 </Button>
-            </div>
+            </form>
         </div>
     );
 }
