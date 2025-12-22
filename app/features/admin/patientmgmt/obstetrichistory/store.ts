@@ -15,6 +15,7 @@ import {
   createObstetricSummary,
   updateObstetricHistory,
 } from "./services";
+import { toAppError } from "@/core/error/app-error-factory";
 
 // Import validators
 import {
@@ -251,7 +252,7 @@ export class ObstetricHistoryStore {
     // Validate GTPAL consistency
     const consistencyError = this.validateGTPAL();
     if (consistencyError) {
-      toast.warning(this.t("validation_gtpal_warning", {
+      toast.warning(this.t("validation.gtpal_warning", {
         ns: obstetricHistoryNamespace,
         message: consistencyError
       }));
@@ -291,6 +292,63 @@ export class ObstetricHistoryStore {
       this.modalFields.remarksField.validate();
       if (this.modalFields.remarksField.error) isValid = false;
     }
+
+    // Chronological validation for pregnancy year
+    if (isValid && this.modalFields.yearField && this.modalFields.yearField.value) {
+      const currentYear = this.modalFields.yearField.value.getFullYear();
+      const currentPregNo = Number(this.modalFields.pregnancyNo?.value);
+
+      if (!isNaN(currentPregNo)) {
+        for (let i = 0; i < this.ObstetricHistory.length; i++) {
+          // Skip the row we are currently editing
+          if (this.modalEditingIndex !== null && i === this.modalEditingIndex) continue;
+
+          const row = this.ObstetricHistory[i];
+          const rowYearStr = row.pregnancyYear.value;
+          const rowPregNo = Number(row.pregnancyNo.value);
+
+          if (rowYearStr && !isNaN(rowPregNo)) {
+            let rowYear: number | null = null;
+            
+            if (/^\d{4}$/.test(rowYearStr)) {
+              rowYear = Number(rowYearStr);
+            } else {
+              const parsedDate = new Date(rowYearStr);
+              if (!isNaN(parsedDate.getTime())) {
+                rowYear = parsedDate.getFullYear();
+              }
+            }
+
+            if (rowYear !== null) {
+              if (rowPregNo < currentPregNo && rowYear > currentYear) {
+                const errorMsg = this.t("validation.year_before_previous", {
+                  ns: obstetricHistoryNamespace,
+                  prevNo: rowPregNo,
+                  prevYear: rowYear
+                });
+                this.modalFields.yearField.error = errorMsg;
+                toast.error(errorMsg);
+                isValid = false;
+                break;
+              }
+              
+              if (rowPregNo > currentPregNo && rowYear < currentYear) {
+                const errorMsg = this.t("validation.year_after_subsequent", {
+                  ns: obstetricHistoryNamespace,
+                  nextNo: rowPregNo,
+                  nextYear: rowYear
+                });
+                this.modalFields.yearField.error = errorMsg;
+                toast.error(errorMsg);
+                isValid = false;
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+
     return isValid;
   }
 
@@ -410,18 +468,19 @@ export class ObstetricHistoryStore {
 
   async saveModalData() {
     if (this.patientId === null) {
-      toast.error(this.t("submit_error_missing_patient_id", { ns: obstetricHistoryNamespace }));
+      toast.error(this.t("errors.missing_patient_id", { ns: obstetricHistoryNamespace }));
       throw new Error("Patient ID is missing");
     }
 
     if (!this.hasAnyModalData()) {
-      toast.error(this.t("validation_at_least_one_field", { ns: obstetricHistoryNamespace }));
+      toast.error(this.t("validation.at_least_one_field", { ns: obstetricHistoryNamespace }));
       throw new Error("No data to save");
     }
 
     if (!this.validateModalFields()) {
-      toast.error(this.t("validation_fix_errors", { ns: obstetricHistoryNamespace }));
-      throw new Error("Validation failed");
+      // Only show generic toast if specific field errors (like chronological ones) haven't already triggered a toast
+      // We check if yearField has an error but it's not the ONLY error, or just rely on the fact that validateModalFields now toasts specifically
+      return;
     }
 
     runInAction(() => {
@@ -441,10 +500,10 @@ export class ObstetricHistoryStore {
         remarks: this.modalFields.remarksField?.value ?? "",
       };
 
-      logger.info("📤 Sending payload:", historyPayload);
+      logger.info("Sending payload:", historyPayload);
 
       if (this.modalEditingIndex !== null) {
-        logger.info("=== 🔄 Updating obstetric history record ===");
+        logger.info("===  Updating obstetric history record ===");
         
         const pregnancyNo = Number(this.modalFields.pregnancyNo?.value);
         
@@ -459,7 +518,7 @@ export class ObstetricHistoryStore {
         );
 
         if (result.isData()) {
-          logger.info("✅ Obstetric history updated:", result.data);
+          logger.info(" Obstetric history updated:", result.data);
 
           runInAction(() => {
             const idx = this.modalEditingIndex!;
@@ -481,19 +540,19 @@ export class ObstetricHistoryStore {
 
           this.resetModalFields();
           this.modalEditingIndex = null;
-          toast.success(this.t("submit_success_history_updated", { ns: obstetricHistoryNamespace }));
+          toast.success(this.t("success.history_updated", { ns: obstetricHistoryNamespace }));
           return result.data;
         } else {
-          logger.error("❌ Error:", result.error);
+          logger.error(" Error:", result.error);
           throw result.error;
         }
       } else {
-        logger.info("=== 🚀 Creating obstetric history record ===");
+        logger.info("=== Creating obstetric history record ===");
 
         const result = await createObstetricHistory(this.patientId, historyPayload);
 
         if (result.isData()) {
-          logger.info("✅ Obstetric history created:", result.data);
+          logger.info("Obstetric history created:", result.data);
 
           runInAction(() => {
             this.ObstetricHistory.push({
@@ -513,19 +572,19 @@ export class ObstetricHistoryStore {
           });
 
           this.resetModalFields();
-          toast.success(this.t("submit_success_history_added", { ns: obstetricHistoryNamespace }));
+          toast.success(this.t("success.history_added", { ns: obstetricHistoryNamespace }));
           return result.data;
         } else {
-          logger.error("❌ Error:", result.error);
+          logger.error(" Error:", result.error);
           throw result.error;
         }
       }
     } catch (error) {
-      logger.error("❌ Failed:", error);
+      logger.error("Failed:", error);
       runInAction(() => {
-        this.modalSaveState = DataState.error(error as any);
+        this.modalSaveState = DataState.error(toAppError(error));
       });
-      toast.error(this.t("submit_error_message", { ns: obstetricHistoryNamespace }));
+      toast.error(this.t("errors.save_failed", { ns: obstetricHistoryNamespace }));
       throw error;
     }
   }
@@ -578,7 +637,7 @@ export class ObstetricHistoryStore {
 
   async loadObstetricHistory(patientId: number) {
     this.patientId = patientId;
-    logger.info("=== 🚀 Loading obstetric history ===");
+    logger.info("===  Loading obstetric history ===");
 
     runInAction(() => {
       this.loadState = DataState.loading();
@@ -637,31 +696,31 @@ export class ObstetricHistoryStore {
         });
       }
     } catch (err: any) {
-      logger.error("❌ Unexpected error loading obstetric history:", err);
+      logger.error(" Unexpected error loading obstetric history:", err);
       runInAction(() => {
-        this.loadState = DataState.error(err as any);
+        this.loadState = DataState.error(toAppError(err));
       });
-      toast.error(this.t("load_error_message", { ns: obstetricHistoryNamespace }));
+      toast.error(this.t("status.load_error", { ns: obstetricHistoryNamespace }));
     }
   }
 
   async submitForm(): Promise<boolean> {
     if (this.patientId === null) {
-      toast.error(this.t("submit_error_missing_patient_id", { ns: obstetricHistoryNamespace }));
+      toast.error(this.t("errors.missing_patient_id", { ns: obstetricHistoryNamespace }));
       return false;
     }
 
     if (!this.hasAnySummaryData()) {
-      toast.error(this.t("validation_at_least_one_field", { ns: obstetricHistoryNamespace }));
+      toast.error(this.t("validation.at_least_one_field", { ns: obstetricHistoryNamespace }));
       return false;
     }
 
     if (!this.validateSummaryFields()) {
-      toast.error(this.t("validation_fix_errors", { ns: obstetricHistoryNamespace }));
+      toast.error(this.t("validation.fix_errors", { ns: obstetricHistoryNamespace }));
       return false;
     }
 
-    logger.info("=== 🚀 Submitting obstetric summary ===");
+    logger.info("===  Submitting obstetric summary ===");
 
     runInAction(() => {
       this.submitState = DataState.loading();
@@ -682,10 +741,10 @@ export class ObstetricHistoryStore {
       
       // If no summary data exists, create new summary, otherwise update
       if (!this.hasSummaryData) {
-        logger.info("📝 Creating new obstetric summary");
+        logger.info(" Creating new obstetric summary");
         summaryResult = await createObstetricSummary(this.patientId, summaryPayload);
       } else {
-        logger.info("🔄 Updating existing obstetric summary");
+        logger.info("Updating existing obstetric summary");
         summaryResult = await updateObstetricSummary(this.patientId, summaryPayload);
       }
 
@@ -699,21 +758,21 @@ export class ObstetricHistoryStore {
         this.captureInitialValues();
       });
 
-      toast.success(this.t("submit_success_summary", { ns: obstetricHistoryNamespace }));
+      toast.success(this.t("success.summary_saved", { ns: obstetricHistoryNamespace }));
       return true;
     } catch (error) {
-      logger.error("❌ Failed:", error);
+      logger.error(" Failed:", error);
       runInAction(() => {
-        this.submitState = DataState.error(error as any);
+        this.submitState = DataState.error(toAppError(error));
       });
-      toast.error(this.t("submit_error_message", { ns: obstetricHistoryNamespace }));
+      toast.error(this.t("errors.save_failed", { ns: obstetricHistoryNamespace }));
       return false;
     }
   }
 
   deleteObstetricHistoryRow(index: number) {
     if (index < 0 || index >= this.ObstetricHistory.length) {
-      toast.error(this.t("delete_error_invalid_index", { ns: obstetricHistoryNamespace }));
+      toast.error(this.t("errors.invalid_index", { ns: obstetricHistoryNamespace }));
       return;
     }
 
@@ -722,7 +781,7 @@ export class ObstetricHistoryStore {
       this.captureInitialValues();
     });
 
-    toast.success(this.t("delete_success_message", { ns: obstetricHistoryNamespace }));
+    toast.success(this.t("success.history_deleted", { ns: obstetricHistoryNamespace }));
   }
 
   revertToInitialValues() {

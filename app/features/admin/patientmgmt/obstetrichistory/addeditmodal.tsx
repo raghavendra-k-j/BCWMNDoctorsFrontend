@@ -94,140 +94,140 @@ export function AddObstetricHistoryModal({
         <ActionDialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <ActionDialogHeader>
             <ActionDialogTitle>
-              {isEditing ? t("modal_edit_title") : t("modal_add_title")}
+              {isEditing ? t("modals.edit.title") : t("modals.add.title")}
             </ActionDialogTitle>
             <ActionDialogCloseButton onClose={handleCancelClick} />
           </ActionDialogHeader>
 
           <Observer>
             {() => (
-<ActionDialogBody className="p-6">
-  <div className="grid grid-cols-12 gap-4">
- 
-    {store.modalFields.pregnancyNo && (
-      <div className="col-span-4">
-        <TextFormField
-          id="input-pregnancy-no"
-          label={t("field_pregnancy_no_label")}
-          placeholder={t("field_pregnancy_no_placeholder")}
-          field={store.modalFields.pregnancyNo}
-          disabled={true}
-        />
-      </div>
-    )}
+              <ActionDialogBody className="p-6">
+                <div className="grid grid-cols-12 gap-4">
 
-    {store.modalFields.yearField && (
-      <div className="col-span-4">
-        <YearPicker
-          id="input-year"
-          label={t("field_year_label")}
-          placeholder={t("field_year_placeholder")}
-          field={store.modalFields.yearField}
-          disabled={store.modalSaveState.isLoading}
-        />
-      </div>
-    )}
+                  {store.modalFields.pregnancyNo && (
+                    <div className="col-span-4">
+                      <TextFormField
+                        id="input-pregnancy-no"
+                        label={t("fields.pregnancy_no.label")}
+                        placeholder={t("fields.pregnancy_no.placeholder")}
+                        field={store.modalFields.pregnancyNo}
+                        disabled={true}
+                      />
+                    </div>
+                  )}
 
-    {store.modalFields.outcomeField && (
-      <div className="col-span-4">
-        <TextFormField
-          id="input-outcome"
-          label={t("field_outcome_label")}
-          placeholder={t("field_outcome_placeholder")}
-          field={store.modalFields.outcomeField}
-          disabled={store.modalSaveState.isLoading}
-        
-        />
-      </div>
-    )}
+                  {store.modalFields.yearField && (
+                    <div className="col-span-4">
+                      <YearPicker
+                        id="input-year"
+                        label={t("fields.year.label")}
+                        placeholder={t("fields.year.placeholder")}
+                        field={store.modalFields.yearField}
+                        disabled={store.modalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
 
-    {store.modalFields.gestationalAgeField && (
-      <div className="col-span-3">
-        <TextFormField
-          id="input-gestational-age"
-          label={t("field_gestational_age_label")}
-          placeholder={t("field_gestational_age_placeholder")}
-          field={store.modalFields.gestationalAgeField}
-          disabled={store.modalSaveState.isLoading}
-           inputFormatters={[
-            decimalNumberFormatter(),
-            lengthLimitingFormatter(9)
-          ]}
-        />
-      </div>
-    )}
+                  {store.modalFields.outcomeField && (
+                    <div className="col-span-4">
+                      <TextFormField
+                        id="input-outcome"
+                        label={t("fields.outcome.label")}
+                        placeholder={t("fields.outcome.placeholder")}
+                        field={store.modalFields.outcomeField}
+                        disabled={store.modalSaveState.isLoading}
 
-    {store.modalFields.deliveryModeField && (
-      <div className="col-span-3">
-        <TextFormField
-          id="input-delivery-mode"
-          label={t("field_delivery_mode_label")}
-          placeholder={t("field_delivery_mode_placeholder")}
-          field={store.modalFields.deliveryModeField}
-          disabled={store.modalSaveState.isLoading}
-        />
-      </div>
-    )}
+                      />
+                    </div>
+                  )}
 
-    {store.modalFields.babyGenderField && (
-      <div className="col-span-3">
-        <SelectFormField
-          id="input-baby-gender"
-          label={t("field_baby_gender_label")}
-          placeholder={t("field_baby_gender_placeholder")}
-          field={store.modalFields.babyGenderField}
-          options={Gender.values}
-          optionValue={(g: Gender) => g.value}
-          optionLabel={(g: Gender) => g.label}
-          disabled={store.modalSaveState.isLoading}
-        />
-      </div>
-    )}
+                  {store.modalFields.gestationalAgeField && (
+                    <div className="col-span-3">
+                      <TextFormField
+                        id="input-gestational-age"
+                        label={t("fields.gestational_age.label")}
+                        placeholder={t("fields.gestational_age.placeholder")}
+                        field={store.modalFields.gestationalAgeField}
+                        disabled={store.modalSaveState.isLoading}
+                        inputFormatters={[
+                          decimalNumberFormatter(),
+                          lengthLimitingFormatter(9)
+                        ]}
+                      />
+                    </div>
+                  )}
 
-    {store.modalFields.babyWeightField && (
-      <div className="col-span-3">
-        <TextFormField
-          id="input-baby-weight"
-          label={t("field_baby_weight_label")}
-          placeholder={t("field_baby_weight_placeholder")}
-          field={store.modalFields.babyWeightField}
-          inputFormatters={[
-            decimalNumberFormatter(),
-            lengthLimitingFormatter(9)
-          ]}
-          disabled={store.modalSaveState.isLoading}
-        />
-      </div>
-    )}
+                  {store.modalFields.deliveryModeField && (
+                    <div className="col-span-3">
+                      <TextFormField
+                        id="input-delivery-mode"
+                        label={t("fields.delivery_mode.label")}
+                        placeholder={t("fields.delivery_mode.placeholder")}
+                        field={store.modalFields.deliveryModeField}
+                        disabled={store.modalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
 
-    {store.modalFields.risksField && (
-      <div className="col-span-12">
-        <TextareaFormField
-          id="input-risks"
-          label={t("field_risks_label")}
-          placeholder={t("field_risks_placeholder")}
-          field={store.modalFields.risksField}
-          rows={3}
-          disabled={store.modalSaveState.isLoading}
-        />
-      </div>
-    )}
+                  {store.modalFields.babyGenderField && (
+                    <div className="col-span-3">
+                      <SelectFormField
+                        id="input-baby-gender"
+                        label={t("fields.baby_gender.label")}
+                        placeholder={t("fields.baby_gender.placeholder")}
+                        field={store.modalFields.babyGenderField}
+                        options={Gender.values}
+                        optionValue={(g: Gender) => g.value}
+                        optionLabel={(g: Gender) => g.label}
+                        disabled={store.modalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
 
-    {store.modalFields.remarksField && (
-      <div className="col-span-12">
-        <TextareaFormField
-          id="input-remarks"
-          label={t("field_remarks_label")}
-          placeholder={t("field_remarks_placeholder")}
-          field={store.modalFields.remarksField}
-          rows={3}
-          disabled={store.modalSaveState.isLoading}
-        />
-      </div>
-    )}
-  </div>
-</ActionDialogBody>
-            
+                  {store.modalFields.babyWeightField && (
+                    <div className="col-span-3">
+                      <TextFormField
+                        id="input-baby-weight"
+                        label={t("fields.baby_weight.label")}
+                        placeholder={t("fields.baby_weight.placeholder")}
+                        field={store.modalFields.babyWeightField}
+                        inputFormatters={[
+                          decimalNumberFormatter(),
+                          lengthLimitingFormatter(9)
+                        ]}
+                        disabled={store.modalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
+
+                  {store.modalFields.risksField && (
+                    <div className="col-span-12">
+                      <TextareaFormField
+                        id="input-risks"
+                        label={t("fields.risks.label")}
+                        placeholder={t("fields.risks.placeholder")}
+                        field={store.modalFields.risksField}
+                        rows={3}
+                        disabled={store.modalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
+
+                  {store.modalFields.remarksField && (
+                    <div className="col-span-12">
+                      <TextareaFormField
+                        id="input-remarks"
+                        label={t("fields.remarks.label")}
+                        placeholder={t("fields.remarks.placeholder")}
+                        field={store.modalFields.remarksField}
+                        rows={3}
+                        disabled={store.modalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
+                </div>
+              </ActionDialogBody>
+
             )}
           </Observer>
 
@@ -239,17 +239,17 @@ export function AddObstetricHistoryModal({
                   onClick={handleCancelClick}
                   disabled={store.modalSaveState.isLoading}
                 >
-                  {t("button_cancel")}
+                  {t("actions.cancel")}
                 </Button>
                 <SaveButton
                   text={
                     isEditing
                       ? store.modalSaveState.isLoading
-                        ? t("button_saving")
-                        : t("button_save_changes")
+                        ? t("actions.saving")
+                        : t("actions.save_changes")
                       : store.modalSaveState.isLoading
-                        ? t("button_adding")
-                        : t("button_save")
+                        ? t("actions.adding")
+                        : t("actions.save")
                   }
                   onClick={handleSave}
                   loading={store.modalSaveState.isLoading}
@@ -265,10 +265,10 @@ export function AddObstetricHistoryModal({
       <ConfirmationDialog
         open={showCancelWarning}
         onOpenChange={setShowCancelWarning}
-        title={t("dialog_unsaved_changes_title")}
-        description={t("dialog_unsaved_modal_changes_description")}
-        confirmLabel={t("button_discard_changes")}
-        cancelLabel={t("button_stay_on_page")}
+        title={t("dialogs.unsaved.title")}
+        description={t("dialogs.unsaved.modal_description")}
+        confirmLabel={t("actions.discard")}
+        cancelLabel={t("actions.stay")}
         onConfirm={handleDiscardModalChanges}
         onCancel={handleStayInModal}
         variant="destructive"

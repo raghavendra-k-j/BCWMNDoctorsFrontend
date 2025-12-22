@@ -63,7 +63,7 @@ export function ObstetricSummarySection() {
       <DetailPanelCard>
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
-            <DetailPanelTitle>{t("section_summary_title")}</DetailPanelTitle>
+            <DetailPanelTitle>{t("sections.summary.title")}</DetailPanelTitle>
             <Observer>
               {() => {
                 if (store.hasSummaryData && !store.isEditingSummary) {
@@ -74,7 +74,7 @@ export function ObstetricSummarySection() {
                       onClick={() => (store.isEditingSummary = true)}
                       disabled={store.submitState.isLoading}
                     >
-                      {t("button_edit")}
+                      {t("actions.edit")}
                     </Button>
                   );
                 }
@@ -88,13 +88,13 @@ export function ObstetricSummarySection() {
                         onClick={handleCancelEdit}
                         disabled={store.submitState.isLoading}
                       >
-                        {t("button_cancel")}
+                        {t("actions.cancel")}
                       </Button>
                       <SaveButton
                         text={
                           store.submitState.isLoading
-                            ? t("button_saving")
-                            : t("button_save_changes")
+                            ? t("actions.saving")
+                            : t("actions.save_changes")
                         }
                         type="button"
                         onClick={handleSaveChanges}
@@ -110,8 +110,8 @@ export function ObstetricSummarySection() {
                     <SaveButton
                       text={
                         store.submitState.isLoading
-                          ? t("button_saving")
-                          : t("button_save")
+                          ? t("actions.saving")
+                          : t("actions.save")
                       }
                       type="button"
                       onClick={handleSaveSummary}
@@ -131,9 +131,9 @@ export function ObstetricSummarySection() {
             {() => (
               <div className="flex gap-6">
                 <TextFormField
-                  label={t("field_gravida_label")}
+                  label={t("fields.gravida.label")}
                   field={store.gravida}
-                  placeholder={t("field_gravida_placeholder")}
+                  placeholder={t("fields.gravida.placeholder")}
                   className="col-span-1"
                   inputFormatters={[
                     digitsOnlyFormatter(),
@@ -146,9 +146,9 @@ export function ObstetricSummarySection() {
                 />
 
                 <TextFormField
-                  label={t("field_para_label")}
+                  label={t("fields.para.label")}
                   field={store.para}
-                  placeholder={t("field_para_placeholder")}
+                  placeholder={t("fields.para.placeholder")}
                   className="col-span-1"
                   inputFormatters={[
                     digitsOnlyFormatter(),
@@ -161,9 +161,9 @@ export function ObstetricSummarySection() {
                 />
 
                 <TextFormField
-                  label={t("field_full_term_label")}
+                  label={t("fields.full_term.label")}
                   field={store.totalTermBirths}
-                  placeholder={t("field_full_term_placeholder")}
+                  placeholder={t("fields.full_term.placeholder")}
                   className="col-span-1"
                   inputFormatters={[
                     digitsOnlyFormatter(),
@@ -176,9 +176,9 @@ export function ObstetricSummarySection() {
                 />
 
                 <TextFormField
-                  label={t("field_preterm_birth_label")}
+                  label={t("fields.preterm_birth.label")}
                   field={store.totalPretermBirths}
-                  placeholder={t("field_preterm_birth_placeholder")}
+                  placeholder={t("fields.preterm_birth.placeholder")}
                   className="col-span-1"
                   inputFormatters={[
                     digitsOnlyFormatter(),
@@ -191,9 +191,9 @@ export function ObstetricSummarySection() {
                 />
 
                 <TextFormField
-                  label={t("field_miscarriages_label")}
+                  label={t("fields.miscarriages.label")}
                   field={store.totalMiscarriages}
-                  placeholder={t("field_miscarriages_placeholder")}
+                  placeholder={t("fields.miscarriages.placeholder")}
                   className="col-span-1"
                   inputFormatters={[
                     digitsOnlyFormatter(),
@@ -206,9 +206,9 @@ export function ObstetricSummarySection() {
                 />
 
                 <TextFormField
-                  label={t("field_abortions_label")}
+                  label={t("fields.abortions.label")}
                   field={store.totalAbortions}
-                  placeholder={t("field_abortions_placeholder")}
+                  placeholder={t("fields.abortions.placeholder")}
                   className="col-span-1"
                   inputFormatters={[
                     digitsOnlyFormatter(),
@@ -221,9 +221,9 @@ export function ObstetricSummarySection() {
                 />
 
                 <TextFormField
-                  label={t("field_living_children_label")}
+                  label={t("fields.living_children.label")}
                   field={store.totalLivingChildren}
-                  placeholder={t("field_living_children_placeholder")}
+                  placeholder={t("fields.living_children.placeholder")}
                   className="col-span-1"
                   inputFormatters={[
                     digitsOnlyFormatter(),
@@ -242,10 +242,10 @@ export function ObstetricSummarySection() {
       <ConfirmationDialog
         open={showCancelWarning}
         onOpenChange={setShowCancelWarning}
-        title={t("dialog_unsaved_changes_title")}
-        description={t("dialog_unsaved_summary_changes_description")}
-        confirmLabel={t("button_discard_changes")}
-        cancelLabel={t("button_keep_editing")}
+        title={t("dialogs.unsaved.title")}
+        description={t("dialogs.unsaved.summary_description")}
+        confirmLabel={t("actions.discard")}
+        cancelLabel={t("actions.keep_editing")}
         onConfirm={handleDiscardChanges}
         onCancel={handleStayEditing}
         variant="destructive"
