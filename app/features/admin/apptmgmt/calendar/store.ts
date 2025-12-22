@@ -6,6 +6,9 @@ import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { queryAppointmentsForCalendar } from "./service";
 import type { CalendarAppointment, CalendarDoctor } from "./model";
+import { CALENDAR_COLORS } from "./colors";
+import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 
 //region Types
 export type ViewType = 'day' | 'week' | 'month';
@@ -14,7 +17,7 @@ export class DataState<T> {
   private constructor(
     public readonly status: 'init' | 'loading' | 'data' | 'error',
     public readonly value?: T,
-    public readonly error?: Error
+    public readonly error?: AppError
   ) {}
 
   static init<T>(): DataState<T> {
@@ -29,7 +32,7 @@ export class DataState<T> {
     return new DataState<T>('data', value);
   }
 
-  static error<T>(error: Error): DataState<T> {
+  static error<T>(error: AppError): DataState<T> {
     return new DataState<T>('error', undefined, error);
   }
 
@@ -250,7 +253,7 @@ export class CalendarViewStore {
         });
       }
     } catch (error) {
-      const appError = error instanceof Error ? error : new Error('An unknown error occurred');
+      const appError = toAppError(error);
       runInAction(() => {
         this.apptsListState = DataState.error(appError);
       });
@@ -261,16 +264,16 @@ export class CalendarViewStore {
   //region Helper Methods
   getStatusColor(status: string): string {
     const statusEnum = ApptStatus.fromValue(status);
-    if (!statusEnum) return 'bg-gray-600 border-gray-500 text-gray-100';
+    if (!statusEnum) return CALENDAR_COLORS.status.DEFAULT;
     
     const colors: Record<string, string> = {
-      'CONFIRMED': 'bg-blue-600 border-blue-500 text-blue-100',
-      'SCHEDULED': 'bg-purple-600 border-purple-500 text-purple-100',
-      'COMPLETED': 'bg-green-600 border-green-500 text-green-100',
-      'CANCELLED': 'bg-red-600 border-red-500 text-red-100',
-      'DRAFT': 'bg-yellow-600 border-yellow-500 text-yellow-100'
+      'CONFIRMED': CALENDAR_COLORS.status.CONFIRMED,
+      'SCHEDULED': CALENDAR_COLORS.status.SCHEDULED,
+      'COMPLETED': CALENDAR_COLORS.status.COMPLETED,
+      'CANCELLED': CALENDAR_COLORS.status.CANCELLED,
+      'DRAFT': CALENDAR_COLORS.status.DRAFT
     };
-    return colors[statusEnum.value] || 'bg-gray-600 border-gray-500 text-gray-100';
+    return colors[statusEnum.value] || CALENDAR_COLORS.status.DEFAULT;
   }
 
   getDaysInMonth(): { daysInMonth: number; startingDayOfWeek: number } {
