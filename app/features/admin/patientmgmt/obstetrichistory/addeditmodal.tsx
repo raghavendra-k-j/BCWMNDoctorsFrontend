@@ -14,7 +14,7 @@ import {
   ActionDialogHeader,
   ActionDialogTitle
 } from "@/ui/components/dialog/action-dialog";
-import { YearPicker } from "@/ui/components/date-field/year-picker";
+// import { YearPicker } from "@/ui/components/date-field/year-picker";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
@@ -24,6 +24,7 @@ import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { useObstetricHistoryStore } from "./context";
 import { lengthLimitingFormatter } from "@/ui/input-formatters";
 import { decimalNumberFormatter } from "@/ui/input-formatters/base-formatters";
+import { YearFormField } from "@/ui/components/date-field/year-picker";
 
 
 interface AddObstetricHistoryModalProps {
@@ -118,7 +119,7 @@ export function AddObstetricHistoryModal({
 
                   {store.modalFields.yearField && (
                     <div className="col-span-4">
-                      <YearPicker
+                      <YearFormField
                         id="input-year"
                         label={t("fields.year.label")}
                         placeholder={t("fields.year.placeholder")}
