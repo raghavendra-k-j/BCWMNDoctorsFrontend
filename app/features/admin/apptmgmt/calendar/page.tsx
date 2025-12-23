@@ -3,15 +3,16 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarViewContext, CalendarViewStore } from './store';
 import { useSessionStore } from '@/features/session/context';
-import DoctorCalendarView from './doctorcalendat';
-import AdminCalendarView from './admincalendar';
-
+import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main';
+import { AdminScrollableContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container';
+import CalendarHeader from './components/CalendarHeader';
+import CalendarView from './calendar-view';
 
 export default function CalendarPage() {
   const storeRef = useRef<CalendarViewStore | null>(null);
   const navigate = useNavigate();
   const sessionStore = useSessionStore();
-  
+
   // Initialize store once
   if (!storeRef.current) {
     storeRef.current = new CalendarViewStore(navigate, sessionStore);
@@ -25,12 +26,14 @@ export default function CalendarPage() {
     }
   }, [store]);
 
-  // Determine which view to show based on user role
-  const isDoctor = store.isUserDoctor;
-
   return (
     <CalendarViewContext.Provider value={store}>
-      {isDoctor ? <DoctorCalendarView /> : <AdminCalendarView />}
+      <AdminFixedMain>
+        <CalendarHeader />
+        <AdminScrollableContainer className="p-6 flex flex-col">
+          <CalendarView />
+        </AdminScrollableContainer>
+      </AdminFixedMain>
     </CalendarViewContext.Provider>
   );
 }

@@ -3,7 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { queryAppointmentsForCalendarEndpoint } from "./enpoint";
+import { queryAppointmentsForCalendarEndpoint } from "./endpoints";
 import { 
     ApiAppointmentSchema, 
     parseCalendarAppointment, 

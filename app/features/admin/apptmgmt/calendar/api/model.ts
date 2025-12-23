@@ -9,6 +9,7 @@ export const ApiAppointmentSchema = z.object({
     patientName: z.string(),
     doctorFirstName: z.string().nullable().optional(),
     doctorLastName: z.string().nullable().optional(),
+    doctorName: z.string().nullable().optional(),
     doctorId: z.union([
         z.number().transform(n => n.toString()),
         z.string(),
@@ -39,7 +40,7 @@ export interface CalendarAppointment {
 // Doctor Model for filter
 export interface CalendarDoctor {
     id: string;
-    name: string;
+    doctorName: string;
 }
 
 // Transform API response to Calendar Appointment
@@ -49,7 +50,17 @@ export function parseCalendarAppointment(apiAppt: ApiAppointment): CalendarAppoi
     
     const firstName = apiAppt.doctorFirstName || '';
     const lastName = apiAppt.doctorLastName || '';
-    const doctorName = firstName || lastName ? `Dr. ${firstName} ${lastName}`.trim() : 'No Doctor';
+    
+    // Use doctorName from API if available, otherwise construct it
+    let doctorName = apiAppt.doctorName || '';
+    if (!doctorName) {
+        doctorName = firstName || lastName ? ` ${firstName} ${lastName}`.trim() : 'No Doctor';
+    }
+
+    // If doctorId is unknown but we have a name, use the name as ID to ensure filtering works
+    const doctorId = (apiAppt.doctorId && apiAppt.doctorId !== 'unknown') 
+        ? apiAppt.doctorId 
+        : (doctorName !== 'No Doctor' ? doctorName : 'unknown');
 
     return {
         id: apiAppt.apptId,
@@ -59,7 +70,7 @@ export function parseCalendarAppointment(apiAppt: ApiAppointment): CalendarAppoi
         endTime: endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
         patientName: apiAppt.patientName,
         doctorName: doctorName,
-        doctorId: apiAppt.doctorId,
+        doctorId: doctorId,
         status: apiAppt.status,
         paymentStatus: apiAppt.paymentStatus,
         uid: apiAppt.apptUid || ''
@@ -72,6 +83,6 @@ export function extractUniqueDoctors(appointments: CalendarAppointment[]): Calen
         new Map(
             appointments.map(apt => [apt.doctorId, apt.doctorName])
         ).entries()
-    ).map(([id, name]) => ({ id, name }))
+    ).map(([id, doctorName]) => ({ id, doctorName }))
     .filter(doctor => doctor.id !== 'unknown'); // Filter out unknown doctors
 }

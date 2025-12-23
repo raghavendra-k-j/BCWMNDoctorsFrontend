@@ -66,13 +66,13 @@ function AppointmentsSection() {
                 />
 
                 {/* Calendar View */}
-                {sessionRole.type.isDoctor && (
-                    <NavLinkItem
-                        to={adminAppointmentsCalendarRoute}
-                        label={t("navmenu.calendar-view")}
-                        icon={Calendar}
-                    />
-                )}
+                {/* {sessionRole.type.isDoctor && ( */}
+                <NavLinkItem
+                    to={adminAppointmentsCalendarRoute}
+                    label={t("navmenu.calendar-view")}
+                    icon={Calendar}
+                />
+                {/* )} */}
             </NavSection>
         </>
     );

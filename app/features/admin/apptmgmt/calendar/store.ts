@@ -4,9 +4,9 @@ import type { NavigateFunction } from "react-router-dom";
 import type { SessionStore } from "@/features/session/store";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
-import { queryAppointmentsForCalendar } from "./service";
-import type { CalendarAppointment, CalendarDoctor } from "./model";
-import { CALENDAR_COLORS } from "./colors";
+import { queryAppointmentsForCalendar } from "./api/service";
+import type { CalendarAppointment, CalendarDoctor } from "./api/model";
+import { CALENDAR_COLORS, getStatusMainStyle } from "./constants/colors";
 import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 
@@ -87,6 +87,8 @@ export class CalendarViewStore {
   paymentStatusFilterValues: string[] = [];
   
   doctorFilter: string | null = null;
+  sidebarDoctorFilter: string | null = null;
+  sidebarSearchQuery: string = "";
   sessionStore: SessionStore;
   private debounceLoadAppts: () => void;
   appointments: CalendarAppointment[] = [];
@@ -110,10 +112,14 @@ export class CalendarViewStore {
       paymentStatusFilter: observable.shallow,
       paymentStatusFilterValues: observable.shallow,
       doctorFilter: observable.ref,
+      sidebarDoctorFilter: observable.ref,
+      sidebarSearchQuery: observable,
       changeSearchQuery: action,
       changeApptStatusFilter: action,
       changePaymentStatusFilter: action,
       changeDoctorFilter: action,
+      changeSidebarDoctorFilter: action,
+      changeSidebarSearchQuery: action,
       appointments: observable.shallow,
       doctors: observable.shallow,
       apptsListState: observable.ref,
@@ -195,6 +201,14 @@ export class CalendarViewStore {
     this.doctorFilter = doctorId === 'all' ? null : doctorId;
     this.loadAppts();
   }
+
+  changeSidebarDoctorFilter(doctorId: string | null) {
+    this.sidebarDoctorFilter = doctorId === 'all' ? null : doctorId;
+  }
+
+  changeSidebarSearchQuery(query: string) {
+    this.sidebarSearchQuery = query;
+  }
   //endregion
 
   //region Computed
@@ -264,16 +278,8 @@ export class CalendarViewStore {
   //region Helper Methods
   getStatusColor(status: string): string {
     const statusEnum = ApptStatus.fromValue(status);
-    if (!statusEnum) return CALENDAR_COLORS.status.DEFAULT;
-    
-    const colors: Record<string, string> = {
-      'CONFIRMED': CALENDAR_COLORS.status.CONFIRMED,
-      'SCHEDULED': CALENDAR_COLORS.status.SCHEDULED,
-      'COMPLETED': CALENDAR_COLORS.status.COMPLETED,
-      'CANCELLED': CALENDAR_COLORS.status.CANCELLED,
-      'DRAFT': CALENDAR_COLORS.status.DRAFT
-    };
-    return colors[statusEnum.value] || CALENDAR_COLORS.status.DEFAULT;
+    const colorName = statusEnum ? (CALENDAR_COLORS.status[statusEnum.value as keyof typeof CALENDAR_COLORS.status] || CALENDAR_COLORS.status.DEFAULT) : CALENDAR_COLORS.status.DEFAULT;
+    return getStatusMainStyle(colorName);
   }
 
   getDaysInMonth(): { daysInMonth: number; startingDayOfWeek: number } {
