@@ -6,7 +6,7 @@ import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { queryAppointmentsForCalendar } from "./api/service";
 import type { CalendarAppointment, CalendarDoctor } from "./api/model";
-import { CALENDAR_COLORS, getStatusMainStyle } from "./constants/colors";
+import { CALENDAR_COLORS } from "./constants/colors";
 import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 
@@ -278,8 +278,16 @@ export class CalendarViewStore {
   //region Helper Methods
   getStatusColor(status: string): string {
     const statusEnum = ApptStatus.fromValue(status);
-    const colorName = statusEnum ? (CALENDAR_COLORS.status[statusEnum.value as keyof typeof CALENDAR_COLORS.status] || CALENDAR_COLORS.status.DEFAULT) : CALENDAR_COLORS.status.DEFAULT;
-    return getStatusMainStyle(colorName);
+    if (!statusEnum) return CALENDAR_COLORS.status.DEFAULT.main;
+    
+    const colors: Record<string, { main: string; dot: string; badge: string }> = {
+      'CONFIRMED': CALENDAR_COLORS.status.CONFIRMED,
+      'TENTATIVE': CALENDAR_COLORS.status.TENTATIVE,
+      'COMPLETED': CALENDAR_COLORS.status.COMPLETED,
+      'CANCELLED': CALENDAR_COLORS.status.CANCELLED,
+      'DRAFT': CALENDAR_COLORS.status.DRAFT
+    };
+    return (colors[statusEnum.value] || CALENDAR_COLORS.status.DEFAULT).main;
   }
 
   getDaysInMonth(): { daysInMonth: number; startingDayOfWeek: number } {

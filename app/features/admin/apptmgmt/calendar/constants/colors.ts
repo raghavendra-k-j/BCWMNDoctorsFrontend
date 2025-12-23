@@ -1,14 +1,41 @@
-import { SIDEBAR_COLORS } from './sidebar-colors';
+/**
+ * Calendar Color Constants
+ * Centralized color definitions for the calendar module to avoid hardcoded tailwind classes.
+ */
 
 export const CALENDAR_COLORS = {
   // Appointment Status Colors (used in badges and calendar items)
   status: {
-    CONFIRMED: 'primary',
-    TENTATIVE: 'gigas',
-    COMPLETED: 'success',
-    CANCELLED: 'destructive',
-    DRAFT: 'warning',
-    DEFAULT: 'teal',
+    CONFIRMED: {
+      main: 'bg-(--color-primary-50) border border-(--color-primary-200) text-(--color-primary-700)',
+      dot: 'bg-(--color-primary-500)',
+      badge: 'bg-(--color-primary-50) text-(--color-primary-700) border-(--color-primary-200)',
+    },
+    TENTATIVE: {
+      main: 'bg-(--color-gigas-50) border border-(--color-gigas-200) text-(--color-gigas-700)',
+      dot: 'bg-(--color-gigas-500)',
+      badge: 'bg-(--color-gigas-50) text-(--color-gigas-700) border-(--color-gigas-200)',
+    },
+    COMPLETED: {
+      main: 'bg-(--color-success-50) border border-(--color-success-200) text-(--color-success-700)',
+      dot: 'bg-(--color-success-500)',
+      badge: 'bg-(--color-success-50) text-(--color-success-700) border-(--color-success-200)',
+    },
+    CANCELLED: {
+      main: 'bg-(--color-destructive-50) bmain ,dot bage order border-(--color-destructive-200) text-(--color-destructive-700)',
+      dot: 'bg-(--color-destructive-500)',
+      badge: 'bg-(--color-destructive-50) text-(--color-destructive-700) border-(--color-destructive-200)',
+    },
+    DRAFT: {
+      main: 'bg-(--color-warning-50) border border-(--color-warning-200) text-(--color-warning-700)',
+      dot: 'bg-(--color-warning-500)',
+      badge: 'bg-(--color-warning-50) text-(--color-warning-700) border-(--color-warning-200)',
+    },
+    DEFAULT: {
+      main: 'bg-(--color-teal-50) border border-(--color-teal-200) text-(--color-teal-700)',
+      dot: 'bg-(--color-teal-500)',
+      badge: 'bg-(--color-teal-50) text-(--color-teal-700) border-(--color-teal-200)',
+    },
   },
 
   // Error Message & State Colors
@@ -83,17 +110,24 @@ export const CALENDAR_COLORS = {
   },
 
   // Sidebar specific colors
-  sidebar: SIDEBAR_COLORS
+  sidebar: {
+    container: 'bg-(--color-surface) border-l border-(--color-border-default)',
+    headerIcon: 'text-(--color-primary-600)',
+    headerTitle: 'text-(--color-text-strong)',
+    totalBadge: 'bg-(--color-neutral-100) text-(--color-text-secondary)',
+    summaryBg: 'bg-(--color-primary-50)',
+    summaryTitle: 'text-(--color-text-strong)',
+    summaryCard: 'bg-(--color-surface) shadow-sm',
+    summaryText: 'text-(--color-text-secondary)',
+    summaryCount: 'text-(--color-text-strong)',
+    dateHeader: 'text-(--color-text-secondary)',
+    filterSelect: 'bg-(--color-surface) border-(--color-border-default) text-(--color-text-default)',
+    filterFocusRing: 'focus:ring-(--color-primary-500)',
+    listHeader: 'bg-(--color-neutral-100) text-(--color-text-secondary)',
+    appointmentCard: 'bg-(--color-surface) border-(--color-border-default)',
+    patientName: 'text-(--color-text-strong)',
+    timeText: 'text-(--color-text-secondary)',
+    icon: 'text-(--color-text-tertiary)',
+    emptyText: 'text-(--color-text-tertiary)',
+  }
 };
-
-/**
- * Helper functions to get specific styles from a color name
- */
-export const getStatusMainStyle = (colorName: string) => 
-  `bg-(--color-${colorName}-50) border border-(--color-${colorName}-200) text-(--color-${colorName}-700)`;
-
-export const getStatusDotStyle = (colorName: string) => 
-  `bg-(--color-${colorName}-500)`;
-
-export const getStatusBadgeStyle = (colorName: string) => 
-  `bg-(--color-${colorName}-50) text-(--color-${colorName}-700) border border-(--color-${colorName}-200)`;

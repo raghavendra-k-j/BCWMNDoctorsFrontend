@@ -3,7 +3,7 @@ import { Observer } from 'mobx-react-lite';
 import { CalendarViewContext } from '../store';
 import { Calendar, User, Clock, ChevronDown } from 'lucide-react';
 import { ApptStatus } from "@/domain/appt/models/appt-status";
-import { CALENDAR_COLORS, getStatusDotStyle, getStatusBadgeStyle, getStatusMainStyle } from '../constants/colors';
+import { CALENDAR_COLORS } from '../constants/colors';
 
 export function TodaysAppointmentsSidebar() {
     const store = React.useContext(CalendarViewContext)!;
@@ -32,14 +32,14 @@ export function TodaysAppointmentsSidebar() {
                     return acc;
                 }, {} as Record<string, number>);
 
-                const getStatusDotClass = (status: string) => {
-                    const colorName = (CALENDAR_COLORS.status[status as keyof typeof CALENDAR_COLORS.status] || CALENDAR_COLORS.status.DEFAULT);
-                    return getStatusDotStyle(colorName);
+                const getStatusDotColor = (status: string) => {
+                    const statusKey = status as keyof typeof CALENDAR_COLORS.status;
+                    return (CALENDAR_COLORS.status[statusKey] || CALENDAR_COLORS.status.DEFAULT).dot;
                 };
 
-                const getStatusBadgeClass = (status: string) => {
-                    const colorName = (CALENDAR_COLORS.status[status as keyof typeof CALENDAR_COLORS.status] || CALENDAR_COLORS.status.DEFAULT);
-                    return getStatusBadgeStyle(colorName);
+                const getStatusBadgeStyle = (status: string) => {
+                    const statusKey = status as keyof typeof CALENDAR_COLORS.status;
+                    return (CALENDAR_COLORS.status[statusKey] || CALENDAR_COLORS.status.DEFAULT).badge;
                 }
 
                 return (
@@ -62,13 +62,14 @@ export function TodaysAppointmentsSidebar() {
                                 <div className="grid grid-cols-2 gap-3">
                                     {ApptStatus.list.map(status => {
                                         const count = summaryCounts[status.value] || 0;
-                                        const colorName = (CALENDAR_COLORS.status[status.value as keyof typeof CALENDAR_COLORS.status] || CALENDAR_COLORS.status.DEFAULT);
-                                        const statusStyle = getStatusMainStyle(colorName);
 
                                         return (
-                                            <div key={status.value} className={`rounded-lg p-2 flex items-center justify-between border transition-all ${statusStyle}`}>
-                                                <span className="text-sm font-medium">{status.label}</span>
-                                                <span className="font-bold">{count}</span>
+                                            <div key={status.value} className={`rounded-lg p-2 flex items-center justify-between ${CALENDAR_COLORS.sidebar.summaryCard}`}>
+                                                <div className="flex items-center gap-2">
+                                                    <div className={`w-2.5 h-2.5 rounded-full ${getStatusDotColor(status.value)}`}></div>
+                                                    <span className={`text-sm ${CALENDAR_COLORS.sidebar.summaryText}`}>{status.label}</span>
+                                                </div>
+                                                <span className={`font-semibold ${CALENDAR_COLORS.sidebar.summaryCount}`}>{count}</span>
                                             </div>
                                         );
                                     })}
@@ -149,7 +150,7 @@ export function TodaysAppointmentsSidebar() {
 
                                             {/* Status */}
                                             <div className="flex justify-start">
-                                                <span className={`text-xs px-2 py-0.5 rounded-full border font-medium truncate ${getStatusBadgeClass(apt.status)}`}>
+                                                <span className={`text-xs px-2 py-0.5 rounded-full border font-medium truncate ${getStatusBadgeStyle(apt.status)}`}>
                                                     {apt.status.charAt(0) + apt.status.slice(1).toLowerCase()}
                                                 </span>
                                             </div>
