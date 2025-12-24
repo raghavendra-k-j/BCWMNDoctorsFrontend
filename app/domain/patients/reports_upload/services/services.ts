@@ -51,14 +51,15 @@ export async function fetchPatientReportsByAppointment(
 ====================================================== */
 export async function uploadFileToServer(
   file: File,
-  patientId: number
+  patientId: number,
+  reportType: string
 ): Promise<ResEither<AppError, FileUploadResponse>> {
   try {
     const formData = new FormData();
     formData.append("file", file);
 
     const response = await api.client.post(
-      uploadLabReporttoServer(patientId),
+      uploadLabReporttoServer(patientId,reportType),
       formData,
       {
         headers: {
@@ -174,7 +175,7 @@ export async function uploadReportComplete(
 
     /* ---------- Upload file if provided ---------- */
     if (file) {
-      const uploadRes = await uploadFileToServer(file, patientId);
+      const uploadRes = await uploadFileToServer(file, patientId, reportData.reportType);
       if (!uploadRes.isData()) {
         return ResEither.error(uploadRes.getError());
       }
