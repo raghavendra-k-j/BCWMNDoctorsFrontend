@@ -1,4 +1,10 @@
-import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import {
+  action,
+  computed,
+  makeObservable,
+  observable,
+  runInAction
+} from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router-dom";
 import type { SessionStore } from "@/features/session/store";
@@ -7,53 +13,20 @@ import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { queryAppointmentsForCalendar } from "./api/service";
 import type { CalendarAppointment, CalendarDoctor } from "./api/model";
 import { CALENDAR_COLORS } from "./constants/colors";
-import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 
+import { DataState } from "@/ui/utils/data-state";
+
 //region Types
-export type ViewType = 'day' | 'week' | 'month';
+export type ViewType = "day" | "week" | "month";
 
-export class DataState<T> {
-  private constructor(
-    public readonly status: 'init' | 'loading' | 'data' | 'error',
-    public readonly value?: T,
-    public readonly error?: AppError
-  ) {}
-
-  static init<T>(): DataState<T> {
-    return new DataState<T>('init');
-  }
-
-  static loading<T>(): DataState<T> {
-    return new DataState<T>('loading');
-  }
-
-  static data<T>(value: T): DataState<T> {
-    return new DataState<T>('data', value);
-  }
-
-  static error<T>(error: AppError): DataState<T> {
-    return new DataState<T>('error', undefined, error);
-  }
-
-  get isInit(): boolean {
-    return this.status === 'init';
-  }
-
-  get isLoading(): boolean {
-    return this.status === 'loading';
-  }
-
-  get isData(): boolean {
-    return this.status === 'data';
-  }
-
-  get isError(): boolean {
-    return this.status === 'error';
-  }
-}
-
-function debounce({ callback, delay = 300 }: { callback: () => void; delay?: number }) {
+function debounce({
+  callback,
+  delay = 300
+}: {
+  callback: () => void;
+  delay?: number;
+}) {
   let timeoutId: NodeJS.Timeout;
   return () => {
     clearTimeout(timeoutId);
@@ -63,12 +36,16 @@ function debounce({ callback, delay = 300 }: { callback: () => void; delay?: num
 //endregion
 
 //region Context and Hooks
-export const CalendarViewContext = createContext<CalendarViewStore | null>(null);
+export const CalendarViewContext = createContext<CalendarViewStore | null>(
+  null
+);
 
 export function useCalendarViewStore() {
   const context = useContext(CalendarViewContext);
   if (!context) {
-    throw new Error("useCalendarViewStore must be used within a CalendarViewContext.Provider");
+    throw new Error(
+      "useCalendarViewStore must be used within a CalendarViewContext.Provider"
+    );
   }
   return context;
 }
@@ -78,14 +55,14 @@ export function useCalendarViewStore() {
 export class CalendarViewStore {
   navigate: NavigateFunction;
   currentDate: Date = new Date();
-  view: ViewType = 'month';
+  view: ViewType = "month";
   searchQuery: string = "";
-  
+
   apptStatusFilter: ApptStatus[] = [];
   apptStatusFilterValues: string[] = [];
   paymentStatusFilter: ApptPaymentStatus[] = [];
   paymentStatusFilterValues: string[] = [];
-  
+
   doctorFilter: string | null = null;
   sidebarDoctorFilter: string | null = null;
   sidebarSearchQuery: string = "";
@@ -98,7 +75,7 @@ export class CalendarViewStore {
   constructor(navigate: NavigateFunction, sessionStore: SessionStore) {
     this.navigate = navigate;
     this.sessionStore = sessionStore;
-    
+
     makeObservable(this, {
       currentDate: observable,
       view: observable,
@@ -126,7 +103,7 @@ export class CalendarViewStore {
       filteredAppointments: computed,
       hasSearchOrFilters: computed,
       isUserDoctor: computed,
-      currentUserDoctorId: computed,
+      currentUserDoctorId: computed
     });
 
     this.debounceLoadAppts = debounce({ callback: () => this.loadAppts() });
@@ -161,16 +138,20 @@ export class CalendarViewStore {
   }
 
   navigateCalendar(direction: number): void {
-    if (this.view === 'day') {
+    if (this.view === "day") {
       const newDate = new Date(this.currentDate);
       newDate.setDate(this.currentDate.getDate() + direction);
       this.currentDate = newDate;
-    } else if (this.view === 'week') {
+    } else if (this.view === "week") {
       const newDate = new Date(this.currentDate);
-      newDate.setDate(this.currentDate.getDate() + (direction * 7));
+      newDate.setDate(this.currentDate.getDate() + direction * 7);
       this.currentDate = newDate;
     } else {
-      this.currentDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + direction, 1);
+      this.currentDate = new Date(
+        this.currentDate.getFullYear(),
+        this.currentDate.getMonth() + direction,
+        1
+      );
     }
   }
 
@@ -187,23 +168,27 @@ export class CalendarViewStore {
 
   changeApptStatusFilter(statusValues: string[]) {
     this.apptStatusFilterValues = statusValues;
-    this.apptStatusFilter = statusValues.map(v => ApptStatus.requireFromValue(v));
+    this.apptStatusFilter = statusValues.map((v) =>
+      ApptStatus.requireFromValue(v)
+    );
     this.loadAppts();
   }
 
   changePaymentStatusFilter(statusValues: string[]) {
     this.paymentStatusFilterValues = statusValues;
-    this.paymentStatusFilter = statusValues.map(v => ApptPaymentStatus.requireFromValue(v));
+    this.paymentStatusFilter = statusValues.map((v) =>
+      ApptPaymentStatus.requireFromValue(v)
+    );
     this.loadAppts();
   }
 
   changeDoctorFilter(doctorId: string | null) {
-    this.doctorFilter = doctorId === 'all' ? null : doctorId;
+    this.doctorFilter = doctorId === "all" ? null : doctorId;
     this.loadAppts();
   }
 
   changeSidebarDoctorFilter(doctorId: string | null) {
-    this.sidebarDoctorFilter = doctorId === 'all' ? null : doctorId;
+    this.sidebarDoctorFilter = doctorId === "all" ? null : doctorId;
   }
 
   changeSidebarSearchQuery(query: string) {
@@ -213,20 +198,29 @@ export class CalendarViewStore {
 
   //region Computed
   get filteredAppointments(): CalendarAppointment[] {
-    return this.appointments.filter(apt => {
-      const matchesSearch = this.searchQuery === '' || 
+    return this.appointments.filter((apt) => {
+      const matchesSearch =
+        this.searchQuery === "" ||
         apt.code.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-        apt.patientName.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        apt.patientName
+          .toLowerCase()
+          .includes(this.searchQuery.toLowerCase()) ||
         apt.doctorName.toLowerCase().includes(this.searchQuery.toLowerCase());
-      
-      const matchesStatus = this.apptStatusFilter.length === 0 || 
-        this.apptStatusFilter.some(status => status.value === apt.status);
-      
-      const matchesPayment = this.paymentStatusFilter.length === 0 || 
-        this.paymentStatusFilter.some(status => status.value === apt.paymentStatus);
-      
-      const matchesDoctor = !this.doctorFilter || String(apt.doctorId) === String(this.doctorFilter);
-      
+
+      const matchesStatus =
+        this.apptStatusFilter.length === 0 ||
+        this.apptStatusFilter.some((status) => status.value === apt.status);
+
+      const matchesPayment =
+        this.paymentStatusFilter.length === 0 ||
+        this.paymentStatusFilter.some(
+          (status) => status.value === apt.paymentStatus
+        );
+
+      const matchesDoctor =
+        !this.doctorFilter ||
+        String(apt.doctorId) === String(this.doctorFilter);
+
       return matchesSearch && matchesStatus && matchesPayment && matchesDoctor;
     });
   }
@@ -279,14 +273,15 @@ export class CalendarViewStore {
   getStatusColor(status: string): string {
     const statusEnum = ApptStatus.fromValue(status);
     if (!statusEnum) return CALENDAR_COLORS.status.DEFAULT.main;
-    
-    const colors: Record<string, { main: string; dot: string; badge: string }> = {
-      'CONFIRMED': CALENDAR_COLORS.status.CONFIRMED,
-      'TENTATIVE': CALENDAR_COLORS.status.TENTATIVE,
-      'COMPLETED': CALENDAR_COLORS.status.COMPLETED,
-      'CANCELLED': CALENDAR_COLORS.status.CANCELLED,
-      'DRAFT': CALENDAR_COLORS.status.DRAFT
-    };
+
+    const colors: Record<string, { main: string; dot: string; badge: string }> =
+      {
+        CONFIRMED: CALENDAR_COLORS.status.CONFIRMED,
+        TENTATIVE: CALENDAR_COLORS.status.TENTATIVE,
+        COMPLETED: CALENDAR_COLORS.status.COMPLETED,
+        CANCELLED: CALENDAR_COLORS.status.CANCELLED,
+        DRAFT: CALENDAR_COLORS.status.DRAFT
+      };
     return (colors[statusEnum.value] || CALENDAR_COLORS.status.DEFAULT).main;
   }
 
@@ -297,7 +292,7 @@ export class CalendarViewStore {
     const lastDay = new Date(year, month + 1, 0);
     const daysInMonth = lastDay.getDate();
     const startingDayOfWeek = firstDay.getDay();
-    
+
     return { daysInMonth, startingDayOfWeek };
   }
 
@@ -305,7 +300,7 @@ export class CalendarViewStore {
     const day = this.currentDate.getDay();
     const startOfWeek = new Date(this.currentDate);
     startOfWeek.setDate(this.currentDate.getDate() - day);
-    
+
     const weekDays: Date[] = [];
     for (let i = 0; i < 7; i++) {
       const weekDay = new Date(startOfWeek);
@@ -316,33 +311,62 @@ export class CalendarViewStore {
   }
 
   getAppointmentsForDate(date: Date): CalendarAppointment[] {
-    return this.filteredAppointments.filter(apt => 
-      apt.date.getDate() === date.getDate() &&
-      apt.date.getMonth() === date.getMonth() &&
-      apt.date.getFullYear() === date.getFullYear()
+    return this.filteredAppointments.filter(
+      (apt) =>
+        apt.date.getDate() === date.getDate() &&
+        apt.date.getMonth() === date.getMonth() &&
+        apt.date.getFullYear() === date.getFullYear()
     );
   }
 
-  getAppointmentsForTimeSlot(date: Date, timeSlot: string): CalendarAppointment[] {
-    return this.filteredAppointments.filter(apt => {
+  getAppointmentsForTimeSlot(
+    date: Date,
+    timeSlot: string
+  ): CalendarAppointment[] {
+    const [slotTime, slotPeriod] = timeSlot.split(" ");
+    let slotHour = parseInt(slotTime.split(":")[0]);
+    if (slotPeriod === "PM" && slotHour !== 12) slotHour += 12;
+    if (slotPeriod === "AM" && slotHour === 12) slotHour = 0;
+
+    return this.filteredAppointments.filter((apt) => {
       const aptDate = apt.date;
-      return aptDate.getDate() === date.getDate() &&
+      return (
+        aptDate.getDate() === date.getDate() &&
         aptDate.getMonth() === date.getMonth() &&
         aptDate.getFullYear() === date.getFullYear() &&
-        apt.startTime.startsWith(timeSlot.split(':')[0]);
+        aptDate.getHours() === slotHour
+      );
     });
   }
 
   getDateRangeText(): string {
-    const monthNames: string[] = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    
-    if (this.view === 'day') {
-      return this.currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-    } else if (this.view === 'week') {
+    const monthNames: string[] = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ];
+
+    if (this.view === "day") {
+      // Remove 'weekday' from options to hide day name
+      return this.currentDate.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+    } else if (this.view === "week") {
       const weekDays = this.getWeekDays();
       const start = weekDays[0];
       const end = weekDays[6];
-      return `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+      return `${start.toLocaleDateString("en-US", { month: "short", day: "numeric" })} - ${end.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
     } else {
       return `${monthNames[this.currentDate.getMonth()]} ${this.currentDate.getFullYear()}`;
     }

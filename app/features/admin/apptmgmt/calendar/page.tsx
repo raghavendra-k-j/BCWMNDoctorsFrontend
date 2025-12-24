@@ -1,4 +1,3 @@
-// page.tsx - Main Calendar Page Component
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarViewContext, CalendarViewStore } from './store';
@@ -13,13 +12,13 @@ export default function CalendarPage() {
   const navigate = useNavigate();
   const sessionStore = useSessionStore();
 
-  // Initialize store once
+
   if (!storeRef.current) {
     storeRef.current = new CalendarViewStore(navigate, sessionStore);
   }
   const store = storeRef.current;
 
-  // Load appointments on mount
+
   useEffect(() => {
     if (store.apptsListState.isInit) {
       store.loadAppts();
