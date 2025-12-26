@@ -93,6 +93,7 @@
   "patient_details_tab_obstetric_history": "Obstetric History",
   "patient_details_tab_medical_history": "Medical History",
   "patient_details_tab_current_pregnancy": "Current Pregnancy",
+  "patient_details_tab_gynecology_records": "Gynecology Records",
   "patient_details_tab_appoinment_details": "Appointment Details ",
   "patient_details_tab_last_visit": "Last Visit",
   "patient_details_tab_consultation_form": "Visits ",
@@ -105,13 +106,11 @@
   "patient_updated_success_message": "Patient updated successfully",
   "deactivate_patient_modal_title": "Deactivate Patient",
   "deactivate_patient_success_message": "Patient deactivated successfully",
-
   "patientSelector": {
     "title": "Select Patient",
     "searchPlaceholder": "Search patients by name, hospital number, phone or email...",
     "empty": "No patients found"
   },
-
   "patientList": {
     "columns": {
       "name": "Name",
