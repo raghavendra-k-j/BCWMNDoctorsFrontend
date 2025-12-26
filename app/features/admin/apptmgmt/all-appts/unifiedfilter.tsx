@@ -10,7 +10,7 @@ import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 
 // export function UnifiedApptFilterPopover() {
-export function UnifiedApptFilter({ store }: { store: any }) {
+export function UnifiedApptFilter({ store, showDateRange = true }: { store: any; showDateRange?: boolean }) {
     // const store = useAllApptsListStore();
 
     const [open, setOpen] = useState(false);
@@ -116,47 +116,49 @@ export function UnifiedApptFilter({ store }: { store: any }) {
                 {/* Scrollable Body */}
                 <div className="max-h-[350px] overflow-y-auto p-4 space-y-6">
                     {/* DATE + TIME RANGE */}
-                    <div>
-                        <h3 className="text-sm font-semibold mb-2">Date & Time Range</h3>
+                    {showDateRange && (
+                        <div>
+                            <h3 className="text-sm font-semibold mb-2">Date & Time Range</h3>
 
-                        <div className="grid grid-cols-2 gap-3">
-                            <div>
-                                <label className="text-xs font-medium">From Date</label>
-                                <Input
-                                    type="date"
-                                    value={fromDate}
-                                    onChange={(e) => setFromDate(e.target.value)}
-                                />
-                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="text-xs font-medium">From Date</label>
+                                    <Input
+                                        type="date"
+                                        value={fromDate}
+                                        onChange={(e) => setFromDate(e.target.value)}
+                                    />
+                                </div>
 
-                            <div>
-                                <label className="text-xs font-medium">To Date</label>
-                                <Input
-                                    type="date"
-                                    value={toDate}
-                                    onChange={(e) => setToDate(e.target.value)}
-                                />
-                            </div>
+                                <div>
+                                    <label className="text-xs font-medium">To Date</label>
+                                    <Input
+                                        type="date"
+                                        value={toDate}
+                                        onChange={(e) => setToDate(e.target.value)}
+                                    />
+                                </div>
 
-                            <div>
-                                <label className="text-xs font-medium">From Time</label>
-                                <Input
-                                    type="time"
-                                    value={fromTime}
-                                    onChange={(e) => setFromTime(e.target.value)}
-                                />
-                            </div>
+                                <div>
+                                    <label className="text-xs font-medium">From Time</label>
+                                    <Input
+                                        type="time"
+                                        value={fromTime}
+                                        onChange={(e) => setFromTime(e.target.value)}
+                                    />
+                                </div>
 
-                            <div>
-                                <label className="text-xs font-medium">To Time</label>
-                                <Input
-                                    type="time"
-                                    value={toTime}
-                                    onChange={(e) => setToTime(e.target.value)}
-                                />
+                                <div>
+                                    <label className="text-xs font-medium">To Time</label>
+                                    <Input
+                                        type="time"
+                                        value={toTime}
+                                        onChange={(e) => setToTime(e.target.value)}
+                                    />
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
 
                     {/* Appointment Status */}
                     <div>

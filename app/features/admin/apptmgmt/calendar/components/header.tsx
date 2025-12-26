@@ -40,54 +40,6 @@ const FilterBadge = ({
   </Badge>
 );
 
-const ActiveFilters = () => {
-  const store = React.useContext(CalendarViewContext)!;
-  return (
-    <Observer>
-      {() => {
-        if (!store.hasSearchOrFilters) return null;
-        return (
-          <div
-            className={`flex items-center gap-2 px-4 py-3 border rounded-lg mb-4 ${CALENDAR_COLORS.filter.activeBar}`}
-          >
-            <Filter className={`w-4 h-4 ${CALENDAR_COLORS.filter.icon}`} />
-            <span
-              className={`text-sm font-medium ${CALENDAR_COLORS.filter.activeLabel}`}
-            >
-              Active filters:
-            </span>
-            <div className="flex items-center gap-2 flex-wrap">
-              {store.searchQuery && (
-                <FilterBadge
-                  label={`Search: "${store.searchQuery}"`}
-                  onClear={() => store.changeSearchQuery("")}
-                />
-              )}
-              {store.apptStatusFilter.length > 0 && (
-                <FilterBadge
-                  label={`Status: ${store.apptStatusFilter.map((s) => s.label).join(", ")}`}
-                  onClear={() => store.changeApptStatusFilter([])}
-                />
-              )}
-              {store.doctorFilter && (
-                <FilterBadge
-                  label={`Doctor: ${store.doctors.find((d) => d.id === store.doctorFilter)?.doctorName || "Unknown"}`}
-                  onClear={() => store.changeDoctorFilter(null)}
-                />
-              )}
-              {store.paymentStatusFilter.length > 0 && (
-                <FilterBadge
-                  label={`Payment: ${store.paymentStatusFilter.map((s) => s.label).join(", ")}`}
-                  onClear={() => store.changePaymentStatusFilter([])}
-                />
-              )}
-            </div>
-          </div>
-        );
-      }}
-    </Observer>
-  );
-};
 
 export default function CalendarHeader() {
   const store = React.useContext(CalendarViewContext)!;
@@ -120,7 +72,7 @@ export default function CalendarHeader() {
         </AdminActionsGroup>
       </AdminPageHeaderBar>
 
-      <ActiveFilters />
+
     </>
   );
 }
