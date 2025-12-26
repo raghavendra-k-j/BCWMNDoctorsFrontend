@@ -160,7 +160,7 @@ const AppointmentList = ({
         <div className="py-10">
           <AdminPageEmpty
             message="No appointments found"
-            description="There are no appointments matching your current filters for today."
+            description="There are no appointments for today."
             icon={Search}
           />
         </div>
