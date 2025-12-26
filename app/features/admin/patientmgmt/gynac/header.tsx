@@ -152,7 +152,7 @@ export function Header() {
 
   return (
     <AdminHeaderContainer>
-      <AdminPageTitle title="Gynaecology-Record" icon={Calendar} />
+      <AdminPageTitle title="Gynecology Records" icon={Calendar} />
 
       <div className="hidden sm:flex items-center gap-3">
         <SearchInput
@@ -179,8 +179,7 @@ export function Header() {
             store.isWomanActive ? (
               <CreateButton
                 // onClick={() => navigate(`/admin/patients/${patientId}/anc/new`)}
-                onClick={() => navigate(`/admin/patients/${patientId}/gynaecology-record/add`)}
-
+                onClick={() => navigate(`/admin/patients/${patientId}/gynecology-records/add`)}
                 text="Add Visit"
                 disabled={store.selectedItems.size > 0}
               />
@@ -203,7 +202,7 @@ export function Header() {
               store.isWomanActive ? (
                 <CreateButton
                   // onClick={() => navigate(`/admin/patients/${patientId}/anc/new`)}
-                  onClick={() => navigate(`/admin/patients/${patientId}/gynaecology-record/add`)}
+                  onClick={() => navigate(`/admin/patients/${patientId}/gynecology-records/add`)}
                   text="Add"
                   disabled={store.selectedItems.size > 0}
                 />

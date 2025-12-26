@@ -34,7 +34,7 @@ import {
 } from "./form";
 
 interface AncAddPageProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export default function AncAddPage({ onBack }: AncAddPageProps) {
@@ -68,7 +68,11 @@ function PageInner({ onBack }: AncAddPageProps) {
     if (store.hasUnsavedChanges) {
       setShowBackModal(true);
     } else {
-      onBack();
+      if (onBack) {
+        onBack();
+      } else {
+        navigate(`/admin/patients/${patientId}/gynecology-records`);
+      }
     }
   };
 
@@ -76,7 +80,12 @@ function PageInner({ onBack }: AncAddPageProps) {
     e.preventDefault();
     // ✅ Pass navigation callback to submit
     await store.submit(() => {
-      navigate(`/admin/patients/${patientId}/gynaecology-record`);
+      // Navigate back using the same logic as the back button
+      if (onBack) {
+        onBack();
+      } else {
+        navigate(`/admin/patients/${patientId}/gynecology-records`);
+      }
     });
   };
 
@@ -98,16 +107,16 @@ function PageInner({ onBack }: AncAddPageProps) {
         <AdminTitleGroup>
           {/* Breadcrumb: ANC Visits List */}
           <AdminPageCrumb
-            title="Gynaecology-Record"
+            title="Gynecology-Records"
             variant="inactive"
-            to={`/admin/patients/${patientId}/gynaecology-record`}
+            to={`/admin/patients/${patientId}/gynecology-records`}
             onClick={handleBackClick}
             icon={Calendar}
           />
           <AdminPageCrumbSeparator />
           {/* ➕ Static Title: "Add ANC Visit" */}
           <AdminPageCrumb
-            title="Add Gynaecology-Record"
+            title="Add Gynecology-Record"
             variant="active"
             icon={Calendar}
           />

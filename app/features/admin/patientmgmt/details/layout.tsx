@@ -138,23 +138,7 @@ function NavigationSection() {
                     {t('patient_details_tab_gynecology_records', { ns: patientManagementNamespace })}
                 </AdminNavTabsTrigger>
 
-                {/* Debug: Manual Navigation Button */}
-                <div className="flex items-center px-2">
-                    <button
-                        type="button"
-                        className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded border border-red-200 hover:bg-red-200"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            console.log("Debug: Manual navigation clicked");
-                            const url = patientDetailsTabRoute(adminPatientDetailsGynecologyRecordsRoute, store.patientId);
-                            console.log("Debug: Navigating to", url);
-                            window.location.href = url; // Force hard navigation to test
-                        }}
-                    >
-                        Force Gynac
-                    </button>
-                </div>
+
 
             </AdminNavTabsList>
         </AdminNavTabs>
