@@ -9,8 +9,9 @@ import { useAllApptsListStore } from "./store";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 
-export function UnifiedApptFilterPopover() {
-    const store = useAllApptsListStore();
+// export function UnifiedApptFilterPopover() {
+export function UnifiedApptFilter({ store }: { store: any }) {
+    // const store = useAllApptsListStore();
 
     const [open, setOpen] = useState(false);
 
@@ -214,4 +215,9 @@ export function UnifiedApptFilterPopover() {
             </PopoverContent>
         </Popover>
     );
+
+}
+export function UnifiedApptFilterPopover() {
+    const store = useAllApptsListStore();
+    return <UnifiedApptFilter store={store} />;
 }

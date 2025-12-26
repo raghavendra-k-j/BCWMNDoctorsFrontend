@@ -13,12 +13,11 @@ import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes"
 import { CALENDAR_COLORS } from "../constants/colors";
 import { CalendarDays, Filter, X } from "lucide-react";
 import { CalendarDoctorFilter } from "../filters/doctorfilter";
-import { CalendarApptStatusFilter } from "../filters/apptstatusfilter";
-import { CalendarPaymentStatusFilter } from "../filters/paymentstatusfilter";
+
 import { Badge } from "@/ui/components/badge";
 
 
-import { UnifiedApptFilterPopover } from "../../all-appts/unifiedfilter";
+import { CalendarUnifiedFilter } from "../filters/unified-filter";
 // --- Sub-components ---
 
 const FilterBadge = ({
@@ -112,8 +111,7 @@ export default function CalendarHeader() {
             {() => (!store.isUserDoctor ? <CalendarDoctorFilter /> : null)}
           </Observer>
 
-          <CalendarApptStatusFilter />
-          <CalendarPaymentStatusFilter />
+          <CalendarUnifiedFilter />
 
           <CreateButton
             onClick={() => store.navigate(adminNewAppointmentRoute)}

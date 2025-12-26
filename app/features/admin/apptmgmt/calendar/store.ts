@@ -62,6 +62,7 @@ export class CalendarViewStore {
   apptStatusFilterValues: string[] = [];
   paymentStatusFilter: ApptPaymentStatus[] = [];
   paymentStatusFilterValues: string[] = [];
+  dateRangeFilter: any = null; // Added for compatibility with UnifiedApptFilter
 
   doctorFilter: string | null = null;
   sidebarDoctorFilter: string | null = null;
@@ -88,6 +89,7 @@ export class CalendarViewStore {
       apptStatusFilterValues: observable.shallow,
       paymentStatusFilter: observable.shallow,
       paymentStatusFilterValues: observable.shallow,
+      dateRangeFilter: observable.ref,
       doctorFilter: observable.ref,
       sidebarDoctorFilter: observable.ref,
       sidebarSearchQuery: observable,
@@ -97,6 +99,8 @@ export class CalendarViewStore {
       changeDoctorFilter: action,
       changeSidebarDoctorFilter: action,
       changeSidebarSearchQuery: action,
+      updateFiltersWithoutLoad: action,
+      applyFilters: action,
       appointments: observable.shallow,
       doctors: observable.shallow,
       apptsListState: observable.ref,
@@ -193,6 +197,31 @@ export class CalendarViewStore {
 
   changeSidebarSearchQuery(query: string) {
     this.sidebarSearchQuery = query;
+  }
+
+  // Support for UnifiedApptFilter
+  updateFiltersWithoutLoad(updates: {
+    apptStatusFilterValues?: string[];
+    paymentStatusFilterValues?: string[];
+    dateRangeFilter?: any; // Placeholder for now
+  }) {
+    if (updates.apptStatusFilterValues) {
+      this.apptStatusFilterValues = updates.apptStatusFilterValues;
+      this.apptStatusFilter = updates.apptStatusFilterValues.map((v) =>
+        ApptStatus.requireFromValue(v)
+      );
+    }
+    if (updates.paymentStatusFilterValues) {
+      this.paymentStatusFilterValues = updates.paymentStatusFilterValues;
+      this.paymentStatusFilter = updates.paymentStatusFilterValues.map((v) =>
+        ApptPaymentStatus.requireFromValue(v)
+      );
+    }
+    // Date range filter is not yet supported in calendar view logic, but we accept it to satisfy interface
+  }
+
+  applyFilters() {
+    this.loadAppts();
   }
   //endregion
 

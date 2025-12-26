@@ -17,7 +17,7 @@ export default function Headernew() {
 
     return (
         <AdminPageHeaderBar>
-    
+
 
             <AdminActionsGroup className="flex-1 justify-end">
                 <SearchInput
