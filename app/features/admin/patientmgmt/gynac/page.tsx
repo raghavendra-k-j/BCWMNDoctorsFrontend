@@ -47,31 +47,42 @@ function PageInner() {
 
 
   useEffect(() => {
+    console.log("Gynac PageInner mounted");
     store.loadAppointments();
   }, [store]);
+
+  console.log("Gynac PageInner render", {
+    showAncAdd: store.showAncAdd,
+    isLoaded: store.appointmentsState.isLoaded,
+    isLoading: store.appointmentsState.isLoading,
+    isError: store.appointmentsState.isError,
+    itemCount: store.appointmentsState.value?.length
+  });
 
   return (
     <Observer>
       {() => (
-        <>
-          {store.showAncAdd ? (
-            store.editData ? (
-              <GynacEdit
-                editData={store.editData}
-                onBack={() => store.closeAncAdd()}
-              />
+        <AdminFixedMain asChild>
+          <div className="flex flex-col h-full">
+            {store.showAncAdd ? (
+              store.editData ? (
+                <GynacEdit
+                  editData={store.editData}
+                  onBack={() => store.closeAncAdd()}
+                />
+              ) : (
+                <GynacAdd onBack={() => store.closeAncAdd()} />
+              )
             ) : (
-              <GynacAdd onBack={() => store.closeAncAdd()} />
-            )
-          ) : (
-            <>
-              <Header />
-              <AdminDataTableContainer>
-                <VisitTable />
-              </AdminDataTableContainer>
-            </>
-          )}
-        </>
+              <>
+                <Header />
+                <AdminDataTableContainer>
+                  <VisitTable />
+                </AdminDataTableContainer>
+              </>
+            )}
+          </div>
+        </AdminFixedMain>
       )}
     </Observer>
   );
