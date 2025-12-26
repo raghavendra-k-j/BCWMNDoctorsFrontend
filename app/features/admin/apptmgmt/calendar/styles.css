@@ -32,10 +32,10 @@
   --calendar-status-draft-dot: var(--color-warning-500);
 
   /* Calendar Status: DEFAULT */
-  --calendar-status-default-bg: var(--color-teal-50);
-  --calendar-status-default-border: var(--color-teal-200);
-  --calendar-status-default-text: var(--color-teal-700);
-  --calendar-status-default-dot: var(--color-teal-500);
+  --calendar-status-default-bg: var(--color-primary-700);
+  --calendar-status-default-border: var(--color-primary-200);
+  --calendar-status-default-text: var(--color-primary-700);
+  --calendar-status-default-dot: var(--color-primary-700);
 }
 
 /* ============================================ */
@@ -340,13 +340,6 @@
   border-color: var(--calendar-status-default-border);
 }
 
-/* Status Dots */
-.status-confirmed-dot { background-color: var(--calendar-status-confirmed-dot); }
-.status-tentative-dot { background-color: var(--calendar-status-tentative-dot); }
-.status-completed-dot { background-color: var(--calendar-status-completed-dot); }
-.status-cancelled-dot { background-color: var(--calendar-status-cancelled-dot); }
-.status-draft-dot { background-color: var(--calendar-status-draft-dot); }
-.status-default-dot { background-color: var(--calendar-status-default-dot); }
 
 /* ============================================ */
 /* BACKGROUND & BORDER COLORS */

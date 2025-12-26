@@ -48,9 +48,6 @@ function CalendarControls() {
                 onNavigate={(dir) => store.navigateCalendar(dir)}
                 onToday={() => store.setToday()}
               />
-              <h2 className="text-sm font-bold tracking-tight text-(--color-text-strong) ml-4">
-                {store.getDateRangeText()}
-              </h2>
             </div>
             <StatusLegend
               getStatusColor={(status) => store.getStatusColor(status)}
@@ -69,9 +66,6 @@ function CalendarControls() {
                 onNavigate={(dir) => store.navigateCalendar(dir)}
                 onToday={() => store.setToday()}
               />
-              <h2 className="text-xs xl:text-sm font-bold tracking-tight text-(--color-text-strong)">
-                {store.getDateRangeText()}
-              </h2>
             </div>
 
             {/* Row 2: Legend */}

@@ -16,6 +16,10 @@ import {
 interface QueryAppointmentsForCalendarReq {
     pageNumber: number;
     pageSize: number;
+    searchQuery?: string;
+    doctorId?: number;
+    statuses?: string[];
+    paymentStatuses?: string[];
 }
 
 // Response model

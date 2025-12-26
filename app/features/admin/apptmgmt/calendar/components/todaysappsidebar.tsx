@@ -69,7 +69,7 @@ export function TodaysAppointmentsSidebar() {
                 </h2>
               </div>
               <div
-                className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${CALENDAR_COLORS.sidebar.totalBadge}`}
+                className={`px-2.5 py-0.5 rounded-full text-s font-medium ${CALENDAR_COLORS.sidebar.headerTitle}}`}
               >
                 Total Count: {todaysAppointments.length}
               </div>
@@ -193,7 +193,7 @@ export function TodaysAppointmentsSidebar() {
 
                         {/* Time */}
                         <div
-                          className={`text-xs font-medium ${CALENDAR_COLORS.sidebar.timeText}`}
+                          className={`text-xs font-medium `}
                         >
                           {apt.startTime}
                         </div>
@@ -201,7 +201,7 @@ export function TodaysAppointmentsSidebar() {
                         {/* Status */}
                         <div className="flex justify-end pr-2">
                           <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full border font-bold uppercase tracking-tighter truncate ${getStatusBadgeStyle(apt.status)}`}
+                            className={`text-xs px-2 py-0.5 rounded-full border  uppercase tracking-tighter truncate ${getStatusBadgeStyle(apt.status)}`}
                           >
                             {apt.status}
                           </span>

@@ -122,7 +122,7 @@ export class CalendarViewStore {
   get currentUserDoctorId(): string | null {
     if (this.isUserDoctor) {
       const adminUser = this.sessionStore.adminUser;
-      return adminUser?.sessionRole?.role?.roleId || null;
+      return adminUser?.id ? String(adminUser.id) : null;
     }
     return null;
   }
@@ -270,9 +270,18 @@ export class CalendarViewStore {
         this.apptsListState = DataState.loading();
       });
 
+      // If user is a doctor, automatically filter by their doctor ID
+      const doctorId = this.isUserDoctor ? this.currentUserDoctorId : this.doctorFilter;
+
+    
+
       const result = await queryAppointmentsForCalendar({
         pageNumber: 0,
-        pageSize: 1000
+        pageSize: 1000,
+        searchQuery: this.searchQuery || undefined,
+        doctorId: doctorId ? Number(doctorId) : undefined,
+        statuses: this.apptStatusFilterValues.length > 0 ? this.apptStatusFilterValues : undefined,
+        paymentStatuses: this.paymentStatusFilterValues.length > 0 ? this.paymentStatusFilterValues : undefined,
       });
 
       if (result.error) {

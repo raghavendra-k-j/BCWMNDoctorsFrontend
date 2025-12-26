@@ -92,7 +92,7 @@ export const TimeSlotRow: React.FC<{
 }) => (
         <GridLayout className="min-h-[48px] group">
             {/* Time Label */}
-            <div className="text-sm-m flex items-center justify-end pr-2 font-bold uppercase tracking-tighter border-r border-(--color-border-default) text-(--color-text-default)">
+            <div className="sticky left-0 bg-white z-10 text-sm-m flex  justify-end pr-2 font-bold uppercase tracking-tighter border-r border-(--color-border-default) text-(--color-text-default)">
                 <span>{time.toLowerCase().replace(":00 ", "")}</span>
             </div>
 
