@@ -173,7 +173,7 @@ function WeekView() {
         return (
           <div className="flex flex-col h-full overflow-hidden">
             <div className="flex-1 overflow-auto">
-              <div className="min-w-max flex flex-col">
+              <div className="min-w-full flex flex-col">
                 <WeekViewHeader weekDays={weekDays} dayNames={dayNames} />
                 <div className="relative">
                   {timeSlots.map((time) => (

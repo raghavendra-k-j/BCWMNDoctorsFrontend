@@ -10,7 +10,7 @@ export const GridLayout: React.FC<{
     className?: string;
 }> = ({ children, className = "" }) => (
     <div
-        className={`grid grid-cols-[64px_repeat(7,minmax(128px,1fr))] ${className}`}
+        className={`grid grid-cols-[64px_repeat(7,minmax(128px,1fr))] w-full ${className}`}
     >
         {children}
     </div>
@@ -28,7 +28,8 @@ export const WeekViewHeader: React.FC<{
         {weekDays.map((day, index) => (
             <div
                 key={index}
-                className="py-3 flex items-center justify-center gap-2 border-r border-(--color-border-default) last:border-r-0"
+                className={`py-3 flex items-center justify-center gap-2 border-(--color-border-default) ${index === 6 ? "border-r-0" : "border-r"
+                    }`}
             >
                 <span className="text-sm font-bold text-(--color-text-primary)">
                     {dayNames[day.getDay()]}
@@ -104,7 +105,8 @@ export const TimeSlotRow: React.FC<{
                 return (
                     <div
                         key={index}
-                        className={`border-b border-r border-(--color-border-default) last:border-r-0 p-1 flex flex-col gap-1 overflow-hidden relative ${isToday ? "calendar-current-bg" : ""}`}
+                        className={`border-b border-(--color-border-default) p-1 flex flex-col gap-1 overflow-hidden relative ${index === 6 ? "border-r-0" : "border-r"
+                            } ${isToday ? "calendar-current-bg" : ""}`}
                     >
                         {slotAppointments.map((apt) => (
                             <AppointmentCard
