@@ -44,12 +44,6 @@ export function TodaysAppointmentsSidebar() {
           {} as Record<string, number>
         );
 
-        const getStatusDotColor = (status: string) => {
-          const statusKey = status as keyof typeof CALENDAR_COLORS.status;
-          return (
-            CALENDAR_COLORS.status[statusKey] || CALENDAR_COLORS.status.DEFAULT
-          ).dot;
-        };
 
         const getStatusBadgeStyle = (status: string) => {
           const statusKey = status as keyof typeof CALENDAR_COLORS.status;
@@ -85,30 +79,32 @@ export function TodaysAppointmentsSidebar() {
               <div className="px-4 pt-4">
                 {/* Compact Summary Dashboard */}
                 <div className="flex gap-2 mb-5 overflow-x-auto pb-2 scrollbar-none">
-                  {ApptStatus.list.map((status) => {
-                    const count = summaryCounts[status.value] || 0;
-                    const statusKey =
-                      status.value as keyof typeof CALENDAR_COLORS.status;
-                    const colorConfig =
-                      CALENDAR_COLORS.status[statusKey] ||
-                      CALENDAR_COLORS.status.DEFAULT;
+                  {ApptStatus.list
+                    .filter((status) => !store.isUserDoctor || status.value !== ApptStatus.DRAFT.value)
+                    .map((status) => {
+                      const count = summaryCounts[status.value] || 0;
+                      const statusKey =
+                        status.value as keyof typeof CALENDAR_COLORS.status;
+                      const colorConfig =
+                        CALENDAR_COLORS.status[statusKey] ||
+                        CALENDAR_COLORS.status.DEFAULT;
 
-                    return (
-                      <div
-                        key={status.value}
-                        className={`flex-shrink-0 w-[80px] flex flex-col items-center justify-center py-2 px-2 rounded-xl border border-transparent transition-all ${colorConfig.badge} shadow-sm`}
-                      >
-                        <div className="text-lg font-bold leading-none mb-1">
-                          {count}
-                        </div>
+                      return (
                         <div
-                          className={`text-[10px] font-semibold uppercase tracking-tight opacity-70 truncate w-full text-center`}
+                          key={status.value}
+                          className={`flex-shrink-0 w-[80px] flex flex-col items-center justify-center py-2 px-2 rounded-xl border border-transparent transition-all ${colorConfig.badge} shadow-sm`}
                         >
-                          {status.label}
+                          <div className="text-lg font-bold leading-none mb-1">
+                            {count}
+                          </div>
+                          <div
+                            className={`text-[10px] font-semibold uppercase tracking-tight opacity-70 truncate w-full text-center`}
+                          >
+                            {status.label}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
 
                 {/* Date & View Toggle Section */}

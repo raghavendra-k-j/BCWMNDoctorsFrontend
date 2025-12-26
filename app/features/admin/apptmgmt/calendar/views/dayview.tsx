@@ -39,39 +39,26 @@ export const AppointmentCard: React.FC<{
   return (
     <div
       onClick={onClick}
-      className={`${statusColor} rounded-lg px-3 py-2 text-[10px] font-bold hover:brightness-95 transition-all cursor-pointer flex items-center gap-3 shadow-sm border border-black/5 z-10 max-w-[280px] group/apt`}
+      className={`${statusColor} rounded-md px-3 py-2 text-sm-m hover:brightness-95 transition-all cursor-pointer flex items-center gap-3 shadow-sm border border-black/5 z-10 w-full group/apt`}
       title={`${appointment.patientName} | ${appointment.code} | ${appointment.doctorName} | ${appointment.status} | ${appointment.paymentStatus}`}
     >
-      <div className="flex flex-col min-w-0">
-        <span className="text-[11px] calendar-appt-patient-name truncate">
-          {appointment.patientName}
-        </span>
-        <span className="opacity-60 font-medium text-[9px] calendar-appt-code truncate">
-          {appointment.code}
-        </span>
-      </div>
+      <span className="font-medium text-sm calendar-appt-time whitespace-nowrap shrink-0">
+        {appointment.startTime}
+      </span>
 
-      <div className="h-8 w-px bg-black/10 hidden sm:block shrink-0"></div>
-
-      <div className="flex flex-col hidden sm:flex min-w-0">
+      <span className="text-sm font-medium calendar-appt-patient-name truncate text-(--color-text-strong) flex-1">
+        {appointment.patientName}
+      </span>
+      <div className="flex justify-between items-center mt-1  ">
         {!store.isUserDoctor && (
-          <span className="opacity-80 font-bold calendar-appt-doctor-name truncate">
-            {appointment.doctorName}
-          </span>
+          <span className="truncate mr-1 calendar-appt-doctor-name ">{appointment.doctorName}</span>
         )}
-        <span className="opacity-60 font-medium text-[9px] calendar-appt-time whitespace-nowrap">
-          {appointment.startTime} - {appointment.endTime}
-        </span>
+
       </div>
 
-      <div className="flex gap-2 items-center shrink-0">
-        <span className="px-2 py-0.5 rounded-full bg-black/5 text-[8px] uppercase tracking-widest font-bold calendar-appt-status">
-          {appointment.status}
-        </span>
-        {/* <span className="px-2 py-0.5 rounded-full bg-black/5 text-[8px] uppercase tracking-widest font-bold opacity-60 calendar-appt-payment">
-          {appointment.paymentStatus}
-        </span> */}
-      </div>
+      <span className="opacity-60 font-medium text-xs calendar-appt-code truncate shrink-0">
+        {appointment.code}
+      </span>
     </div>
   );
 };
@@ -88,13 +75,13 @@ export const TimeSlotRow: React.FC<{
 }> = ({ time, appointments, isToday, onAppointmentClick, getStatusColor }) => (
   <GridLayout className="min-h-[48px] group">
     {/* Time Label */}
-    <div className="text-[10px] flex items-center justify-end pr-2 font-bold uppercase tracking-tighter border-r border-(--color-border-default) text-(--color-text-default)">
+    <div className="text-sm-m flex items-center justify-end pr-2 font-bold uppercase tracking-tighter border-r border-(--color-border-default) text-(--color-text-default)">
       <span>{time.toLowerCase().replace(":00 ", "")}</span>
     </div>
 
     {/* Appointment Area */}
     <div
-      className={`border-b border-(--color-border-default) flex flex-wrap items-center gap-2 px-2 py-1 relative ${isToday ? "bg-amber-50/20" : ""}`}
+      className={`border-b border-(--color-border-default) flex flex-col gap-1 px-2 py-1 relative ${isToday ? "calendar-current-bg" : ""}`}
     >
       {appointments.map((apt) => (
         <AppointmentCard
@@ -107,5 +94,3 @@ export const TimeSlotRow: React.FC<{
     </div>
   </GridLayout>
 );
-
-

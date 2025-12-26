@@ -39,10 +39,10 @@ export const AppointmentItem: React.FC<{
 }> = ({ appointment, statusColor, onClick }) => (
   <div
     onClick={onClick}
-    className={`text-[9px] font-bold ${statusColor} rounded px-1.5 py-1 hover:brightness-95 transition-all truncate border border-black/5 shadow-xs`}
+    className={`text-sm-m  ${statusColor} rounded px-1.5 py-1 hover:brightness-95 transition-all truncate border border-black/5 shadow-xs`}
     title={`${appointment.patientName} (${appointment.startTime})`}
   >
-    <span className="opacity-70 mr-1">
+    <span className="mr-1">
       {appointment.startTime.replace(":00 ", "")}
     </span>
     <span>{appointment.patientName}</span>
@@ -68,7 +68,7 @@ export const DayCell: React.FC<{
   getStatusColor
 }) => (
     <div
-      className={`min-h-[120px] p-2 border-b border-r border-(--color-border-default) transition-all cursor-pointer group hover:bg-(--color-neutral-50)/50 ${isToday ? "bg-(--color-amber-50)" : "bg-(--color-surface)"
+      className={`min-h-[120px] p-2 border-b border-r border-(--color-border-default) transition-all cursor-pointer group hover:bg-(--color-neutral-50)/50 ${isToday ? "calendar-current-bg" : "bg-(--color-surface)"
         }`}
       onClick={onClick}
     >
@@ -91,7 +91,7 @@ export const DayCell: React.FC<{
           />
         ))}
         {appointments.length > 4 && (
-          <div className="text-[9px] font-bold text-(--color-text-primary) pl-1 pt-0.5">
+          <div className="text-xs  font-bold text-(--color-text-primary) pl-1 pt-0.5">
             + {appointments.length - 4} more
           </div>
         )}

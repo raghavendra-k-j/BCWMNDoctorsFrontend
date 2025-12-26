@@ -54,17 +54,18 @@ export const AppointmentCard: React.FC<{
     return (
         <div
             onClick={onClick}
-            className={`${statusColor} rounded-md px-2 py-1.5 text-[10px] font-bold hover:brightness-95 transition-all cursor-pointer flex flex-col border border-black/5 shadow-sm z-10 group/apt`}
+            className={`${statusColor} rounded-md px-2 py-1.5 text-sm-m hover:brightness-95 transition-all cursor-pointer flex flex-col border border-black/5 shadow-sm z-10 group/apt`}
             title={`${appointment.patientName} | ${appointment.doctorName} | ${appointment.startTime}`}
         >
+            <span className="shrink-0 calendar-appt-time font-medium">{appointment.startTime}</span>
             <div className="truncate text-(--color-text-strong)">
                 {appointment.patientName}
             </div>
-            <div className="flex justify-between items-center mt-1 font-medium text-[8px] ">
+            <div className="flex justify-between items-center mt-1  ">
                 {!store.isUserDoctor && (
                     <span className="truncate mr-1 calendar-appt-doctor-name ">{appointment.doctorName}</span>
                 )}
-                <span className="shrink-0 font-bold calendar-appt-time">{appointment.startTime}</span>
+
             </div>
         </div>
     );
@@ -91,7 +92,7 @@ export const TimeSlotRow: React.FC<{
 }) => (
         <GridLayout className="min-h-[48px] group">
             {/* Time Label */}
-            <div className="text-[10px] flex items-center justify-end pr-2 font-bold uppercase tracking-tighter border-r border-(--color-border-default) text-(--color-text-default)">
+            <div className="text-sm-m flex items-center justify-end pr-2 font-bold uppercase tracking-tighter border-r border-(--color-border-default) text-(--color-text-default)">
                 <span>{time.toLowerCase().replace(":00 ", "")}</span>
             </div>
 
@@ -103,7 +104,7 @@ export const TimeSlotRow: React.FC<{
                 return (
                     <div
                         key={index}
-                        className={`border-b border-r border-(--color-border-default) last:border-r-0 p-1 flex flex-col gap-1 overflow-hidden relative ${isToday ? "bg-amber-50/20" : ""}`}
+                        className={`border-b border-r border-(--color-border-default) last:border-r-0 p-1 flex flex-col gap-1 overflow-hidden relative ${isToday ? "calendar-current-bg" : ""}`}
                     >
                         {slotAppointments.map((apt) => (
                             <AppointmentCard

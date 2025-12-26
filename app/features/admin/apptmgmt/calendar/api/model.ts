@@ -54,7 +54,7 @@ export function parseCalendarAppointment(apiAppt: ApiAppointment): CalendarAppoi
     // Use doctorName from API if available, otherwise construct it
     let doctorName = apiAppt.doctorName || '';
     if (!doctorName) {
-        doctorName = firstName || lastName ? ` ${firstName} ${lastName}`.trim() : 'No Doctor';
+        doctorName = firstName || lastName ? ` Dr.${firstName} ${lastName}`.trim() : 'No Doctor';
     }
 
     // If doctorId is unknown but we have a name, use the name as ID to ensure filtering works

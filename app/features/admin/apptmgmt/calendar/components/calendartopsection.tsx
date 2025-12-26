@@ -69,7 +69,7 @@ export const StatusLegend = ({
     getStatusColor: (status: string) => string;
 }) => (
     <div className="flex items-center gap-3 xl:gap-6">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-[#94a3b8] hidden lg:inline">
+        <span className="text-xs font-bold uppercase tracking-widest text-[#94a3b8] hidden lg:inline">
             Legend:
         </span>
         <div className="flex items-center gap-2 xl:gap-4">
@@ -78,7 +78,7 @@ export const StatusLegend = ({
                     <div
                         className={`w-2.5 h-2.5 xl:w-3 xl:h-3 rounded-sm border ${getStatusColor(status.value)}`}
                     ></div>
-                    <span className="text-[10px] xl:text-[11px] font-medium text-(--color-text-secondary)">
+                    <span className="text-xs font-medium text-(--color-text-secondary)">
                         {status.label}
                     </span>
                 </div>

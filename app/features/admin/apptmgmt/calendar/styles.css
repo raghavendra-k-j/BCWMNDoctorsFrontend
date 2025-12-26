@@ -440,3 +440,7 @@
 .calendar-error-retry-button:hover {
   background-color: var(--color-error-200);
 }
+
+.calendar-current-bg {
+  background-color: #fefce8;
+}
