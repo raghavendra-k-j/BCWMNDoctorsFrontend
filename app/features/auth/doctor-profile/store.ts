@@ -85,7 +85,7 @@ export class DoctorProfileStore {
                 return;
             }
 
-            const details = (await getStaffDetailsById(currentUser.id)).getOrThrow();
+            const details = (await getStaffDetailsById(currentUser.userId)).getOrThrow();
             
             runInAction(() => {
                 this.staffDetails = details;

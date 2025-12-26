@@ -1,12 +1,12 @@
 import { useAppStore } from "@/features/app-shell/context";
 import { cn } from "@/ui/utils/cn";
 
-export function BrandLogoImage({ className, white = false }: { className?: string; white?: boolean }) {
+export function BrandLogoImage({ className, inverted = false }: { className?: string; inverted?: boolean }) {
     const appStore = useAppStore();
     return (<img
         src={appStore.logoPath}
         alt="Logo"
-        className={cn(white && "brightness-0 invert", className)}
+        className={cn(inverted && "brightness-0 invert", className)}
     />);
 }
 
@@ -14,7 +14,7 @@ export type BrandLogoProps = {
     imageClassName?: string;
     textClassName?: string;
     containerClassName?: string;
-    whiteLogo?: boolean;
+    inverted?: boolean;
     showImage?: boolean;
     hideText?: boolean;
 };
@@ -23,7 +23,7 @@ export function BrandLogo({
     imageClassName,
     textClassName,
     containerClassName,
-    whiteLogo = false,
+    inverted = false,
     showImage = true,
     hideText = true,
 }: BrandLogoProps) {
@@ -34,12 +34,12 @@ export function BrandLogo({
                 <img
                     src={appStore.logoPath}
                     alt="Logo"
-                    className={cn("h-8 w-auto", whiteLogo && "brightness-0 invert", imageClassName)}
+                    className={cn("h-8 w-auto", inverted && "brightness-0 invert", imageClassName)}
                 />
             )}
             <div className={cn(
                 "text-lg lg:text-2xl font-bold",
-                whiteLogo ? "text-white hover:text-white" : "text-default hover:text-strong",
+                inverted ? "text-white hover:text-white" : "text-default hover:text-strong",
                 hideText && "sr-only",
                 textClassName)}>
                 {appStore.appName}

@@ -11,7 +11,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
-import { AuthCardHeader, AuthHeroContent, SplitAuthContainer } from "../components/auth-container";
+import { AuthCardHeader, AuthHeroContent, AuthPageContainer } from "../components/auth-container";
 import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { SessionConflict } from "../components/session-conflict";
 import { AccountSetupContext, useAccountSetupContext } from "./context";
@@ -60,9 +60,9 @@ export default function AccountSetupPage() {
 
     if (!token) {
         return (
-            <SplitAuthContainer hero={heroContent}>
+            <AuthPageContainer hero={heroContent}>
                 <NoParamsView />
-            </SplitAuthContainer>
+            </AuthPageContainer>
         );
     }
 
@@ -83,9 +83,9 @@ export default function AccountSetupPage() {
 
     return (
         <AccountSetupContext.Provider value={store}>
-            <SplitAuthContainer hero={heroContent}>
+            <AuthPageContainer hero={heroContent}>
                 <SetupMainContent />
-            </SplitAuthContainer>
+            </AuthPageContainer>
         </AccountSetupContext.Provider>
     );
 }

@@ -1,5 +1,6 @@
 import { InAppMeetingLayout } from "@/features/meeting/in-app";
 import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
+import { useSessionStore } from "@/features/session/context";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { Button } from "@/ui/components/button";
 import { DialogHeader } from "@/ui/components/dialog";
@@ -15,9 +16,8 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useMediaQuery } from "react-responsive";
 import { Outlet, useLocation, useNavigate } from "react-router";
-import { useSessionStore } from "../../session/context";
+import { AdminMenuList } from "./components/menu";
 import { AdminLayoutContext, useAdminLayoutStore } from "./context";
-import { AdminMenuList } from "./menu";
 import { AdminLayoutStore } from "./store";
 import styles from "./styles.module.css";
 
@@ -38,7 +38,7 @@ function AdminAppBar() {
                 </Button>
                 <BrandLogo
                     showImage={false}
-                    whiteLogo={true}
+                    inveted={true}
                     textClassName="text-lg lg:text-xl"
                     imageClassName="h-7 w-auto"
                     hideText={false}
@@ -132,7 +132,7 @@ function AdminLayoutInner() {
 }
 
 
-export function AdminLayout() {
+export default function AdminLayoutView() {
     const sessionStore = useSessionStore();
     const navigate = useNavigate();
 
@@ -152,4 +152,3 @@ export function AdminLayout() {
         </InAppMeetingLayout>
     );
 }
-

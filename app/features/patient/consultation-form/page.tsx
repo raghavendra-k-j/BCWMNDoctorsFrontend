@@ -40,7 +40,7 @@ import { useSessionStore } from "@/features/session/context";
 export default function PatientConsultationPage() {
   // HARDCODED PATIENT ID FOR TESTING
   const sessionStore = useSessionStore();
-  const HARDCODED_PATIENT_ID = sessionStore.patientUser.id;
+  const HARDCODED_PATIENT_ID = sessionStore.patientUser.userId;
   
   const storeRef = useRef<PatientConsultationStore | null>(null);
   const [viewMoreData, setViewMoreData] = useState<{

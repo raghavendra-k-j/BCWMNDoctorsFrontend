@@ -3,7 +3,7 @@ import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { authNamespace } from "@/i18n/namespaces";
-import { SplitAuthContainer, AuthCardHeader, AuthHeroContent } from "../components/auth-container";
+import { AuthPageContainer, AuthCardHeader, AuthHeroContent } from "../components/auth-container";
 import { Button } from "@/ui/components/button/button";
 import { ArrowLeft, ArrowRight, LockKeyhole, CheckCircle2 } from "lucide-react";
 import { FaWhatsapp, FaSms } from "react-icons/fa";
@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
 
     return (
         <ForgotPasswordContext.Provider value={store}>
-            <SplitAuthContainer 
+            <AuthPageContainer 
                 hero={
                     <AuthHeroContent
                         title={t("forgotPassword.hero.title")}
@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
                 }
             >
                  <Content />
-            </SplitAuthContainer>
+            </AuthPageContainer>
         </ForgotPasswordContext.Provider>
     );
 }

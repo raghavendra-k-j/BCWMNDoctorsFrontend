@@ -1,49 +1,67 @@
-import type { JsonObject } from "@/core/types/json";
-import { CurrentUser } from "./current-user";
+import { z } from "zod";
+import { CurrentUser, type CurrentUserProps } from "./current-user";
 import { UserType } from "./user-type";
 
-export type CurrentPatientUserProps = {
-    id: number;
-    userType: UserType;
+// Zod schema for CurrentPatientUser JSON
+export const CurrentPatientUserJsonSchema = z.object({
+    patientId: z.coerce.string(),
+    userType: z.string(),
+    name: z.string(),
+    email: z.string().nullable().optional(),
+    phone: z.string().nullable().optional(),
+    profilePictureUrl: z.string().nullable().optional(),
+    isPhoneVerified: z.boolean().optional().default(false),
+    isEmailVerified: z.boolean().optional().default(false),
+    accountSetupCompleted: z.boolean(),
+    onboardingCompleted: z.boolean(),
+});
+
+export type CurrentPatientUserProps = CurrentUserProps & {
+    patientId: string;
     name: string;
-    email: string | null;
-    phone: string | null;
     profilePictureUrl: string | null;
     isPhoneVerified: boolean;
     isEmailVerified: boolean;
-    isSetupCompleted: boolean;
 }
 
 export class CurrentPatientUser extends CurrentUser {
+    private readonly _patientId: string;
     public readonly name: string;
-    public readonly email: string | null;
-    public readonly phone: string | null;
     public readonly profilePictureUrl: string | null;
     public readonly isPhoneVerified: boolean;
     public readonly isEmailVerified: boolean;
 
-    constructor({ id, userType, name, email, phone, profilePictureUrl, isPhoneVerified, isEmailVerified, isSetupCompleted }: CurrentPatientUserProps) {
-        super({ id, userType, isSetupCompleted });
+    constructor({ patientId, userType, name, email, phone, profilePictureUrl, isPhoneVerified, isEmailVerified, accountSetupCompleted, onboardingCompleted }: CurrentPatientUserProps) {
+        super({ userType, email, phone, accountSetupCompleted, onboardingCompleted });
+        this._patientId = patientId;
         this.name = name;
-        this.email = email;
-        this.phone = phone;
         this.profilePictureUrl = profilePictureUrl;
         this.isPhoneVerified = isPhoneVerified;
         this.isEmailVerified = isEmailVerified;
     }
 
-    static fromJson(json: JsonObject): CurrentPatientUser {
+    static fromJson(json: unknown): CurrentPatientUser {
+        const parsed = CurrentPatientUserJsonSchema.parse(json);
         return new CurrentPatientUser({
-            id: json.id,
-            userType: UserType.fromValue(json.userType),
-            name: json.name,
-            email: json.email ?? null,
-            phone: json.phone ?? null,
-            profilePictureUrl: json.profilePictureUrl ?? null,
-            isPhoneVerified: json.isPhoneVerified ?? false,
-            isEmailVerified: json.isEmailVerified ?? false,
-            isSetupCompleted: json.isSetupCompleted ?? false
+            patientId: parsed.patientId,
+            userType: UserType.requireFromValue(parsed.userType),
+            name: parsed.name,
+            email: parsed.email ?? null,
+            phone: parsed.phone ?? null,
+            profilePictureUrl: parsed.profilePictureUrl ?? null,
+            isPhoneVerified: parsed.isPhoneVerified,
+            isEmailVerified: parsed.isEmailVerified,
+            accountSetupCompleted: parsed.accountSetupCompleted,
+            onboardingCompleted: parsed.onboardingCompleted,
         });
+    }
+
+    get userId(): string {
+        return this._patientId;
+    }
+
+    get patientId(): string {
+        return this._patientId;
     }
 
     get fullName(): string {
@@ -51,7 +69,7 @@ export class CurrentPatientUser extends CurrentUser {
     }
 
     get identifier(): string {
-        return this.email ?? this.id.toString();
+        return this.phone ?? this.email ?? this._patientId;
     }
 
     get profileUrl(): string | null {

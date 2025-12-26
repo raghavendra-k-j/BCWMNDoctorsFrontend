@@ -5,7 +5,7 @@ import {
     resendPasswordResetOtp, 
     verifyPasswordResetOtp, 
     resetPassword 
-} from "@/domain/auth/services/auth-service";
+} from "@/domain/auth/services/forgot-password-service";
 import { toast } from "@/ui/components/toast";
 import type { OtpChannel } from "@/domain/auth/models/verification-models";
 import { FieldState } from "@/ui/forms/field-state";

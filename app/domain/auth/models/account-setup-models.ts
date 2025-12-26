@@ -6,7 +6,7 @@ import type { LoginRes } from "@/domain/common/models/login-res";
 export const AccountSetupDataSchema = z.object({
     name: z.string(),
     setupCompleted: z.boolean(),
-    userType: z.string().transform((val) => UserType.fromValue(val)),
+    userType: z.string().transform((val) => UserType.requireFromValue(val)),
     staffId: z.coerce.string().nullable().optional(),
     patientId: z.coerce.string().nullable().optional(),
     isTokenExpired: z.boolean().nullable().optional().transform(val => !!val),

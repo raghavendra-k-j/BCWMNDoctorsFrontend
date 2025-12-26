@@ -1,4 +1,4 @@
-import { AuthCardHeader, AuthHeroContent, SplitAuthContainer } from "@/features/auth/components/auth-container";
+import { AuthCardHeader, AuthHeroContent, AuthPageContainer } from "@/features/auth/components/auth-container";
 import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
 import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -49,13 +49,13 @@ export default function PatientLoginPage() {
             {() => {
                 if (sessionStore.isAdminLoggedIn) {
                     return (
-                        <SplitAuthContainer hero={heroContent}>
+                        <AuthPageContainer hero={heroContent}>
                             <SessionConflict
                                 currentRoleLabel={t("labels.staff", { ns: authNamespace })}
                                 targetRoleLabel={t("labels.patientPortal", { ns: authNamespace })}
                                 onLogout={() => sessionStore.logout()}
                             />
-                        </SplitAuthContainer>
+                        </AuthPageContainer>
                     );
                 }
 
@@ -65,7 +65,7 @@ export default function PatientLoginPage() {
 
                 return (
                     <PatientLoginContext.Provider value={store}>
-                        <SplitAuthContainer hero={heroContent}>
+                        <AuthPageContainer hero={heroContent}>
                             <AuthCardHeader
                                 title={t("patientLogin.title", { ns: authNamespace })}
                                 description={t("patientLogin.description", { ns: authNamespace })}
@@ -89,7 +89,7 @@ export default function PatientLoginPage() {
                                 onRetry={() => store.login()}
                                 onDismiss={() => store.dismissError()}
                             />
-                        </SplitAuthContainer>
+                        </AuthPageContainer>
                     </PatientLoginContext.Provider>
                 );
             }}

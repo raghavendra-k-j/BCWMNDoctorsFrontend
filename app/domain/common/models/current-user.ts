@@ -1,22 +1,29 @@
-import type { JsonObject } from "@/core/types/json";
 import { UserType } from "./user-type";
 
 export type CurrentUserProps = {
-    id: number;
     userType: UserType;
-    isSetupCompleted: boolean;
+    email: string | null;
+    phone: string | null;
+    accountSetupCompleted: boolean;
+    onboardingCompleted: boolean;
 }
 
 export abstract class CurrentUser {
-    public readonly id: number;
     public readonly userType: UserType;
-    public readonly isSetupCompleted: boolean;
+    public readonly email: string | null;
+    public readonly phone: string | null;
+    public readonly accountSetupCompleted: boolean;
+    public readonly onboardingCompleted: boolean;
 
-    constructor({ id, userType, isSetupCompleted }: CurrentUserProps) {
-        this.id = id;
+    constructor({ userType, email, phone, accountSetupCompleted, onboardingCompleted }: CurrentUserProps) {
         this.userType = userType;
-        this.isSetupCompleted = isSetupCompleted;
+        this.email = email;
+        this.phone = phone;
+        this.accountSetupCompleted = accountSetupCompleted;
+        this.onboardingCompleted = onboardingCompleted;
     }
+
+    abstract get userId(): string;
 
     abstract get fullName(): string;
 
@@ -25,7 +32,7 @@ export abstract class CurrentUser {
     abstract get profileUrl(): string | null;
 
     get idString() {
-        return this.id.toString();
+        return this.userId;
     }
 
     get isStaff(): boolean {

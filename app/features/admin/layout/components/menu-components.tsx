@@ -2,7 +2,7 @@ import { Separator } from "@/ui/components/separator";
 import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 import { NavLink } from "react-router";
-import styles from "./styles.module.css";
+import styles from "../styles.module.css";
 
 export function MenuContainer({ children }: { children: React.ReactNode }) {
     return <div className={clsx("flex flex-col", styles.menuList)}>{children}</div>;

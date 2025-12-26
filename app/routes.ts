@@ -25,21 +25,21 @@ const patientRoutes = [
         route("home", "./features/patient/home/page.tsx"),
         route("appointments", "./features/patient/appointments/page.tsx"),
 
-         route(
-      "appointments-details",
-      "./features/patient/appointments/details/layout.tsx",
-      [
-        // redirect to overview if needed
-        index("./features/patient/appointments/details/redirect.tsx"),
-
         route(
-          "overview/:apptId",
-          "./features/patient/appointments/overview/page.tsx"
-        ),
-      ]
-    ),
+            "appointments-details",
+            "./features/patient/appointments/details/layout.tsx",
+            [
+                // redirect to overview if needed
+                index("./features/patient/appointments/details/redirect.tsx"),
 
-        
+                route(
+                    "overview/:apptId",
+                    "./features/patient/appointments/overview/page.tsx"
+                ),
+            ]
+        ),
+
+
         route("profile", "./features/patient/profile/page.tsx", [
 
             route("overview", "./features/patient/profile/profilecontent.tsx"),
@@ -74,8 +74,8 @@ const adminDashboardRoutes = [
 ];
 
 const adminAppConfig = [
-  route("application-config", "./features/admin/application-config/page.tsx"),
-  route("configurations", "./features/admin/configmgmt/list/page.tsx", { id: "configs-list" }),
+    route("application-config", "./features/admin/application-config/page.tsx"),
+    route("configurations", "./features/admin/configmgmt/list/page.tsx", { id: "configs-list" }),
 ];
 
 
@@ -146,34 +146,47 @@ const adminFacilityRoutes = [
 
 // Combined admin routes
 const adminRoutes = [
-    route("admin", "./features/admin-shell/shell.tsx", [
-        ...adminHomeRoutes,
-        ...adminDashboardRoutes,
-        ...adminStaffManagementRoutes,
-        ...adminAppointmentRoutes,
-        ...adminPatientRoutes,
-        ...adminNotificationRoutes,
-        ...adminFacilityRoutes,
-         ...adminAppConfig,
-    ])
+    route("admin", "./features/admin/root/view.tsx", [
+        layout("./features/admin/layout/view.tsx", { id: "admin-layout" }, [
+            ...adminHomeRoutes,
+            ...adminDashboardRoutes,
+            ...adminStaffManagementRoutes,
+            ...adminAppointmentRoutes,
+            ...adminPatientRoutes,
+            ...adminNotificationRoutes,
+            ...adminFacilityRoutes,
+            ...adminAppConfig,
+        ])
+    ],)
 ];
+
+
 
 // Webapp routes (auth + patient + admin)
 const webappRoutes = [
     ...authRoutes,
     ...patientRoutes,
-    ...adminRoutes
+    ...adminRoutes,
 ];
 
-// Final route configuration
+
+//#region Main Routes
 export default [
+    // App Shell
     layout("./features/app-shell/shell.tsx", [
+
+        // Site Shell(Brading/Main Website)
         layout("./features/site-shell/shell.tsx", [
             ...siteRoutes,
             route("*", "./features/site/not-found/page.tsx")
         ]),
+
+        // Webapp Shell(Auth + Patient + Admin)
         layout("./features/webapp-shell/shell.tsx", webappRoutes),
+
+        // Independent Web App Routes
         route("meeting/:meetingLink", "./features/meeting/page.tsx"),
         route("pay-appointment/:apptId", "./features/appt/pg/page.tsx"),
     ]),
 ] satisfies RouteConfig;
+//#endregion

@@ -35,6 +35,29 @@ export function buildEmailValidator({
     ]);
 }
 
+export function buildOtpValidator({
+    label = "Verification code",
+    length = 6
+}: {
+    label?: string;
+    length?: number;
+} = {}) {
+    return composeRules<string>([
+        required(`${label} is required`),
+        (value: string) => {
+            const trimmed = value?.trim() || '';
+            if (trimmed.length === 0) return null;
+            if (trimmed.length !== length) {
+                return `${label} must be ${length} digits`;
+            }
+            if (!/^\d+$/.test(trimmed)) {
+                return `${label} must contain only numbers`;
+            }
+            return null;
+        }
+    ]);
+}
+
 export function buildPhoneValidator({
     label = "Phone number",
     required: isRequired = () => true,

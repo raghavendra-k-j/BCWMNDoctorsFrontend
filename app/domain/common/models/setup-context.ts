@@ -32,7 +32,7 @@ export const OnboardingContextSchema = z.discriminatedUnion("userType", [
     PatientSchemaRaw,
 ]).transform((data) => ({
     ...data,
-    userType: UserType.fromValue(data.userType),
+    userType: UserType.requireFromValue(data.userType),
 }));
 
 export type OnboardingContext = z.infer<typeof OnboardingContextSchema>;

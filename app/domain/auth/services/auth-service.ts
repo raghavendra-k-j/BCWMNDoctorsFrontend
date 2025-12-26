@@ -10,53 +10,24 @@ import { UserType } from "@/domain/common/models/user-type";
 import { parseCurrentUser, parseLoginRes } from "@/domain/common/utils/current-user-helper";
 import {
     completeAccountSetupEndpoint,
-    confirmEmailVerificationEndpoint,
-    confirmPhoneVerificationEndpoint,
     getAccountSetupDataEndpoint,
     getUserOnboardingStatusEndpoint,
-    initiateEmailVerificationEndpoint,
-    initiatePasswordResetEndpoint,
-    initiatePhoneVerificationEndpoint,
     patientLoginEndpoint,
     patientLogoutEndpoint,
     patientMeEndpoint,
-    resendPasswordResetOtpEndpoint,
-    resetPasswordEndpoint,
     staffLoginEndpoint,
     staffLogoutEndpoint,
-    staffMeEndpoint,
-    verifyPasswordResetOtpEndpoint
+    staffMeEndpoint
 } from "@/features/shared/endpoints/common";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import Cookies from "js-cookie";
 import { AccountSetupDataSchema, type AccountSetupData, type AccountSetupReq } from "../models/account-setup-models";
-import {
-    InitiatePasswordResetResSchema,
-    VerifyPasswordResetOtpResSchema,
-    type InitiatePasswordResetReq,
-    type InitiatePasswordResetRes,
-    type ResendPasswordResetOtpReq,
-    type ResetPasswordReq,
-    type VerifyPasswordResetOtpReq,
-    type VerifyPasswordResetOtpRes
-} from "../models/forgot-password-models";
 import type { LoginReq } from "../models/login-models";
-import {
-    ConfirmVerificationResSchema,
-    InitiateVerificationResSchema,
-    UserOnboardingStatusSchema,
-    type ConfirmEmailVerificationReq,
-    type ConfirmPhoneVerificationReq,
-    type ConfirmVerificationRes,
-    type InitiateEmailVerificationReq,
-    type InitiatePhoneVerificationReq,
-    type InitiateVerificationRes,
-    type UserOnboardingStatus
-} from "../models/verification-models";
+import { parseUserOnboardingStatus, type UserOnboardingStatus } from "../models/user-onboarding-status";
 
 
-// Handles login for both staff and patient
+//#region Login
 export async function login({ userType, req }: { userType: UserType; req: LoginReq }): Promise<ResEither<AppError, LoginRes>> {
     try {
         let endpoint = staffLoginEndpoint;
@@ -76,8 +47,9 @@ export async function login({ userType, req }: { userType: UserType; req: LoginR
         return ResEither.error(appError);
     }
 }
+//#endregion
 
-// Handles logout for both staff and patient
+//#region Logout
 export async function logout({ userType }: { userType: UserType }): Promise<ResEither<AppError, void>> {
     try {
         let endpoint = staffLogoutEndpoint;
@@ -98,10 +70,10 @@ export async function logout({ userType }: { userType: UserType }): Promise<ResE
         return ResEither.error(appError);
     }
 }
+//#endregion
 
-
-// Handles me for both staff and patient
-export async function me({ userType }: { userType: UserType }): Promise<ResEither<AppError, CurrentUser>> {
+//#region Me
+export async function me({ userType, signal }: { userType: UserType; signal?: AbortSignal }): Promise<ResEither<AppError, CurrentUser>> {
     try {
         let endpoint = staffMeEndpoint;
         if (userType.isPatient) {
@@ -113,7 +85,7 @@ export async function me({ userType }: { userType: UserType }): Promise<ResEithe
         else {
             throw new Error(`Unsupported user type: ${userType}`);
         }
-        const response = await api.client.get(endpoint);
+        const response = await api.client.get(endpoint, { signal: signal });
         const currentUser = parseCurrentUser(response.data);
         return ResEither.data(currentUser);
     } catch (error) {
@@ -122,9 +94,9 @@ export async function me({ userType }: { userType: UserType }): Promise<ResEithe
         return ResEither.error(appError);
     }
 }
+//#endregion
 
-
-// Saves the auth token and user type to cookies
+//#region Save Auth Details
 export async function saveAuthDetails({ authToken, userType, rememberMe }: { authToken: AuthToken; userType: UserType; rememberMe: boolean }): Promise<void> {
     const options: Cookies.CookieAttributes = { path: '/' };
     if (rememberMe) {
@@ -136,8 +108,6 @@ export async function saveAuthDetails({ authToken, userType, rememberMe }: { aut
     Cookies.set(KEY_USER_TYPE, userType.value, options);
 }
 
-
-// Gets the saved auth token along with user type from cookies
 export async function getSavedAuthToken(): Promise<SavedAuthToken | null> {
     const accessToken = Cookies.get(KEY_ACCESS_TOKEN);
     const type = Cookies.get(KEY_TOKEN_TYPE);
@@ -145,7 +115,7 @@ export async function getSavedAuthToken(): Promise<SavedAuthToken | null> {
 
     if (accessToken && type && userTypeValue) {
         const authToken = new AuthToken({ type, accessToken });
-        const userType = UserType.fromValue(userTypeValue);
+        const userType = UserType.requireFromValue(userTypeValue);
         if (userType) {
             return new SavedAuthToken({ authToken, userType });
         }
@@ -153,15 +123,14 @@ export async function getSavedAuthToken(): Promise<SavedAuthToken | null> {
     return null;
 }
 
-// Clears the auth token and user type from cookies
 export async function clearSavedAuthDetails(): Promise<void> {
     Cookies.remove(KEY_ACCESS_TOKEN, { path: '/' });
     Cookies.remove(KEY_TOKEN_TYPE, { path: '/' });
     Cookies.remove(KEY_USER_TYPE, { path: '/' });
 }
+//#endregion
 
-
-// Gets the account setup token data
+//#region Get Account Setup Data
 export async function getAccountSetupData({ token, facilityId }: { token: string; facilityId: number }): Promise<ResEither<AppError, AccountSetupData>> {
     try {
         const response = await api.client.get(getAccountSetupDataEndpoint(token, facilityId));
@@ -173,12 +142,14 @@ export async function getAccountSetupData({ token, facilityId }: { token: string
         return ResEither.error(appError);
     }
 }
+//#endregion
 
+//#region Complete Account Setup
 export async function completeAccountSetup({ req }: { req: AccountSetupReq }): Promise<ResEither<AppError, LoginRes>> {
     try {
         const response = await api.client.post(completeAccountSetupEndpoint, req);
         const data = response.data;
-        const userType = UserType.fromValue(data.userType);
+        const userType = UserType.requireFromValue(data.userType);
         const nestedLoginRes = userType.isStaff ? data.staffLoginRes : data.patientLoginRes;
         if (!nestedLoginRes) {
             throw new Error(`Missing login response for user type: ${userType.value}`);
@@ -192,144 +163,18 @@ export async function completeAccountSetup({ req }: { req: AccountSetupReq }): P
         return ResEither.error(appError);
     }
 }
-
-// ============================================================================
-// Identity Verification Services
-// ============================================================================
-
-// Initiates email verification by sending OTP to user's registered email
-export async function initiateEmailVerification(
-    req: InitiateEmailVerificationReq
-): Promise<ResEither<AppError, InitiateVerificationRes>> {
-    try {
-        const response = await api.client.post(initiateEmailVerificationEndpoint, req);
-        const data = InitiateVerificationResSchema.parse(response.data);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Failed to initiate email verification:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-
-// Confirms email verification with the OTP code
-export async function confirmEmailVerification(
-    req: ConfirmEmailVerificationReq
-): Promise<ResEither<AppError, ConfirmVerificationRes>> {
-    try {
-        const response = await api.client.post(confirmEmailVerificationEndpoint, req);
-        const data = ConfirmVerificationResSchema.parse(response.data);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Failed to confirm email verification:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-
-// Initiates phone verification by sending OTP via SMS or WhatsApp
-export async function initiatePhoneVerification(
-    req: InitiatePhoneVerificationReq
-): Promise<ResEither<AppError, InitiateVerificationRes>> {
-    try {
-        const response = await api.client.post(initiatePhoneVerificationEndpoint, req);
-        const data = InitiateVerificationResSchema.parse(response.data);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Failed to initiate phone verification:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-
-// Confirms phone verification with the OTP code
-export async function confirmPhoneVerification(
-    req: ConfirmPhoneVerificationReq
-): Promise<ResEither<AppError, ConfirmVerificationRes>> {
-    try {
-        const response = await api.client.post(confirmPhoneVerificationEndpoint, req);
-        const data = ConfirmVerificationResSchema.parse(response.data);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Failed to confirm phone verification:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
+//#endregion
 
 //#region getUserOnboardingStatus
-export async function getUserOnboardingStatus(): Promise<ResEither<AppError, UserOnboardingStatus>> {
+export async function getUserOnboardingStatus({ signal }: { signal?: AbortSignal } = {}): Promise<ResEither<AppError, UserOnboardingStatus>> {
     try {
-        const response = await api.client.get(getUserOnboardingStatusEndpoint);
-        const data = UserOnboardingStatusSchema.parse(response.data);
+        const response = await api.client.get(getUserOnboardingStatusEndpoint, { signal: signal });
+        const data = parseUserOnboardingStatus(response.data);
         return ResEither.data(data);
     } catch (error) {
-        logger.error("Failed to get onboarding status:", error);
+        logger.error("Failed to get user onboarding status:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }
 //#endregion
-
-// ============================================================================
-// Password Reset Services
-// ============================================================================
-
-// Initiates password reset process
-export async function initiatePasswordReset(
-    req: InitiatePasswordResetReq
-): Promise<ResEither<AppError, InitiatePasswordResetRes>> {
-    try {
-        const response = await api.client.post(initiatePasswordResetEndpoint, req);
-        const data = InitiatePasswordResetResSchema.parse(response.data);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Failed to initiate password reset:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-
-// Resends password reset OTP
-export async function resendPasswordResetOtp(
-    req: ResendPasswordResetOtpReq
-): Promise<ResEither<AppError, InitiatePasswordResetRes>> {
-    try {
-        const response = await api.client.post(resendPasswordResetOtpEndpoint, req);
-        const data = InitiatePasswordResetResSchema.parse(response.data);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Failed to resend password reset OTP:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-
-// Verifies password reset OTP
-export async function verifyPasswordResetOtp(
-    req: VerifyPasswordResetOtpReq
-): Promise<ResEither<AppError, VerifyPasswordResetOtpRes>> {
-    try {
-        const response = await api.client.post(verifyPasswordResetOtpEndpoint, req);
-        const data = VerifyPasswordResetOtpResSchema.parse(response.data);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Failed to verify password reset OTP:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-
-// Resets the password
-export async function resetPassword(
-    req: ResetPasswordReq
-): Promise<ResEither<AppError, void>> {
-    try {
-        await api.client.post(resetPasswordEndpoint, req);
-        return ResEither.data(undefined);
-    } catch (error) {
-        logger.error("Failed to reset password:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}

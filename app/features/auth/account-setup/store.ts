@@ -69,7 +69,7 @@ export class AccountSetupStore {
     get isUserMismatch(): boolean {
         if (!this.sessionStore.isLoggedIn || !this.tokenData) return false;
 
-        const currentUserId = String(this.sessionStore.currentUser.id);
+        const currentUserId = String(this.sessionStore.currentUser.userId);
         const data = this.tokenData;
 
         if (data.userType.isStaff) {

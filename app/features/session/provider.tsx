@@ -1,65 +1,62 @@
 import { logger } from "@/core/utils/logger";
 import { getSavedAuthToken, me } from "@/domain/auth/services/auth-service";
+import { ApiError } from "@/infra/api/api-error";
 import { Center } from "@/ui/components/center";
 import { Spinner } from "@/ui/components/spinner";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SessionContext } from "./context";
 import { SessionStore } from "./store";
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-    logger.debug("SessionProvider: Rendering");
-
     const [isLoading, setIsLoading] = useState(true);
 
-    // Create store instance once
-    const storeRef = useRef<SessionStore | null>(null);
-    if (!storeRef.current) {
-        storeRef.current = new SessionStore();
-    }
-    const store = storeRef.current;
+    // Initialize Store
+    const store = useMemo(() => new SessionStore(), []);
 
-    // Mount/unmount store
+    // Store Lifecycle
     useEffect(() => {
-        logger.debug("SessionProvider: Mounting store");
         store.mount();
-
-        return () => {
-            logger.debug("SessionProvider: Unmounting store");
-            store.unmount();
-        };
+        return () => store.unmount();
     }, [store]);
 
-    // Initialize session
+    // Initialize Session
     useEffect(() => {
         const controller = new AbortController();
-
         (async () => {
             try {
+                // Get saved auth token
                 const savedAuth = await getSavedAuthToken();
                 if (controller.signal.aborted) return;
 
+                // No Auth Token, Nothing to do
                 if (!savedAuth) {
                     setIsLoading(false);
                     return;
                 }
 
+                // Update the Auth Token to Session
                 store.updateSession({ authToken: savedAuth.authToken });
 
-                const userResult = await me({ userType: savedAuth.userType });
+                // Fetch User From Server
+                const currentUser = (await me({ userType: savedAuth.userType, signal: controller.signal })).getOrThrow();
                 if (controller.signal.aborted) return;
 
-                if (userResult.isData()) {
-                    store.updateSession({ currentUser: userResult.getData() });
-                } else {
-                    logger.warn("Failed to fetch user, clearing session");
-                    store.logout();
-                }
-            } catch (error) {
+                // Update the User to Session
+                store.updateSession({ currentUser });
+            }
+            catch (error) {
+                // Error in session initialization, only logout on 401 errors
                 if (!controller.signal.aborted) {
-                    logger.error("Session initialization error:", error);
-                    store.logout();
+                    if (error instanceof ApiError && error.statusCode === 401) {
+                        logger.warn("Unauthorized (401), clearing session");
+                        store.logout();
+                    } else {
+                        logger.error("Session initialization error (non-401), keeping session:", error);
+                    }
                 }
-            } finally {
+            }
+            finally {
+                // Set loading to false
                 if (!controller.signal.aborted) {
                     setIsLoading(false);
                 }
@@ -68,6 +65,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
         return () => controller.abort();
     }, [store]);
+
 
     if (isLoading) {
         return (

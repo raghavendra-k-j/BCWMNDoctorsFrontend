@@ -1,4 +1,4 @@
-import { AuthCardHeader, AuthHeroContent, SplitAuthContainer } from "@/features/auth/components/auth-container";
+import { AuthCardHeader, AuthHeroContent, AuthPageContainer } from "@/features/auth/components/auth-container";
 import { adminHomeRoute } from "@/features/shared/routes/admin-routes";
 import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -45,13 +45,13 @@ export default function StaffLoginPage() {
                 {() => {
                     if (sessionStore.isPatientLoggedIn) {
                         return (
-                            <SplitAuthContainer hero={heroContent}>
+                            <AuthPageContainer hero={heroContent}>
                                 <SessionConflict
                                     currentRoleLabel={t("labels.patient", { ns: authNamespace })}
                                     targetRoleLabel={t("labels.staffPortal", { ns: authNamespace })}
                                     onLogout={() => sessionStore.logout()}
                                 />
-                            </SplitAuthContainer>
+                            </AuthPageContainer>
                         );
                     }
                     if (sessionStore.isAdminLoggedIn) {
@@ -59,7 +59,7 @@ export default function StaffLoginPage() {
                     }
                     return (
                         <StaffLoginContext.Provider value={store}>
-                            <SplitAuthContainer hero={heroContent}>
+                            <AuthPageContainer hero={heroContent}>
                                 <AuthCardHeader
                                     title={t("staffLogin.title", { ns: authNamespace })}
                                     description={t("staffLogin.description", { ns: authNamespace })}
@@ -77,7 +77,7 @@ export default function StaffLoginPage() {
                                 />
 
 
-                            </SplitAuthContainer>
+                            </AuthPageContainer>
                         </StaffLoginContext.Provider>
                     );
                 }}

@@ -20,16 +20,5 @@ export const getOnboardingContextDataEndpoint = (token: string) => `/dev/api/onb
 export const getAccountSetupDataEndpoint = (token: string, facilityId: number) => `/dev/api/account-setup/tokens/${token}?facilityId=${facilityId}`;
 export const completeAccountSetupEndpoint = '/dev/api/account-setup/complete';
 
-// Identity Verification endpoints
-export const initiateEmailVerificationEndpoint = '/dev/api/identity/verify/email/initiate';
-export const confirmEmailVerificationEndpoint = '/dev/api/identity/verify/email/confirm';
-export const initiatePhoneVerificationEndpoint = '/dev/api/identity/verify/phone/initiate';
-export const confirmPhoneVerificationEndpoint = '/dev/api/identity/verify/phone/confirm';
-
-// Password Reset endpoints
-export const initiatePasswordResetEndpoint = '/dev/api/password-reset/initiate';
-export const resendPasswordResetOtpEndpoint = '/dev/api/password-reset/resend';
-export const verifyPasswordResetOtpEndpoint = '/dev/api/password-reset/verify-otp';
-export const resetPasswordEndpoint = '/dev/api/password-reset/reset';
-
-export const getUserOnboardingStatusEndpoint = "dev/api/onboarding-status";
+//#region Onboarding Endpoints
+export const getUserOnboardingStatusEndpoint = "dev/api/account-setup/onboarding-status";

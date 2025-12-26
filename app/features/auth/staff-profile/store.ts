@@ -54,7 +54,7 @@ export class StaffProfileStore {
             runInAction(() => this.uploadState = DataState.loading());
             toastId = toast.loading(this.t("staffProfile.actions.saving", { ns: authNamespace }));
             
-            const updated = (await uploadStaffProfilePicture(this.currentUser.id, file)).getOrThrow();
+            const updated = (await uploadStaffProfilePicture(this.currentUser.userId, file)).getOrThrow();
             
             runInAction(() => {
                 this.profileUrl = updated.profilePictureUrl;

@@ -12,7 +12,7 @@ export default function WomanProfilePage() {
   const store = storeRef.current
 
   const sessionStore = useSessionStore()
-  const patientId = sessionStore.patientUser.id.toString()
+  const patientId = sessionStore.patientUser.userId.toString()
   
   const location = useLocation()
   const navigate = useNavigate()

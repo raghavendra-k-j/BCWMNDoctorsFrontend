@@ -16,7 +16,7 @@ export function parseLoginRes(json: JsonObject): LoginRes {
 }
 
 export function parseCurrentUser(json: JsonObject): CurrentUser {
-    const userType = UserType.fromValue(json.userType);
+    const userType = UserType.requireFromValue(json.userType);
     if (userType.isPatient) {
         return CurrentPatientUser.fromJson(json);
     }

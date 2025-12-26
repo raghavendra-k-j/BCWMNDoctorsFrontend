@@ -166,7 +166,7 @@ export class VerificationStore {
             const req = {
                 facilityId: 1, // TODO: Get from context or session
                 userType: user.userType.value,
-                userId: user.id,
+                userId: user.userId,
                 email: this.emailField.value
             };
 
@@ -209,7 +209,7 @@ export class VerificationStore {
              const req = {
                 facilityId: 1, // TODO: Get from context or session
                 userType: user.userType.value,
-                userId: user.id,
+                userId: user.userId,
                 channel: channel,
                 phoneNumber: this.phoneField.value
             };
@@ -261,7 +261,7 @@ export class VerificationStore {
                     verificationId: this.verificationId,
                     code: this.otpField.value,
                     userType: user.userType.value,
-                    userId: user.id,
+                    userId: user.userId,
                     maxAttempts: 3
                 });
                 if (res.isData()) success = res.data!.success;
@@ -272,7 +272,7 @@ export class VerificationStore {
                     verificationId: this.verificationId,
                     code: this.otpField.value,
                     userType: user.userType.value,
-                    userId: user.id,
+                    userId: user.userId,
                     maxAttempts: 3
                 });
                 if (res.isData()) success = res.data!.success;
