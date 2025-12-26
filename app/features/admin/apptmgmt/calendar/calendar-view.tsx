@@ -1,7 +1,7 @@
 import React from "react";
 import { Observer } from "mobx-react-lite";
 import { CalendarViewContext } from "./store";
-import { TodaysAppointmentsSidebar } from "./components/TodaysAppointmentsSidebar";
+import { TodaysAppointmentsSidebar } from "./components/todaysappsidebar";
 import {
   CALENDAR_DAY_NAMES,
   DAY_VIEW_TIME_SLOTS,
@@ -16,23 +16,18 @@ import { CalendarDays } from "lucide-react";
 import {
   DayViewHeader,
   TimeSlotRow as DayTimeSlotRow,
-  TimeIndicator as DayTimeIndicator
-} from "./views/DayViewComponents";
-import {
-  MonthHeader,
-  EmptyDayCell,
-  DayCell
-} from "./views/MonthViewComponents";
+} from "./views/dayview";
+
 import {
   WeekViewHeader,
   TimeSlotRow as WeekTimeSlotRow,
-  TimeIndicator as WeekTimeIndicator
-} from "./views/WeekViewComponents";
+} from "./views/weekview";
 import {
   ViewToggle,
   NavigationButtons,
   StatusLegend
-} from "./components/CalendarControlsComponents";
+} from "./components/calendartopsection";
+import { MonthHeader, EmptyDayCell, DayCell } from "./views/monthview";
 
 // --- Calendar Controls Component ---
 function CalendarControls() {
@@ -41,23 +36,51 @@ function CalendarControls() {
   return (
     <Observer>
       {() => (
-        <div className="flex items-center justify-between px-6 py-2.5 bg-(--color-surface) border-b border-(--color-border-default)">
-          <div className="flex items-center gap-4">
-            <ViewToggle
-              currentView={store.view}
-              onViewChange={(v) => store.changeView(v as any)}
+        <div className="px-3 xl:px-6 py-2 xl:py-2.5 bg-(--color-surface) border-b border-(--color-border-default)">
+          {/* Wide Screen (> 1719px): Single row with everything */}
+          <div className="hidden 2xl:flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <ViewToggle
+                currentView={store.view}
+                onViewChange={(v) => store.changeView(v as any)}
+              />
+              <NavigationButtons
+                onNavigate={(dir) => store.navigateCalendar(dir)}
+                onToday={() => store.setToday()}
+              />
+              <h2 className="text-sm font-bold tracking-tight text-(--color-text-strong) ml-4">
+                {store.getDateRangeText()}
+              </h2>
+            </div>
+            <StatusLegend
+              getStatusColor={(status) => store.getStatusColor(status)}
             />
-            <NavigationButtons
-              onNavigate={(dir) => store.navigateCalendar(dir)}
-              onToday={() => store.setToday()}
-            />
-            <h2 className="text-sm font-bold tracking-tight text-(--color-text-strong) ml-4">
-              {store.getDateRangeText()}
-            </h2>
           </div>
-          <StatusLegend
-            getStatusColor={(status) => store.getStatusColor(status)}
-          />
+
+          {/* Small/Medium Screen (≤ 1719px): Two rows */}
+          <div className="flex 2xl:hidden flex-col gap-2">
+            {/* Row 1: View Toggle + Navigation + Date */}
+            <div className="flex items-center gap-2 xl:gap-4">
+              <ViewToggle
+                currentView={store.view}
+                onViewChange={(v) => store.changeView(v as any)}
+              />
+              <NavigationButtons
+                onNavigate={(dir) => store.navigateCalendar(dir)}
+                onToday={() => store.setToday()}
+              />
+              <h2 className="text-xs xl:text-sm font-bold tracking-tight text-(--color-text-strong)">
+                {store.getDateRangeText()}
+              </h2>
+            </div>
+
+            {/* Row 2: Legend */}
+            <div className="flex items-center">
+              <StatusLegend
+                getStatusColor={(status) => store.getStatusColor(status)}
+              />
+            </div>
+          </div>
         </div>
       )}
     </Observer>
@@ -141,7 +164,7 @@ function DayView() {
               <div className="min-w-[800px] flex flex-col">
                 <DayViewHeader date={store.currentDate} />
                 <div className="relative">
-                  <DayTimeIndicator />
+                  {/* <DayTimeIndicator /> */}
                   {timeSlots.map((time) => (
                     <DayTimeSlotRow
                       key={time}
@@ -184,7 +207,6 @@ function WeekView() {
               <div className="min-w-max flex flex-col">
                 <WeekViewHeader weekDays={weekDays} dayNames={dayNames} />
                 <div className="relative">
-                  <WeekTimeIndicator />
                   {timeSlots.map((time) => (
                     <WeekTimeSlotRow
                       key={time}

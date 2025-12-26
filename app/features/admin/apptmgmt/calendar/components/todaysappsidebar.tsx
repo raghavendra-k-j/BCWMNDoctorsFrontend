@@ -121,30 +121,31 @@ export function TodaysAppointmentsSidebar() {
                       day: "numeric"
                     })}
                   </div>
-                  <div
-                    className={`flex p-0.5 rounded-lg ${CALENDAR_COLORS.controls.viewToggleContainer}`}
-                  >
-                    <button
-                      onClick={() => setActiveTab("patient")}
-                      className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-all ${
-                        activeTab === "patient"
+                  {/*not visisble to doctor*/}
+                  {!store.isUserDoctor && (
+                    <div
+                      className={`flex p-0.5 rounded-lg ${CALENDAR_COLORS.controls.viewToggleContainer}`}
+                    >
+                      <button
+                        onClick={() => setActiveTab("patient")}
+                        className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-all ${activeTab === "patient"
                           ? CALENDAR_COLORS.controls.viewToggleActive
                           : CALENDAR_COLORS.controls.viewToggleInactive
-                      }`}
-                    >
-                      Patient
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("doctor")}
-                      className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-all ${
-                        activeTab === "doctor"
+                          }`}
+                      >
+                        Patient
+                      </button>
+                      <button
+                        onClick={() => setActiveTab("doctor")}
+                        className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-all ${activeTab === "doctor"
                           ? CALENDAR_COLORS.controls.viewToggleActive
                           : CALENDAR_COLORS.controls.viewToggleInactive
-                      }`}
-                    >
-                      Doctor
-                    </button>
-                  </div>
+                          }`}
+                      >
+                        Doctor
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 

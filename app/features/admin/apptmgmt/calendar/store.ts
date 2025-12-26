@@ -222,7 +222,7 @@ export class CalendarViewStore {
         String(apt.doctorId) === String(this.doctorFilter);
 
       return matchesSearch && matchesStatus && matchesPayment && matchesDoctor;
-    });
+    }).sort((a, b) => a.date.getTime() - b.date.getTime());
   }
 
   get hasSearchOrFilters(): boolean {

@@ -1,142 +1,134 @@
+/**
+ * Calendar Color Classes
+ * 
+ * This file maps to CSS classes defined in styles.css
+ * All colors are dynamic and controlled via CSS variables
+ */
+
 export const CALENDAR_COLORS = {
-  // Appointment Status Colors (used in badges and calendar items)
+  // Appointment Status Colors
   status: {
     CONFIRMED: {
-      main: "bg-(--color-primary-50) border border-(--color-primary-200) text-(--color-primary-700)",
-      dot: "bg-(--color-primary-500)",
-      badge:
-        "bg-(--color-primary-50) text-(--color-primary-700) border-(--color-primary-200)"
+      main: "status-confirmed-main",
+      dot: "status-confirmed-dot",
+      badge: "status-confirmed-badge"
     },
     TENTATIVE: {
-      main: "bg-(--color-gigas-50) border border-(--color-gigas-200) text-(--color-gigas-700)",
-      dot: "bg-(--color-gigas-500)",
-      badge:
-        "bg-(--color-gigas-50) text-(--color-gigas-700) border-(--color-gigas-200)"
+      main: "status-tentative-main",
+      dot: "status-tentative-dot",
+      badge: "status-tentative-badge"
     },
     COMPLETED: {
-      main: "bg-(--color-success-50) border border-(--color-success-200) text-(--color-success-700)",
-      dot: "bg-(--color-success-500)",
-      badge:
-        "bg-(--color-success-50) text-(--color-success-700) border-(--color-success-200)"
+      main: "status-completed-main",
+      dot: "status-completed-dot",
+      badge: "status-completed-badge"
     },
     CANCELLED: {
-      main: "bg-(--color-destructive-50) border border-(--color-destructive-200) text-(--color-destructive-700)",
-      dot: "bg-(--color-destructive-500)",
-      badge:
-        "bg-(--color-destructive-50) text-(--color-destructive-700) border-(--color-destructive-200)"
+      main: "status-cancelled-main",
+      dot: "status-cancelled-dot",
+      badge: "status-cancelled-badge"
     },
     DRAFT: {
-      main: "bg-(--color-warning-50) border border-(--color-warning-200) text-(--color-warning-700)",
-      dot: "bg-(--color-warning-500)",
-      badge:
-        "bg-(--color-warning-50) text-(--color-warning-700) border-(--color-warning-200)"
+      main: "status-draft-main",
+      dot: "status-draft-dot",
+      badge: "status-draft-badge"
     },
     DEFAULT: {
-      main: "bg-(--color-teal-50) border border-(--color-teal-200) text-(--color-teal-700)",
-      dot: "bg-(--color-teal-500)",
-      badge:
-        "bg-(--color-teal-50) text-(--color-teal-700) border-(--color-teal-200)"
+      main: "status-default-main",
+      dot: "status-default-dot",
+      badge: "status-default-badge"
     }
   },
 
-  // Error Message & State Colors
+  // Error States
   error: {
-    banner:
-      "bg-(--color-error-50) border-(--color-error-200) text-(--color-error-700)",
-    title: "text-(--color-error-800)",
-    description: "text-(--color-error-600)",
-    retryButton:
-      "bg-(--color-error-100) hover:bg-(--color-error-200) text-(--color-error-700)",
-    fullPageIcon: "bg-(--color-error-100) text-(--color-error-600)"
+    banner: "calendar-error-banner",
+    title: "calendar-error-title",
+    description: "calendar-error-description",
+    retryButton: "calendar-error-retry-button",
+    fullPageIcon: "calendar-error-full-page-icon"
   },
 
-  // Filter Bar & Badge Colors
+  // Filter Bar
   filter: {
-    activeBar: "bg-(--color-neutral-50) border-(--color-border-default)",
-    activeLabel: "text-(--color-text-secondary)",
-    badge: "bg-(--color-primary-100) text-(--color-primary-700)",
-    badgeClose: "hover:text-(--color-primary-900)",
-    icon: "text-(--color-text-tertiary)"
+    activeBar: "calendar-filter-active-bar",
+    activeLabel: "calendar-filter-active-label",
+    badge: "calendar-filter-badge",
+    badgeClose: "calendar-filter-badge-close",
+    icon: "calendar-filter-icon"
   },
 
-  // Calendar Navigation & View Controls
+  // Controls
   controls: {
-    container: "bg-(--color-surface) border-(--color-border-default)",
-    viewToggleContainer: "bg-(--color-neutral-100)",
-    viewToggleActive:
-      "bg-(--color-surface) text-(--color-primary-600) shadow-sm",
-    viewToggleInactive:
-      "text-(--color-text-secondary) hover:text-(--color-text-strong)",
-    navButtonHover: "hover:bg-(--color-neutral-100)",
-    navIcon: "text-(--color-text-secondary)",
-    todayButton:
-      "bg-(--color-neutral-100) hover:bg-(--color-neutral-200) text-(--color-text-default)",
-    dateRangeText: "text-(--color-text-strong)",
-    sectionTitle: "text-(--color-text-strong)",
-    toggleBg: "bg-(--color-neutral-100)",
-    toggleInactive:
-      "text-(--color-text-secondary) hover:text-(--color-text-strong)"
+    container: "calendar-controls-container",
+    viewToggleContainer: "calendar-view-toggle-container",
+    viewToggleActive: "calendar-view-toggle-active",
+    viewToggleInactive: "calendar-view-toggle-inactive",
+    navButtonHover: "calendar-nav-button",
+    navIcon: "calendar-nav-icon",
+    todayButton: "calendar-today-button",
+    dateRangeText: "calendar-date-range-text",
+    sectionTitle: "calendar-section-title",
+    toggleBg: "calendar-view-toggle-container",
+    toggleInactive: "calendar-view-toggle-inactive"
   },
 
-  // Calendar Grid (Day, Week, Month views)
+  // Grid
   grid: {
-    container: "bg-(--color-surface) border-(--color-border-default)",
-    headerText: "text-(--color-text-secondary)",
-    dayBg: "bg-(--color-neutral-50)",
-    dayBorder: "border-(--color-border-default)",
-    dayHover: "hover:border-(--color-primary-300)",
-    dayText: "text-(--color-text-default)",
-    todayBorder: "border-(--color-primary-600)",
-    todayBg: "bg-(--color-primary-50)",
-    todayText: "text-(--color-primary-600)",
-    timeSlotText: "text-(--color-text-secondary)",
-    timeSlotBorder: "border-(--color-border-default)",
-    moreText: "text-(--color-text-tertiary)",
-    appointmentText: "text-(--color-text-strong)",
-    //apptext
-    appointmentSubtext: "text-(--color-text-strong)"
+    container: "calendar-grid-container",
+    headerText: "calendar-grid-header-text",
+    dayBg: "calendar-day-bg",
+    dayBorder: "calendar-day-border",
+    dayHover: "calendar-day-hover",
+    dayText: "calendar-day-text",
+    todayBorder: "calendar-today-border",
+    todayBg: "calendar-today-bg",
+    todayText: "calendar-today-text",
+    timeSlotText: "calendar-time-slot-text",
+    timeSlotBorder: "calendar-time-slot-border",
+    moreText: "calendar-more-text",
+    appointmentText: "calendar-appointment-text",
+    appointmentSubtext: "calendar-appointment-subtext"
   },
 
-  // Loading & Empty State Colors
+  // Loading & Empty States
   state: {
-    loadingSpinner: "text-(--color-primary-600)",
-    loadingText: "text-(--color-text-secondary)",
-    emptyIcon: "text-(--color-neutral-300)",
-    emptyTitle: "text-(--color-text-strong)",
-    emptyText: "text-(--color-text-secondary)"
+    loadingSpinner: "calendar-loading-spinner",
+    loadingText: "calendar-loading-text",
+    emptyIcon: "calendar-empty-icon",
+    emptyTitle: "calendar-empty-title",
+    emptyText: "calendar-empty-text"
   },
 
-  // Primary Actions (e.g., "New Appointment", "Try Again")
+  // Primary Actions
   primary: {
-    action:
-      "bg-(--color-primary-600) hover:bg-(--color-primary-700) text-(--color-on-primary)"
+    action: "calendar-primary-action"
   },
 
-  // Form elements (Radios, Checkboxes)
+  // Form Elements
   form: {
-    radio: "text-(--color-primary-600) focus:ring-(--color-primary-500)"
+    radio: "calendar-form-radio"
   },
 
-  // Sidebar specific colors
+  // Sidebar
   sidebar: {
-    container: "bg-(--color-surface) border-x border-(--color-border-default)",
-    headerIcon: "text-(--color-primary-600)",
-    headerTitle: "text-(--color-text-strong)",
-    totalBadge: "bg-(--color-neutral-100) text-(--color-text-secondary)",
-    summaryBg: "bg-(--color-primary-50)",
-    summaryTitle: "text-(--color-text-strong)",
-    summaryCard: "bg-(--color-surface) shadow-sm",
-    summaryText: "text-(--color-text-secondary)",
-    summaryCount: "text-(--color-text-strong)",
-    dateHeader: "text-(--color-text-secondary)",
-    filterSelect:
-      "bg-(--color-surface) border-(--color-border-default) text-(--color-text-default)",
-    filterFocusRing: "focus:ring-(--color-primary-500)",
-    listHeader: "bg-(--color-neutral-50) text-(--color-text-strong)",
-    appointmentCard: "bg-(--color-surface) border-(--color-border-default)",
-    patientName: "text-(--color-text-strong)",
-    timeText: "text-(--color-text-secondary)",
-    icon: "text-(--color-text-tertiary)",
-    emptyText: "text-(--color-text-tertiary)"
+    container: "calendar-sidebar-container",
+    headerIcon: "calendar-sidebar-header-icon",
+    headerTitle: "calendar-sidebar-header-title",
+    totalBadge: "calendar-sidebar-total-badge",
+    summaryBg: "calendar-sidebar-summary-bg",
+    summaryTitle: "calendar-sidebar-summary-title",
+    summaryCard: "calendar-sidebar-summary-card",
+    summaryText: "calendar-sidebar-summary-text",
+    summaryCount: "calendar-sidebar-summary-count",
+    dateHeader: "calendar-sidebar-date-header",
+    filterSelect: "calendar-sidebar-filter-select",
+    filterFocusRing: "calendar-sidebar-filter-select",
+    listHeader: "calendar-sidebar-list-header",
+    appointmentCard: "calendar-sidebar-appointment-card",
+    patientName: "calendar-sidebar-patient-name",
+    timeText: "calendar-sidebar-time-text",
+    icon: "calendar-sidebar-icon",
+    emptyText: "calendar-sidebar-empty-text"
   }
 };

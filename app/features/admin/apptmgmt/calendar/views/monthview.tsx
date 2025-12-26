@@ -67,35 +67,34 @@ export const DayCell: React.FC<{
   onAppointmentClick,
   getStatusColor
 }) => (
-  <div
-    className={`min-h-[120px] p-2 border-b border-r border-(--color-border-default) transition-all cursor-pointer group hover:bg-(--color-neutral-50)/50 ${
-      isToday ? "bg-(--color-amber-50)" : "bg-(--color-surface)"
-    }`}
-    onClick={onClick}
-  >
-    <div className="flex justify-between items-start mb-2">
-      <span className="text-xs font-normal w-6 h-6 flex items-center justify-center text-(--color-text-secondary)">
-        {day}
-      </span>
-    </div>
+    <div
+      className={`min-h-[120px] p-2 border-b border-r border-(--color-border-default) transition-all cursor-pointer group hover:bg-(--color-neutral-50)/50 ${isToday ? "bg-(--color-amber-50)" : "bg-(--color-surface)"
+        }`}
+      onClick={onClick}
+    >
+      <div className="flex justify-between items-start mb-2">
+        <span className="text-xs font-normal w-6 h-6 flex items-center justify-center text-(--color-text-secondary)">
+          {day}
+        </span>
+      </div>
 
-    <div className="space-y-1">
-      {appointments.slice(0, 4).map((apt) => (
-        <AppointmentItem
-          key={apt.id}
-          appointment={apt}
-          statusColor={getStatusColor(apt.status)}
-          onClick={(e) => {
-            e.stopPropagation();
-            onAppointmentClick(apt.id);
-          }}
-        />
-      ))}
-      {appointments.length > 4 && (
-        <div className="text-[9px] font-bold text-(--color-text-primary) pl-1 pt-0.5">
-          + {appointments.length - 4} more
-        </div>
-      )}
+      <div className="space-y-1">
+        {appointments.slice(0, 4).map((apt) => (
+          <AppointmentItem
+            key={apt.id}
+            appointment={apt}
+            statusColor={getStatusColor(apt.status)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAppointmentClick(apt.id);
+            }}
+          />
+        ))}
+        {appointments.length > 4 && (
+          <div className="text-[9px] font-bold text-(--color-text-primary) pl-1 pt-0.5">
+            + {appointments.length - 4} more
+          </div>
+        )}
+      </div>
     </div>
-  </div>
-);
+  );

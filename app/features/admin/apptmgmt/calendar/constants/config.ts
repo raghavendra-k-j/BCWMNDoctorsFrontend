@@ -62,4 +62,4 @@ export const CALENDAR_DAY_NAMES = [
   "Sat"
 ];
 
-export const CALENDAR_VIEW_OPTIONS = ["Day", "Week", "Month"] as const;
+export const CALENDAR_VIEW_OPTIONS = ['Month', 'Week', 'Day'] as const;

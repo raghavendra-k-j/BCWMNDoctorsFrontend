@@ -12,11 +12,13 @@ import { SearchInput } from "@/ui/components/search-input";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
 import { CALENDAR_COLORS } from "../constants/colors";
 import { CalendarDays, Filter, X } from "lucide-react";
-import { CalendarDoctorFilter } from "../filters/CalendarDoctorFilter";
-import { CalendarApptStatusFilter } from "../filters/CalendarApptStatusFilter";
-import { CalendarPaymentStatusFilter } from "../filters/CalendarPaymentStatusFilter";
+import { CalendarDoctorFilter } from "../filters/doctorfilter";
+import { CalendarApptStatusFilter } from "../filters/apptstatusfilter";
+import { CalendarPaymentStatusFilter } from "../filters/paymentstatusfilter";
 import { Badge } from "@/ui/components/badge";
 
+
+import { UnifiedApptFilterPopover } from "../../all-appts/unifiedfilter";
 // --- Sub-components ---
 
 const FilterBadge = ({
@@ -99,6 +101,7 @@ export default function CalendarHeader() {
         </AdminTitleGroup>
 
         <AdminActionsGroup className="flex-1 justify-end">
+          {/* <UnifiedApptFilterPopover /> */}
           <SearchInput
             className="w-full max-w-sm"
             placeholder="Search appointment code"

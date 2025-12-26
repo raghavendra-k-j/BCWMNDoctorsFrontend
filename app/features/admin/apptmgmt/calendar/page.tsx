@@ -4,8 +4,9 @@ import { CalendarViewContext, CalendarViewStore } from './store';
 import { useSessionStore } from '@/features/session/context';
 import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main';
 import { AdminScrollableContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container';
-import CalendarHeader from './components/CalendarHeader';
+import CalendarHeader from './components/header';
 import CalendarView from './calendar-view';
+import './styles.css';
 
 export default function CalendarPage() {
   const storeRef = useRef<CalendarViewStore | null>(null);
