@@ -68,9 +68,9 @@ export const AppointmentCard: React.FC<{
         <span className="px-2 py-0.5 rounded-full bg-black/5 text-[8px] uppercase tracking-widest font-bold calendar-appt-status">
           {appointment.status}
         </span>
-        <span className="px-2 py-0.5 rounded-full bg-black/5 text-[8px] uppercase tracking-widest font-bold opacity-60 calendar-appt-payment">
+        {/* <span className="px-2 py-0.5 rounded-full bg-black/5 text-[8px] uppercase tracking-widest font-bold opacity-60 calendar-appt-payment">
           {appointment.paymentStatus}
-        </span>
+        </span> */}
       </div>
     </div>
   );
