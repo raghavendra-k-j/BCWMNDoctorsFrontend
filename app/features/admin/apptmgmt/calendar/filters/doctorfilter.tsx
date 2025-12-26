@@ -1,39 +1,52 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { CalendarViewContext } from "../store";
-import { FilterButton } from "@/features/shared/components/button/filter-button";
-import { CALENDAR_COLORS } from "../constants/colors";
+import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
+import { Checkbox } from "@/ui/components/checkbox";
+import { Button } from "@/ui/components/button";
+import { Filter } from "lucide-react";
+import { Input } from "@/ui/components/input";
 
 export function CalendarDoctorFilter() {
   const store = React.useContext(CalendarViewContext)!;
-  const [isOpen, setIsOpen] = React.useState(false);
-  const [searchTerm, setSearchTerm] = React.useState("");
-  const dropdownRef = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedDoctors, setSelectedDoctors] = useState<string[]>([]);
 
-  // Close dropdown when clicking outside
-  React.useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
+  // Sync state when popover opens
+  useEffect(() => {
+    if (open) {
+      // If no filter is set, consider all doctors selected
+      if (!store.doctorFilter) {
+        setSelectedDoctors([]);
+      } else {
+        setSelectedDoctors([store.doctorFilter]);
       }
     }
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      return () =>
-        document.removeEventListener("mousedown", handleClickOutside);
-    }
-  }, [isOpen]);
+  }, [open, store.doctorFilter]);
 
   // Reset search when closed
-  React.useEffect(() => {
-    if (!isOpen) {
+  useEffect(() => {
+    if (!open) {
       setSearchTerm("");
     }
-  }, [isOpen]);
+  }, [open]);
+
+  const apply = () => {
+    // If no doctors selected or multiple selected, show all
+    if (selectedDoctors.length === 0 || selectedDoctors.length > 1) {
+      store.changeDoctorFilter(null);
+    } else {
+      store.changeDoctorFilter(selectedDoctors[0]);
+    }
+    setOpen(false);
+  };
+
+  const clearAll = () => {
+    setSelectedDoctors([]);
+    store.changeDoctorFilter(null);
+    setOpen(false);
+  };
 
   return (
     <Observer>
@@ -41,124 +54,95 @@ export function CalendarDoctorFilter() {
         const selectedDoctor = store.doctors.find(
           (d) => d.id === store.doctorFilter
         );
-        const displayLabel = selectedDoctor
-          ? selectedDoctor.doctorName
-          : "All Doctors";
 
         const filteredDoctors = store.doctors.filter((doc) =>
           doc.doctorName.toLowerCase().includes(searchTerm.toLowerCase())
         );
 
         return (
-          <div className="relative" ref={dropdownRef}>
-            {/* Trigger Button */}
-            <FilterButton
-              className="max-w-40 w-40"
-              onClick={() => setIsOpen(!isOpen)}
-            >
-              {displayLabel}
-            </FilterButton>
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="flex items-center gap-2">
+                <Filter size={16} />
+                <span>{selectedDoctor ? selectedDoctor.doctorName : "Filters"}</span>
+              </Button>
+            </PopoverTrigger>
 
-            {/* Dropdown Menu */}
-            {isOpen && (
-              <div
-                className={`absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg border z-50 ${CALENDAR_COLORS.grid.dayBorder}`}
-              >
-                <div className="p-4">
-                  <h3
-                    className={`text-sm font-semibold mb-3 ${CALENDAR_COLORS.controls.sectionTitle}`}
-                  >
-                    Filter by Doctor
-                  </h3>
+            <PopoverContent className="w-80 p-0 overflow-hidden">
+              {/* Scrollable Body */}
+              <div className="max-h-[350px] overflow-y-auto p-4 space-y-6">
+                {/* Doctor Filter */}
+                <div>
+                  <h4 className="font-medium text-sm mb-1">Filter by Doctor</h4>
 
-                  <div className="space-y-2">
-                    {/* Search Input */}
-                    <div className="mb-2 px-1">
-                      <input
-                        type="text"
-                        placeholder="Search doctor..."
-                        value={searchTerm}
-                        className={`w-full px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${CALENDAR_COLORS.grid.dayBorder}`}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                      />
-                    </div>
-
-                    <div className="max-h-60 overflow-y-auto space-y-1">
-                      {/* All Doctors Option */}
-                      <label
-                        className={`flex items-center space-x-3 p-2 rounded cursor-pointer ${CALENDAR_COLORS.grid.dayHover}`}
-                      >
-                        <input
-                          type="radio"
-                          name="doctor-filter"
-                          checked={!store.doctorFilter}
-                          onChange={() => {
-                            store.changeDoctorFilter(null);
-                            setIsOpen(false);
-                          }}
-                          className={`w-4 h-4 ${CALENDAR_COLORS.form.radio}`}
-                        />
-                        <span
-                          className={`text-sm flex-1 ${CALENDAR_COLORS.grid.dayText}`}
-                        >
-                          All Doctors
-                        </span>
-                      </label>
-
-                      {/* Individual Doctor Options */}
-                      {filteredDoctors.length > 0 ? (
-                        filteredDoctors.map((doctor) => (
-                          <label
-                            key={doctor.id}
-                            className={`flex items-center space-x-3 p-2 rounded cursor-pointer ${CALENDAR_COLORS.grid.dayHover}`}
-                          >
-                            <input
-                              type="radio"
-                              name="doctor-filter"
-                              checked={store.doctorFilter === doctor.id}
-                              onChange={() => {
-                                store.changeDoctorFilter(doctor.id);
-                                setIsOpen(false);
-                              }}
-                              className={`w-4 h-4 ${CALENDAR_COLORS.form.radio}`}
-                            />
-                            <span
-                              className={`text-sm flex-1 ${CALENDAR_COLORS.grid.dayText}`}
-                            >
-                              {doctor.doctorName}
-                            </span>
-                          </label>
-                        ))
-                      ) : (
-                        <div className="p-2 text-sm text-gray-500 text-center">
-                          No doctors found
-                        </div>
-                      )}
-                    </div>
+                  {/* Search Input */}
+                  <div className="mb-3">
+                    <Input
+                      type="text"
+                      placeholder="Search doctor..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
                   </div>
 
-                  {/* Footer with Confirm/Cancel buttons */}
-                  <div
-                    className={`flex gap-2 mt-4 pt-3 border-t ${CALENDAR_COLORS.grid.dayBorder}`}
-                  >
-                    <button
-                      onClick={() => setIsOpen(false)}
-                      className={`flex-1 px-3 py-2 text-sm font-medium border rounded-lg ${CALENDAR_COLORS.controls.todayButton}`}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={() => setIsOpen(false)}
-                      className={`flex-1 px-3 py-2 text-sm font-medium rounded-lg ${CALENDAR_COLORS.primary.action}`}
-                    >
-                      Confirm
-                    </button>
+                  <div className="space-y-2">
+                    {/* All Doctors Option */}
+                    <label className="flex items-center gap-2">
+                      <Checkbox
+                        checked={selectedDoctors.length === 0}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSelectedDoctors([]);
+                          }
+                        }}
+                      />
+                      <span className="text-sm font-medium">All Doctors</span>
+                    </label>
+
+                    {/* Individual Doctor Options */}
+                    {filteredDoctors.length > 0 ? (
+                      filteredDoctors.map((doctor) => (
+                        <label
+                          key={doctor.id}
+                          className="flex items-center gap-2"
+                        >
+                          <Checkbox
+                            checked={selectedDoctors.includes(doctor.id)}
+                            onCheckedChange={() =>
+                              setSelectedDoctors((prev) =>
+                                prev.includes(doctor.id)
+                                  ? prev.filter((id) => id !== doctor.id)
+                                  : [...prev, doctor.id]
+                              )
+                            }
+                          />
+                          <span className="text-sm">{doctor.doctorName}</span>
+                        </label>
+                      ))
+                    ) : (
+                      <div className="p-2 text-sm text-gray-500 text-center">
+                        No doctors found
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
-            )}
-          </div>
+
+              {/* FIXED FOOTER */}
+              <div className="flex justify-between border-t p-3 bg-white sticky bottom-0">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearAll}
+                >
+                  Clear All
+                </Button>
+                <Button size="sm" onClick={apply}>
+                  Apply
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
         );
       }}
     </Observer>
