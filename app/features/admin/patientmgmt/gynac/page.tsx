@@ -1,3 +1,4 @@
+
 import { AppError } from "@/core/error/app-error";
 import { useState } from "react";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -22,7 +23,7 @@ import { Header } from "./header";
 import { VisitListStore, type VisitItem } from "./store";
 import GynacAdd from "../addeditgynac/add-gynac";
 import GynacEdit from "../addeditgynac/edit-gynac";
-import { appEnv } from "@/core/config/app-env";
+import { facilityConfig } from "@/core/config/facility-config";
 import dayjs from "dayjs";
 
 export default function DoctorAncListPage() {
@@ -52,7 +53,7 @@ function PageInner() {
   return (
     <Observer>
       {() => (
-        <AdminFixedMain>
+        <>
           {store.showAncAdd ? (
             store.editData ? (
               <GynacEdit
@@ -70,7 +71,7 @@ function PageInner() {
               </AdminDataTableContainer>
             </>
           )}
-        </AdminFixedMain>
+        </>
       )}
     </Observer>
   );
@@ -128,7 +129,7 @@ function VisitTable() {
       {
         id: "visit_date",
         headerRenderFn: () => "Visit Date",
-        cellRenderFn: (a) => dayjs(a.visit_date).format(appEnv.dateFormat),
+        cellRenderFn: (a) => dayjs(a.visit_date).format(facilityConfig.dateFormat),
       },
       {
         id: "weight",
@@ -172,7 +173,7 @@ function VisitTable() {
       {
         id: "follow_up_date",
         headerRenderFn: () => "Follow-up Date",
-        cellRenderFn: (a) => dayjs(a.follow_up_date).format(appEnv.dateFormat),
+        cellRenderFn: (a) => dayjs(a.follow_up_date).format(facilityConfig.dateFormat),
       },
 
       {

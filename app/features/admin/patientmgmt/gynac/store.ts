@@ -65,6 +65,15 @@ export interface VisitItem {
   // ✅ Assessment
   impression?: string;
   lab_test?: string;
+
+  // ✅ Print Template Fields
+  sfh?: number;
+  gest_age_weeks?: number;
+  gest_age_days?: number;
+  presentation?: string;
+  fetal_heart?: string;
+  plan_of_management?: string;
+  tests?: string;
 }
 
 // ✅ EXPORT VisitStorage class for Gynac visits

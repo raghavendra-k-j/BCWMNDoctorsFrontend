@@ -137,6 +137,7 @@ function NavigationSection() {
                     to={patientDetailsTabRoute(adminPatientDetailsGynecologyRecordsRoute, store.patientId)}>
                     {t('patient_details_tab_gynecology_records', { ns: patientManagementNamespace })}
                 </AdminNavTabsTrigger>
+
             </AdminNavTabsList>
         </AdminNavTabs>
     );
