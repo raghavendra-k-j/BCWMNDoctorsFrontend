@@ -57,13 +57,13 @@ export const AppointmentCard: React.FC<{
             className={`${statusColor} rounded-md px-2 py-1.5 text-sm-m hover:brightness-95 transition-all cursor-pointer flex flex-col border border-black/5 shadow-sm z-10 group/apt`}
             title={`${appointment.patientName} | ${appointment.doctorName} | ${appointment.startTime}`}
         >
-            <span className="shrink-0 calendar-appt-time font-medium">{appointment.startTime}</span>
+            <span className="shrink-0 font-medium">{appointment.startTime}</span>
             <div className="truncate text-(--color-text-strong)">
                 {appointment.patientName}
             </div>
             <div className="flex justify-between items-center mt-1  ">
                 {!store.isUserDoctor && (
-                    <span className="truncate mr-1 calendar-appt-doctor-name ">{appointment.doctorName}</span>
+                    <span className="truncate mr-1">{appointment.doctorName}</span>
                 )}
 
             </div>

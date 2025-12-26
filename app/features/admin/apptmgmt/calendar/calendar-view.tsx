@@ -12,69 +12,44 @@ import { AdminPageError } from "@/features/shared/components/states/admin-page-e
 import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-empty";
 import { CalendarDays } from "lucide-react";
 
-// Import presentational components from the views folder
 import {
   DayViewHeader,
   TimeSlotRow as DayTimeSlotRow,
-} from "./views/dayview";
+} from "./components/dayview";
 
 import {
   WeekViewHeader,
   TimeSlotRow as WeekTimeSlotRow,
-} from "./views/weekview";
+} from "./components/weekview";
 import {
   ViewToggle,
   NavigationButtons,
-  StatusLegend
+  StatusLegend,
+  DateRangeDisplay
 } from "./components/calendartopsection";
-import { MonthHeader, EmptyDayCell, DayCell } from "./views/monthview";
+import { MonthHeader, EmptyDayCell, DayCell } from "./components/monthview";
 
-// --- Calendar Controls Component ---
 function CalendarControls() {
   const store = React.useContext(CalendarViewContext)!;
 
   return (
     <Observer>
       {() => (
-        <div className="px-3 xl:px-6 py-2 xl:py-2.5 bg-(--color-surface) border-b border-(--color-border-default)">
-          {/* Wide Screen (> 1719px): Single row with everything */}
-          <div className="hidden 2xl:flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <ViewToggle
-                currentView={store.view}
-                onViewChange={(v) => store.changeView(v as any)}
-              />
-              <NavigationButtons
-                onNavigate={(dir) => store.navigateCalendar(dir)}
-                onToday={() => store.setToday()}
-              />
-            </div>
-            <StatusLegend
-              getStatusColor={(status) => store.getStatusColor(status)}
+        <div className="px-3 xl:px-6 py-2 xl:py-2.5 bg-(--color-surface) border-b border-(--color-border-default) flex items-center justify-between gap-4 flex-wrap lg:flex-nowrap">
+          <div className="flex items-center gap-2 xl:gap-4 flex-wrap sm:flex-nowrap">
+            <ViewToggle
+              currentView={store.view}
+              onViewChange={(v) => store.changeView(v as any)}
             />
+            <NavigationButtons
+              onNavigate={(dir) => store.navigateCalendar(dir)}
+              onToday={() => store.setToday()}
+            />
+            <DateRangeDisplay text={store.getDateRangeText()} />
           </div>
-
-          {/* Small/Medium Screen (≤ 1719px): Two rows */}
-          <div className="flex 2xl:hidden flex-col gap-2">
-            {/* Row 1: View Toggle + Navigation + Date */}
-            <div className="flex items-center gap-2 xl:gap-4">
-              <ViewToggle
-                currentView={store.view}
-                onViewChange={(v) => store.changeView(v as any)}
-              />
-              <NavigationButtons
-                onNavigate={(dir) => store.navigateCalendar(dir)}
-                onToday={() => store.setToday()}
-              />
-            </div>
-
-            {/* Row 2: Legend */}
-            <div className="flex items-center">
-              <StatusLegend
-                getStatusColor={(status) => store.getStatusColor(status)}
-              />
-            </div>
-          </div>
+          <StatusLegend
+            getStatusColor={(status) => store.getStatusColor(status)}
+          />
         </div>
       )}
     </Observer>

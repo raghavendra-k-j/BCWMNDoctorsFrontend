@@ -1,4 +1,3 @@
-import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { CALENDAR_VIEW_OPTIONS } from "../constants/config";
@@ -23,6 +22,18 @@ export const ViewToggle = ({
                 {v}
             </button>
         ))}
+    </div>
+);
+
+export const DateRangeDisplay = ({
+    text
+}: {
+    text: string;
+}) => (
+    <div className="flex items-center px-4 whitespace-nowrap">
+        <h2 className="text-sm font-bold text-(--color-text-strong) tracking-tight">
+            {text}
+        </h2>
     </div>
 );
 

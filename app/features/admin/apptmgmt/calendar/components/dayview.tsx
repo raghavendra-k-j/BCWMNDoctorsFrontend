@@ -42,21 +42,21 @@ export const AppointmentCard: React.FC<{
       className={`${statusColor} rounded-md px-3 py-2 text-sm-m hover:brightness-95 transition-all cursor-pointer flex items-center gap-3 shadow-sm border border-black/5 z-10 w-full group/apt`}
       title={`${appointment.patientName} | ${appointment.code} | ${appointment.doctorName} | ${appointment.status} | ${appointment.paymentStatus}`}
     >
-      <span className="font-medium text-sm calendar-appt-time whitespace-nowrap shrink-0">
+      <span className="font-medium text-sm whitespace-nowrap shrink-0">
         {appointment.startTime}
       </span>
 
-      <span className="text-sm font-medium calendar-appt-patient-name truncate text-(--color-text-strong) flex-1">
+      <span className="text-sm font-medium truncate text-(--color-text-strong) flex-1">
         {appointment.patientName}
       </span>
       <div className="flex justify-between items-center mt-1  ">
         {!store.isUserDoctor && (
-          <span className="truncate mr-1 calendar-appt-doctor-name ">{appointment.doctorName}</span>
+          <span className="truncate mr-1">{appointment.doctorName}</span>
         )}
 
       </div>
 
-      <span className="opacity-60 font-medium text-xs calendar-appt-code truncate shrink-0">
+      <span className="opacity-60 font-medium text-xs truncate shrink-0">
         {appointment.code}
       </span>
     </div>

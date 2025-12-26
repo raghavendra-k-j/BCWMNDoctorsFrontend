@@ -12,12 +12,11 @@ import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { queryAppointmentsForCalendar } from "./api/service";
 import type { CalendarAppointment, CalendarDoctor } from "./api/model";
-import { CALENDAR_COLORS } from "./constants/colors";
+import { CALENDAR_MONTH_NAMES } from "./constants/config";
 import { toAppError } from "@/core/error/app-error-factory";
 
 import { DataState } from "@/ui/utils/data-state";
 
-//region Types
 export type ViewType = "day" | "week" | "month";
 
 function debounce({
@@ -33,9 +32,7 @@ function debounce({
     timeoutId = setTimeout(callback, delay);
   };
 }
-//endregion
 
-//region Context and Hooks
 export const CalendarViewContext = createContext<CalendarViewStore | null>(
   null
 );
@@ -49,9 +46,7 @@ export function useCalendarViewStore() {
   }
   return context;
 }
-//endregion
 
-//region Store
 export class CalendarViewStore {
   navigate: NavigateFunction;
   currentDate: Date = new Date();
@@ -113,7 +108,6 @@ export class CalendarViewStore {
     this.debounceLoadAppts = debounce({ callback: () => this.loadAppts() });
   }
 
-  //region User Session Management
   get isUserDoctor(): boolean {
     const adminUser = this.sessionStore.adminUser;
     return adminUser?.sessionRole?.type?.isDoctor ?? false;
@@ -126,9 +120,7 @@ export class CalendarViewStore {
     }
     return null;
   }
-  //endregion
 
-  //region Calendar Actions
   changeView(view: ViewType) {
     this.view = view;
   }
@@ -162,9 +154,7 @@ export class CalendarViewStore {
   navigateToAppointmentDetails(apptId: string): void {
     this.navigate(`/admin/appointments/${apptId}`);
   }
-  //endregion
 
-  //region Filter Actions
   changeSearchQuery(query: string) {
     this.searchQuery = query;
     this.debounceLoadAppts();
@@ -199,11 +189,9 @@ export class CalendarViewStore {
     this.sidebarSearchQuery = query;
   }
 
-  // Support for UnifiedApptFilter
   updateFiltersWithoutLoad(updates: {
     apptStatusFilterValues?: string[];
     paymentStatusFilterValues?: string[];
-    dateRangeFilter?: any; // Placeholder for now
   }) {
     if (updates.apptStatusFilterValues) {
       this.apptStatusFilterValues = updates.apptStatusFilterValues;
@@ -217,15 +205,12 @@ export class CalendarViewStore {
         ApptPaymentStatus.requireFromValue(v)
       );
     }
-    // Date range filter is not yet supported in calendar view logic, but we accept it to satisfy interface
   }
 
   applyFilters() {
     this.loadAppts();
   }
-  //endregion
 
-  //region Computed
   get filteredAppointments(): CalendarAppointment[] {
     return this.appointments.filter((apt) => {
       const matchesSearch =
@@ -261,9 +246,7 @@ export class CalendarViewStore {
     if (this.doctorFilter && !this.isUserDoctor) return true;
     return false;
   }
-  //endregion
 
-  //region Load Appointments - Updated to use service
   async loadAppts() {
     try {
       runInAction(() => {
@@ -272,8 +255,6 @@ export class CalendarViewStore {
 
       // If user is a doctor, automatically filter by their doctor ID
       const doctorId = this.isUserDoctor ? this.currentUserDoctorId : this.doctorFilter;
-
-    
 
       const result = await queryAppointmentsForCalendar({
         pageNumber: 0,
@@ -305,22 +286,19 @@ export class CalendarViewStore {
       });
     }
   }
-  //endregion
 
-  //region Helper Methods
   getStatusColor(status: string): string {
     const statusEnum = ApptStatus.fromValue(status);
-    if (!statusEnum) return CALENDAR_COLORS.status.DEFAULT.main;
+    if (!statusEnum) return "status-default";
 
-    const colors: Record<string, { main: string; dot: string; badge: string }> =
-      {
-        CONFIRMED: CALENDAR_COLORS.status.CONFIRMED,
-        TENTATIVE: CALENDAR_COLORS.status.TENTATIVE,
-        COMPLETED: CALENDAR_COLORS.status.COMPLETED,
-        CANCELLED: CALENDAR_COLORS.status.CANCELLED,
-        DRAFT: CALENDAR_COLORS.status.DRAFT
-      };
-    return (colors[statusEnum.value] || CALENDAR_COLORS.status.DEFAULT).main;
+    const statusMap: Record<string, string> = {
+      CONFIRMED: "status-confirmed",
+      TENTATIVE: "status-tentative",
+      COMPLETED: "status-completed",
+      CANCELLED: "status-cancelled",
+      DRAFT: "status-draft"
+    };
+    return statusMap[statusEnum.value] || "status-default";
   }
 
   getDaysInMonth(): { daysInMonth: number; startingDayOfWeek: number } {
@@ -378,23 +356,7 @@ export class CalendarViewStore {
   }
 
   getDateRangeText(): string {
-    const monthNames: string[] = [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December"
-    ];
-
     if (this.view === "day") {
-      // Remove 'weekday' from options to hide day name
       return this.currentDate.toLocaleDateString("en-US", {
         month: "long",
         day: "numeric",
@@ -404,11 +366,21 @@ export class CalendarViewStore {
       const weekDays = this.getWeekDays();
       const start = weekDays[0];
       const end = weekDays[6];
-      return `${start.toLocaleDateString("en-US", { month: "short", day: "numeric" })} - ${end.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
+
+      const startMonth = start.toLocaleDateString("en-US", { month: "short" });
+      const endMonth = end.toLocaleDateString("en-US", { month: "short" });
+
+      if (start.getFullYear() !== end.getFullYear()) {
+        return `${startMonth} ${start.getDate()}, ${start.getFullYear()} - ${endMonth} ${end.getDate()}, ${end.getFullYear()}`;
+      }
+
+      if (start.getMonth() !== end.getMonth()) {
+        return `${startMonth} ${start.getDate()} - ${endMonth} ${end.getDate()}, ${end.getFullYear()}`;
+      }
+
+      return `${startMonth} ${start.getDate()} - ${end.getDate()}, ${end.getFullYear()}`;
     } else {
-      return `${monthNames[this.currentDate.getMonth()]} ${this.currentDate.getFullYear()}`;
+      return `${CALENDAR_MONTH_NAMES[this.currentDate.getMonth()]} ${this.currentDate.getFullYear()}`;
     }
   }
-  //endregion
 }
-//endregion

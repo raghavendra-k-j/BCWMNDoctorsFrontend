@@ -1,439 +1,47 @@
-/* Calendar Styles - Complete Utility Classes */
-
-:root {
-  /* Calendar Status: CONFIRMED */
-  --calendar-status-confirmed-bg: var(--color-primary-50);
-  --calendar-status-confirmed-border: var(--color-primary-200);
-  --calendar-status-confirmed-text: var(--color-primary-700);
-  --calendar-status-confirmed-dot: var(--color-primary-500);
-
-  /* Calendar Status: TENTATIVE */
-  --calendar-status-tentative-bg: var(--color-gigas-50);
-  --calendar-status-tentative-border: var(--color-gigas-200);
-  --calendar-status-tentative-text: var(--color-gigas-700);
-  --calendar-status-tentative-dot: var(--color-gigas-500);
-
-  /* Calendar Status: COMPLETED */
-  --calendar-status-completed-bg: var(--color-success-50);
-  --calendar-status-completed-border: var(--color-success-200);
-  --calendar-status-completed-text: var(--color-success-700);
-  --calendar-status-completed-dot: var(--color-success-500);
-
-  /* Calendar Status: CANCELLED */
-  --calendar-status-cancelled-bg: var(--color-destructive-50);
-  --calendar-status-cancelled-border: var(--color-destructive-200);
-  --calendar-status-cancelled-text: var(--color-destructive-700);
-  --calendar-status-cancelled-dot: var(--color-destructive-500);
-
-  /* Calendar Status: DRAFT */
-  --calendar-status-draft-bg: var(--color-warning-50);
-  --calendar-status-draft-border: var(--color-warning-200);
-  --calendar-status-draft-text: var(--color-warning-700);
-  --calendar-status-draft-dot: var(--color-warning-500);
-
-  /* Calendar Status: DEFAULT */
-  --calendar-status-default-bg: var(--color-primary-700);
-  --calendar-status-default-border: var(--color-primary-200);
-  --calendar-status-default-text: var(--color-primary-700);
-  --calendar-status-default-dot: var(--color-primary-700);
-}
-
-/* ============================================ */
-/* TEXT COLORS - All text color classes in one place */
-/* ============================================ */
-
-/* Filter Text Colors */
-.calendar-filter-active-label {
-  color: var(--color-text-secondary);
-}
-
-.calendar-filter-badge-close:hover {
-  color: var(--color-primary-900);
-}
-
-.calendar-filter-icon {
-  color: var(--color-text-tertiary);
-}
-
-/* Controls Text Colors */
-.calendar-view-toggle-active {
-  background-color: var(--color-surface);
-  color: var(--color-primary-600);
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-}
-
-.calendar-view-toggle-inactive {
-  color: var(--color-text-secondary);
-}
-
-.calendar-view-toggle-inactive:hover {
-  color: var(--color-text-strong);
-}
-
-.calendar-nav-icon {
-  color: var(--color-text-secondary);
-}
-
-.calendar-today-button {
-  background-color: var(--color-neutral-100);
-  color: var(--color-text-default);
-}
-
-.calendar-date-range-text {
-  color: var(--color-text-strong);
-}
-
-.calendar-section-title {
-  color: var(--color-text-strong);
-}
-
-/* Grid Text Colors */
-.calendar-grid-header-text {
-  color: var(--color-text-secondary);
-}
-
-.calendar-day-text {
-  color: var(--color-text-strong);
-}
-
-.calendar-today-text {
-  color: var(--color-primary-600);
-}
-
-.calendar-time-slot-text {
-  color: var(--color-text-strong);
-}
-
-.calendar-more-text {
-  color: var(--color-text-tertiary);
-}
-
-.calendar-appointment-text {
-  color: var(--color-text-strong);
-}
-
-.calendar-appointment-subtext {
-  color: var(--color-text-strong);
-}
-
-/* Appointment Card Text Colors - Change these to update all appointment text */
-.calendar-appt-patient-name {
-  color: var(--color-text-strong);
-}
-
-.calendar-appt-code {
-  color: var(--color-text-strong);
-}
-
-.calendar-appt-doctor-name {
-  color: var(--color-text-strong);
-}
-
-.calendar-appt-time {
-  color: var(--color-text-strong);
-}
-
-.calendar-appt-status {
-  color: var(--color-text-strong);
-}
-
-.calendar-appt-payment {
-  color: var(--color-text-strong);
-}
-
-/* Sidebar Text Colors */
-.calendar-sidebar-header-icon {
-  color: var(--color-primary-600);
-}
-
-.calendar-sidebar-header-title {
-  color: var(--color-text-strong);
-}
-
-.calendar-sidebar-total-badge {
-  background-color: var(--color-neutral-100);
-  color: var(--color-text-secondary);
-}
-
-.calendar-sidebar-summary-title {
-  color: var(--color-text-strong);
-}
-
-.calendar-sidebar-summary-text {
-  color: var(--color-text-secondary);
-}
-
-.calendar-sidebar-summary-count {
-  color: var(--color-text-strong);
-}
-
-.calendar-sidebar-date-header {
-  color: var(--color-text-secondary);
-}
-
-.calendar-sidebar-filter-select {
-  background-color: var(--color-surface);
-  border-color: var(--color-border-default);
-  color: var(--color-text-default);
-}
-
-.calendar-sidebar-list-header {
-  background-color: var(--color-neutral-50);
-  color: var(--color-text-strong);
-}
-
-.calendar-sidebar-patient-name {
-  color: var(--color-text-strong);
-}
-
-.calendar-sidebar-time-text {
-  color: var(--color-text-secondary);
-}
-
-.calendar-sidebar-icon {
-  color: var(--color-text-tertiary);
-}
-
-.calendar-sidebar-empty-text {
-  color: var(--color-text-tertiary);
-}
-
-/* Error & State Text Colors */
-.calendar-error-banner {
-  background-color: var(--color-error-50);
-  border-color: var(--color-error-200);
-  color: var(--color-error-700);
-}
-
-.calendar-error-title {
-  color: var(--color-error-800);
-}
-
-.calendar-error-description {
-  color: var(--color-error-600);
-}
-
-.calendar-error-retry-button {
-  background-color: var(--color-error-100);
-  color: var(--color-error-700);
-}
-
-.calendar-error-full-page-icon {
-  background-color: var(--color-error-100);
-  color: var(--color-error-600);
-}
-
-.calendar-loading-spinner {
-  color: var(--color-primary-600);
-}
-
-.calendar-loading-text {
-  color: var(--color-text-secondary);
-}
-
-.calendar-empty-icon {
-  color: var(--color-neutral-300);
-}
-
-.calendar-empty-title {
-  color: var(--color-text-strong);
-}
-
-.calendar-empty-text {
-  color: var(--color-text-secondary);
-}
-
-/* Primary Action Text Colors */
-.calendar-primary-action {
-  background-color: var(--color-primary-600);
-  color: var(--color-on-primary);
-}
-
-.calendar-primary-action:hover {
-  background-color: var(--color-primary-700);
-}
-
-/* Form Text Colors */
-.calendar-form-radio {
-  color: var(--color-primary-600);
-}
-
-.calendar-form-radio:focus {
-  --tw-ring-color: var(--color-primary-500);
-}
-
-/* ============================================ */
-/* STATUS CLASSES */
-/* ============================================ */
-
-/* Status Main (for calendar items) */
-.status-confirmed-main {
-  background-color: var(--calendar-status-confirmed-bg);
-  border: 1px solid var(--calendar-status-confirmed-border);
-  color: var(--calendar-status-confirmed-text);
-}
-
-.status-tentative-main {
-  background-color: var(--calendar-status-tentative-bg);
-  border: 1px solid var(--calendar-status-tentative-border);
-  color: var(--calendar-status-tentative-text);
-}
-
-.status-completed-main {
-  background-color: var(--calendar-status-completed-bg);
-  border: 1px solid var(--calendar-status-completed-border);
-  color: var(--calendar-status-completed-text);
-}
-
-.status-cancelled-main {
-  background-color: var(--calendar-status-cancelled-bg);
-  border: 1px solid var(--calendar-status-cancelled-border);
-  color: var(--calendar-status-cancelled-text);
-}
-
-.status-draft-main {
-  background-color: var(--calendar-status-draft-bg);
-  border: 1px solid var(--calendar-status-draft-border);
-  color: var(--calendar-status-draft-text);
-}
-
-.status-default-main {
-  background-color: var(--calendar-status-default-bg);
-  border: 1px solid var(--calendar-status-default-border);
-  color: var(--calendar-status-default-text);
-}
-
-/* Status Badges */
-.status-confirmed-badge {
-  background-color: var(--calendar-status-confirmed-bg);
-  color: var(--calendar-status-confirmed-text);
-  border-color: var(--calendar-status-confirmed-border);
-}
-
-.status-tentative-badge {
-  background-color: var(--calendar-status-tentative-bg);
-  color: var(--calendar-status-tentative-text);
-  border-color: var(--calendar-status-tentative-border);
-}
-
-.status-completed-badge {
-  background-color: var(--calendar-status-completed-bg);
-  color: var(--calendar-status-completed-text);
-  border-color: var(--calendar-status-completed-border);
-}
-
-.status-cancelled-badge {
-  background-color: var(--calendar-status-cancelled-bg);
-  color: var(--calendar-status-cancelled-text);
-  border-color: var(--calendar-status-cancelled-border);
-}
-
-.status-draft-badge {
-  background-color: var(--calendar-status-draft-bg);
-  color: var(--calendar-status-draft-text);
-  border-color: var(--calendar-status-draft-border);
-}
-
-.status-default-badge {
-  background-color: var(--calendar-status-default-bg);
-  color: var(--calendar-status-default-text);
-  border-color: var(--calendar-status-default-border);
-}
-
-
-/* ============================================ */
-/* BACKGROUND & BORDER COLORS */
-/* ============================================ */
-
-/* Filter Backgrounds */
-.calendar-filter-active-bar {
-  background-color: var(--color-neutral-50);
-  border-color: var(--color-border-default);
-}
-
-.calendar-filter-badge {
-  background-color: var(--color-primary-100);
+/* Calendar Status Classes */
+.status-confirmed {
+  background-color: var(--color-primary-50);
+  border: 1px solid var(--color-primary-200);
   color: var(--color-primary-700);
 }
+.status-confirmed-dot { background-color: var(--color-primary-500); }
 
-/* Controls Backgrounds */
-.calendar-controls-container {
-  background-color: var(--color-surface);
-  border-color: var(--color-border-default);
+.status-tentative {
+  background-color: var(--color-gigas-50);
+  border: 1px solid var(--color-gigas-200);
+  color: var(--color-gigas-700);
 }
+.status-tentative-dot { background-color: var(--color-gigas-500); }
 
-.calendar-view-toggle-container {
-  background-color: var(--color-neutral-100);
+.status-completed {
+  background-color: var(--color-success-50);
+  border: 1px solid var(--color-success-200);
+  color: var(--color-success-700);
 }
+.status-completed-dot { background-color: var(--color-success-500); }
 
-.calendar-nav-button:hover {
-  background-color: var(--color-neutral-100);
+.status-cancelled {
+  background-color: var(--color-destructive-50);
+  border: 1px solid var(--color-destructive-200);
+  color: var(--color-destructive-700);
 }
+.status-cancelled-dot { background-color: var(--color-destructive-500); }
 
-.calendar-today-button:hover {
-  background-color: var(--color-neutral-200);
+.status-draft {
+  background-color: var(--color-warning-50);
+  border: 1px solid var(--color-warning-200);
+  color: var(--color-warning-700);
 }
+.status-draft-dot { background-color: var(--color-warning-500); }
 
-/* Grid Backgrounds */
-.calendar-grid-container {
-  background-color: var(--color-surface);
-  border-color: var(--color-border-default);
+.status-default {
+  background-color: var(--color-primary-700);
+  border: 1px solid var(--color-primary-200);
+  color: var(--color-primary-700);
 }
+.status-default-dot { background-color: var(--color-primary-700); }
 
-.calendar-day-bg {
-  background-color: var(--color-neutral-50);
-}
-
-.calendar-day-border {
-  border-color: var(--color-border-default);
-}
-
-.calendar-day-hover:hover {
-  border-color: var(--color-primary-300);
-}
-
-.calendar-today-border {
-  border-color: var(--color-primary-600);
-}
-
-.calendar-today-bg {
-  background-color: var(--color-primary-50);
-}
-
-.calendar-time-slot-border {
-  border-color: var(--color-border-default);
-}
-
-/* Sidebar Backgrounds */
-.calendar-sidebar-container {
-  background-color: var(--color-surface);
-  border-left: 1px solid var(--color-border-default);
-  border-right: 1px solid var(--color-border-default);
-}
-
-.calendar-sidebar-summary-bg {
-  background-color: var(--color-primary-50);
-}
-
-.calendar-sidebar-summary-card {
-  background-color: var(--color-surface);
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-}
-
-.calendar-sidebar-filter-select:focus {
-  --tw-ring-color: var(--color-primary-500);
-}
-
-.calendar-sidebar-appointment-card {
-  background-color: var(--color-surface);
-  border-color: var(--color-border-default);
-}
-
-/* Error Backgrounds */
-.calendar-error-retry-button:hover {
-  background-color: var(--color-error-200);
-}
-
-.calendar-current-bg {
-  background-color: #fefce8;
-}
+/* Grid specific styles */
+.calendar-day-bg { background-color: var(--color-neutral-50); }
+.calendar-today-bg { background-color: var(--color-primary-50); }
+.calendar-current-bg { background-color: #fefce8; }
