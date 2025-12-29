@@ -42,7 +42,7 @@ export default function PatientDetailsLayout() {
                         content = (
                             <div className="flex h-full w-full overflow-hidden">
                                 <PatientDetailsSidebar />
-                                <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-gray-50/30">
+                                <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-white">
                                     <div className="flex-1 overflow-y-auto">
                                         <Outlet />
                                     </div>

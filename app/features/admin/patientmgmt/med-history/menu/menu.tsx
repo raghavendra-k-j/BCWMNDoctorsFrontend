@@ -45,7 +45,7 @@ export function MedHistoryMenu({ basePath, className }: MedHistoryMenuProps) {
     const location = useLocation();
 
     return (
-        <div className={cn("ps-menu", className)}>
+        <div className={cn("ps-menu bg-white", className)}>
             <nav className="ps-menu__nav">
                 {medHistoryMenuItems.map((item) => {
                     const fullPath = `${basePath}/${item.path}`;
