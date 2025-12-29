@@ -30,7 +30,7 @@ export function CallRoomAppBar({ className }: { className?: string }) {
                     imageClassName="h-10"
                     showImage={true}
                     hideText={true}
-                    whiteLogo={false}
+                    inveted={false}
                 />
 
                 <div className="hidden @md:block h-10 w-px bg-(--meeting-appbar-border)" />

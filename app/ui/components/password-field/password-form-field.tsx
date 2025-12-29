@@ -2,6 +2,7 @@
 
 import { Field, FieldDescription, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field"
 import { Input, type InputProps } from "@/ui/components/input/input"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip"
 import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
 import { Eye, EyeOff } from "lucide-react"
@@ -74,20 +75,27 @@ const PasswordFormField = forwardRef<HTMLInputElement, PasswordFormFieldProps>(
                             />
                         )}
                     </Observer>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                        onClick={togglePasswordVisibility}
-                        disabled={field.isDisabled}
-                    >
-                        {showPassword ? (
-                            <EyeOff className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                            <Eye className="h-4 w-4 text-muted-foreground" />
-                        )}
-                    </Button>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                                onClick={togglePasswordVisibility}
+                                disabled={field.isDisabled}
+                            >
+                                {showPassword ? (
+                                    <EyeOff className="h-4 w-4 text-muted-foreground" />
+                                ) : (
+                                    <Eye className="h-4 w-4 text-muted-foreground" />
+                                )}
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            {showPassword ? "Hide password" : "Show password"}
+                        </TooltipContent>
+                    </Tooltip>
                 </div>
                 {description && <FieldDescription>{description}</FieldDescription>}
                 <Observer>

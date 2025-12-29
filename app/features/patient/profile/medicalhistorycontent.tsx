@@ -13,7 +13,7 @@ import {
 export const MedicalHistoryContent = observer(() => {
   const store = useContext(WomanProfileContext);
   const sessionStore = useSessionStore();
-  const patientId = sessionStore.patientUser.id.toString();
+  const patientId = sessionStore.patientUser.userId.toString();
 
   if (!store) return null;
 

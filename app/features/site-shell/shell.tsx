@@ -35,10 +35,28 @@ export default function SiteShell() {
     }
     const store = storeRef.current;
 
-    return (<SiteContext.Provider value={store}>
-        <SiteHeader />
-        <Outlet />
-        <SiteFooter />
-        <ScrollToTop />
-    </SiteContext.Provider>);
+    // Layout: Full height flex column
+    // - Fixed header (position:fixed, so it doesn't take space in flex)
+    // - Scrollable content area with flex-1 (includes page + footer)
+    return (
+        <SiteContext.Provider value={store}>
+            <div className="h-full flex flex-col">
+                {/* Fixed header - positioned absolutely, doesn't take flex space */}
+                <SiteHeader />
+                
+                {/* Scrollable content area */}
+                <div className="flex-1 overflow-y-auto" style={{ scrollBehavior: 'smooth' }}>
+                    {/* Main content with top padding for fixed header */}
+                    <main>
+                        <Outlet />
+                    </main>
+                    
+                    {/* Footer at the end of scrollable content */}
+                    <SiteFooter />
+                </div>
+                
+                <ScrollToTop />
+            </div>
+        </SiteContext.Provider>
+    );
 }

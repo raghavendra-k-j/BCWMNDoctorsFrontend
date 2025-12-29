@@ -35,7 +35,7 @@ function AdminAppBar() {
             <BrandLogo
                 hideText={false}
                 showImage={false}
-                whiteLogo={true}
+                inveted={true}
                 textClassName="text-lg lg:text-xl"
                 imageClassName="h-7 w-auto"
             />

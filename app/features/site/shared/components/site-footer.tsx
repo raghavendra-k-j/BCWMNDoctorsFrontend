@@ -36,10 +36,10 @@ function FooterAbout() {
   const { t } = useTranslation('site');
   return (
     <div>
-      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer_about_title', { brandName: facilityConfig.brandName })}</h3>
+      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer.about.title', { brandName: facilityConfig.brandName })}</h3>
       <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
         <p className="text-sm leading-relaxed text-slate-300">
-          {t('footer_about_description', { brandName: facilityConfig.brandName })}
+          {t('footer.about.description', { brandName: facilityConfig.brandName })}
         </p>
       </div>
     </div>
@@ -51,7 +51,7 @@ function FooterContact() {
   const { t } = useTranslation('site');
   return (
     <div>
-      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer_contact_title')}</h3>
+      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer.contact.title')}</h3>
       <div className="space-y-2">
         <a
           href={`mailto:${facilityConfig.defaultContactEmail}`}
@@ -88,27 +88,27 @@ function FooterQuickLinks() {
   const { t } = useTranslation('site');
   return (
     <div>
-      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer_quick_links_title')}</h3>
+      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer.links.title')}</h3>
       <div className="space-y-1">
         <a href={siteHomeRoute} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
           <ChevronRight size={14} className="shrink-0" />
-          <span>Home</span>
+          <span>{t('footer.links.home')}</span>
         </a>
         <a href={`${siteHomeRoute}#${SECTION_ID_SERVICES}`} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
           <ChevronRight size={14} className="shrink-0" />
-          <span>{t('footer_quick_links_services')}</span>
+          <span>{t('footer.links.services')}</span>
         </a>
         <a href={`${siteHomeRoute}#${SECTION_ID_DOCTORS}`} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
           <ChevronRight size={14} className="shrink-0" />
-          <span>{t('footer_quick_links_doctors')}</span>
+          <span>{t('footer.links.doctors')}</span>
         </a>
         <a href={patientLoginRoute} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
           <ChevronRight size={14} className="shrink-0" />
-          <span>{t('nav_patient_login')}</span>
+          <span>{t('nav.patient.login')}</span>
         </a>
         <a href={adminLoginRoute} className="flex items-center gap-2 text-sm hover:text-blue-200 transition-colors text-slate-300">
           <ChevronRight size={14} className="shrink-0" />
-          <span>{t('nav_admin_login')}</span>
+          <span>{t('nav.admin.login')}</span>
         </a>
       </div>
     </div>
@@ -120,7 +120,7 @@ function FooterCTA() {
   const { t } = useTranslation('site');
   return (
     <div>
-      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer_call_to_book')}</h3>
+      <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer.cta.title')}</h3>
       <a
         href={`tel:${contactInfo.bookingPhone}`}
         className="inline-flex items-center gap-2 bg-linear-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg"
@@ -138,15 +138,15 @@ function FooterCopyright() {
     <div className="border-t border-neutral-700 pt-4">
       <div className="flex flex-col md:flex-row justify-between items-center gap-3">
         <div className="text-base text-slate-200">
-          <p>{t('footer_copyright', { year: new Date().getFullYear(), brandName: facilityConfig.brandName })}</p>
-          <p className="text-slate-400 mt-1">{t('footer_developed_by')} <a href={facilityConfig.developerBrandingURL} target="_blank" rel="noopener noreferrer" className="hover:text-blue-200 transition-colors">{facilityConfig.developerBrandingName}</a></p>
+          <p>{t('footer.copyright', { year: new Date().getFullYear(), brandName: facilityConfig.brandName })}</p>
+          <p className="text-slate-400 mt-1">{t('footer.developed')} <a href={facilityConfig.developerBrandingURL} target="_blank" rel="noopener noreferrer" className="hover:text-blue-200 transition-colors">{facilityConfig.developerBrandingName}</a></p>
         </div>
         <div className="flex flex-wrap gap-4 text-sm text-slate-400">
-          <a href={facilityConfig.legalLinks.privacyPolicy} className="hover:text-primary-50 transition-colors">{t('footer_privacy_policy')}</a>
-          <a href={facilityConfig.legalLinks.termsOfService} className="hover:text-primary-50 transition-colors">{t('footer_terms_of_service')}</a>
-          <a href={facilityConfig.legalLinks.refundPolicy} className="hover:text-primary-50 transition-colors">{t('footer_refund_policy')}</a>
-          <a href={facilityConfig.legalLinks.aboutUs} className="hover:text-primary-50 transition-colors">{t('footer_about_us')}</a>
-          <a href={facilityConfig.legalLinks.contactUs} className="hover:text-primary-50 transition-colors">{t('footer_contact_us')}</a>
+          <a href={facilityConfig.legalLinks.privacyPolicy} className="hover:text-primary-50 transition-colors">{t('footer.privacy')}</a>
+          <a href={facilityConfig.legalLinks.termsOfService} className="hover:text-primary-50 transition-colors">{t('footer.terms')}</a>
+          <a href={facilityConfig.legalLinks.refundPolicy} className="hover:text-primary-50 transition-colors">{t('footer.refund')}</a>
+          <a href={facilityConfig.legalLinks.aboutUs} className="hover:text-primary-50 transition-colors">{t('footer.about')}</a>
+          <a href={facilityConfig.legalLinks.contactUs} className="hover:text-primary-50 transition-colors">{t('footer.contact')}</a>
         </div>
       </div>
     </div>

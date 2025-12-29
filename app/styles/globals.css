@@ -37,6 +37,28 @@
 		/* Chrome, Safari, Opera */
 	}
 
+	/* Transparent scrollbar for dark backgrounds */
+	.scrollbar-transparent {
+		scrollbar-color: rgba(255, 255, 255, 0.3) transparent !important;
+	}
+
+	.scrollbar-transparent::-webkit-scrollbar {
+		width: 6px !important;
+	}
+
+	.scrollbar-transparent::-webkit-scrollbar-track {
+		background: transparent !important;
+	}
+
+	.scrollbar-transparent::-webkit-scrollbar-thumb {
+		background: rgba(255, 255, 255, 0.3) !important;
+		border-radius: 3px;
+	}
+
+	.scrollbar-transparent::-webkit-scrollbar-thumb:hover {
+		background: rgba(255, 255, 255, 0.4) !important;
+	}
+
 	.font-branding {
 		font-family: "Merriweather", serif;
 	}

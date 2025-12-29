@@ -1,13 +1,14 @@
-import { facilityConfig } from "@/core/config/facility-config";
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { facilityConfig } from "@/core/config/facility-config";
 import type { LoginReq } from "@/domain/auth/models/login-models";
 import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { UserType } from "@/domain/common/models/user-type";
-import { buildIdentifierValidator, buildLoginPasswordValidator } from "@/domain/validation/auth-validators";
-import { getForgotPasswordPath, navigateToPatientHome } from "@/features/shared/utils/auth-nav-util";
-import { authCommonsNamespace, commonNamespace } from "@/i18n/namespaces";
-import { toast } from "@/ui/components/toast";
+import { buildLoginPasswordValidator, buildPatientIdentifierValidator } from "@/domain/validation/auth-validators";
+import { forgotPasswordRoute } from "@/features/shared/routes/auth-routes";
+import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
+import { authNamespace, baseNamespace } from "@/i18n/namespaces";
+import { errorToast, toast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -16,8 +17,8 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import { SessionStore } from "../../session/store";
+import type { AppError } from "@/core/error/app-error";
 
-//region Context & Hook
 export const PatientLoginContext = createContext<PatientLoginStore | null>(null);
 export const usePatientLoginStore = () => {
     const store = useContext(PatientLoginContext);
@@ -26,29 +27,24 @@ export const usePatientLoginStore = () => {
     }
     return store;
 };
-//endregion
 
-//region Types
 export interface PatientLoginStoreProps {
     navigate: NavigateFunction;
     sessionStore: SessionStore;
     t: TFunction;
 }
-//endregion
 
-//region Store
 export class PatientLoginStore {
     rememberMe = false;
     loginState: DataState<void> = DataState.init<void>();
     sessionStore: SessionStore;
     navigate: NavigateFunction;
 
-    // Form Controller
     form = new FieldsController();
 
-    // Fields
     identifierField!: FieldState<string>;
     passwordField!: FieldState<string>;
+    redirectPath = patientHomePageRoute;
 
     t: TFunction;
 
@@ -59,40 +55,54 @@ export class PatientLoginStore {
         makeObservable(this, {
             rememberMe: observable,
             loginState: observable.ref,
+            redirectPath: observable,
             setRememberMe: action,
+            setRedirectPath: action,
+            dismissError: action,
         });
 
         this.initFields();
         this.form.captureInitialState();
     }
 
-    //region Field Initialization
     private initFields() {
         this.identifierField = this.form.field<string>("identifier", "", {
-            validator: buildIdentifierValidator(),
+            validator: buildPatientIdentifierValidator({ t: this.t }),
         });
         this.passwordField = this.form.field<string>("password", "", {
-            validator: buildLoginPasswordValidator(),
+            validator: buildLoginPasswordValidator({ t: this.t }),
         });
     }
-    //endregion
+
+    mount() {
+         // No side effects to setup currently
+    }
+
+    unmount() {
+         // No cleanup needed
+    }
 
     setRememberMe(rememberMe: boolean) {
         this.rememberMe = rememberMe;
     }
 
+    setRedirectPath(path: string) {
+        this.redirectPath = path;
+    }
+
     goToForgotPassword() {
-        this.navigate(getForgotPasswordPath());
+        this.navigate(forgotPasswordRoute);
     }
 
-    validateForm(): boolean {
-        return this.form.validateForm();
+
+
+    dismissError() {
+        this.loginState = DataState.init();
     }
 
-    //region Actions
     async login() {
-        if (!this.validateForm()) {
-            toast.error(this.t("form_validation_failed_message", { ns: commonNamespace }));
+        if (!this.form.validateForm()) {
+            errorToast(this.t("validation.formHasErrors", { ns: baseNamespace }));
             return;
         }
 
@@ -103,7 +113,7 @@ export class PatientLoginStore {
             const req: LoginReq = {
                 identifier: this.identifierField.value,
                 password: this.passwordField.value,
-                facilityId: String(facilityConfig.facilityId),
+                facilityId: facilityConfig.facilityId,
             };
             const result = (await login({ userType: UserType.PATIENT, req })).getOrThrow();
             this.sessionStore.updateSession({
@@ -115,23 +125,17 @@ export class PatientLoginStore {
             });
             saveAuthDetails({
                 authToken: result.authToken,
-                currentUser: result.currentUser,
+                userType: UserType.PATIENT,
                 rememberMe: this.rememberMe
             });
-            navigateToPatientHome(this.navigate);
-            toast.success(this.t("login_success_message", { ns: authCommonsNamespace }));
+            toast.success(this.t("commonLogin.success", { ns: authNamespace }));
         }
         catch (error) {
             logger.error("Patient login failed", error);
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.loginState = DataState.error(appError);
             });
-            toast.error(appError.message, {
-                description: appError.description
-            });
         }
     }
-    //endregion
 }
-//endregion

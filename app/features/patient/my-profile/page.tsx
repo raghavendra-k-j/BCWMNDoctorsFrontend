@@ -22,7 +22,7 @@ export default function MyProfile() {
 function PageInner() {
     const store = useMyProfileStore();
     const session = useSessionStore();
-    const id = session.currentUser.id;
+    const id = session.currentUser.userId;
     useEffect(() => {
         store.loadPatientProfile(id);
     }, [store]);

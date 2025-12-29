@@ -1,0 +1,4 @@
+export enum VerificationIntent {
+    EMAIL_VERIFICATION = "EMAIL_VERIFICATION",
+    PHONE_VERIFICATION = "PHONE_VERIFICATION"
+}

@@ -15,7 +15,7 @@ import {
 const ObstetricHistoryContent = observer(() => {
   const store = useContext(WomanProfileContext);
   const sessionStore = useSessionStore();
-  const patientId = sessionStore.patientUser.id.toString();
+  const patientId = sessionStore.patientUser.userId.toString();
 
   useEffect(() => {
     if (patientId) {

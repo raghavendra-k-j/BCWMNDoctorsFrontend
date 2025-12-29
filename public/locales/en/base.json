@@ -38,5 +38,14 @@
         "allStatus": "All Status",
         "active": "Active",
         "inactive": "Inactive"
+    },
+    "validation": {
+        "formHasErrors": "Some fields have errors. Please review, correct and submit."
+    },
+    "errorModal": {
+        "title": "Something went wrong",
+        "description": "Please try again later.",
+        "actionRetry": "Try Again",
+        "actionDismiss": "Dismiss"
     }
 }

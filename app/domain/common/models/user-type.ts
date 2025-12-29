@@ -1,4 +1,4 @@
-import type { JsonObject } from "@/core/types/json";
+import { z } from "zod";
 
 /* 
 Represents the types of users in the system.
@@ -24,7 +24,7 @@ export class UserType {
         [UserType.PATIENT.value, UserType.PATIENT],
     ]);
 
-    static fromValue(value: string): UserType {
+    static requireFromValue(value: string): UserType {
         const type = this._types.get(value);
         if (!type) {
             throw new Error(`Invalid UserType value: ${value}`);
@@ -39,12 +39,6 @@ export class UserType {
     get isPatient(): boolean {
         return this.value === UserType.PATIENT.value;
     }
-
-
-    static fromJson(json: JsonObject): UserType {
-        return new UserType({
-            value: json.value,
-            label: json.label
-        });
-    }
 }
+
+export const UserTypeSchema = z.string().transform((value) => UserType.requireFromValue(value));

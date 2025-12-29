@@ -1,13 +1,15 @@
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
-import { adminLoginRoute } from "@/features/shared/routes/auth-routes";
-import { patientLoginRoute } from "@/features/shared/routes/auth-routes";
 import { useSiteStore } from "@/features/site-shell/context";
+import { useSessionStore } from "@/features/session/context";
+import { SiteUserProfile } from "./site-user-profile";
 import { ChevronDown, Menu, Phone, X } from "lucide-react";
+import { observer } from "mobx-react-lite";
 import React from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { SECTION_ID_DOCTORS, SECTION_ID_SERVICES } from "../../home/const";
 import { facilityConfig } from "@/core/config/facility-config";
+import { adminLoginRoute, patientLoginRoute } from "@/features/shared/routes/auth-routes";
 
 type NavLinkItem = {
   label: string;
@@ -15,13 +17,16 @@ type NavLinkItem = {
   type: "href" | "route";
 };
 
-export function SiteHeader() {
+export const SiteHeader = observer(function SiteHeader() {
   const [open, setOpen] = React.useState(false);
   const [moreOpen, setMoreOpen] = React.useState(false);
   const { contactInfo } = useSiteStore();
+  const sessionStore = useSessionStore();
   const { t } = useTranslation('site');
 
-  // Close dropdown when clicking outside
+  const isLoggedIn = sessionStore.isLoggedIn;
+
+  // Close dropdowns when clicking outside
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (moreOpen && !(event.target as Element).closest('.more-dropdown')) {
@@ -32,19 +37,23 @@ export function SiteHeader() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [moreOpen]);
 
+  // Nav links - login buttons are handled by SiteUserProfile
   const NAV_LINKS: NavLinkItem[] = [
-    { label: t('nav_services'), href: `/#${SECTION_ID_SERVICES}`, type: "route" },
-    { label: t('nav_our_doctors'), href: `/#${SECTION_ID_DOCTORS}`, type: "route" },
-    { label: t('nav_patient_login'), href: patientLoginRoute, type: "route" },
-    { label: t('nav_admin_login'), href: adminLoginRoute, type: "route" },
+    { label: t('nav.services'), href: `/#${SECTION_ID_SERVICES}`, type: "route" },
+    { label: t('nav.doctors'), href: `/#${SECTION_ID_DOCTORS}`, type: "route" },
   ];
 
   const MORE_LINKS: NavLinkItem[] = [
-    { label: t('nav_about_us'), href: facilityConfig.legalLinks.aboutUs, type: "route" },
-    { label: t('nav_privacy_policy'), href: facilityConfig.legalLinks.privacyPolicy, type: "route" },
-    { label: t('nav_terms_of_service'), href: facilityConfig.legalLinks.termsOfService, type: "route" },
-    { label: t('nav_refund_policy'), href: facilityConfig.legalLinks.refundPolicy, type: "route" },
-    { label: t('nav_contact_us'), href: facilityConfig.legalLinks.contactUs, type: "route" },
+    { label: t('nav.about'), href: facilityConfig.legalLinks.aboutUs, type: "route" },
+    { label: t('nav.privacy'), href: facilityConfig.legalLinks.privacyPolicy, type: "route" },
+    { label: t('nav.terms'), href: facilityConfig.legalLinks.termsOfService, type: "route" },
+    { label: t('nav.refund'), href: facilityConfig.legalLinks.refundPolicy, type: "route" },
+    { label: t('nav.contact'), href: facilityConfig.legalLinks.contactUs, type: "route" },
+  ];
+
+  const LOGIN_LINKS: NavLinkItem[] = [
+    { label: t('nav.patient.login'), href: patientLoginRoute, type: "route" },
+    { label: t('nav.admin.login'), href: adminLoginRoute, type: "route" },
   ];
 
   return (
@@ -57,7 +66,7 @@ export function SiteHeader() {
             className="inline-flex items-center gap-2 text-on-primary hover:text-on-primary/90 transition font-semibold text-sm cursor-pointer"
           >
             <Phone size={16} className="text-on-primary" />
-            <span>{t('phone_bar_text', { phone: contactInfo.bookingDisplayPhone })}</span>
+            <span>{t('header.phone.bar', { phone: contactInfo.bookingDisplayPhone })}</span>
           </a>
         </div>
       </div>
@@ -65,7 +74,7 @@ export function SiteHeader() {
       <div className="max-w-7xl mx-auto">
         <div className="px-6 py-3">
           <div className="flex items-center justify-between">
-            <Link to="/"><BrandLogo /></Link>
+            <Link to="/"><BrandLogo imageClassName="h-10" textClassName="text-xl lg:text-2xl" /></Link>
             <nav className="hidden lg:flex items-center gap-8 text-base-m ml-12">
               {NAV_LINKS.map(({ label, href }) => (
                 <Link key={label} to={href} className="text-default hover:text-primary-600 hover:bg-primary-50 px-3 py-2 rounded-lg transition-all duration-200 font-medium cursor-pointer">
@@ -77,7 +86,7 @@ export function SiteHeader() {
                   onClick={() => setMoreOpen(!moreOpen)}
                   className="text-default hover:text-primary-600 hover:bg-primary-50 px-3 py-2 rounded-lg transition-all duration-200 font-medium flex items-center gap-1 cursor-pointer"
                 >
-                  {t('nav_more')}
+                  {t('nav.more')}
                   <ChevronDown size={16} className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {moreOpen && (
@@ -92,20 +101,40 @@ export function SiteHeader() {
                         {label}
                       </Link>
                     ))}
-                  </div>
+                </div>
                 )}
               </div>
+              
+              {/* User Profile or Login Links */}
+              {isLoggedIn ? (
+                <SiteUserProfile />
+              ) : (
+                <>
+                  {LOGIN_LINKS.map(({ label, href }) => (
+                    <Link
+                      key={label}
+                      to={href}
+                      className="text-primary-600 hover:text-primary-700 bg-primary-50 hover:bg-primary-100 px-3 py-2 rounded-lg transition-all duration-200 font-medium cursor-pointer"
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </>
+              )}
+              
               <a
                 href={`tel:${contactInfo.bookingPhone}`}
                 className="ml-4 inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-primary-600 via-primary-700 to-primary-800 px-5 py-2.5 text-on-primary font-semibold shadow-sm hover:shadow-md hover:from-primary-700 hover:via-primary-800 hover:to-primary-900 transition-all duration-300 transform hover:scale-105 text-sm border border-white/20 cursor-pointer"
               >
                 <Phone size={16} />
-                {t('book_appointment_button', { phone: contactInfo.bookingDisplayPhone })}
+                {t('header.book.button', { phone: contactInfo.bookingDisplayPhone })}
               </a>
             </nav>
-            <div className="lg:hidden">
+            <div className="lg:hidden flex items-center gap-3">
+              {/* Mobile User Profile - only show when logged in */}
+              {isLoggedIn && <SiteUserProfile />}
               <button
-                aria-label={t('toggle_navigation')}
+                aria-label={t('nav.toggle')}
                 className="rounded-lg p-2 ring-1 ring-primary-300 hover:bg-primary-50 text-default cursor-pointer"
                 onClick={() => setOpen(v => !v)}
               >
@@ -117,7 +146,23 @@ export function SiteHeader() {
 
         {open && (
           <div className="lg:hidden border-t border-primary-200/50 bg-white/30 backdrop-blur-lg rounded-b-2xl">
-            <div className="px-6 py-3 max-h-96 overflow-y-auto grid gap-2">
+            <div className="px-6 py-3 max-h-[calc(100vh-8rem)] overflow-y-auto grid gap-2">
+              {/* Login links at top - only show when not logged in */}
+              {!isLoggedIn && (
+                <>
+                  {LOGIN_LINKS.map(({ label, href }) => (
+                    <Link
+                      key={label}
+                      to={href}
+                      className="py-2 px-3 rounded-lg hover:bg-white/30 transition-colors text-primary-700 font-semibold cursor-pointer"
+                      onClick={() => setOpen(false)}
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                  <div className="border-t border-primary-200/30 my-2"></div>
+                </>
+              )}
               {NAV_LINKS.map(({ label, href }) => (
                 <Link
                   key={label}
@@ -145,4 +190,4 @@ export function SiteHeader() {
       </div>
     </header>
   );
-}
+});

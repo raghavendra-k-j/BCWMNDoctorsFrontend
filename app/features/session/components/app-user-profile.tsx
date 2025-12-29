@@ -1,21 +1,16 @@
 import { getPatientHomePath } from "@/features/patient/utils/nav-utils";
 import { getAdminHomePath } from "@/features/shared/utils/auth-nav-util";
+import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
-import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover";
+import { ActionPopover } from "@/ui/components/popover";
 import { cn } from "@/ui/utils/cn";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import type { ButtonHTMLAttributes } from "react";
+import { forwardRef } from "react";
 import { useNavigate } from "react-router";
 import { useSessionStore } from "../context";
-import { forwardRef } from "react";
-import type { ButtonHTMLAttributes } from "react";
-import type { CurrentUser } from "@/domain/common/models/current-user";
-import { serverFileUrl } from "@/infra/api/server-file";
-
-// import Page from "@/features/lock/page";
-// import { Lock, Unlock } from "lucide-react";
-
-// import Page from "@/features/lock/page";
+import { ProfilePopoverContent } from "./profile-popover-content";
 
 const UserProfileTrigger = forwardRef<HTMLButtonElement, { user: any; isDarkBg: boolean } & ButtonHTMLAttributes<HTMLButtonElement>>(({ user, isDarkBg, ...props }, ref) => {
     return (
@@ -44,53 +39,6 @@ const UserProfileTrigger = forwardRef<HTMLButtonElement, { user: any; isDarkBg: 
 });
 UserProfileTrigger.displayName = "UserProfileTrigger";
 
-function UserProfilePopoverContent({ user, onLogout }: { user: CurrentUser; onLogout: () => void }) {
-    const sessionStore = useSessionStore();
-    return (
-        <>
-            <div className="px-3 py-3 border-b border-secondary">
-                <div className="flex items-center gap-3">
-                    <Avatar
-                        id={user.idString}
-                        name={user.fullName}
-                        imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
-                        sizeClass="w-8 h-8"
-                        textSizeClass="text-base"
-                    />
-                    <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-sm text-strong truncate">
-                            {user.fullName}
-                        </div>
-                        <div className="text-sm text-secondary truncate">
-                            {user.identifier}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {user.userType.isStaff && (
-                <div className="px-3 py-2 border-b border-secondary">
-                    <div className="text-sm text-text-secondary font-medium flex items-center justify-between">
-                        Role:
-                        <span className="bg-primary text-on-primary px-2 py-0.5 rounded-full text-sm font-semibold">
-                            {sessionStore.adminUser.sessionRole.name}
-                        </span>
-                    </div>
-                </div>
-            )}
-
-            <div className="p-1">
-                <ActionPopoverItem
-                    label="Logout"
-                    icon={LogOut}
-                    onClick={onLogout}
-                    variant="destructive"
-                />
-            </div>
-        </>
-    );
-}
-
 function AppbarUserProfileAvatar({ isDarkBg = false }: { isDarkBg?: boolean }) {
     const sessionStore = useSessionStore();
     const navigate = useNavigate();
@@ -101,25 +49,25 @@ function AppbarUserProfileAvatar({ isDarkBg = false }: { isDarkBg?: boolean }) {
         sessionStore.logout();
         if (isAdmin) {
             navigate(getAdminHomePath());
-            return;
-        }
-        else {
+        } else {
             navigate(getPatientHomePath());
         }
-    }
+    };
+
+    const roleName = user.isStaff ? sessionStore.adminUser.sessionRole.name : undefined;
 
     return (
-        <div>
-            {/* <Page /> */}
-
-            <ActionPopover
-                trigger={<UserProfileTrigger user={user} isDarkBg={isDarkBg} />}
-                side="bottom"
-                contentClassName="w-72 p-0"
-            >
-                <UserProfilePopoverContent user={user} onLogout={handleLogout} />
-            </ActionPopover>
-        </div>
+        <ActionPopover
+            trigger={<UserProfileTrigger user={user} isDarkBg={isDarkBg} />}
+            side="bottom"
+            contentClassName="p-0"
+        >
+            <ProfilePopoverContent
+                user={user}
+                roleName={roleName}
+                onLogout={handleLogout}
+            />
+        </ActionPopover>
     );
 }
 
@@ -130,5 +78,3 @@ export function AppBarUserProfile({ isDarkBg = false }: { isDarkBg?: boolean }) 
     }
     return <AppbarUserProfileAvatar isDarkBg={isDarkBg} />;
 }
-
-

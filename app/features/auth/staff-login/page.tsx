@@ -1,107 +1,99 @@
-import { getAdminHomePath } from "@/features/shared/utils/auth-nav-util";
-import { adminAuthNamespace, authCommonsNamespace, commonNamespace } from "@/i18n/namespaces";
-import { Button } from "@/ui/components/button/button";
-import { Checkbox, CheckboxItem } from "@/ui/components/checkbox/checkbox";
-import { Label } from "@/ui/components/label/label";
-import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
-import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { ArrowRight } from "lucide-react";
+import { adminHomeRoute } from "@/features/shared/routes/admin-routes";
+import { getRedirectPath } from "@/features/shared/utils/route-utils";
+import { authNamespace, baseNamespace } from "@/i18n/namespaces";
+import { AppErrorModal } from "@/ui/components/alert-dialog/app-error-modal";
+import { Hospital } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { useSessionStore } from "../../session/context";
-import { AuthLayout, AuthCard, AuthCardHeader } from "../components/auth-layout";
+import { AuthDefaultPage, AuthFormContainer, AuthFormHeader, AuthMainContainer, AuthPageContainer, AuthPageHero } from "../components/auth-page-components";
+import { LoginForm } from "../components/login-form";
+import { SessionConflict } from "../components/session-conflict";
 import { StaffLoginContext, StaffLoginStore } from "./store";
 
 export default function StaffLoginPage() {
-    const storeRef = useRef<StaffLoginStore | null>(null);
     const sessionStore = useSessionStore();
-    const { t } = useTranslation([adminAuthNamespace, authCommonsNamespace, commonNamespace]);
+    const { t } = useTranslation([authNamespace, baseNamespace]);
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const redirectPath = getRedirectPath(searchParams, adminHomeRoute);
+
+    const store = useMemo(() => new StaffLoginStore({ sessionStore, navigate, t }), []);
 
     useEffect(() => {
-        if (sessionStore.isAdminLoggedIn) {
-            navigate(getAdminHomePath());
-        }
-    }, [sessionStore.isAdminLoggedIn, navigate]);
+        store.setRedirectPath(redirectPath);
+    }, [store, redirectPath]);
 
-    if (!storeRef.current) {
-        storeRef.current = new StaffLoginStore({
-            sessionStore: sessionStore,
-            navigate: navigate,
-            t: t,
-        });
-    }
-    const store = storeRef.current;
-
-    const onSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        await store.login();
-    };
+    useEffect(() => {
+        store.mount();
+        return () => store.unmount();
+    }, [store]);
 
     return (
-        <StaffLoginContext.Provider value={store}>
-            <AuthLayout>
-                <AuthCard>
-                    <AuthCardHeader
-                        title={store.t("login_welcome_title", { ns: adminAuthNamespace })}
-                        description={store.t("login_welcome_subtitle", { ns: adminAuthNamespace })}
-                    />
-                    <form className="flex flex-col gap-5" onSubmit={onSubmit}>
-                        <TextFormField
-                            id="input-identifier"
-                            label={store.t("field_identifier_label", { ns: adminAuthNamespace })}
-                            placeholder={store.t("field_identifier_placeholder", { ns: adminAuthNamespace })}
-                            field={store.identifierField}
-                            required
-                        />
+        <>
+            <Observer>
+                {() => {
+                    if (sessionStore.isPatientLoggedIn) {
+                        return (
+                            <AuthDefaultPage>
+                                <SessionConflict
+                                    currentRoleLabel={t("labels.patient", { ns: authNamespace })}
+                                    targetRoleLabel={t("labels.staffPortal", { ns: authNamespace })}
+                                    onLogout={() => sessionStore.logout()}
+                                />
+                            </AuthDefaultPage>
+                        );
+                    }
+                    if (sessionStore.isAdminLoggedIn) {
+                        return <Navigate to={redirectPath} replace />;
+                    }
+                    return (
+                        <StaffLoginContext.Provider value={store}>
+                            <AuthPageContainer>
+                                <AuthPageHero />
+                                <AuthMainContainer>
+                                    <AuthFormContainer>
+                                        <AuthFormHeader
+                                            icon={Hospital}
+                                            title={t("staffLogin.title", { ns: authNamespace })}
+                                            subtitle={t("staffLogin.description", { ns: authNamespace })}
+                                        />
 
-                        <PasswordFormField
-                            id="input-password"
-                            label={store.t("field_password_label", { ns: adminAuthNamespace })}
-                            placeholder={store.t("field_password_placeholder", { ns: adminAuthNamespace })}
-                            field={store.passwordField}
-                        />
+                                        <LoginForm
+                                            store={store}
+                                            identifierLabel={t("commonLogin.staffIdentifier.label", { ns: authNamespace })}
+                                            identifierPlaceholder={t("commonLogin.staffIdentifier.placeholder", { ns: authNamespace })}
+                                            rememberMeLabel={t("actions.rememberMe", { ns: authNamespace })}
+                                            rememberMeTooltip={t("commonLogin.tooltip.rememberMe", { ns: authNamespace })}
+                                            forgotPasswordLabel={t("actions.forgotPassword", { ns: authNamespace })}
+                                            loginLabel={t("actions.login", { ns: authNamespace })}
+                                            loginInProgressLabel={t("actions.loginInProgress", { ns: authNamespace })}
+                                        />
+                                    </AuthFormContainer>
+                                </AuthMainContainer>
+                            </AuthPageContainer>
+                        </StaffLoginContext.Provider>
+                    );
+                }}
+            </Observer>
 
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <Observer>
-                                    {() => (<CheckboxItem
-                                        id="checkbox-remember-me"
-                                        checked={store.rememberMe}
-                                        onCheckedChange={(checked) => store.setRememberMe(!!checked)}
-                                        label={store.t("remember_me", { ns: authCommonsNamespace })}
-                                        tooltip={store.t("tooltip_remember_me", { ns: authCommonsNamespace })}
-                                    />)}
-                                </Observer>
-                            </div>
-                            <Button
-                                size="sm"
-                                className="shadow-none"
-                                variant="link"
-                                type="button"
-                                onClick={() => store.goToForgotPassword()}
-                            >
-                                {store.t("forgot_password", { ns: authCommonsNamespace })}
-                            </Button>
-                        </div>
-
-                        <Observer>
-                            {() => (
-                                <Button
-                                    type="submit"
-                                    size="lg"
-                                    disabled={store.loginState.isLoading}
-                                >
-                                    {store.loginState.isLoading ? store.t("action_login_in_progress", { ns: authCommonsNamespace }) : store.t("action_login", { ns: authCommonsNamespace })}
-                                    <ArrowRight className="w-4 h-4" />
-                                </Button>
-                            )}
-                        </Observer>
-                    </form>
-                </AuthCard>
-            </AuthLayout>
-        </StaffLoginContext.Provider>
+            {/* Error Modal */}
+            <Observer>
+                {() => {
+                    if (!store.loginState.isError) {
+                        return null;
+                    }
+                    return (<AppErrorModal
+                        open={store.loginState.isError}
+                        onOpenChange={(open) => !open && store.dismissError()}
+                        error={store.loginState.error}
+                        onRetry={() => store.login()}
+                        onDismiss={() => store.dismissError()}
+                    />);
+                }}
+            </Observer>
+        </>
     );
 }

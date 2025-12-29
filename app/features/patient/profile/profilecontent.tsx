@@ -40,11 +40,11 @@ export default function ProfileContent() {
 
   // Fetch current pregnancy data when component mounts
   useEffect(() => {
-    if (store && sessionStore.patientUser.id) {
-      const patientId = sessionStore.patientUser.id.toString();
+    if (store && sessionStore.patientUser.userId) {
+      const patientId = sessionStore.patientUser.userId.toString();
       // store.fetchCurrentPregnancyData(patientId);
     }
-  }, [store, sessionStore.patientUser.id]);
+  }, [store, sessionStore.patientUser.userId]);
 
   if (!store) return null;
 

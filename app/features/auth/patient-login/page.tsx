@@ -1,107 +1,96 @@
 import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
-import { authCommonsNamespace, baseNamespace, patientAuthNamespace } from "@/i18n/namespaces";
-import { Button } from "@/ui/components/button/button";
-import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
-import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
-import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { ArrowRight } from "lucide-react";
+import { getRedirectPath } from "@/features/shared/utils/route-utils";
+import { authNamespace, baseNamespace } from "@/i18n/namespaces";
+import { AppErrorModal } from "@/ui/components/alert-dialog/app-error-modal";
+import { UserRound } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { useSessionStore } from "../../session/context";
-import { AuthCard, AuthCardHeader, AuthLayout } from "../components/auth-layout";
+import { AuthDefaultPage, AuthFormContainer, AuthFormHeader, AuthMainContainer, AuthPageContainer, AuthPageHero } from "../components/auth-page-components";
+import { LoginForm } from "../components/login-form";
+import { SessionConflict } from "../components/session-conflict";
 import { PatientLoginContext, PatientLoginStore } from "./store";
 
 export default function PatientLoginPage() {
-    const storeRef = useRef<PatientLoginStore | null>(null);
     const sessionStore = useSessionStore();
-    const { t } = useTranslation([patientAuthNamespace, authCommonsNamespace, baseNamespace]);
+    const { t } = useTranslation([authNamespace, baseNamespace]);
     const navigate = useNavigate();
+
+    const [searchParams] = useSearchParams();
+    const redirectPath = getRedirectPath(searchParams, patientHomePageRoute);
+
+    const store = useMemo(() => new PatientLoginStore({ sessionStore, navigate, t }), []);
 
     useEffect(() => {
         if (sessionStore.isPatientLoggedIn) {
-            // If already logged in then redirect to patient home page
-            navigate(patientHomePageRoute);
+            navigate(redirectPath, { replace: true });
         }
-    }, [sessionStore.isPatientLoggedIn, navigate]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
-    if (!storeRef.current) {
-        storeRef.current = new PatientLoginStore({
-            sessionStore: sessionStore,
-            navigate: navigate,
-            t: t,
-        });
-    }
-    const store = storeRef.current;
-
-    const onSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        await store.login();
-    };
+    useEffect(() => {
+        store.setRedirectPath(redirectPath);
+        store.mount();
+        return () => store.unmount();
+    }, [store, redirectPath]);
 
     return (
-        <PatientLoginContext.Provider value={store}>
-            <AuthLayout>
-                <AuthCard>
-                    <AuthCardHeader
-                        title={store.t("login_welcome_title", { ns: patientAuthNamespace })}
-                        description={store.t("login_welcome_subtitle", { ns: patientAuthNamespace })}
-                    />
-                    <form className="flex flex-col gap-5" onSubmit={onSubmit}>
-                        <TextFormField
-                            id="input-identifier"
-                            label={store.t("field_identifier_label", { ns: patientAuthNamespace })}
-                            placeholder={store.t("field_identifier_placeholder", { ns: patientAuthNamespace })}
-                            field={store.identifierField}
-                            required
-                        />
+        <Observer>
+            {() => {
+                if (sessionStore.isAdminLoggedIn) {
+                    return (
+                        <AuthDefaultPage>
+                            <SessionConflict
+                                currentRoleLabel={t("labels.staff", { ns: authNamespace })}
+                                targetRoleLabel={t("labels.patientPortal", { ns: authNamespace })}
+                                onLogout={() => sessionStore.logout()}
+                            />
+                        </AuthDefaultPage>
+                    );
+                }
 
-                        <PasswordFormField
-                            id="input-password"
-                            label={store.t("field_password_label", { ns: patientAuthNamespace })}
-                            placeholder={store.t("field_password_placeholder", { ns: patientAuthNamespace })}
-                            field={store.passwordField}
-                        />
+                if (sessionStore.isPatientLoggedIn) {
+                    return <Navigate to={redirectPath} replace />;
+                }
 
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <Observer>
-                                    {() => (<CheckboxItem
-                                        id="checkbox-remember-me"
-                                        checked={store.rememberMe}
-                                        onCheckedChange={(checked) => store.setRememberMe(!!checked)}
-                                        label={store.t("remember_me", { ns: authCommonsNamespace })}
-                                        tooltip={store.t("tooltip_remember_me", { ns: authCommonsNamespace })}
-                                    />)}
-                                </Observer>
-                            </div>
-                            <Button
-                                size="sm"
-                                className="shadow-none"
-                                variant="link"
-                                type="button"
-                                onClick={() => store.goToForgotPassword()}
-                            >
-                                {store.t("forgot_password", { ns: authCommonsNamespace })}
-                            </Button>
-                        </div>
+                return (
+                    <PatientLoginContext.Provider value={store}>
+                        <AuthPageContainer>
+                            <AuthPageHero />
+                            <AuthMainContainer>
+                                <AuthFormContainer>
+                                    <AuthFormHeader
+                                        icon={UserRound}
+                                        title={t("patientLogin.title", { ns: authNamespace })}
+                                        subtitle={t("patientLogin.description", { ns: authNamespace })}
+                                    />
 
-                        <Observer>
-                            {() => (
-                                <Button
-                                    type="submit"
-                                    size="lg"
-                                    disabled={store.loginState.isLoading}
-                                >
-                                    {store.loginState.isLoading ? store.t("action_login_in_progress", { ns: authCommonsNamespace }) : store.t("action_login", { ns: authCommonsNamespace })}
-                                    <ArrowRight className="size-4" />
-                                </Button>
-                            )}
-                        </Observer>
-                    </form>
-                </AuthCard>
-            </AuthLayout>
-        </PatientLoginContext.Provider>
+                                    <LoginForm
+                                        store={store}
+                                        identifierLabel={t("commonLogin.patientIdentifier.label", { ns: authNamespace })}
+                                        identifierPlaceholder={t("commonLogin.patientIdentifier.placeholder", { ns: authNamespace })}
+                                        rememberMeLabel={t("actions.rememberMe", { ns: authNamespace })}
+                                        rememberMeTooltip={t("commonLogin.tooltip.rememberMe", { ns: authNamespace })}
+                                        forgotPasswordLabel={t("actions.forgotPassword", { ns: authNamespace })}
+                                        loginLabel={t("actions.login", { ns: authNamespace })}
+                                        loginInProgressLabel={t("actions.loginInProgress", { ns: authNamespace })}
+                                    />
+
+                                    <AppErrorModal
+                                        open={store.loginState.isError || store.loginState.isLoading}
+                                        onOpenChange={(open) => !open && store.dismissError()}
+                                        error={store.loginState.isError ? store.loginState.error : null}
+                                        onRetry={() => store.login()}
+                                        onDismiss={() => store.dismissError()}
+                                    />
+                                </AuthFormContainer>
+                            </AuthMainContainer>
+                        </AuthPageContainer>
+                    </PatientLoginContext.Provider>
+                );
+            }}
+        </Observer>
     );
 }
