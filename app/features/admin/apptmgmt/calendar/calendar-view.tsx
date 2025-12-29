@@ -35,8 +35,8 @@ function CalendarControls() {
   return (
     <Observer>
       {() => (
-        <div className="px-3 xl:px-6 py-2.5 bg-(--color-surface) border-b border-(--color-border-default) flex flex-col min-[1844px]:flex-row items-start min-[1844px]:items-center justify-start gap-3 min-[1844px]:gap-12">
-          <div className="flex items-center gap-2 xl:gap-6 flex-wrap sm:flex-nowrap">
+        <div className="px-3 xl:px-6 py-2.5 bg-(--color-surface) border-b border-(--color-border-default) flex flex-col min-[1718px]:flex-row items-start min-[1718px]:items-center justify-start gap-4 min-[1718px]:gap-12">
+          <div className="flex items-center gap-2 xl:gap-6 flex-nowrap">
             <ViewToggle
               currentView={store.view}
               onViewChange={(v) => store.changeView(v as any)}

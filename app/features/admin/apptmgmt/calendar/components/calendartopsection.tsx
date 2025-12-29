@@ -85,7 +85,7 @@ export const StatusLegend = ({
         <span className="text-[10px] font-bold uppercase tracking-widest text-[#94a3b8] whitespace-nowrap">
             Legend:
         </span>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-nowrap">
             {ApptStatus.list
                 .filter(status => !isUserDoctor || status.value !== ApptStatus.DRAFT.value)
                 .map((status) => (
