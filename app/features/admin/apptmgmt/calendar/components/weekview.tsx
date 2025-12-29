@@ -92,7 +92,7 @@ export const TimeSlotRow: React.FC<{
     getAppointmentsForTimeSlot
 }) => (
         // <GridLayout className="min-h-[48px] group">
-        <GridLayout className="h-[96px] group">
+        <GridLayout className="h-[96px] group border-b border-(--color-border-default)">
             {/* Time Label */}
             <div className="sticky left-0 bg-white z-20 text-sm-m flex items-start justify-end pr-2 pt-1 font-bold uppercase tracking-tighter border-r border-(--color-border-default) text-(--color-text-default)">
                 <span>{time.toLowerCase().replace(":00 ", "")}</span>
@@ -106,8 +106,7 @@ export const TimeSlotRow: React.FC<{
                 return (
                     <div
                         key={index}
-                        className={`border-b border-(--color-border-default) p-1 flex flex-col gap-1 overflow-y-auto overflow-x-hidden relative  ${index === 6 ? "border-r-0" : "border-r"
-                            } ${isToday ? "calendar-current-bg" : ""}`}
+                        className={`p-1 flex flex-col gap-1 overflow-y-auto overflow-x-hidden relative ${index === 6 ? "" : "border-r"} border-(--color-border-default) ${isToday ? "calendar-current-bg" : ""}`}
                     >
                         {slotAppointments.map((apt) => (
                             <AppointmentCard
