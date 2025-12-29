@@ -55,7 +55,7 @@ export const AppointmentCard: React.FC<{
     return (
         <div
             onClick={onClick}
-            className={`${statusColor} rounded-md px-2 py-1.5 text-sm-m hover:brightness-95 transition-all cursor-pointer flex flex-col border border-black/5 shadow-sm z-10 group/apt`}
+            className={`${statusColor} rounded-md px-2 py-1.5 text-sm-m hover:brightness-95 transition-all cursor-pointer flex flex-col border border-black/5 shadow-sm z-0 group/apt min-w-0`}
             title={`${appointment.patientName} | ${appointment.doctorName} | ${appointment.startTime}`}
         >
             <span className="shrink-0 font-medium">{appointment.startTime}</span>
@@ -91,11 +91,12 @@ export const TimeSlotRow: React.FC<{
     getStatusColor,
     getAppointmentsForTimeSlot
 }) => (
-        <GridLayout className="min-h-[48px] group">
+        // <GridLayout className="min-h-[48px] group">
+        <GridLayout className="h-[96px] group">
             {/* Time Label */}
-            <div className="sticky left-0 bg-white z-10 text-sm-m flex  justify-end pr-2 font-bold uppercase tracking-tighter border-r border-(--color-border-default) text-(--color-text-default)">
-                <span>{time.toLowerCase().replace(":00 ", "")}</span>
-            </div>
+<div className="sticky left-0 bg-white z-20 text-sm-m flex items-start justify-end pr-2 pt-1 font-bold uppercase tracking-tighter border-r border-(--color-border-default) text-(--color-text-default)">
+    <span>{time.toLowerCase().replace(":00 ", "")}</span>
+</div>
 
             {/* Day Columns */}
             {weekDays.map((day, index) => {
@@ -105,7 +106,7 @@ export const TimeSlotRow: React.FC<{
                 return (
                     <div
                         key={index}
-                        className={`border-b border-(--color-border-default) p-1 flex flex-col gap-1 overflow-hidden relative ${index === 6 ? "border-r-0" : "border-r"
+                       className={`border-b border-(--color-border-default) p-1 flex flex-col gap-1 overflow-y-auto overflow-x-hidden relative  ${index === 6 ? "border-r-0" : "border-r"
                             } ${isToday ? "calendar-current-bg" : ""}`}
                     >
                         {slotAppointments.map((apt) => (
