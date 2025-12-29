@@ -21,13 +21,9 @@ import {
   validateBpSystolic,
   validateBpDiastolic,
   validatePulse,
-  validateComplaints,
-  validateRisks,
-  validateDoctorNotes,
-  validateScans,
-  validatePrescriptions,
+ 
  validateVisitAfterDate,
-  validateAmountToCollect
+
 } from "@/domain/validation/anc-validations";
 import type { SessionStore } from "@/features/session/store";
 
