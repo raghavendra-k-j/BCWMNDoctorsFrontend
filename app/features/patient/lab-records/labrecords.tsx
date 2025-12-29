@@ -1,293 +1,309 @@
-import { useRef, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Observer } from "mobx-react-lite";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { toAppError } from "@/core/error/app-error-factory";
+import { formatDate } from "@/core/utils/date-fmt";
+import type { LabRecord } from "@/domain/patients/labrecords/models/lab_record_model";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
+import {
+  DataTable,
+  DataTableFooter,
+  type ColumnDef,
+} from "@/features/shared/components/datatable";
+import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 import {
   DataTableEmpty,
   DataTableError,
-  DataTableLoader,
 } from "@/features/shared/components/datatable/data-table-state-views";
-import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
-import { Badge } from "@/ui/components/badge";
-import { Eye, FileText } from "lucide-react";
-import { formatDate } from "@/core/utils/date-fmt";
-import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
-
-import {
-  PatientLabRecordsContext,
-  usePatientLabRecordsStore,
-} from "./context";
-import { PatientLabRecordsStore } from "./store";
-import { LabRecordsHeader } from "./header";
-import type { LabRecord } from "@/domain/patients/labrecords/models/lab_record_model";
-import { useTranslation } from "react-i18next";
 import { patientNamespace } from "@/i18n/namespaces";
+import { Badge } from "@/ui/components/badge";
+import { FileText } from "lucide-react";
+import { usePatientLabRecordsStore } from "./store";
+import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
 
-export default function LabRecordsPage() {
-  const storeRef = useRef<PatientLabRecordsStore | null>(null);
-  if (!storeRef.current) storeRef.current = new PatientLabRecordsStore();
-
-  return (
-    <PatientLabRecordsContext.Provider value={storeRef.current}>
-      <PageInner />
-    </PatientLabRecordsContext.Provider>
-  );
-}
-
-function PageInner() {
+export function LabRecordsTable() {
   const store = usePatientLabRecordsStore();
-  const { t } = useTranslation(patientNamespace);
+  const t = store.t;
 
-  useEffect(() => {
-    store.loadRecords();
-  }, [store]);
+  // ✅ OPEN REPORT USING BLOB
+  const openReport = async (reportId: number) => {
+    try {
+      const blob = await viewLabReport(reportId);
+      const fileUrl = URL.createObjectURL(blob);
+      window.open(fileUrl, "_blank");
 
-  return (
-    <AdminFixedMain>
-      <LabRecordsHeader />
-      <AdminDataTableContainer>
-        <LabRecordsTable />
-      </AdminDataTableContainer>
-    </AdminFixedMain>
-  );
-}
+      // cleanup
+      setTimeout(() => URL.revokeObjectURL(fileUrl), 10000);
+    } catch (error) {
+      console.error("Failed to open report", error);
+    }
+  };
 
-function LabRecordsTable() {
-  const store = usePatientLabRecordsStore();
-  const [preview, setPreview] = useState<LabRecord | null>(null);
-  const { t } = useTranslation(patientNamespace);
-
-  const columns = useMemo(
+  const columns = useMemo<ColumnDef<LabRecord>[]>(
     () => [
       {
-        id: "testName",
-        headerRenderFn: () => t("test_name_label"),
-        cellRenderFn: (r: LabRecord) => <TwoColCell primaryText={r.testName} />,
+        id: "reportType",
+        headerRenderFn: () => t("report_type", { ns: patientNamespace }),
+        cellRenderFn: (record) => (
+          <TwoColCell primaryText={record.reportType} />
+        ),
+        width: { kind: "flex", weight: 1, min: 150 },
       },
       {
-        id: "testDate",
-        headerRenderFn: () => t("test_date_label"),
-        cellRenderFn: (r: LabRecord) => formatDate(new Date(r.testDate)),
-      },
-      {
-        id: "conductedBy",
-        headerRenderFn: () => t("conducted_by_label"),
-        cellRenderFn: (r: LabRecord) => r.conductedBy,
-      },
-      {
-        id: "suggestedBy",
-        headerRenderFn: () => t("suggested_by_label"),
-        cellRenderFn: (r: LabRecord) => r.suggestedBy,
-      },
-      {
-        id: "report",
-        headerRenderFn: () => t("report_label"),
-        cellRenderFn: (r: LabRecord) =>
-          r.reportUrl ? (
-            <a
-              href={r.reportUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+        id: "reportName",
+        headerRenderFn: () => t("report_name", { ns: patientNamespace }),
+        cellRenderFn: (record) =>
+          record.id ? (
+            <button
+              onClick={() => openReport(record.id)}
               className="flex items-center gap-1 text-blue-600 hover:underline"
             >
-              <FileText size={14} /> {r.reportUrl.split("/").pop()}
-            </a>
+              <FileText size={14} />
+              {record.reportName}
+            </button>
           ) : (
             <span className="text-gray-500 flex items-center gap-1">
-              <FileText size={14} /> {t("report_not_uploaded")}
+              <FileText size={14} />
+              {t("report_not_uploaded", { ns: patientNamespace })}
             </span>
           ),
+        width: { kind: "flex", weight: 1, min: 180 },
       },
       {
-        id: "paymentStatus",
-        headerRenderFn: () => t("payment_label"),
-        cellRenderFn: (r: LabRecord) => (
-          <Badge
-            variant={r.paymentStatus === "Completed" ? "default" : "secondary"}
-          >
-            {t(
-              r.paymentStatus === "Completed"
-                ? "payment_completed"
-                : "payment_pending"
-            )}
+        id: "reportDoneAt",
+        headerRenderFn: () => t("done_at", { ns: patientNamespace }),
+        cellRenderFn: (record) => formatDate(record.reportDoneAt),
+        width: { kind: "flex", weight: 1, min: 120 },
+      },
+      {
+        id: "reportDoneFacilityName",
+        headerRenderFn: () => t("facility_name", { ns: patientNamespace }),
+        cellRenderFn: (record) => record.reportDoneFacilityName,
+        width: { kind: "flex", weight: 1, min: 160 },
+      },
+      {
+        id: "reportDoneLocation",
+        headerRenderFn: () => t("location_table", { ns: patientNamespace }),
+        cellRenderFn: (record) => (
+          <Badge variant="outline">
+            {record.reportDoneLocation === "Internal"
+              ? t("internal", { ns: patientNamespace })
+              : t("external", { ns: patientNamespace })}
           </Badge>
         ),
-      },
-      {
-        id: "actions",
-        headerRenderFn: () => t("actions_label"),
-        cellRenderFn: (r: LabRecord) => (
-          <ActionCell
-            actions={[
-              {
-                label: t("preview_action"),
-                icon: Eye,
-                onClick: () => setPreview(r),
-              },
-            ]}
-          />
-        ),
+        width: { kind: "flex", weight: 1, min: 100 },
       },
     ],
     [t]
   );
 
   return (
-    <div className="flex flex-col min-h-0 flex-1">
-      {/* Desktop Table */}
-      <div className="hidden sm:flex flex-col min-h-0 flex-1">
-        <Observer>
-          {() => (
-            <DataTable
-              columns={columns}
-              isInit={() => false}
-              isLoading={() => store.records.length === 0}
-              isError={() => false}
-              isLoaded={() => store.records.length > 0}
-              getError={() => new Error("No error")}
-              errorRenderFn={(err) => (
-                <DataTableError message={err?.message || t("data_error")} />
-              )}
-              loadingRenderFn={() => <DataTableLoader />}
-              getData={() => store.currentRecords}
-              emptyRenderFn={() => (
-                <DataTableEmpty description={t("no_lab_records")} />
-              )}
-            />
-          )}
-        </Observer>
-      </div>
+    <AdminDataTableContainer>
+      <div className="flex flex-col min-h-0 flex-1">
+        {/* DESKTOP TABLE */}
+        <div className="hidden sm:flex flex-col min-h-0 flex-1">
+          <Observer>
+            {() => (
+              <DataTable
+                columns={columns}
+                isInit={() => store.labRecordsListState.isInit}
+                isLoading={() => store.labRecordsListState.isLoading}
+                isError={() => store.labRecordsListState.isError}
+                isLoaded={() => store.labRecordsListState.isLoaded}
+                getError={() => store.labRecordsListState.error}
+                getData={() =>
+                  store.labRecordsListState.value?.content ?? []
+                }
+                errorRenderFn={(error) => {
+                  const appError = toAppError(error);
+                  return (
+                    <DataTableError
+                      message={appError.message}
+                      description={appError.description}
+                      retryOptions={{
+                        onRetry: () => store.loadRecords(),
+                      }}
+                    />
+                  );
+                }}
+                emptyRenderFn={() => {
+                  const description = store.hasSearchOrFilters
+                    ? t("no_results_description", {
+                        ns: patientNamespace,
+                      })
+                    : t("no_lab_records", {
+                        ns: patientNamespace,
+                      });
 
-      {/* Mobile Table */}
-      <div className="block sm:hidden flex-1 overflow-hidden">
-        <Observer>
-          {() => (
-            <div className="h-full flex flex-col">
-              <div className="overflow-y-auto flex-1 p-2">
-                <div className="grid grid-cols-1 gap-4">
-                  {store.currentRecords.map((record) => (
-                    <div
-                      key={record.id}
-                      className="border rounded-lg p-4 shadow-sm bg-white flex flex-col gap-2"
-                    >
-                      <h3 className="font-semibold text-lg">{record.testName}</h3>
-                      <p className="text-gray-600">
-                        {t("test_date_label")}: {formatDate(new Date(record.testDate))}
-                      </p>
-                      <p className="text-gray-600">
-                        {t("conducted_by_label")}: {record.conductedBy}
-                      </p>
-                      <p className="text-gray-600">
-                        {t("suggested_by_label")}: {record.suggestedBy}
-                      </p>
-                      <p className="text-gray-600">
-                        {t("report_label")}:{" "}
-                        {record.reportUrl ? (
-                          <a
-                            href={record.reportUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-600 hover:underline"
-                          >
-                            {record.reportUrl.split("/").pop()}
-                          </a>
-                        ) : (
-                          t("report_not_uploaded")
-                        )}
-                      </p>
-                      <Badge
-                        variant={
-                          record.paymentStatus === "Completed"
-                            ? "default"
-                            : "secondary"
-                        }
-                      >
-                        {t(
-                          record.paymentStatus === "Completed"
-                            ? "payment_completed"
-                            : "payment_pending"
-                        )}
-                      </Badge>
-                      <button
-                        onClick={() => setPreview(record)}
-                        className="mt-2 bg-primary-600 text-white px-3 py-1 rounded-md"
-                      >
-                        {t("preview_action")}
-                      </button>
-                    </div>
-                  ))}
-                  {store.currentRecords.length === 0 && (
-                    <p className="text-center text-gray-500 mt-6">
-                      {t("no_lab_records")}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-        </Observer>
-      </div>
-
-      {/* Desktop Footer */}
-      <div className="hidden sm:block">
-        <Observer>
-          {() => (
-            <DataTableFooter
-              currentPage={store.currentPage}
-              pageSize={store.entriesPerPage}
-              totalItems={store.filteredRecords.length}
-              onPageChange={(p) => (store.currentPage = p)}
-              onPageSizeChange={(s) => (store.entriesPerPage = s)}
-            />
-          )}
-        </Observer>
-      </div>
-
-      {/* Mobile Footer */}
-      <div className="block sm:hidden">
-        <Observer>
-          {() => (
-            <DataTableFooterMobile
-              currentPage={store.currentPage}
-              pageSize={store.entriesPerPage}
-              totalItems={store.filteredRecords.length}
-              onPageChange={(p) => (store.currentPage = p)}
-              onPageSizeChange={(s) => (store.entriesPerPage = s)}
-            />
-          )}
-        </Observer>
-      </div>
-
-      {/* Preview Modal */}
-      {preview && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-lg p-6 w-[400px]">
-            <h2 className="text-lg font-semibold mb-3">
-              {preview.testName} - {t("preview_label")}
-            </h2>
-            <p className="text-gray-700 mb-3">
-              {t("conducted_by_label")}: {preview.conductedBy}
-            </p>
-            <p className="text-gray-700 mb-3">
-              {t("suggested_by_label")}: {preview.suggestedBy}
-            </p>
-            <p className="text-gray-700 mb-3">
-              {t("test_date_label")}: {formatDate(new Date(preview.testDate))}
-            </p>
-            <p className="text-gray-700 mb-6">
-              {t("report_label")}: {preview.reportUrl || t("report_not_uploaded")}
-            </p>
-            <button
-              onClick={() => setPreview(null)}
-              className="bg-gray-200 px-4 py-2 rounded-md"
-            >
-              {t("close_button")}
-            </button>
-          </div>
+                  return <DataTableEmpty description={description} />;
+                }}
+              />
+            )}
+          </Observer>
         </div>
-      )}
-    </div>
+
+        {/* MOBILE VIEW */}
+        <div className="block sm:hidden flex-1 overflow-hidden">
+          <Observer>
+            {() => {
+              if (store.labRecordsListState.isLoading) {
+                return (
+                  <div className="flex items-center justify-center h-full">
+                    <div className="text-gray-500">Loading...</div>
+                  </div>
+                );
+              }
+
+              if (store.labRecordsListState.isError) {
+                const appError = toAppError(
+                  store.labRecordsListState.error
+                );
+                return (
+                  <div className="p-4">
+                    <DataTableError
+                      message={appError.message}
+                      description={appError.description}
+                      retryOptions={{
+                        onRetry: () => store.loadRecords(),
+                      }}
+                    />
+                  </div>
+                );
+              }
+
+              if (store.labRecordsListState.isLoaded) {
+                const records =
+                  store.labRecordsListState.value?.content ?? [];
+
+                if (records.length === 0) {
+                  const description = store.hasSearchOrFilters
+                    ? t("no_results_description", {
+                        ns: patientNamespace,
+                      })
+                    : t("no_lab_records", {
+                        ns: patientNamespace,
+                      });
+
+                  return (
+                    <div className="flex items-center justify-center h-full">
+                      <DataTableEmpty description={description} />
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="h-full flex flex-col p-2 space-y-3 overflow-y-auto">
+                    {records.map((record) => (
+                      <div
+                        key={record.id}
+                        className="bg-white p-4 rounded-xl shadow-sm border"
+                      >
+                        <p className="font-semibold text-lg">
+                          {record.reportType}
+                        </p>
+
+                        <p className="text-gray-700 mt-3">
+                          <strong>
+                            {t("report_name", {
+                              ns: patientNamespace,
+                            })}
+                            :
+                          </strong>{" "}
+                          <button
+                            onClick={() => openReport(record.id)}
+                            className="text-blue-600 underline inline-flex items-center gap-1"
+                          >
+                            <FileText size={14} />
+                            {record.reportName}
+                          </button>
+                        </p>
+
+                        <p className="text-gray-700 mt-2">
+                          <strong>
+                            {t("done_at", {
+                              ns: patientNamespace,
+                            })}
+                            :
+                          </strong>{" "}
+                          {formatDate(record.reportDoneAt)}
+                        </p>
+
+                        <p className="text-gray-700 mt-2">
+                          <strong>
+                            {t("facility_name", {
+                              ns: patientNamespace,
+                            })}
+                            :
+                          </strong>{" "}
+                          {record.reportDoneFacilityName}
+                        </p>
+
+                        <div className="mt-3">
+                          <Badge variant="outline">
+                            {record.reportDoneLocation === "Internal"
+                              ? t("internal", {
+                                  ns: patientNamespace,
+                                })
+                              : t("external", {
+                                  ns: patientNamespace,
+                                })}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              }
+
+              return null;
+            }}
+          </Observer>
+        </div>
+
+        {/* DESKTOP FOOTER */}
+        <div className="hidden sm:block">
+          <Observer>
+            {() =>
+              store.labRecordsListState.isLoaded ? (
+                <DataTableFooter
+                  currentPage={store.currentPage}
+                  pageSize={store.pageSize}
+                  totalItems={
+                    store.labRecordsListStateValue.totalElements
+                  }
+                  onPageChange={(page) =>
+                    store.changePageNumber(page)
+                  }
+                  onPageSizeChange={(size) =>
+                    store.changePageSize(size)
+                  }
+                />
+              ) : null
+            }
+          </Observer>
+        </div>
+
+        {/* MOBILE FOOTER */}
+        <div className="block sm:hidden">
+          <Observer>
+            {() =>
+              store.labRecordsListState.isLoaded ? (
+                <DataTableFooterMobile
+  currentPage={store.currentPage + 1} // UI is 1-based
+  pageSize={store.pageSize}
+  totalItems={store.labRecordsListStateValue.totalElements}
+  onPageChange={(page) => store.changePageNumber(page - 1)} // 🔥 convert to 0-based
+  onPageSizeChange={(size) => {
+    store.changePageSize(size);
+    store.changePageNumber(0); // 🔥 reset to first page
+  }}
+/>
+
+              ) : null
+            }
+          </Observer>
+        </div>
+      </div>
+    </AdminDataTableContainer>
   );
 }

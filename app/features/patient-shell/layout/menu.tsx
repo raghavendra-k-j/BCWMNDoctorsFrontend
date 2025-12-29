@@ -1,6 +1,6 @@
 // features/patient/layout/menu.tsx
 import { NavLink } from "react-router";
-import { Calendar, Home, User, Stethoscope, FlaskConical, FileText } from "lucide-react";
+import { Calendar, Home, User, Stethoscope, FlaskConical, FileText, HelpCircle } from "lucide-react";
 import clsx from "clsx";
 //D:\Users\Sentiacare\Projects\appointments_table_modifications\clinicmgmt_react_frontend\app\features\admin-shell\layout\styles.module.css
 import styles from "@/features/admin-shell/layout/styles.module.css";
@@ -9,12 +9,13 @@ import styles from "@/features/admin-shell/layout/styles.module.css";
 export function PatientMenuList() {
   return (
     <div className={clsx("flex flex-col", styles.menuList)}>
-      <NavLinkItem to="/patient/home" label="Home" icon={Home} />
+      {/* <NavLinkItem to="/patient/home" label="Home" icon={Home} /> */}
       <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
       <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
-      <NavLinkItem to="/patient/visits" label="Visits" icon={Stethoscope} />
-      <NavLinkItem to="/patient/lab-records" label="Lab Records" icon={FlaskConical} />
+      {/* <NavLinkItem to="/patient/visits" label="Visits" icon={Stethoscope} /> */}
+      <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
   <NavLinkItem to="/patient/consultation-form" label=" Visit History" icon={FileText} />
+      <NavLinkItem to="/patient/faqs" label="FAQs" icon={HelpCircle} />
     </div>
   );
 }

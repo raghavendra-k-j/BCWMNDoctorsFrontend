@@ -7,12 +7,14 @@ export class ApptPaymentStatus {
         this.label = label;
     }
 
+    static INITIATED = new ApptPaymentStatus({ value: "INITIATED", label: "Initiated" });
     static PENDING = new ApptPaymentStatus({ value: "PENDING", label: "Pending" });
     static SUCCESS = new ApptPaymentStatus({ value: "SUCCESS", label: "Success" });
     static FAILED = new ApptPaymentStatus({ value: "FAILED", label: "Failed" });
     static CANCELLED = new ApptPaymentStatus({ value: "CANCELLED", label: "Cancelled" });
 
     public static readonly list: ApptPaymentStatus[] = [
+        ApptPaymentStatus.INITIATED,
         ApptPaymentStatus.PENDING,
         ApptPaymentStatus.SUCCESS,
         ApptPaymentStatus.FAILED,

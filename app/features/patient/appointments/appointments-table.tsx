@@ -69,20 +69,26 @@ export function AppointmentsTable() {
         headerRenderFn: () => t("actions_label", { ns: patientNamespace }),
         sticky: "right",
         width: { kind: "flex", weight: 1, min: 100 },
-        cellRenderFn: (appt) => (
-          <ActionCell
-            actions={[
-              {
-                label: t("upload_report_action", { ns: patientNamespace }),
-                onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
-              },
-              {
-                label: t("view_details_action", { ns: patientNamespace }),
-                onClick: () => store.navigateToAppointmentDetails(appt.apptId),
-              },
-            ]}
-          />
-        ),
+        cellRenderFn: (appt) => {
+  const actions = [];
+
+  // Allow upload report ONLY for confirmed appointments
+  if (appt.status.isTentative|| appt.status.isConfirmed) {
+    actions.push({
+      label: t("upload_report_action", { ns: patientNamespace }),
+      onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
+    });
+  }
+
+  // View details is always allowed
+  actions.push({
+    label: t("view_details_action", { ns: patientNamespace }),
+    onClick: () => store.navigateToAppointmentDetails(appt.apptId),
+  });
+
+  return <ActionCell actions={actions} />;
+},
+
       },
     ],
     [t, store]
@@ -197,17 +203,22 @@ export function AppointmentsTable() {
 
                           {/* Action Menu */}
                           <ActionCell
-                            actions={[
-                              {
-                                label: t("upload_report_action", { ns: patientNamespace }),
-                                onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
-                              },
-                              {
-                                label: t("view_details_action", { ns: patientNamespace }),
-                                onClick: () => store.navigateToAppointmentDetails(appt.apptId),
-                              },
-                            ]}
-                          />
+  actions={[
+    ...(appt.status.isTenative || appt.status.isConfirmed
+      ? [
+          {
+            label: t("upload_report_action", { ns: patientNamespace }),
+            onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
+          },
+        ]
+      : []),
+    {
+      label: t("view_details_action", { ns: patientNamespace }),
+      onClick: () => store.navigateToAppointmentDetails(appt.apptId),
+    },
+  ]}
+/>
+
                         </div>
 
                         {/* Appointment Details */}
