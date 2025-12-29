@@ -15,6 +15,7 @@ import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { RadioGroup } from "@/ui/components/radio/radio-group";
 import { RadioField } from "@/ui/components/radio-field";
 import { Observer } from "mobx-react-lite";
+import { Field, FieldLabel } from "@/ui/components/field/field";
 
 // Dropdown options - as objects for label lookup
 const yesNoOptionsMap = [
@@ -699,8 +700,8 @@ export function FollowUpView() {
                         field={store.numberOfDays}
                         placeholder={`Enter ${store.followUpOption.value === "days" ? "days" : "weeks"}`}
                       />
-                      <div className="col-span-12 md:col-span-6">
-                        <div className="text-sm font-semibold text-gray-700 mb-2">FOLLOW-UP DATE</div>
+                      <Field className="col-span-12 md:col-span-6 gap-1">
+                        <FieldLabel htmlFor="follow-up-date-display">FOLLOW-UP DATE</FieldLabel>
                         <Observer>
                           {() => {
                             const followUpDate = store.followUpDate.value;
@@ -712,13 +713,13 @@ export function FollowUpView() {
                                 })
                               : "-";
                             return (
-                              <div className="px-3 py-2 bg-green-50 border border-green-200 rounded text-sm text-green-800 font-medium h-10 flex items-center">
+                              <div className="block w-full rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800 font-medium min-h-[2.5rem] flex items-center">
                                 {dateStr}
                               </div>
                             );
                           }}
                         </Observer>
-                      </div>
+                      </Field>
                     </div>
                   );
                 } else if (store.followUpOption.value === "specificDate") {
@@ -729,6 +730,7 @@ export function FollowUpView() {
                         className="col-span-12 md:col-span-6"
                         label="FOLLOW-UP DATE"
                         field={store.followUpDate}
+                        placeholder="Select date"
                       />
                     </div>
                   );
