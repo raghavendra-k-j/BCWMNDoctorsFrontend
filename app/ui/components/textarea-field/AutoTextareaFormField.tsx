@@ -132,6 +132,7 @@ const AutoTextareaFormField = forwardRef<HTMLTextAreaElement, AutoTextareaFormFi
       minRows = 3,
       maxRows,
       inputFormatters,
+      disabled,
       ...props
     },
     ref
@@ -161,6 +162,9 @@ const AutoTextareaFormField = forwardRef<HTMLTextAreaElement, AutoTextareaFormFi
       }
     }
 
+    // Use disabled prop if provided, otherwise fall back to field.isDisabled
+    const isDisabled = disabled !== undefined ? disabled : field.isDisabled;
+
     return (
       <Field className={cn("gap-1", className)}>
         <FieldLabel htmlFor={id} tooltip={tooltip}>
@@ -177,7 +181,7 @@ const AutoTextareaFormField = forwardRef<HTMLTextAreaElement, AutoTextareaFormFi
               onBlur={handleBlur}
               name={name}
               placeholder={placeholder}
-              disabled={field.isDisabled}
+              disabled={isDisabled}
               minRows={minRows}
               maxRows={maxRows}
               className={cn(

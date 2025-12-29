@@ -70,22 +70,22 @@ export function useObstetricHistoryColumns({
     () => [
       {
         id: "pregnancyNo",
-        headerRenderFn: () => t("table_column_pregnancy_no"),
+        headerRenderFn: () => t("table.columns.pregnancy_no"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
           renderTruncatedCell(
             row.pregnancyNo.value || "",
-            t("table_column_pregnancy_no"),
+            t("table.columns.pregnancy_no"),
             Number(row.pregnancyNo.value) || 0,
             19
           )
       },
       {
         id: "year",
-        headerRenderFn: () => t("table_column_year"),
+        headerRenderFn: () => t("table.columns.year"),
         cellRenderFn: (row: ObstetricHistoryRow) => {
           const val = row.pregnancyYear.value;
           if (!val) return "-";
-          
+
           let displayVal = "";
           if (typeof val === "string") {
             const s = val.trim();
@@ -102,7 +102,7 @@ export function useObstetricHistoryColumns({
 
           return renderTruncatedCell(
             displayVal,
-            t("table_column_year"),
+            t("table.columns.year"),
             Number(row.pregnancyNo.value) || 0,
             19
           );
@@ -110,91 +110,91 @@ export function useObstetricHistoryColumns({
       },
       {
         id: "outcome",
-        headerRenderFn: () => t("table_column_outcome"),
+        headerRenderFn: () => t("table.columns.outcome"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
           renderTruncatedCell(
             row.pregnancyOutcome.value || "",
-            t("table_column_outcome"),
+            t("table.columns.outcome"),
             Number(row.pregnancyNo.value) || 0,
             19
           )
       },
       {
         id: "gestationalAge",
-        headerRenderFn: () => t("table_column_gestational_age"),
+        headerRenderFn: () => t("table.columns.gestational_age"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
           renderTruncatedCell(
             row.gestationalAge.value || "",
-            t("table_column_gestational_age"),
+            t("table.columns.gestational_age"),
             Number(row.pregnancyNo.value) || 0,
             19
           )
       },
       {
         id: "deliveryMode",
-        headerRenderFn: () => t("table_column_delivery_mode"),
+        headerRenderFn: () => t("table.columns.delivery_mode"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
           renderTruncatedCell(
             row.modeOfDelivery.value || "",
-            t("table_column_delivery_mode"),
+            t("table.columns.delivery_mode"),
             Number(row.pregnancyNo.value) || 0,
             19
           )
       },
       {
         id: "babyGender",
-        headerRenderFn: () => t("table_column_baby_gender"),
+        headerRenderFn: () => t("table.columns.baby_gender"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
           renderTruncatedCell(
             row.babyGender.value || "",
-            t("table_column_baby_gender"),
+            t("table.columns.baby_gender"),
             Number(row.pregnancyNo.value) || 0,
             19
           )
       },
       {
         id: "babyWeight",
-        headerRenderFn: () => t("table_column_baby_weight"),
+        headerRenderFn: () => t("table.columns.baby_weight"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
           renderTruncatedCell(
             row.babyWeight.value || "",
-            t("table_column_baby_weight"),
+            t("table.columns.baby_weight"),
             Number(row.pregnancyNo.value) || 0,
             19
           )
       },
       {
         id: "risks",
-        headerRenderFn: () => t("table_column_risks"),
+        headerRenderFn: () => t("table.columns.risks"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
           renderTruncatedCell(
             row.risks.value || "",
-            t("table_column_risks"),
+            t("table.columns.risks"),
             Number(row.pregnancyNo.value) || 0,
             19,
-            t("table_no_risks")
+            t("table.no_risks")
           )
       },
       {
         id: "remarks",
-        headerRenderFn: () => t("table_column_remarks"),
+        headerRenderFn: () => t("table.columns.remarks"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
           renderTruncatedCell(
             row.remarks.value || "",
-            t("table_column_remarks"),
+            t("table.columns.remarks"),
             Number(row.pregnancyNo.value) || 0,
             19,
-            t("table_no_remarks")
+            t("table.no_remarks")
           )
       },
       {
         id: "actions",
-        headerRenderFn: () => t("table_column_actions"),
+        headerRenderFn: () => t("table.columns.actions"),
         cellRenderFn: (row: ObstetricHistoryRow) => (
           <ActionCell
             actions={[
               {
-                label: t("table_action_edit"),
+                label: t("table.actions.edit"),
                 icon: Edit,
                 onClick: () => {
                   const idx = store.ObstetricHistory.findIndex(

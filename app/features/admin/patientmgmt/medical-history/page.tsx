@@ -22,12 +22,12 @@ import { FileText } from "lucide-react";
 import { useBlocker, useParams } from "react-router-dom";
 import { MedicalHistoryContext, useMedicalHistoryStore } from "./context";
 import { MedicalHistoryStore } from "./store";
-import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
+
 import { medicalHistoryNamespace } from "@/i18n/namespaces";
 import { AdminPageCrumbSeparator } from "@/features/shared/components/patient-containers/patient-page-title";
 import { AutoTextareaFormField } from "@/ui/components/textarea-field/AutoTextareaFormField";
 
-import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
+import { locationFormatter } from "@/ui/input-formatters/identity-formatters";
 export default function MedicalHistoryPage() {
   const { t } = useTranslation([medicalHistoryNamespace]);
   const storeRef = useRef<MedicalHistoryStore | null>(null);
@@ -44,6 +44,7 @@ export default function MedicalHistoryPage() {
 }
 
 function PageInner() {
+  const { t } = useTranslation([medicalHistoryNamespace]);
   const store = useMedicalHistoryStore();
   const { patientId } = useParams<{ patientId: string }>();
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
@@ -58,6 +59,9 @@ function PageInner() {
     if (patientId) {
       store.medicalLoadProfile(Number(patientId));
     }
+    return () => {
+      store.dispose();
+    };
   }, [patientId, store]);
 
   useEffect(() => {
@@ -99,11 +103,11 @@ function PageInner() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const success = await store.submitForm({ 
-      showSuccessToast: true, 
-      exitEditMode: true 
+    const success = await store.submitForm({
+      showSuccessToast: true,
+      exitEditMode: true
     });
-    
+
     // If save was successful, the store already exits edit mode
     // No additional action needed here
   };
@@ -114,16 +118,16 @@ function PageInner() {
         <AdminPageHeaderBar>
           <AdminTitleGroup>
             <AdminPageCrumb
-              title="Medical History"
+              title={t("page.title", { defaultValue: "Medical History" })}
               variant="active"
               icon={FileText}
             />
             {store.isEditing && store.hasData && (
               <>
                 <AdminPageCrumbSeparator />
-                <AdminPageCrumb 
-                  title="Edit" 
-                  variant="active" 
+                <AdminPageCrumb
+                  title={t("page.edit", { defaultValue: "Edit" })}
+                  variant="active"
                 />
               </>
             )}
@@ -134,7 +138,7 @@ function PageInner() {
               if (!store.hasData) {
                 return (
                   <SaveButton
-                    text={store.submitState.isLoading ? "Saving..." : "Save"}
+                    text={store.submitState.isLoading ? t("actions.saving", { defaultValue: "Saving..." }) : t("actions.save", { defaultValue: "Save" })}
                     type="submit"
                     loading={store.submitState.isLoading}
                     disabled={store.submitState.isLoading}
@@ -152,10 +156,10 @@ function PageInner() {
                       onClick={handleCancel}
                       disabled={store.submitState.isLoading}
                     >
-                      Cancel
+                      {t("actions.cancel", { defaultValue: "Cancel" })}
                     </Button>
                     <SaveButton
-                      text={store.submitState.isLoading ? "Saving..." : "Save Changes"}
+                      text={store.submitState.isLoading ? t("actions.saving", { defaultValue: "Saving..." }) : t("actions.saveChanges", { defaultValue: "Save Changes" })}
                       type="submit"
                       loading={store.submitState.isLoading}
                       disabled={store.submitState.isLoading}
@@ -167,7 +171,7 @@ function PageInner() {
               // Has data + not editing = show Edit button
               return (
                 <Button variant="outline" onClick={() => store.setEditing(true)}>
-                  Edit
+                  {t("actions.edit", { defaultValue: "Edit" })}
                 </Button>
               );
             }}
@@ -180,23 +184,30 @@ function PageInner() {
               // Show loading state
               if (store.loadState.isLoading) {
                 return (
-                  <div className="flex justify-center items-center h-64">
-                    <p className="text-slate-500">Loading...</p>
+                  <div className="flex justify-center items-center h-64" role="status" aria-live="polite">
+                    <p className="text-slate-500">{t("status.loading", { defaultValue: "Loading..." })}</p>
                   </div>
                 );
               }
 
               // Show error state or editable form for first entry
               if (store.loadState.isError) {
-                return <MedicalHistoryForm isEditing={true} isFirstEntry={true} />;
+                return (
+                  <div className="text-center p-8">
+                    <p className="text-red-500 mb-4">{t("errors.load", { defaultValue: "Failed to load medical history" })}</p>
+                    <Button onClick={() => store.medicalLoadProfile(Number(patientId))}>
+                      {t("actions.retry", { defaultValue: "Retry" })}
+                    </Button>
+                  </div>
+                );
               }
-              
+
               // No data = show editable form for first-time entry (create mode)
               // Has data + not editing = show read-only form
               // Has data + editing = show editable form (update mode)
               const isFormEditable = !store.hasData || store.isEditing;
 
-              return <MedicalHistoryForm isEditing={isFormEditable} isFirstEntry={!store.hasData} />;
+              return <MedicalHistoryForm isEditing={isFormEditable} />;
             }}
           </Observer>
         </AdminScrollableContainer>
@@ -204,10 +215,10 @@ function PageInner() {
         <ConfirmationDialog
           open={showUnsavedChangesDialog}
           onOpenChange={setShowUnsavedChangesDialog}
-          title="Unsaved Changes"
-          description="You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost."
-          confirmLabel="Discard Changes"
-          cancelLabel="Stay on Page"
+          title={t("dialogs.unsaved.title", { defaultValue: "Unsaved Changes" })}
+          description={t("dialogs.unsaved.description", { defaultValue: "You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost." })}
+          confirmLabel={t("dialogs.unsaved.confirm", { defaultValue: "Discard Changes" })}
+          cancelLabel={t("dialogs.unsaved.cancel", { defaultValue: "Stay on Page" })}
           onConfirm={blocker.state === "blocked" ? handleDiscardChanges : handleCancelWithRevert}
           onCancel={handleStayOnPage}
           variant="destructive"
@@ -219,25 +230,14 @@ function PageInner() {
 
 interface MedicalHistoryFormProps {
   isEditing: boolean;
-  isFirstEntry?: boolean;
 }
 
-export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalHistoryFormProps) {
+export function MedicalHistoryForm({ isEditing }: MedicalHistoryFormProps) {
   const store = useMedicalHistoryStore();
   const isDisabled = !isEditing || store.submitState.isLoading;
 
   return (
     <div className="space-y-6">
-      {/* Style override for disabled textareas to show normal text color */}
-      {isDisabled && (
-        <style>{`
-          .medical-history-form textarea:disabled {
-            color: #0f172a !important;
-            opacity: 1 !important;
-            -webkit-text-fill-color: #0f172a !important;
-          }
-        `}</style>
-      )}
       <DetailPanelCard>
         <DetailPanelContent className="p-6">
           <Observer>
@@ -247,10 +247,10 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
                 <div className="space-y-3">
                   <AutoTextareaFormField
                     id="input-past-history"
-                    label={store.t("field_past_history_label")}
-                    placeholder={store.t("field_past_history_placeholder")}
+                    label={store.t("fields.pastHistory.label")}
+                    placeholder={store.t("fields.pastHistory.placeholder")}
                     field={store.pastHistory}
-                    rows={3}
+                    minRows={3}
                     disabled={isDisabled}
                   />
                   <div className="space-y-2">
@@ -264,7 +264,7 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
                         disabled={isDisabled}
                       />
                       <Label htmlFor="past-history-risk" className="text-sm cursor-pointer">
-                        {store.t("field_mark_as_risk_label")}
+                        {store.t("fields.markAsRisk.label")}
                       </Label>
                     </div>
                     {store.pastHistoryRiskError && (
@@ -279,22 +279,14 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
                 {/* Personal History with Risk Checkbox */}
                 <div className="space-y-3">
                   <AutoTextareaFormField
-  id="input-personal-history"
-  label={store.t("field_personal_history_label")}
-  placeholder={store.t("field_personal_history_placeholder")}
-  field={store.personalHistory}
-  minRows={3}
-  maxRows={10}
-  disabled={isDisabled}
-/>
-                  {/* <TextareaFormField
                     id="input-personal-history"
-                    label={store.t("field_personal_history_label")}
-                    placeholder={store.t("field_personal_history_placeholder")}
+                    label={store.t("fields.personalHistory.label")}
+                    placeholder={store.t("fields.personalHistory.placeholder")}
                     field={store.personalHistory}
-                    rows={3}
+                    minRows={3}
+                    maxRows={10}
                     disabled={isDisabled}
-                  /> */}
+                  />
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
                       <Checkbox
@@ -306,7 +298,7 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
                         disabled={isDisabled}
                       />
                       <Label htmlFor="personal-history-risk" className="text-sm cursor-pointer">
-                        {store.t("field_mark_as_risk_label")}
+                        {store.t("fields.markAsRisk.label")}
                       </Label>
                     </div>
                     {store.personalHistoryRiskError && (
@@ -322,10 +314,10 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
                 <div className="space-y-3">
                   <AutoTextareaFormField
                     id="input-family-history"
-                    label={store.t("field_family_history_label")}
-                    placeholder={store.t("field_family_history_placeholder")}
+                    label={store.t("fields.familyHistory.label")}
+                    placeholder={store.t("fields.familyHistory.placeholder")}
                     field={store.familyHistory}
-                    rows={3}
+                    minRows={3}
                     disabled={isDisabled}
                   />
                   <div className="space-y-2">
@@ -339,7 +331,7 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
                         disabled={isDisabled}
                       />
                       <Label htmlFor="family-history-risk" className="text-sm cursor-pointer">
-                        {store.t("field_mark_as_risk_label")}
+                        {store.t("fields.markAsRisk.label")}
                       </Label>
                     </div>
                     {store.familyHistoryRiskError && (
@@ -354,31 +346,31 @@ export function MedicalHistoryForm({ isEditing, isFirstEntry = false }: MedicalH
                 {/* Present Medication */}
                 <AutoTextareaFormField
                   id="input-present-medication"
-                  label={store.t("field_present_medication_label")}
-                  placeholder={store.t("field_present_medication_placeholder")}
+                  label={store.t("fields.presentMedication.label")}
+                  placeholder={store.t("fields.presentMedication.placeholder")}
                   field={store.presentMedication}
-                  rows={3}
+                  minRows={3}
                   disabled={isDisabled}
-                    inputFormatters={[locationFormatter()]}
+                  inputFormatters={[locationFormatter()]}
                 />
 
                 {/* Allergies */}
                 <AutoTextareaFormField
                   id="input-allergies"
-                  label={store.t("field_allergies_label")}
-                  placeholder={store.t("field_allergies_placeholder")}
+                  label={store.t("fields.allergies.label")}
+                  placeholder={store.t("fields.allergies.placeholder")}
                   field={store.allergies}
-                  rows={3}
+                  minRows={3}
                   disabled={isDisabled}
                 />
 
                 {/* Surgical History */}
                 <AutoTextareaFormField
                   id="input-surgical-history"
-                  label={store.t("field_surgical_history_label")}
-                  placeholder={store.t("field_surgical_history_placeholder")}
+                  label={store.t("fields.surgicalHistory.label")}
+                  placeholder={store.t("fields.surgicalHistory.placeholder")}
                   field={store.surgicalHistory}
-                  rows={3}
+                  minRows={3}
                   disabled={isDisabled}
                 />
               </div>
