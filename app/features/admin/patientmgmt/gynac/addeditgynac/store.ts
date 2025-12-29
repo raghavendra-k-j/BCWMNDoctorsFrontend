@@ -11,8 +11,8 @@ import { validateInputValues } from "@/ui/utils/input-value-utils";
 import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
 import { toast } from "sonner";
-import type { VisitItem } from "../gynac/store";
-import { VisitStorage } from "../gynac/store";
+import type { VisitItem } from "../store";
+import { VisitStorage } from "../store";
 
 import {
   validateVisitType,

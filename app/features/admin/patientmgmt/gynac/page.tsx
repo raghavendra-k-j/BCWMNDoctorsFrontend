@@ -21,8 +21,8 @@ import { useNavigate, useParams } from "react-router";
 import { VisitListContext, useVisitListStore } from "./context";
 import { Header } from "./header";
 import { VisitListStore, type VisitItem } from "./store";
-import GynacAdd from "../addeditgynac/add-gynac";
-import GynacEdit from "../addeditgynac/edit-gynac";
+import GynacAdd from "./addeditgynac/add-gynac";
+import GynacEdit from "./addeditgynac/edit-gynac";
 import { facilityConfig } from "@/core/config/facility-config";
 import dayjs from "dayjs";
 
