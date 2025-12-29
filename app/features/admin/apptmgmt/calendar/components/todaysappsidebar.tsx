@@ -211,7 +211,7 @@ export function TodaysAppointmentsSidebar() {
         }, {} as Record<string, number>);
 
         return (
-          <div className="w-96 flex flex-col h-full overflow-hidden bg-(--color-surface) border-l border-r border-(--color-border-default)">
+          <div className="w-80 xl:w-96 flex flex-col h-full overflow-hidden bg-(--color-surface) border-l border-r border-(--color-border-default)">
             <SidebarHeader totalCount={todaysAppointments.length} />
 
             <div className="flex-1 overflow-y-auto">

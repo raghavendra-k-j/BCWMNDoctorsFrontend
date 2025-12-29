@@ -27,7 +27,7 @@ import {
   StatusLegend,
   DateRangeDisplay
 } from "./components/calendartopsection";
-import { MonthHeader, EmptyDayCell, DayCell } from "./components/monthview";
+import { MonthHeader, DayCell } from "./components/monthview";
 
 function CalendarControls() {
   const store = React.useContext(CalendarViewContext)!;
@@ -35,8 +35,8 @@ function CalendarControls() {
   return (
     <Observer>
       {() => (
-        <div className="px-3 xl:px-6 py-2 xl:py-2.5 bg-(--color-surface) border-b border-(--color-border-default) flex items-center justify-between gap-4 flex-wrap lg:flex-nowrap">
-          <div className="flex items-center gap-2 xl:gap-4 flex-wrap sm:flex-nowrap">
+        <div className="px-3 xl:px-6 py-2.5 bg-(--color-surface) border-b border-(--color-border-default) flex flex-col min-[1844px]:flex-row items-start min-[1844px]:items-center justify-start gap-3 min-[1844px]:gap-12">
+          <div className="flex items-center gap-2 xl:gap-6 flex-wrap sm:flex-nowrap">
             <ViewToggle
               currentView={store.view}
               onViewChange={(v) => store.changeView(v as any)}
@@ -49,6 +49,7 @@ function CalendarControls() {
           </div>
           <StatusLegend
             getStatusColor={(status) => store.getStatusColor(status)}
+            isUserDoctor={store.isUserDoctor}
           />
         </div>
       )}
@@ -65,39 +66,60 @@ function MonthView() {
     <Observer>
       {() => {
         const { daysInMonth, startingDayOfWeek } = store.getDaysInMonth();
-        const calendarDays: (number | null)[] = [];
+        const year = store.currentDate.getFullYear();
+        const month = store.currentDate.getMonth();
 
-        for (let i = 0; i < startingDayOfWeek; i++) calendarDays.push(null);
-        for (let day = 1; day <= daysInMonth; day++) calendarDays.push(day);
+        const calendarDays: { day: number; date: Date; isOtherMonth: boolean }[] = [];
+
+        // Previous month days
+        const prevMonthLastDay = new Date(year, month, 0).getDate();
+        for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+          const d = prevMonthLastDay - i;
+          calendarDays.push({
+            day: d,
+            date: new Date(year, month - 1, d),
+            isOtherMonth: true
+          });
+        }
+
+        // Current month days
+        for (let day = 1; day <= daysInMonth; day++) {
+          calendarDays.push({
+            day: day,
+            date: new Date(year, month, day),
+            isOtherMonth: false
+          });
+        }
+
+        // Next month days to fill 42 cells (6 rows)
+        const nextMonthDaysNeeded = 42 - calendarDays.length;
+        for (let i = 1; i <= nextMonthDaysNeeded; i++) {
+          calendarDays.push({
+            day: i,
+            date: new Date(year, month + 1, i),
+            isOtherMonth: true
+          });
+        }
 
         return (
           <div className="flex flex-col h-full overflow-hidden">
-            <MonthHeader dayNames={dayNames} />
             <div className="flex-1 overflow-y-auto">
-              <div className="grid grid-cols-7 min-h-full">
-                {calendarDays.map((day, index) => {
-                  if (!day)
-                    return (
-                      <EmptyDayCell key={`empty-${index}`} index={index} />
-                    );
-
-                  const dateObj = new Date(
-                    store.currentDate.getFullYear(),
-                    store.currentDate.getMonth(),
-                    day
-                  );
-                  const dayAppointments = store.getAppointmentsForDate(dateObj);
+              <MonthHeader dayNames={dayNames} />
+              <div className="grid grid-cols-7 min-h-full [&>*:nth-child(7n)]:border-r-0">
+                {calendarDays.map((item, index) => {
+                  const dayAppointments = store.getAppointmentsForDate(item.date);
                   const isToday =
-                    new Date().toDateString() === dateObj.toDateString();
+                    new Date().toDateString() === item.date.toDateString();
 
                   return (
                     <DayCell
-                      key={day}
-                      day={day}
+                      key={`${item.isOtherMonth ? 'other-' : 'current-'}${item.day}-${index}`}
+                      day={item.day}
                       isToday={isToday}
+                      isOtherMonth={item.isOtherMonth}
                       appointments={dayAppointments}
                       onClick={() => {
-                        store.setCurrentDate(dateObj);
+                        store.setCurrentDate(item.date);
                         store.changeView("day");
                       }}
                       onAppointmentClick={(id) =>
@@ -210,7 +232,7 @@ export default function CalendarView() {
         const { apptsListState, appointments, view } = store;
 
         return (
-          <div className="flex flex-1 gap-6 overflow-hidden">
+          <div className="flex flex-1 gap-4 xl:gap-6 overflow-hidden">
             <div className="flex-1 flex flex-col overflow-hidden bg-(--color-surface) rounded-lg border border-(--color-border-default)">
               <CalendarControls />
 

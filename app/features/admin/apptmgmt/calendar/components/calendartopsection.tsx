@@ -14,7 +14,7 @@ export const ViewToggle = ({
             <button
                 key={v}
                 onClick={() => onViewChange(v.toLowerCase())}
-                className={`px-4 h-7 rounded-md text-xs transition-all font-bold ${currentView === v.toLowerCase()
+                className={`px-2 xl:px-4 h-7 rounded-md text-xs transition-all font-bold ${currentView === v.toLowerCase()
                     ? "bg-(--color-surface) text-(--color-primary-600) shadow-sm"
                     : "text-(--color-text-tertiary) hover:text-(--color-text-secondary)"
                     }`}
@@ -30,7 +30,7 @@ export const DateRangeDisplay = ({
 }: {
     text: string;
 }) => (
-    <div className="flex items-center px-4 whitespace-nowrap">
+    <div className="flex items-center px-1 whitespace-nowrap">
         <h2 className="text-sm font-bold text-(--color-text-strong) tracking-tight">
             {text}
         </h2>
@@ -44,7 +44,7 @@ export const NavigationButtons = ({
     onNavigate: (dir: number) => void;
     onToday: () => void;
 }) => (
-    <div className="flex items-center gap-2 ml-2">
+    <div className="flex items-center gap-2">
         <div className="flex items-center bg-(--color-neutral-100) rounded-lg p-1 border border-(--color-border-default) h-9">
             <button
                 type="button"
@@ -67,7 +67,7 @@ export const NavigationButtons = ({
         </div>
         <button
             onClick={onToday}
-            className="px-4 h-9 text-xs rounded-lg transition-all font-bold bg-(--color-neutral-100) text-(--color-text-secondary) hover:text-(--color-text-strong) hover:bg-(--color-neutral-200) border border-(--color-border-default)"
+            className="px-3 xl:px-4 h-9 text-xs rounded-lg transition-all font-bold bg-(--color-neutral-100) text-(--color-text-secondary) hover:text-(--color-text-strong) hover:bg-(--color-neutral-200) border border-(--color-border-default)"
         >
             Today
         </button>
@@ -75,25 +75,29 @@ export const NavigationButtons = ({
 );
 
 export const StatusLegend = ({
-    getStatusColor
+    getStatusColor,
+    isUserDoctor = false
 }: {
     getStatusColor: (status: string) => string;
+    isUserDoctor?: boolean;
 }) => (
-    <div className="flex items-center gap-3 xl:gap-6">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#94a3b8] hidden lg:inline">
+    <div className="flex items-center gap-3 xl:gap-4">
+        <span className="text-[10px] font-bold uppercase tracking-widest text-[#94a3b8] whitespace-nowrap">
             Legend:
         </span>
-        <div className="flex items-center gap-2 xl:gap-4">
-            {ApptStatus.list.map((status) => (
-                <div key={status.value} className="flex items-center gap-1 xl:gap-2 whitespace-nowrap">
-                    <div
-                        className={`w-2.5 h-2.5 xl:w-3 xl:h-3 rounded-sm border ${getStatusColor(status.value)}`}
-                    ></div>
-                    <span className="text-xs font-medium text-(--color-text-secondary)">
-                        {status.label}
-                    </span>
-                </div>
-            ))}
+        <div className="flex items-center gap-3">
+            {ApptStatus.list
+                .filter(status => !isUserDoctor || status.value !== ApptStatus.DRAFT.value)
+                .map((status) => (
+                    <div key={status.value} className="flex items-center gap-1.5 whitespace-nowrap">
+                        <div
+                            className={`w-2.5 h-2.5 rounded-sm border ${getStatusColor(status.value)}`}
+                        ></div>
+                        <span className="text-[11px] font-medium text-(--color-text-secondary)">
+                            {status.label}
+                        </span>
+                    </div>
+                ))}
         </div>
     </div>
 );

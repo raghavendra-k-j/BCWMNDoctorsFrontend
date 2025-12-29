@@ -28,7 +28,7 @@ export default function CalendarHeader() {
         <AdminActionsGroup className="flex-1 justify-end">
           {/* <UnifiedApptFilterPopover /> */}
           <SearchInput
-            className="w-full max-w-sm"
+            className="w-full max-w-[160px] lg:max-w-xs xl:max-w-sm"
             placeholder="Search appointment code"
             onTextChanged={(text) => store.changeSearchQuery(text)}
           />

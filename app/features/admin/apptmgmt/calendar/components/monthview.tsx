@@ -55,6 +55,7 @@ export const AppointmentItem: React.FC<{
 export const DayCell: React.FC<{
   day: number;
   isToday: boolean;
+  isOtherMonth?: boolean;
   appointments: CalendarAppointment[];
   onClick: () => void;
   onAppointmentClick: (id: string) => void;
@@ -62,6 +63,7 @@ export const DayCell: React.FC<{
 }> = ({
   day,
   isToday,
+  isOtherMonth,
   appointments,
   onClick,
   onAppointmentClick,
@@ -73,7 +75,8 @@ export const DayCell: React.FC<{
       onClick={onClick}
     >
       <div className="flex justify-between items-start mb-2">
-        <span className="text-xs font-normal w-6 h-6 flex items-center justify-center text-(--color-text-secondary)">
+        <span className={`text-sm w-6 h-6 flex items-center justify-center ${isOtherMonth ? "font-normal text-(--color-text-tertiary)" : "font-normal text-(--color-text-primary)"
+          }`}>
           {day}
         </span>
       </div>

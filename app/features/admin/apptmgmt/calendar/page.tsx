@@ -30,7 +30,7 @@ export default function CalendarPage() {
     <CalendarViewContext.Provider value={store}>
       <AdminFixedMain>
         <CalendarHeader />
-        <AdminScrollableContainer className="p-6 flex flex-col">
+        <AdminScrollableContainer className="p-4 xl:p-6 flex flex-col">
           <CalendarView />
         </AdminScrollableContainer>
       </AdminFixedMain>
