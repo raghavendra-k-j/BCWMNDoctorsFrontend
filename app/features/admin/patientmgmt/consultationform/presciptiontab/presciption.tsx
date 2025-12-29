@@ -72,6 +72,22 @@ export function PrescriptionSection() {
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
             <DetailPanelTitle>Prescriptions</DetailPanelTitle>
+            {/* <Observer>
+  {() => (
+    <>
+      {store.isAddMode && (
+        <Button
+          variant="default"
+          type="button"
+          onClick={handleAddNew}
+          disabled={store.submitState.isLoading}
+        >
+          Add Prescription
+        </Button>
+      )}
+    </>
+  )}
+</Observer> */}
             <Observer>
               {() => (
                 <Button

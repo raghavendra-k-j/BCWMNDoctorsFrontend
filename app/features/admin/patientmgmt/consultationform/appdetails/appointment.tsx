@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ChevronDown, ChevronUp, Calendar, Clock, FileText, CreditCard, Paperclip, MessageSquare, MoreHorizontal } from "lucide-react";
+import { ChevronDown, ChevronUp, Calendar, Clock, FileText, CreditCard, Paperclip, MessageSquare, MoreHorizontal, Eye } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { fetchAppointmentDetails } from "./appservices";
 import type { AppointmentData } from "./appmodel";
@@ -114,7 +114,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
     !data.appointmentId &&
     !data.appointmentDate &&
     !data.appointmentTime &&
-    !data.appointmentType &&
+    !data.consultationType&&
     !data.paymentStatus
   );
 
@@ -193,7 +193,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[10px] font-medium text-blue-600 uppercase tracking-wide">Type</div>
-                  <div className="text-xs font-semibold text-gray-800 truncate">{data.appointmentType}</div>
+                  <div className="text-xs font-semibold text-gray-800 truncate">{data.consultationType}</div>
                 </div>
               </div>
 
@@ -263,14 +263,23 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                   {data.attachedReports.map((report) => (
                     <a
                       key={report.id}
-                      href={report.url}
+                      href={report.url || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center gap-1.5 px-2.5 py-2 bg-white text-blue-700 rounded-lg text-[10px] font-medium hover:bg-blue-50 hover:shadow-md transition-all border border-blue-200 hover:border-blue-300"
-                      title={`${report.description} - ${report.facilityName} (${report.reportDoneAt})`}
+                      onClick={(e) => !report.url && e.preventDefault()}
+                      className={cn(
+                        "group flex items-center gap-1.5 px-2.5 py-2 bg-white text-blue-700 rounded-lg text-[10px] font-medium transition-all border border-blue-200",
+                        report.url 
+                          ? "hover:bg-blue-50 hover:shadow-md hover:border-blue-300 cursor-pointer" 
+                          : "opacity-60 cursor-not-allowed bg-gray-50"
+                      )}
+                      title={report.url ? `${report.description} - ${report.facilityName} (${report.reportDoneAt})` : "No document URL available"}
                     >
                       <Paperclip className="h-3 w-3 flex-shrink-0 group-hover:rotate-12 transition-transform" />
                       <span className="truncate flex-1">{report.name}</span>
+                      {report.url && (
+                        <Eye className="h-3 w-3 flex-shrink-0 opacity-50 group-hover:opacity-100 transition-opacity" />
+                      )}
                     </a>
                   ))}
                 </div>

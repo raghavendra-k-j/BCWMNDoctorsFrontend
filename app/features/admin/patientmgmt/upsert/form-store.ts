@@ -3,12 +3,14 @@ import { BloodType } from "@/domain/common/models/blood-type";
 import type { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import { PatientUpsertReqSchema, type PatientUpsertReq } from "@/domain/patientmgmt/models/patient-upsert-models";
 import { buildAddressLine1Validator, buildAddressLine2Validator, buildCityValidator, buildCountryValidator, buildEmailValidator, buildFullNameValidator, buildPhoneValidator, buildPincodeValidator, buildStateValidator, buildStringValidator } from "@/domain/validation/common-validations";
-import { buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator } from "@/domain/validation/patient-validators";
+import {  buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator ,buildAgeValidator} from "@/domain/validation/patient-validators";
+import { calculateAge } from "@/domain/common/utils/calender-util";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { PatientUpsertStore } from "./store";
 import { toast } from "@/ui/components/toast";
 import { patientManagementNamespace } from '@/i18n/namespaces';
+import { makeAutoObservable, reaction } from "mobx";
 
 //region Types
 export type PatientFormStoreProps = {
@@ -27,10 +29,13 @@ export class PatientFormStore {
     hospitalNo!: FieldState<string>;
     name!: FieldState<string>;
     dob!: FieldState<Date | null>;
+    age!: FieldState<string>;
+    useDobField!: FieldState<boolean>;
 
     // Contact Info
     phone!: FieldState<string>;
     whatsappNo!: FieldState<string>;
+    sameAsPhone!: FieldState<boolean>;
     phoneSecondary!: FieldState<string>;
     email!: FieldState<string>;
     occupation!: FieldState<string>;
@@ -65,6 +70,8 @@ export class PatientFormStore {
     constructor(props: PatientFormStoreProps) {
         this.parentStore = props.parentStore;
         this.initFormFields();
+        this.setupReactions();
+        makeAutoObservable(this);
     }
 
     get t() {
@@ -82,14 +89,31 @@ export class PatientFormStore {
                 label: this.t('field_patient_name_label', { ns: patientManagementNamespace })
             }),
         });
+        this.useDobField = this.form.field<boolean>("useDobField", true);
         this.dob = this.form.field<Date | null>("dob", null, {
-            validator: buildPatientDobValidator({
-                isUpdate: this.parentStore.isUpdate,
-                createdAt: this.parentStore.isUpdate ? this.parentStore.patientDetails?.createdAt : undefined
-            }),
+            validator: (value: Date | null) => {
+                // DOB is optional - only validate if a value is provided
+                if (!value) {
+                    return null; // No error if DOB is not provided
+                }
+                // If DOB is provided, validate it
+                return buildPatientDobValidator({
+                    isUpdate: this.parentStore.isUpdate,
+                    createdAt: this.parentStore.isUpdate ? this.parentStore.patientDetails?.createdAt : undefined
+                })(value);
+            },
+        });
+        this.age = this.form.field<string>("age", "", {
+            validator: (value: string) => {
+                // Age is always required
+                return buildAgeValidator({
+                    label: this.t('field_age_label', { ns: patientManagementNamespace })
+                })(value);
+            },
         });
 
         // Contact Info
+        this.sameAsPhone = this.form.field<boolean>("sameAsPhone", false);
         this.phone = this.form.field<string>("phone", "", {
             validator: buildPhoneValidator({ label: this.t('field_primary_phone_label', { ns: patientManagementNamespace }) }),
         });
@@ -126,11 +150,12 @@ export class PatientFormStore {
 
         // Address
         this.addressLine1 = this.form.field<string>("addressLine1", "", {
-            validator: buildAddressLine1Validator({
-                label: this.t('field_address_line1_label', { ns: patientManagementNamespace }),
-            }),
-        });
-        this.addressLine2 = this.form.field<string>("addressLine2", "", {
+    validator: buildAddressLine1Validator({
+        label: this.t('field_address_line1_label', { ns: patientManagementNamespace }),
+    }),
+    // REMOVE: validateOn: 'blur'
+});
+   this.addressLine2 = this.form.field<string>("addressLine2", "", {
             validator: buildAddressLine2Validator({
                 label: this.t('field_address_line2_label', { ns: patientManagementNamespace }),
             }),
@@ -209,32 +234,96 @@ export class PatientFormStore {
     }
     //endregion
 
+    //region Reactions
+    private setupReactions(): void {
+        // Auto-sync WhatsApp number with phone when checkbox is checked
+        reaction(
+            () => this.phone.value,
+            (phoneValue) => {
+                if (this.sameAsPhone.value) {
+                    this.whatsappNo.set(phoneValue || "");
+                }
+            }
+        );
+
+        // Auto-calculate age when DOB changes
+        reaction(
+            () => this.dob.value,
+            (dob) => {
+                if (dob) {
+                    this.age.set(calculateAge(dob).toString());
+                } else {
+                    this.age.set("");
+                }
+            }
+        );
+
+        // Clear age when switching to DOB field
+        reaction(
+            () => this.useDobField.value,
+            (useDob) => {
+                if (useDob) {
+                    this.age.set("");
+                } else {
+                    this.dob.set(null);
+                }
+            }
+        );
+    }
+    //endregion
+
     //region Upsert Request
     getUpsertRequest(): PatientUpsertReq {
+        // Helper function to convert empty strings to null
+        const toOptionalString = (value: string): string | null => {
+            const trimmed = value?.trim() || '';
+            return trimmed === '' ? null : trimmed;
+        };
+
+        // Helper function to compute DOB from age
+        const computeDobFromAge = (age: number): Date => {
+            const today = new Date();
+            const birthYear = today.getFullYear() - age;
+            // Set to January 1st of the birth year as an approximation
+            return new Date(birthYear, 0, 1);
+        };
+
+        // Determine DOB - use actual DOB if provided, otherwise compute from Age (which is required)
+        let dobValue: Date | null = null;
+        if (this.dob.value) {
+            // User provided DOB - use it
+            dobValue = this.dob.value;
+        } else if (this.age.value) {
+            // DOB not provided - compute from Age (Age is required, so should always have a value)
+            const ageNum = parseInt(this.age.value);
+            dobValue = computeDobFromAge(ageNum);
+        }
+
         const rawData = {
             // Basic Info
-            hospitalNo: this.hospitalNo.value,
+            hospitalNo: this.hospitalNo.value?.trim() || undefined,
             name: this.name.value,
-            dob: this.dob.value!,
+            dob: dobValue,
+            age: this.useDobField.value ? null : (this.age.value ? parseInt(this.age.value) : null),
 
             // Contact Info
             phone: this.phone.value,
-            whatsappNo: this.whatsappNo.value,
-            phoneSecondary: this.phoneSecondary.value,
-            email: this.email.value,
-            occupation: this.occupation.value,
+            whatsappNo: toOptionalString(this.whatsappNo.value),
+            phoneSecondary: toOptionalString(this.phoneSecondary.value),
+            email: toOptionalString(this.email.value),
+            occupation: toOptionalString(this.occupation.value),
 
             // Address
             addressLine1: this.addressLine1.value,
-            addressLine2: this.addressLine2.value,
+            addressLine2: toOptionalString(this.addressLine2.value),
             city: this.city.value,
             state: this.state.value,
             country: this.country.value,
             pincode: this.pincode.value,
 
             // Husband Details
-            husbandName: this.husbandName.value,
-            husbandOccupation: this.husbandOccupation.value,
+            husbandName: toOptionalString(this.husbandName.value),
+            husbandOccupation: toOptionalString(this.husbandOccupation.value),
             husbandBloodGroup: this.husbandBloodType.value?.group?.value,
             husbandBloodRhFactor: this.husbandBloodType.value?.rhFactor?.value,
 
@@ -242,29 +331,39 @@ export class PatientFormStore {
             bloodGroup: this.bloodType.value?.group?.value,
             bloodRhFactor: this.bloodType.value?.rhFactor?.value,
             menstrualCycle: this.menstrualCycle.value?.value,
-            riskFactors: this.riskFactors.value,
-            planOfManagement: this.planOfManagement.value,
-            basicComments: this.basicComments.value,
-            consultantIncharge: this.consultantIncharge.value,
+            riskFactors: toOptionalString(this.riskFactors.value),
+            planOfManagement: toOptionalString(this.planOfManagement.value),
+            basicComments: toOptionalString(this.basicComments.value),
+            consultantIncharge: toOptionalString(this.consultantIncharge.value),
 
             // Emergency Contact
-            emergencyContactName: this.emergencyContactName.value,
+            emergencyContactName: toOptionalString(this.emergencyContactName.value),
             emergencyContactRelationship: this.emergencyContactRelationship.value,
-            emergencyContactPhone: this.emergencyContactPhone.value,
+            emergencyContactPhone: toOptionalString(this.emergencyContactPhone.value),
         };
         return PatientUpsertReqSchema.parse(rawData);
     }
     //endregion
 
     //region Form Actions
-    onClickCopyPhoneToWhatsapp(): void {
-        const phoneValue = (this.phone.value || "").trim();
-        if (!phoneValue) {
-            const msg = this.parentStore.t('field_whatsapp_action_error_enter_phone_first', { ns: patientManagementNamespace });
-            toast.error(msg);
-            return;
+    onSameAsPhoneChange(checked: boolean): void {
+        this.sameAsPhone.set(checked);
+        if (checked) {
+            const phoneValue = (this.phone.value || "").trim();
+            if (!phoneValue) {
+                const msg = this.parentStore.t('field_whatsapp_action_error_enter_phone_first', { ns: patientManagementNamespace });
+                toast.error(msg);
+                this.sameAsPhone.set(false);
+                return;
+            }
+            this.whatsappNo.set(phoneValue);
         }
-        this.whatsappNo.set(phoneValue);
+    }
+
+
+
+    onToggleDobAgeField(): void {
+        this.useDobField.set(!this.useDobField.value);
     }
     //endregion
 
@@ -279,9 +378,23 @@ export class PatientFormStore {
         // Basic Info
         this.hospitalNo.set(patientDetails.hospitalNo || "");
         this.name.set(patientDetails.name);
-        this.dob.set(patientDetails.dob);
+        
+        // Set DOB or Age based on what's available
+        if (patientDetails.dob) {
+            this.useDobField.set(true);
+            this.dob.set(patientDetails.dob);
+        } else if (patientDetails.age) {
+            this.useDobField.set(false);
+            this.age.set(patientDetails.age.toString());
+        }
+
         this.phone.set(patientDetails.phone);
+        
+        // Check if WhatsApp is same as phone
+        const isSameAsPhone = patientDetails.whatsappNo === patientDetails.phone;
+        this.sameAsPhone.set(isSameAsPhone);
         this.whatsappNo.set(patientDetails.whatsappNo || "");
+        
         this.phoneSecondary.set(patientDetails.phoneSecondary || "");
         this.email.set(patientDetails.email || "");
         this.occupation.set(patientDetails.occupation || "");

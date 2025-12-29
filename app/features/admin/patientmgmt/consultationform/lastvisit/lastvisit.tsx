@@ -16,6 +16,7 @@ import { cn } from "@/ui/utils/cn";
 import { formatDate } from "@/core/utils/date-fmt";
 import { fetchLastVisit } from "./lastvservice";
 import type { LastVisitData } from "./lastvmodel";
+import { Button } from "@/ui/components/button";
 
 interface LastVisitStatusProps {
   className?: string;
@@ -307,13 +308,13 @@ function VisitItem({
           </p>
 
           {value.length > 60 && (
-            <button
+            <Button
               type="button"
               onClick={() => toggleSection(sectionKey)}
               className="text-purple-600 hover:text-purple-800 flex-shrink-0"
             >
               <MoreHorizontal className="h-4 w-4" />
-            </button>
+            </Button>
           )}
         </div>
       </div>
