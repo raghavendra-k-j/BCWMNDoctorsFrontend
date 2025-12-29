@@ -1,4 +1,3 @@
-import { AuthCardHeader, AuthHeroContent, AuthPageContainer } from "@/features/auth/components/auth-container";
 import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
 import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -9,6 +8,7 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { useSessionStore } from "../../session/context";
+import { AuthDefaultPage, AuthFormContainer, AuthFormHeader, AuthMainContainer, AuthPageContainer, AuthPageHero } from "../components/auth-page-components";
 import { LoginForm } from "../components/login-form";
 import { SessionConflict } from "../components/session-conflict";
 import { PatientLoginContext, PatientLoginStore } from "./store";
@@ -36,26 +36,18 @@ export default function PatientLoginPage() {
         return () => store.unmount();
     }, [store, redirectPath]);
 
-    const heroContent = (
-        <AuthHeroContent
-            title={t("patientLogin.hero.title", { ns: authNamespace })}
-            subtitle={t("patientLogin.hero.subtitle", { ns: authNamespace })}
-            icon={UserRound}
-        />
-    );
-
     return (
         <Observer>
             {() => {
                 if (sessionStore.isAdminLoggedIn) {
                     return (
-                        <AuthPageContainer hero={heroContent}>
+                        <AuthDefaultPage>
                             <SessionConflict
                                 currentRoleLabel={t("labels.staff", { ns: authNamespace })}
                                 targetRoleLabel={t("labels.patientPortal", { ns: authNamespace })}
                                 onLogout={() => sessionStore.logout()}
                             />
-                        </AuthPageContainer>
+                        </AuthDefaultPage>
                     );
                 }
 
@@ -65,30 +57,36 @@ export default function PatientLoginPage() {
 
                 return (
                     <PatientLoginContext.Provider value={store}>
-                        <AuthPageContainer hero={heroContent}>
-                            <AuthCardHeader
-                                title={t("patientLogin.title", { ns: authNamespace })}
-                                description={t("patientLogin.description", { ns: authNamespace })}
-                            />
+                        <AuthPageContainer>
+                            <AuthPageHero />
+                            <AuthMainContainer>
+                                <AuthFormContainer>
+                                    <AuthFormHeader
+                                        icon={UserRound}
+                                        title={t("patientLogin.title", { ns: authNamespace })}
+                                        subtitle={t("patientLogin.description", { ns: authNamespace })}
+                                    />
 
-                            <LoginForm
-                                store={store}
-                                identifierLabel={t("commonLogin.patientIdentifier.label", { ns: authNamespace })}
-                                identifierPlaceholder={t("commonLogin.patientIdentifier.placeholder", { ns: authNamespace })}
-                                rememberMeLabel={t("actions.rememberMe", { ns: authNamespace })}
-                                rememberMeTooltip={t("commonLogin.tooltip.rememberMe", { ns: authNamespace })}
-                                forgotPasswordLabel={t("actions.forgotPassword", { ns: authNamespace })}
-                                loginLabel={t("actions.login", { ns: authNamespace })}
-                                loginInProgressLabel={t("actions.loginInProgress", { ns: authNamespace })}
-                            />
+                                    <LoginForm
+                                        store={store}
+                                        identifierLabel={t("commonLogin.patientIdentifier.label", { ns: authNamespace })}
+                                        identifierPlaceholder={t("commonLogin.patientIdentifier.placeholder", { ns: authNamespace })}
+                                        rememberMeLabel={t("actions.rememberMe", { ns: authNamespace })}
+                                        rememberMeTooltip={t("commonLogin.tooltip.rememberMe", { ns: authNamespace })}
+                                        forgotPasswordLabel={t("actions.forgotPassword", { ns: authNamespace })}
+                                        loginLabel={t("actions.login", { ns: authNamespace })}
+                                        loginInProgressLabel={t("actions.loginInProgress", { ns: authNamespace })}
+                                    />
 
-                            <AppErrorModal
-                                open={store.loginState.isError || store.loginState.isLoading}
-                                onOpenChange={(open) => !open && store.dismissError()}
-                                error={store.loginState.isError ? store.loginState.error : null}
-                                onRetry={() => store.login()}
-                                onDismiss={() => store.dismissError()}
-                            />
+                                    <AppErrorModal
+                                        open={store.loginState.isError || store.loginState.isLoading}
+                                        onOpenChange={(open) => !open && store.dismissError()}
+                                        error={store.loginState.isError ? store.loginState.error : null}
+                                        onRetry={() => store.login()}
+                                        onDismiss={() => store.dismissError()}
+                                    />
+                                </AuthFormContainer>
+                            </AuthMainContainer>
                         </AuthPageContainer>
                     </PatientLoginContext.Provider>
                 );

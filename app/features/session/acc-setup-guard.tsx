@@ -1,15 +1,17 @@
+import { isPasswordChangeRequired } from "@/domain/common/models/password-change-requirement";
 import { useSessionStore } from "@/features/session/context";
-import { accountSetupRoute, onboardingRoute } from "@/features/shared/routes/auth-routes";
+import { accountSetupRoute } from "@/features/shared/routes/auth-routes";
 import { Navigate } from "react-router";
 
 export function AccSetupGuard({ children }: { children: React.ReactNode }) {
-    const { isLoggedIn, currentUser } = useSessionStore();
+    const sessionStore = useSessionStore();
+    const { isLoggedIn, currentUser } = sessionStore;
     if (isLoggedIn) {
-        if (!currentUser.accountSetupCompleted) {
+        if (currentUser.consentAcceptance.needsAcceptance() || isPasswordChangeRequired(currentUser.passwordChangeRequirement)) {
             return <Navigate to={accountSetupRoute} replace />;
         }
-        if (!currentUser.onboardingCompleted) {
-            return <Navigate to={onboardingRoute} replace />;
+        if(currentUser.userType.isStaff && sessionStore.adminUser.sessionRole.type.isDoctor && sessionStore.adminUser.doctorProfileCompleted !== true) {
+            return <Navigate to={accountSetupRoute} replace />;
         }
     }
     return <>{children}</>;

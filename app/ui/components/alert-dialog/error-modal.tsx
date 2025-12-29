@@ -76,7 +76,7 @@ export function ErrorModal({
         <AlertDialogFooter className="mt-4 gap-2 sm:gap-0">
           {onRetry && (
             <Button
-              variant="default"
+              variant="outline"
               onClick={handleRetry}
             >
               <RefreshCw className="size-4 mr-1.5" />

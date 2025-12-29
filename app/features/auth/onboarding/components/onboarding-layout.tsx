@@ -1,5 +1,6 @@
-import { useSessionStore } from "@/features/session/context";
+import type { CurrentUser } from "@/domain/common/models/current-user";
 import { ProfilePopoverContent } from "@/features/session/components/profile-popover-content";
+import { useSessionStore } from "@/features/session/context";
 import { BrandLogoImage } from "@/features/shared/components/branding/brand-logo";
 import { adminHomeRoute } from "@/features/shared/routes/admin-routes";
 import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
@@ -7,8 +8,7 @@ import { siteHomeRoute } from "@/features/shared/routes/site-routes";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { ActionPopover } from "@/ui/components/popover";
-import type { CurrentUser } from "@/domain/common/models/current-user";
-import { ChevronDown, LayoutDashboard, User, Heart, Stethoscope, Activity, Shield } from "lucide-react";
+import { Activity, ChevronDown, Heart, LayoutDashboard, Shield, Stethoscope, User } from "lucide-react";
 import { observer } from "mobx-react-lite";
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { Link, useNavigate } from "react-router";
@@ -28,7 +28,7 @@ export function OnboardingLayout({ children }: { children: React.ReactNode }) {
                 <div className="lg:hidden">
                     <MobileHeader />
                 </div>
-                
+
                 {/* Desktop Header */}
                 <div className="hidden lg:block">
                     <DesktopHeader />
@@ -132,9 +132,8 @@ const ProfileTrigger = forwardRef<
             ref={ref}
             type="button"
             {...props}
-            className={`cursor-pointer flex items-center gap-2 rounded-lg transition-all duration-200 px-2 py-1.5 ${
-                isLight ? "hover:bg-white/10" : "hover:bg-neutral-100"
-            }`}
+            className={`cursor-pointer flex items-center gap-2 rounded-lg transition-all duration-200 px-2 py-1.5 ${isLight ? "hover:bg-white/10" : "hover:bg-neutral-100"
+                }`}
             aria-label="User profile menu"
         >
             <Avatar
@@ -145,14 +144,12 @@ const ProfileTrigger = forwardRef<
                 textSizeClass="text-sm"
                 className="rounded-full shadow-sm"
             />
-            <span className={`hidden sm:block font-medium text-sm max-w-[120px] truncate ${
-                isLight ? "text-white" : "text-default"
-            }`}>
+            <span className={`hidden sm:block font-medium text-sm max-w-[120px] truncate ${isLight ? "text-white" : "text-default"
+                }`}>
                 {user.fullName}
             </span>
-            <ChevronDown className={`size-3.5 hidden sm:block ${
-                isLight ? "text-primary-200" : "text-muted-foreground"
-            }`} />
+            <ChevronDown className={`size-3.5 hidden sm:block ${isLight ? "text-primary-200" : "text-muted-foreground"
+                }`} />
         </button>
     );
 });
@@ -173,10 +170,10 @@ function DashboardActionButton({ user, onNavigate }: { user: CurrentUser; onNavi
     );
 }
 
-export const OnboardingUserProfile = observer(function OnboardingUserProfile({ 
-    variant = "dark" 
-}: { 
-    variant?: "light" | "dark" 
+export const OnboardingUserProfile = observer(function OnboardingUserProfile({
+    variant = "dark"
+}: {
+    variant?: "light" | "dark"
 }) {
     const sessionStore = useSessionStore();
     const navigate = useNavigate();
@@ -235,7 +232,7 @@ export function StepCard({ icon: Icon, title, description, children }: StepCardP
                     {description}
                 </p>
             </div>
-            
+
             {/* Content */}
             <div>
                 {children}

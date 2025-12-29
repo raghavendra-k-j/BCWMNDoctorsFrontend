@@ -1,52 +1,53 @@
 import { z } from "zod";
+import { ConsentAcceptanceJsonSchema, parseConsentAcceptance } from "./consent-acceptance";
 import { CurrentUser, type CurrentUserProps } from "./current-user";
+import { PasswordChangeRequirement } from "./password-change-requirement";
 import { StaffSessionRole, StaffSessionRoleJsonSchema } from "./staff-session-role";
 import { UserType } from "./user-type";
 
 // Zod schema for CurrentStaffUser JSON
 export const CurrentStaffUserJsonSchema = z.object({
     staffId: z.coerce.string(),
-    email: z.string().nullable().optional(),
-    phone: z.string().nullable().optional(),
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
     firstName: z.string(),
-    lastName: z.string(),
-    profilePictureUrl: z.string().nullable().optional(),
+    lastName: z.string().nullable(),
+    profilePictureUrl: z.string().nullable(),
     sessionRole: StaffSessionRoleJsonSchema,
-    isPhoneVerified: z.boolean().optional().default(false),
-    isEmailVerified: z.boolean().optional().default(false),
+    isPhoneVerified: z.boolean(),
+    isEmailVerified: z.boolean(),
+    consentAcceptance: ConsentAcceptanceJsonSchema,
+    passwordChangeRequirement: z.enum(PasswordChangeRequirement),
     accountSetupCompleted: z.boolean(),
     onboardingCompleted: z.boolean(),
+    doctorProfileCompleted: z.boolean().nullable(),
 });
 
 type CurrentStaffUserProps = CurrentUserProps & {
     staffId: string;
     firstName: string;
-    lastName: string;
+    lastName: string | null;
     profilePictureUrl: string | null;
     sessionRole: StaffSessionRole;
-    isPhoneVerified: boolean;
-    isEmailVerified: boolean;
+    doctorProfileCompleted: boolean | null;
 }
 
 export class CurrentStaffUser extends CurrentUser {
     private readonly _staffId: string;
     public readonly firstName: string;
-    public readonly lastName: string;
-    public readonly profilePictureUrl: string | null = null;
+    public readonly lastName: string | null;
+    public readonly profilePictureUrl: string | null;
     public readonly sessionRole: StaffSessionRole;
-    public readonly isPhoneVerified: boolean;
-    public readonly isEmailVerified: boolean;
+    public readonly doctorProfileCompleted: boolean | null;
 
-
-    constructor({ staffId, userType, email, phone, firstName, lastName, profilePictureUrl, sessionRole, isPhoneVerified, isEmailVerified, accountSetupCompleted, onboardingCompleted }: CurrentStaffUserProps) {
-        super({ userType, email, phone, accountSetupCompleted, onboardingCompleted });
+    constructor({ staffId, firstName, lastName, profilePictureUrl, sessionRole, doctorProfileCompleted, ...parentProps }: CurrentStaffUserProps) {
+        super(parentProps);
         this._staffId = staffId;
         this.firstName = firstName;
         this.lastName = lastName;
         this.profilePictureUrl = profilePictureUrl;
         this.sessionRole = sessionRole;
-        this.isPhoneVerified = isPhoneVerified;
-        this.isEmailVerified = isEmailVerified;
+        this.doctorProfileCompleted = doctorProfileCompleted;
     }
 
     static fromJson(json: unknown): CurrentStaffUser {
@@ -58,12 +59,15 @@ export class CurrentStaffUser extends CurrentUser {
             phone: parsed.phone ?? null,
             firstName: parsed.firstName,
             lastName: parsed.lastName,
-            profilePictureUrl: parsed.profilePictureUrl ?? null,
+            profilePictureUrl: parsed.profilePictureUrl,
             sessionRole: StaffSessionRole.fromJson(parsed.sessionRole),
             isPhoneVerified: parsed.isPhoneVerified,
             isEmailVerified: parsed.isEmailVerified,
+            consentAcceptance: parseConsentAcceptance(parsed.consentAcceptance),
+            passwordChangeRequirement: parsed.passwordChangeRequirement,
             accountSetupCompleted: parsed.accountSetupCompleted,
             onboardingCompleted: parsed.onboardingCompleted,
+            doctorProfileCompleted: parsed.doctorProfileCompleted,
         });
     }
 
@@ -76,7 +80,7 @@ export class CurrentStaffUser extends CurrentUser {
     }
 
     get fullName(): string {
-        return `${this.firstName} ${this.lastName}`;
+        return `${this.firstName}${this.lastName ? ` ${this.lastName}` : ""}`;
     }
 
     get identifier(): string {

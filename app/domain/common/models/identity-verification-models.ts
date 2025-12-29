@@ -1,28 +1,58 @@
 import { z } from "zod";
 import { PhoneOtpChannel } from "./phone-otp-channel";
 import { UserType } from "./user-type";
+import { VerificationIntent } from "./verification-intent";
+
+//#region Email Verification Config
+export const EmailVerificationConfigSchema = z.object({
+    codeLength: z.number(),
+    enabled: z.boolean(),
+    required: z.boolean(),
+});
+
+export type EmailVerificationConfig = z.infer<typeof EmailVerificationConfigSchema>;
+//#endregion Email Verification Config
 
 
-//#region VerificationIntent
-export type VerificationIntent = "EMAIL_VERIFICATION" | "PHONE_VERIFICATION";
+//#region Phone Verification Config
+export const PhoneVerificationConfigSchema = z.object({
+    phoneOtpChannels: z.array(z.string().transform((v) => PhoneOtpChannel.requireFromValue(v))),
+    defaultPhoneOtpChannel: z.string().transform((v) => PhoneOtpChannel.requireFromValue(v)).nullish(),
+    codeLength: z.number(),
+    enabled: z.boolean(),
+    required: z.boolean(),
+});
+
+export type PhoneVerificationConfig = z.infer<typeof PhoneVerificationConfigSchema>;
 //#endregion
+
 
 
 //#region InitVerificationReq
 export const InitVerificationReqSchema = z.object({
-    facilityId: z.number(),
     userType: z.instanceof(UserType).transform((v) => v.value),
-    staffId: z.number().nullable(),
-    patientId: z.number().nullable(),
-    intent: z.string(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
-    phoneOtpChannel: z.instanceof(PhoneOtpChannel).transform((v) => v.value).nullable(),
+    staffId: z.string().nullish(),
+    patientId: z.string().nullish(),
+    intent: z.enum(VerificationIntent),
+    email: z.string().nullish(),
+    phone: z.string().nullish(),
+    phoneOtpChannel: z.instanceof(PhoneOtpChannel).transform((v) => v.value).nullish(),
 });
 
 export type InitVerificationReq = z.input<typeof InitVerificationReqSchema>;
 //#endregion
 
+
+//#region InitVerificationRes
+export const InitVerificationResSchema = z.object({
+    verificationId: z.coerce.string(),
+    maskedEmail: z.string().nullish(),
+    maskedPhone: z.string().nullish(),
+    phoneOtpChannel: z.string().transform((v) => PhoneOtpChannel.requireFromValue(v))
+});
+
+export type InitVerificationRes = z.infer<typeof InitVerificationResSchema>;
+//#endregion
 
 //#region VerifyOtpReq
 export const VerifyOtpReqSchema = z.object({
@@ -30,31 +60,8 @@ export const VerifyOtpReqSchema = z.object({
     code: z.string(),
 });
 
-export type VerifyOtpReq = z.infer<typeof VerifyOtpReqSchema>;
+export type VerifyOtpReq = z.input<typeof VerifyOtpReqSchema>;
 //#endregion
-
-
-//#region ResendVerificationOtpReq
-export const ResendVerificationOtpReqSchema = z.object({
-    verificationId: z.coerce.string(),
-    newChannel: z.instanceof(PhoneOtpChannel).transform((v) => v.value).nullable(),
-});
-
-export type ResendVerificationOtpReq = z.input<typeof ResendVerificationOtpReqSchema>;
-//#endregion
-
-
-//#region InitVerificationRes
-export const InitVerificationResSchema = z.object({
-    verificationId: z.coerce.string(),
-    maskedEmail: z.string().nullable(),
-    maskedPhone: z.string().nullable(),
-    phoneOtpChannel: z.string().nullable(),
-});
-
-export type InitVerificationRes = z.infer<typeof InitVerificationResSchema>;
-//#endregion
-
 
 //#region VerifyOtpRes
 export const VerifyOtpResSchema = z.object({
@@ -62,4 +69,13 @@ export const VerifyOtpResSchema = z.object({
 });
 
 export type VerifyOtpRes = z.infer<typeof VerifyOtpResSchema>;
+//#endregion
+
+//#region ResendVerificationOtpReq
+export const ResendVerificationOtpReqSchema = z.object({
+    verificationId: z.string(),
+    newChannel: z.instanceof(PhoneOtpChannel).transform((v) => v.value).nullish(),
+});
+
+export type ResendVerificationOtpReq = z.input<typeof ResendVerificationOtpReqSchema>;
 //#endregion

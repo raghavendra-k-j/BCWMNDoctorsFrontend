@@ -12,9 +12,11 @@ import {
     completeAccountSetupEndpoint,
     getAccountSetupDataEndpoint,
     getUserOnboardingStatusEndpoint,
+    patientChangePasswordEndpoint,
     patientLoginEndpoint,
     patientLogoutEndpoint,
     patientMeEndpoint,
+    staffChangePasswordEndpoint,
     staffLoginEndpoint,
     staffLogoutEndpoint,
     staffMeEndpoint
@@ -23,6 +25,7 @@ import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import Cookies from "js-cookie";
 import { AccountSetupDataSchema, type AccountSetupData, type AccountSetupReq } from "../models/account-setup-models";
+import type { ChangePasswordReq } from "../models/change-password-models";
 import type { LoginReq } from "../models/login-models";
 import { parseUserOnboardingStatus, type UserOnboardingStatus } from "../models/user-onboarding-status";
 
@@ -173,6 +176,33 @@ export async function getUserOnboardingStatus({ signal }: { signal?: AbortSignal
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to get user onboarding status:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//#endregion
+
+//#region Change Password
+export async function changePassword({ 
+    userType, 
+    req 
+}: { 
+    userType: UserType; 
+    req: ChangePasswordReq 
+}): Promise<ResEither<AppError, void>> {
+    try {
+        let endpoint = staffChangePasswordEndpoint;
+        if (userType.isPatient) {
+            endpoint = patientChangePasswordEndpoint;
+        } else if (userType.isStaff) {
+            endpoint = staffChangePasswordEndpoint;
+        } else {
+            throw new Error(`Unsupported user type: ${userType}`);
+        }
+        await api.client.post(endpoint, req);
+        return ResEither.data(undefined);
+    } catch (error) {
+        logger.error("Change password error:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

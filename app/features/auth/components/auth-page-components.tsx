@@ -8,7 +8,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Spinner } from "@/ui/components/spinner";
 import { BREAKPOINT_LG } from "@/ui/utils/breakpoints";
 import { cn } from "@/ui/utils/cn";
-import { Activity, Baby, CircleAlert, Cross, HeartPulse, Pill, Stethoscope, Syringe, Thermometer } from "lucide-react";
+import { Activity, CircleAlert, HeartPulse, Pill, Stethoscope } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "react-responsive";
 import { Link } from "react-router";
@@ -16,8 +16,18 @@ import { Link } from "react-router";
 //#region AuthPageContainer
 export function AuthPageContainer({ children, className }: { children: React.ReactNode, className?: string }) {
   const isDesktop = useMediaQuery({ minWidth: BREAKPOINT_LG });
+
+  if (isDesktop) {
+    return (
+      <div className={cn("bg-surface flex-1 flex flex-row h-full overflow-y-hidden", className)}>
+        {children}
+      </div>
+    );
+  }
+
+  // Mobile: Use grid to create overlap naturally
   return (
-    <div className={cn("flex-1 flex h-full overflow-y-hidden", isDesktop ? "flex-row" : "flex-col", className)}>
+    <div className={cn("bg-surface flex-1 grid grid-rows-[auto_1fr] h-full overflow-y-hidden", className)}>
       {children}
     </div>
   );
@@ -25,8 +35,40 @@ export function AuthPageContainer({ children, className }: { children: React.Rea
 //#endregion
 
 //#region AuthPageHero
-export function AuthPageHero({ icon: Icon, title, subtitle }: { icon: React.ElementType; title: string; subtitle: string }) {
+interface AuthPageHeroProps {
+  heroContent?: {
+    icon: React.ElementType;
+    title: string;
+    subtitle: string;
+  };
+  children?: React.ReactNode;
+  centerLogo?: boolean;
+}
+
+export function AuthPageHero({ heroContent, children, centerLogo = true }: AuthPageHeroProps) {
   const isDesktop = useMediaQuery({ minWidth: BREAKPOINT_LG });
+  const hasHeroContent = children || heroContent;
+  const shouldCenterLogo = centerLogo && !hasHeroContent;
+
+  const renderHeroContent = () => {
+    if (children) return children;
+    if (!heroContent) return null;
+
+    const Icon = heroContent.icon;
+    return (
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center p-8 overflow-y-auto scrollbar-transparent">
+        <div className="rounded-full p-6 bg-white/10 mb-6 border border-white/20">
+          <Icon className="size-10 xl:size-12 text-on-primary" />
+        </div>
+        <h1 className="text-2xl xl:text-3xl font-bold text-on-primary leading-tight mb-3 whitespace-pre-line">
+          {heroContent.title}
+        </h1>
+        <p className="text-base xl:text-lg text-on-primary-secondary max-w-sm">
+          {heroContent.subtitle}
+        </p>
+      </div>
+    );
+  };
 
   if (isDesktop) {
     return (
@@ -36,31 +78,27 @@ export function AuthPageHero({ icon: Icon, title, subtitle }: { icon: React.Elem
         <div className="absolute top-20 right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
         <div className="absolute bottom-20 left-10 w-48 h-48 bg-white/5 rounded-full blur-3xl" />
 
-        <div className="relative z-10 p-8 shrink-0">
+        <div className={cn(
+          "relative z-10 p-8 shrink-0",
+          shouldCenterLogo && "flex-1 flex items-center justify-center"
+        )}>
           <Link to={siteHomeRoute}>
-            <BrandLogoImage className="h-12 xl:h-14 w-auto" inverted />
+            <BrandLogoImage className={cn(
+              "w-auto",
+              shouldCenterLogo ? "h-16 xl:h-20" : "h-12 xl:h-14"
+            )} inverted />
           </Link>
         </div>
 
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center p-8 overflow-y-auto scrollbar-transparent">
-          <div className="rounded-full p-6 bg-white/10 mb-6 border border-white/20">
-            <Icon className="size-10 xl:size-12 text-white" />
-          </div>
-          <h1 className="text-2xl xl:text-3xl font-bold text-white leading-tight mb-3 whitespace-pre-line">
-            {title}
-          </h1>
-          <p className="text-base xl:text-lg text-on-primary-secondary max-w-sm">
-            {subtitle}
-          </p>
-        </div>
+        {renderHeroContent()}
       </div>
     );
   }
 
   return (
-    <div className="relative bg-gradient-to-br from-primary-700 to-pblend-800 text-on-primary shrink-0">
+    <div className="relative bg-gradient-to-br from-primary-700 to-pblend-800 text-on-primary row-start-1 row-end-2 pb-6 shrink-0">
       <AuthBackgroundPattern />
-      <div className="relative z-10 flex items-center justify-center py-8 px-6">
+      <div className="relative z-10 flex items-center justify-center py-6 px-6">
         <Link to={siteHomeRoute}>
           <BrandLogoImage className="h-12 w-auto" inverted />
         </Link>
@@ -76,36 +114,108 @@ export function AuthMainContainer({ children, className }: { children: React.Rea
 
   if (isDesktop) {
     return (
-      <div className={cn("flex-1 flex flex-col bg-surface overflow-y-auto p-6 xl:p-8", className)}>
+      <div className={cn("bg-surface flex-1 flex flex-col overflow-y-auto p-6 xl:p-8", className)}>
         {children}
       </div>
     );
   }
 
   return (
-    <div className={cn("flex-1 -mt-4 relative z-10 bg-surface rounded-t-3xl shadow-(--shadow-sheet) overflow-y-auto p-6", className)}>
+    <div className={cn(
+      "row-start-2 row-end-3 z-10",
+      "bg-surface rounded-t-(--sheet-radius) shadow-(--sheet-shadow)",
+      "overflow-y-auto p-6 pt-8",
+      "-mt-6",
+      className
+    )}>
       {children}
     </div>
   );
 }
 //#endregion
 
-//#region AuthBackgroundPattern
-function AuthBackgroundPattern() {
+//#region AuthFormContainer
+export function AuthFormContainer({ children, className }: { children: React.ReactNode, className?: string }) {
   return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-15">
-      <HeartPulse className="absolute size-5 top-[8%] left-[12%]" />
-      <Stethoscope className="absolute size-6 top-[15%] left-[75%]" />
-      <Pill className="absolute size-4 top-[35%] left-[8%]" />
-      <Baby className="absolute size-5 top-[45%] left-[85%]" />
-      <Activity className="absolute size-5 top-[60%] left-[20%]" />
-      <Thermometer className="absolute size-4 top-[70%] left-[70%]" />
-      <Cross className="absolute size-5 top-[85%] left-[15%]" />
-      <Syringe className="absolute size-4 top-[90%] left-[80%]" />
+    <div className={cn("w-full max-w-sm mx-auto my-auto flex flex-col", className)}>
+      {children}
     </div>
   );
 }
 //#endregion
+
+//#region AuthFormHeader
+interface AuthFormHeaderProps {
+  icon: React.ElementType;
+  title: string;
+  subtitle?: string;
+}
+
+export function AuthFormHeader({ icon: Icon, title, subtitle }: AuthFormHeaderProps) {
+  return (
+    <div className="shrink-0 mb-6">
+      <div className="flex items-center gap-3">
+        <div className="p-2.5 bg-primary-100 rounded-xl">
+          <Icon className="size-6 text-primary-600" />
+        </div>
+        <div>
+          <h1 className="text-xl lg:text-2xl font-bold tracking-tight">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="text-sm text-secondary mt-0.5">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+//#endregion
+
+
+//#region AuthBackgroundPattern
+function AuthBackgroundPattern() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-10">
+      <HeartPulse className="absolute size-14 top-[15%] left-[10%] rotate-12" />
+      <Stethoscope className="absolute size-16 top-[25%] left-[70%] -rotate-12" />
+      <Pill className="absolute size-12 top-[60%] left-[15%] -rotate-6" />
+      <Activity className="absolute size-16 top-[75%] left-[75%] rotate-6" />
+    </div>
+  );
+}
+//#endregion
+
+
+//#region AuthDefaultPage
+export function AuthDefaultPage({ children, mainContainerClassName }: { children: React.ReactNode, mainContainerClassName?: string }) {
+  return (
+    <AuthPageContainer>
+      <AuthPageHero />
+      <AuthMainContainer className={mainContainerClassName}>
+        {children}
+      </AuthMainContainer>
+    </AuthPageContainer>
+  );
+}
+
+
+export function AuthDefaultCenteredPage({ children }: { children: React.ReactNode, }) {
+  return (
+    <AuthPageContainer>
+      <AuthPageHero />
+      <AuthMainContainer className="flex flex-col">
+        <div className="my-auto">
+          {children}
+        </div>
+      </AuthMainContainer>
+    </AuthPageContainer>
+  );
+}
+//#endregion
+
 
 //#region AuthPageLoader
 export function AuthPageLoader() {
@@ -131,7 +241,7 @@ export function AuthPageError({ appError, onRetry }: { appError: AppError; onRet
           <EmptyDescription>{appError.description}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button variant="outline" onClick={onRetry}>{t("actions.retry")}</Button>
+          <Button variant="default" onClick={onRetry}>{t("actions.retry")}</Button>
         </EmptyContent>
       </Empty>
     </Center>

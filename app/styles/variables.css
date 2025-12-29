@@ -72,6 +72,7 @@
   --color-astral-950: #182c39;
   --color-astral-1000: #0f1c24;
 
+
   /* Primary Colors - Currently using Astral */
   --color-primary-50: var(--color-astral-50);
   --color-primary-100: var(--color-astral-100);
@@ -86,6 +87,9 @@
   --color-primary-950: var(--color-astral-950);
   --color-primary-1000: var(--color-astral-1000);
   --color-primary: var(--color-astral-600);
+
+ 
+
 
   /* Primary Blend Colors (Indigo) */
   --color-pblend-50: #eef2ff;
@@ -222,10 +226,6 @@
 
   /* Define extra small shadow */
   --shadow-xs-m: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
-
-  /* Sheet shadow - upward casting shadow for mobile sheet overlays */
-  --shadow-sheet: 0 -8px 30px rgba(0, 0, 0, 0.12);
-
 }
 
 
@@ -290,5 +290,10 @@
 
 
   --panel-card-radius: 8px;
+  
+  /* Sheet */
+  --sheet-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12);
+  --sheet-radius: 1rem;
+
 
 }

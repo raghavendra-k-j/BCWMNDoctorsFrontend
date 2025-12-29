@@ -1,7 +1,8 @@
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
-import { getWebpageByIdEndpoint, getWebpageBySlugEndpoint, updateWebpageEndpoint } from "@/features/shared/endpoints/webpage";
+import type { UserType } from "@/domain/common/models/user-type";
+import { getConsentDocumentEndpoint, getWebpageByIdEndpoint, getWebpageBySlugEndpoint, updateWebpageEndpoint } from "@/features/shared/endpoints/webpage";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import type { WebPageDetails } from "../models/webpage-details";
@@ -40,6 +41,18 @@ export async function getWebPageBySlug(facilityId: string, webpageSlug: string):
     }
     catch (error) {
         logger.error("Error fetching webpage by slug:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function getConsentDocument(facilityId: string, userType: UserType): Promise<ResEither<AppError, WebPageDetails>> {
+    try {
+        const response = await api.client.get(getConsentDocumentEndpoint(facilityId, userType.value));
+        return ResEither.data(parseWebPageDetails(response.data));
+    }
+    catch (error) {
+        logger.error("Error fetching consent document:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

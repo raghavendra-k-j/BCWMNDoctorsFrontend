@@ -1,18 +1,16 @@
 import { toAppError } from "@/core/error/app-error-factory";
-import { appEnv } from "@/core/config/app-env";
 import { logger } from "@/core/utils/logger";
-import { initiateVerification, resendVerificationOtp, verifyOtp } from "@/domain/auth/services/identity-verification-service";
-import { PhoneOtpChannel } from "@/domain/common/models/phone-otp-channel";
-import { UserType } from "@/domain/common/models/user-type";
+import { getPhoneVerificationConfig, initiateVerification, resendVerificationOtp, verifyOtp } from "@/domain/auth/services/identity-verification-service";
+import type { InitVerificationRes, PhoneVerificationConfig } from "@/domain/common/models/identity-verification-models";
+import type { PhoneOtpChannel } from "@/domain/common/models/phone-otp-channel";
+import { VerificationIntent } from "@/domain/common/models/verification-intent";
 import { buildOtpValidator, buildPhoneValidator } from "@/domain/validation/common-validations";
-import { DataState } from "@/ui/utils/data-state";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { DataState } from "@/ui/utils/data-state";
+import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { toast } from "@/ui/components/toast";
 import type { OnboardingStore } from "../store";
-import type { InitVerificationRes } from "@/domain/common/models/identity-verification-models";
 
 //#region Context, Hooks and Types
 export const PhoneVerificationContext = createContext<PhoneVerificationStore | null>(null);
@@ -24,260 +22,217 @@ export const usePhoneVerificationStore = () => {
     return store;
 };
 
-export type PhoneVerificationStep = "INIT" | "OTP_INPUT" | "SUCCESS";
+export type PhoneVerificationStep = "INIT" | "OTP_INPUT";
 //#endregion
 
 //#region Store
 export class PhoneVerificationStore {
 
     parentStore: OnboardingStore;
-    
-    // Form Controller
-    form = new FieldsController();
-    
+
+    // Form Controllers
+    phoneForm = new FieldsController();
+    otpForm = new FieldsController();
+
     // Fields
     phoneField!: FieldState<string>;
     otpField!: FieldState<string>;
-    
+
     // State
     step: PhoneVerificationStep = "INIT";
-    initState: DataState<void> = DataState.init();
+    _initVerificationRes: InitVerificationRes | null = null;
+    initDataState: DataState<PhoneVerificationConfig> = DataState.init();
+    sendOtpState: DataState<void> = DataState.init();
     verifyState: DataState<void> = DataState.init();
     resendState: DataState<void> = DataState.init();
-    
-    verificationId: string | null = null;
-    maskedPhone: string | null = null;
-    selectedChannel: PhoneOtpChannel = PhoneOtpChannel.SMS;
-    
-    // Mode: verify existing phone, add new, or change
-    isAddingNewPhone: boolean = false;
 
     constructor({ parentStore }: { parentStore: OnboardingStore }) {
         this.parentStore = parentStore;
-        
+
         makeObservable(this, {
             step: observable,
-            initState: observable.ref,
+            initDataState: observable.ref,
+            sendOtpState: observable.ref,
             verifyState: observable.ref,
             resendState: observable.ref,
-            verificationId: observable,
-            maskedPhone: observable,
-            selectedChannel: observable.ref,
-            isAddingNewPhone: observable,
-            
-            sendCode: action,
-            verifyOtp: action,
-            resendOtp: action,
-            setAddingNewPhone: action,
-            setChannel: action,
-            goBack: action,
         });
-        
+
         this.initFields();
     }
 
-    private initFields() {
-        // Pre-fill with existing phone if available
-        const existingPhone = this.parentStore.actor.phone || "";
-        
-        this.phoneField = this.form.field<string>("phone", existingPhone, {
-            validator: buildPhoneValidator({ label: "Phone number" })
-        });
-        
-        this.otpField = this.form.field<string>("otp", "", {
-            validator: buildOtpValidator()
-        });
-        
-        // If no existing phone, we're adding a new one
-        this.isAddingNewPhone = !existingPhone;
+    //#region Lifecycle Methods
+    mount() {
+        if (this.initDataState.isInit) {
+            this.loadInitData();
+        }
     }
 
+    unmount() {
+
+    }
+    //#endregion Lifecycle Methods
+
+
+
+    //#region Common Getters
     get actor() {
-        return this.parentStore.actor;
+        return this.parentStore.sessionStore.currentUser;
     }
 
-    get facilityId() {
-        return appEnv.facilityId;
+    get t() {
+        return this.parentStore.t;
     }
 
-    get isLoading() {
-        return this.initState.isLoading || this.verifyState.isLoading;
+    get initData() {
+        return this.initDataState.value!;
     }
 
-    get isResending() {
-        return this.resendState.isLoading;
+    get isSingleChannel() {
+        const hasDefault = Boolean(this.initData.defaultPhoneOtpChannel);
+        const hasOnlyOne = this.initData.phoneOtpChannels.length === 1;
+        return hasDefault || hasOnlyOne;
     }
 
-    get hasExistingPhone() {
-        return !!this.actor.phone;
-    }
-
-    get displayPhone() {
-        // If in OTP step, show masked phone from response
-        if (this.step === "OTP_INPUT" && this.maskedPhone) {
-            return this.maskedPhone;
-        }
-        // Otherwise show the phone field value
-        return this.phoneField.value;
-    }
-
-    setAddingNewPhone(value: boolean) {
-        this.isAddingNewPhone = value;
-        if (!value && this.actor.phone) {
-            this.phoneField.reset(this.actor.phone);
-        }
-    }
-
-    get canSkip(): boolean {
-        return this.parentStore.canSkipCurrentStep;
-    }
-
-    skip() {
-        this.parentStore.skipCurrentStep();
-    }
-
-    setChannel(channel: PhoneOtpChannel) {
-        this.selectedChannel = channel;
-    }
-
-    //#region Send Code
-    async sendCode(channel: PhoneOtpChannel) {
-        // Validate phone field
-        this.phoneField.validate();
-        if (this.phoneField.hasError) return;
-
-        try {
-            runInAction(() => {
-                this.selectedChannel = channel;
-                this.initState = DataState.loading();
-            });
-
-            const userType = this.actor.isStaff ? UserType.STAFF : UserType.PATIENT;
-            const result = await initiateVerification({
-                facilityId: this.facilityId,
-                userType: userType,
-                staffId: this.actor.isStaff ? Number(this.actor.userId) : null,
-                patientId: this.actor.isPatient ? Number(this.actor.userId) : null,
-                intent: "PHONE_VERIFICATION",
-                email: null,
-                phone: this.phoneField.value,
-                phoneOtpChannel: channel,
-            });
-
-            const data = result.getOrThrow();
-            this.handleInitSuccess(data, channel);
-            
-            runInAction(() => {
-                this.initState = DataState.data(undefined);
-            });
-        }
-        catch (error) {
-            logger.error("sendCode error:", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.initState = DataState.error(appError);
-            });
-            toast.error(appError.message);
-        }
-    }
-
-    private handleInitSuccess(data: InitVerificationRes, channel: PhoneOtpChannel) {
-        runInAction(() => {
-            this.verificationId = data.verificationId;
-            this.maskedPhone = data.maskedPhone;
-            this.step = "OTP_INPUT";
-        });
-        
-        const channelLabel = channel === PhoneOtpChannel.WHATSAPP ? "WhatsApp" : "SMS";
-        toast.success(`Verification code sent via ${channelLabel}`);
+    get initVerificationRes() {
+        return this._initVerificationRes!;
     }
     //#endregion
 
+
+    //#region Init Form Fields
+    private initFields() {
+        this.phoneField = this.phoneForm.field<string>("phone", (this.actor.phone || ""), {
+            validator: buildPhoneValidator({ label: this.t("fields.phone.label") })
+        });
+        this.otpField = this.phoneForm.field<string>("otp", "");
+    }
+
+    private updateValidators() {
+        this.otpField.validator = buildOtpValidator({
+            label: this.t("fields.otp.label"),
+            length: this.initData.codeLength,
+        });
+    }
+    //#endregion
+
+
+    //#region Load Init Data
+    async loadInitData() {
+        try {
+            runInAction(() => {
+                this.initDataState = DataState.loading();
+            });
+            const initData = (await getPhoneVerificationConfig()).getOrThrow();
+            runInAction(() => {
+                this.initDataState = DataState.data(initData);
+            });
+            this.updateValidators();
+        }
+        catch (error) {
+            logger.error("Failed to load init data", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.initDataState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
+    //#region Send and Resent OTP
+    async sendOtp({ phoneOtpChannel }: { phoneOtpChannel: PhoneOtpChannel }) {
+        try {
+            runInAction(() => {
+                this.sendOtpState = DataState.loading();
+            });
+            const sendResult = (await initiateVerification({
+                userType: this.actor.userType,
+                staffId: this.actor.userType.isStaff ? this.actor.userId : undefined,
+                patientId: this.actor.userType.isPatient ? this.actor.userId : undefined,
+                phone: this.phoneField.value,
+                phoneOtpChannel: phoneOtpChannel,
+                intent: VerificationIntent.PHONE_VERIFICATION,
+            })).getOrThrow();
+            this._initVerificationRes = sendResult;
+            runInAction(() => {
+                this.sendOtpState = DataState.data(undefined);
+                this.step = "OTP_INPUT";
+            });
+        }
+        catch (error) {
+            logger.error("Failed to send OTP", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.sendOtpState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
+
     //#region Verify OTP
     async verifyOtp() {
-        this.otpField.validate();
-        if (this.otpField.hasError) return;
-
+        if (!this._initVerificationRes) {
+            logger.error("verifying otp without init verification result");
+            return;
+        }
+        if (!this.otpForm.isValid) {
+            return;
+        }
         try {
             runInAction(() => {
                 this.verifyState = DataState.loading();
             });
-
-            await verifyOtp({
-                verificationId: this.verificationId!,
+            const verifyResult = (await verifyOtp({
+                verificationId: this.initVerificationRes.verificationId,
                 code: this.otpField.value,
-            });
-
+            })).getOrThrow();
             runInAction(() => {
                 this.verifyState = DataState.data(undefined);
-                this.step = "SUCCESS";
             });
-            
-            toast.success("Phone verified successfully!");
-            
-            // Move to next onboarding step after a short delay
-            setTimeout(() => {
-                this.parentStore.onboardingStatus.contactVerificationStatus.phoneVerified = true;
-                this.parentStore.computeOnboardingStepFromStatus();
-            }, 1500);
+            this.onVerificationCompleted();
         }
         catch (error) {
-            logger.error("verifyOtp error:", error);
+            logger.error("Failed to verify OTP", error);
             const appError = toAppError(error);
             runInAction(() => {
                 this.verifyState = DataState.error(appError);
-                this.otpField.error = appError.message;
             });
-            toast.error(appError.message);
         }
+    }
+
+
+    private onVerificationCompleted() {
+        //TODO: Handle Verification Completed
     }
     //#endregion
 
-    //#region Resend OTP
-    async resendOtp(channel: PhoneOtpChannel) {
-        if (!this.verificationId) return;
 
+    //#region Resend Otp
+    async resendOtp({ newChannel }: { newChannel?: PhoneOtpChannel } = {}) {
+        if (!this._initVerificationRes) {
+            logger.error("resending otp without init verification result");
+            return;
+        }
         try {
             runInAction(() => {
                 this.resendState = DataState.loading();
-                this.selectedChannel = channel;
             });
-
-            const result = await resendVerificationOtp({
-                verificationId: this.verificationId,
-                newChannel: channel,
-            });
-
-            const data = result.getOrThrow();
-            
+            const resendResult = (await resendVerificationOtp({
+                verificationId: this.initVerificationRes.verificationId,
+                newChannel: newChannel
+            })).getOrThrow();
+            this._initVerificationRes = resendResult;
             runInAction(() => {
-                this.verificationId = data.verificationId;
-                this.maskedPhone = data.maskedPhone;
                 this.resendState = DataState.data(undefined);
             });
-            
-            const channelLabel = channel === PhoneOtpChannel.WHATSAPP ? "WhatsApp" : "SMS";
-            toast.success(`Verification code resent via ${channelLabel}`);
         }
         catch (error) {
-            logger.error("resendOtp error:", error);
+            logger.error("Failed to resend OTP", error);
             const appError = toAppError(error);
             runInAction(() => {
                 this.resendState = DataState.error(appError);
             });
-            toast.error(appError.message);
         }
-    }
-    //#endregion
-
-    //#region Go Back
-    goBack() {
-        runInAction(() => {
-            this.step = "INIT";
-            this.otpField.reset("");
-            this.verificationId = null;
-            this.maskedPhone = null;
-        });
     }
     //#endregion
 

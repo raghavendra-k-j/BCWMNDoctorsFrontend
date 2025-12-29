@@ -22,3 +22,7 @@ export const completeAccountSetupEndpoint = '/dev/api/account-setup/complete';
 
 //#region Onboarding Endpoints
 export const getUserOnboardingStatusEndpoint = "dev/api/account-setup/onboarding-status";
+
+//#region Change Password Endpoints
+export const staffChangePasswordEndpoint = 'dev/api/auth/staff/change-password';
+export const patientChangePasswordEndpoint = 'dev/api/auth/patient/change-password';

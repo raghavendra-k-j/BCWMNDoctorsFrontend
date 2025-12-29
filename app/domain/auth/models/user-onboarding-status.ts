@@ -1,37 +1,36 @@
 import type { JsonObject } from "@/core/types/json";
 import { UserType, UserTypeSchema } from "@/domain/common/models/user-type";
-import { type ContactVerificationStatus, ContactVerificationStatusSchema } from "./contact-verification-status";
+import { ContactVerificationStatusSchema, type ContactVerificationStatus } from "./contact-verification-status";
 
-type BaseUserOnboardingStatusProps = {
-    userType: UserType;
-    contactVerificationStatus: ContactVerificationStatus;
-    onboardingCompleted: boolean;
-};
-
-type StaffOnboardingStatusProps = BaseUserOnboardingStatusProps & {
-    doctorProfileSetupEnabled: boolean | null;
-    doctorProfileSetupRequired: boolean | null;
-    doctorProfileSetupComplete: boolean | null;
-};
-
-export abstract class UserOnboardingStatus {
+export class UserOnboardingStatus {
     readonly userType: UserType;
     readonly contactVerificationStatus: ContactVerificationStatus;
     readonly onboardingCompleted: boolean;
 
-    constructor(props: BaseUserOnboardingStatusProps) {
+    constructor(props: {
+        userType: UserType;
+        contactVerificationStatus: ContactVerificationStatus;
+        onboardingCompleted: boolean;
+    }) {
         this.userType = props.userType;
         this.contactVerificationStatus = props.contactVerificationStatus;
         this.onboardingCompleted = props.onboardingCompleted;
     }
 }
 
-export class StaffOnboardingStatus extends UserOnboardingStatus {
+export class StaffUserOnboardingStatus extends UserOnboardingStatus {
     readonly doctorProfileSetupEnabled: boolean | null;
     readonly doctorProfileSetupRequired: boolean | null;
     readonly doctorProfileSetupComplete: boolean | null;
 
-    constructor(props: StaffOnboardingStatusProps) {
+    constructor(props: {
+        userType: UserType;
+        contactVerificationStatus: ContactVerificationStatus;
+        onboardingCompleted: boolean;
+        doctorProfileSetupEnabled: boolean | null;
+        doctorProfileSetupRequired: boolean | null;
+        doctorProfileSetupComplete: boolean | null;
+    }) {
         super(props);
         this.doctorProfileSetupEnabled = props.doctorProfileSetupEnabled;
         this.doctorProfileSetupRequired = props.doctorProfileSetupRequired;
@@ -39,7 +38,9 @@ export class StaffOnboardingStatus extends UserOnboardingStatus {
     }
 }
 
-export class PatientOnboardingStatus extends UserOnboardingStatus { }
+
+export class PatientUserOnboardingStatus extends UserOnboardingStatus { }
+
 
 export function parseUserOnboardingStatus(json: JsonObject): UserOnboardingStatus {
     const userType = UserTypeSchema.parse(json.userType);
@@ -51,7 +52,7 @@ export function parseUserOnboardingStatus(json: JsonObject): UserOnboardingStatu
     };
 
     if (userType.isStaff) {
-        return new StaffOnboardingStatus({
+        return new StaffUserOnboardingStatus({
             ...base,
             doctorProfileSetupEnabled: json.doctorProfileSetupEnabled,
             doctorProfileSetupRequired: json.doctorProfileSetupRequired,
@@ -59,7 +60,7 @@ export function parseUserOnboardingStatus(json: JsonObject): UserOnboardingStatu
         });
     }
     else if (userType.isPatient) {
-        return new PatientOnboardingStatus(base);
+        return new PatientUserOnboardingStatus(base);
     }
     throw new Error("Invalid user type: " + userType.value);
 }

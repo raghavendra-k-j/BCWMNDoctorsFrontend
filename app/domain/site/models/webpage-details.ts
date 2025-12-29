@@ -3,7 +3,7 @@ import { StaffActor } from "@/domain/common/models/staff-actor";
 import { z } from 'zod';
 
 export const WebPageDetailsSchema = z.object({
-    id: z.string(),
+    webpageId: z.coerce.string(),
     webpageSlug: z.string(),
     title: z.string(),
     subtitle: z.string().nullable(),

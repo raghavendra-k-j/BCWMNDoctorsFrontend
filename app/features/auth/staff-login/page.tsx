@@ -1,4 +1,3 @@
-import { AuthCardHeader, AuthHeroContent, AuthPageContainer } from "@/features/auth/components/auth-container";
 import { adminHomeRoute } from "@/features/shared/routes/admin-routes";
 import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -9,6 +8,7 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { useSessionStore } from "../../session/context";
+import { AuthDefaultPage, AuthFormContainer, AuthFormHeader, AuthMainContainer, AuthPageContainer, AuthPageHero } from "../components/auth-page-components";
 import { LoginForm } from "../components/login-form";
 import { SessionConflict } from "../components/session-conflict";
 import { StaffLoginContext, StaffLoginStore } from "./store";
@@ -31,27 +31,19 @@ export default function StaffLoginPage() {
         return () => store.unmount();
     }, [store]);
 
-    const heroContent = (
-        <AuthHeroContent
-            title={t("staffLogin.hero.title", { ns: authNamespace })}
-            subtitle={t("staffLogin.hero.subtitle", { ns: authNamespace })}
-            icon={Hospital}
-        />
-    );
-
     return (
         <>
             <Observer>
                 {() => {
                     if (sessionStore.isPatientLoggedIn) {
                         return (
-                            <AuthPageContainer hero={heroContent}>
+                            <AuthDefaultPage>
                                 <SessionConflict
                                     currentRoleLabel={t("labels.patient", { ns: authNamespace })}
                                     targetRoleLabel={t("labels.staffPortal", { ns: authNamespace })}
                                     onLogout={() => sessionStore.logout()}
                                 />
-                            </AuthPageContainer>
+                            </AuthDefaultPage>
                         );
                     }
                     if (sessionStore.isAdminLoggedIn) {
@@ -59,24 +51,28 @@ export default function StaffLoginPage() {
                     }
                     return (
                         <StaffLoginContext.Provider value={store}>
-                            <AuthPageContainer hero={heroContent}>
-                                <AuthCardHeader
-                                    title={t("staffLogin.title", { ns: authNamespace })}
-                                    description={t("staffLogin.description", { ns: authNamespace })}
-                                />
+                            <AuthPageContainer>
+                                <AuthPageHero />
+                                <AuthMainContainer>
+                                    <AuthFormContainer>
+                                        <AuthFormHeader
+                                            icon={Hospital}
+                                            title={t("staffLogin.title", { ns: authNamespace })}
+                                            subtitle={t("staffLogin.description", { ns: authNamespace })}
+                                        />
 
-                                <LoginForm
-                                    store={store}
-                                    identifierLabel={t("commonLogin.staffIdentifier.label", { ns: authNamespace })}
-                                    identifierPlaceholder={t("commonLogin.staffIdentifier.placeholder", { ns: authNamespace })}
-                                    rememberMeLabel={t("actions.rememberMe", { ns: authNamespace })}
-                                    rememberMeTooltip={t("commonLogin.tooltip.rememberMe", { ns: authNamespace })}
-                                    forgotPasswordLabel={t("actions.forgotPassword", { ns: authNamespace })}
-                                    loginLabel={t("actions.login", { ns: authNamespace })}
-                                    loginInProgressLabel={t("actions.loginInProgress", { ns: authNamespace })}
-                                />
-
-
+                                        <LoginForm
+                                            store={store}
+                                            identifierLabel={t("commonLogin.staffIdentifier.label", { ns: authNamespace })}
+                                            identifierPlaceholder={t("commonLogin.staffIdentifier.placeholder", { ns: authNamespace })}
+                                            rememberMeLabel={t("actions.rememberMe", { ns: authNamespace })}
+                                            rememberMeTooltip={t("commonLogin.tooltip.rememberMe", { ns: authNamespace })}
+                                            forgotPasswordLabel={t("actions.forgotPassword", { ns: authNamespace })}
+                                            loginLabel={t("actions.login", { ns: authNamespace })}
+                                            loginInProgressLabel={t("actions.loginInProgress", { ns: authNamespace })}
+                                        />
+                                    </AuthFormContainer>
+                                </AuthMainContainer>
                             </AuthPageContainer>
                         </StaffLoginContext.Provider>
                     );
