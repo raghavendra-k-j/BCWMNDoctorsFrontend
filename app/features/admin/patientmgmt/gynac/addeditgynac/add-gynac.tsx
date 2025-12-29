@@ -13,11 +13,8 @@ import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 import { AddEditHeader } from "../header";
 
 import {
-  VisitDetailsView,
-  ObstetricHistoryView,
-  PresentingComplaintsView,
+  HOPiFormView,
   PhysicalExaminationsView,
-  ClinicalAssessmentView,
   InvestigationsView,
   FollowUpView
 } from "./form";
@@ -114,10 +111,7 @@ function PageInner({ onBack }: AncAddPageProps) {
               isLoading={store.submitState.isLoading}
               hopiContent={
                 <>
-                  <div><VisitDetailsView /></div>
-                  <div><ObstetricHistoryView /></div>
-                  <div><PresentingComplaintsView /></div>
-                  <div><ClinicalAssessmentView /></div>
+                  <HOPiFormView />
                 </>
               }
               examinationContent={

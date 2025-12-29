@@ -231,7 +231,7 @@ export function AddEditHeader({
       <div>
         <SquareTab defaultValue="hopi" className="w-full">
           <SquareTabList className="px-6 pt-4 bg-white">
-            <SquareTabTrigger value="hopi">HOPi</SquareTabTrigger>
+            <SquareTabTrigger value="hopi">HOPI</SquareTabTrigger>
             <SquareTabTrigger value="medical-history">Medical History</SquareTabTrigger>
             <SquareTabTrigger value="examination">Examination</SquareTabTrigger>
             <SquareTabTrigger value="management">Management</SquareTabTrigger>

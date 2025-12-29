@@ -15,11 +15,8 @@ import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-di
 import { AddEditHeader } from "../header";
 
 import {
-  VisitDetailsView,
-  ObstetricHistoryView,
-  PresentingComplaintsView,
+  HOPiFormView,
   PhysicalExaminationsView,
-  ClinicalAssessmentView,
   InvestigationsView,
   FollowUpView
 } from "./form";
@@ -125,10 +122,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               isLoading={store.submitState.isLoading}
               hopiContent={
                 <>
-                  <div><VisitDetailsView /></div>
-                  <div><ObstetricHistoryView /></div>
-                  <div><PresentingComplaintsView /></div>
-                  <div><ClinicalAssessmentView /></div>
+                  <HOPiFormView />
                 </>
               }
               examinationContent={

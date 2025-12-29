@@ -32,18 +32,36 @@ export class AncAddStore {
   visitType = new InputValue<string>("");
   visitNumber = new InputValue<string>("");
   visitDate = new InputValue<Date | null>(new Date());
+  visitTime = new InputValue<string>("");
   seenBy = new InputValue<string>("");
 
   // Obstetric History
   lmp = new InputValue<Date | null>(null);
   para = new InputValue<string>("");
   contraception = new InputValue<string>("");
+  papSmearDone = new InputValue<string>("");
+  lastPapSmearDate = new InputValue<Date | null>(null);
+  papSmearResult = new InputValue<string>("");
+  hpvTestDone = new InputValue<string>("");
+  lastHpvTestDate = new InputValue<Date | null>(null);
+  hpvResult = new InputValue<string>("");
   previousSmear = new InputValue<string>("");
   menstrualCycles = new InputValue<string>("");
+  
+  // Menstrual Pattern
+  menstrualPattern = new InputValue<string>("");
+  menarcheAge = new InputValue<string>("");
+  flow = new InputValue<string>("");
+  cycleLength = new InputValue<string>("");
+  bleedingDuration = new InputValue<string>("");
+  painWithPeriods = new InputValue<string>("");
+  interMenstrualBleeding = new InputValue<string>("");
 
   // Presenting Complaints Additional
   micturition = new InputValue<string>("");
+  micturitionComments = new InputValue<string>("");
   bowels = new InputValue<string>("");
+  bowelsComments = new InputValue<string>("");
   complaints = new InputValue<string>("");
 
   // Physical Examinations
