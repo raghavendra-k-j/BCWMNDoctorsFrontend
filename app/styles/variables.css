@@ -73,20 +73,21 @@
   --color-astral-1000: #0f1c24;
 
 
-  /* Primary Colors - Currently using Astral */
-  --color-primary-50: var(--color-astral-50);
-  --color-primary-100: var(--color-astral-100);
-  --color-primary-200: var(--color-astral-200);
-  --color-primary-300: var(--color-astral-300);
-  --color-primary-400: var(--color-astral-400);
-  --color-primary-500: var(--color-astral-500);
-  --color-primary-600: var(--color-astral-600);
-  --color-primary-700: var(--color-astral-700);
-  --color-primary-800: var(--color-astral-800);
-  --color-primary-900: var(--color-astral-900);
-  --color-primary-950: var(--color-astral-950);
-  --color-primary-1000: var(--color-astral-1000);
-  --color-primary: var(--color-astral-600);
+  /* Primary Colors - Tailwind Sky */
+  --color-primary-50: var(--color-sky-50);
+  --color-primary-100: var(--color-sky-100);
+  --color-primary-200: var(--color-sky-200);
+  --color-primary-300: var(--color-sky-300);
+  --color-primary-400: var(--color-sky-400);
+  --color-primary-500: var(--color-sky-500);
+  --color-primary-600: var(--color-sky-600);
+  --color-primary-700: var(--color-sky-700);
+  --color-primary-800: var(--color-sky-800);
+  --color-primary-900: var(--color-sky-900);
+  --color-primary-950: var(--color-sky-950);
+  --color-primary-1000: #051526;
+  --color-primary: var(--color-sky-600);
+
 
  
 
@@ -223,10 +224,11 @@
   --scrollbar-thumb-hover-bg: linear-gradient(135deg, #d1d5db, #9ca3af);
   --scrollbar-thumb-color: #e5e7eb;
 
-
   /* Define extra small shadow */
   --shadow-xs-m: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
 }
+
+
 
 
 /* Component Specific Tokens */

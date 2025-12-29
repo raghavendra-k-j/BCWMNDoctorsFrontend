@@ -14,9 +14,12 @@
         "doctors": "Doctors",
         "roles": "Roles",
         "administration-section-title": "Administration",
+        "settings-section-title": "Settings",
         "facility-settings": "Facility Settings",
         "facility-unavailability": "Facility Unavailability",
-        "app-config": "Application Configuration"
+        "app-config": "Application Configuration",
+        "collapse": "Collapse",
+        "expand": "Expand"
     },
     "rolefilter": {
         "header": "Select Role",

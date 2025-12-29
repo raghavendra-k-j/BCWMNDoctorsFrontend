@@ -17,16 +17,29 @@ export const adminPatientRoutes = [
         route("overview", "./features/admin/patientmgmt/overview/page.tsx", { id: "patient-overview" }),
         route("profile", "./features/admin/patientmgmt/profile/page.tsx", { id: "patient-profile" }),
         route("obstetric-history", "./features/admin/patientmgmt/obstetrichistory/page.tsx", { id: "patient-obstetric-history" }),
-        route("medical-history", "./features/admin/patientmgmt/medical-history/page.tsx", { id: "patient-medical-history" }),
         route("current-pregnancy", "./features/admin/patientmgmt/currentpregnancy/page.tsx", { id: "patient-current-pregnancy" }),
-route("consultation-form", "./features/admin/patientmgmt/consultationform/page.tsx", { 
-  id: "admin-patient-consultation-form" 
-}),
-route("consultation-form/add", "./features/admin/patientmgmt/consultationform/page.tsx", { 
-  id: "admin-patient-consultation-form-add" 
-}),
-route("consultation-form/edit/:consultationId", "./features/admin/patientmgmt/consultationform/page.tsx", { 
-  id: "admin-patient-consultation-form-edit" 
-}),
+        
+        // Medical History Module
+        route("medical-history", "./features/admin/patientmgmt/med-history/layout.tsx", { id: "patient-med-history-layout" }, [
+            index("./features/admin/patientmgmt/med-history/redirect.tsx", { id: "patient-med-history-index" }),
+            route("overview", "./features/admin/patientmgmt/med-history/overview/view.tsx", { id: "patient-med-history-overview" }),
+            route("past-history", "./features/admin/patientmgmt/med-history/past-history/view.tsx", { id: "patient-med-history-past" }),
+            route("surgical-history", "./features/admin/patientmgmt/med-history/surgical-history/view.tsx", { id: "patient-med-history-surgical" }),
+            route("family-history", "./features/admin/patientmgmt/med-history/family-history/view.tsx", { id: "patient-med-history-family" }),
+            route("personal-history", "./features/admin/patientmgmt/med-history/personal-history/view.tsx", { id: "patient-med-history-personal" }),
+            route("current-medications", "./features/admin/patientmgmt/med-history/current-medications/view.tsx", { id: "patient-med-history-medications" }),
+            route("drug-allergies", "./features/admin/patientmgmt/med-history/drug-allergies/view.tsx", { id: "patient-med-history-allergies" }),
+        ]),
+
+        // Consultation Form
+        route("consultation-form", "./features/admin/patientmgmt/consultationform/page.tsx", { 
+            id: "admin-patient-consultation-form" 
+        }),
+        route("consultation-form/add", "./features/admin/patientmgmt/consultationform/page.tsx", { 
+            id: "admin-patient-consultation-form-add" 
+        }),
+        route("consultation-form/edit/:consultationId", "./features/admin/patientmgmt/consultationform/page.tsx", { 
+            id: "admin-patient-consultation-form-edit" 
+        }),
     ]),
 ];

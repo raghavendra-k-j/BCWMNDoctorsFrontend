@@ -47,5 +47,13 @@
         "description": "Please try again later.",
         "actionRetry": "Try Again",
         "actionDismiss": "Dismiss"
+    },
+    "profile": {
+        "aria": {
+            "menu": "User profile menu"
+        },
+        "actions": {
+            "logout": "Logout"
+        }
     }
 }
