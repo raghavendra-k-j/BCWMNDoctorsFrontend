@@ -6,7 +6,7 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 
 import { AncAddStore } from "./store";
-import { AncAddContext, useAncAddStore } from "./context";
+import { AncAddContext, usegyaneStore } from "./context";
 import { useSessionStore } from "@/features/session/context";
 
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
@@ -40,7 +40,7 @@ export default function AncAddPage({ onBack }: AncAddPageProps) {
 }
 
 function PageInner({ onBack }: AncAddPageProps) {
-  const store = useAncAddStore();
+  const store = usegyaneStore();
   const navigate = useNavigate(); // ✅ Call useNavigate here at component level
   const { patientId } = useParams();
   const [showBackModal, setShowBackModal] = useState(false);

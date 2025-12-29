@@ -6,8 +6,8 @@ import {
   action,
   reaction
 } from "mobx";
-import { InputValue } from "@/ui/utils/input-value";
-import { validateInputValues } from "@/ui/utils/input-value-utils";
+import { FieldsController } from "@/ui/forms/fields-controller";
+import type { FieldState } from "@/ui/forms/field-state";
 import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
 import { toast } from "sonner";
@@ -15,95 +15,97 @@ import type { VisitItem } from "../store";
 import { VisitStorage } from "../store";
 
 import {
-  validateVisitType,
   validateSeenBy,
   validateWeight,
   validateBpSystolic,
   validateBpDiastolic,
   validatePulse,
- 
- validateVisitAfterDate,
-
+  validateVisitAfterDate,
 } from "@/domain/validation/anc-validations";
 import type { SessionStore } from "@/features/session/store";
 
 export class AncAddStore {
+  form = new FieldsController();
+  sessionStore: SessionStore;
+  
   // Visit Details
-  visitType = new InputValue<string>("");
-  visitNumber = new InputValue<string>("");
-  visitDate = new InputValue<Date | null>(new Date());
-  visitTime = new InputValue<string>("");
-  seenBy = new InputValue<string>("");
+  visitType!: FieldState<string>;
+  visitNumber!: FieldState<string>;
+  visitDate!: FieldState<Date | null>;
+  visitTime!: FieldState<string>;
+  seenBy!: FieldState<string>;
 
   // Obstetric History
-  lmp = new InputValue<Date | null>(null);
-  para = new InputValue<string>("");
-  contraception = new InputValue<string>("");
-  papSmearDone = new InputValue<string>("");
-  lastPapSmearDate = new InputValue<Date | null>(null);
-  papSmearResult = new InputValue<string>("");
-  hpvTestDone = new InputValue<string>("");
-  lastHpvTestDate = new InputValue<Date | null>(null);
-  hpvResult = new InputValue<string>("");
-  previousSmear = new InputValue<string>("");
-  menstrualCycles = new InputValue<string>("");
+  lmp!: FieldState<Date | null>;
+  para!: FieldState<string>;
+  contraception!: FieldState<string | null>;
+  papSmearDone!: FieldState<string | null>;
+  lastPapSmearDate!: FieldState<Date | null>;
+  papSmearResult!: FieldState<string | null>;
+  hpvTestDone!: FieldState<string | null>;
+  lastHpvTestDate!: FieldState<Date | null>;
+  hpvResult!: FieldState<string | null>;
+  previousSmear!: FieldState<string>;
+  menstrualCycles!: FieldState<string>;
   
   // Menstrual Pattern
-  menstrualPattern = new InputValue<string>("");
-  menarcheAge = new InputValue<string>("");
-  flow = new InputValue<string>("");
-  cycleLength = new InputValue<string>("");
-  bleedingDuration = new InputValue<string>("");
-  painWithPeriods = new InputValue<string>("");
-  interMenstrualBleeding = new InputValue<string>("");
+  menstrualPattern!: FieldState<string | null>;
+  menarcheAge!: FieldState<string>;
+  flow!: FieldState<string | null>;
+  cycleLength!: FieldState<string>;
+  bleedingDuration!: FieldState<string>;
+  painWithPeriods!: FieldState<string | null>;
+  interMenstrualBleeding!: FieldState<string>;
 
   // Presenting Complaints Additional
-  micturition = new InputValue<string>("");
-  micturitionComments = new InputValue<string>("");
-  bowels = new InputValue<string>("");
-  bowelsComments = new InputValue<string>("");
-  complaints = new InputValue<string>("");
+  micturition!: FieldState<string | null>;
+  micturitionComments!: FieldState<string>;
+  bowels!: FieldState<string | null>;
+  bowelsComments!: FieldState<string>;
+  complaints!: FieldState<string>;
 
   // Physical Examinations
-  height = new InputValue<string>("");
-  weight = new InputValue<string>("");
-  bmi = new InputValue<string>("");
-  pallor = new InputValue<string>("");
-  goiter = new InputValue<string>("");
-  pulse = new InputValue<string>("");
-  bpSystolic = new InputValue<string>("");
-  bpDiastolic = new InputValue<string>("");
-  cvs = new InputValue<string>("");
-  breasts = new InputValue<string>("");
-  rs = new InputValue<string>("");
-  pa = new InputValue<string>("");
+  height!: FieldState<string>;
+  weight!: FieldState<string>;
+  bmi!: FieldState<string>;
+  pallor!: FieldState<string>;
+  goiter!: FieldState<string>;
+  pulse!: FieldState<string>;
+  bpSystolic!: FieldState<string>;
+  bpDiastolic!: FieldState<string>;
+  cvs!: FieldState<string>;
+  breasts!: FieldState<string>;
+  rs!: FieldState<string>;
+  pa!: FieldState<string>;
 
   // VE
-  veVV = new InputValue<string>("");
-  cervix = new InputValue<string>("");
-  uterus = new InputValue<string>("");
-  adnexa = new InputValue<string>("");
+  veVV!: FieldState<string>;
+  cervix!: FieldState<string>;
+  uterus!: FieldState<string>;
+  adnexa!: FieldState<string>;
 
   // Clinical Assessment
-  impression = new InputValue<string>("");
-  risks = new InputValue<string>("");
-  doctorNotes = new InputValue<string>("");
+  impression!: FieldState<string>;
+  risks!: FieldState<string>;
+  doctorNotes!: FieldState<string>;
 
   // Investigations
-  labTest = new InputValue<string>("");
-  scans = new InputValue<string>("");
-  prescriptions = new InputValue<string>("");
-  followUpDate = new InputValue<Date | null>(null);
-  amountToCollect = new InputValue<string>("");
+  labTest!: FieldState<string>;
+  scans!: FieldState<string>;
+  prescriptions!: FieldState<string>;
+  followUpDate!: FieldState<Date | null>;
+  amountToCollect!: FieldState<string>;
 
   // Follow-up & Billing
-  nextVisitDate = new InputValue<Date | null>(null);
+  nextVisitDate!: FieldState<Date | null>;
+  followUpOption!: FieldState<string>;
+  numberOfDays!: FieldState<string>;
+  instructionsForNextVisit!: FieldState<string>;
 
   // State Management
   submitState: DataState<void> = DataState.init();
   initDataLoadState: DataState<void> = DataState.init();
   editData: VisitItem | null = null;
-  sessionStore: SessionStore;
 
   // Unsaved Changes Tracking
   private initialFormState: Record<string, any> = {};
@@ -123,6 +125,7 @@ export class AncAddStore {
     this.initFormSchema();
     this.setupChangeTracking();
     this.setupBmiCalculation();
+    this.setupFollowUpDateCalculation();
   }
 
   private setupChangeTracking() {
@@ -242,17 +245,132 @@ export class AncAddStore {
     );
   }
 
-  initFormSchema() {
-    this.visitDate.validator = (value) => null;
-    this.seenBy.validator = validateSeenBy;
-    this.weight.validator = validateWeight;
-    this.bpSystolic.validator = validateBpSystolic;
-    this.bpDiastolic.validator = validateBpDiastolic;
-    this.pulse.validator = validatePulse;
-    //  this.followUpDate.validator = validateNextVisitDate; 
-    this.followUpDate.validator = (value) =>
-  validateVisitAfterDate(value, this.visitDate.value, "Follow Up Date");
+  private setupFollowUpDateCalculation() {
+    reaction(
+      () => ({
+        followUpOption: this.followUpOption.value,
+        numberOfDays: this.numberOfDays.value,
+        visitDate: this.visitDate.value
+      }),
+      ({ followUpOption, numberOfDays, visitDate }) => {
+        // Only calculate if option is "days" or "weeks"
+        if (followUpOption === "days" || followUpOption === "weeks") {
+          // If no visit date, cannot calculate
+          if (!visitDate) {
+            this.followUpDate.value = null;
+            return;
+          }
 
+          // If no number of days entered, clear the date
+          if (!numberOfDays || numberOfDays.trim() === "") {
+            this.followUpDate.value = null;
+            return;
+          }
+
+          // Calculate the follow-up date
+          const date = new Date(visitDate);
+          const daysOrWeeks = parseInt(numberOfDays) || 0;
+
+          if (followUpOption === "days") {
+            date.setDate(date.getDate() + daysOrWeeks);
+          } else if (followUpOption === "weeks") {
+            date.setDate(date.getDate() + daysOrWeeks * 7);
+          }
+
+          this.followUpDate.value = date;
+        }
+        // For "none" or "specificDate", don't modify followUpDate here
+        // "none" is handled by button click handler
+        // "specificDate" is handled by DateFormField
+      }
+    );
+  }
+
+  initFormSchema() {
+    // Visit Details
+    this.visitType = this.form.field<string>("visitType", "");
+    this.visitNumber = this.form.field<string>("visitNumber", "");
+    this.visitDate = this.form.field<Date | null>("visitDate", new Date());
+    this.visitTime = this.form.field<string>("visitTime", "");
+    this.seenBy = this.form.field<string>("seenBy", "", { validator: validateSeenBy });
+
+    // Obstetric History
+    this.lmp = this.form.field<Date | null>("lmp", null);
+    this.para = this.form.field<string>("para", "");
+    this.contraception = this.form.field<string | null>("contraception", null);
+    this.papSmearDone = this.form.field<string | null>("papSmearDone", null);
+    this.lastPapSmearDate = this.form.field<Date | null>("lastPapSmearDate", null);
+    this.papSmearResult = this.form.field<string | null>("papSmearResult", null);
+    this.hpvTestDone = this.form.field<string | null>("hpvTestDone", null);
+    this.lastHpvTestDate = this.form.field<Date | null>("lastHpvTestDate", null);
+    this.hpvResult = this.form.field<string | null>("hpvResult", null);
+    this.previousSmear = this.form.field<string>("previousSmear", "");
+    this.menstrualCycles = this.form.field<string>("menstrualCycles", "");
+
+    // Menstrual Pattern
+    this.menstrualPattern = this.form.field<string | null>("menstrualPattern", null);
+    this.menarcheAge = this.form.field<string>("menarcheAge", "");
+    this.flow = this.form.field<string | null>("flow", null);
+    this.cycleLength = this.form.field<string>("cycleLength", "");
+    this.bleedingDuration = this.form.field<string>("bleedingDuration", "");
+    this.painWithPeriods = this.form.field<string | null>("painWithPeriods", null);
+    this.interMenstrualBleeding = this.form.field<string>("interMenstrualBleeding", "");
+
+    // Presenting Complaints Additional
+    this.micturition = this.form.field<string | null>("micturition", null);
+    this.micturitionComments = this.form.field<string>("micturitionComments", "");
+    this.bowels = this.form.field<string | null>("bowels", null);
+    this.bowelsComments = this.form.field<string>("bowelsComments", "");
+    this.complaints = this.form.field<string>("complaints", "");
+
+    // Physical Examinations
+    this.height = this.form.field<string>("height", "");
+    this.weight = this.form.field<string>("weight", "");
+    this.bmi = this.form.field<string>("bmi", "");
+    this.pallor = this.form.field<string>("pallor", "");
+    this.goiter = this.form.field<string>("goiter", "");
+    this.pulse = this.form.field<string>("pulse", "");
+    this.bpSystolic = this.form.field<string>("bpSystolic", "");
+    this.bpDiastolic = this.form.field<string>("bpDiastolic", "");
+    this.cvs = this.form.field<string>("cvs", "");
+    this.breasts = this.form.field<string>("breasts", "");
+    this.rs = this.form.field<string>("rs", "");
+    this.pa = this.form.field<string>("pa", "");
+
+    // VE
+    this.veVV = this.form.field<string>("veVV", "");
+    this.cervix = this.form.field<string>("cervix", "");
+    this.uterus = this.form.field<string>("uterus", "");
+    this.adnexa = this.form.field<string>("adnexa", "");
+
+    // Clinical Assessment
+    this.impression = this.form.field<string>("impression", "");
+    this.risks = this.form.field<string>("risks", "");
+    this.doctorNotes = this.form.field<string>("doctorNotes", "");
+
+    // Investigations
+    this.labTest = this.form.field<string>("labTest", "");
+    this.scans = this.form.field<string>("scans", "");
+    this.prescriptions = this.form.field<string>("prescriptions", "");
+ this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
+      validator: (value) => {
+        // Only validate when:
+        // 1. followUpOption is "specificDate" (user manually selecting a date)
+        // 2. AND there's actually a value to validate
+        // 3. AND visitDate exists
+        if (this.followUpOption.value !== "specificDate" || !value || !this.visitDate.value) {
+          return null;
+        }
+        return validateVisitAfterDate(value, this.visitDate.value, "Follow Up Date");
+      }
+    });
+    this.amountToCollect = this.form.field<string>("amountToCollect", "");
+
+    // Follow-up & Billing
+    this.nextVisitDate = this.form.field<Date | null>("nextVisitDate", null);
+    this.followUpOption = this.form.field<string>("followUpOption", "none");
+    this.numberOfDays = this.form.field<string>("numberOfDays", "");
+    this.instructionsForNextVisit = this.form.field<string>("instructionsForNextVisit", "");
   }
 
   get isEdit() {
@@ -402,29 +520,20 @@ this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : 
       this.followUpDate.value = null;
 this.followUpDate.error = undefined;
 
+      this.followUpOption.value = "none";
+      this.followUpOption.error = undefined;
+      this.numberOfDays.value = "";
+      this.numberOfDays.error = undefined;
+      this.instructionsForNextVisit.value = "";
+      this.instructionsForNextVisit.error = undefined;
+
 
       this.saveInitialFormState();
     });
   }
 
   validateForm(): boolean {
-    const fields = [
-      this.visitType,
-      this.seenBy,
-      this.weight,
-      this.bpSystolic,
-      this.bpDiastolic,
-      this.pulse,
-      this.complaints,
-      this.risks,
-      this.doctorNotes,
-      this.scans,
-      this.prescriptions,
-      this.nextVisitDate,
-      this.amountToCollect
-    ];
-
-    const isValid = validateInputValues(fields);
+    const isValid = this.form.validateForm();
     if (!isValid) {
       toast.error("Please fix the errors in the form");
       return false;
@@ -489,6 +598,9 @@ this.followUpDate.error = undefined;
         follow_up_date: this.followUpDate.value
   ? this.followUpDate.value.toISOString().split('T')[0]
   : undefined,
+        follow_up_option: this.followUpOption.value || "none",
+        number_of_days: this.numberOfDays.value || undefined,
+        instructions_for_next_visit: this.instructionsForNextVisit.value || undefined,
 
       };
 

@@ -1,4 +1,5 @@
-import { useAncAddStore } from "./context";
+import React from "react";
+import { usegyaneStore } from "./context";
 import {
   FormCard,
   FormCardSection,
@@ -7,21 +8,21 @@ import {
   FormSectionContent,
   FormSectionSeparator
 } from "@/features/shared/components/card/form-card";
-import { TextField } from "@/ui/components/text-field";
-import { TextAreaField } from "@/ui/components/textarea-field/textarea-field";
-import { SelectField } from "@/ui/components/select-field";
-import { DateField } from "@/ui/components/date-field";
-import { RadioGroup, RadioGroupItem } from "@/ui/components/radio/radio-group";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
+import { SelectFormField } from "@/ui/components/select-field/select-form-field";
+import { DateFormField } from "@/ui/components/date-field/date-form-field";
+import { RadioGroup } from "@/ui/components/radio/radio-group";
 import { RadioField } from "@/ui/components/radio-field";
 import { Observer } from "mobx-react-lite";
 
-// Dropdown options
-const yesNoOptions = [
+// Dropdown options - as objects for label lookup
+const yesNoOptionsMap = [
   { value: "yes", label: "Yes" },
   { value: "no", label: "No" }
 ];
 
-const contraceptionOptions = [
+const contraceptionOptionsMap = [
   { value: "none", label: "None" },
   { value: "pill", label: "Oral Contraceptive Pill" },
   { value: "iud", label: "IUD" },
@@ -30,27 +31,27 @@ const contraceptionOptions = [
   { value: "other", label: "Other" }
 ];
 
-const menstrualPatternOptions = [
+const menstrualPatternOptionsMap = [
   { value: "regular", label: "Regular" },
   { value: "irregular", label: "Irregular" },
   { value: "amenorrhea", label: "Amenorrhea" }
 ];
 
-const flowOptions = [
+const flowOptionsMap = [
   { value: "light", label: "Light" },
   { value: "moderate", label: "Moderate" },
   { value: "heavy", label: "Heavy" },
   { value: "variable", label: "Variable" }
 ];
 
-const painOptions = [
+const painOptionsMap = [
   { value: "none", label: "None" },
   { value: "mild", label: "Mild" },
   { value: "moderate", label: "Moderate" },
   { value: "severe", label: "Severe" }
 ];
 
-const micturitionOptions = [
+const micturitionOptionsMap = [
   { value: "normal", label: "Normal" },
   { value: "frequency", label: "Frequency" },
   { value: "urgency", label: "Urgency" },
@@ -58,29 +59,45 @@ const micturitionOptions = [
   { value: "incontinence", label: "Incontinence" }
 ];
 
-const bowelsOptions = [
+const bowelsOptionsMap = [
   { value: "normal", label: "Normal" },
   { value: "constipation", label: "Constipation" },
   { value: "diarrhea", label: "Diarrhea" },
   { value: "irregular", label: "Irregular" }
 ];
 
-const papSmearResultOptions = [
+const papSmearResultOptionsMap = [
   { value: "normal", label: "Normal" },
   { value: "abnormal", label: "Abnormal" },
   { value: "inadequate", label: "Inadequate" },
   { value: "pending", label: "Pending" }
 ];
 
-const hpvResultOptions = [
+const hpvResultOptionsMap = [
   { value: "negative", label: "Negative" },
   { value: "positive", label: "Positive" },
   { value: "pending", label: "Pending" }
 ];
 
+// Helper function to get label from value
+const getLabel = (value: string, optionsMap: Array<{value: string; label: string}>) => {
+  return optionsMap.find(opt => opt.value === value)?.label || value;
+};
+
+// Extract values for SelectFormField options
+const yesNoOptions = yesNoOptionsMap.map(opt => opt.value);
+const contraceptionOptions = contraceptionOptionsMap.map(opt => opt.value);
+const menstrualPatternOptions = menstrualPatternOptionsMap.map(opt => opt.value);
+const flowOptions = flowOptionsMap.map(opt => opt.value);
+const painOptions = painOptionsMap.map(opt => opt.value);
+const micturitionOptions = micturitionOptionsMap.map(opt => opt.value);
+const bowelsOptions = bowelsOptionsMap.map(opt => opt.value);
+const papSmearResultOptions = papSmearResultOptionsMap.map(opt => opt.value);
+const hpvResultOptions = hpvResultOptionsMap.map(opt => opt.value);
+
 // Combined HOPi Form - All sections in one FormCard
 export function HOPiFormView() {
-  const store = useAncAddStore();
+  const store = usegyaneStore();
 
   return (
     <FormCard>
@@ -88,7 +105,7 @@ export function HOPiFormView() {
       <FormCardSection>
         <FormSectionContent className="p-6">
           <div className="grid grid-cols-12 gap-6">
-            <TextField
+            <TextFormField
               id="input-visit-number"
               label="VISIT NUMBER"
               required
@@ -97,7 +114,7 @@ export function HOPiFormView() {
               placeholder="Enter visit number"
             />
 
-            <DateField
+            <DateFormField
               id="input-visit-date"
               label="VISIT DATE"
               required
@@ -105,7 +122,7 @@ export function HOPiFormView() {
               field={store.visitDate}
             />
 
-            <TextField
+            <TextFormField
               id="input-visit-time"
               label="VISIT TIME"
               type="time"
@@ -114,7 +131,7 @@ export function HOPiFormView() {
               placeholder="HH:MM"
             />
 
-            <TextField
+            <TextFormField
               id="input-seen-by"
               placeholder="Enter provider name"
               className="col-span-12 md:col-span-3"
@@ -132,7 +149,8 @@ export function HOPiFormView() {
       <FormCardSection>
         <FormSectionContent className="p-6">
           <div className="grid grid-cols-12 gap-6">
-            <TextAreaField
+            <TextareaFormField
+              id="input-complaints"
               className="col-span-12"
               label="PRESENT COMPLAINT"
               field={store.complaints}
@@ -148,26 +166,27 @@ export function HOPiFormView() {
       <FormCardSection>
         <FormSectionContent className="p-6">
           <div className="grid grid-cols-12 gap-6">
-            <DateField
+            <DateFormField
+              id="input-lmp"
               className="col-span-12 md:col-span-4"
               label="LMP"
               field={store.lmp}
             />
-            <TextField
+            <TextFormField
+              id="input-para"
               className="col-span-12 md:col-span-4"
               label="PARA"
               field={store.para}
               placeholder="e.g. 2"
             />
-            <SelectField
+            <SelectFormField
+              id="input-contraception"
               className="col-span-12 md:col-span-4"
               label="CONTRACEPTION"
               field={store.contraception}
               options={contraceptionOptions}
-              optionValueGetter={(opt) => opt.value}
-              optionLabelGetter={(opt) => opt.label}
-              valueGetter={(val) => val || ""}
-              valueSetter={(val) => val || ""}
+              optionValue={(value) => value}
+              optionLabel={(value) => getLabel(value, contraceptionOptionsMap)}
               placeholder="Select..."
             />
           </div>
@@ -187,33 +206,31 @@ export function HOPiFormView() {
             <Observer>
               {() => (
                 <div className="grid grid-cols-12 gap-6">
-                  <SelectField
+                  <SelectFormField
+                    id="input-pap-smear-done"
                     className="col-span-12 md:col-span-4"
                     label="PAP SMEAR DONE"
                     field={store.papSmearDone}
                     options={yesNoOptions}
-                    optionValueGetter={(opt) => opt.value}
-                    optionLabelGetter={(opt) => opt.label}
-                    valueGetter={(val) => val || ""}
-                    valueSetter={(val) => val || ""}
+                    optionValue={(value) => value}
+                    optionLabel={(value) => getLabel(value, yesNoOptionsMap)}
                     placeholder="Select..."
                   />
                   {store.papSmearDone.value === "yes" && (
                     <>
-                      <DateField
+                      <DateFormField
                         className="col-span-12 md:col-span-4"
                         label="LAST PAP SMEAR DATE"
                         field={store.lastPapSmearDate}
                       />
-                      <SelectField
+                      <SelectFormField
+                        id="input-pap-smear-result"
                         className="col-span-12 md:col-span-4"
                         label="PAP SMEAR RESULT"
                         field={store.papSmearResult}
                         options={papSmearResultOptions}
-                        optionValueGetter={(opt) => opt.value}
-                        optionLabelGetter={(opt) => opt.label}
-                        valueGetter={(val) => val || ""}
-                        valueSetter={(val) => val || ""}
+                        optionValue={(value) => value}
+                        optionLabel={(value) => getLabel(value, papSmearResultOptionsMap)}
                         placeholder="Select result..."
                       />
                     </>
@@ -226,33 +243,31 @@ export function HOPiFormView() {
             <Observer>
               {() => (
                 <div className="grid grid-cols-12 gap-6">
-                  <SelectField
+                  <SelectFormField
+                    id="input-hpv-test-done"
                     className="col-span-12 md:col-span-4"
                     label="HPV TEST DONE"
                     field={store.hpvTestDone}
                     options={yesNoOptions}
-                    optionValueGetter={(opt) => opt.value}
-                    optionLabelGetter={(opt) => opt.label}
-                    valueGetter={(val) => val || ""}
-                    valueSetter={(val) => val || ""}
+                    optionValue={(value) => value}
+                    optionLabel={(value) => getLabel(value, yesNoOptionsMap)}
                     placeholder="Select..."
                   />
                   {store.hpvTestDone.value === "yes" && (
                     <>
-                      <DateField
+                      <DateFormField
                         className="col-span-12 md:col-span-4"
                         label="LAST HPV TEST DATE"
                         field={store.lastHpvTestDate}
                       />
-                      <SelectField
+                      <SelectFormField
+                        id="input-hpv-result"
                         className="col-span-12 md:col-span-4"
                         label="HPV RESULT"
                         field={store.hpvResult}
                         options={hpvResultOptions}
-                        optionValueGetter={(opt) => opt.value}
-                        optionLabelGetter={(opt) => opt.label}
-                        valueGetter={(val) => val || ""}
-                        valueSetter={(val) => val || ""}
+                        optionValue={(value) => value}
+                        optionLabel={(value) => getLabel(value, hpvResultOptionsMap)}
                         placeholder="Select result..."
                       />
                     </>
@@ -270,59 +285,58 @@ export function HOPiFormView() {
       <FormCardSection>
         <FormSectionContent className="p-6">
           <div className="grid grid-cols-12 gap-6">
-            <SelectField
+            <SelectFormField
+              id="input-menstrual-pattern"
               className="col-span-12 md:col-span-4"
               label="MENSTRUAL PATTERN"
               field={store.menstrualPattern}
               options={menstrualPatternOptions}
-              optionValueGetter={(opt) => opt.value}
-              optionLabelGetter={(opt) => opt.label}
-              valueGetter={(val) => val || ""}
-              // valueGetter={(val) => val ?? null}
-              valueSetter={(val) => val || ""}
+              optionValue={(value) => value}
+              optionLabel={(value) => getLabel(value, menstrualPatternOptionsMap)}
               placeholder="MENSTRUAL PATTERN..."
             />
-            <TextField
+            <TextFormField
+              id="input-menarche-age"
               className="col-span-12 md:col-span-4"
               label="MENARCHE (AGE)"
               type="number"
               field={store.menarcheAge}
               placeholder="e.g. 13"
             />
-            <SelectField
+            <SelectFormField
+              id="input-flow"
               className="col-span-12 md:col-span-4"
               label="FLOW"
               field={store.flow}
               options={flowOptions}
-              optionValueGetter={(opt) => opt.value}
-              optionLabelGetter={(opt) => opt.label}
-              valueGetter={(val) => val || ""}
-              valueSetter={(val) => val || ""}
+              optionValue={(value) => value}
+              optionLabel={(value) => getLabel(value, flowOptionsMap)}
               placeholder="Select..."
             />
-            <TextField
+            <TextFormField
+              id="input-cycle-length"
               className="col-span-12 md:col-span-4"
               label="CYCLE LENGTH (DAYS)"
               type="number"
               field={store.cycleLength}
               placeholder="Days between cycles"
             />
-            <TextField
+            <TextFormField
+              id="input-bleeding-duration"
               className="col-span-12 md:col-span-4"
               label="BLEEDING DURATION (DAYS)"
               type="number"
               field={store.bleedingDuration}
               placeholder="Days of bleeding"
             />
-            <SelectField
+            <SelectFormField
+              id="input-pain-with-periods"
               className="col-span-12 md:col-span-4"
               label="PAIN WITH PERIODS"
               field={store.painWithPeriods}
               options={painOptions}
-              optionValueGetter={(opt) => opt.value}
-              optionLabelGetter={(opt) => opt.label}
-              valueGetter={(val) => val || ""}
-              valueSetter={(val) => val || ""}
+              optionValue={(value) => value}
+              optionLabel={(value) => getLabel(value, painOptionsMap)}
               placeholder="Select..."
             />
           </div>
@@ -360,35 +374,35 @@ export function HOPiFormView() {
       <FormCardSection>
         <FormSectionContent className="p-6">
           <div className="grid grid-cols-12 gap-6">
-            <SelectField
+            <SelectFormField
+              id="input-micturition"
               className="col-span-12 md:col-span-6"
               label="MICTURITION"
               field={store.micturition}
               options={micturitionOptions}
-              optionValueGetter={(opt) => opt.value}
-              optionLabelGetter={(opt) => opt.label}
-              valueGetter={(val) => val || ""}
-              valueSetter={(val) => val || ""}
+              optionValue={(value) => value}
+              optionLabel={(value) => getLabel(value, micturitionOptionsMap)}
               placeholder="Select..."
             />
-            <SelectField
+            <SelectFormField
+              id="input-bowels"
               className="col-span-12 md:col-span-6"
               label="BOWELS"
               field={store.bowels}
               options={bowelsOptions}
-              optionValueGetter={(opt) => opt.value}
-              optionLabelGetter={(opt) => opt.label}
-              valueGetter={(val) => val || ""}
-              valueSetter={(val) => val || ""}
+              optionValue={(value) => value}
+              optionLabel={(value) => getLabel(value, bowelsOptionsMap)}
               placeholder="Select..."
             />
-            <TextAreaField
+            <TextareaFormField
+              id="input-micturition-comments"
               className="col-span-12 md:col-span-6"
               label="MICTURITION COMMENTS"
               field={store.micturitionComments}
               placeholder="Additional comments..."
             />
-            <TextAreaField
+            <TextareaFormField
+              id="input-bowels-comments"
               className="col-span-12 md:col-span-6"
               label="BOWELS COMMENTS"
               field={store.bowelsComments}
@@ -429,7 +443,7 @@ export function ClinicalAssessmentView() {
 
 // Section: Physical Examinations (kept for Examination tab)
 export function PhysicalExaminationsView() {
-  const store = useAncAddStore();
+  const store = usegyaneStore();
 
   return (
     <FormCard>
@@ -440,103 +454,119 @@ export function PhysicalExaminationsView() {
         <FormSectionContent className="p-4">
           <div className="space-y-6">
             <div className="grid grid-cols-12 gap-6">
-              <TextField
+              <TextFormField
+                id="input-height"
                 className="col-span-12 md:col-span-2"
                 label="Height (cm)"
                 field={store.height}
                 type="number"
                 placeholder="e.g., 165"
               />
-              <TextField
+              <TextFormField
+                id="input-weight"
                 className="col-span-12 md:col-span-2"
                 label="Weight (KG)"
                 field={store.weight}
                 type="number"
                 placeholder="e.g., 60"
               />
-              <TextField
+              <TextFormField
+                id="input-bmi"
                 className="col-span-12 md:col-span-2"
                 label="BMI"
                 field={store.bmi}
                 readOnly
                 placeholder="Auto-calculated"
               />
-              <TextField
+              <TextFormField
+                id="input-pallor"
                 className="col-span-12 md:col-span-2"
                 label="Pallor"
                 field={store.pallor}
                 placeholder="e.g., Absent"
               />
-              <TextField
+              <TextFormField
+                id="input-goiter"
                 className="col-span-12 md:col-span-2"
                 label="Goiter"
                 field={store.goiter}
                 placeholder="e.g., Absent"
               />
-              <TextField
+              <TextFormField
+                id="input-pulse"
                 className="col-span-12 md:col-span-2"
                 label="Pulse (BPM)"
                 type="number"
                 field={store.pulse}
                 placeholder="e.g., 72"
               />
-              <TextField
+              <TextFormField
+                id="input-bp-systolic"
                 className="col-span-12 md:col-span-2"
                 label="BP Systolic"
                 type="number"
                 field={store.bpSystolic}
                 placeholder="e.g., 120"
               />
-              <TextField
+              <TextFormField
+                id="input-bp-diastolic"
                 className="col-span-12 md:col-span-2"
                 label="BP Diastolic"
                 type="number"
                 field={store.bpDiastolic}
                 placeholder="e.g., 80"
               />
-              <TextField
+              <TextFormField
+                id="input-cvs"
                 className="col-span-12 md:col-span-2"
                 label="CVS"
                 field={store.cvs}
                 placeholder="e.g., Normal"
               />
-              <TextField
+              <TextFormField
+                id="input-breasts"
                 className="col-span-12 md:col-span-2"
                 label="Breasts"
                 field={store.breasts}
                 placeholder="e.g., Normal"
               />
-              <TextField
+              <TextFormField
+                id="input-rs"
                 className="col-span-12 md:col-span-2"
                 label="RS"
                 field={store.rs}
                 placeholder="e.g., Clear"
               />
-              <TextField
+              <TextFormField
+                id="input-pa"
                 className="col-span-12 md:col-span-2"
                 label="P/A"
                 field={store.pa}
                 placeholder="e.g., Soft"
               />
-              <TextField
+              <TextFormField
+                id="input-ve-vv"
                 className="col-span-12 md:col-span-2"
                 label="VE: V&V"
                 field={store.veVV}
                 placeholder="e.g., Normal"
               />
-              <TextField
+              <TextFormField
+                id="input-cervix"
                 className="col-span-12 md:col-span-2"
                 label="Cervix"
                 field={store.cervix}
                 placeholder="e.g., Closed"
               />
-              <TextField
+              <TextFormField
+                id="input-uterus"
                 className="col-span-12 md:col-span-2"
                 label="Uterus"
                 field={store.uterus}
                 placeholder="e.g., Anteverted"
               />
-              <TextField
+              <TextFormField
+                id="input-adnexa"
                 className="col-span-12 md:col-span-2"
                 label="Adnexa"
                 field={store.adnexa}
@@ -553,7 +583,7 @@ export function PhysicalExaminationsView() {
 
 // Section: Investigations and Prescription
 export function InvestigationsView() {
-  const store = useAncAddStore();
+  const store = usegyaneStore();
 
   return (
     <FormCard>
@@ -563,19 +593,22 @@ export function InvestigationsView() {
         </FormSectionHeader>
         <FormSectionContent className="p-4">
           <div className="grid grid-cols-12 gap-6">
-            <TextAreaField
+            <TextareaFormField
+              id="input-lab-test"
               className="col-span-12 md:col-span-4"
               label="Lab Test"
               field={store.labTest}
               placeholder="Enter lab tests ordered"
             />
-            <TextAreaField
+            <TextareaFormField
+              id="input-scans"
               className="col-span-12 md:col-span-4"
               label="Scans"
               field={store.scans}
               placeholder="Enter scans ordered"
             />
-            <TextAreaField
+            <TextareaFormField
+              id="input-prescriptions"
               className="col-span-12 md:col-span-4"
               label="Prescriptions"
               field={store.prescriptions}
@@ -590,7 +623,14 @@ export function InvestigationsView() {
 
 // Section: Follow-up Details
 export function FollowUpView() {
-  const store = useAncAddStore();
+  const store = usegyaneStore();
+
+  const followUpOptions = [
+    { value: "none", label: "No Follow up required" },
+    { value: "days", label: "Days" },
+    { value: "weeks", label: "Weeks" },
+    { value: "specificDate", label: "Specific Date" }
+  ];
 
   return (
     <FormCard>
@@ -598,14 +638,126 @@ export function FollowUpView() {
         <FormSectionHeader>
           <FormSectionTitle>Follow-up Details</FormSectionTitle>
         </FormSectionHeader>
-        <FormSectionContent className="p-4">
-          <div className="grid grid-cols-12 gap-6">
-            <DateField
-              className="col-span-12 md:col-span-6"
-              label="Follow-up Date"
-              field={store.followUpDate}
-            />
-            <TextField
+        <FormSectionContent className="p-6">
+          <div className="space-y-6">
+            {/* Row 1: Follow-up Option Buttons */}
+            <div>
+              <div className="text-sm font-semibold text-gray-700 mb-4">FOLLOW-UP OPTION</div>
+              <Observer>
+                {() => (
+                  <div className="flex gap-3 flex-wrap">
+                    {followUpOptions.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          
+                          const previousOption = store.followUpOption.value;
+                          
+                          // Only clear if switching away from days/weeks
+                          if ((previousOption === "days" || previousOption === "weeks") && 
+                              option.value !== "days" && option.value !== "weeks") {
+                            store.numberOfDays.set("");
+                            store.followUpDate.set(null);
+                          }
+                          
+                          // If switching to "none", clear all
+                          if (option.value === "none") {
+                            store.numberOfDays.set("");
+                            store.followUpDate.set(null);
+                          }
+                          
+                          store.followUpOption.set(option.value);
+                        }}
+                        className={`px-4 py-2 rounded border transition-all ${
+                          store.followUpOption.value === option.value
+                            ? "bg-green-600 text-white border-green-600 font-semibold"
+                            : "bg-white text-gray-700 border-gray-300 hover:border-gray-400"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </Observer>
+            </div>
+
+            {/* Row 2: Days/Weeks Input + Follow-up Date Display OR Specific Date */}
+            <Observer>
+              {() => {
+                if (store.followUpOption.value === "days" || store.followUpOption.value === "weeks") {
+                  return (
+                    <div className="grid grid-cols-12 gap-6">
+                      <TextFormField
+                        id="input-number-of-days"
+                        className="col-span-12 md:col-span-6"
+                        label={`NUMBER OF ${store.followUpOption.value === "days" ? "DAYS" : "WEEKS"}`}
+                        type="number"
+                        field={store.numberOfDays}
+                        placeholder={`Enter ${store.followUpOption.value === "days" ? "days" : "weeks"}`}
+                      />
+                      <div className="col-span-12 md:col-span-6">
+                        <div className="text-sm font-semibold text-gray-700 mb-2">FOLLOW-UP DATE</div>
+                        <Observer>
+                          {() => {
+                            const followUpDate = store.followUpDate.value;
+                            const dateStr = followUpDate
+                              ? followUpDate.toLocaleDateString("en-US", {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric"
+                                })
+                              : "-";
+                            return (
+                              <div className="px-3 py-2 bg-green-50 border border-green-200 rounded text-sm text-green-800 font-medium h-10 flex items-center">
+                                {dateStr}
+                              </div>
+                            );
+                          }}
+                        </Observer>
+                      </div>
+                    </div>
+                  );
+                } else if (store.followUpOption.value === "specificDate") {
+                  return (
+                    <div className="grid grid-cols-12 gap-6">
+                      <DateFormField
+                        id="input-follow-up-date"
+                        className="col-span-12 md:col-span-6"
+                        label="FOLLOW-UP DATE"
+                        field={store.followUpDate}
+                      />
+                    </div>
+                  );
+                }
+                return null;
+              }}
+            </Observer>
+
+            {/* Row 3: Instructions for Next Visit */}
+            <Observer>
+              {() => {
+                if (store.followUpOption.value !== "none") {
+                  return (
+                    <TextareaFormField
+                      id="input-instructions-next-visit"
+                      className="col-span-12"
+                      label="INSTRUCTIONS FOR NEXT VISIT"
+                      field={store.instructionsForNextVisit}
+                      placeholder="Any special instructions for the next visit..."
+                    />
+                  );
+                }
+                return null;
+              }}
+            </Observer>
+
+            {/* Row 4: Amount to Collect */}
+            <TextFormField
+              id="input-amount-to-collect"
               className="col-span-12 md:col-span-6"
               label="Amount to be Collected"
               field={store.amountToCollect}
