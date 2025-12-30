@@ -14,7 +14,7 @@ export default function PatientAppointmentsPage() {
   const { t } = useTranslation([patientNamespace]);
   const storeRef = useRef<AppointmentStore | null>(null);
 
-  const patientId = sessionStore.patientUser.id.toString();
+  const patientId = sessionStore.patientUser.userId.toString();
 
   if (!storeRef.current) {
     storeRef.current = new AppointmentStore({

@@ -3,7 +3,7 @@ import { Observer } from "mobx-react-lite"
 import { WomanProfileStore } from "./store"
 import { WomanProfileContext } from "./context"
 import { useSessionStore } from "@/features/session/context"
-import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs"
+import { ProfileNavTabs, ProfileNavTabsList, ProfileNavTabsTrigger } from "./tabs"
 import { Outlet, useLocation, useNavigate } from "react-router"
 
 export default function WomanProfilePage() {
@@ -12,7 +12,7 @@ export default function WomanProfilePage() {
   const store = storeRef.current
 
   const sessionStore = useSessionStore()
-  const patientId = sessionStore.patientUser.id.toString()
+  const patientId = sessionStore.patientUser.userId;
   
   const location = useLocation()
   const navigate = useNavigate()
@@ -57,20 +57,18 @@ export default function WomanProfilePage() {
 
           return (
             <div className="w-full h-full bg-slate-50 flex flex-col">
-              <div className="bg-white">
-                <div className="max-w-6xl mx-auto px-4">
-                  <AdminNavTabs>
-                    <AdminNavTabsList>
-                      <AdminNavTabsTrigger to="overview">Profile</AdminNavTabsTrigger>
-                      <AdminNavTabsTrigger to="medical-history">Medical History</AdminNavTabsTrigger>
-                      <AdminNavTabsTrigger to="obstetric-history">Obstetric History</AdminNavTabsTrigger>
-                    </AdminNavTabsList>
-                  </AdminNavTabs>
-                </div>
+              <div className="bg-surface border-b border-default">
+                <ProfileNavTabs>
+                  <ProfileNavTabsList>
+                    <ProfileNavTabsTrigger to="overview">Profile</ProfileNavTabsTrigger>
+                    <ProfileNavTabsTrigger to="medical-history">Medical History</ProfileNavTabsTrigger>
+                    <ProfileNavTabsTrigger to="obstetric-history">Obstetric History</ProfileNavTabsTrigger>
+                  </ProfileNavTabsList>
+                </ProfileNavTabs>
               </div>
 
               <main className="flex-1 overflow-y-auto">
-                <div className="max-w-6xl mx-auto px-4 py-6">
+                <div className="w-full px-6 py-6">
                   <Outlet />
                 </div>
               </main>

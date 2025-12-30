@@ -72,6 +72,7 @@
   --color-astral-950: #182c39;
   --color-astral-1000: #0f1c24;
 
+
   /* Primary Colors - Currently using Astral */
   --color-primary-50: var(--color-astral-50);
   --color-primary-100: var(--color-astral-100);
@@ -86,6 +87,23 @@
   --color-primary-950: var(--color-astral-950);
   --color-primary-1000: var(--color-astral-1000);
   --color-primary: var(--color-astral-600);
+
+ 
+
+
+  /* Primary Blend Colors (Indigo) */
+  --color-pblend-50: #eef2ff;
+  --color-pblend-100: #e0e7ff;
+  --color-pblend-200: #c7d2fe;
+  --color-pblend-300: #a5b4fc;
+  --color-pblend-400: #818cf8;
+  --color-pblend-500: #6366f1;
+  --color-pblend-600: #4f46e5;
+  --color-pblend-700: #4338ca;
+  --color-pblend-800: #3730a3;
+  --color-pblend-900: #312e81;
+  --color-pblend-950: #1e1b4b;
+  --color-pblend-1000: #0f0e24;
 
 
 
@@ -191,9 +209,9 @@
   --color-border-tertiary: var(--color-gray-50);
 
   /* On Colors */
-  --color-on-primary: white;
-  --color-on-primary-secondary: rbga(255, 255, 255, 0.8);
-  --color-on-primary-tertiary: rbga(255, 255, 255, 0.6);
+  --color-on-primary: #f5f5f5;
+  --color-on-primary-secondary: #e8e8e8;
+  --color-on-primary-tertiary: #d4d4d4;
 
 
   --color-on-error: white;
@@ -208,7 +226,6 @@
 
   /* Define extra small shadow */
   --shadow-xs-m: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
-
 }
 
 
@@ -273,5 +290,10 @@
 
 
   --panel-card-radius: 8px;
+  
+  /* Sheet */
+  --sheet-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12);
+  --sheet-radius: 1rem;
+
 
 }

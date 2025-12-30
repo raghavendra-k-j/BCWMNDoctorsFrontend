@@ -3,25 +3,15 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
 import { getMedicalHistoryEndpoint, createMedicalHistoryEndpoint, updateMedicalHistoryEndpoint } from "../../../features/shared/endpoints/medicalhistory-enpoints";
+import { type MedicalHistoryCreateReq, MedicalHistoryResponse } from "../../../features/admin/patientmgmt/medical-history/model";
 
-export type MedicalHistoryDto = {
-    patientId: number;
-    pastHistory?: string | null;
-    personalHistory?: string | null;
-    familyHistory?: string | null;
-    presentMedication?: string | null;
-    allergies?: string | null;
-    surgicalHistory?: string | null;
-    pastHistoryHasRisk?: boolean;
-    personalHistoryHasRisk?: boolean;
-    familyHistoryHasRisk?: boolean;
-};
+
 
 /**
  * GET - Fetch medical history for a patient
  * Endpoint: /dev/api/patients/medicalhistory/{patientId}
  */
-export async function getMedicalHistory(patientId: number): Promise<ResEither<AppError, MedicalHistoryDto | null>> {
+export async function getMedicalHistory(patientId: number): Promise<ResEither<AppError, MedicalHistoryResponse | null>> {
     try {
         logger.info("📡 Fetching medical history for patient:", patientId);
         logger.info("Request URL:", getMedicalHistoryEndpoint(patientId));
@@ -32,7 +22,8 @@ export async function getMedicalHistory(patientId: number): Promise<ResEither<Ap
 
         logger.info("✅ Medical history fetch response:", response.data);
         
-        return ResEither.data(response.data as MedicalHistoryDto);
+        if (!response.data) return ResEither.data(null);
+        return ResEither.data(MedicalHistoryResponse.fromJson(response.data));
     } catch (error: any) {
         logger.error("❌ Error fetching medical history:", error);
         logger.error("Error details:", {
@@ -49,7 +40,7 @@ export async function getMedicalHistory(patientId: number): Promise<ResEither<Ap
  * POST - Create medical history for a patient
  * Endpoint: /dev/api/patients/medicalhistory
  */
-export async function createMedicalHistory(payload: MedicalHistoryDto): Promise<ResEither<AppError, MedicalHistoryDto>> {
+export async function createMedicalHistory(payload: MedicalHistoryCreateReq): Promise<ResEither<AppError, MedicalHistoryResponse>> {
     try {
         // Build the complete payload matching backend response field names
         // Convert empty strings to null
@@ -91,7 +82,7 @@ export async function createMedicalHistory(payload: MedicalHistoryDto): Promise<
 
         logger.info("✅ Medical history saved successfully:", response.data);
         
-        return ResEither.data(response.data as MedicalHistoryDto);
+        return ResEither.data(MedicalHistoryResponse.fromJson(response.data));
     } catch (error: any) {
         logger.error("❌ Error saving medical history:", error);
         logger.error("Error details:", {
@@ -108,10 +99,10 @@ export async function createMedicalHistory(payload: MedicalHistoryDto): Promise<
  * POST - Update medical history for a patient
  * Endpoint: /dev/api/patients/medicalhistory
  */
-export async function updateMedicalHistory(patientId: number, payload: MedicalHistoryDto): Promise<ResEither<AppError, MedicalHistoryDto>> {
+export async function updateMedicalHistory(patientId: number, payload: MedicalHistoryCreateReq): Promise<ResEither<AppError, MedicalHistoryResponse>> {
     try {
         const res = await api.client.post(updateMedicalHistoryEndpoint(patientId), payload);
-        return ResEither.data(res.data as MedicalHistoryDto);
+        return ResEither.data(MedicalHistoryResponse.fromJson(res.data));
     } catch (err) {
         logger.error("updateMedicalHistory error", err);
         return ResEither.error(AppError.fromAny(err));

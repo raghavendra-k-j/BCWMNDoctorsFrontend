@@ -1,10 +1,14 @@
-import { makeAutoObservable } from "mobx";
+import { makeAutoObservable, observable, runInAction } from "mobx";
 import { toast } from "sonner";
 import {
     fetchPatientConsultations,
     fetchPatientConsultationDetail,
 } from "./services";
 import type { ConsultationRecord } from "./model";
+import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import { DataState } from "@/ui/utils/data-state";
 
 type ViewMode = "list" | "detail";
 
@@ -30,22 +34,14 @@ export class PatientConsultationStore {
     currentVisitId: number | null = null;
     
     // Load States
-    loadState = {
-        isInit: true,
-        isLoading: false,
-        isError: false,
-        isLoaded: false,
-        error: new Error("No error")
-    };
-    
-    detailLoadState = {
-        isLoading: false,
-        isError: false,
-        error: null as Error | null
-    };
+    loadState: DataState<void> = DataState.init();
+    detailLoadState: DataState<void> = DataState.init();
     
     constructor() {
-        makeAutoObservable(this);
+        makeAutoObservable(this, {
+            loadState: observable.ref,
+            detailLoadState: observable.ref
+        });
     }
     
     // ============ MODE MANAGEMENT ============
@@ -73,66 +69,74 @@ export class PatientConsultationStore {
     
     async loadConsultations(patientId: number): Promise<void> {
         this.currentPatientId = patientId;
-        this.loadState.isLoading = true;
-        this.loadState.isError = false;
-        this.loadState.isInit = false;
+        runInAction(() => {
+            this.loadState = DataState.loading();
+        });
         
         const result = await fetchPatientConsultations(patientId);
         
         if (result.isError()) {
-            this.loadState.isError = true;
-            this.loadState.isLoading = false;
-            this.loadState.error = new Error(result.error.message);
-            console.error("Error loading consultations:", result.error);
-            toast.error("Failed to load consultation history");
+            const appError = toAppError(result.error);
+            logger.error("Error loading consultations:", appError);
+            toast.error(appError.message);
+            runInAction(() => {
+                this.loadState = DataState.error(appError);
+            });
             return;
         }
         
         if (!result.data) {
-            this.loadState.isError = true;
-            this.loadState.isLoading = false;
-            this.loadState.error = new Error("No consultations data received");
-            toast.error("Failed to load consultation history");
+            const appError = toAppError(new Error("No consultations data received"));
+            logger.error("No consultations data received");
+            toast.error(appError.message);
+            runInAction(() => {
+                this.loadState = DataState.error(appError);
+            });
             return;
         }
         
-        this.allConsultations = result.data;
-        this.applyFilters();
-        
-        this.loadState.isLoaded = true;
-        this.loadState.isLoading = false;
-        console.log("Consultations loaded:", result.data.length, "records");
+        runInAction(() => {
+            this.allConsultations = result.data!;
+            this.applyFilters();
+            this.loadState = DataState.data(undefined);
+        });
+        logger.info("Consultations loaded:", result.data.length, "records");
     }
     
     // ============ LOAD CONSULTATION DETAIL ============
     
     async loadConsultationDetail(patientId: number, visitId: number): Promise<void> {
-        this.detailLoadState.isLoading = true;
-        this.detailLoadState.isError = false;
-        this.detailLoadState.error = null;
+        runInAction(() => {
+            this.detailLoadState = DataState.loading();
+        });
         
         const result = await fetchPatientConsultationDetail(patientId, visitId);
         
         if (result.isError()) {
-            this.detailLoadState.isLoading = false;
-            this.detailLoadState.isError = true;
-            this.detailLoadState.error = new Error(result.error.message);
-            console.error("Error loading consultation detail:", result.error);
-            toast.error("Failed to load consultation details");
+            const appError = toAppError(result.error);
+            logger.error("Error loading consultation detail:", appError);
+            toast.error(appError.message);
+            runInAction(() => {
+                this.detailLoadState = DataState.error(appError);
+            });
             return;
         }
         
         if (!result.data) {
-            this.detailLoadState.isLoading = false;
-            this.detailLoadState.isError = true;
-            this.detailLoadState.error = new Error("No consultation data received");
-            toast.error("Failed to load consultation details");
+            const appError = toAppError(new Error("No consultation data received"));
+            logger.error("No consultation data received");
+            toast.error(appError.message);
+            runInAction(() => {
+                this.detailLoadState = DataState.error(appError);
+            });
             return;
         }
         
-        this.selectedConsultation = result.data;
-        this.detailLoadState.isLoading = false;
-        console.log("Consultation detail loaded:", result.data);
+        runInAction(() => {
+            this.selectedConsultation = result.data!;
+            this.detailLoadState = DataState.data(undefined);
+        });
+        logger.info("Consultation detail loaded:", result.data);
     }
     
     // ============ SEARCH & FILTER ============
@@ -198,16 +202,13 @@ export class PatientConsultationStore {
     // ============ VIEW DETAIL ============
     
     async viewConsultation(patientId: number, visitId: number): Promise<void> {
-        this.detailLoadState.isLoading = true;
-        this.detailLoadState.isError = false;
-        
+        // We don't need to set loading here as loadConsultationDetail handles it
+        // But we might want to reset error state or something
         await this.loadConsultationDetail(patientId, visitId);
     }
     
     clearSelectedConsultation() {
         this.selectedConsultation = null;
-        this.detailLoadState.isLoading = false;
-        this.detailLoadState.isError = false;
-        this.detailLoadState.error = null;
+        this.detailLoadState = DataState.init();
     }
 }

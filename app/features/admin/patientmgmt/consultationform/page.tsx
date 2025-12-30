@@ -44,6 +44,7 @@ import { PrescriptionSection } from "./presciptiontab/presciption";
 import AppointmentDetails from "./appdetails/appointment";
 import LastVisitStatus from "./lastvisit/lastvisit";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
+import { Input } from "@/ui/components/input";
 
 // Visit Type Options
 class VisitType {
@@ -183,29 +184,21 @@ const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
   const success = await store.saveConsultation();
   
-  if (success !== false) {
+  // Only navigate back on add mode, stay on form in edit mode
+  if (success && store.isAddMode) {
     store.exitFormMode();
     navigateToList();
   }
 };
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   console.log("=== Form Submit Handler Called ===");
-  //   console.log("Current mode:", store.mode);
-  //   console.log("Is Add Mode:", store.isAddMode);
-  //   console.log("Is Edit Mode:", store.isEditMode);
-    
-  //   const success = await store.saveConsultation();
-  //   console.log("Save result:", success);
-    
-  //   if (success !== false) {
-  //     console.log("Save successful, exiting form mode and navigating to list");
-  //     store.exitFormMode();
-  //     navigateToList();
-  //   } else {
-  //     console.log("Save failed, staying on form");
-  //   }
-  // };
+// const handleSubmit = async (e: React.FormEvent) => {
+//   e.preventDefault();
+//   const success = await store.saveConsultation();
+  
+//   if (success !== false) {
+//     store.exitFormMode();
+//     navigateToList();
+//   }
+// };
 
   const handleRetry = () => {
     if (store.currentPatientId) {
@@ -283,26 +276,7 @@ const handleSubmit = async (e: React.FormEvent) => {
   </Observer>
 </AdminTitleGroup>
 
-          {/* <AdminTitleGroup>
-            <Observer>
-              {() => (
-                <>
-                  {store.isViewMode && (
-                    <AdminPageCrumb title="Consultation History" variant="active" icon={FileText} />
-                  )}
-                  
-                  {store.isAddMode && (
-                    <AdminPageCrumb title="Add Consultation" variant="active" icon={FileText} />
-
-                  )}
-                  
-                  {store.isEditMode && (
-                    <AdminPageCrumb title="Edit Consultation" variant="active" icon={FileText} />
-                  )}
-                </>
-              )}
-            </Observer>
-          </AdminTitleGroup> */}
+         
 
           <Observer>
             {() => {
@@ -338,7 +312,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                 <AdminActionsGroup className="flex-1 justify-end">
                   <SearchInput
                     className="w-full max-w-sm"
-                    placeholder="Search by doctor name..."
+                    placeholder="Search by  VisitCategory ..."
                     onTextChanged={(text) => store.changeSearchQuery(text)}
                   />
                   <GenericFilterPopover
@@ -456,7 +430,7 @@ function ConsultationTableContent({
             isLoading={() => store.loadState.isLoading}
             isError={() => store.loadState.isError}
             isLoaded={() => store.loadState.isLoaded}
-            getError={() => store.loadState.error}
+            getError={() => store.loadState.error ?? new Error("Unknown Error")}
             getData={() => store.consultations}
             errorRenderFn={(error) => {
               const appError = toAppError(error);
@@ -979,7 +953,7 @@ function FollowUpSection() {
                     )}
                     onClick={() => store.followUpType.set("weeks")}
                   >
-                    <input
+                    <Input
                       type="radio"
                       id="follow-up-weeks"
                       name="followUpType"
@@ -1004,7 +978,7 @@ function FollowUpSection() {
                     )}
                     onClick={() => store.followUpType.set("days")}
                   >
-                    <input
+                    <Input
                       type="radio"
                       id="follow-up-days"
                       name="followUpType"
@@ -1029,7 +1003,7 @@ function FollowUpSection() {
                     )}
                     onClick={() => store.followUpType.set("date")}
                   >
-                    <input
+                    <Input
                       type="radio"
                       id="follow-up-date"
                       name="followUpType"

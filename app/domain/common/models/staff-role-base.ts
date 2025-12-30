@@ -1,5 +1,12 @@
-import type { JsonObject } from "@/core/types/json";
+import { z } from "zod";
 import { StaffRoleType } from "./staff-role-type";
+
+// Zod schema for StaffRoleBase JSON
+export const StaffRoleBaseJsonSchema = z.object({
+    roleId: z.string(),
+    type: z.string(),
+    name: z.string(),
+});
 
 /**
  * Base class to hold the minimal details about role of the staff user.
@@ -15,20 +22,13 @@ export class StaffRoleBase {
         this.name = name;
     }
 
-    static fromJson(json: JsonObject): StaffRoleBase {
+    static fromJson(json: unknown): StaffRoleBase {
+        const parsed = StaffRoleBaseJsonSchema.parse(json);
         return new StaffRoleBase({
-            roleId: json.roleId,
-            type: StaffRoleType.fromValue(json.type),
-            name: json.name
+            roleId: parsed.roleId,
+            type: StaffRoleType.fromValue(parsed.type),
+            name: parsed.name
         });
-    }
-
-    toJson(): JsonObject {
-        return {
-            roleId: this.roleId,
-            name: this.name,
-            type: this.type.value
-        };
     }
 
 }

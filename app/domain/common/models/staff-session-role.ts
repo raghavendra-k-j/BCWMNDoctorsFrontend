@@ -1,6 +1,12 @@
-import type { JsonObject } from "@/core/types/json";
-import { StaffRoleBase } from "./staff-role-base";
+import { z } from "zod";
+import { StaffRoleBase, StaffRoleBaseJsonSchema } from "./staff-role-base";
 import type { StaffRoleType } from "./staff-role-type";
+
+// Zod schema for StaffSessionRole JSON
+export const StaffSessionRoleJsonSchema = z.object({
+    role: StaffRoleBaseJsonSchema,
+    permissions: z.array(z.string()),
+});
 
 export class StaffSessionRole {
 
@@ -28,18 +34,12 @@ export class StaffSessionRole {
         return this.permissions.includes(id);
     }
 
-    static fromJson(json: JsonObject): StaffSessionRole {
+    static fromJson(json: unknown): StaffSessionRole {
+        const parsed = StaffSessionRoleJsonSchema.parse(json);
         return new StaffSessionRole({
-            role: StaffRoleBase.fromJson(json.role),
-            permissions: json.permissions,
+            role: StaffRoleBase.fromJson(parsed.role),
+            permissions: parsed.permissions,
         });
-    }
-
-    toJson(): JsonObject {
-        return {
-            role: this.role.toJson(),
-            permissions: this.permissions,
-        };
     }
 
 }

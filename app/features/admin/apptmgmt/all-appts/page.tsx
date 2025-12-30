@@ -63,7 +63,7 @@ function Header() {
             />
         </AdminTitleGroup>
         <AdminActionsGroup className="flex-1 justify-end">
-           
+
             <Headernew />
             <CreateButton
                 onClick={() => store.navigate(adminNewAppointmentRoute)}

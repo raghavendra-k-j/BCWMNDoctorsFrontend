@@ -13,8 +13,8 @@ import { usePortalContainer } from "@/ui/components/portal-provider"
 
 const PopoverContent = React.forwardRef<
   ComponentRef<typeof PopoverPrimitive.Content>,
-  ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = "center", sideOffset = 4, ...props }, ref) => {
+  ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & { showArrow?: boolean }
+>(({ className, align = "center", sideOffset = 4, showArrow = false, ...props }, ref) => {
   const container = usePortalContainer()
   return (
     <PopoverPrimitive.Portal container={container}>
@@ -35,7 +35,12 @@ const PopoverContent = React.forwardRef<
         onTouchMove={(e) => e.stopPropagation()}
         onWheel={(e) => e.stopPropagation()}
         {...props}
-      />
+      >
+        {showArrow && (
+          <PopoverPrimitive.Arrow className="fill-surface" style={{ filter: 'drop-shadow(0 -1px 0 var(--popover-border-color))' }} />
+        )}
+        {props.children}
+      </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   )
 })

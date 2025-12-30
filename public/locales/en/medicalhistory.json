@@ -1,37 +1,67 @@
 {
-  "field_past_history_label": "Past History",
-  "field_past_history_placeholder": "Enter past history",
-  
-  "field_personal_history_label": "Personal History",
-  "field_personal_history_placeholder": "Enter personal history",
-  
-  "field_family_history_label": "Family History",
-  "field_family_history_placeholder": "Enter family history",
-  
-  "field_present_medication_label": "Present Medication",
-  "field_present_medication_placeholder": "Enter current medication",
-  
-  "field_allergies_label": "Allergies",
-  "field_allergies_placeholder": "Enter allergies",
-  
-  "field_surgical_history_label": "Surgical History",
-  "field_surgical_history_placeholder": "Enter surgical history",
-  
-  "field_mark_as_risk_label": "Mark as Risk",
-  
-  "load_error_message": "Failed to load medical history. Please refresh the page.",
-  "load_error_not_found_message": "Medical History Not Found",
-  "load_error_not_found_description": "Unable to load medical history data. Please try again.",
-  "load_error_unexpected": "An unexpected error occurred. Please refresh the page.",
-  
-  "submit_error_message": "Failed to save medical history. Please try again.",
-  "submit_error_missing_patient_id": "Patient ID is missing. Please reload the page.",
-  "submit_error_failed_message": "Update Failed",
-  "submit_error_failed_description": "Failed to update medical history. Please try again.",
-  
-  "submit_success_message": "Medical history saved successfully! 🎉",
-  
-  "risk_checkbox_error_empty_field": "Cannot mark as risk. Please enter {{field}} first.",
-  "submit_error_empty_form": "Please fill in at least one field before saving"
-
+  "page": {
+    "title": "Medical History",
+    "edit": "Edit"
+  },
+  "fields": {
+    "pastHistory": {
+      "label": "Past History",
+      "placeholder": "Enter past history"
+    },
+    "personalHistory": {
+      "label": "Personal History",
+      "placeholder": "Enter personal history"
+    },
+    "familyHistory": {
+      "label": "Family History",
+      "placeholder": "Enter family history"
+    },
+    "presentMedication": {
+      "label": "Present Medication",
+      "placeholder": "Enter current medication"
+    },
+    "allergies": {
+      "label": "Allergies",
+      "placeholder": "Enter allergies"
+    },
+    "surgicalHistory": {
+      "label": "Surgical History",
+      "placeholder": "Enter surgical history"
+    },
+    "markAsRisk": {
+      "label": "Mark as Risk"
+    }
+  },
+  "status": {
+    "loading": "Loading..."
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving...",
+    "saveChanges": "Save Changes",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "retry": "Retry"
+  },
+  "dialogs": {
+    "unsaved": {
+      "title": "Unsaved Changes",
+      "description": "You have unsaved changes. Are you sure you want to leave this page? Your changes will be lost.",
+      "confirm": "Discard Changes",
+      "cancel": "Stay on Page"
+    }
+  },
+  "errors": {
+    "load": "Failed to load medical history. Please refresh the page.",
+    "notFound": "Medical History Not Found",
+    "unexpected": "An unexpected error occurred. Please refresh the page.",
+    "submit": "Failed to save medical history. Please try again.",
+    "missingPatientId": "Patient ID is missing. Please reload the page.",
+    "emptyForm": "Please fill in at least one field before saving",
+    "validation": "Please fix validation errors before submitting",
+    "riskEmptyField": "Cannot mark as risk. Please enter {{field}} first."
+  },
+  "success": {
+    "submit": "Medical history saved successfully! 🎉"
+  }
 }

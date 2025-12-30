@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { PatientUpsertStore } from "../upsert/store";
 import PatientUpsertView from "../upsert/view";
-import { navigateToPatientDetails } from "../utils/navigation";
+
 
 export default function PatientNewPage() {
     const { t } = useTranslation([patientManagementNamespace, commonNamespace]);
@@ -26,7 +26,7 @@ export default function PatientNewPage() {
     const storeRef = useRef<PatientUpsertStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new PatientUpsertStore({
-            onSave: (patientDetails) => { navigateToPatientDetails(navigate, patientDetails.patientId); },
+            onSave: () => { navigate(adminPatientsListRoute); },
             sessionStore,
             t: t,
         });

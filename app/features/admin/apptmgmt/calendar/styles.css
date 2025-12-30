@@ -1,0 +1,47 @@
+/* Calendar Status Classes */
+.status-confirmed {
+  background-color: var(--color-primary-50);
+  border: 1px solid var(--color-primary-200);
+  color: var(--color-primary-700);
+}
+.status-confirmed-dot { background-color: var(--color-primary-500); }
+
+.status-tentative {
+  background-color: var(--color-gigas-50);
+  border: 1px solid var(--color-gigas-200);
+  color: var(--color-gigas-700);
+}
+.status-tentative-dot { background-color: var(--color-gigas-500); }
+
+.status-completed {
+  background-color: var(--color-success-50);
+  border: 1px solid var(--color-success-200);
+  color: var(--color-success-700);
+}
+.status-completed-dot { background-color: var(--color-success-500); }
+
+.status-cancelled {
+  background-color: var(--color-destructive-50);
+  border: 1px solid var(--color-destructive-200);
+  color: var(--color-destructive-700);
+}
+.status-cancelled-dot { background-color: var(--color-destructive-500); }
+
+.status-draft {
+  background-color: var(--color-warning-50);
+  border: 1px solid var(--color-warning-200);
+  color: var(--color-warning-700);
+}
+.status-draft-dot { background-color: var(--color-warning-500); }
+
+.status-default {
+  background-color: var(--color-primary-700);
+  border: 1px solid var(--color-primary-200);
+  color: var(--color-primary-700);
+}
+.status-default-dot { background-color: var(--color-primary-700); }
+
+/* Grid specific styles */
+.calendar-day-bg { background-color: var(--color-neutral-50); }
+.calendar-today-bg { background-color: var(--color-primary-50); }
+.calendar-current-bg { background-color: #fefce8; }

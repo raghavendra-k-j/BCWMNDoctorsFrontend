@@ -1,6 +1,7 @@
 import { required } from "@/core/validation/common";
 import { email, max, min, noConsecutiveChars, noConsecutiveSpaces, phone } from "@/core/validation/string";
 import { composeRules, type Rule } from "@/core/validation/validator";
+import type { TFunction } from "i18next";
 import type { CountryCode } from "libphonenumber-js";
 import {
     ADDRESS_LINE_MAX_LENGTH,
@@ -32,6 +33,30 @@ export function buildEmailValidator({
         isRequired() ? required(`${label} is required`) : () => null,
         email(`Enter a valid ${label}`),
         max(EMAIL_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+    ]);
+}
+
+export function buildOtpValidator({
+    label = "Verification code",
+    length = 6
+}: {
+    label?: string;
+    length?: number | (() => number);
+} = {}) {
+    const lengthValue = typeof length === 'function' ? length() : length;
+    return composeRules<string>([
+        required(`${label} is required`),
+        (value: string) => {
+            const trimmed = value?.trim() || '';
+            if (trimmed.length === 0) return null;
+            if (trimmed.length !== lengthValue) {
+                return `${label} must be ${lengthValue} digits`;
+            }
+            if (!/^\d+$/.test(trimmed)) {
+                return `${label} must contain only numbers`;
+            }
+            return null;
+        }
     ]);
 }
 
@@ -77,6 +102,93 @@ export function buildPasswordValidator({ label = "Password", required: isRequire
         min(PASSWORD_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(PASSWORD_MAX_LENGTH, `${label} must be at most {{max}} characters`)
     ]);
+}
+
+/**
+ * Validator for new password with strength requirements:
+ * - Required
+ * - Min/Max length (8-20 characters)
+ * - At least one uppercase letter
+ * - At least one lowercase letter  
+ * - At least one number
+ * - At least one special character
+ * 
+ * Requires TFunction for i18n support. Caller should pass t configured with auth namespace.
+ * Uses validations.password.* keys.
+ */
+export function buildNewPasswordValidator({ t }: { t: TFunction }) {
+    return (value: string) => {
+        const trimmed = value?.trim() || '';
+        
+        // Required check
+        if (!trimmed) {
+            return t("validations.password.required");
+        }
+
+        // Min length check
+        if (trimmed.length < PASSWORD_MIN_LENGTH) {
+            return t("validations.password.minLength", { min: PASSWORD_MIN_LENGTH });
+        }
+
+        // Max length check
+        if (trimmed.length > PASSWORD_MAX_LENGTH) {
+            return t("validations.password.maxLength", { max: PASSWORD_MAX_LENGTH });
+        }
+
+        // Uppercase check
+        if (!/[A-Z]/.test(trimmed)) {
+            return t("validations.password.uppercase");
+        }
+
+        // Lowercase check
+        if (!/[a-z]/.test(trimmed)) {
+            return t("validations.password.lowercase");
+        }
+
+        // Number check
+        if (!/[0-9]/.test(trimmed)) {
+            return t("validations.password.number");
+        }
+
+        // Special character check
+        if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(trimmed)) {
+            return t("validations.password.specialChar");
+        }
+
+        return null;
+    };
+}
+
+
+/**
+ * Validator for confirm password - checks if it matches the new password.
+ * 
+ * Requires TFunction for i18n support and a getter function for the new password value.
+ * Caller should pass t configured with auth namespace. Uses validations.password.* keys.
+ */
+export function buildConfirmPasswordValidator({ 
+    t, 
+    getNewPassword 
+}: { 
+    t: TFunction;
+    getNewPassword: () => string;
+}) {
+    return (value: string) => {
+        const trimmed = value?.trim() || '';
+        
+        // Required check
+        if (!trimmed) {
+            return t("validations.password.confirmRequired");
+        }
+
+        // Match check
+        const newPassword = getNewPassword();
+        if (trimmed !== newPassword) {
+            return t("validations.password.mismatch");
+        }
+
+        return null;
+    };
 }
 
 export function buildFullNameValidator({
@@ -137,6 +249,14 @@ export function buildAddressLine2Validator({
     if (isRequired()) {
         rules.push(required(`${label} is required`));
     }
+    rules.push((value: string | null | undefined) => {
+        if (!value || value.length === 0) return null;
+        if (value.length < ADDRESS_LINE_MIN_LENGTH) {
+            return `${label} must be at least ${ADDRESS_LINE_MIN_LENGTH} characters`;
+        }
+        return null;
+    });
+
     rules.push(
         max(ADDRESS_LINE_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
@@ -304,3 +424,5 @@ export function buildPincodeValidator({
     });
     return composeRules<string>(rules);
 }
+
+

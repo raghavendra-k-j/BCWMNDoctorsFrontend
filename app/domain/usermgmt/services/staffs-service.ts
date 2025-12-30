@@ -21,6 +21,7 @@ import {
     listDoctorTimeslotsEndpoint,
     queryStaffsEndpoint,
     updateDigitalSignatureEndpoint,
+    updateDoctorProfileEndpoint,
     updateProfilePictureEndpoint,
     updateRegistrationCertificateEndpoint,
     updateStaffEndpoint
@@ -35,7 +36,7 @@ import type { QueryStaffReq } from "../models/query-staff-models";
 import { parseStaffDetails, type StaffDetails } from "../models/staff-details";
 import type { StaffListItem } from "../models/staff-list-item";
 import { StaffListItemSchema } from "../models/staff-list-item";
-import type { StaffUpsertReq } from "../models/staff-upsert-models";
+import { DoctorProfileDetailsSchema, type DoctorProfileDetails, type DoctorProfileUpdateReq, type StaffUpsertReq } from "../models/staff-upsert-models";
 
 //region Query Staff
 export async function queryStaff(req: QueryStaffReq): Promise<ResEither<AppError, PagedRes<StaffListItem>>> {
@@ -64,6 +65,19 @@ export async function upsertStaff(staffId: string | null, req: StaffUpsertReq): 
     }
 }
 //endregion
+
+//#region Update Doctor Profile
+export async function updateDoctorProfile(staffId: string, req: DoctorProfileUpdateReq): Promise<ResEither<AppError, DoctorProfileDetails>> {
+    try {
+        const response = await api.client.post(updateDoctorProfileEndpoint(staffId), req);
+        return ResEither.data(DoctorProfileDetailsSchema.parse(response.data));
+    } catch (error) {
+        logger.error("Error updating doctor profile:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//#endregion
 
 //region Get Staff Details
 export async function getStaffDetailsById(staffId: string): Promise<ResEither<AppError, StaffDetails>> {

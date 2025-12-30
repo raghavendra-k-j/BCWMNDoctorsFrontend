@@ -79,7 +79,12 @@ function BasicInformationView() {
                             <FormDataItem label={t('field_patient_name_label', { ns: patientManagementNamespace })} value={patientDetails.name} className="lg:col-span-6 xl:col-span-4" />
                             <FormDataItem
                                 label={t('field_dob_label', { ns: patientManagementNamespace })}
-                                value={patientDetails.dob ? `${formatDate(patientDetails.dob)} (${calculateAge(patientDetails.dob)} years)` : '-'}
+                                value={patientDetails.dob ? formatDate(patientDetails.dob) : '-'}
+                                className="lg:col-span-6 xl:col-span-4"
+                            />
+                            <FormDataItem
+                                label={t('field_age_label', { ns: patientManagementNamespace })}
+                                value={patientDetails.dob ? `${calculateAge(patientDetails.dob)} years` : (patientDetails.age ? `${patientDetails.age} years` : '-')}
                                 className="lg:col-span-6 xl:col-span-4"
                             />
                             <FormDataItem label={t('field_primary_phone_label', { ns: patientManagementNamespace })} value={patientDetails.phone && formatPhone(patientDetails.phone)} className="lg:col-span-6 xl:col-span-4" />

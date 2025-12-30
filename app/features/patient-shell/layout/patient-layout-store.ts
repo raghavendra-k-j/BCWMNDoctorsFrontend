@@ -2,7 +2,7 @@ import { Home, Calendar, User } from "lucide-react";
 import { BaseNavItem, NavItem, NavItemActionType } from "./patient-layout-models";
 import { makeObservable } from "mobx";
 import type { SessionStore } from "../../session/store";
-import type { PatientUser } from "@/domain/common/models/patient-user";
+import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 
 type PatientLayoutStoreProps = {
     sessionStore: SessionStore;
@@ -18,8 +18,8 @@ export class PatientLayoutStore {
         makeObservable(this, {});
     }
 
-    get user(): PatientUser {
-        return this.sessionStore.currentUser as PatientUser;
+    get user(): CurrentPatientUser {
+        return this.sessionStore.currentUser as CurrentPatientUser;
     }
 
     cleanup = () => {

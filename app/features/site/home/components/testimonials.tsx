@@ -44,13 +44,13 @@ export function Testimonials() {
       <div className="container mx-auto px-4">
         <SectionHeader
           badgeIcon={Star}
-          badgeText={t('testimonials_badge_text')}
+          badgeText={t('testimonials.badge')}
           badgeBgGradient="from-yellow-100 to-amber-100"
           badgeTextColor="text-amber-800"
           badgeBorderColor="border-yellow-200"
           badgeIconColor="text-yellow-600"
-          title={t('testimonials_title')}
-          subtitle={t('testimonials_subtitle')}
+          title={t('testimonials.title')}
+          subtitle={t('testimonials.subtitle')}
         />
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {items.map((testimonial, index) => (
@@ -58,7 +58,7 @@ export function Testimonials() {
               {/* Notebook page title */}
               <div className="text-center mb-2">
                 <span className="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-medium rounded-full border border-yellow-200">
-                  {t('testimonials_patient_story', { number: index + 1 })}
+                  {t('testimonials.story', { number: index + 1 })}
                 </span>
               </div>
               {/* Notebook paper */}
@@ -85,7 +85,7 @@ export function Testimonials() {
                       onClick={() => toggleExpanded(testimonial.name)}
                       className="text-yellow-600 hover:text-yellow-700 text-sm font-medium mb-3 self-start"
                     >
-                      {expandedItems[testimonial.name] ? t('testimonials_read_less') : t('testimonials_read_more')}
+                      {expandedItems[testimonial.name] ? t('testimonials.actions.less') : t('testimonials.actions.more')}
                     </button>
                   )}
                   <div className="flex items-center gap-3 pt-3 border-t border-yellow-200 mt-auto">
@@ -101,7 +101,7 @@ export function Testimonials() {
                     </div>
                     <div>
                       <figcaption className="font-semibold text-slate-900 text-sm">{testimonial.name}</figcaption>
-                      <div className="text-xs text-yellow-700">{t('testimonials_verified_patient')}</div>
+                      <div className="text-xs text-yellow-700">{t('testimonials.verified')}</div>
                     </div>
                   </div>
                 </div>
@@ -114,7 +114,7 @@ export function Testimonials() {
             <div className="flex items-center gap-1">
               {renderStars(5)}
             </div>
-            <span className="font-medium">{t('testimonials_rating_summary', { rating: '4.9', count: 500 })}</span>
+            <span className="font-medium">{t('testimonials.rating', { rating: '4.9', count: 500 })}</span>
           </div>
         </div>
       </div>

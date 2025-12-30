@@ -13,7 +13,7 @@ import {
 export const MedicalHistoryContent = observer(() => {
   const store = useContext(WomanProfileContext);
   const sessionStore = useSessionStore();
-  const patientId = sessionStore.patientUser.id.toString();
+  const patientId = sessionStore.patientUser.userId.toString();
 
   if (!store) return null;
 
@@ -31,11 +31,9 @@ export const MedicalHistoryContent = observer(() => {
 
   if (store.medicalHistoryError) {
     return (
-      <div className="text-center text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 text-xs">
-       
-          <Icon icon="mdi:alert-circle-outline" className="text-lg mb-1 mx-auto" />
-          {store.medicalHistoryError}
-        
+      <div className="m-6 text-center text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 text-xs">
+        <Icon icon="mdi:alert-circle-outline" className="text-lg mb-1 mx-auto" />
+        {store.medicalHistoryError}
       </div>
     );
   }
@@ -50,68 +48,70 @@ export const MedicalHistoryContent = observer(() => {
     ) : null;
 
   return (
-    <div className="space-y-4">
+    <div className="p-6">
       {/* Responsive Grid */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* ------------ PAST HISTORY ------------ */}
         <DetailPanelCard>
-          <DetailPanelHeader>
+          <DetailPanelHeader className="p-4">
             <DetailPanelTitle>Past History</DetailPanelTitle>
           </DetailPanelHeader>
-          <DetailPanelContent>
+          <DetailPanelContent className="px-4 pb-4">
             {mh?.pastHistory || "No past history recorded"}
           </DetailPanelContent>
         </DetailPanelCard>
-
+        {/* ------------ PERSONAL HISTORY ------------ */}
+        <DetailPanelCard>
+          <DetailPanelHeader className="p-4">
+            <DetailPanelTitle>Personal History</DetailPanelTitle>
+          </DetailPanelHeader>
+          <DetailPanelContent className="px-4 pb-4">
+            {mh?.personalHistory || "No personal history recorded"}
+          </DetailPanelContent>
+        </DetailPanelCard>
+        {/* ------------ FAMILY HISTORY ------------ */}
+        <DetailPanelCard>
+          <DetailPanelHeader className="p-4">
+            <DetailPanelTitle>Family History</DetailPanelTitle>
+          </DetailPanelHeader>
+          <DetailPanelContent className="px-4 pb-4">
+            {mh?.familyHistory || "No family history recorded"}
+          </DetailPanelContent>
+        </DetailPanelCard>
+        {/* ------------ PRESENT MEDICATION ------------ */}
+        <DetailPanelCard>
+          <DetailPanelHeader className="p-4">
+            <DetailPanelTitle>Present Medication</DetailPanelTitle>
+          </DetailPanelHeader>
+          <DetailPanelContent className="px-4 pb-4">
+            {mh?.presentMedication || "No current medications"}
+          </DetailPanelContent>
+        </DetailPanelCard>
         {/* ------------ ALLERGIES ------------ */}
         <DetailPanelCard>
-          <DetailPanelHeader>
+          <DetailPanelHeader className="p-4">
             <DetailPanelTitle>Allergies</DetailPanelTitle>
           </DetailPanelHeader>
-          <DetailPanelContent>
+          <DetailPanelContent className="px-4 pb-4">
             {mh?.allergies || "No known allergies"}
           </DetailPanelContent>
         </DetailPanelCard>
 
         {/* ------------ SURGICAL HISTORY ------------ */}
         <DetailPanelCard>
-          <DetailPanelHeader>
+          <DetailPanelHeader className="p-4">
             <DetailPanelTitle>Surgical History</DetailPanelTitle>
           </DetailPanelHeader>
-          <DetailPanelContent>
+          <DetailPanelContent className="px-4 pb-4">
             {mh?.surgicalHistory || "No surgical history recorded"}
           </DetailPanelContent>
         </DetailPanelCard>
 
-        {/* ------------ PRESENT MEDICATION ------------ */}
-        <DetailPanelCard>
-          <DetailPanelHeader>
-            <DetailPanelTitle>Present Medication</DetailPanelTitle>
-          </DetailPanelHeader>
-          <DetailPanelContent>
-            {mh?.presentMedication || "No current medications"}
-          </DetailPanelContent>
-        </DetailPanelCard>
 
-        {/* ------------ PERSONAL HISTORY ------------ */}
-        <DetailPanelCard>
-          <DetailPanelHeader>
-            <DetailPanelTitle>Personal History</DetailPanelTitle>
-          </DetailPanelHeader>
-          <DetailPanelContent>
-            {mh?.personalHistory || "No personal history recorded"}
-          </DetailPanelContent>
-        </DetailPanelCard>
 
-        {/* ------------ FAMILY HISTORY ------------ */}
-        <DetailPanelCard>
-          <DetailPanelHeader>
-            <DetailPanelTitle>Family History</DetailPanelTitle>
-          </DetailPanelHeader>
-          <DetailPanelContent>
-            {mh?.familyHistory || "No family history recorded"}
-          </DetailPanelContent>
-        </DetailPanelCard>
+
+
+
       </div>
     </div>
   );

@@ -49,9 +49,9 @@ export function ObstetricHistorySection() {
       typeof index === "number" && index >= 0
         ? index
         : store.ObstetricHistory.findIndex(
-            (r) =>
-              (r.pregnancyNo?.value ?? "") === (row.pregnancyNo?.value ?? "")
-          );
+          (r) =>
+            (r.pregnancyNo?.value ?? "") === (row.pregnancyNo?.value ?? "")
+        );
     const idx = resolvedIndex >= 0 ? resolvedIndex : -1;
     if (idx >= 0) store.openModalForEdit(idx);
     setEditingRowIndex(idx >= 0 ? idx : null);
@@ -82,14 +82,14 @@ export function ObstetricHistorySection() {
       <DetailPanelCard className="pb-8">
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
-            <DetailPanelTitle>{t("section_history_title")}</DetailPanelTitle>
+            <DetailPanelTitle>{t("sections.history.title")}</DetailPanelTitle>
             <CreateButton
               type="button"
               variant="default"
               size="default"
               onClick={() => setIsAddModalOpen(true)}
               disabled={store.submitState.isLoading}
-              text={t("button_add")}
+              text={t("actions.add")}
             />
           </div>
         </DetailPanelHeader>
@@ -116,7 +116,7 @@ export function ObstetricHistorySection() {
                   );
                 }}
                 emptyRenderFn={() => (
-                  <DataTableEmpty description={t("table_empty_message")} />
+                  <DataTableEmpty description={t("table.empty")} />
                 )}
               />
             )}
@@ -129,7 +129,7 @@ export function ObstetricHistorySection() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl shadow-lg p-6 w-[500px] max-h-[600px] overflow-auto">
             <h2 className="text-lg font-semibold mb-4 border-b pb-3">
-              {viewModalData.title} - {t("table_column_pregnancy_no")}{" "}
+              {viewModalData.title} - {t("table.columns.pregnancy_no")}{" "}
               {viewModalData.pregnancyNo}
             </h2>
             <div className="p-4 bg-gray-50 rounded-lg">
@@ -139,7 +139,7 @@ export function ObstetricHistorySection() {
             </div>
             <div className="mt-6 flex justify-end">
               <Button variant="outline" onClick={() => setViewModalData(null)}>
-                {t("button_close")}
+                {t("actions.close")}
               </Button>
             </div>
           </div>
@@ -150,11 +150,11 @@ export function ObstetricHistorySection() {
       <DeleteConfirmationDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
-        title={t("dialog_delete_title")}
-        itemName={t("dialog_delete_item_name")}
-        customMessage={t("dialog_delete_confirm_message")}
-        confirmLabel={t("button_delete")}
-        cancelLabel={t("button_cancel")}
+        title={t("dialogs.delete.title")}
+        itemName={t("dialogs.delete.item_name")}
+        customMessage={t("dialogs.delete.description")}
+        confirmLabel={t("actions.delete")}
+        cancelLabel={t("actions.cancel")}
         onConfirm={confirmDelete}
         onCancel={() => {
           setDeleteDialogOpen(false);
