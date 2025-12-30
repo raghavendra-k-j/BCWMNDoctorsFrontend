@@ -1,0 +1,212 @@
+/**
+ * Admin User Profile
+ * User profile trigger and popover for the admin app bar
+ */
+
+import { useSessionStore } from "@/features/session/context";
+import { getAdminHomePath } from "@/features/shared/utils/auth-nav-util";
+import { baseNamespace } from "@/i18n/namespaces";
+import { serverFileUrl } from "@/infra/api/server-file";
+import { Avatar } from "@/ui/components/avatar";
+import { ActionPopover } from "@/ui/components/popover";
+import { cn } from "@/ui/utils/cn";
+import { ChevronDown, LogOut, type LucideIcon } from "lucide-react";
+import type { ButtonHTMLAttributes } from "react";
+import { forwardRef } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import "./styles.css";
+
+
+// User profile trigger button
+const ProfileTrigger = forwardRef<HTMLButtonElement, { user: any; ariaLabel: string } & ButtonHTMLAttributes<HTMLButtonElement>>(
+    ({ user, ariaLabel, ...props }, ref) => {
+        return (
+            <button
+                ref={ref}
+                type="button"
+                {...props}
+                className={cn(
+                    "cursor-pointer flex flex-row items-center",
+                    "gap-[var(--profile-trigger-gap)]",
+                    "px-[var(--profile-trigger-padding-x)]",
+                    "py-[var(--profile-trigger-padding-y)]",
+                    "max-w-[var(--profile-trigger-max-width)]",
+                    "text-[color:var(--text-white-secondary)]",
+                    "hover:text-[color:var(--text-white-primary)]",
+                    "hover:bg-[var(--profile-popover-menu-hover-bg)]",
+                    "transition-colors duration-[var(--transition-duration)]"
+                )}
+                aria-label={ariaLabel}
+            >
+                <Avatar
+                    id={user.idString}
+                    name={user.fullName}
+                    imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
+                    sizeClass="size-[var(--profile-trigger-avatar-size)]"
+                    textSizeClass="text-sm"
+                    className="cursor-pointer shrink-0 shadow-sm rounded-none"
+                />
+                <div className="hidden lg:flex flex-col items-start min-w-0 text-start">
+                    <div className="font-medium text-[length:var(--profile-trigger-text-primary)] truncate w-full text-[color:var(--text-white-primary)]">{user.fullName}</div>
+                    <div className="text-[length:var(--profile-trigger-text-secondary)] truncate w-full text-[color:var(--text-white-tertiary)]">{user.identifier}</div>
+                </div>
+                <ChevronDown className="size-[var(--profile-trigger-icon-size)] hidden lg:block text-[color:var(--text-white-tertiary)]" />
+            </button>
+        );
+    }
+);
+ProfileTrigger.displayName = "ProfileTrigger";
+
+
+// Detail item (email/phone)
+function DetailItem({ children, className }: { children: React.ReactNode; className?: string }) {
+    return (
+        <div className={cn(
+            "px-[var(--profile-popover-item-padding-x)]",
+            "py-[var(--profile-popover-item-padding-y)]",
+            "text-[length:var(--profile-popover-role-size)]",
+            "text-[color:var(--text-white-secondary)] truncate",
+            "border-b border-[color:var(--profile-popover-divider)]",
+            className
+        )}>
+            {children}
+        </div>
+    );
+}
+
+
+// Menu item button
+function MenuItem({ 
+    icon: Icon, 
+    label, 
+    onClick, 
+    variant = "default",
+    bold = false
+}: { 
+    icon: LucideIcon; 
+    label: string; 
+    onClick?: () => void;
+    variant?: "default" | "danger";
+    bold?: boolean;
+}) {
+    return (
+        <button
+            onClick={onClick}
+            className={cn(
+                "flex items-center w-full",
+                "gap-[var(--profile-popover-menu-gap)]",
+                "px-[var(--profile-popover-menu-padding-x)]",
+                "py-[var(--profile-popover-menu-padding-y)]",
+                "text-[length:var(--profile-popover-role-size)]",
+                "transition-colors cursor-pointer",
+                bold && "font-bold",
+                variant === "danger" ? [
+                    "text-[color:var(--text-error)]",
+                    "hover:text-[color:var(--text-error-hover)]",
+                    "hover:bg-[var(--profile-popover-menu-hover-bg)]"
+                ] : [
+                    "text-[color:var(--text-white-secondary)]",
+                    "hover:text-[color:var(--text-white-primary)]",
+                    "hover:bg-[var(--profile-popover-menu-hover-bg)]"
+                ]
+            )}
+        >
+            <Icon className="size-[var(--profile-popover-menu-icon-size)]" />
+            <span>{label}</span>
+        </button>
+    );
+}
+
+
+// Profile popover content
+function ProfilePopoverContent({ 
+    user, 
+    roleName, 
+    onLogout,
+    logoutLabel
+}: { 
+    user: any; 
+    roleName?: string; 
+    onLogout: () => void;
+    logoutLabel: string;
+}) {
+    return (
+        <div className="min-w-[var(--profile-popover-min-width)] bg-[var(--sidebar-bg)] text-[color:var(--text-white-primary)]">
+            {/* Header - Avatar, Name, Role */}
+            <div className="flex flex-col items-center p-[var(--profile-popover-header-padding)]">
+                <Avatar
+                    id={user.idString}
+                    name={user.fullName}
+                    imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
+                    sizeClass="size-[var(--profile-popover-avatar-size)]"
+                    textSizeClass="text-[length:var(--profile-popover-name-size)]"
+                    className="shrink-0 rounded-none"
+                />
+                <div className="mt-2 font-semibold text-[length:var(--profile-popover-name-size)] text-center">
+                    {user.fullName}
+                </div>
+                {roleName && (
+                    <div className={cn(
+                        "mt-[var(--profile-popover-role-margin-top)]",
+                        "text-[length:var(--profile-popover-role-size)]",
+                        "text-white bg-[var(--profile-popover-role-bg)]",
+                        "px-[var(--profile-popover-role-padding-x)]",
+                        "py-[var(--profile-popover-role-padding-y)]",
+                        "font-bold"
+                    )}>
+                        {roleName}
+                    </div>
+                )}
+            </div>
+
+            {/* Details */}
+            <div className="border-t border-[color:var(--profile-popover-divider)]">
+                {user.email && <DetailItem>{user.email}</DetailItem>}
+                {user.phone && <DetailItem>{user.phone}</DetailItem>}
+            </div>
+
+            {/* Menu Items */}
+            <div className="py-[var(--profile-popover-menu-padding-container)]">
+                <MenuItem icon={LogOut} label={logoutLabel} onClick={onLogout} variant="danger" bold />
+            </div>
+        </div>
+    );
+}
+
+
+// Main profile component
+export function AdminUserProfile() {
+    const sessionStore = useSessionStore();
+    const navigate = useNavigate();
+    const { t } = useTranslation(baseNamespace);
+    const user = sessionStore.currentUser;
+
+    const handleLogout = () => {
+        sessionStore.logout();
+        navigate(getAdminHomePath());
+    };
+
+    const roleName = sessionStore.adminUser.sessionRole.name;
+
+    return (
+        <ActionPopover
+            trigger={
+                <ProfileTrigger 
+                    user={user} 
+                    ariaLabel={t('profile.aria.menu')} 
+                />
+            }
+            side="bottom"
+            align="end"
+            contentClassName="p-0 rounded-none border-0 shadow-lg"
+        >
+            <ProfilePopoverContent
+                user={user}
+                roleName={roleName}
+                onLogout={handleLogout}
+                logoutLabel={t('profile.actions.logout')}
+            />
+        </ActionPopover>
+    );
+}

@@ -50,6 +50,9 @@ export const adminPatientDetailsCurrentPregnancyRoute = "/admin/patients/:patien
 export const adminPatientDetailsConsultationFormRoute = "/admin/patients/:patientId/consultation-form";
 export const adminPatientDetailsConsultationFormAddRoute = "/admin/patients/:patientId/consultation-form/add";
 export const adminPatientDetailsConsultationFormEditRoute = "/admin/patients/:patientId/consultation-form/edit/:consultationId";
+export const adminPatientDetailsGynecologyRecordsRoute = "/admin/patients/:patientId/gynecology-records";
+export const adminPatientDetailsGynecologyRecordsAddRoute = "/admin/patients/:patientId/gynecology-records/add";
+export const adminPatientDetailsGynecologyRecordsEditRoute = "/admin/patients/:patientId/gynecology-records/edit/:visitId";
 
 // Add these helper functions
 export const buildConsultationFormRoute = (patientId: number | string) => 

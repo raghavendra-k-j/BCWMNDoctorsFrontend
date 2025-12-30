@@ -63,6 +63,7 @@ const patientRoutes = [
 const adminHomeRoutes = [
     index("./features/admin/home/redirect.tsx"),
     route("home", "./features/admin/home/page.tsx"),
+    route("demo-form", "./features/transcribe/demo-form/page.tsx"),
     // route("doctordashboard", "./features/admin/doctor-dashboard/page.tsx"),
     // route("admin-dashboard", "./features/admin/admin-dashboard/admin.tsx")
     // route("patient-list", "./features/admin/home3/PatientListPage.tsx")

@@ -1,19 +1,19 @@
 export const AVATAR_COLORS = [
-    { bg: "#10b981", text: "#ffffff" }, // emerald-500
-    { bg: "#3b82f6", text: "#ffffff" }, // blue-500
-    { bg: "#ef4444", text: "#ffffff" }, // red-500
-    { bg: "#a855f7", text: "#ffffff" }, // purple-500
-    { bg: "#ec4899", text: "#ffffff" }, // pink-500
-    { bg: "#6366f1", text: "#ffffff" }, // indigo-500
-    { bg: "#06b6d4", text: "#ffffff" }, // cyan-500
-    { bg: "#14b8a6", text: "#ffffff" }, // teal-500
-    { bg: "#22c55e", text: "#ffffff" }, // green-500
-    { bg: "#f97316", text: "#ffffff" }, // orange-500
-    { bg: "#facc15", text: "#000000" }, // yellow-400
-    { bg: "#6b7280", text: "#ffffff" }, // gray-500
-    { bg: "#64748b", text: "#ffffff" }, // slate-500
-    { bg: "#71717a", text: "#ffffff" }, // zinc-500
-    { bg: "#78716c", text: "#ffffff" }, // stone-500
+    { bg: "#047857", text: "#ffffff" }, // emerald-700
+    { bg: "#1d4ed8", text: "#ffffff" }, // blue-700
+    { bg: "#b91c1c", text: "#ffffff" }, // red-700
+    { bg: "#7e22ce", text: "#ffffff" }, // purple-700
+    { bg: "#be185d", text: "#ffffff" }, // pink-700
+    { bg: "#4338ca", text: "#ffffff" }, // indigo-700
+    { bg: "#0e7490", text: "#ffffff" }, // cyan-700
+    { bg: "#0f766e", text: "#ffffff" }, // teal-700
+    { bg: "#15803d", text: "#ffffff" }, // green-700
+    { bg: "#c2410c", text: "#ffffff" }, // orange-700
+    { bg: "#a16207", text: "#ffffff" }, // yellow-700
+    { bg: "#374151", text: "#ffffff" }, // gray-700
+    { bg: "#334155", text: "#ffffff" }, // slate-700
+    { bg: "#3f3f46", text: "#ffffff" }, // zinc-700
+    { bg: "#44403c", text: "#ffffff" }, // stone-700
 ];
 
 export const getColorForId = (id: string) => {

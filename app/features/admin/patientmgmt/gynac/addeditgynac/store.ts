@@ -1,0 +1,640 @@
+import {
+  makeObservable,
+  observable,
+  runInAction,
+  computed,
+  action,
+  reaction
+} from "mobx";
+import { FieldsController } from "@/ui/forms/fields-controller";
+import type { FieldState } from "@/ui/forms/field-state";
+import { DataState } from "@/ui/utils/data-state";
+import { AppError } from "@/core/error/app-error";
+import { toast } from "sonner";
+import type { VisitItem } from "../store";
+import { VisitStorage } from "../store";
+
+import {
+  validateSeenBy,
+  validateWeight,
+  validateBpSystolic,
+  validateBpDiastolic,
+  validatePulse,
+  validateVisitAfterDate,
+} from "@/domain/validation/anc-validations";
+import type { SessionStore } from "@/features/session/store";
+
+export class AncAddStore {
+  form = new FieldsController();
+  sessionStore: SessionStore;
+  
+  // Visit Details
+  visitType!: FieldState<string>;
+  visitNumber!: FieldState<string>;
+  visitDate!: FieldState<Date | null>;
+  visitTime!: FieldState<string>;
+  seenBy!: FieldState<string>;
+
+  // Obstetric History
+  lmp!: FieldState<Date | null>;
+  para!: FieldState<string>;
+  contraception!: FieldState<string | null>;
+  papSmearDone!: FieldState<string | null>;
+  lastPapSmearDate!: FieldState<Date | null>;
+  papSmearResult!: FieldState<string | null>;
+  hpvTestDone!: FieldState<string | null>;
+  lastHpvTestDate!: FieldState<Date | null>;
+  hpvResult!: FieldState<string | null>;
+  previousSmear!: FieldState<string>;
+  menstrualCycles!: FieldState<string>;
+  
+  // Menstrual Pattern
+  menstrualPattern!: FieldState<string | null>;
+  menarcheAge!: FieldState<string>;
+  flow!: FieldState<string | null>;
+  cycleLength!: FieldState<string>;
+  bleedingDuration!: FieldState<string>;
+  painWithPeriods!: FieldState<string | null>;
+  interMenstrualBleeding!: FieldState<string>;
+
+  // Presenting Complaints Additional
+  micturition!: FieldState<string | null>;
+  micturitionComments!: FieldState<string>;
+  bowels!: FieldState<string | null>;
+  bowelsComments!: FieldState<string>;
+  complaints!: FieldState<string>;
+
+  // Physical Examinations
+  height!: FieldState<string>;
+  weight!: FieldState<string>;
+  bmi!: FieldState<string>;
+  pallor!: FieldState<string>;
+  goiter!: FieldState<string>;
+  pulse!: FieldState<string>;
+  bpSystolic!: FieldState<string>;
+  bpDiastolic!: FieldState<string>;
+  cvs!: FieldState<string>;
+  breasts!: FieldState<string>;
+  rs!: FieldState<string>;
+  pa!: FieldState<string>;
+
+  // VE
+  veVV!: FieldState<string>;
+  cervix!: FieldState<string>;
+  uterus!: FieldState<string>;
+  adnexa!: FieldState<string>;
+
+  // Clinical Assessment
+  impression!: FieldState<string>;
+  risks!: FieldState<string>;
+  doctorNotes!: FieldState<string>;
+
+  // Investigations
+  labTest!: FieldState<string>;
+  scans!: FieldState<string>;
+  prescriptions!: FieldState<string>;
+  followUpDate!: FieldState<Date | null>;
+  amountToCollect!: FieldState<string>;
+
+  // Follow-up & Billing
+  nextVisitDate!: FieldState<Date | null>;
+  followUpOption!: FieldState<string>;
+  numberOfDays!: FieldState<string>;
+  instructionsForNextVisit!: FieldState<string>;
+
+  // State Management
+  submitState: DataState<void> = DataState.init();
+  initDataLoadState: DataState<void> = DataState.init();
+  editData: VisitItem | null = null;
+
+  // Unsaved Changes Tracking
+  private initialFormState: Record<string, any> = {};
+  hasFormBeenTouched = false;
+
+  constructor(sessionStore: SessionStore) {
+    this.sessionStore = sessionStore;
+    makeObservable(this, {
+      submitState: observable.ref,
+      initDataLoadState: observable.ref,
+      editData: observable,
+      hasFormBeenTouched: observable,
+      hasUnsavedChanges: computed,
+      markAsSaved: action,
+      markAsTouched: action
+    });
+    this.initFormSchema();
+    this.setupChangeTracking();
+    this.setupBmiCalculation();
+    this.setupFollowUpDateCalculation();
+  }
+
+  private setupChangeTracking() {
+    reaction(
+      () => this.getFormState(),
+      () => {
+        if (!this.hasFormBeenTouched && !this.submitState.isLoading) {
+          this.markAsTouched();
+        }
+      }
+    );
+  }
+
+  get hasUnsavedChanges(): boolean {
+    if (!this.hasFormBeenTouched) {
+      return false;
+    }
+
+    if (this.submitState.isLoading) {
+      return false;
+    }
+
+    const currentState = this.getFormState();
+    return Object.keys(currentState).some((key) => {
+      const current = currentState[key];
+      const initial = this.initialFormState[key];
+
+      if (current instanceof Date && initial instanceof Date) {
+        return current.getTime() !== initial.getTime();
+      }
+
+      return current !== initial;
+    });
+  }
+
+  private getFormState(): Record<string, any> {
+    return {
+      visitNumber: this.visitType.value,
+      visitDate: this.visitDate.value,
+      seenBy: this.seenBy.value,
+      weight: this.weight.value,
+      bpSystolic: this.bpSystolic.value,
+      bpDiastolic: this.bpDiastolic.value,
+      pulse: this.pulse.value,
+      complaints: this.complaints.value,
+      risks: this.risks.value,
+      doctorNotes: this.doctorNotes.value,
+      scans: this.scans.value,
+      prescriptions: this.prescriptions.value,
+      nextVisitDate: this.nextVisitDate.value,
+      amountToCollect: this.amountToCollect.value,
+      lmp: this.lmp.value,
+      para: this.para.value,
+      contraception: this.contraception.value,
+      previousSmear: this.previousSmear.value,
+      menstrualCycles: this.menstrualCycles.value,
+      micturition: this.micturition.value,
+      bowels: this.bowels.value,
+      height: this.height.value,
+      bmi: this.bmi.value,
+      pallor: this.pallor.value,
+      goiter: this.goiter.value,
+      cvs: this.cvs.value,
+      breasts: this.breasts.value,
+      rs: this.rs.value,
+      pa: this.pa.value,
+      veVV: this.veVV.value,
+      cervix: this.cervix.value,
+      uterus: this.uterus.value,
+      adnexa: this.adnexa.value,
+      impression: this.impression.value,
+      labTest: this.labTest.value,
+      // followUpDate: this.nextVisitDate.value
+      followUpDate: this.followUpDate.value
+
+    };
+  }
+
+  private saveInitialFormState() {
+    const state = this.getFormState();
+    this.initialFormState = {
+      ...state,
+      visitDate: state.visitDate ? new Date(state.visitDate) : null,
+      nextVisitDate: state.nextVisitDate ? new Date(state.nextVisitDate) : null,
+      lmp: state.lmp ? new Date(state.lmp) : null,
+      followUpDate: state.followUpDate ? new Date(state.followUpDate) : null
+    };
+    this.hasFormBeenTouched = false;
+  }
+
+  markAsTouched() {
+    this.hasFormBeenTouched = true;
+  }
+
+  markAsSaved() {
+    this.hasFormBeenTouched = false;
+    this.saveInitialFormState();
+  }
+
+  private setupBmiCalculation() {
+    reaction(
+      () => ({
+        weight: this.weight.value,
+        height: this.height.value
+      }),
+      ({ weight, height }) => {
+        const w = parseFloat(weight || "");
+        const h = parseFloat(height || "");
+
+        if (!isNaN(w) && !isNaN(h) && h > 0) {
+          const bmiValue = w / Math.pow(h / 100, 2);
+          this.bmi.value = bmiValue.toFixed(1);
+        } else {
+          this.bmi.value = "";
+        }
+      }
+    );
+  }
+
+  private setupFollowUpDateCalculation() {
+    reaction(
+      () => ({
+        followUpOption: this.followUpOption.value,
+        numberOfDays: this.numberOfDays.value,
+        visitDate: this.visitDate.value
+      }),
+      ({ followUpOption, numberOfDays, visitDate }) => {
+        // Only calculate if option is "days" or "weeks"
+        if (followUpOption === "days" || followUpOption === "weeks") {
+          // If no visit date, cannot calculate
+          if (!visitDate) {
+            this.followUpDate.value = null;
+            return;
+          }
+
+          // If no number of days entered, clear the date
+          if (!numberOfDays || numberOfDays.trim() === "") {
+            this.followUpDate.value = null;
+            return;
+          }
+
+          // Calculate the follow-up date
+          const date = new Date(visitDate);
+          const daysOrWeeks = parseInt(numberOfDays) || 0;
+
+          if (followUpOption === "days") {
+            date.setDate(date.getDate() + daysOrWeeks);
+          } else if (followUpOption === "weeks") {
+            date.setDate(date.getDate() + daysOrWeeks * 7);
+          }
+
+          this.followUpDate.value = date;
+        }
+        // For "none" or "specificDate", don't modify followUpDate here
+        // "none" is handled by button click handler
+        // "specificDate" is handled by DateFormField
+      }
+    );
+  }
+
+  initFormSchema() {
+    // Visit Details
+    this.visitType = this.form.field<string>("visitType", "");
+    this.visitNumber = this.form.field<string>("visitNumber", "");
+    this.visitDate = this.form.field<Date | null>("visitDate", new Date());
+    this.visitTime = this.form.field<string>("visitTime", "");
+    this.seenBy = this.form.field<string>("seenBy", "", { validator: validateSeenBy });
+
+    // Obstetric History
+    this.lmp = this.form.field<Date | null>("lmp", null);
+    this.para = this.form.field<string>("para", "");
+    this.contraception = this.form.field<string | null>("contraception", null);
+    this.papSmearDone = this.form.field<string | null>("papSmearDone", null);
+    this.lastPapSmearDate = this.form.field<Date | null>("lastPapSmearDate", null);
+    this.papSmearResult = this.form.field<string | null>("papSmearResult", null);
+    this.hpvTestDone = this.form.field<string | null>("hpvTestDone", null);
+    this.lastHpvTestDate = this.form.field<Date | null>("lastHpvTestDate", null);
+    this.hpvResult = this.form.field<string | null>("hpvResult", null);
+    this.previousSmear = this.form.field<string>("previousSmear", "");
+    this.menstrualCycles = this.form.field<string>("menstrualCycles", "");
+
+    // Menstrual Pattern
+    this.menstrualPattern = this.form.field<string | null>("menstrualPattern", null);
+    this.menarcheAge = this.form.field<string>("menarcheAge", "");
+    this.flow = this.form.field<string | null>("flow", null);
+    this.cycleLength = this.form.field<string>("cycleLength", "");
+    this.bleedingDuration = this.form.field<string>("bleedingDuration", "");
+    this.painWithPeriods = this.form.field<string | null>("painWithPeriods", null);
+    this.interMenstrualBleeding = this.form.field<string>("interMenstrualBleeding", "");
+
+    // Presenting Complaints Additional
+    this.micturition = this.form.field<string | null>("micturition", null);
+    this.micturitionComments = this.form.field<string>("micturitionComments", "");
+    this.bowels = this.form.field<string | null>("bowels", null);
+    this.bowelsComments = this.form.field<string>("bowelsComments", "");
+    this.complaints = this.form.field<string>("complaints", "");
+
+    // Physical Examinations
+    this.height = this.form.field<string>("height", "");
+    this.weight = this.form.field<string>("weight", "");
+    this.bmi = this.form.field<string>("bmi", "");
+    this.pallor = this.form.field<string>("pallor", "");
+    this.goiter = this.form.field<string>("goiter", "");
+    this.pulse = this.form.field<string>("pulse", "");
+    this.bpSystolic = this.form.field<string>("bpSystolic", "");
+    this.bpDiastolic = this.form.field<string>("bpDiastolic", "");
+    this.cvs = this.form.field<string>("cvs", "");
+    this.breasts = this.form.field<string>("breasts", "");
+    this.rs = this.form.field<string>("rs", "");
+    this.pa = this.form.field<string>("pa", "");
+
+    // VE
+    this.veVV = this.form.field<string>("veVV", "");
+    this.cervix = this.form.field<string>("cervix", "");
+    this.uterus = this.form.field<string>("uterus", "");
+    this.adnexa = this.form.field<string>("adnexa", "");
+
+    // Clinical Assessment
+    this.impression = this.form.field<string>("impression", "");
+    this.risks = this.form.field<string>("risks", "");
+    this.doctorNotes = this.form.field<string>("doctorNotes", "");
+
+    // Investigations
+    this.labTest = this.form.field<string>("labTest", "");
+    this.scans = this.form.field<string>("scans", "");
+    this.prescriptions = this.form.field<string>("prescriptions", "");
+ this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
+      validator: (value) => {
+        // Only validate when:
+        // 1. followUpOption is "specificDate" (user manually selecting a date)
+        // 2. AND there's actually a value to validate
+        // 3. AND visitDate exists
+        if (this.followUpOption.value !== "specificDate" || !value || !this.visitDate.value) {
+          return null;
+        }
+        return validateVisitAfterDate(value, this.visitDate.value, "Follow Up Date");
+      }
+    });
+    this.amountToCollect = this.form.field<string>("amountToCollect", "");
+
+    // Follow-up & Billing
+    this.nextVisitDate = this.form.field<Date | null>("nextVisitDate", null);
+    this.followUpOption = this.form.field<string>("followUpOption", "none");
+    this.numberOfDays = this.form.field<string>("numberOfDays", "");
+    this.instructionsForNextVisit = this.form.field<string>("instructionsForNextVisit", "");
+  }
+
+  get isEdit() {
+    return this.editData !== null;
+  }
+
+  loadEditData(data: VisitItem) {
+    runInAction(() => {
+      this.editData = data;
+
+      this.visitDate.value = data.visit_date
+        ? new Date(data.visit_date)
+        : new Date();
+      this.seenBy.value = this.sessionStore.adminUser.fullName;
+
+      this.weight.value = data.weight?.toString() || "";
+      this.bpSystolic.value = data.bp?.split("/")[0] || "";
+      this.bpDiastolic.value = data.bp?.split("/")[1] || "";
+      this.pulse.value = data.pulse?.toString() || "";
+
+      this.complaints.value = data.complaints || "";
+      this.risks.value = data.risks || "";
+
+      this.nextVisitDate.value = data.next_visit
+        ? new Date(data.next_visit)
+        : null;
+      this.amountToCollect.value = data.amount_to_collect?.toString() || "";
+
+      this.lmp.value = data.lmp ? new Date(data.lmp) : null;
+      this.para.value = data.para || "";
+      this.contraception.value = data.contraception || "";
+      this.previousSmear.value = data.previous_smear || "";
+      this.menstrualCycles.value = data.menstrual_cycles || "";
+
+      this.micturition.value = data.micturition || "";
+      this.bowels.value = data.bowels || "";
+
+      this.height.value = data.height?.toString() || "";
+      this.bmi.value = data.bmi?.toString() || "";
+      this.pallor.value = data.pallor || "";
+      this.goiter.value = data.goiter || "";
+      this.cvs.value = data.cvs || "";
+      this.breasts.value = data.breasts || "";
+      this.rs.value = data.rs || "";
+      this.pa.value = data.pa || "";
+
+      this.veVV.value = data.ve_vv || "";
+      this.cervix.value = data.cervix || "";
+      this.uterus.value = data.uterus || "";
+      this.adnexa.value = data.adnexa || "";
+
+      this.impression.value = data.impression || "";
+      this.labTest.value = data.lab_test || "";
+
+      this.doctorNotes.value = data.doctor_notes || "";
+      this.scans.value = data.scans || "";
+      this.prescriptions.value = data.prescriptions || "";
+this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : null;
+
+      this.saveInitialFormState();
+    });
+  }
+
+  resetForm() {
+    runInAction(() => {
+      this.editData = null;
+      this.visitType.value = "";
+      this.visitNumber.value = "";
+      this.visitType.error = undefined;
+      this.visitDate.value = new Date();
+      this.visitDate.error = undefined;
+      this.seenBy.value = this.sessionStore.adminUser.fullName;
+      this.seenBy.error = undefined;
+      this.weight.value = "";
+      this.weight.error = undefined;
+      this.bpSystolic.value = "";
+      this.bpSystolic.error = undefined;
+      this.bpDiastolic.value = "";
+      this.bpDiastolic.error = undefined;
+      this.pulse.value = "";
+      this.pulse.error = undefined;
+      this.complaints.value = "";
+      this.complaints.error = undefined;
+      this.risks.value = "";
+      this.risks.error = undefined;
+      this.doctorNotes.value = "";
+      this.doctorNotes.error = undefined;
+      this.scans.value = "";
+      this.scans.error = undefined;
+      this.prescriptions.value = "";
+      this.prescriptions.error = undefined;
+
+      this.nextVisitDate.value = null;
+      this.nextVisitDate.error = undefined;
+
+      this.amountToCollect.value = "";
+      this.amountToCollect.error = undefined;
+
+      this.lmp.value = null;
+      this.lmp.error = undefined;
+      this.para.value = "";
+      this.para.error = undefined;
+      this.contraception.value = "";
+      this.contraception.error = undefined;
+      this.previousSmear.value = "";
+      this.previousSmear.error = undefined;
+      this.menstrualCycles.value = "";
+      this.menstrualCycles.error = undefined;
+
+      this.micturition.value = "";
+      this.micturition.error = undefined;
+      this.bowels.value = "";
+      this.bowels.error = undefined;
+
+      this.height.value = "";
+      this.height.error = undefined;
+      this.bmi.value = "";
+      this.bmi.error = undefined;
+      this.pallor.value = "";
+      this.pallor.error = undefined;
+      this.goiter.value = "";
+      this.goiter.error = undefined;
+      this.cvs.value = "";
+      this.cvs.error = undefined;
+      this.breasts.value = "";
+      this.breasts.error = undefined;
+      this.rs.value = "";
+      this.rs.error = undefined;
+      this.pa.value = "";
+      this.pa.error = undefined;
+
+      this.veVV.value = "";
+      this.veVV.error = undefined;
+      this.cervix.value = "";
+      this.cervix.error = undefined;
+      this.uterus.value = "";
+      this.uterus.error = undefined;
+      this.adnexa.value = "";
+      this.adnexa.error = undefined;
+
+      this.impression.value = "";
+      this.impression.error = undefined;
+
+      this.labTest.value = "";
+      this.labTest.error = undefined;
+
+      this.followUpDate.value = null;
+this.followUpDate.error = undefined;
+
+      this.followUpOption.value = "none";
+      this.followUpOption.error = undefined;
+      this.numberOfDays.value = "";
+      this.numberOfDays.error = undefined;
+      this.instructionsForNextVisit.value = "";
+      this.instructionsForNextVisit.error = undefined;
+
+
+      this.saveInitialFormState();
+    });
+  }
+
+  validateForm(): boolean {
+    const isValid = this.form.validateForm();
+    if (!isValid) {
+      toast.error("Please fix the errors in the form");
+      return false;
+    }
+    return true;
+  }
+
+  // ✅ UPDATED SUBMIT METHOD - Saves to VisitStorage
+  async submit(onSuccess: () => void) {
+    if (!this.validateForm()) return;
+
+    try {
+      runInAction(() => {
+        this.submitState = DataState.loading();
+      });
+
+      await new Promise((res) => setTimeout(res, 1000));
+
+      // ✅ Prepare data in correct format matching VisitItem interface
+      const formData = {
+        visit_type: this.visitType.value || "General Checkup",
+        visit_date: this.visitDate.value 
+          ? this.visitDate.value.toISOString().split('T')[0] 
+          : new Date().toISOString().split('T')[0],
+        seen_by: this.seenBy.value,
+        weight: parseFloat(this.weight.value) || 0,
+        bp: `${this.bpSystolic.value}/${this.bpDiastolic.value}`,
+        pulse: parseInt(this.pulse.value) || undefined,
+        complaints: this.complaints.value,
+        risks: this.risks.value,
+        doctor_notes: this.doctorNotes.value || undefined,
+        next_visit: this.nextVisitDate.value
+          ? this.nextVisitDate.value.toISOString().split('T')[0]
+          : undefined,
+        prescriptions: this.prescriptions.value || undefined,
+        scans: this.scans.value || undefined,
+        amount_to_collect: parseFloat(this.amountToCollect.value) || undefined,
+        
+        // Gynac specific fields
+        lmp: this.lmp.value ? this.lmp.value.toISOString().split('T')[0] : undefined,
+        para: this.para.value || undefined,
+        contraception: this.contraception.value || undefined,
+        previous_smear: this.previousSmear.value || undefined,
+        menstrual_cycles: this.menstrualCycles.value || undefined,
+        micturition: this.micturition.value || undefined,
+        bowels: this.bowels.value || undefined,
+        height: parseFloat(this.height.value) || undefined,
+        bmi: parseFloat(this.bmi.value) || undefined,
+        pallor: this.pallor.value || undefined,
+        goiter: this.goiter.value || undefined,
+        cvs: this.cvs.value || undefined,
+        breasts: this.breasts.value || undefined,
+        rs: this.rs.value || undefined,
+        pa: this.pa.value || undefined,
+        ve_vv: this.veVV.value || undefined,
+        cervix: this.cervix.value || undefined,
+        uterus: this.uterus.value || undefined,
+        adnexa: this.adnexa.value || undefined,
+        impression: this.impression.value || undefined,
+        lab_test: this.labTest.value || undefined,
+
+        follow_up_date: this.followUpDate.value
+  ? this.followUpDate.value.toISOString().split('T')[0]
+  : undefined,
+        follow_up_option: this.followUpOption.value || "none",
+        number_of_days: this.numberOfDays.value || undefined,
+        instructions_for_next_visit: this.instructionsForNextVisit.value || undefined,
+
+      };
+
+      // ✅ Save to VisitStorage
+      if (this.isEdit && this.editData) {
+        VisitStorage.update(this.editData.id, formData);
+        console.log("✅ Updated gynac visit ID:", this.editData.id);
+      } else {
+        const newVisit = VisitStorage.add(formData);
+        console.log("✅ Created new gynac visit:", newVisit);
+      }
+
+      runInAction(() => {
+        this.submitState = DataState.data(undefined);
+      });
+
+      const message = this.isEdit
+        ? "Gynac visit updated successfully"
+        : "Gynac visit created successfully";
+      toast.success(message);
+
+      this.markAsSaved();
+
+      // ✅ Navigate back (will trigger reload in list store)
+      onSuccess();
+    } catch (error) {
+      console.error(error);
+      const appError = AppError.fromAny(error);
+      runInAction(() => {
+        this.submitState = DataState.error(appError);
+      });
+      toast.error(appError.message, {
+        description: appError.description
+      });
+    }
+  }
+}

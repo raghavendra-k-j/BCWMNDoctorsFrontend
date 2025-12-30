@@ -8,7 +8,7 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { useSessionStore } from "../../session/context";
-import { AuthDefaultPage, AuthFormContainer, AuthFormHeader, AuthMainContainer, AuthPageContainer, AuthPageHero } from "../components/auth-page-components";
+import { AuthDefaultPage, AuthFormContainer, AuthFormHeader, AuthLegalFooter, AuthMainContainer, AuthPageContainer, AuthPageHero } from "../components/auth-page-components";
 import { LoginForm } from "../components/login-form";
 import { SessionConflict } from "../components/session-conflict";
 import { StaffLoginContext, StaffLoginStore } from "./store";
@@ -72,6 +72,9 @@ export default function StaffLoginPage() {
                                             loginInProgressLabel={t("actions.loginInProgress", { ns: authNamespace })}
                                         />
                                     </AuthFormContainer>
+                                    <div className="mt-auto">
+                                        <AuthLegalFooter />
+                                    </div>
                                 </AuthMainContainer>
                             </AuthPageContainer>
                         </StaffLoginContext.Provider>
