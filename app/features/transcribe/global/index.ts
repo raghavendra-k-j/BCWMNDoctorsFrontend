@@ -7,7 +7,7 @@ export { GlobalTranscriberProvider, useGlobalTranscriber } from "./context";
 
 // Components
 export { GlobalRecordButton } from "./global-record-button";
-export { DemoVoiceForm } from "./demo-voice-form";
+
 
 // Store (for advanced usage)
 export { GlobalTranscriberStore } from "./store";
