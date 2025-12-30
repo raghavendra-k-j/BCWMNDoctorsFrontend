@@ -1,0 +1,237 @@
+/**
+ * Admin Layout Styles
+ * Design tokens and styles for sidebar navigation
+ */
+
+:root {
+  /* Dimensions */
+  --sidebar-width-expanded: 240px;
+  --sidebar-width-collapsed: 56px;
+  
+  /* Spacing */
+  --sidebar-padding: 8px;
+  --sidebar-item-height: 36px;
+  --sidebar-item-padding-x: 12px;
+  --sidebar-item-gap: 10px;
+  --sidebar-item-margin: 4px;
+  --sidebar-item-radius: 0;
+  --sidebar-icon-size: 18px;
+
+  /* Typography */
+  --sidebar-font-size: 13px;
+  --sidebar-font-weight: 500;
+  --sidebar-section-font-size: 10px;
+  --sidebar-section-font-weight: 600;
+  --sidebar-section-spacing: 16px;
+  --sidebar-section-letter-spacing: 0.05em;
+
+  /* Timing */
+  --sidebar-transition-duration: 150ms;
+  --sidebar-transition-easing: ease-out;
+
+  /* Backgrounds */
+  --sidebar-bg: var(--color-primary-1000);
+  --sidebar-bg-hover: var(--color-primary-900);
+  --sidebar-bg-active: var(--color-primary-800);
+
+  /* Text */
+  --sidebar-text: #ffffff;
+  --sidebar-text-secondary: rgba(255, 255, 255, 0.7);
+  --sidebar-text-muted: rgba(255, 255, 255, 0.4);
+
+  /* Borders */
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-divider: rgba(255, 255, 255, 0.06);
+
+  /* Accent (Selection) */
+  --sidebar-accent: var(--color-primary-400);
+  --sidebar-accent-bg: rgba(56, 189, 248, 0.15);
+  --sidebar-active-border-width: 3px;
+
+  /* Icon Colors - Unique for each menu item */
+  --sidebar-icon-home: #38bdf8;
+  --sidebar-icon-new-appointment: #a78bfa;
+  --sidebar-icon-all-appointments: #818cf8;
+  --sidebar-icon-calendar: #c084fc;
+  --sidebar-icon-new-patient: #34d399;
+  --sidebar-icon-all-patients: #14b8a6;
+  --sidebar-icon-staff: #fbbf24;
+  --sidebar-icon-doctor: #22d3ee;
+  --sidebar-icon-role: #f472b6;
+  --sidebar-icon-settings: #94a3b8;
+  --sidebar-icon-config: #fb923c;
+  --sidebar-icon-default: rgba(255, 255, 255, 0.6);
+
+  /* ==========================================
+     APP BAR
+     ========================================== */
+  --appbar-height: 48px;
+  --appbar-padding-x: 12px;
+  --appbar-gap: 8px;
+  --appbar-bg: var(--color-primary-800);
+  
+  /* App Bar Button */
+  --appbar-button-size: 36px;
+  --appbar-button-text: rgba(255, 255, 255, 0.8);
+  --appbar-button-text-hover: rgb(255, 255, 255);
+  --appbar-button-bg-hover: rgba(255, 255, 255, 0.1);
+  --appbar-button-bg-active: rgba(255, 255, 255, 0.15);
+  
+  /* Icon Sizes */
+  --icon-size-xs: 14px;
+  --icon-size-sm: 16px;
+  --icon-size-md: 18px;
+  --icon-size-lg: 28px;
+  --icon-size-xl: 56px;
+  
+  /* ==========================================
+     PROFILE TRIGGER
+     ========================================== */
+  --profile-trigger-gap: 8px;
+  --profile-trigger-padding-x: 8px;
+  --profile-trigger-padding-y: 6px;
+  --profile-trigger-max-width: 200px;
+  --profile-trigger-avatar-size: 28px;
+  --profile-trigger-text-primary: 12px;
+  --profile-trigger-text-secondary: 11px;
+  --profile-trigger-icon-size: 14px;
+  
+  /* ==========================================
+     PROFILE POPOVER
+     ========================================== */
+  --profile-popover-min-width: 240px;
+  --profile-popover-header-padding: 12px;
+  --profile-popover-avatar-size: 48px;
+  --profile-popover-name-size: 14px;
+  --profile-popover-role-size: 12px;
+  --profile-popover-role-bg: var(--color-primary-700);
+  --profile-popover-role-padding-x: 10px;
+  --profile-popover-role-padding-y: 3px;
+  --profile-popover-role-margin-top: 5px;
+  --profile-popover-item-padding-x: 12px;
+  --profile-popover-item-padding-y: 8px;
+  --profile-popover-divider: rgba(255, 255, 255, 0.1);
+  --profile-popover-menu-gap: 10px;
+  --profile-popover-menu-padding-x: 12px;
+  --profile-popover-menu-padding-y: 7px;
+  --profile-popover-menu-padding-container: 3px;
+  --profile-popover-menu-icon-size: 16px;
+  --profile-popover-menu-hover-bg: rgba(255, 255, 255, 0.1);
+  
+  /* ==========================================
+     TEXT COLORS
+     ========================================== */
+  --text-white-primary: rgb(255, 255, 255);
+  --text-white-secondary: rgba(255, 255, 255, 0.8);
+  --text-white-tertiary: rgba(255, 255, 255, 0.7);
+  --text-error: rgb(248, 113, 113);
+  --text-error-hover: rgb(252, 165, 165);
+  
+  /* ==========================================
+     TRANSITIONS
+     ========================================== */
+  --transition-duration: 150ms;
+}
+
+/* Sidebar Container */
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  transition: width var(--sidebar-transition-duration) var(--sidebar-transition-easing);
+  overflow: hidden;
+}
+
+.admin-sidebar--expanded {
+  width: var(--sidebar-width-expanded);
+}
+
+.admin-sidebar--collapsed {
+  width: var(--sidebar-width-collapsed);
+}
+
+/* Sidebar Nav */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--sidebar-padding) 0;
+}
+
+/* Menu Item */
+.sidebar-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--sidebar-item-height);
+  margin: 0 var(--sidebar-item-margin);
+  padding: 0 var(--sidebar-item-padding-x);
+  gap: var(--sidebar-item-gap);
+  font-size: var(--sidebar-font-size);
+  font-weight: var(--sidebar-font-weight);
+  color: var(--sidebar-text-secondary);
+  text-decoration: none;
+  border-radius: var(--sidebar-item-radius);
+  transition: 
+    background-color var(--sidebar-transition-duration) var(--sidebar-transition-easing),
+    color var(--sidebar-transition-duration) var(--sidebar-transition-easing);
+}
+
+.sidebar-item:hover {
+  background-color: var(--sidebar-bg-hover);
+  color: var(--sidebar-text);
+}
+
+.sidebar-item--active {
+  background-color: var(--sidebar-accent-bg);
+  color: var(--sidebar-text);
+  border-left: var(--sidebar-active-border-width) solid var(--sidebar-accent);
+  padding-left: calc(var(--sidebar-item-padding-x) - var(--sidebar-active-border-width));
+}
+
+.sidebar-item--collapsed {
+  justify-content: center;
+  padding: 0;
+  margin: 0 var(--sidebar-item-margin);
+}
+
+.sidebar-item--collapsed.sidebar-item--active {
+  padding-left: 0;
+  border-left: none;
+  border-bottom: 2px solid var(--sidebar-accent);
+}
+
+/* Item Icon */
+.sidebar-item__icon {
+  flex-shrink: 0;
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
+}
+
+/* Item Label */
+.sidebar-item__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+
+/* Section Label */
+.sidebar-section {
+  padding: var(--sidebar-section-spacing) var(--sidebar-item-padding-x) 6px;
+  margin: 0 var(--sidebar-item-margin);
+  font-size: var(--sidebar-section-font-size);
+  font-weight: var(--sidebar-section-font-weight);
+  color: var(--sidebar-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--sidebar-section-letter-spacing);
+}
+
+/* Section Divider (Collapsed) */
+.sidebar-section-divider {
+  height: 1px;
+  background-color: var(--sidebar-divider);
+  margin: var(--sidebar-padding) var(--sidebar-item-margin);
+}

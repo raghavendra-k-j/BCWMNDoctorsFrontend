@@ -1,0 +1,294 @@
+/**
+ * Patient Details Sidebar Styles
+ * Design tokens scoped to .patient-sidebar (--ps-*) - Compact design like admin sidebar
+ */
+
+/* ==========================================
+   PATIENT SIDEBAR CONTAINER & VARIABLES
+   ========================================== */
+.patient-sidebar {
+  /* Dimensions */
+  --ps-width: 280px;
+  --ps-padding: 8px;
+  --ps-bg: #ffffff;
+  --ps-border: var(--color-gray-200);
+
+  /* Patient Profile - Larger text */
+  --ps-avatar-size: 56px;
+  --ps-name-size: 16px;
+  --ps-name-weight: 700;
+  --ps-hospital-no-size: 11px;
+  --ps-info-size: 12px;
+  --ps-info-gap: 12px;
+
+  /* Collapsible Section */
+  --ps-collapse-height: 32px;
+  --ps-collapse-padding-x: 8px;
+  --ps-collapse-font-size: 10px;
+  --ps-collapse-font-weight: 600;
+  --ps-collapse-letter-spacing: 0.05em;
+  --ps-collapse-content-padding: 8px;
+  --ps-collapse-icon-size: 12px;
+  --ps-collapse-chevron-size: 12px;
+
+  /* Collapsible Variants - Lighter/subtle colors */
+  --ps-collapse-neutral-bg: var(--color-neutral-50);
+  --ps-collapse-neutral-border: var(--color-neutral-200);
+  --ps-collapse-neutral-text: var(--color-neutral-500);
+  
+  --ps-collapse-warning-bg: var(--color-warning-50);
+  --ps-collapse-warning-border: var(--color-warning-100);
+  --ps-collapse-warning-text: var(--color-warning-700);
+  
+  --ps-collapse-danger-bg: rgba(239, 68, 68, 0.05);
+  --ps-collapse-danger-border: var(--color-error-100);
+  --ps-collapse-danger-text: var(--color-error-700);
+
+  /* Contact Info */
+  --ps-contact-row-gap: 8px;
+  --ps-contact-icon-size: 13px;
+  --ps-contact-text-size: 12px;
+  --ps-contact-text-weight: 500;
+
+  /* Obstetric Summary - Always visible */
+  --ps-obs-grid-gap: 6px;
+  --ps-obs-item-padding: 6px 8px;
+  --ps-obs-item-radius: 0;
+  --ps-obs-value-size: 12px;
+  --ps-obs-value-weight: 700;
+  --ps-obs-gravida-bg: rgba(16, 185, 129, 0.1);
+  --ps-obs-gravida-border: rgba(16, 185, 129, 0.2);
+  --ps-obs-gravida-text: #059669;
+  --ps-obs-para-bg: rgba(59, 130, 246, 0.1);
+  --ps-obs-para-border: rgba(59, 130, 246, 0.2);
+  --ps-obs-para-text: #2563eb;
+  --ps-obs-live-bg: rgba(16, 185, 129, 0.1);
+  --ps-obs-live-border: rgba(16, 185, 129, 0.2);
+  --ps-obs-live-text: #059669;
+  --ps-obs-abortions-bg: rgba(244, 63, 94, 0.1);
+  --ps-obs-abortions-border: rgba(244, 63, 94, 0.2);
+  --ps-obs-abortions-text: #e11d48;
+
+  /* Alert Badge */
+  --ps-alert-badge-size: 9px;
+  --ps-alert-badge-padding-x: 6px;
+  --ps-alert-badge-padding-y: 2px;
+  --ps-alert-warn-badge: var(--color-warning-500);
+  --ps-alert-danger-badge: var(--color-error-500);
+
+  /* Menu - No padding with body */
+  --ps-menu-padding: 0;
+  --ps-menu-gap: 4px;
+  --ps-menu-section-font-size: 9px;
+  --ps-menu-section-font-weight: 600;
+  --ps-menu-section-letter-spacing: 0.05em;
+  --ps-menu-section-margin-bottom: 8px;
+  --ps-menu-item-height: 38px;
+  --ps-menu-item-padding-x: 12px;
+  --ps-menu-item-gap: 10px;
+  --ps-menu-item-radius: 0;
+  --ps-menu-item-font-size: 13px;
+  --ps-menu-item-font-weight: 500;
+  --ps-menu-icon-container: 24px;
+  --ps-menu-icon-size: 16px;
+  --ps-menu-text: var(--color-gray-600);
+  --ps-menu-text-hover: var(--color-gray-900);
+  --ps-menu-bg-hover: var(--color-gray-100);
+  --ps-menu-active-text: #ffffff;
+  --ps-menu-icon-profile: #6366f1;
+  --ps-menu-icon-pregnancy: #f43f5e;
+  --ps-menu-icon-visits: #3b82f6;
+
+  /* Divider */
+  --ps-divider-height: 1px;
+  --ps-divider-margin-y: 6px;
+  --ps-divider-color: var(--color-gray-100);
+
+  /* Transitions */
+  --ps-transition: 150ms ease-out;
+
+  /* Container Styles */
+  width: var(--ps-width);
+  height: 100%;
+  background-color: var(--ps-bg);
+  border-right: 1px solid var(--ps-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.patient-sidebar__scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.patient-sidebar__section {
+  padding: var(--ps-padding);
+}
+
+/* ==========================================
+   SECTION DIVIDER
+   ========================================== */
+.ps-divider {
+  height: var(--ps-divider-height);
+  background-color: var(--ps-divider-color);
+  margin: var(--ps-divider-margin-y) 0;
+}
+
+/* ==========================================
+   COLLAPSIBLE SECTION
+   ========================================== */
+.ps-collapsible {
+  border-bottom: 1px solid var(--ps-divider-color);
+}
+
+.ps-collapsible__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--ps-collapse-height);
+  padding: 0 var(--ps-collapse-padding-x);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--ps-transition);
+}
+
+.ps-collapsible__header:hover {
+  opacity: 0.9;
+}
+
+.ps-collapsible__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--ps-collapse-font-size);
+  font-weight: var(--ps-collapse-font-weight);
+  text-transform: uppercase;
+  letter-spacing: var(--ps-collapse-letter-spacing);
+}
+
+.ps-collapsible__icon {
+  width: var(--ps-collapse-icon-size);
+  height: var(--ps-collapse-icon-size);
+}
+
+.ps-collapsible__chevron {
+  width: var(--ps-collapse-chevron-size);
+  height: var(--ps-collapse-chevron-size);
+  transition: transform var(--ps-transition);
+}
+
+.ps-collapsible__chevron--open {
+  transform: rotate(180deg);
+}
+
+.ps-collapsible__content {
+  padding: var(--ps-collapse-content-padding);
+  padding-top: 0;
+}
+
+/* Collapsible Variants */
+.ps-collapsible--neutral {
+  background-color: var(--ps-collapse-neutral-bg);
+  border-color: var(--ps-collapse-neutral-border);
+}
+.ps-collapsible--neutral .ps-collapsible__title,
+.ps-collapsible--neutral .ps-collapsible__chevron {
+  color: var(--ps-collapse-neutral-text);
+}
+
+.ps-collapsible--warning {
+  background-color: var(--ps-collapse-warning-bg);
+  border-color: var(--ps-collapse-warning-border);
+}
+.ps-collapsible--warning .ps-collapsible__title,
+.ps-collapsible--warning .ps-collapsible__chevron {
+  color: var(--ps-collapse-warning-text);
+}
+
+.ps-collapsible--danger {
+  background-color: var(--ps-collapse-danger-bg);
+  border-color: var(--ps-collapse-danger-border);
+}
+.ps-collapsible--danger .ps-collapsible__title,
+.ps-collapsible--danger .ps-collapsible__chevron {
+  color: var(--ps-collapse-danger-text);
+}
+
+/* ==========================================
+   PATIENT MENU
+   ========================================== */
+.ps-menu {
+  padding: var(--ps-menu-padding);
+  background-color: var(--color-neutral-100);
+}
+
+.ps-menu__title {
+  font-size: var(--ps-menu-section-font-size);
+  font-weight: var(--ps-menu-section-font-weight);
+  text-transform: uppercase;
+  letter-spacing: var(--ps-menu-section-letter-spacing);
+  color: var(--color-gray-400);
+  margin-bottom: var(--ps-menu-section-margin-bottom);
+  padding: 0 var(--ps-menu-item-padding-x);
+}
+
+.ps-menu__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-menu-gap);
+}
+
+.ps-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ps-menu-item-gap);
+  height: var(--ps-menu-item-height);
+  padding: 0 var(--ps-menu-item-padding-x);
+  border-radius: var(--ps-menu-item-radius);
+  font-size: var(--ps-menu-item-font-size);
+  font-weight: var(--ps-menu-item-font-weight);
+  color: var(--ps-menu-text);
+  text-decoration: none;
+  transition: all var(--ps-transition);
+  border: 1px solid transparent;
+}
+
+.ps-menu-item:not(.ps-menu-item--active):hover {
+  background-color: var(--ps-menu-bg-hover);
+  color: var(--ps-menu-text-hover);
+}
+
+.ps-menu-item--active {
+  background-color: var(--color-primary-600);
+  color: var(--ps-menu-active-text);
+}
+
+.ps-menu-item--active:hover {
+  background-color: var(--color-primary-700);
+}
+
+.ps-menu-item__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ps-menu-icon-container);
+  height: var(--ps-menu-icon-container);
+  transition: all var(--ps-transition);
+}
+
+.ps-menu-item__icon svg {
+  width: var(--ps-menu-icon-size);
+  height: var(--ps-menu-icon-size);
+}
+
+.ps-menu-item__label {
+  flex: 1;
+}
+
+.ps-menu-item__chevron {
+  width: 12px;
+  height: 12px;
+  opacity: 0.5;
+}

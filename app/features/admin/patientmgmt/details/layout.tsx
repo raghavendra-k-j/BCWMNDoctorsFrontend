@@ -1,20 +1,16 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { adminPatientDetailsOverviewRoute, adminPatientDetailsProfileRoute, adminPatientDetailsObstetricHistoryRoute, adminPatientDetailsMedicalHistoryRoute, adminPatientDetailsCurrentPregnancyRoute, adminPatientsListRoute, adminPatientDetailsConsultationFormRoute, adminPatientMedicalHistorynewRoute, adminPatientMedicalHistory3Route } from "@/features/shared/routes/admin-routes";
 import { patientManagementNamespace } from '@/i18n/namespaces';
-import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from 'react-i18next';
 import { Outlet } from "react-router";
-import { PatientDetailsContext, usePatientDetailsStore } from "./context";
+import { PatientDetailsContext } from "./context";
+import { PatientDetailsSidebar } from "./sidebar";
 import { PatientDetailsStore } from "./store";
-import { patientDetailsTabRoute, usePatientIdFromPath } from "./utils";
+import { usePatientIdFromPath } from "./utils";
 
 export default function PatientDetailsLayout() {
     const patientId = usePatientIdFromPath();
@@ -43,7 +39,16 @@ export default function PatientDetailsLayout() {
                     const MainComponent = store.patientDetailsState.isLoaded ? AdminFixedMain : AdminScrollableMain;
                     let content: ReactNode;
                     if (store.patientDetailsState.isLoaded) {
-                        content = <><Header /><Outlet /></>;
+                        content = (
+                            <div className="flex h-full w-full overflow-hidden">
+                                <PatientDetailsSidebar />
+                                <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-white">
+                                    <div className="flex-1 overflow-y-auto">
+                                        <Outlet />
+                                    </div>
+                                </div>
+                            </div>
+                        );
                     } else if (store.patientDetailsState.isError) {
                         const appError = store.patientDetailsState.error;
                         content = <AdminPageError
@@ -57,91 +62,5 @@ export default function PatientDetailsLayout() {
                 }}
             </Observer>
         </PatientDetailsContext.Provider>
-    );
-}
-
-
-export function Header() {
-    const store = usePatientDetailsStore();
-    const patientDetails = store.patientDetails;
-    const t = store.t;
-    return (
-        <AdminTabbedPageHeaderBar>
-            <AdminTitleGroup>
-                <AdminPageCrumb
-                    title={t('all_patients_page_title', { ns: patientManagementNamespace })}
-                    variant="inactive"
-                    to={adminPatientsListRoute}
-                    icon={Users}
-                />
-                <AdminPageCrumbSeparator />
-                <AdminPageCrumb
-                    title={patientDetails.name}
-                    variant="active"
-                />
-                <PatientDetailsInfo />
-            </AdminTitleGroup>
-            <NavigationSection />
-        </AdminTabbedPageHeaderBar>
-    );
-}
-
-function PatientDetailsInfo() {
-    const store = usePatientDetailsStore();
-    const patientDetails = store.patientDetails;
-    return (
-        <div className="flex items-center gap-6 text-sm text-secondary ml-4">
-            <span>Age: {patientDetails.age}</span>
-            <span>Phone: {patientDetails.phone}</span>
-            <span>Hospital No: {patientDetails.hospitalNo || 'N/A'}</span>
-        </div>
-    );
-}
-
-function NavigationSection() {
-    const store = usePatientDetailsStore();
-    const t = store.t;
-    return (
-        <AdminNavTabs>
-            <AdminNavTabsList>
-                <AdminNavTabsTrigger
-                    to={patientDetailsTabRoute(adminPatientDetailsOverviewRoute, store.patientId)}>
-                    {t('patient_details_tab_overview', { ns: patientManagementNamespace })}
-                </AdminNavTabsTrigger>
-
-                <AdminNavTabsTrigger
-                    to={patientDetailsTabRoute(adminPatientDetailsProfileRoute, store.patientId)}>
-                    {t('patient_details_tab_profile', { ns: patientManagementNamespace })}
-                </AdminNavTabsTrigger>
-                <AdminNavTabsTrigger
-                    to={patientDetailsTabRoute(adminPatientDetailsMedicalHistoryRoute, store.patientId)}>
-                    {t('patient_details_tab_medical_history', { ns: patientManagementNamespace })}
-                </AdminNavTabsTrigger>
-                <AdminNavTabsTrigger
-                    to={patientDetailsTabRoute(adminPatientDetailsObstetricHistoryRoute, store.patientId)}>
-                    {t('patient_details_tab_obstetric_history', { ns: patientManagementNamespace })}
-                </AdminNavTabsTrigger>
-
-
-
-                <AdminNavTabsTrigger
-                    to={patientDetailsTabRoute(adminPatientDetailsCurrentPregnancyRoute, store.patientId)}>
-                    {t('patient_details_tab_current_pregnancy', { ns: patientManagementNamespace })}
-                </AdminNavTabsTrigger>
-
-                <AdminNavTabsTrigger
-                    to={patientDetailsTabRoute(adminPatientDetailsConsultationFormRoute, store.patientId)}>
-                    {t('patient_details_tab_consultation_form', { ns: patientManagementNamespace })}
-                </AdminNavTabsTrigger>
-                <AdminNavTabsTrigger
-                    to={patientDetailsTabRoute(adminPatientMedicalHistorynewRoute, store.patientId)}>
-                    {t('patient_details_tab_medicalhistory2', { ns: patientManagementNamespace })}
-                </AdminNavTabsTrigger>
-                <AdminNavTabsTrigger
-                    to={patientDetailsTabRoute(adminPatientMedicalHistory3Route, store.patientId)}>
-                    {t('patient_details_tab_medicalhistory3', { ns: patientManagementNamespace })}
-                </AdminNavTabsTrigger>
-            </AdminNavTabsList>
-        </AdminNavTabs>
     );
 }

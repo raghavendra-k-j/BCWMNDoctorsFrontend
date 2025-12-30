@@ -19,6 +19,15 @@ export type BrandLogoProps = {
     hideText?: boolean;
 };
 
+export function BrandTextLogo({ className }: { className?: string }) {
+    const appStore = useAppStore();
+    return (
+        <div className={cn("text-sm lg:text-base font-bold tracking-tight", className)}>
+            {appStore.appName}
+        </div>
+    );
+}
+
 export function BrandLogo({
     imageClassName,
     textClassName,
