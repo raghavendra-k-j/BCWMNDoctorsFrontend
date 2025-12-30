@@ -7,7 +7,7 @@ import { RecordingErrorKeys } from "./translation-keys";
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface AudioRecorderConfig {
-    /** MIME type for recording. Defaults to 'audio/webm' */
+    /** MIME type for recording. Defaults to 'audio/wav' */
     mimeType?: string;
 }
 
@@ -22,6 +22,8 @@ export interface AudioRecorderCallbacks {
     onStop?: (audioBlob: Blob) => void;
     onError?: (error: AppError) => void;
     onDataAvailable?: (data: BlobPart) => void;
+    /** Called when the media stream is acquired, useful for audio visualization */
+    onStreamAcquired?: (stream: MediaStream) => void;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -45,8 +47,26 @@ export class AudioRecorder {
 
     constructor(config: AudioRecorderConfig = {}) {
         this.config = {
-            mimeType: config.mimeType ?? "audio/webm",
+            mimeType: config.mimeType ?? this.detectSupportedMimeType(),
         };
+    }
+
+    private detectSupportedMimeType(): string {
+        const candidates = [
+            "audio/wav",
+            "audio/mp4",
+            "audio/ogg",
+            "audio/aac",
+        ];
+
+        for (const type of candidates) {
+            if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(type)) {
+                return type;
+            }
+        }
+        
+        // Default to wav format
+        return "audio/wav";
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -71,6 +91,9 @@ export class AudioRecorder {
 
         this.stream = streamResult.getData();
         this.chunks = [];
+
+        // Notify that stream is acquired for visualization
+        this.callbacks.onStreamAcquired?.(this.stream);
 
         try {
             this.recorder = new MediaRecorder(this.stream, { 

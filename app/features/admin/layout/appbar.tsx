@@ -1,9 +1,10 @@
 /**
  * Admin App Bar
- * Top navigation bar with brand logo, sidebar toggle, and user profile
+ * Top navigation bar with brand logo, sidebar toggle, global transcriber, and user profile
  */
 
 import { BrandTextLogo } from "@/features/shared/components/branding/brand-logo";
+import { GlobalRecordButton } from "@/features/transcribe";
 import { PanelLeft, PanelLeftClose } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { AppBarButton } from "./appbar-button";
@@ -31,9 +32,13 @@ export function AdminAppBar() {
                         <BrandTextLogo className="text-(--text-white-primary)" />
                     </div>
                     
-                    <AdminUserProfile />
+                    <div className="flex items-center gap-(--appbar-gap)">
+                        <GlobalRecordButton />
+                        <AdminUserProfile />
+                    </div>
                 </header>
             )}
         </Observer>
     );
 }
+

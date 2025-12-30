@@ -39,5 +39,17 @@
                 "description": "Please record for at least {{minSeconds}} seconds."
             }
         }
+    },
+    "global": {
+        "selector": {
+            "title": "Select Form",
+            "subtitle": "Choose which form to fill with voice"
+        },
+        "errors": {
+            "noForms": {
+                "message": "No forms available",
+                "description": "There are no forms on this page that support voice input."
+            }
+        }
     }
 }

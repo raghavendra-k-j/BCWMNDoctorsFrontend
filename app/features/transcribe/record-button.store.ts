@@ -2,12 +2,14 @@ import { makeAutoObservable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { AppError } from "@/core/error/app-error";
 import { AudioRecorder } from "./audio-recorder";
+import { AudioAnalyzer, type AudioLevelData } from "./audio-analyzer";
 import { RecordingState, isRecordingIdle, isRecordingRecording, isRecordingPaused, isRecordingActive } from "./recording-state";
 import { ProcessingState } from "./processing-state";
 import { RecordingErrorKeys } from "./translation-keys";
 import type { Transcriber, TranscribeResult, PromptProvider } from "./transcriber";
 import { resolvePrompt } from "./transcriber";
 import type { RecordButtonConfig, RecordButtonCallbacks } from "./record-button.types";
+import { BackendTranscriber } from "./backend-transcriber";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -52,6 +54,9 @@ export class RecordButtonStore {
     recordingState: RecordingState = RecordingState.IDLE;
     processingState: ProcessingState = ProcessingState.idle();
     elapsedSeconds: number = 0;
+    
+    /** Real-time audio level data for visualization */
+    audioData: AudioLevelData = { level: 0, lowBand: 0, midBand: 0, highBand: 0, peak: 0 };
 
     // ─────────────────────────────────────────────────────────────────────────
     // Private Members
@@ -64,6 +69,7 @@ export class RecordButtonStore {
     private readonly callbacks: RecordButtonCallbacks;
     
     private readonly audioRecorder: AudioRecorder;
+    private readonly audioAnalyzer: AudioAnalyzer;
     private timerInterval: ReturnType<typeof setInterval> | null = null;
     private isCancelled: boolean = false;
     private currentAudioBlob: Blob | null = null;
@@ -73,14 +79,15 @@ export class RecordButtonStore {
     // ─────────────────────────────────────────────────────────────────────────
 
     constructor(config: RecordButtonConfig, callbacks: RecordButtonCallbacks = {}) {
-        this.transcriber = config.transcriber;
+        this.transcriber = config.transcriber ?? new BackendTranscriber();
         this.promptProvider = config.prompt;
         this.maxDurationSeconds = config.maxDurationSeconds ?? DEFAULT_MAX_DURATION_SECONDS;
         this.minDurationSeconds = config.minDurationSeconds ?? DEFAULT_MIN_DURATION_SECONDS;
         this.callbacks = callbacks;
         
-        // Initialize audio recorder with callbacks
+        // Initialize audio recorder and analyzer
         this.audioRecorder = new AudioRecorder();
+        this.audioAnalyzer = new AudioAnalyzer();
         this.setupAudioRecorderCallbacks();
 
         makeAutoObservable(this, {
@@ -189,6 +196,7 @@ export class RecordButtonStore {
             this.cancel();
         }
         this.clearTimer();
+        this.audioAnalyzer.disconnect();
     };
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -202,6 +210,15 @@ export class RecordButtonStore {
             onResume: () => this.onRecordingResume(),
             onStop: (blob) => this.onRecordingStop(blob),
             onError: (error) => this.handleError(error),
+            onStreamAcquired: (stream) => this.onStreamAcquired(stream),
+        });
+    }
+
+    private onStreamAcquired(stream: MediaStream): void {
+        this.audioAnalyzer.connect(stream, (data) => {
+            runInAction(() => {
+                this.audioData = data;
+            });
         });
     }
 
@@ -217,6 +234,7 @@ export class RecordButtonStore {
     private onRecordingPause(): void {
         runInAction(() => {
             this.recordingState = RecordingState.PAUSED;
+            this.audioData = { level: 0, lowBand: 0, midBand: 0, highBand: 0, peak: 0 };
         });
         this.clearTimer();
     }
@@ -316,10 +334,12 @@ export class RecordButtonStore {
 
     private reset(): void {
         this.clearTimer();
+        this.audioAnalyzer.disconnect();
         runInAction(() => {
             this.recordingState = RecordingState.IDLE;
             this.processingState = ProcessingState.idle();
             this.elapsedSeconds = 0;
+            this.audioData = { level: 0, lowBand: 0, midBand: 0, highBand: 0, peak: 0 };
         });
         this.isCancelled = false;
         this.currentAudioBlob = null;

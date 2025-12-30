@@ -15,6 +15,29 @@ import {
 } from "./models";
 
 /**
+ * Maps audio MIME types to file extensions.
+ * Supported formats: wav, mp3, aiff, aac, ogg, flac
+ */
+function getExtensionFromMimeType(mimeType: string): string {
+    const mimeToExt: Record<string, string> = {
+        "audio/wav": "wav",
+        "audio/wave": "wav",
+        "audio/x-wav": "wav",
+        "audio/mp3": "mp3",
+        "audio/mpeg": "mp3",
+        "audio/aiff": "aiff",
+        "audio/x-aiff": "aiff",
+        "audio/aac": "aac",
+        "audio/mp4": "aac",
+        "audio/ogg": "ogg",
+        "audio/flac": "flac",
+        "audio/x-flac": "flac",
+    };
+    
+    return mimeToExt[mimeType] || "wav";
+}
+
+/**
  * Service for handling transcription-related API calls.
  */
 export class TranscriptionService {
@@ -46,9 +69,12 @@ export class TranscriptionService {
     }): Promise<ResEither<AppError, TranscriptionResponse>> {
         try {
             const formData = new FormData();
+            // Determine file extension from MIME type
+            const extension = getExtensionFromMimeType(params.audioBlob.type);
+            const filename = `recording.${extension}`;
+            
             // Append audio file. 'audioFile' key matches API spec.
-            // We append with a filename (e.g., 'recording.webm') so the server treats it as a file.
-            formData.append("audioFile", params.audioBlob, "recording.webm");
+            formData.append("audioFile", params.audioBlob, filename);
             formData.append("prompt", params.prompt);
 
             const response = await api.client.post(transcribeEndpoint, formData, {

@@ -337,3 +337,17 @@ export const validateAmountToCollect = (value: string) =>
     minLength: AMOUNT_TO_COLLECT_MIN_LENGTH,
     maxLength: AMOUNT_TO_COLLECT_MAX_LENGTH
   });
+
+export function validateVisitAfterDate(
+  value: Date | null,
+  visitDate: Date | null,
+  label: string
+): string | null {
+  if (!value) return null;
+  if (!visitDate) return null;
+
+  if (value <= visitDate) {
+    return `${label} must be after the visit date`;
+  }
+  return null;
+}

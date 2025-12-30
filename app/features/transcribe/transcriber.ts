@@ -22,7 +22,7 @@ export interface TranscribeResult {
  * Input parameters for the transcribe method.
  */
 export interface TranscribeInput {
-    /** The audio blob to transcribe (typically audio/webm format) */
+    /** The audio blob to transcribe (typically audio/wav format) */
     audio: Blob;
     
     /** 

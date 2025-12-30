@@ -9,9 +9,10 @@ import {
     adminPatientDetailsCurrentPregnancyRoute, 
     adminPatientDetailsObstetricHistoryRoute,
     adminPatientDetailsMedicalHistoryRoute,
-    adminPatientDetailsConsultationFormRoute 
+    adminPatientDetailsConsultationFormRoute,
+    adminPatientDetailsGynecologyRecordsRoute 
 } from "@/features/shared/routes/admin-routes";
-import { User, Baby, Stethoscope, FileHeart, CalendarDays, ChevronRight, type LucideIcon } from "lucide-react";
+import { User, Baby, Stethoscope, FileHeart, CalendarDays, ClipboardList, ChevronRight, type LucideIcon } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { usePatientDetailsStore } from "../context";
 import { patientDetailsTabRoute } from "../utils";
@@ -58,6 +59,12 @@ const menuItems: MenuItemConfig[] = [
         icon: CalendarDays,
         route: adminPatientDetailsConsultationFormRoute,
         iconColor: "var(--ps-menu-icon-visits)"
+    },
+    {
+        label: "Gynecology Records",
+        icon: ClipboardList,
+        route: adminPatientDetailsGynecologyRecordsRoute,
+        iconColor: "var(--ps-menu-icon-gynac)"
     }
 ];
 

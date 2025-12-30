@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { Trash2, Pause, Play, Check, Loader2, Mic } from "lucide-react";
@@ -12,8 +12,8 @@ import styles from "./record-button.module.css";
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * A reusable voice recording button that captures audio and sends it to a
- * transcriber for processing. Supports start, pause, resume, stop, and cancel.
+ * A reusable voice recording button with whisper-style UI and real-time
+ * voice visualization. Captures audio and sends it to a transcriber for processing.
  * 
  * @example
  * ```tsx
@@ -71,6 +71,9 @@ function RecordButtonContent() {
     return (
         <Observer>
             {() => {
+                if (store.isProcessing) {
+                    return <ProcessingIndicator />;
+                }
                 if (store.isActive) {
                     return <ActiveControls />;
                 }
@@ -81,7 +84,7 @@ function RecordButtonContent() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Idle State (Start Button)
+// Idle State - Whisper Orb
 // ─────────────────────────────────────────────────────────────────────────────
 
 function IdleButton() {
@@ -91,29 +94,24 @@ function IdleButton() {
     return (
         <Observer>
             {() => (
-                <button
-                    type="button"
-                    onClick={store.start}
-                    disabled={store.isProcessing}
-                    className={`${styles.iconButton} ${styles.startButton}`}
-                    aria-label={store.isProcessing 
-                        ? t("recording.status.processing") 
-                        : t("recording.actions.start")
-                    }
-                >
-                    {store.isProcessing ? (
-                        <Loader2 className={styles.loadingSpinner} size={18} />
-                    ) : (
-                        <Mic size={18} />
-                    )}
-                </button>
+                <div className={styles.whisperOrb}>
+                    <button
+                        type="button"
+                        onClick={store.start}
+                        disabled={store.isProcessing}
+                        className={`${styles.coreButton} ${styles.startButton}`}
+                        aria-label={t("recording.actions.start")}
+                    >
+                        <Mic size={14} className={styles.micIcon} />
+                    </button>
+                </div>
             )}
         </Observer>
     );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Active State (Recording Controls)
+// Active State - Recording Controls with Voice Visualization
 // ─────────────────────────────────────────────────────────────────────────────
 
 function ActiveControls() {
@@ -122,8 +120,12 @@ function ActiveControls() {
 
     return (
         <div className={styles.controlPanel}>
-            <TimerDisplay />
+            {/* Whisper Orb with voice visualization */}
+            <WhisperOrb />
             
+            {/* Timer with waveform bars */}
+            <TimerWithWaveform />
+
             {/* Discard Button */}
             <button
                 type="button"
@@ -131,33 +133,10 @@ function ActiveControls() {
                 className={`${styles.iconButton} ${styles.discardButton}`}
                 aria-label={t("recording.actions.discard")}
             >
-                <Trash2 size={16} />
+            <Trash2 size={14} />
             </button>
 
-            {/* Pause/Resume Button */}
-            <Observer>
-                {() => (
-                    store.isRecording ? (
-                        <button
-                            type="button"
-                            onClick={store.pause}
-                            className={`${styles.iconButton} ${styles.pauseButton}`}
-                            aria-label={t("recording.actions.pause")}
-                        >
-                            <Pause size={16} />
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={store.resume}
-                            className={`${styles.iconButton} ${styles.resumeButton}`}
-                            aria-label={t("recording.actions.resume")}
-                        >
-                            <Play size={16} />
-                        </button>
-                    )
-                )}
-            </Observer>
+
 
             {/* Done Button */}
             <button
@@ -166,30 +145,155 @@ function ActiveControls() {
                 className={`${styles.iconButton} ${styles.doneButton}`}
                 aria-label={t("recording.actions.stop")}
             >
-                <Check size={16} />
+                <Check size={14} />
             </button>
         </div>
     );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Timer Display
+// Whisper Orb Component
 // ─────────────────────────────────────────────────────────────────────────────
 
-function TimerDisplay() {
+function WhisperOrb() {
     const store = useRecordButtonStore();
     const { t } = useTranslation(transcribeNamespace);
 
+    // Handle click to toggle pause/resume
+    const handleClick = () => {
+        if (store.isRecording) {
+            store.pause();
+        } else if (store.isPaused) {
+            store.resume();
+        }
+    };
+
     return (
         <Observer>
-            {() => (
-                <div className={styles.timer}>
-                    <span>{store.formattedElapsedTime}</span>
-                    <span className={styles.timerSeparator}>{t("recording.timer.separator")}</span>
-                    <span>{store.formattedMaxTime}</span>
-                </div>
-            )}
+            {() => {
+                const isRecording = store.isRecording;
+                const isPaused = store.isPaused;
+                const { level, lowBand, midBand, highBand, peak } = store.audioData;
+
+                const orbClasses = [
+                    styles.whisperOrb,
+                    isRecording ? styles.active : "",
+                    isPaused ? styles.paused : "",
+                ].filter(Boolean).join(" ");
+
+                return (
+                    <div 
+                        className={orbClasses}
+                        style={{ 
+                            "--audio-level": level,
+                            "--audio-low": lowBand,
+                            "--audio-mid": midBand,
+                            "--audio-high": highBand,
+                            "--audio-peak": peak,
+                        } as React.CSSProperties}
+                        onClick={handleClick}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={isRecording ? t("recording.actions.pause") : t("recording.actions.resume")}
+                    >
+                        {/* Pulse rings */}
+                        <div className={`${styles.pulseRing} ${styles.pulseRing3}`} />
+                        <div className={`${styles.pulseRing} ${styles.pulseRing2}`} />
+                        <div className={`${styles.pulseRing} ${styles.pulseRing1}`} />
+                        
+                        {/* Core button - shows Mic when recording, Play when paused */}
+                        <div className={`${styles.coreButton} ${isPaused ? styles.pausedButton : styles.activeButton}`}>
+                            {isPaused ? (
+                                <Play size={14} className={styles.micIcon} />
+                            ) : (
+                                <Mic size={14} className={styles.micIcon} />
+                            )}
+                        </div>
+                    </div>
+                );
+            }}
         </Observer>
+    );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Timer with Waveform Visualization
+// ─────────────────────────────────────────────────────────────────────────────
+
+function TimerWithWaveform() {
+    const store = useRecordButtonStore();
+    const { t } = useTranslation(transcribeNamespace);
+
+    // Bar configurations with frequency band preferences
+    const barConfigs = useMemo(() => [
+        { band: 'low' as const, minHeight: 3, maxHeight: 14 },
+        { band: 'mid' as const, minHeight: 4, maxHeight: 18 },
+        { band: 'high' as const, minHeight: 3, maxHeight: 15 },
+        { band: 'mid' as const, minHeight: 4, maxHeight: 20 },
+        { band: 'low' as const, minHeight: 3, maxHeight: 12 },
+        { band: 'high' as const, minHeight: 4, maxHeight: 16 },
+        { band: 'mid' as const, minHeight: 3, maxHeight: 17 },
+    ], []);
+
+    return (
+        <Observer>
+            {() => {
+                const { level, lowBand, midBand, highBand } = store.audioData;
+                const isRecording = store.isRecording;
+
+                // Map band names to values
+                const bandValues = { low: lowBand, mid: midBand, high: highBand };
+
+                return (
+                    <div className={styles.timerContainer}>
+                        {/* Waveform bars - each responds to its assigned frequency band */}
+                        <div className={styles.waveformBars}>
+                            {barConfigs.map((config, index) => {
+                                const bandLevel = bandValues[config.band];
+                                const height = isRecording 
+                                    ? config.minHeight + (bandLevel * (config.maxHeight - config.minHeight))
+                                    : config.minHeight;
+
+                                return (
+                                    <div
+                                        key={index}
+                                        className={styles.waveBar}
+                                        style={{ height: `${height}px` }}
+                                    />
+                                );
+                            })}
+                        </div>
+
+                        {/* Timer */}
+                        <div className={styles.timer}>
+                            <span>{store.formattedElapsedTime}</span>
+                            <span className={styles.timerSeparator}>{t("recording.timer.separator")}</span>
+                            <span>{store.formattedMaxTime}</span>
+                        </div>
+                    </div>
+                );
+            }}
+        </Observer>
+    );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Processing Indicator
+// ─────────────────────────────────────────────────────────────────────────────
+
+function ProcessingIndicator() {
+    const { t } = useTranslation(transcribeNamespace);
+
+    return (
+        <div className={styles.processingOverlay}>
+            <Loader2 size={18} className={styles.loadingSpinner} />
+            <span>{t("recording.status.processing")}</span>
+            <div className={styles.processingDots}>
+                <div className={styles.processingDot} />
+                <div className={styles.processingDot} />
+                <div className={styles.processingDot} />
+            </div>
+        </div>
     );
 }
 

@@ -22,8 +22,8 @@ export interface TranscriptionErrorHandler {
  * Configuration for the RecordButtonStore.
  */
 export interface RecordButtonConfig {
-    /** The transcriber implementation to use */
-    transcriber: Transcriber;
+    /** The transcriber implementation to use. Defaults to BackendTranscriber. */
+    transcriber?: Transcriber;
     
     /**
      * Prompt/context to pass to the transcriber.
