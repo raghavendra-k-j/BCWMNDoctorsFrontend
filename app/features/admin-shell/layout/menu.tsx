@@ -6,6 +6,7 @@ import {
     adminConfigurations,
     adminDoctorListRoute,
     adminFacilitySettings,
+    facilitySettings,
     adminFacilityUnavailability,
     adminHomeRoute,
     adminNewAppointmentRoute,
@@ -156,6 +157,37 @@ function StaffMgmtSection() {
     );
 }
 //#endregion
+//#region FacilityManagementSection
+function FacilityManagementSection() {
+    const store = useSessionStore();
+    const sessionRole = store.adminUser.sessionRole;
+    const { t } = useTranslation(adminNamespace);
+
+    const canViewFacilitySettings = sessionRole.hasPermission(
+        Permissions.FACILITY_SETTINGS_VIEW
+    );
+
+    if (!canViewFacilitySettings) {
+        return null;
+    }
+
+    return (
+        <>
+            <NavSeparator />
+            <NavSection label={t("navmenu.facility-management-section-title")}>
+                {/* New Facility */}
+                <NavLinkItem
+                    to={facilitySettings}
+                    label={t("navmenu.new-facility")}
+                    icon={Settings}
+                    end
+                />
+
+            </NavSection>
+        </>
+    );
+}
+//#endregion
 
 
 //#region AdministrationSection
@@ -212,6 +244,7 @@ export function AdminMenuList() {
             <AppointmentsSection />
             <PatientsSection />
             <StaffMgmtSection />
+            <FacilityManagementSection />
             <AdministrationSection />
         </MenuContainer>
     );

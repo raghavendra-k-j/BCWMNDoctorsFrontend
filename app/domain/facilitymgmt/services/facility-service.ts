@@ -74,3 +74,19 @@ export async function getFacilityTypeOptions(): Promise<ResEither<AppError, Arra
     const facilityTypes = rawData.map(item => parseFacilityType(item));
     return ResEither.data(facilityTypes);
 }
+
+const createFacilityEndpoint = () => `/dev/api/facilitybranch`;
+
+export async function createFacility(
+  req: FacilityUpdateReq
+): Promise<ResEither<AppError, FacilityDetails>> {
+  try {
+    const response = await api.client.post(createFacilityEndpoint(), req);
+    const facilityDetails = parseFacilityDetails(response.data);
+    return ResEither.data(facilityDetails);
+  } catch (error) {
+    logger.error("Error creating facility:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
+}

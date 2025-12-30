@@ -16,7 +16,9 @@
         "administration-section-title": "Administration",
         "facility-settings": "Facility Settings",
         "facility-unavailability": "Facility Unavailability",
-        "app-config": "Application Configuration"
+        "app-config": "Application Configuration",
+        "facility-management-section-title":"Facility Management",
+        "new-facility":"New Facility"
     },
     "rolefilter": {
         "header": "Select Role",

@@ -89,3 +89,5 @@ export const adminInventoryListRoute = "/admin/notifications-settings/usecase-li
 export const adminFacilitySettings = "/admin/facility-settings";
 export const adminFacilityUnavailability = "/admin/facility-unavailability";
 export const adminConfigurations = "/admin/configurations";
+
+export const facilitySettings="/admin/faciltiy-list";
