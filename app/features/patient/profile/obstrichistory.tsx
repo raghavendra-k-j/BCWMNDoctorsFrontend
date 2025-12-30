@@ -158,13 +158,13 @@ const ObstetricHistoryContent = observer(() => {
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       <p>
                         <span className="font-semibold">Year:</span>{" "}
-                        {row.pregnancyYear ? formatDate(new Date(row.pregnancyYear)) : "-"}
+                        {row.pregnancyYear || "-"}
                       </p>
                       <p><span className="font-semibold">Outcome:</span> {row.pregnancyOutcome || "-"}</p>
                       <p><span className="font-semibold">GA:</span> {row.gestationalAge || "-"}</p>
                       <p><span className="font-semibold">Delivery:</span> {row.modeOfDelivery || "-"}</p>
                       <p><span className="font-semibold">Gender:</span> {row.babyGender || "-"}</p>
-                      <p><span className="font-semibold">Weight(Kg):</span> {row.babyWeight || "-"}</p>
+                      <p><span className="font-semibold">Weight(g):</span> {row.babyWeight || "-"}</p>
                       <p className="col-span-2"><span className="font-semibold">Risks:</span> {row.risks || "-"}</p>
                       <p className="col-span-2"><span className="font-semibold">Remarks:</span> {row.remarks || "-"}</p>
                     </div>
@@ -183,7 +183,7 @@ const ObstetricHistoryContent = observer(() => {
                       <th className="border p-2">GA</th>
                       <th className="border p-2">Delivery</th>
                       <th className="border p-2">Gender</th>
-                      <th className="border p-2">Weight (kg)</th>
+                      <th className="border p-2">Weight (g)</th>
                       <th className="border p-2">Risks</th>
                       <th className="border p-2">Remarks</th>
                     </tr>
@@ -194,7 +194,7 @@ const ObstetricHistoryContent = observer(() => {
                       <tr key={row.pregnancyNo} className="text-center">
                         <td className="border p-2">{row.pregnancyNo}</td>
                         <td className="border p-2">
-                          {row.pregnancyYear ? formatDate(new Date(row.pregnancyYear)) : "-"}
+                          {row.pregnancyYear || "-"}
                         </td>
                         <td className="border p-2">{row.pregnancyOutcome || "-"}</td>
                         <td className="border p-2">{row.gestationalAge || "-"}</td>
