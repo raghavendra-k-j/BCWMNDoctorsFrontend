@@ -135,7 +135,7 @@ const UploadFilePageInner: React.FC = observer(() => {
   const store = React.useContext(UploadFileContext)!;
   const { id } = useParams<{ id: string }>();
   const sessionStore = useSessionStore();
-  const patientId = sessionStore.patientUser.id.toString();
+  const patientId = sessionStore.patientUser.patientId;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);

@@ -16,7 +16,8 @@ import {
     adminNewPatientRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
-    adminStaffsListRoute
+    adminStaffsListRoute,
+    facilitySettings
 } from "@/features/shared/routes/admin-routes";
 import { adminNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
@@ -226,18 +227,29 @@ export function AdminSidebar() {
                                 />
                             )}
 
+                            {/* Facility Settings*/}
+                            <SectionLabel label={t("navmenu.facility-management-section-title")} isCollapsed={isCollapsed} />
+                                    {canViewFacilitySettings && (
+                                <MenuItem
+                                    to={facilitySettings}
+                                    label={t("navmenu.new-facility")}
+                                    icon={Settings}
+                                    iconColor="settings"
+                                    isCollapsed={isCollapsed}   
+                                />
+                            )}
                             {/* Settings */}
                             <SectionLabel label={t("navmenu.settings-section-title")} isCollapsed={isCollapsed} />
-                            
                             {canViewFacilitySettings && (
                                 <MenuItem
                                     to={adminFacilitySettings}
                                     label={t("navmenu.facility-settings")}
                                     icon={Settings}
                                     iconColor="settings"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={isCollapsed}   
                                 />
                             )}
+                            
                             
                             <MenuItem
                                 to={adminConfigurations}

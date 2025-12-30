@@ -13,7 +13,7 @@ export default function PatientLabRecordsPage() {
   const { t } = useTranslation([patientNamespace]);
   const storeRef = useRef<PatientLabRecordsStore | null>(null);
 
-  const patientId = sessionStore.patientUser.id.toString();
+  const patientId = sessionStore.patientUser.patientId;
 
   if (!storeRef.current) {
     storeRef.current = new PatientLabRecordsStore({
