@@ -6,7 +6,7 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 
 import { AncAddStore } from "./store";
-import { AncAddContext, useAncAddStore } from "./context";
+import { AncAddContext, usegyaneStore } from "./context";
 import type { VisitItem } from "../store";
 import { useSessionStore } from "@/features/session/context";
 
@@ -42,7 +42,7 @@ export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
 }
 
 function PageInner({ onBack, editData }: AncEditPageProps) {
-  const store = useAncAddStore();
+  const store = usegyaneStore();
   const { patientId } = useParams();
   const [showBackModal, setShowBackModal] = useState(false);
 
