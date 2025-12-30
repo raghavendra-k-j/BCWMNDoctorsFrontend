@@ -6,6 +6,7 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import { DataState } from "@/ui/utils/data-state";
 import { FacilityUpdateReqSchema } from "@/domain/facilitymgmt/models/facility-upsert-models";
+import * as facilityValidations from "@/domain/validation/facility-validations";
 import { createFacility, getFacilityTypeOptions, uploadFacilityLogo } from "@/domain/facilitymgmt/services/facility-service";
 import { toAppError } from "@/core/error/app-error-factory";
 import { errorToast, loadingToast, successToast, type ToastId } from "@/ui/components/toast";
@@ -51,19 +52,23 @@ export class FacilityCreateStore {
   }
 
   initFields() {
-    this.name = this.form.field("name", "", {});
-    this.type = this.form.field<FacilityType | null>("type", null, {});
-    this.phone = this.form.field("phone", "", {});
-    this.email = this.form.field("email", "", {});
-    this.website = this.form.field("website", "", {});
-    this.teleconsultationPhone = this.form.field("teleconsultationPhone", "", {});
+    // validators are applied so fields validate in real-time on change
 
-    this.addressLine1 = this.form.field("addressLine1", "", {});
-    this.addressLandmark = this.form.field("addressLandmark", "", {});
-    this.city = this.form.field("city", "", {});
-    this.state = this.form.field("state", "", {});
-    this.country = this.form.field("country", "", {});
-    this.pincode = this.form.field("pincode", "", {});
+    this.name = this.form.field<string>("name", "", { validator: (val: string) => facilityValidations.validateFacilityName({ value: val }) });
+    this.type = this.form.field<FacilityType | null>("type", null, {
+      validator: (val: FacilityType | null) => facilityValidations.validateFacilityType({ value: val ? val.value : undefined })
+    });
+    this.phone = this.form.field<string>("phone", "", { validator: (val: string) => facilityValidations.validateContactNumber({ value: val, required: true }) });
+    this.email = this.form.field<string>("email", "", { validator: (val: string) => facilityValidations.validateFacilityEmail({ value: val, required: false }) });
+    this.website = this.form.field<string>("website", "", { validator: (val: string) => facilityValidations.validateWebsite({ value: val, required: false }) });
+    this.teleconsultationPhone = this.form.field<string>("teleconsultationPhone", "", { validator: (val: string) => facilityValidations.validateContactNumber({ value: val, required: false }) });
+
+    this.addressLine1 = this.form.field<string>("addressLine1", "", { validator: (val: string) => facilityValidations.validateAddressLine1({ value: val }) });
+    this.addressLandmark = this.form.field<string>("addressLandmark", "", { validator: (val: string) => null });
+    this.city = this.form.field<string>("city", "", { validator: (val: string) => facilityValidations.validateCity({ value: val }) });
+    this.state = this.form.field<string>("state", "", { validator: (val: string) => facilityValidations.validateState({ value: val }) });
+    this.country = this.form.field<string>("country", "", { validator: (val: string) => facilityValidations.validateCountry({ value: val }) });
+    this.pincode = this.form.field<string>("pincode", "", { validator: (val: string) => facilityValidations.validatePincode({ value: val }) });
   }
 
   async loadFacilityTypes() {
@@ -97,6 +102,12 @@ export class FacilityCreateStore {
   async create() {
     let toastId;
     try {
+      // validate form before submitting
+      this.form.touchAll();
+      if (!this.form.validateForm()) {
+        errorToast(this.t('facilitySettings.status.save.fixErrors') || 'Please fix errors before saving.');
+        return;
+      }
       toastId = loadingToast(
         this.t("facilitySettings.status.save.loading", {
           ns: facilityMgmtNamespace,
