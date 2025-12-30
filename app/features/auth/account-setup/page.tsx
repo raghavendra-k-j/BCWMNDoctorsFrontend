@@ -1,7 +1,6 @@
-import { UserType } from "@/domain/common/models/user-type";
 import { useSessionStore } from "@/features/session/context";
-import { adminHomeRoute } from "@/features/shared/routes/admin-routes";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
+import { getUserHomeRoute } from "@/features/shared/utils/auth-nav-util";
 import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
@@ -32,10 +31,7 @@ export default function AccountSetupPage() {
     }
 
     // Get the default redirect based on user type
-    const defaultRedirect = sessionStore.currentUser.userType === UserType.STAFF
-        ? adminHomeRoute
-        : siteHomeRoute;
-    const redirectPath = getRedirectPath(searchParams, defaultRedirect);
+    const redirectPath = getRedirectPath(searchParams, getUserHomeRoute(sessionStore.currentUser.userType));
 
     // Store Creation
     const store = useMemo(() => new AccountSetupStore({
@@ -96,7 +92,7 @@ export function MainStepView() {
             <AuthPageHero />
             <Observer>
                 {() => {
-                    const currentStep = store.computeCurrentStep();
+                    const currentStep = store.currentStep;
                     switch (currentStep) {
                         case AccountSetupStep.CONSENT_ACCEPTANCE:
                             return <ConsentStepView />;
@@ -109,7 +105,7 @@ export function MainStepView() {
                         case AccountSetupStep.SETUP_COMPLETED:
                             return <SetupCompletedView />;
                         default:
-                            return null;
+                            return (<div>{currentStep}</div>);
                     }
                 }}
             </Observer>

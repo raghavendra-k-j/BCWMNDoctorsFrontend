@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { PhoneOtpChannelSchema } from "./phone-otp-channel";
 
-
 export const PhoneVerificationPolicySchema = z.object({
     enabled: z.boolean(),
     required: z.boolean(),
-    channels: z.array(PhoneOtpChannelSchema),
+    otpChannels: z.array(PhoneOtpChannelSchema),
+    defaultOtpChannel: PhoneOtpChannelSchema.nullable(),
     otpResentIntervalSeconds: z.number(),
 });
 
