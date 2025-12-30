@@ -1,0 +1,162 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Record Button Styles
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Recording Indicator Animation
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.recordingIndicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.recordingIndicator::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(239, 68, 68, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: recordingPulse 1.5s ease-in-out infinite;
+    z-index: -1;
+}
+
+@keyframes recordingPulse {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.8;
+    }
+    50% {
+        transform: translate(-50%, -50%) scale(1.4);
+        opacity: 0.3;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.8;
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Control Panel
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.controlPanel {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--color-surface, #ffffff);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Timer Display
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.timer {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-default, #374151);
+}
+
+.timerSeparator {
+    color: var(--color-text-muted, #9ca3af);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Buttons
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.iconButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.iconButton:hover {
+    transform: scale(1.05);
+}
+
+.iconButton:active {
+    transform: scale(0.95);
+}
+
+.iconButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Button Variants */
+.startButton {
+    background-color: #ef4444;
+    color: #ffffff;
+}
+
+.startButton:hover {
+    background-color: #dc2626;
+}
+
+.discardButton {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+.discardButton:hover {
+    background-color: #fee2e2;
+}
+
+.pauseButton,
+.resumeButton {
+    background-color: #fffbeb;
+    color: #d97706;
+}
+
+.pauseButton:hover,
+.resumeButton:hover {
+    background-color: #fef3c7;
+}
+
+.doneButton {
+    background-color: #10b981;
+    color: #ffffff;
+}
+
+.doneButton:hover {
+    background-color: #059669;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Loading State
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.loadingSpinner {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}

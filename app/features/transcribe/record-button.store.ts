@@ -1,0 +1,361 @@
+import { makeAutoObservable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
+import { AppError } from "@/core/error/app-error";
+import { AudioRecorder } from "./audio-recorder";
+import { RecordingState, isRecordingIdle, isRecordingRecording, isRecordingPaused, isRecordingActive } from "./recording-state";
+import { ProcessingState } from "./processing-state";
+import { RecordingErrorKeys } from "./translation-keys";
+import type { Transcriber, TranscribeResult, PromptProvider } from "./transcriber";
+import { resolvePrompt } from "./transcriber";
+import type { RecordButtonConfig, RecordButtonCallbacks } from "./record-button.types";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Constants
+// ─────────────────────────────────────────────────────────────────────────────
+
+const DEFAULT_MAX_DURATION_SECONDS = 120; // 2 minutes
+const DEFAULT_MIN_DURATION_SECONDS = 2;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Context
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const RecordButtonContext = createContext<RecordButtonStore | null>(null);
+
+export function useRecordButtonStore(): RecordButtonStore {
+    const context = useContext(RecordButtonContext);
+    if (!context) {
+        throw new Error("useRecordButtonStore must be used within RecordButtonContext.Provider");
+    }
+    return context;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Store
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * MobX store managing the RecordButton state and logic.
+ * 
+ * Responsibilities:
+ * - Recording lifecycle (start, pause, resume, stop, cancel)
+ * - Timer management
+ * - Transcription coordination
+ * - State transitions
+ */
+export class RecordButtonStore {
+    
+    // ─────────────────────────────────────────────────────────────────────────
+    // Observable State
+    // ─────────────────────────────────────────────────────────────────────────
+    
+    recordingState: RecordingState = RecordingState.IDLE;
+    processingState: ProcessingState = ProcessingState.idle();
+    elapsedSeconds: number = 0;
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Private Members
+    // ─────────────────────────────────────────────────────────────────────────
+    
+    private readonly transcriber: Transcriber;
+    private readonly promptProvider: PromptProvider;
+    private readonly maxDurationSeconds: number;
+    private readonly minDurationSeconds: number;
+    private readonly callbacks: RecordButtonCallbacks;
+    
+    private readonly audioRecorder: AudioRecorder;
+    private timerInterval: ReturnType<typeof setInterval> | null = null;
+    private isCancelled: boolean = false;
+    private currentAudioBlob: Blob | null = null;
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Constructor
+    // ─────────────────────────────────────────────────────────────────────────
+
+    constructor(config: RecordButtonConfig, callbacks: RecordButtonCallbacks = {}) {
+        this.transcriber = config.transcriber;
+        this.promptProvider = config.prompt;
+        this.maxDurationSeconds = config.maxDurationSeconds ?? DEFAULT_MAX_DURATION_SECONDS;
+        this.minDurationSeconds = config.minDurationSeconds ?? DEFAULT_MIN_DURATION_SECONDS;
+        this.callbacks = callbacks;
+        
+        // Initialize audio recorder with callbacks
+        this.audioRecorder = new AudioRecorder();
+        this.setupAudioRecorderCallbacks();
+
+        makeAutoObservable(this, {
+            // Mark private methods as non-observable actions
+        });
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Computed Properties
+    // ─────────────────────────────────────────────────────────────────────────
+
+    get isIdle(): boolean {
+        return isRecordingIdle(this.recordingState) && this.processingState.isIdle;
+    }
+
+    get isRecording(): boolean {
+        return isRecordingRecording(this.recordingState);
+    }
+
+    get isPaused(): boolean {
+        return isRecordingPaused(this.recordingState);
+    }
+
+    get isActive(): boolean {
+        return isRecordingActive(this.recordingState);
+    }
+
+    get isProcessing(): boolean {
+        return this.processingState.isProcessing;
+    }
+
+    get isBusy(): boolean {
+        return this.isActive || this.isProcessing;
+    }
+
+    get formattedElapsedTime(): string {
+        return this.formatTime(this.elapsedSeconds);
+    }
+
+    get formattedMaxTime(): string {
+        return this.formatTime(this.maxDurationSeconds);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Public Actions
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Starts a new recording session.
+     */
+    start = async (): Promise<void> => {
+        if (!isRecordingIdle(this.recordingState) || this.processingState.isProcessing) {
+            return;
+        }
+
+        this.isCancelled = false;
+        this.currentAudioBlob = null;
+
+        const result = await this.audioRecorder.start();
+        if (result.isError()) {
+            this.handleError(result.getError());
+        }
+    };
+
+    /**
+     * Pauses the current recording.
+     */
+    pause = (): void => {
+        if (isRecordingRecording(this.recordingState)) {
+            this.audioRecorder.pause();
+        }
+    };
+
+    /**
+     * Resumes a paused recording.
+     */
+    resume = (): void => {
+        if (isRecordingPaused(this.recordingState)) {
+            this.audioRecorder.resume();
+        }
+    };
+
+    /**
+     * Stops the recording and initiates transcription.
+     */
+    stop = (): void => {
+        if (isRecordingActive(this.recordingState)) {
+            this.audioRecorder.stop();
+        }
+    };
+
+    /**
+     * Cancels the current recording and discards all data.
+     */
+    cancel = (): void => {
+        this.isCancelled = true;
+        this.audioRecorder.cancel();
+        this.reset();
+    };
+
+    /**
+     * Cleans up resources when the component unmounts.
+     */
+    dispose = (): void => {
+        if (isRecordingActive(this.recordingState)) {
+            this.cancel();
+        }
+        this.clearTimer();
+    };
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Private Methods
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private setupAudioRecorderCallbacks(): void {
+        this.audioRecorder.setCallbacks({
+            onStart: () => this.onRecordingStart(),
+            onPause: () => this.onRecordingPause(),
+            onResume: () => this.onRecordingResume(),
+            onStop: (blob) => this.onRecordingStop(blob),
+            onError: (error) => this.handleError(error),
+        });
+    }
+
+    private onRecordingStart(): void {
+        runInAction(() => {
+            this.recordingState = RecordingState.RECORDING;
+            this.elapsedSeconds = 0;
+        });
+        this.startTimer();
+        this.callbacks.onStateChange?.(true);
+    }
+
+    private onRecordingPause(): void {
+        runInAction(() => {
+            this.recordingState = RecordingState.PAUSED;
+        });
+        this.clearTimer();
+    }
+
+    private onRecordingResume(): void {
+        runInAction(() => {
+            this.recordingState = RecordingState.RECORDING;
+        });
+        this.startTimer();
+    }
+
+    private onRecordingStop(audioBlob: Blob): void {
+        this.clearTimer();
+        
+        runInAction(() => {
+            this.recordingState = RecordingState.IDLE;
+        });
+
+        if (this.isCancelled) {
+            this.reset();
+            return;
+        }
+
+        // Validate recording
+        if (audioBlob.size === 0) {
+            this.handleError(new AppError({
+                message: RecordingErrorKeys.noAudio.message,
+                description: RecordingErrorKeys.noAudio.description,
+            }));
+            return;
+        }
+
+        if (this.elapsedSeconds < this.minDurationSeconds) {
+            this.handleError(new AppError({
+                message: RecordingErrorKeys.tooShort.message,
+                description: RecordingErrorKeys.tooShort.description,
+            }));
+            return;
+        }
+
+        this.currentAudioBlob = audioBlob;
+        this.transcribe(audioBlob);
+    }
+
+    private async transcribe(audioBlob: Blob): Promise<void> {
+        runInAction(() => {
+            this.processingState = ProcessingState.processing();
+        });
+
+        try {
+            const prompt = resolvePrompt(this.promptProvider);
+            const result = await this.transcriber.transcribe({ audio: audioBlob, prompt });
+
+            if (result.isError()) {
+                this.handleTranscriptionError(result.getError(), audioBlob);
+                return;
+            }
+
+            const transcribeResult = result.getData();
+            
+            runInAction(() => {
+                this.processingState = ProcessingState.success(transcribeResult);
+            });
+
+            this.callbacks.onResult?.(transcribeResult);
+            this.callbacks.onStateChange?.(false);
+            
+            // Reset after successful transcription
+            this.reset();
+        } catch (error) {
+            const appError = AppError.fromAny(error);
+            this.handleTranscriptionError(appError, audioBlob);
+        }
+    }
+
+    private handleTranscriptionError(error: AppError, audioBlob: Blob): void {
+        runInAction(() => {
+            this.processingState = ProcessingState.failure(error);
+        });
+
+        if (this.callbacks.onTranscriptionError) {
+            this.callbacks.onTranscriptionError({
+                error,
+                retry: () => this.transcribe(audioBlob),
+                discard: () => this.reset(),
+            });
+        } else {
+            this.handleError(error);
+        }
+    }
+
+    private handleError(error: AppError): void {
+        this.callbacks.onError?.(error);
+        this.callbacks.onStateChange?.(false);
+        this.reset();
+    }
+
+    private reset(): void {
+        this.clearTimer();
+        runInAction(() => {
+            this.recordingState = RecordingState.IDLE;
+            this.processingState = ProcessingState.idle();
+            this.elapsedSeconds = 0;
+        });
+        this.isCancelled = false;
+        this.currentAudioBlob = null;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Timer Management
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private startTimer(): void {
+        this.clearTimer();
+        this.timerInterval = setInterval(() => {
+            runInAction(() => {
+                this.elapsedSeconds += 1;
+            });
+
+            if (this.elapsedSeconds >= this.maxDurationSeconds) {
+                this.stop();
+            }
+        }, 1000);
+    }
+
+    private clearTimer(): void {
+        if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Utility Methods
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private formatTime(seconds: number): string {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+}
