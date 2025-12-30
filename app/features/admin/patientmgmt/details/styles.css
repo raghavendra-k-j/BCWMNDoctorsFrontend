@@ -8,23 +8,23 @@
    ========================================== */
 .patient-sidebar {
   /* Dimensions */
-  --ps-width: 280px;
+  --ps-width: 240px;
   --ps-padding: 8px;
   --ps-bg: #ffffff;
   --ps-border: var(--color-gray-200);
 
-  /* Patient Profile - Larger text */
-  --ps-avatar-size: 56px;
-  --ps-name-size: 16px;
+  /* Patient Profile */
+  --ps-avatar-size: 60px;
+  --ps-name-size: 15px;
   --ps-name-weight: 700;
   --ps-hospital-no-size: 11px;
   --ps-info-size: 12px;
-  --ps-info-gap: 12px;
+  --ps-info-gap: 10px;
 
   /* Collapsible Section */
   --ps-collapse-height: 32px;
   --ps-collapse-padding-x: 8px;
-  --ps-collapse-font-size: 10px;
+  --ps-collapse-font-size: 11px;
   --ps-collapse-font-weight: 600;
   --ps-collapse-letter-spacing: 0.05em;
   --ps-collapse-content-padding: 8px;
@@ -44,11 +44,12 @@
   --ps-collapse-danger-border: var(--color-error-100);
   --ps-collapse-danger-text: var(--color-error-700);
 
-  /* Contact Info */
-  --ps-contact-row-gap: 8px;
-  --ps-contact-icon-size: 13px;
-  --ps-contact-text-size: 12px;
+  /* Contact Info (More Details) */
+  --ps-contact-row-gap: 10px;
+  --ps-contact-icon-size: 14px;
+  --ps-contact-text-size: 13px;
   --ps-contact-text-weight: 500;
+  --ps-contact-content-gap: 10px;
 
   /* Obstetric Summary - Always visible */
   --ps-obs-grid-gap: 6px;
@@ -69,34 +70,79 @@
   --ps-obs-abortions-border: rgba(244, 63, 94, 0.2);
   --ps-obs-abortions-text: #e11d48;
 
+  /* Tags (Drug Allergies, Risks) */
+  --ps-tag-font-size: 11px;
+  --ps-tag-font-weight: 500;
+  --ps-tag-padding-x: 8px;
+  --ps-tag-padding-y: 4px;
+  --ps-tag-gap: 6px;
+  --ps-tag-icon-size: 11px;
+  --ps-tags-container-gap: 6px;
+  --ps-tag-warning-bg: rgba(251, 191, 36, 0.1);
+  --ps-tag-warning-text: var(--color-warning-800);
+  --ps-tag-warning-border: var(--color-warning-200);
+  --ps-tag-danger-bg: rgba(239, 68, 68, 0.08);
+  --ps-tag-danger-text: var(--color-error-700);
+  --ps-tag-danger-border: var(--color-error-200);
+
   /* Alert Badge */
   --ps-alert-badge-size: 9px;
+  --ps-alert-badge-font-weight: 600;
   --ps-alert-badge-padding-x: 6px;
   --ps-alert-badge-padding-y: 2px;
+  --ps-alert-header-gap: 8px;
   --ps-alert-warn-badge: var(--color-warning-500);
   --ps-alert-danger-badge: var(--color-error-500);
 
-  /* Menu - No padding with body */
+  /* GPLA (Obstetric Summary Items) - Inline Pills */
+  --ps-gpla-gap: 4px;
+  --ps-gpla-pill-padding-x: 6px;
+  --ps-gpla-pill-padding-y: 2px;
+  --ps-gpla-font-size: 11px;
+  --ps-gpla-font-weight: 600;
+  --ps-gpla-separator-color: var(--color-gray-300);
+
+  /* Profile Header */
+  --ps-profile-hospital-no-margin-top: 4px;
+  --ps-profile-hospital-no-padding-x: 6px;
+  --ps-profile-hospital-no-padding-y: 2px;
+  --ps-profile-hospital-no-weight: 600;
+  --ps-profile-age-margin-top: 6px;
+  --ps-profile-age-padding-x: 8px;
+  --ps-profile-age-padding-y: 4px;
+  --ps-profile-age-gap: 6px;
+  --ps-profile-age-weight: 600;
+  --ps-profile-avatar-text-size: 16px;
+
+  /* Section Title */
+  --ps-section-title-margin-bottom: 8px;
+
+  /* Menu */
   --ps-menu-padding: 0;
   --ps-menu-gap: 4px;
   --ps-menu-section-font-size: 9px;
   --ps-menu-section-font-weight: 600;
   --ps-menu-section-letter-spacing: 0.05em;
   --ps-menu-section-margin-bottom: 8px;
-  --ps-menu-item-height: 38px;
-  --ps-menu-item-padding-x: 12px;
-  --ps-menu-item-gap: 10px;
+  --ps-menu-item-height: 32px;
+  --ps-menu-item-padding-x: 10px;
+  --ps-menu-item-gap: 8px;
   --ps-menu-item-radius: 0;
   --ps-menu-item-font-size: 13px;
   --ps-menu-item-font-weight: 500;
-  --ps-menu-icon-container: 24px;
-  --ps-menu-icon-size: 16px;
+  --ps-menu-icon-container: 20px;
+  --ps-menu-icon-size: 15px;
+  --ps-menu-chevron-size: 12px;
   --ps-menu-text: var(--color-gray-600);
   --ps-menu-text-hover: var(--color-gray-900);
   --ps-menu-bg-hover: var(--color-gray-100);
   --ps-menu-active-text: #ffffff;
+  
+  /* Menu Icon Colors */
   --ps-menu-icon-profile: #6366f1;
   --ps-menu-icon-pregnancy: #f43f5e;
+  --ps-menu-icon-obstetric: #ec4899;
+  --ps-menu-icon-medical: #14b8a6;
   --ps-menu-icon-visits: #3b82f6;
 
   /* Divider */
@@ -134,6 +180,15 @@
   height: var(--ps-divider-height);
   background-color: var(--ps-divider-color);
   margin: var(--ps-divider-margin-y) 0;
+}
+
+/* ==========================================
+   CONTACT INFO (More Details Content)
+   ========================================== */
+.ps-contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-contact-content-gap);
 }
 
 /* ==========================================
@@ -185,7 +240,7 @@
 
 .ps-collapsible__content {
   padding: var(--ps-collapse-content-padding);
-  padding-top: 0;
+  padding-top: 6px;
 }
 
 /* Collapsible Variants */
@@ -216,12 +271,192 @@
   color: var(--ps-collapse-danger-text);
 }
 
+/* Collapsible Actions & Badge */
+.ps-collapsible__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ps-alert-header-gap);
+}
+
+.ps-collapsible__badge {
+  color: #ffffff;
+  padding: var(--ps-alert-badge-padding-y) var(--ps-alert-badge-padding-x);
+  font-size: var(--ps-alert-badge-size);
+  font-weight: var(--ps-alert-badge-font-weight);
+}
+
+.ps-collapsible__badge--warning {
+  background-color: var(--ps-alert-warn-badge);
+}
+
+.ps-collapsible__badge--danger {
+  background-color: var(--ps-alert-danger-badge);
+}
+
+.ps-collapsible__badge--neutral {
+  background-color: var(--color-neutral-400);
+}
+
+/* ==========================================
+   SECTION TITLE
+   ========================================== */
+.ps-section-title {
+  text-transform: uppercase;
+  letter-spacing: var(--ps-collapse-letter-spacing);
+  color: var(--color-gray-400);
+  margin-bottom: var(--ps-section-title-margin-bottom);
+  font-size: var(--ps-collapse-font-size);
+  font-weight: var(--ps-collapse-font-weight);
+}
+
+/* ==========================================
+   PROFILE HEADER
+   ========================================== */
+.ps-profile {
+  display: flex;
+  gap: var(--ps-info-gap);
+}
+
+.ps-profile__details {
+  flex: 1;
+  min-width: 0;
+}
+
+.ps-profile__name {
+  color: var(--color-gray-900);
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ps-name-size);
+  font-weight: var(--ps-name-weight);
+}
+
+.ps-profile__hospital-no {
+  display: inline-block;
+  padding: var(--ps-profile-hospital-no-padding-y) var(--ps-profile-hospital-no-padding-x);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
+  letter-spacing: 0.025em;
+  font-family: ui-monospace, monospace;
+  font-size: var(--ps-hospital-no-size);
+  font-weight: var(--ps-profile-hospital-no-weight);
+}
+
+/* Inline Meta Row */
+.ps-profile__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--ps-profile-hospital-no-margin-top);
+}
+
+.ps-profile__meta-item {
+  font-size: var(--ps-info-size);
+  font-weight: 600;
+  color: var(--color-gray-600);
+  text-transform: uppercase;
+}
+
+.ps-profile__blood-group {
+  font-size: var(--ps-info-size);
+  font-weight: 700;
+  color: var(--color-error-600);
+}
+
+/* ==========================================
+   GPLA (Obstetric Summary) - Inline Pills
+   ========================================== */
+.ps-gpla {
+  display: flex;
+  align-items: center;
+  gap: var(--ps-gpla-gap);
+  flex-wrap: wrap;
+}
+
+.ps-gpla__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--ps-gpla-pill-padding-y) var(--ps-gpla-pill-padding-x);
+  font-size: var(--ps-gpla-font-size);
+  font-weight: var(--ps-gpla-font-weight);
+  border-width: 1px;
+  border-style: solid;
+}
+
+.ps-gpla__pill--primary {
+  background-color: var(--color-primary-50);
+  border-color: var(--color-primary-200);
+  color: var(--color-primary-700);
+}
+
+.ps-gpla__pill--success {
+  background-color: var(--color-success-50);
+  border-color: var(--color-success-200);
+  color: var(--color-success-700);
+}
+
+.ps-gpla__pill--info {
+  background-color: var(--color-primary-50);
+  border-color: var(--color-primary-200);
+  color: var(--color-primary-700);
+}
+
+.ps-gpla__pill--danger {
+  background-color: var(--color-error-50);
+  border-color: var(--color-error-200);
+  color: var(--color-error-700);
+}
+
+.ps-gpla__separator {
+  color: var(--ps-gpla-separator-color);
+  font-size: var(--ps-gpla-font-size);
+}
+
+/* ==========================================
+   TAGS (Drug Allergies, Risks)
+   ========================================== */
+.ps-tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ps-tags-container-gap);
+}
+
+.ps-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ps-tag-gap);
+  padding: var(--ps-tag-padding-y) var(--ps-tag-padding-x);
+  font-size: var(--ps-tag-font-size);
+  font-weight: var(--ps-tag-font-weight);
+  border-width: 1px;
+  border-style: solid;
+}
+
+.ps-tag__icon {
+  width: var(--ps-tag-icon-size);
+  height: var(--ps-tag-icon-size);
+}
+
+.ps-tag--warning {
+  background-color: var(--ps-tag-warning-bg);
+  color: var(--ps-tag-warning-text);
+  border-color: var(--ps-tag-warning-border);
+}
+
+.ps-tag--danger {
+  background-color: var(--ps-tag-danger-bg);
+  color: var(--ps-tag-danger-text);
+  border-color: var(--ps-tag-danger-border);
+}
 /* ==========================================
    PATIENT MENU
    ========================================== */
 .ps-menu {
   padding: var(--ps-menu-padding);
-  background-color: var(--color-neutral-100);
+  background-color: var(--color-surface);
 }
 
 .ps-menu__title {
@@ -288,7 +523,7 @@
 }
 
 .ps-menu-item__chevron {
-  width: 12px;
-  height: 12px;
+  width: var(--ps-menu-chevron-size);
+  height: var(--ps-menu-chevron-size);
   opacity: 0.5;
 }

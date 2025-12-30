@@ -1,7 +1,8 @@
+import { facilityConfig } from "@/core/config/facility-config";
 import type { AppError } from "@/core/error/app-error";
 import { BrandLogoImage } from "@/features/shared/components/branding/brand-logo";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
-import { baseNamespace } from "@/i18n/namespaces";
+import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Center } from "@/ui/components/center";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/ui/components/empty/empty";
@@ -72,7 +73,7 @@ export function AuthPageHero({ heroContent, children, centerLogo = true }: AuthP
 
   if (isDesktop) {
     return (
-      <div className="flex flex-col w-[40%] xl:w-[35%] h-full relative bg-gradient-to-br from-primary-700 to-pblend-800 text-on-primary">
+      <div className="flex flex-col w-[40%] xl:w-[35%] h-full relative bg-gradient-to-br from-primary-700 to-primary-900 text-on-primary">
         <AuthBackgroundPattern />
 
         <div className="absolute top-20 right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
@@ -96,7 +97,7 @@ export function AuthPageHero({ heroContent, children, centerLogo = true }: AuthP
   }
 
   return (
-    <div className="relative bg-gradient-to-br from-primary-700 to-pblend-800 text-on-primary row-start-1 row-end-2 pb-6 shrink-0">
+    <div className="relative bg-gradient-to-br from-primary-700 to-primary-900 text-on-primary row-start-1 row-end-2 pb-6 shrink-0">
       <AuthBackgroundPattern />
       <div className="relative z-10 flex items-center justify-center py-6 px-6">
         <Link to={siteHomeRoute}>
@@ -212,6 +213,49 @@ export function AuthDefaultCenteredPage({ children }: { children: React.ReactNod
         </div>
       </AuthMainContainer>
     </AuthPageContainer>
+  );
+}
+//#endregion
+
+//#region AuthLegalFooter
+export function AuthLegalFooter() {
+  const { t } = useTranslation(authNamespace);
+  const currentYear = new Date().getFullYear();
+
+  return (
+    <div className="mt-8 text-center shrink-0 space-y-2">
+      <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
+        <a
+          href={facilityConfig.legalLinks.termsOfService}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-secondary hover:text-primary transition-colors"
+        >
+          {t("legal.tac")}
+        </a>
+        <span className="text-neutral-300">•</span>
+        <a
+          href={facilityConfig.legalLinks.privacyPolicy}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-secondary hover:text-primary transition-colors"
+        >
+          {t("legal.privacy")}
+        </a>
+        <span className="text-neutral-300">•</span>
+        <a
+          href={facilityConfig.legalLinks.refundPolicy}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-secondary hover:text-primary transition-colors"
+        >
+          {t("legal.refund")}
+        </a>
+      </div>
+      <p className="text-xs text-muted">
+        {t("footer.copyright", { year: currentYear, brandName: facilityConfig.brandName })}
+      </p>
+    </div>
   );
 }
 //#endregion

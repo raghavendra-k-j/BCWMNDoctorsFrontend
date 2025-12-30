@@ -8,7 +8,7 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { useSessionStore } from "../../session/context";
-import { AuthDefaultPage, AuthFormContainer, AuthFormHeader, AuthMainContainer, AuthPageContainer, AuthPageHero } from "../components/auth-page-components";
+import { AuthDefaultPage, AuthFormContainer, AuthFormHeader, AuthLegalFooter, AuthMainContainer, AuthPageContainer, AuthPageHero } from "../components/auth-page-components";
 import { LoginForm } from "../components/login-form";
 import { SessionConflict } from "../components/session-conflict";
 import { PatientLoginContext, PatientLoginStore } from "./store";
@@ -86,6 +86,9 @@ export default function PatientLoginPage() {
                                         onDismiss={() => store.dismissError()}
                                     />
                                 </AuthFormContainer>
+                                <div className="mt-auto">
+                                    <AuthLegalFooter />
+                                </div>
                             </AuthMainContainer>
                         </AuthPageContainer>
                     </PatientLoginContext.Provider>

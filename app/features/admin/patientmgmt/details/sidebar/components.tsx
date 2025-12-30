@@ -46,19 +46,15 @@ export function CollapsibleSection({
                     {Icon && <Icon className="ps-collapsible__icon" />}
                     <span>{title}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="ps-collapsible__actions">
                     {badge !== undefined && (
                         <span 
                             className={cn(
-                                "text-white px-1.5 py-0.5",
-                                variant === "warning" && "bg-[var(--ps-alert-warn-badge)]",
-                                variant === "danger" && "bg-[var(--ps-alert-danger-badge)]",
-                                variant === "neutral" && "bg-[var(--color-neutral-400)]"
+                                "ps-collapsible__badge",
+                                variant === "warning" && "ps-collapsible__badge--warning",
+                                variant === "danger" && "ps-collapsible__badge--danger",
+                                variant === "neutral" && "ps-collapsible__badge--neutral"
                             )}
-                            style={{
-                                fontSize: 'var(--ps-alert-badge-size)',
-                                fontWeight: 600
-                            }}
                         >
                             {badge}
                         </span>
@@ -103,19 +99,19 @@ export interface InfoRowProps {
 export function InfoRow({ icon: Icon, children, className }: InfoRowProps) {
     return (
         <div className={cn(
-            "flex items-center gap-[var(--ps-contact-row-gap)]",
+            "flex items-start gap-[var(--ps-contact-row-gap)]",
             "text-[length:var(--ps-contact-text-size)]",
             "text-[color:var(--color-gray-600)]",
             className
         )}>
             <Icon 
-                className="shrink-0 text-[color:var(--color-gray-400)]"
+                className="shrink-0 mt-0.5 text-[color:var(--color-gray-400)]"
                 style={{ 
                     width: 'var(--ps-contact-icon-size)', 
                     height: 'var(--ps-contact-icon-size)' 
                 }}
             />
-            <span style={{ fontWeight: 'var(--ps-contact-text-weight)' }} className="tracking-tight truncate">
+            <span style={{ fontWeight: 'var(--ps-contact-text-weight)' }} className="tracking-tight break-words">
                 {children}
             </span>
         </div>

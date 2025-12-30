@@ -33,31 +33,31 @@ const menuItems: MenuItemConfig[] = [
         label: "Profile Details",
         icon: User,
         route: adminPatientDetailsProfileRoute,
-        iconColor: "#6366f1" // Indigo
+        iconColor: "var(--ps-menu-icon-profile)"
     },
     {
         label: "Current Pregnancy",
         icon: Baby,
         route: adminPatientDetailsCurrentPregnancyRoute,
-        iconColor: "#f43f5e" // Rose
+        iconColor: "var(--ps-menu-icon-pregnancy)"
     },
     {
         label: "Obstetric History",
         icon: FileHeart,
         route: adminPatientDetailsObstetricHistoryRoute,
-        iconColor: "#ec4899" // Pink
+        iconColor: "var(--ps-menu-icon-obstetric)"
     },
     {
         label: "Medical History",
         icon: Stethoscope,
         route: adminPatientDetailsMedicalHistoryRoute,
-        iconColor: "#14b8a6" // Teal
+        iconColor: "var(--ps-menu-icon-medical)"
     },
     {
         label: "Visits",
         icon: CalendarDays,
         route: adminPatientDetailsConsultationFormRoute,
-        iconColor: "#3b82f6" // Blue
+        iconColor: "var(--ps-menu-icon-visits)"
     }
 ];
 
@@ -71,6 +71,16 @@ export function PatientMenu() {
     
     return (
         <div className="ps-menu">
+            <div 
+                className="ps-section-title"
+                style={{
+                    paddingLeft: 'var(--ps-menu-item-padding-x)',
+                    paddingRight: 'var(--ps-menu-item-padding-x)',
+                    marginTop: '8px'
+                }}
+            >
+                Menu
+            </div>
             <nav className="ps-menu__nav">
                 {menuItems.map((item, index) => (
                     <MenuItem 
@@ -118,7 +128,7 @@ function MenuItem({
             <div 
                 className="ps-menu-item__icon"
                 style={{
-                    color: isActive ? '#ffffff' : iconColor
+                    color: isActive ? 'var(--ps-menu-active-text)' : iconColor
                 }}
             >
                 <Icon />

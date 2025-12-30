@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export class PhoneOtpChannel {
 
     public readonly value: string;
@@ -28,3 +30,6 @@ export class PhoneOtpChannel {
         return channel;
     }
 }
+
+export const PhoneOtpChannelSchema = z.enum(["SMS", "WHATSAPP"]);
+export type PhoneOtpChannelType = z.infer<typeof PhoneOtpChannelSchema>;

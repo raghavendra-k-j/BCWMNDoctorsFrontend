@@ -6,12 +6,13 @@
 import { Outlet } from "react-router";
 import { MedHistoryMenu } from "./menu";
 import "../details/styles.css";
+import "./styles.css";
 
 export default function MedHistoryLayout() {
     return (
         <div className="flex h-full w-full overflow-hidden">
             {/* Medical History Sub-Menu */}
-            <aside className="w-48 shrink-0 border-r border-[var(--ps-border)] bg-white overflow-y-auto patient-sidebar">
+            <aside className="med-history-sidebar shrink-0 border-r border-[var(--ps-border)] bg-white overflow-y-auto patient-sidebar">
                 <div 
                     className="px-3 py-2.5 border-b border-[var(--ps-divider-color)] uppercase tracking-widest text-[color:var(--color-gray-400)]"
                     style={{
