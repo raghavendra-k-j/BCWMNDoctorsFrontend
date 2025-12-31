@@ -144,6 +144,7 @@ const adminFacilityRoutes = [
     route("new-facility","./features/admin/facility-settings/page.tsx"),
     route("all-facilities", "./features/admin/facility-settings/facilities-list/page.tsx"),
     route("facility-unavailability", "./features/admin/facility-unavailability/page.tsx"),
+    route("facility-update/:facilityId", "./features/admin/facility-settings/facility-update/page.tsx"),
 ];
 
 
