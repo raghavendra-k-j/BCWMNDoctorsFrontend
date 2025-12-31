@@ -6,7 +6,9 @@ import type { StaffId } from "@/domain/common/types/staff-id";
 import { debounce } from "@/features/shared/utils/debounce";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { action, makeObservable, observable, runInAction, computed } from "mobx";
+import { ClientSidePagination } from "@/features/shared/utils/pagination";
+import type { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
 
 type DoctorAvailabilityStoreParams = {
     staffId: StaffId;
@@ -15,8 +17,7 @@ type DoctorAvailabilityStoreParams = {
 export class DoctorAvailabilityStore {
     staffId: StaffId;
     searchQuery: string = '';
-    currentPage: number = 1;
-    pageSize: number = 10;
+    pagination = new ClientSidePagination<DoctorAvailability>();
     availabilityListState: DataState<QueryDoctorAvailabilityRes> = DataState.init();
 
     isUpsertDrawerOpen: boolean = false;
@@ -32,8 +33,6 @@ export class DoctorAvailabilityStore {
         this.staffId = staffId;
         makeObservable(this, {
             searchQuery: observable,
-            currentPage: observable,
-            pageSize: observable,
             changeSearchQuery: action,
             changePageSize: action,
             changePage: action,
@@ -50,6 +49,10 @@ export class DoctorAvailabilityStore {
 
             openDeleteConfirmation: action,
             closeDeleteConfirmation: action,
+
+            items: computed,
+            currentPage: computed,
+            pageSize: computed,
         });
         this.debouncedLoadList = debounce({ callback: () => this.loadAvailabilityList() });
     }
@@ -59,24 +62,35 @@ export class DoctorAvailabilityStore {
     }
 
     get items() {
-        return this.res.items;
+        return this.pagination.pagedItems;
+    }
+
+    get currentPage() {
+        return this.pagination.currentPage;
+    }
+
+    get pageSize() {
+        return this.pagination.pageSize;
     }
 
     changeSearchQuery(query: string) {
         this.searchQuery = query;
-        this.currentPage = 1;
-        this.debouncedLoadList();
+        this.pagination.setFilter((item) => {
+            if (!query) return true;
+            const q = query.toLowerCase();
+            return item.daysOfWeek.some(d =>
+                d.label.toLowerCase().includes(q) ||
+                d.shortLabel.toLowerCase().includes(q)
+            );
+        });
     }
 
     changePageSize(pageSize: number) {
-        this.pageSize = pageSize;
-        this.currentPage = 1;
-        this.loadAvailabilityList();
+        this.pagination.changePageSize(pageSize);
     }
 
     changePage(page: number) {
-        this.currentPage = page;
-        this.loadAvailabilityList();
+        this.pagination.changePage(page);
     }
 
     async loadAvailabilityList() {
@@ -84,15 +98,19 @@ export class DoctorAvailabilityStore {
             runInAction(() => {
                 this.availabilityListState = DataState.loading();
             });
+            // We pass search query to satisfy the API model, but we'll filter on client too
             const req = new QueryDoctorAvailabilityReq({
-                page: this.currentPage,
-                pageSize: this.pageSize,
+                page: 1,
+                pageSize: 1000, // Fetch a large number for client side pagination
                 searchQuery: this.searchQuery,
             });
             const res = (await queryDoctorAvailabilities(Object.assign({ doctorId: String(this.staffId) }, req))).getOrThrow();
 
             runInAction(() => {
                 this.availabilityListState = DataState.data(res);
+                this.pagination.setItems(res.items);
+                // Apply current search filter
+                this.changeSearchQuery(this.searchQuery);
             });
         }
         catch (error) {
