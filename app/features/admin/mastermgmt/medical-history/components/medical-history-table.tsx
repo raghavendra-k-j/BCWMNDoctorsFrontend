@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { medicalHistoryNamespace, commonNamespace } from '@/i18n/namespaces';
 import type { MedicalHistoryMasterItem } from '@/domain/admin/medical-history-master/models';
 import { SearchX } from 'lucide-react';
+import { ActiveStatusBadge } from '@/features/shared/components/badges/active-status-badge';
 
 export const MedicalHistoryTable = observer(() => {
     const store = useMedicalHistoryStore();
@@ -72,9 +73,7 @@ export const MedicalHistoryTable = observer(() => {
             id: 'status',
             headerRenderFn: () => t('master.table.status', { defaultValue: 'Status' }),
             cellRenderFn: (item) => (
-                <span className={item.active ? "text-emerald-600 font-medium" : "text-rose-600 font-medium"}>
-                    {item.active ? t('master.filters.active', { defaultValue: 'Active' }) : t('master.filters.inactive', { defaultValue: 'Inactive' })}
-                </span>
+                <ActiveStatusBadge isActive={item.active} />
             ),
             width: { kind: 'fixed', value: 100 },
             align: 'center'

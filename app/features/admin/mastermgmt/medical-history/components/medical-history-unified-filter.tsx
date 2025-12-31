@@ -62,15 +62,15 @@ export function MedicalHistoryUnifiedFilter() {
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-                <Button variant="outline" className="flex items-center gap-2 h-10 border-slate-200">
-                    <Filter className="w-4 h-4 text-slate-500" />
+                <Button variant="outline" className="flex items-center gap-2 h-10 ">
+                    <Filter className="w-4 h-4 " />
                     <Observer>
                         {() => {
                             const labels: string[] = [];
                             if (store.selectedCategories.length) labels.push(`${store.selectedCategories.length} cat`);
                             if (store.selectedStatuses.length) labels.push(`${store.selectedStatuses.length} status`);
                             return (
-                                <span className="text-slate-600 font-medium">
+                                <span className="font-medium">
                                     {labels.length ? labels.join(" · ") : t('master.filters.label', { defaultValue: 'Filters' })}
                                 </span>
                             );
@@ -79,13 +79,13 @@ export function MedicalHistoryUnifiedFilter() {
                 </Button>
             </PopoverTrigger>
 
-            <PopoverContent className="w-80 p-0 overflow-hidden shadow-xl border-slate-200" align="end">
+            <PopoverContent className="w-80 p-0 overflow-hidden shadow-xl " align="end">
                 <div className="p-4 space-y-6 max-h-[400px] overflow-y-auto">
                     <div>
                         <h4 className="font-medium text-sm mb-1">{t('master.table.category', { defaultValue: 'Category' })}</h4>
                         <div className="space-y-2">
                             {Object.values(MedicalHistoryCategory).map((cat) => (
-                                <label key={cat} className="flex items-center gap-2 cursor-pointer -1">
+                                <label key={cat} className="flex items-center gap-2 cursor-pointer ">
                                     <Checkbox
                                         checked={categories.includes(cat)}
                                         onCheckedChange={() => toggleCategory(cat)}
