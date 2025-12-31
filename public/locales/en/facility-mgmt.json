@@ -1,6 +1,10 @@
 {
+  "actions": {
+    "create": "Add Facility"
+  },
   "facilitySettings": {
     "title": "Facility Settings",
+    "titlelist":"All Facilities",
     "fields": {
       "name": {
         "label": "Name",

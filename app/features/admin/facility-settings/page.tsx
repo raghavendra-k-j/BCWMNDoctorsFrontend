@@ -4,7 +4,7 @@ import type { FacilityType } from "@/domain/facilitymgmt/models/facility-type";
 import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
 import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/shared/components/picture-upload";
@@ -22,6 +22,7 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { FacilityCreateContext, FacilityCreateStore, useFacilityCreateStore } from "./store";
+import { allFacilities } from "@/features/shared/routes/admin-routes";
 
 export default function FacilityCreatePage() {
   const sessionStore = useSessionStore();
@@ -40,6 +41,13 @@ export default function FacilityCreatePage() {
         {/* Header */}
         <AdminPageHeaderBar>
           <AdminTitleGroup>
+            <AdminPageCrumb
+                                    title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
+                                    variant="inactive"
+                                    to={allFacilities}
+                                    icon={Building}
+                                />
+                                <AdminPageCrumbSeparator />
             <AdminPageCrumb title={store.t('facilitySettings.title', { ns: facilityMgmtNamespace })}
               icon={Building} />
           </AdminTitleGroup>

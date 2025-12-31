@@ -14,6 +14,7 @@ import { FacilityListContext, FacilityListPageStore } from "./store";
 import { FacilityTableView } from "./table-view";
 import { UnifiedFacilityFilterPopover } from "./filters";
 import { facilityMgmtNamespace, commonNamespace } from "@/i18n/namespaces";
+import { facilitySettings } from "@/features/shared/routes/admin-routes";
 
 export default function FacilityListPage() {
   const { t } = useTranslation([facilityMgmtNamespace, commonNamespace]);
@@ -37,7 +38,7 @@ export default function FacilityListPage() {
             <AdminPageHeaderBar>
               <AdminTitleGroup>
                 <AdminPageCrumb
-                  title={t('facility_list_title', { ns: facilityMgmtNamespace })}
+                  title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
                   icon={Building}
                 />
               </AdminTitleGroup>
@@ -47,7 +48,7 @@ export default function FacilityListPage() {
                   <UnifiedFacilityFilterPopover />
                   <CreateButton
                     text={t('actions.create', { ns: facilityMgmtNamespace })}
-                    onClick={() => navigate('/admin/facilities/create')}
+                    onClick={() => navigate(facilitySettings)}
                   />
                 </div>
               </AdminActionsGroup>

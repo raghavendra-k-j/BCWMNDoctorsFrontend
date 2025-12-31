@@ -5,6 +5,7 @@ import type { NavigateFunction } from "react-router";
 import { DataState } from "@/ui/utils/data-state";
 import { getFacilitiesDummy } from "@/domain/facilitymgmt/services/facility-service";
 import type { FacilityListItem } from "@/domain/facilitymgmt/models/facility-list-item";
+import { adminFacilitySettings } from "@/features/shared/routes/admin-routes";
 
 export class FacilityListPageStore {
   t: TFunction;
@@ -87,8 +88,8 @@ export class FacilityListPageStore {
     this.loadFacilities();
   }
 
-  navigateToDetails(id: string) {
-    this.navigate(`/admin/facilities/${id}`);
+  navigateToDetails() {
+    this.navigate(adminFacilitySettings);
   }
 }
 
