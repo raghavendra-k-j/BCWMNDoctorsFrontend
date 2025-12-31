@@ -36,8 +36,8 @@ export interface MedicalHistoryMasterItem {
 
 export interface QueryMedicalHistoryMasterReq {
     searchQuery?: string;
-    category?: string;
-    status?: 'Active' | 'Inactive' | 'All';
+    categories?: string[];
+    statuses?: ('Active' | 'Inactive')[];
     page: number;
     pageSize: number;
 }

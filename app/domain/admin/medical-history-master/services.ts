@@ -264,8 +264,8 @@ export async function queryMedicalHistoryMaster(req: QueryMedicalHistoryMasterRe
     try {
         let filtered = items.filter(item => {
             const matchesSearch = !req.searchQuery || item.displayName.toLowerCase().includes(req.searchQuery.toLowerCase());
-            const matchesCategory = !req.category || req.category === 'All' || item.category === req.category;
-            const matchesStatus = !req.status || req.status === 'All' || (req.status === 'Active' ? item.active : !item.active);
+            const matchesCategory = !req.categories || req.categories.length === 0 || req.categories.includes(item.category);
+            const matchesStatus = !req.statuses || req.statuses.length === 0 || (item.active ? req.statuses.includes('Active') : req.statuses.includes('Inactive'));
             return matchesSearch && matchesCategory && matchesStatus;
         });
 

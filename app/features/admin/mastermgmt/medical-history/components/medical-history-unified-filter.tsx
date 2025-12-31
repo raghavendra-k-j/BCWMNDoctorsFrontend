@@ -5,7 +5,7 @@ import { Observer } from "mobx-react-lite";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { Button } from "@/ui/components/button";
 import { Filter } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select";
+import { Checkbox } from "@/ui/components/checkbox";
 import { MedicalHistoryCategory } from "@/domain/admin/medical-history-master/models";
 import { useMedicalHistoryStore } from "../context";
 import { useTranslation } from "react-i18next";
@@ -16,35 +16,47 @@ export function MedicalHistoryUnifiedFilter() {
     const { t } = useTranslation([medicalHistoryNamespace]);
     const [open, setOpen] = useState(false);
 
-    const [category, setCategory] = useState(store.selectedCategory);
-    const [status, setStatus] = useState(store.selectedStatus);
+    const [categories, setCategories] = useState<string[]>(store.selectedCategories);
+    const [statuses, setStatuses] = useState<('Active' | 'Inactive')[]>(store.selectedStatuses);
 
     // Sync state when popover opens
     useEffect(() => {
         if (open) {
-            setCategory(store.selectedCategory);
-            setStatus(store.selectedStatus);
+            setCategories([...store.selectedCategories]);
+            setStatuses([...store.selectedStatuses]);
         }
-    }, [open, store.selectedCategory, store.selectedStatus]);
+    }, [open, store.selectedCategories, store.selectedStatuses]);
 
     const apply = () => {
         store.updateFiltersWithoutLoad({
-            category,
-            status,
+            categories,
+            statuses,
         });
         store.applyFilters();
         setOpen(false);
     };
 
     const clearAll = () => {
-        setCategory("All");
-        setStatus("All");
+        setCategories([]);
+        setStatuses([]);
         store.updateFiltersWithoutLoad({
-            category: "All",
-            status: "All",
+            categories: [],
+            statuses: [],
         });
         store.applyFilters();
         setOpen(false);
+    };
+
+    const toggleCategory = (cat: string) => {
+        setCategories(prev =>
+            prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
+        );
+    };
+
+    const toggleStatus = (stat: 'Active' | 'Inactive') => {
+        setStatuses(prev =>
+            prev.includes(stat) ? prev.filter(s => s !== stat) : [...prev, stat]
+        );
     };
 
     return (
@@ -55,8 +67,8 @@ export function MedicalHistoryUnifiedFilter() {
                     <Observer>
                         {() => {
                             const labels: string[] = [];
-                            if (store.selectedCategory !== "All") labels.push(store.selectedCategory);
-                            if (store.selectedStatus !== "All") labels.push(store.selectedStatus);
+                            if (store.selectedCategories.length) labels.push(`${store.selectedCategories.length} cat`);
+                            if (store.selectedStatuses.length) labels.push(`${store.selectedStatuses.length} status`);
                             return (
                                 <span className="text-slate-600 font-medium">
                                     {labels.length ? labels.join(" · ") : t('master.filters.label', { defaultValue: 'Filters' })}
@@ -68,43 +80,49 @@ export function MedicalHistoryUnifiedFilter() {
             </PopoverTrigger>
 
             <PopoverContent className="w-80 p-0 overflow-hidden shadow-xl border-slate-200" align="end">
-                <div className="p-4 space-y-5">
+                <div className="p-4 space-y-6 max-h-[400px] overflow-y-auto">
                     <div>
-                        <h4 className="font-semibold text-sm text-slate-900 mb-2">{t('master.table.category', { defaultValue: 'Category' })}</h4>
-                        <Select value={category} onValueChange={setCategory}>
-                            <SelectTrigger className="h-10">
-                                <SelectValue placeholder={t('master.filters.all_categories', { defaultValue: 'All Categories' })} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="All">{t('master.filters.all_categories', { defaultValue: 'All Categories' })}</SelectItem>
-                                {Object.values(MedicalHistoryCategory).map((cat) => (
-                                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        <h4 className="font-medium text-sm mb-1">{t('master.table.category', { defaultValue: 'Category' })}</h4>
+                        <div className="space-y-2">
+                            {Object.values(MedicalHistoryCategory).map((cat) => (
+                                <label key={cat} className="flex items-center gap-2 cursor-pointer -1">
+                                    <Checkbox
+                                        checked={categories.includes(cat)}
+                                        onCheckedChange={() => toggleCategory(cat)}
+                                    />
+                                    <span className="text-sm">{cat}</span>
+                                </label>
+                            ))}
+                        </div>
                     </div>
 
                     <div>
-                        <h4 className="font-semibold text-sm text-slate-900 mb-2">{t('master.table.status', { defaultValue: 'Status' })}</h4>
-                        <Select value={status} onValueChange={(val) => setStatus(val as any)}>
-                            <SelectTrigger className="h-10">
-                                <SelectValue placeholder={t('master.filters.all_status', { defaultValue: 'All Status' })} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="All">{t('master.filters.all_status', { defaultValue: 'All Status' })}</SelectItem>
-                                <SelectItem value="Active">{t('master.filters.active', { defaultValue: 'Active' })}</SelectItem>
-                                <SelectItem value="Inactive">{t('master.filters.inactive', { defaultValue: 'Inactive' })}</SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <h4 className="font-medium text-sm mb-1">{t('master.table.status', { defaultValue: 'Status' })}</h4>
+                        <div className="space-y-2">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <Checkbox
+                                    checked={statuses.includes('Active')}
+                                    onCheckedChange={() => toggleStatus('Active')}
+                                />
+                                <span className="text-sm">{t('master.filters.active', { defaultValue: 'Active' })}</span>
+                            </label>
+                            <label className="flex items-center gap-2 cursor-pointer ">
+                                <Checkbox
+                                    checked={statuses.includes('Inactive')}
+                                    onCheckedChange={() => toggleStatus('Inactive')}
+                                />
+                                <span className="text-sm">{t('master.filters.inactive', { defaultValue: 'Inactive' })}</span>
+                            </label>
+                        </div>
                     </div>
                 </div>
 
                 <div className="flex justify-between border-t border-slate-100 p-3 bg-slate-50/50">
-                    <Button variant="ghost" size="sm" onClick={clearAll} className="text-slate-500 hover:text-slate-900">
+                    <Button variant="ghost" size="sm" onClick={clearAll} className="text-slate-500 hover:text-slate-900 font-medium">
                         {t('master.filters.clear', { defaultValue: 'Clear All' })}
                     </Button>
-                    <Button size="sm" onClick={apply} className="bg-blue-600 hover:bg-blue-700">
-                        {t('master.filters.apply', { defaultValue: 'Apply Filters' })}
+                    <Button size="sm" onClick={apply} className="font-medium px-4">
+                        {t('master.filters.apply', { defaultValue: 'Apply' })}
                     </Button>
                 </div>
             </PopoverContent>

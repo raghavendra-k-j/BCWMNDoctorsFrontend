@@ -9,8 +9,8 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 
 export class MedicalHistoryStore {
     searchQuery: string = '';
-    selectedCategory: string = 'All';
-    selectedStatus: 'Active' | 'Inactive' | 'All' = 'All';
+    selectedCategories: string[] = [];
+    selectedStatuses: ('Active' | 'Inactive')[] = [];
     currentPage: number = 1;
     pageSize: number = 10;
     listState: DataState<QueryMedicalHistoryMasterRes> = DataState.init();
@@ -27,8 +27,8 @@ export class MedicalHistoryStore {
     constructor() {
         makeObservable(this, {
             searchQuery: observable,
-            selectedCategory: observable,
-            selectedStatus: observable,
+            selectedCategories: observable,
+            selectedStatuses: observable,
             currentPage: observable,
             pageSize: observable,
             listState: observable.ref,
@@ -39,8 +39,8 @@ export class MedicalHistoryStore {
             isDeleteInProgress: observable,
 
             changeSearchQuery: action,
-            changeCategory: action,
-            changeStatus: action,
+            changeCategories: action,
+            changeStatuses: action,
             updateFiltersWithoutLoad: action,
             applyFilters: action,
             changePageSize: action,
@@ -67,21 +67,21 @@ export class MedicalHistoryStore {
         this.debouncedLoadList();
     }
 
-    changeCategory(category: string) {
-        this.selectedCategory = category;
+    changeCategories(categories: string[]) {
+        this.selectedCategories = categories;
         this.currentPage = 1;
         this.loadList();
     }
 
-    changeStatus(status: 'Active' | 'Inactive' | 'All') {
-        this.selectedStatus = status;
+    changeStatuses(statuses: ('Active' | 'Inactive')[]) {
+        this.selectedStatuses = statuses;
         this.currentPage = 1;
         this.loadList();
     }
 
-    updateFiltersWithoutLoad(filters: { category?: string; status?: 'Active' | 'Inactive' | 'All' }) {
-        if (filters.category !== undefined) this.selectedCategory = filters.category;
-        if (filters.status !== undefined) this.selectedStatus = filters.status;
+    updateFiltersWithoutLoad(filters: { categories?: string[]; statuses?: ('Active' | 'Inactive')[] }) {
+        if (filters.categories !== undefined) this.selectedCategories = filters.categories;
+        if (filters.statuses !== undefined) this.selectedStatuses = filters.statuses;
     }
 
     applyFilters() {
@@ -109,8 +109,8 @@ export class MedicalHistoryStore {
                 page: this.currentPage,
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
-                category: this.selectedCategory,
-                status: this.selectedStatus,
+                categories: this.selectedCategories,
+                statuses: this.selectedStatuses,
             })).getOrThrow();
 
             runInAction(() => {
