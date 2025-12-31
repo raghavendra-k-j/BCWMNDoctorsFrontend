@@ -18,6 +18,7 @@ import { startupEndpoint } from "./features/shared/endpoints/common";
 import { createApi } from "./infra/api/api";
 import { serverApi } from "./infra/api/server-api";
 import "./styles/globals.css";
+import { createClientApi } from "./infra/api/client-api";
 
 export type RootLoaderData = {
   appEnv: AppEnvProps;
@@ -142,6 +143,7 @@ function bootApp() {
     if (w.__APP_ENV__) {
       setAppEnv(w.__APP_ENV__ as AppEnvProps);
       createApi({ baseURL: appEnv.apiUrl });
+      createClientApi();
       delete w.__APP_ENV__;
     }
     if (w.__FACILITY_CONFIG__) {
