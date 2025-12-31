@@ -63,5 +63,43 @@
   },
   "success": {
     "submit": "Medical history saved successfully! 🎉"
+  },
+  "master": {
+    "title": "Medical History Master Data",
+    "table_title": "History Items List",
+    "count_total": "Total",
+    "count_filtered": "Filtered",
+    "upsert_description": "Configure the display and input settings for this medical history item.",
+    "delete_title": "Are you sure?",
+    "delete_description": "This action cannot be undone. This will permanently delete the medical history item.",
+    "no_items": "No items found match your criteria.",
+    "showing_entries": "Showing {{start}} to {{end}} of {{total}} entries",
+    "table": {
+      "category": "Category",
+      "display_name": "Display Name",
+      "input_type": "Input Type",
+      "options": "Options",
+      "default": "Default",
+      "order": "Order",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "filters": {
+      "label": "Filters",
+      "clear": "Clear All",
+      "apply": "Apply Filters",
+      "search_label": "Search displayName",
+      "search": "Search by display name...",
+      "all_categories": "All Categories",
+      "all_status": "All Status",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "actions": {
+      "add": "Add History Item",
+      "edit": "Edit History Item",
+      "delete": "Delete Item"
+    },
+    "options_description": "Comma separated values for select inputs."
   }
 }

@@ -12,6 +12,7 @@ import {
     adminDoctorListRoute,
     adminFacilitySettings,
     adminHomeRoute,
+    adminMasterMedicalHistoryRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
     adminPatientsListRoute,
@@ -26,6 +27,7 @@ import {
     CalendarDays,
     CalendarPlus,
     Home,
+    History,
     Settings,
     ShieldCheck,
     Sliders,
@@ -41,10 +43,10 @@ import "./styles.css";
 
 
 // Icon color keys
-type IconColorKey = 
-    | "home" | "newAppointment" | "allAppointments" | "calendar" 
-    | "newPatient" | "allPatients" | "staff" | "doctor" 
-    | "role" | "settings" | "config" | "default";
+type IconColorKey =
+    | "home" | "newAppointment" | "allAppointments" | "calendar"
+    | "newPatient" | "allPatients" | "staff" | "doctor"
+    | "role" | "medicalHistory" | "settings" | "config" | "default";
 
 const ICON_COLORS: Record<IconColorKey, string> = {
     home: "text-(--sidebar-icon-home)",
@@ -56,6 +58,7 @@ const ICON_COLORS: Record<IconColorKey, string> = {
     staff: "text-(--sidebar-icon-staff)",
     doctor: "text-(--sidebar-icon-doctor)",
     role: "text-(--sidebar-icon-role)",
+    medicalHistory: "text-(--sidebar-icon-medical-history)",
     settings: "text-(--sidebar-icon-settings)",
     config: "text-(--sidebar-icon-config)",
     default: "text-(--sidebar-icon-default)",
@@ -139,7 +142,7 @@ export function AdminSidebar() {
 
                             {/* Appointments */}
                             <SectionLabel label={t("navmenu.appointments-section-title")} isCollapsed={isCollapsed} />
-                            
+
                             {canCreateAppointments && (
                                 <MenuItem
                                     to={adminNewAppointmentRoute}
@@ -149,7 +152,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewAppointments && (
                                 <MenuItem
                                     to={adminAppointmentsListRoute}
@@ -159,7 +162,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewAppointments && (
                                 <MenuItem
                                     to={adminAppointmentsCalendarRoute}
@@ -172,7 +175,7 @@ export function AdminSidebar() {
 
                             {/* Patients */}
                             <SectionLabel label={t("navmenu.patients-section-title")} isCollapsed={isCollapsed} />
-                            
+
                             {canCreatePatients && (
                                 <MenuItem
                                     to={adminNewPatientRoute}
@@ -182,7 +185,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewPatients && (
                                 <MenuItem
                                     to={adminPatientsListRoute}
@@ -195,7 +198,7 @@ export function AdminSidebar() {
 
                             {/* Staff */}
                             <SectionLabel label={t("navmenu.staff-section-title")} isCollapsed={isCollapsed} />
-                            
+
                             {canViewStaff && (
                                 <MenuItem
                                     to={adminStaffsListRoute}
@@ -205,7 +208,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewStaff && (
                                 <MenuItem
                                     to={adminDoctorListRoute}
@@ -215,7 +218,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewRoles && (
                                 <MenuItem
                                     to={adminRolesListRoute}
@@ -226,9 +229,20 @@ export function AdminSidebar() {
                                 />
                             )}
 
+                            {/* Master Data */}
+                            <SectionLabel label={t("navmenu.master-data-section-title")} isCollapsed={isCollapsed} />
+
+                            <MenuItem
+                                to={adminMasterMedicalHistoryRoute}
+                                label={t("navmenu.medical-history")}
+                                icon={History}
+                                iconColor="medicalHistory"
+                                isCollapsed={isCollapsed}
+                            />
+
                             {/* Settings */}
                             <SectionLabel label={t("navmenu.settings-section-title")} isCollapsed={isCollapsed} />
-                            
+
                             {canViewFacilitySettings && (
                                 <MenuItem
                                     to={adminFacilitySettings}
@@ -238,7 +252,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             <MenuItem
                                 to={adminConfigurations}
                                 label={t("navmenu.app-config")}
@@ -246,6 +260,7 @@ export function AdminSidebar() {
                                 iconColor="config"
                                 isCollapsed={isCollapsed}
                             />
+
                         </nav>
                     </aside>
                 );
