@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { AuthFormContainer, AuthFormHeader, AuthMainContainer } from "../../components/auth-page-components";
 import { useAccountSetupStore } from "../context";
 import { DoctorProfileContext, DoctorProfileStore, useDoctorProfileStore } from "./store";
+import { FieldLabel, FieldReqMark } from "@/ui/components/field";
 
 
 //#region Doctor Profile Step View
@@ -161,6 +162,7 @@ function DoctorProfileForm() {
 //#region Document Upload Field (Reusable for Certificate & Signature)
 interface DocumentUploadFieldProps {
     label: string;
+    required: boolean;
     fileUrl: string | null | undefined;
     onFileSelect: (file: File | null) => void;
     openFileDialog: () => void;
@@ -181,6 +183,7 @@ interface DocumentUploadFieldProps {
 
 function DocumentUploadField({
     label,
+    required,
     fileUrl,
     onFileSelect,
     openFileDialog,
@@ -197,7 +200,7 @@ function DocumentUploadField({
 
     return (
         <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium">{label}</label>
+            <FieldLabel>{label} {required && <FieldReqMark />}</FieldLabel>
             <input {...getInputProps()} />
 
             {fileUrl ? (
@@ -291,6 +294,7 @@ function RegistrationCertificateUpload() {
                 <Observer>
                     {() => (
                         <DocumentUploadField
+                            required={store.policy.registrationCertificateRequired}
                             label={t('fields.registrationCertificate.label')}
                             fileUrl={store.staffDetails?.doctorDetails?.registrationCertificateUrl}
                             onFileSelect={(file) => store.handleRegistrationCertificateSelect(file)}
@@ -341,6 +345,7 @@ function DigitalSignatureContent({ t }: { t: (key: string) => string }) {
         <Observer>
             {() => (
                 <DocumentUploadField
+                    required={store.policy.digitalSignatureRequired}
                     label={t('fields.digitalSignature.label')}
                     fileUrl={store.staffDetails?.doctorDetails?.digitalSignatureUrl}
                     onFileSelect={(file) => store.handleDigitalSignatureSelect(file)}

@@ -215,7 +215,7 @@ export class AccountSetupStore {
     }
 
     private shouldShowEmailVerification(): boolean {
-         return false;
+        return false;
         return this.shouldShowStep(
             this.accountSetupPolicy.emailVerification,
             this.accountSetupStatus.emailVerification
