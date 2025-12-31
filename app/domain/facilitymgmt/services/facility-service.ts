@@ -90,3 +90,55 @@ export async function createFacility(
     return ResEither.error(appError);
   }
 }
+
+
+import type { FacilityListItem } from "../models/facility-list-item";
+
+export async function getFacilitiesDummy(
+  page: number,
+  size: number,
+  filters?: {
+    searchQuery?: string;
+    statusFilter?: boolean | null;
+    typeFilter?: string | null;
+    cityFilter?: string | null;
+  }
+): Promise<{ items: FacilityListItem[]; total: number }> {
+  const all: FacilityListItem[] = Array.from({ length: 42 }).map((_, i) => ({
+    facilityId: `FAC-${i + 1}`,
+    name: `Facility ${i + 1}`,
+    type: i % 2 === 0 ? "Hospital" : "Clinic",
+    phone: `9876543${i.toString().padStart(3, "0")}`,
+    city: ["Delhi", "Mumbai", "Bangalore"][i % 3],
+    isActive: i % 4 !== 0,
+  }));
+
+  let filtered = all;
+
+  if (filters) {
+    if (filters.searchQuery) {
+      const q = filters.searchQuery.toLowerCase();
+      filtered = filtered.filter(f => f.name.toLowerCase().includes(q) || (f.city && f.city.toLowerCase().includes(q)));
+    }
+
+    if (filters.statusFilter !== undefined && filters.statusFilter !== null) {
+      filtered = filtered.filter(f => f.isActive === filters.statusFilter);
+    }
+
+    if (filters.typeFilter) {
+      filtered = filtered.filter(f => f.type === filters.typeFilter);
+    }
+
+    if (filters.cityFilter) {
+      filtered = filtered.filter(f => f.city === filters.cityFilter);
+    }
+  }
+
+  const start = (page - 1) * size;
+  const end = start + size;
+
+  return {
+    items: filtered.slice(start, end),
+    total: filtered.length,
+  };
+}

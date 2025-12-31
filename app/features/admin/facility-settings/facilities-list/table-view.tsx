@@ -1,0 +1,103 @@
+import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
+import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { Eye } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useMemo } from "react";
+import { useFacilityListStore } from "./store";
+import type { FacilityListItem } from "@/domain/facilitymgmt/models/facility-list-item";
+import { commonNamespace, facilityMgmtNamespace ,patientManagementNamespace} from "@/i18n/namespaces";
+
+export function FacilityTableView() {
+  const store = useFacilityListStore();
+  const t = store.t;
+
+  const columns = useMemo<ColumnDef<FacilityListItem>[]>(() => [
+    {
+      id: "name",
+      headerRenderFn: () => t('facilitySettings.fields.name.label', { ns: facilityMgmtNamespace }),
+      cellRenderFn: (f) => f.name,
+      width: { kind: "flex", min: 240 },
+      sticky: "left",
+    },
+    {
+      id: "type",
+      headerRenderFn: () => t('facilitySettings.fields.type.label', { ns: facilityMgmtNamespace }),
+      cellRenderFn: (f) => f.type,
+      width: { kind: "flex", min: 160 },
+    },
+    {
+      id: "phone",
+      headerRenderFn: () => t('facilitySettings.fields.phone.label', { ns: facilityMgmtNamespace }),
+      cellRenderFn: (f) => f.phone,
+      width: { kind: "flex", min: 140 },
+    },
+    {
+      id: "city",
+      headerRenderFn: () => t('facilitySettings.fields.city.label', { ns: facilityMgmtNamespace }),
+      cellRenderFn: (f) => f.city,
+      width: { kind: "flex", min: 140 },
+    },
+    {
+      id: "status",
+      headerRenderFn: () => t('facilitySettings.fields.status.label', { ns: facilityMgmtNamespace }),
+      cellRenderFn: (f) => <ActiveStatusBadge isActive={f.isActive} />,
+      width: { kind: "flex", min: 100 },
+    },
+    {
+      id: "actions",
+      headerRenderFn: () => t('actions', { ns: commonNamespace }),
+      sticky: "right",
+      cellRenderFn: (f) => (
+        <ActionCell
+          actions={[
+            {
+              label: t('action_view', { ns: commonNamespace }),
+              icon: Eye,
+              onClick: () => store.navigateToDetails(f.facilityId),
+            },
+          ]}
+        />
+      ),
+      width: { kind: "flex", min: 120 },
+    },
+  ], []);
+
+  return (
+    <>
+      <DataTable
+        columns={columns}
+        isInit={() => store.facilityListState.isInit}
+        isLoading={() => store.facilityListState.isLoading}
+        isError={() => store.facilityListState.isError}
+        isLoaded={() => store.facilityListState.isLoaded}
+        getError={() => store.facilityListState.error as any}
+        getData={() => store.facilities}
+        emptyRenderFn={() => (
+          <DataTableEmpty description="No facilities found" />
+        )}
+        errorRenderFn={(error) => (
+          <DataTableError
+            message={error.message}
+            retryOptions={{ onRetry: () => store.loadFacilities() }}
+          />
+        )}
+      />
+
+      <Observer>
+        {() =>
+          store.facilityListState.isLoaded ? (
+            <DataTableFooter
+              currentPage={store.currentPage}
+              pageSize={store.pageSize}
+              totalItems={store.totalItems}
+              onPageChange={(p) => store.changePage(p)}
+              onPageSizeChange={(s) => store.changePageSize(s)}
+            />
+          ) : null
+        }
+      </Observer>
+    </>
+  );
+}

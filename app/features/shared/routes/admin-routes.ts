@@ -91,3 +91,4 @@ export const adminFacilityUnavailability = "/admin/facility-unavailability";
 export const adminConfigurations = "/admin/configurations";
 
 export const facilitySettings="/admin/faciltiy-list";
+export const allFacilities="/admin/all-facilities";

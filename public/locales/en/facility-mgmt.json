@@ -34,6 +34,11 @@
         "label": "Address Line 2",
         "placeholder": "Area, street, village, landmark"
       },
+      "status": {
+        "label": "Status",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
       "city": {
         "label": "City",
         "placeholder": "City or town"

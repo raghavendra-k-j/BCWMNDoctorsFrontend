@@ -142,6 +142,7 @@ const adminNotificationRoutes = [
 const adminFacilityRoutes = [
     route("facility-settings", "./features/admin/facilitymgmt/settings/page.tsx"),
     route("faciltiy-list","./features/admin/facility-settings/page.tsx"),
+    route("all-facilities", "./features/admin/facility-settings/facilities-list/page.tsx"),
     route("facility-unavailability", "./features/admin/facility-unavailability/page.tsx"),
 ];
 
