@@ -3,6 +3,8 @@ import { z } from "zod";
 import { DoctorProfileSetupPolicySchema } from "./doctor-profile-setup-policy";
 import { EmailVerificationPolicySchema, PhoneVerificationPolicySchema } from "./verification-policy";
 
+
+
 export const AccountSetupPolicySchema = z.object({
     emailVerification: EmailVerificationPolicySchema,
     phoneVerification: PhoneVerificationPolicySchema,

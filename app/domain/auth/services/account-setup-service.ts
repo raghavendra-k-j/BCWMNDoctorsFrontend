@@ -3,7 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { parseAccountSetupPolicy, type AccountSetupPolicy } from "@/domain/common/models/account-setup-policy";
 import { parseAccountSetupStatus, type AccountSetupStatus } from "@/domain/common/models/account-setup-status";
-import { acceptConsentEndpoint, getAccountSetupPolicyEndpoint, getAccountSetupStatusEndpoint, refreshAccountSetupStatusEndpoint } from "@/features/shared/endpoints/account-setup";
+import { acceptConsentEndpoint, getAccountSetupPolicyEndpoint, getAccountSetupStatusEndpoint, refreshAccountSetupStatusEndpoint, resetAccountSetupEndpoint, skipEmailVerificationEndpoint } from "@/features/shared/endpoints/account-setup";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 
@@ -58,6 +58,33 @@ export async function refreshAccountSetupStatus(): Promise<ResEither<AppError, A
     }
     catch (error) {
         logger.error("Failed to refresh account setup status:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+
+export async function resetAccountSetup(): Promise<ResEither<AppError, void>> {
+    try {
+        await api.client.post(resetAccountSetupEndpoint);
+        return ResEither.data(undefined);
+    }
+    catch (error) {
+        logger.error("Failed to reset account setup:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+
+/// Skips email verification for the current user (only allowed if policy.required is false)
+export async function skipEmailVerification(): Promise<ResEither<AppError, void>> {
+    try {
+        await api.client.post(skipEmailVerificationEndpoint);
+        return ResEither.data(undefined);
+    }
+    catch (error) {
+        logger.error("Failed to skip email verification:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

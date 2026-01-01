@@ -10,7 +10,6 @@ export enum PasswordChangeRequirement {
     SECURITY_CONCERN = "SECURITY_CONCERN",
 }
 
-
 export function isPasswordChangeRequired(requirement: PasswordChangeRequirement) {
     return requirement !== PasswordChangeRequirement.NONE;
 }

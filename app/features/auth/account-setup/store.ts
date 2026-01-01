@@ -1,9 +1,9 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { getAccountSetupStatus } from "@/domain/auth/services/account-setup-service";
+import { getAccountSetupPolicy, getAccountSetupStatus, resetAccountSetup } from "@/domain/auth/services/account-setup-service";
 import { me } from "@/domain/auth/services/auth-service";
+import type { AccountSetupPolicy } from "@/domain/common/models/account-setup-policy";
 import type { AccountSetupStatus } from "@/domain/common/models/account-setup-status";
-import { isDoctorProfileSetupRequired, isEmailVerificationRequired } from "@/domain/common/models/account-setup-status";
 import { isPasswordChangeRequired } from "@/domain/common/models/password-change-requirement";
 import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
@@ -11,33 +11,40 @@ import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { AccountSetupStep } from "./models";
+import { shouldRequestDoctorProfileSetup, shouldRequestEmailVerification } from "./utils";
 
 export interface AccountSetupStoreProps {
     navigate: NavigateFunction;
     sessionStore: SessionStore;
     t: TFunction;
+    shouldResetAccountSetup?: boolean;
+    onResetComplete?: () => void;
 }
 
 export class AccountSetupStore {
     navigate: NavigateFunction;
     sessionStore: SessionStore;
     t: TFunction;
+    shouldResetAccountSetup: boolean;
+    onResetComplete?: () => void;
 
     initDataState: DataState<void> = DataState.init();
-    submitState: DataState<void> = DataState.init();
     redirectPath: string = "/";
 
-    _accountSetupStatus: AccountSetupStatus | null = null;
-    _currentStep: AccountSetupStep | null = null;
+    private _accountSetupPolicy: AccountSetupPolicy | null = null;
+    private _accountSetupStatus: AccountSetupStatus | null = null;
+    private _currentStep: AccountSetupStep | null = null;
 
-    constructor({ navigate, sessionStore, t }: AccountSetupStoreProps) {
+    constructor({ navigate, sessionStore, t, shouldResetAccountSetup = false, onResetComplete }: AccountSetupStoreProps) {
         this.navigate = navigate;
         this.sessionStore = sessionStore;
         this.t = t;
-        makeObservable(this, {
+        this.shouldResetAccountSetup = shouldResetAccountSetup;
+        this.onResetComplete = onResetComplete;
+        makeObservable<AccountSetupStore, "_accountSetupPolicy" | "_accountSetupStatus" | "_currentStep">(this, {
             initDataState: observable.ref,
-            submitState: observable.ref,
             redirectPath: observable,
+            _accountSetupPolicy: observable.ref,
             _accountSetupStatus: observable.ref,
             _currentStep: observable.ref,
             setRedirectPath: action,
@@ -52,7 +59,7 @@ export class AccountSetupStore {
     }
 
     unmount() {
-        // Cleanup if needed
+
     }
     //#endregion
 
@@ -60,30 +67,53 @@ export class AccountSetupStore {
     get accountSetupStatus() {
         return this._accountSetupStatus!;
     }
+
+    get accountSetupPolicy() {
+        return this._accountSetupPolicy!;
+    }
+
+    get currentStep() {
+        return this._currentStep!;
+    }
     //#endregion
 
-    //#region Actions
+    //#region Common Actions
     setRedirectPath(path: string) {
         this.redirectPath = path;
     }
+    //#endregion
 
+    //#region Load Init Data
     async loadInitData() {
         try {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
 
+            // If reset is requested, call the reset API first
+            if (this.shouldResetAccountSetup) {
+                const resetRes = await resetAccountSetup();
+                if (resetRes.isError()) {
+                    throw resetRes.error;
+                }
+                this.onResetComplete?.();
+                return;
+            }
+
             // Fetch account setup status and refresh session user in parallel
-            const [setupRes, meRes] = await Promise.all([
+            const [policyRes, statusRes, meRes] = await Promise.all([
+                getAccountSetupPolicy(),
                 getAccountSetupStatus(),
                 me({ userType: this.sessionStore.currentUser.userType })
             ]);
 
-            const setupStatus = setupRes.getOrThrow();
+            const policy = policyRes.getOrThrow();
+            const status = statusRes.getOrThrow();
             const currentUser = meRes.getOrThrow();
 
             runInAction(() => {
-                this._accountSetupStatus = setupStatus;
+                this._accountSetupPolicy = policy;
+                this._accountSetupStatus = status;
                 this.sessionStore.updateSession({ currentUser });
                 this.initDataState = DataState.data(undefined);
             });
@@ -99,6 +129,7 @@ export class AccountSetupStore {
     //#endregion
 
 
+
     //#region Compute Current Step
     computeCurrentStep(): AccountSetupStep {
         if (this.accountSetupStatus.consentAcceptance.needsAcceptance()) {
@@ -107,13 +138,12 @@ export class AccountSetupStore {
         if (isPasswordChangeRequired(this.accountSetupStatus.passwordChangeRequirement)) {
             return AccountSetupStep.PASSWORD_CHANGE;
         }
-        if (isEmailVerificationRequired(this.accountSetupStatus)) {
+        if (shouldRequestEmailVerification(this.accountSetupStatus.emailVerification, this.accountSetupPolicy.emailVerification)) {
             return AccountSetupStep.EMAIL_VERIFICATION;
         }
-        if (isDoctorProfileSetupRequired(this.accountSetupStatus, this.sessionStore.currentUser)) {
+        if (shouldRequestDoctorProfileSetup(this.accountSetupStatus.doctorProfileSetup, this.accountSetupPolicy.doctorProfileSetup)) {
             return AccountSetupStep.DOCTOR_PROFILE_SETUP;
         }
-        // All steps completed
         return AccountSetupStep.SETUP_COMPLETED;
     }
     //#endregion

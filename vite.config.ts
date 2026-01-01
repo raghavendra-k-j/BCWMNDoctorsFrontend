@@ -11,11 +11,11 @@ export default defineConfig(({ mode }) => {
     host: true,
   };
 
-  const sslEnabled = env.LOCAL_SSL_ENABLED === 'true';
+  const sslEnabled = env.APP_SSL_ENABLED === 'true';
 
   if (sslEnabled) {
-    const keyPath = env.LOCAL_SSL_KEY_PEM;
-    const certPath = env.LOCAL_SSL_CERT_PEM;
+    const keyPath = env.APP_SSL_KEY_PEM;
+    const certPath = env.APP_SSL_CERT_PEM;
 
     if (fs.existsSync(keyPath) && fs.existsSync(certPath)) {
       serverConfig.https = {

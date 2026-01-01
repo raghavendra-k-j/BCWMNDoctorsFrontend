@@ -1,6 +1,5 @@
-import { UserType } from "@/domain/common/models/user-type";
 import { useSessionStore } from "@/features/session/context";
-import { adminHomeRoute } from "@/features/shared/routes/admin-routes";
+import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
 import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -24,24 +23,32 @@ export default function AccountSetupPage() {
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
     const { t } = useTranslation([authNamespace, baseNamespace]);
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     // If not logged in redirect to site home page
     if (!sessionStore.isLoggedIn) {
         return <Navigate to={siteHomeRoute} replace />;
     }
+    const currentUser = sessionStore.currentUser;
 
     // Get the default redirect based on user type
-    const defaultRedirect = sessionStore.currentUser.userType === UserType.STAFF
-        ? adminHomeRoute
-        : siteHomeRoute;
-    const redirectPath = getRedirectPath(searchParams, defaultRedirect);
+    const redirectPath = getRedirectPath(searchParams, getUserHomeRoute(currentUser.userType));
+
+    // Check if reset-account-setup is requested via query parameter
+    // Used for testing account reset flow by calling the reset API
+    const shouldResetAccountSetup = searchParams.get('reset-account-setup') === 'true';
 
     // Store Creation
     const store = useMemo(() => new AccountSetupStore({
         navigate: navigate,
         sessionStore: sessionStore,
         t: t,
+        shouldResetAccountSetup: shouldResetAccountSetup,
+        onResetComplete: () => {
+            const newParams = new URLSearchParams(searchParams);
+            newParams.delete('reset-account-setup');
+            setSearchParams(newParams, { replace: true });
+        },
     }), []);
 
     // Set redirect path

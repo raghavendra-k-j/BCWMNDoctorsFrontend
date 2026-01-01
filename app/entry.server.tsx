@@ -6,13 +6,20 @@ import type { RenderToPipeableStreamOptions } from "react-dom/server";
 import { renderToPipeableStream } from "react-dom/server";
 import type { AppLoadContext, EntryContext } from "react-router";
 import { ServerRouter } from "react-router";
-import envJson from "../.env.json";
 import { setAppEnv } from "./core/config/app-env";
 import { createServerApi } from "./infra/api/server-api";
 
-console.log("Server starting with env:", envJson);
-setAppEnv(envJson);
-createServerApi({ baseURL: envJson.apiUrl });
+
+// Load environment variables from .env file (via Vite)
+const env = {
+  apiUrl: process.env.APP_API_URL || "http://localhost:8080/",
+  facilityId: Number(process.env.APP_FACILITY_ID) || 1,
+  isDevelopmentMode: process.env.APP_DEVELOPMENT_MODE === "true",
+};
+
+console.log("Server starting with env:", env);
+setAppEnv(env);
+createServerApi({ baseURL: env.apiUrl });
 
 
 export const streamTimeout = 5_000;

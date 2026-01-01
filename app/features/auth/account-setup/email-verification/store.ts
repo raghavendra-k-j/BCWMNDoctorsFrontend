@@ -1,11 +1,18 @@
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import { skipEmailVerification } from "@/domain/auth/services/account-setup-service";
+import { VerificationIntent } from "@/domain/common/models/verification-intent";
+import { initEmailVerification, resendEmailOtp, verifyEmailOtp } from "@/domain/common/services/verification-service";
 import { buildEmailValidator, buildOtpValidator } from "@/domain/validation/common-validations";
+import { errorToast, successToast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import { action, makeObservable, observable, runInAction } from "mobx";
-import { createContext, useContext } from "react";
-import { toast } from "@/ui/components/toast";
-import type { AccountSetupStore } from "../store";
+import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
+import { makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
+import type { AccountSetupStore } from "../store";
+import { calculateRemainingSeconds } from "../utils";
 
 //#region Context, Hooks and Types
 export const EmailVerificationContext = createContext<EmailVerificationStore | null>(null);
@@ -17,7 +24,7 @@ export const useEmailVerificationStore = () => {
     return store;
 };
 
-export type EmailVerificationStep = "INIT" | "OTP_INPUT" | "SUCCESS";
+export type EmailVerificationStep = "INITIATE" | "OTP_INPUT" | "VERIFIED";
 //#endregion
 
 //#region Store Props
@@ -32,42 +39,42 @@ export class EmailVerificationStore {
 
     accountSetupStore: AccountSetupStore;
     t: TFunction;
-    
+
     // Form Controller
-    form = new FieldsController();
-    
+    emailForm = new FieldsController();
+    otpForm = new FieldsController();
+
     // Fields
     emailField!: FieldState<string>;
     otpField!: FieldState<string>;
-    
+
     // State
-    step: EmailVerificationStep = "INIT";
-    isLoading: boolean = false;
-    isResending: boolean = false;
-    
-    maskedEmail: string | null = null;
-    
-    // Mode: verify existing email, add new, or change
-    isAddingNewEmail: boolean = false;
+    currentStep: EmailVerificationStep = "INITIATE";
+    initVerificationState: DataState<void> = DataState.init();
+    resentOtpState: DataState<void> = DataState.init();
+    verifyOtpState: DataState<void> = DataState.init();
+    skipState: DataState<void> = DataState.init();
+
+    actionId: string | null = null;
+    nextResendAt: Date | null = null;
+    resendCountdown: number = 0;
+
+    // Private
+    private countdownIntervalId: ReturnType<typeof setInterval> | null = null;
+
 
     constructor({ accountSetupStore, t }: EmailVerificationStoreProps) {
         this.accountSetupStore = accountSetupStore;
         this.t = t;
-        
         makeObservable(this, {
-            step: observable,
-            isLoading: observable,
-            isResending: observable,
-            maskedEmail: observable,
-            isAddingNewEmail: observable,
-            
-            sendVerificationCode: action,
-            verifyOtp: action,
-            resendOtp: action,
-            setAddingNewEmail: action,
-            goBack: action,
+            currentStep: observable,
+            initVerificationState: observable.ref,
+            resentOtpState: observable.ref,
+            verifyOtpState: observable.ref,
+            skipState: observable.ref,
+            nextResendAt: observable.ref,
+            resendCountdown: observable,
         });
-        
         this.initFields();
     }
 
@@ -77,141 +84,205 @@ export class EmailVerificationStore {
     }
 
     unmount() {
-        // Cleanup if needed
+        this.stopCountdownTimer();
+    }
+    //#endregion
+
+
+    //#region Common Getters
+    get actor() {
+        return this.accountSetupStore.sessionStore.currentUser;
+    }
+
+    get policy() {
+        return this.accountSetupStore.accountSetupPolicy.emailVerification;
+    }
+
+    get isInitStep() {
+        return this.currentStep === "INITIATE";
+    }
+
+    get isOtpStep() {
+        return this.currentStep === "OTP_INPUT";
+    }
+
+    get isVerifiedStep() {
+        return this.currentStep === "VERIFIED";
+    }
+
+    get canResend() {
+        return this.resendCountdown === 0;
+    }
+
+    get canSkip() {
+        return !this.policy.required;
     }
     //#endregion
 
     //#region Init Fields
     private initFields() {
-        // Pre-fill with existing email if available
-        const existingEmail = this.currentUser.email || "";
-        
-        this.emailField = this.form.field<string>("email", existingEmail, {
-            validator: buildEmailValidator({ label: this.t("labels.email") })
+        this.emailField = this.emailForm.field<string>("email", this.actor.email ?? "", {
+            validator: buildEmailValidator({ label: this.t("fields.email.label") })
         });
-        
-        this.otpField = this.form.field<string>("otp", "", {
-            validator: buildOtpValidator()
+        this.otpField = this.otpForm.field<string>("otp", "", {
+            validator: buildOtpValidator({ label: this.t("fields.otp.label") })
         });
-        
-        // If no existing email, we're adding a new one
-        this.isAddingNewEmail = !existingEmail;
     }
     //#endregion
 
-    //#region Getters
-    get currentUser() {
-        return this.accountSetupStore.sessionStore.currentUser;
-    }
 
-    get hasExistingEmail() {
-        return !!this.currentUser.email;
-    }
+    //#region Countdown Timer
+    private startCountdownTimer() {
+        this.stopCountdownTimer();
 
-    get displayEmail() {
-        // If in OTP step, show masked email
-        if (this.step === "OTP_INPUT" && this.maskedEmail) {
-            return this.maskedEmail;
-        }
-        // Otherwise show the email field value
-        return this.emailField.value;
-    }
-    //#endregion
-
-    //#region Actions
-    setAddingNewEmail(value: boolean) {
-        this.isAddingNewEmail = value;
-        if (!value && this.currentUser.email) {
-            this.emailField.reset(this.currentUser.email);
-        }
-    }
-
-    goBack() {
+        // Calculate initial remaining seconds
+        const remaining = calculateRemainingSeconds(this.nextResendAt);
         runInAction(() => {
-            this.step = "INIT";
-            this.otpField.reset("");
-            this.maskedEmail = null;
-        });
-    }
-    //#endregion
-
-    //#region Send Verification Code
-    async sendVerificationCode() {
-        // Validate email field
-        this.emailField.validate();
-        if (this.emailField.hasError) return;
-
-        runInAction(() => {
-            this.isLoading = true;
+            this.resendCountdown = remaining;
         });
 
-        // TODO: Implement API call to send verification code
-        // For now, just simulate the flow
-        setTimeout(() => {
+        if (remaining <= 0) {
+            return;
+        }
+
+        // Update every second
+        this.countdownIntervalId = setInterval(() => {
+            const remaining = calculateRemainingSeconds(this.nextResendAt);
             runInAction(() => {
-                this.isLoading = false;
-                this.maskedEmail = this.maskEmail(this.emailField.value);
-                this.step = "OTP_INPUT";
+                this.resendCountdown = remaining;
             });
-            toast.success("Verification code sent to your email");
+            if (remaining <= 0) {
+                this.stopCountdownTimer();
+            }
         }, 1000);
     }
-    //#endregion
 
-    //#region Verify OTP
-    async verifyOtp() {
-        this.otpField.validate();
-        if (this.otpField.hasError) return;
-
-        runInAction(() => {
-            this.isLoading = true;
-        });
-
-        // TODO: Implement API call to verify OTP
-        // For now, just simulate the flow
-        setTimeout(() => {
-            runInAction(() => {
-                this.isLoading = false;
-                this.step = "SUCCESS";
-            });
-            toast.success("Email verified successfully!");
-            
-            // Reload account setup status after delay
-            setTimeout(() => {
-                this.accountSetupStore.loadInitData();
-            }, 1500);
-        }, 1000);
+    private stopCountdownTimer() {
+        if (this.countdownIntervalId) {
+            clearInterval(this.countdownIntervalId);
+            this.countdownIntervalId = null;
+        }
     }
     //#endregion
+
+
+    //#region Compute Intent
+    private computeIntent() {
+        const email = this.emailField.value;
+        if (!this.actor.email || this.actor.email !== email) {
+            return VerificationIntent.UPDATE_EMAIL;
+        }
+        return VerificationIntent.VERIFY_EMAIL;
+    }
+    //#endregion
+
+
+    //#region Init Request
+    async initRequest() {
+        try {
+            runInAction(() => {
+                this.initVerificationState = DataState.loading();
+            });
+            const result = (await initEmailVerification({ email: this.emailField.value, intent: this.computeIntent() })).getOrThrow();
+            runInAction(() => {
+                this.emailField.setDisabled(true);
+                this.actionId = result.actionId;
+                this.nextResendAt = result.nextResendAt;
+                this.currentStep = "OTP_INPUT";
+                this.initVerificationState = DataState.data(undefined);
+            });
+            this.startCountdownTimer();
+            successToast(this.t("verification.messages.emailOtpSent"));
+        }
+        catch (error) {
+            logger.error("Error in initRequest", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.initVerificationState = DataState.error(appError);
+            });
+            errorToast(appError.message, { description: appError.description });
+        }
+    }
+    //#endregion
+
 
     //#region Resend OTP
     async resendOtp() {
-        runInAction(() => {
-            this.isResending = true;
-        });
-
-        // TODO: Implement API call to resend OTP
-        // For now, just simulate the flow
-        setTimeout(() => {
+        try {
             runInAction(() => {
-                this.isResending = false;
+                this.resentOtpState = DataState.loading();
             });
-            toast.success("Verification code resent to your email");
-        }, 1000);
+            const result = (await resendEmailOtp({ actionId: this.actionId! })).getOrThrow();
+            runInAction(() => {
+                this.nextResendAt = result.nextResendAt;
+                this.resentOtpState = DataState.data(undefined);
+            });
+            this.startCountdownTimer();
+            successToast(this.t("verification.messages.emailOtpResent"));
+        }
+        catch (error) {
+            logger.error("Error in resendOtp", error);
+            const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
+            runInAction(() => {
+                this.resentOtpState = DataState.error(appError);
+            });
+        }
     }
     //#endregion
 
-    //#region Helpers
-    private maskEmail(email: string): string {
-        const [localPart, domain] = email.split("@");
-        if (!domain) return email;
-        
-        const maskedLocal = localPart.length > 2 
-            ? localPart[0] + "***" + localPart[localPart.length - 1]
-            : localPart[0] + "***";
-        
-        return `${maskedLocal}@${domain}`;
+
+    //#region Verify OTP
+    async verifyOtp() {
+        if (!this.otpForm.validateForm() || !this.actionId) {
+            return;
+        }
+        try {
+            runInAction(() => {
+                this.verifyOtpState = DataState.loading();
+            });
+            const result = (await verifyEmailOtp({ actionId: this.actionId!, otp: this.otpField.value })).getOrThrow();
+            runInAction(() => {
+                this.verifyOtpState = DataState.data(undefined);
+            });
+            this.stopCountdownTimer();
+            successToast(this.t("verification.messages.emailVerified"));
+            this.accountSetupStore.loadInitData();
+        }
+        catch (error) {
+            logger.error("Error in verifyOtp", error);
+            const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
+            runInAction(() => {
+                this.verifyOtpState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
+
+    //#region Skip Verification
+    async skip() {
+        try {
+            runInAction(() => {
+                this.skipState = DataState.loading();
+            });
+            (await skipEmailVerification()).getOrThrow();
+            runInAction(() => {
+                this.skipState = DataState.data(undefined);
+            });
+            this.stopCountdownTimer();
+            this.accountSetupStore.loadInitData();
+        }
+        catch (error) {
+            logger.error("Error in skip", error);
+            const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
+            runInAction(() => {
+                this.skipState = DataState.error(appError);
+            });
+        }
     }
     //#endregion
 }
-//#endregion
+
