@@ -2,19 +2,19 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { upsertMedicalHistoryMaster, queryMedicalHistoryMaster } from "@/domain/admin/medical-history-master/services";
 import { MedicalHistoryCategory, MedicalHistoryInputType } from "@/domain/admin/medical-history-master/models";
-import { MedicalHistoryMasterSchema, type MedicalHistoryMasterFormValues } from "@/domain/admin/medical-history-master/schema";
+import { MedicalHistoryMasterSchema} from "@/domain/admin/medical-history-master/schema";
 import { toast } from "@/ui/components/toast";
 import { InputValue } from "@/ui/utils/input-value";
 import { action, makeObservable, observable, runInAction } from "mobx";
 
 export class MedicalHistoryUpsertStore {
     id?: string;
-    category = new InputValue<MedicalHistoryCategory>("Past Medical History");
+    category = new InputValue<MedicalHistoryCategory>("" as any);
     displayName = new InputValue<string>("");
-    inputType = new InputValue<MedicalHistoryInputType>("Single select");
+    inputType = new InputValue<MedicalHistoryInputType>("" as any);
     options = new InputValue<string>("");
     displayDefault = new InputValue<boolean>(false);
-    displayOrder = new InputValue<number>(1);
+    displayOrder = new InputValue<number | string>(1);
     active = new InputValue<boolean>(true);
     
     isSaving: boolean = false;
@@ -68,7 +68,7 @@ export class MedicalHistoryUpsertStore {
                 inputType: this.inputType.value,
                 options: this.options.value,
                 displayDefault: this.displayDefault.value,
-                displayOrder: this.displayOrder.value,
+                displayOrder: this.displayOrder.value === "" ? 0 : Number(this.displayOrder.value),
                 active: this.active.value,
             };
             const validatedData = MedicalHistoryMasterSchema.parse(dataToValidate);

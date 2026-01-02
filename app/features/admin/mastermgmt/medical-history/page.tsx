@@ -68,15 +68,13 @@ const MedicalHistoryPage = observer(() => {
                             direction="right"
                         >
                             <DrawerContent className="h-full">
-                                <DrawerHeader className="border-b">
+                                <DrawerHeader className="border-b shrink-0">
                                     <DrawerTitle>{store.upsertItemId ? t('master.actions.edit', { defaultValue: 'Edit History Item' }) : t('master.actions.add', { defaultValue: 'Add History Item' })}</DrawerTitle>
                                     <DrawerDescription>
                                         {t('master.upsert_description', { defaultValue: 'Configure the display and input settings for this medical history item.' })}
                                     </DrawerDescription>
                                 </DrawerHeader>
-                                <div className="flex-1 overflow-hidden">
-                                    <MedicalHistoryUpsertView />
-                                </div>
+                                <MedicalHistoryUpsertView />
                             </DrawerContent>
                         </Drawer>
                     )}
@@ -96,7 +94,7 @@ const MedicalHistoryPage = observer(() => {
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel disabled={store.isDeleteInProgress}>{t('actions.cancel', { ns: commonNamespace })}</AlertDialogCancel>
+                                    <AlertDialogCancel disabled={store.isDeleteInProgress}>{t('actions.cancel', { defaultValue: 'Cancel' })}</AlertDialogCancel>
                                     <AlertDialogAction
                                         className="bg-red-600 hover:bg-red-700 focus:ring-red-600 border-none"
                                         disabled={store.isDeleteInProgress}
@@ -107,7 +105,7 @@ const MedicalHistoryPage = observer(() => {
                                             }
                                         }}
                                     >
-                                        {store.isDeleteInProgress ? t('actions.deleting', { ns: commonNamespace, defaultValue: 'Deleting...' }) : t('master.actions.delete', { defaultValue: 'Delete Item' })}
+                                        {store.isDeleteInProgress ? t('actions.deleting', { defaultValue: 'Deleting...' }) : t('master.actions.delete', { defaultValue: 'Delete Item' })}
                                     </AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
