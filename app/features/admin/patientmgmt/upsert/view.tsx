@@ -112,7 +112,7 @@ function BasicInformation() {
                                 label={t('field_dob_label', { ns: patientManagementNamespace })}
                                 placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
                                 field={store.formStore.dob}
-                                className="lg:col-span-6 xl:col-span-4"
+                                className="lg:col-span-6 xl:col-span-2"
                             />
 
                             <TextFormField
@@ -122,7 +122,7 @@ function BasicInformation() {
                                 field={store.formStore.age}
                                 inputFormatters={[digitsOnlyFormatter()]}
                                 // className="lg:col-span-2 xl:col-span-1"
-                                className="lg:col-span-6 xl:col-span-4"
+                                className="lg:col-span-6 xl:col-span-2"
                                 required
                             />
 
