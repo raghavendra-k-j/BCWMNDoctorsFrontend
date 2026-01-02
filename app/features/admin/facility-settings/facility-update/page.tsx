@@ -3,7 +3,7 @@ import { LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS, LOGO_PICTURE_ALLOWED_TYPES, LOGO_
 import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
 import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/shared/components/picture-upload";
@@ -26,6 +26,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FacilitySettingsContext, FacilitySettingsStore, useFacilitySettingsStore } from "./store";
 import { serverFileUrl } from "@/infra/api/server-file";
+import { allFacilities } from "@/features/shared/routes/admin-routes";
 
 //region Main Page Component
 export default function FacilitySettingsPage() {
@@ -56,12 +57,16 @@ export default function FacilitySettingsPage() {
 
                 {/* Header */}
                 <AdminPageHeaderBar>
-
-                    {/* Title Group */}
                     <AdminTitleGroup>
+                    <AdminPageCrumb
+                    title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
+                    variant="inactive"
+                    to={allFacilities}
+                    />
+                    <AdminPageCrumbSeparator />
+                    {/* Title Group */}
                         <AdminPageCrumb
-                            title={store.t('facilitySettings.title', { ns: facilityMgmtNamespace })}
-                            icon={Building}
+                            title="Edit Facility Details"
                         />
                     </AdminTitleGroup>
 

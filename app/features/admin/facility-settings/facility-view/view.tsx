@@ -63,12 +63,10 @@ export default function FacilityViewPage() {
                                             title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
                                             variant="inactive"
                                             to={allFacilities}
-                                            icon={Building}
                                         />
                                         <AdminPageCrumbSeparator />
                                         <AdminPageCrumb 
                                             title="Facility Details View"
-                                            icon={Building} 
                                         />
                                         
                                     </AdminTitleGroup>

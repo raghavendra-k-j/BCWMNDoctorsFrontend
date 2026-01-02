@@ -15,131 +15,123 @@ export function FacilityReadView() {
     const store = useFacilityViewStore();
 
     if (!store.facilityDetailsState.isLoaded) {
-        return null; // Handled by view.tsx
+        return null;
     }
     const facility = store.facilityDetailsState.value;
 
     return (
-        <AdminScrollableContainer key={store.facilityDetailsState.instanceId} className="p-6">
-            <FormCard className="divide-y divide-default">
-                <BasicInformationView facility={facility} />
-                <AddressInformationView facility={facility} />
+        <AdminScrollableContainer key={store.facilityDetailsState.instanceId} className="p-3 h-screen overflow-hidden">
+            <FormCard className="h-full flex flex-col">
+                <CombinedInformationView facility={facility} />
             </FormCard>
         </AdminScrollableContainer>
     );
 }
 
-function BasicInformationView({ facility }: { facility: FacilityDetails }) {
+function CombinedInformationView({ facility }: { facility: FacilityDetails }) {
     const { t } = useTranslation([facilityMgmtNamespace]);
     const store = useFacilityViewStore();
     const sessionStore = useSessionStore();
 
     return (
-        <FormCardSection>
-            <FormSectionHeader className="justify-between pe-3">
-                <FormSectionTitle>{t('facilitySettings.sections.general', { ns: facilityMgmtNamespace })}</FormSectionTitle>
+        <FormCardSection className="flex-1 flex flex-col min-h-0">
+            <FormSectionHeader className="justify-between px-3 py-2 flex-shrink-0">
+                <FormSectionTitle className="text-base">Facility Information</FormSectionTitle>
                 {canEditFacilitySettings(sessionStore.adminUser) && (
-                    <Button variant="outline" size="sm" onClick={() => store.navigateToEdit()}>
+                    <Button variant="outline" size="sm" onClick={() => store.navigateToEdit()} className="h-7 px-2 text-xs">
                         Edit
                     </Button>
                 )}
             </FormSectionHeader>
-            <FormSectionContent className="p-4 lg:p-6">
-                <div className="flex flex-col lg:flex-row gap-6">
-                    <div className="flex justify-center lg:justify-start lg:shrink-0">
+            <FormSectionContent className="p-3 flex-1 overflow-auto">
+                <div className="grid grid-cols-12 gap-3">
+                    {/* Avatar Section */}
+                    <div className="col-span-12 lg:col-span-3 flex justify-center lg:justify-start">
                         <Avatar
                             id={facility.facilityId}
                             name={facility.name}
                             imageUrl={facility.logoUrl ? serverFileUrl(facility.logoUrl) : null}
-                            className="size-48 rounded-lg border-2 border-default object-cover"
-                            textSizeClass="text-7xl"
+                            className="size-24 rounded-lg border border-default object-cover"
+                            textSizeClass="text-3xl"
                         />
                     </div>
-                    <div className="flex-1 min-w-0">
-                        
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-                            <FormDataItem
-                                label={t('facilitySettings.fields.name.label', { ns: facilityMgmtNamespace })}
-                                value={facility.name}
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
-                            <FormDataItem
-                                label="Facility Code"
-                                value={facility.facilityCode}
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
-                            <FormDataItem
-                                label={t('facilitySettings.fields.type.label', { ns: facilityMgmtNamespace })}
-                                value={facility.type}
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
-                            <FormDataItem
-                                label={t('facilitySettings.fields.phone.label', { ns: facilityMgmtNamespace })}
-                                value={facility.phone}
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
-                            <FormDataItem
-                                label={t('facilitySettings.fields.email.label', { ns: facilityMgmtNamespace })}
-                                value={facility.email}
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
-                            <FormDataItem
-                                label={t('facilitySettings.fields.website.label', { ns: facilityMgmtNamespace })}
-                                value={facility.website}
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
-                            <FormDataItem
-                                label={t('facilitySettings.fields.teleconsultation.label', { ns: facilityMgmtNamespace })}
-                                value={facility.teleconsultationPhone}
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
-                        </div>
+
+                    {/* Basic Information - Compact Grid */}
+                    <div className="col-span-12 lg:col-span-9 grid grid-cols-12 gap-x-3 gap-y-2">
+                        <FormDataItem
+                            label={t('facilitySettings.fields.name.label', { ns: facilityMgmtNamespace })}
+                            value={facility.name}
+                            className="col-span-6 lg:col-span-4"
+                        />
+                        <FormDataItem
+                            label="Facility Code"
+                            value={facility.facilityCode}
+                            className="col-span-6 lg:col-span-4"
+                        />
+                        <FormDataItem
+                            label={t('facilitySettings.fields.type.label', { ns: facilityMgmtNamespace })}
+                            value={facility.type}
+                            className="col-span-6 lg:col-span-4"
+                        />
+                        <FormDataItem
+                            label={t('facilitySettings.fields.phone.label', { ns: facilityMgmtNamespace })}
+                            value={facility.phone}
+                            className="col-span-6 lg:col-span-4"
+                        />
+                        <FormDataItem
+                            label={t('facilitySettings.fields.email.label', { ns: facilityMgmtNamespace })}
+                            value={facility.email}
+                            className="col-span-6 lg:col-span-4"
+                        />
+                        <FormDataItem
+                            label={t('facilitySettings.fields.website.label', { ns: facilityMgmtNamespace })}
+                            value={facility.website}
+                            className="col-span-6 lg:col-span-4"
+                        />
+                        <FormDataItem
+                            label={t('facilitySettings.fields.teleconsultation.label', { ns: facilityMgmtNamespace })}
+                            value={facility.teleconsultationPhone}
+                            className="col-span-6 lg:col-span-4"
+                        />
+                    </div>
+
+                    {/* Divider */}
+                    <div className="col-span-12 border-t border-default my-2" />
+
+                    {/* Address Information - Compact Grid */}
+                    <div className="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2">
+                        <FormDataItem
+                            label={t('facilitySettings.fields.address1.label', { ns: facilityMgmtNamespace })}
+                            value={facility.addressLine1}
+                            className="col-span-12 lg:col-span-6"
+                        />
+                        <FormDataItem
+                            label={t('facilitySettings.fields.address2.label', { ns: facilityMgmtNamespace })}
+                            value={facility.addressLandmark}
+                            className="col-span-12 lg:col-span-6"
+                        />
+                        <FormDataItem
+                            label={t('facilitySettings.fields.city.label', { ns: facilityMgmtNamespace })}
+                            value={facility.city}
+                            className="col-span-6 lg:col-span-3"
+                        />
+                        <FormDataItem
+                            label={t('facilitySettings.fields.state.label', { ns: facilityMgmtNamespace })}
+                            value={facility.state}
+                            className="col-span-6 lg:col-span-3"
+                        />
+                        <FormDataItem
+                            label={t('facilitySettings.fields.country.label', { ns: facilityMgmtNamespace })}
+                            value={facility.country}
+                            className="col-span-6 lg:col-span-3"
+                        />
+                        <FormDataItem
+                            label={t('facilitySettings.fields.pincode.label', { ns: facilityMgmtNamespace })}
+                            value={facility.pincode}
+                            className="col-span-6 lg:col-span-3"
+                        />
                     </div>
                 </div>
-            </FormSectionContent>
-        </FormCardSection>
-    );
-}
-
-function AddressInformationView({ facility }: { facility: FacilityDetails }) {
-    const { t } = useTranslation([facilityMgmtNamespace]);
-
-    return (
-        <FormCardSection>
-            <FormSectionHeader>
-                <FormSectionTitle>{t('facilitySettings.sections.address', { ns: facilityMgmtNamespace })}</FormSectionTitle>
-            </FormSectionHeader>
-            <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
-                <FormDataItem
-                    label={t('facilitySettings.fields.address1.label', { ns: facilityMgmtNamespace })}
-                    value={facility.addressLine1}
-                    className="lg:col-span-12"
-                />
-                <FormDataItem
-                    label={t('facilitySettings.fields.address2.label', { ns: facilityMgmtNamespace })}
-                    value={facility.addressLandmark}
-                    className="lg:col-span-12"
-                />
-                <FormDataItem
-                    label={t('facilitySettings.fields.city.label', { ns: facilityMgmtNamespace })}
-                    value={facility.city}
-                    className="lg:col-span-6 xl:col-span-3"
-                />
-                <FormDataItem
-                    label={t('facilitySettings.fields.state.label', { ns: facilityMgmtNamespace })}
-                    value={facility.state}
-                    className="lg:col-span-6 xl:col-span-3"
-                />
-                <FormDataItem
-                    label={t('facilitySettings.fields.country.label', { ns: facilityMgmtNamespace })}
-                    value={facility.country}
-                    className="lg:col-span-6 xl:col-span-3"
-                />
-                <FormDataItem
-                    label={t('facilitySettings.fields.pincode.label', { ns: facilityMgmtNamespace })}
-                    value={facility.pincode}
-                    className="lg:col-span-6 xl:col-span-3"
-                />
             </FormSectionContent>
         </FormCardSection>
     );
