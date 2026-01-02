@@ -357,8 +357,6 @@ export class DoctorProfileStore {
             await this.accountSetupStore.loadInitData();
         }
         catch (error) {
-        }
-        catch (error) {
             logger.error("Error submitting doctor profile:", error);
             const appError = toAppError(error);
             runInAction(() => this.submitState = DataState.error(appError));
