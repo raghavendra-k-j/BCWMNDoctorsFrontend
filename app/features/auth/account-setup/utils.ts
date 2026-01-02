@@ -1,3 +1,5 @@
+import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
+import type { CurrentUser } from "@/domain/common/models/current-user";
 import type { DoctorProfileSetupPolicy } from "@/domain/common/models/doctor-profile-setup-policy";
 import type { DoctorProfileSetupStatus } from "@/domain/common/models/doctor-profile-setup-status";
 import type { EmailVerificationPolicy } from "@/domain/common/models/verification-policy";
@@ -16,13 +18,21 @@ export function shouldRequestEmailVerification(status: EmailVerificationStatus, 
 }
 
 
-export function shouldRequestDoctorProfileSetup(status: DoctorProfileSetupStatus, policy: DoctorProfileSetupPolicy | null) {
+export function shouldRequestDoctorProfileSetup(currentUser: CurrentUser, status: DoctorProfileSetupStatus | null, policy: DoctorProfileSetupPolicy | null) {
+    // If user is not staff, return false
+    if (!currentUser.userType.isStaff) {
+        return false;
+    }
+    // If user is not doctor, return false
+    if (!(currentUser as CurrentStaffUser).sessionRole.type.isDoctor) {
+        return false;
+    }
     // If policy is disabled or profile is already completed, return false
-    if (!policy?.enabled || status.isCompleted) {
+    if (!policy?.enabled || status?.isCompleted) {
         return false;
     }
     // If policy is not required and is skipped, return false
-    if (!policy?.required && status.isSkipped) {
+    if (!policy?.required && status?.isSkipped) {
         return false;
     }
     return true;

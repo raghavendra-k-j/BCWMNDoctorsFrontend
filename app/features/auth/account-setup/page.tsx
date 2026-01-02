@@ -8,7 +8,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { AuthDefaultCenteredPage, AuthPageContainer, AuthPageError, AuthPageHero, AuthPageLoader } from "../components/auth-page-components";
+import { AccountSetupHero, AuthDefaultCenteredPage, AuthPageContainer, AuthPageError, AuthPageLoader } from "../components/auth-page-components";
 import { ChangePasswordStepView } from "./change-password/view";
 import { ConsentStepView } from "./consent/view";
 import { AccountSetupContext, useAccountSetupStore } from "./context";
@@ -96,31 +96,56 @@ export default function AccountSetupPage() {
 
 
 //#region Main Step View
+function getHeroStepType(step: AccountSetupStep): import("../components/auth-page-components").AccountSetupStepType {
+    switch (step) {
+        case AccountSetupStep.CONSENT_ACCEPTANCE:
+            return 'consent';
+        case AccountSetupStep.PASSWORD_CHANGE:
+            return 'passwordChange';
+        case AccountSetupStep.PHONE_VERIFICATION:
+            return 'phoneVerification';
+        case AccountSetupStep.EMAIL_VERIFICATION:
+            return 'emailVerification';
+        case AccountSetupStep.STAFF_PROFILE_SETUP:
+            return 'staffProfileSetup';
+        case AccountSetupStep.DOCTOR_PROFILE_SETUP:
+            return 'doctorProfileSetup';
+        case AccountSetupStep.SETUP_COMPLETED:
+        default:
+            return 'setupCompleted';
+    }
+}
+
 export function MainStepView() {
     const store = useAccountSetupStore();
     return (
-        <AuthPageContainer>
-            <AuthPageHero />
-            <Observer>
-                {() => {
-                    const currentStep = store.computeCurrentStep();
-                    switch (currentStep) {
-                        case AccountSetupStep.CONSENT_ACCEPTANCE:
-                            return <ConsentStepView />;
-                        case AccountSetupStep.PASSWORD_CHANGE:
-                            return <ChangePasswordStepView />;
-                        case AccountSetupStep.EMAIL_VERIFICATION:
-                            return <EmailVerificationStepView />;
-                        case AccountSetupStep.DOCTOR_PROFILE_SETUP:
-                            return <DoctorProfileStepView />;
-                        case AccountSetupStep.SETUP_COMPLETED:
-                            return <SetupCompletedView />;
-                        default:
-                            return null;
-                    }
-                }}
-            </Observer>
-        </AuthPageContainer>
+        <Observer>
+            {() => {
+                const currentStep = store.computeCurrentStep();
+                const heroStepType = getHeroStepType(currentStep);
+                return (
+                    <AuthPageContainer>
+                        <AccountSetupHero step={heroStepType} />
+                        {(() => {
+                            switch (currentStep) {
+                                case AccountSetupStep.CONSENT_ACCEPTANCE:
+                                    return <ConsentStepView />;
+                                case AccountSetupStep.PASSWORD_CHANGE:
+                                    return <ChangePasswordStepView />;
+                                case AccountSetupStep.EMAIL_VERIFICATION:
+                                    return <EmailVerificationStepView />;
+                                case AccountSetupStep.DOCTOR_PROFILE_SETUP:
+                                    return <DoctorProfileStepView />;
+                                case AccountSetupStep.SETUP_COMPLETED:
+                                    return <SetupCompletedView />;
+                                default:
+                                    return null;
+                            }
+                        })()}
+                    </AuthPageContainer>
+                );
+            }}
+        </Observer>
     );
 }
 //#endregion

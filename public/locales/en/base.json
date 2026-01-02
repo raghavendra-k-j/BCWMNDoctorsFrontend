@@ -48,6 +48,14 @@
         "actionRetry": "Try Again",
         "actionDismiss": "Dismiss"
     },
+    "messages": {
+        "uploading": "Uploading...",
+        "removing": "Removing..."
+    },
+    "fileUpload": {
+        "dragOrClick": "Drag and drop or click here to upload",
+        "supportsFormats": "Supports {{formats}} up to {{size}}"
+    },
     "profile": {
         "aria": {
             "menu": "User profile menu"
@@ -55,5 +63,9 @@
         "actions": {
             "logout": "Logout"
         }
+    },
+    "units": {
+        "year_one": "{{count}} year",
+        "year_other": "{{count}} years"
     }
 }

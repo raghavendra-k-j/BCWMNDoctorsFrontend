@@ -24,28 +24,31 @@ export function buildUsernameValidator({ label = 'Username' }: { label?: string 
     ]);
 }
 
-export function buildSpecialityValidator({ label = 'Speciality' }: { label?: string } = {}) {
-    return composeRules([
+export function buildSpecialityValidator({ label = 'Speciality', required = () => false }: { label?: string; required?: () => boolean } = {}) {
+    return composeRules<string | null | undefined>([
+        (value) => required() && (!value || value.trim().length === 0) ? `${label} is required` : null,
         min(DOCTOR_SPECIALITY_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(DOCTOR_SPECIALITY_MAX_LENGTH, `${label} must be at most {{max}} characters`)
     ]);
 }
 
-export function buildQualificationValidator({ label = 'Qualification' }: { label?: string } = {}) {
-    return composeRules([
+export function buildQualificationValidator({ label = 'Qualification', required = () => false }: { label?: string; required?: () => boolean } = {}) {
+    return composeRules<string | null | undefined>([
+        (value) => required() && (!value || value.trim().length === 0) ? `${label} is required` : null,
         min(DOCTOR_QUALIFICATION_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(DOCTOR_QUALIFICATION_MAX_LENGTH, `${label} must be at most {{max}} characters`)
     ]);
 }
 
-export function buildRegistrationNoValidator({ label = 'Registration Number' }: { label?: string } = {}) {
-    return composeRules([
+export function buildRegistrationNoValidator({ label = 'Registration Number', required = () => false }: { label?: string; required?: () => boolean } = {}) {
+    return composeRules<string | null | undefined>([
+        (value) => required() && (!value || value.trim().length === 0) ? `${label} is required` : null,
         min(DOCTOR_REGISTRATION_NO_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(DOCTOR_REGISTRATION_NO_MAX_LENGTH, `${label} must be at most {{max}} characters`)
     ]);
 }
 
-export function buildCareerStartDateValidator({ label = 'Career Start Date', isUpdate = false, previousDate = null }: { label?: string; isUpdate?: boolean; previousDate?: Date | null } = {}) {
+export function buildCareerStartDateValidator({ label = 'Career Start Date', isUpdate = false, previousDate = null, required = () => false }: { label?: string; isUpdate?: boolean; previousDate?: Date | null; required?: () => boolean } = {}) {
     const referenceDate = isUpdate && previousDate ? new Date(previousDate) : new Date();
     const minDate = new Date(referenceDate);
     minDate.setFullYear(minDate.getFullYear() - CAREER_START_DATE_MIN_YEARS_AGO);
@@ -55,6 +58,7 @@ export function buildCareerStartDateValidator({ label = 'Career Start Date', isU
     maxDate.setHours(23, 59, 59, 999);
 
     return composeRules<Date | null>([
+        (value) => required() && value === null ? `${label} is required` : null,
         validDate(`${label} must be a valid date`),
         (value) => {
             if (value === null) return null;

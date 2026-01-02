@@ -4,6 +4,47 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
+:root {
+	--color-wmn-blue-50: oklch(0.949 0.024 278.41);
+	--color-wmn-blue-100: oklch(0.897 0.05 276.68);
+	--color-wmn-blue-200: oklch(0.805 0.098 273.81);
+	--color-wmn-blue-300: oklch(0.705 0.153 269.43);
+	--color-wmn-blue-400: oklch(0.604 0.215 262.83);
+	--color-wmn-blue-500: oklch(0.505 0.204 259.96);
+	--color-wmn-blue-600: oklch(0.43 0.174 260.01);
+	--color-wmn-blue-700: oklch(0.36 0.145 260);
+	--color-wmn-blue-800: oklch(0.29 0.117 259.84);
+	--color-wmn-blue-900: oklch(0.211 0.084 259.65);
+	--color-wmn-blue-950: oklch(0.167 0.067 259.84);
+	--color-wmn-blue-1000: oklch(0.167 0.067 259.84);
+}
+
+:root {
+	--color-slate-1000: #010308;
+	--color-gray-1000: #010409;
+	--color-zinc-1000: #050506;
+	--color-neutral-1000: #050505;
+	--color-stone-1000: #060504;
+	--color-red-1000: #230505;
+	--color-orange-1000: #220a04;
+	--color-amber-1000: #230d02;
+	--color-yellow-1000: #211003;
+	--color-lime-1000: #0d1703;
+	--color-green-1000: #03170b;
+	--color-emerald-1000: #011611;
+	--color-teal-1000: #021817;
+	--color-cyan-1000: #031d1f;
+	--color-sky-1000: #020b13;
+	--color-blue-1000: #030712;
+	--color-indigo-1000: #050712;
+	--color-violet-1000: #0b0518;
+	--color-purple-1000: #0f0519;
+	--color-fuchsia-1000: #1a0420;
+	--color-pink-1000: #1f0513;
+	--color-rose-1000: #200409;
+}
+
+
 @layer base {
 	html {
 		scroll-behavior: smooth;
@@ -91,28 +132,28 @@
 
 /* Hide the default browser calendar icon */
 .custom-date-picker input[type="date"]::-webkit-calendar-picker-indicator {
-  display: none;
-  -webkit-appearance: none;
+	display: none;
+	-webkit-appearance: none;
 }
 
 /* Optional: Hide the icon in other browsers */
 .custom-date-picker input[type="date"]::-moz-calendar-picker-indicator {
-  display: none;
+	display: none;
 }
 
 .custom-date-picker input[type="date"]::-ms-clear {
-  display: none;
+	display: none;
 }
 
 .custom-datetime-picker input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-  display: none;
-  -webkit-appearance: none;
+	display: none;
+	-webkit-appearance: none;
 }
 
 .custom-datetime-picker input[type="datetime-local"]::-moz-calendar-picker-indicator {
-  display: none;
+	display: none;
 }
 
 .custom-datetime-picker input[type="datetime-local"]::-ms-clear {
-  display: none;
+	display: none;
 }

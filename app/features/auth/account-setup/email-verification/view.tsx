@@ -78,7 +78,7 @@ export function EmailVerificationStepView() {
                                             {store.canSkip && (
                                                 <Button
                                                     variant="outline"
-                                                    onClick={() => store.skip()}
+                                                    onClick={() => store.skipEmailVerification()}
                                                     disabled={store.skipState.isLoading}
                                                     loading={store.skipState.isLoading}
                                                 >
@@ -100,7 +100,7 @@ export function EmailVerificationStepView() {
                                         {store.canSkip && (
                                             <Button
                                                 variant="outline"
-                                                onClick={() => store.skip()}
+                                                onClick={() => store.skipEmailVerification()}
                                                 disabled={store.skipState.isLoading}
                                                 loading={store.skipState.isLoading}
                                             >

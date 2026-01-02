@@ -262,7 +262,7 @@ export class EmailVerificationStore {
 
 
     //#region Skip Verification
-    async skip() {
+    async skipEmailVerification() {
         try {
             runInAction(() => {
                 this.skipState = DataState.loading();
@@ -275,7 +275,7 @@ export class EmailVerificationStore {
             this.accountSetupStore.loadInitData();
         }
         catch (error) {
-            logger.error("Error in skip", error);
+            logger.error("Error in skipEmailVerification", error);
             const appError = toAppError(error);
             errorToast(appError.message, { description: appError.description });
             runInAction(() => {

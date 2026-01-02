@@ -3,7 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { parseAccountSetupPolicy, type AccountSetupPolicy } from "@/domain/common/models/account-setup-policy";
 import { parseAccountSetupStatus, type AccountSetupStatus } from "@/domain/common/models/account-setup-status";
-import { acceptConsentEndpoint, getAccountSetupPolicyEndpoint, getAccountSetupStatusEndpoint, refreshAccountSetupStatusEndpoint, resetAccountSetupEndpoint, skipEmailVerificationEndpoint } from "@/features/shared/endpoints/account-setup";
+import { acceptConsentEndpoint, getAccountSetupPolicyEndpoint, getAccountSetupStatusEndpoint, refreshAccountSetupStatusEndpoint, resetAccountSetupEndpoint, skipDoctorProfileSetupEndpoint, skipEmailVerificationEndpoint } from "@/features/shared/endpoints/account-setup";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 
@@ -85,6 +85,19 @@ export async function skipEmailVerification(): Promise<ResEither<AppError, void>
     }
     catch (error) {
         logger.error("Failed to skip email verification:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+/// Skips doctor profile setup for the current user
+export async function skipDoctorProfileSetup(): Promise<ResEither<AppError, void>> {
+    try {
+        await api.client.post(skipDoctorProfileSetupEndpoint);
+        return ResEither.data(undefined);
+    }
+    catch (error) {
+        logger.error("Failed to skip doctor profile setup:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

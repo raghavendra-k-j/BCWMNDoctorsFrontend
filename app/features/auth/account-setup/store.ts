@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { getAccountSetupPolicy, getAccountSetupStatus, resetAccountSetup } from "@/domain/auth/services/account-setup-service";
+import { getAccountSetupPolicy, getAccountSetupStatus, refreshAccountSetupStatus, resetAccountSetup } from "@/domain/auth/services/account-setup-service";
 import { me } from "@/domain/auth/services/auth-service";
 import type { AccountSetupPolicy } from "@/domain/common/models/account-setup-policy";
 import type { AccountSetupStatus } from "@/domain/common/models/account-setup-status";
@@ -101,12 +101,14 @@ export class AccountSetupStore {
             }
 
             // Fetch account setup status and refresh session user in parallel
-            const [policyRes, statusRes, meRes] = await Promise.all([
+            const [refreshStateRes, policyRes, statusRes, meRes] = await Promise.all([
+                refreshAccountSetupStatus(),
                 getAccountSetupPolicy(),
                 getAccountSetupStatus(),
                 me({ userType: this.sessionStore.currentUser.userType })
             ]);
 
+            const refreshState = refreshStateRes.getOrThrow();
             const policy = policyRes.getOrThrow();
             const status = statusRes.getOrThrow();
             const currentUser = meRes.getOrThrow();
@@ -141,7 +143,7 @@ export class AccountSetupStore {
         if (shouldRequestEmailVerification(this.accountSetupStatus.emailVerification, this.accountSetupPolicy.emailVerification)) {
             return AccountSetupStep.EMAIL_VERIFICATION;
         }
-        if (shouldRequestDoctorProfileSetup(this.accountSetupStatus.doctorProfileSetup, this.accountSetupPolicy.doctorProfileSetup)) {
+        if (shouldRequestDoctorProfileSetup(this.sessionStore.currentUser, this.accountSetupStatus.doctorProfileSetup, this.accountSetupPolicy.doctorProfileSetup)) {
             return AccountSetupStep.DOCTOR_PROFILE_SETUP;
         }
         return AccountSetupStep.SETUP_COMPLETED;

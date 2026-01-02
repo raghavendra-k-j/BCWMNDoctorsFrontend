@@ -10,7 +10,7 @@ export const AccountSetupStatusSchema = z.object({
     passwordChangeRequirement: z.enum(PasswordChangeRequirement),
     phoneVerification: PhoneVerificationStatusSchema,
     emailVerification: EmailVerificationStatusSchema,
-    doctorProfileSetup: DoctorProfileSetupStatusSchema,
+    doctorProfileSetup: DoctorProfileSetupStatusSchema.nullable(),
     accountSetupCompleted: z.boolean(),
 });
 
