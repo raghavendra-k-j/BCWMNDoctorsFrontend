@@ -7,7 +7,7 @@ import { Loader } from "lucide-react"
 
 const buttonVariants = cva(
   `inline-flex items-center justify-center gap-2 whitespace-nowrap
-  rounded-[var(--button-radius)] text-sm font-semibold
+  rounded-[var(--button-radius)] text-sm font-medium
   shadow-[var(--button-shadow)]
   transition-all
   hover:cursor-pointer

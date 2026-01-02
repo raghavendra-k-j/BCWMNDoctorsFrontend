@@ -4,19 +4,31 @@ import { siteHomeRoute } from "@/features/shared/routes/site-routes";
 import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
+import { AnimatePresence, motion } from "motion/react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { AccountSetupHero, AuthDefaultCenteredPage, AuthPageContainer, AuthPageError, AuthPageLoader } from "../components/auth-page-components";
+import { AuthPageError, AuthPageLoader } from "../components/auth-page-components";
+import { AuthCenteredContent, AuthContent, AuthPage } from "../components/auth-page-container";
 import { ChangePasswordStepView } from "./change-password/view";
-import { ConsentStepView } from "./consent/view";
 import { AccountSetupContext, useAccountSetupStore } from "./context";
 import { DoctorProfileStepView } from "./doctor-profile/view";
 import { EmailVerificationStepView } from "./email-verification/view";
 import { AccountSetupStep } from "./models";
 import { SetupCompletedView } from "./setup-completed/view";
 import { AccountSetupStore } from "./store";
+
+
+//#region Animation Variants
+const pageTransition = {
+    initial: { opacity: 0, y: 10 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -10 },
+    transition: { duration: 0.2, ease: "easeOut" as const }
+};
+//#endregion
+
 
 //#region Account Setup Page
 export default function AccountSetupPage() {
@@ -64,31 +76,37 @@ export default function AccountSetupPage() {
 
     return (
         <AccountSetupContext.Provider value={store}>
-            <Observer>
-                {() => {
-                    const initDataState = store.initDataState;
-                    switch (initDataState.state) {
-                        case DataStatus.INIT:
-                        case DataStatus.LOADING:
-                            return (<AuthDefaultCenteredPage>
-                                <AuthPageLoader />
-                            </AuthDefaultCenteredPage>);
-                        case DataStatus.ERROR: {
-                            const appError = initDataState.error;
-                            return (<AuthDefaultCenteredPage>
-                                <AuthPageError
-                                    appError={appError}
-                                    onRetry={() => store.loadInitData()}
-                                />
-                            </AuthDefaultCenteredPage>);
+            <AuthPage contentClassName="flex flex-col">
+                <Observer>
+                    {() => {
+                        const initDataState = store.initDataState;
+                        switch (initDataState.state) {
+                            case DataStatus.INIT:
+                            case DataStatus.LOADING:
+                                return (
+                                    <AuthCenteredContent>
+                                        <AuthPageLoader />
+                                    </AuthCenteredContent>
+                                );
+                            case DataStatus.ERROR: {
+                                const appError = initDataState.error;
+                                return (
+                                    <AuthCenteredContent>
+                                        <AuthPageError
+                                            appError={appError}
+                                            onRetry={() => store.loadInitData()}
+                                        />
+                                    </AuthCenteredContent>
+                                );
+                            }
+                            case DataStatus.LOADED:
+                                return <MainStepView />;
+                            default:
+                                return null;
                         }
-                        case DataStatus.LOADED:
-                            return (<MainStepView />);
-                        default:
-                            return null;
-                    }
-                }}
-            </Observer>
+                    }}
+                </Observer>
+            </AuthPage>
         </AccountSetupContext.Provider>
     );
 }
@@ -96,53 +114,47 @@ export default function AccountSetupPage() {
 
 
 //#region Main Step View
-function getHeroStepType(step: AccountSetupStep): import("../components/auth-page-components").AccountSetupStepType {
-    switch (step) {
-        case AccountSetupStep.CONSENT_ACCEPTANCE:
-            return 'consent';
-        case AccountSetupStep.PASSWORD_CHANGE:
-            return 'passwordChange';
-        case AccountSetupStep.PHONE_VERIFICATION:
-            return 'phoneVerification';
-        case AccountSetupStep.EMAIL_VERIFICATION:
-            return 'emailVerification';
-        case AccountSetupStep.STAFF_PROFILE_SETUP:
-            return 'staffProfileSetup';
-        case AccountSetupStep.DOCTOR_PROFILE_SETUP:
-            return 'doctorProfileSetup';
-        case AccountSetupStep.SETUP_COMPLETED:
-        default:
-            return 'setupCompleted';
-    }
-}
-
 export function MainStepView() {
     const store = useAccountSetupStore();
     return (
         <Observer>
             {() => {
                 const currentStep = store.computeCurrentStep();
-                const heroStepType = getHeroStepType(currentStep);
+
                 return (
-                    <AuthPageContainer>
-                        <AccountSetupHero step={heroStepType} />
-                        {(() => {
-                            switch (currentStep) {
-                                case AccountSetupStep.CONSENT_ACCEPTANCE:
-                                    return <ConsentStepView />;
-                                case AccountSetupStep.PASSWORD_CHANGE:
-                                    return <ChangePasswordStepView />;
-                                case AccountSetupStep.EMAIL_VERIFICATION:
-                                    return <EmailVerificationStepView />;
-                                case AccountSetupStep.DOCTOR_PROFILE_SETUP:
-                                    return <DoctorProfileStepView />;
-                                case AccountSetupStep.SETUP_COMPLETED:
-                                    return <SetupCompletedView />;
-                                default:
-                                    return null;
-                            }
-                        })()}
-                    </AuthPageContainer>
+                    <AnimatePresence mode="wait">
+                        {currentStep === AccountSetupStep.DOCTOR_PROFILE_SETUP && (
+                            <motion.div key="doctor-profile" className="flex-1 flex flex-col" {...pageTransition}>
+                                <AuthContent className="flex-1 flex flex-col max-w-4xl">
+                                    <DoctorProfileStepView />
+                                </AuthContent>
+                            </motion.div>
+                        )}
+
+                        {currentStep === AccountSetupStep.PASSWORD_CHANGE && (
+                            <motion.div key="password-change" className="flex-1 flex flex-col" {...pageTransition}>
+                                <AuthCenteredContent className="max-w-lg">
+                                    <ChangePasswordStepView />
+                                </AuthCenteredContent>
+                            </motion.div>
+                        )}
+
+                        {currentStep === AccountSetupStep.EMAIL_VERIFICATION && (
+                            <motion.div key="email-verification" className="flex-1 flex flex-col" {...pageTransition}>
+                                <AuthCenteredContent className="max-w-lg">
+                                    <EmailVerificationStepView />
+                                </AuthCenteredContent>
+                            </motion.div>
+                        )}
+
+                        {currentStep === AccountSetupStep.SETUP_COMPLETED && (
+                            <motion.div key="setup-completed" className="flex-1 flex flex-col" {...pageTransition}>
+                                <AuthCenteredContent className="max-w-lg">
+                                    <SetupCompletedView />
+                                </AuthCenteredContent>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 );
             }}
         </Observer>

@@ -90,7 +90,7 @@ export async function skipEmailVerification(): Promise<ResEither<AppError, void>
     }
 }
 
-/// Skips doctor profile setup for the current user
+// Skips doctor profile setup for the current user
 export async function skipDoctorProfileSetup(): Promise<ResEither<AppError, void>> {
     try {
         await api.client.post(skipDoctorProfileSetupEndpoint);

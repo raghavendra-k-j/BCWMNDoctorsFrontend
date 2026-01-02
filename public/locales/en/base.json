@@ -15,7 +15,8 @@
         "remove": "Remove",
         "chooseFile": "Choose File",
         "saveAndContinue": "Save & Continue",
-        "saving": "Saving..."
+        "saving": "Saving...",
+        "skipForNow": "Skip For Now"
     },
     "pagination": {
         "btnFirst": "First",

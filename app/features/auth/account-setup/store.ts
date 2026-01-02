@@ -45,11 +45,9 @@ export class AccountSetupStore {
             initDataState: observable.ref,
             redirectPath: observable,
             _accountSetupPolicy: observable.ref,
-            _accountSetupPolicy: observable.ref,
+            _currentStep: observable.ref,
             _accountSetupStatus: observable.ref,
             setRedirectPath: action,
-            totalSteps: computed,
-            completedSteps: computed,
             currentStep: computed,
         });
     }
@@ -136,9 +134,6 @@ export class AccountSetupStore {
 
     //#region Compute Current Step
     computeCurrentStep(): AccountSetupStep {
-        if (this.accountSetupStatus.consentAcceptance.needsAcceptance()) {
-            return AccountSetupStep.CONSENT_ACCEPTANCE;
-        }
         if (isPasswordChangeRequired(this.accountSetupStatus.passwordChangeRequirement)) {
             return AccountSetupStep.PASSWORD_CHANGE;
         }

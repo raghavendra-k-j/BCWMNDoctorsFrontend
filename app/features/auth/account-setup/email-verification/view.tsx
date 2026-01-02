@@ -1,22 +1,28 @@
 import { formatCountdown } from "@/features/shared/utils/time-format";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
+import { OtpFormField } from "@/ui/components/otp-field/otp-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { Mail } from "lucide-react";
+import { emailFormatter } from "@/ui/input-formatters/identity-formatters";
+import { ArrowLeft, ArrowRight, Mail, ShieldCheck } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { AuthFormContainer, AuthFormHeader, AuthMainContainer } from "../../components/auth-page-components";
+import { AuthFormCard, AuthFormHeader } from "../../components/auth-page-container";
 import { useAccountSetupStore } from "../context";
-import { EmailVerificationContext, EmailVerificationStore } from "./store";
+import { EmailVerificationContext, EmailVerificationStore, useEmailVerificationStore } from "./store";
 
 
 //#region Email Verification Step View
+/**
+ * Orchestrates the email verification step, managing store lifecycle.
+ * Integrates with AccountSetupStore to handle the email verification flow.
+ */
 export function EmailVerificationStepView() {
     const accountSetupStore = useAccountSetupStore();
     const { t } = useTranslation([authNamespace, baseNamespace]);
 
-    // Store Initialization
+    // Store Creation
     const store = useMemo(() => new EmailVerificationStore({
         accountSetupStore: accountSetupStore,
         t: t
@@ -29,129 +35,201 @@ export function EmailVerificationStepView() {
     }, [store]);
 
     return (
-        <AuthMainContainer>
-            <EmailVerificationContext.Provider value={store}>
-                <AuthFormContainer>
-                    <AuthFormHeader
-                        icon={Mail}
-                        title={t("emailVerification.title")}
-                        subtitle={t("emailVerification.description")}
-                    />
-                    <div className="flex flex-col gap-6">
-                        <div className="flex flex-col gap-4">
-                            <TextFormField
-                                label={t("fields.email.label")}
-                                placeholder={t("fields.email.placeholder")}
-                                field={store.emailField}
-                            />
-                            <Observer>
-                                {() => {
-                                    if (store.isOtpStep) {
-                                        return (
-                                            <div className="flex flex-col gap-2">
-                                                <TextFormField
-                                                    label={t("fields.otp.label")}
-                                                    placeholder={t("fields.otp.placeholder", { otpLength: store.policy.otpLength })}
-                                                    field={store.otpField}
-                                                    disabled={!store.isOtpStep}
-                                                />
-                                                <ResendOtpButton store={store} />
-                                            </div>
-                                        );
-                                    }
-                                    return null;
-                                }}
-                            </Observer>
-                        </div>
-                        <Observer>
-                            {() => {
-                                if (store.isOtpStep) {
-                                    return (
-                                        <div className="flex flex-col gap-3">
-                                            <Button
-                                                onClick={() => store.verifyOtp()}
-                                                disabled={store.verifyOtpState.isLoading}
-                                                loading={store.verifyOtpState.isLoading}
-                                            >
-                                                {t("actions.verifyCode")}
-                                            </Button>
-                                            {store.canSkip && (
-                                                <Button
-                                                    variant="outline"
-                                                    onClick={() => store.skipEmailVerification()}
-                                                    disabled={store.skipState.isLoading}
-                                                    loading={store.skipState.isLoading}
-                                                >
-                                                    {t("actions.skipVerification")}
-                                                </Button>
-                                            )}
-                                        </div>
-                                    );
-                                }
-                                return (
-                                    <div className="flex flex-col gap-3">
-                                        <Button
-                                            onClick={() => store.initRequest()}
-                                            disabled={store.initVerificationState.isLoading}
-                                            loading={store.initVerificationState.isLoading}
-                                        >
-                                            {t("actions.sendCode")}
-                                        </Button>
-                                        {store.canSkip && (
-                                            <Button
-                                                variant="outline"
-                                                onClick={() => store.skipEmailVerification()}
-                                                disabled={store.skipState.isLoading}
-                                                loading={store.skipState.isLoading}
-                                            >
-                                                {t("actions.skipVerification")}
-                                            </Button>
-                                        )}
-                                    </div>
-                                );
-                            }}
-                        </Observer>
-                    </div>
-                </AuthFormContainer>
-            </EmailVerificationContext.Provider>
-        </AuthMainContainer>
+        <EmailVerificationContext.Provider value={store}>
+            <Observer>
+                {() => {
+                    if (store.isOtpStep) {
+                        return <OtpVerificationPage />;
+                    }
+                    return <EmailEntryPage />;
+                }}
+            </Observer>
+        </EmailVerificationContext.Provider>
     );
 }
 //#endregion
 
 
-//#region Resend OTP Button
-interface ResendOtpButtonProps {
-    store: EmailVerificationStore;
-}
+//#region Email Entry Page
+/**
+ * Page 1: Email entry form for initiating verification.
+ */
+function EmailEntryPage() {
+    const store = useEmailVerificationStore();
+    const t = store.t;
 
-function ResendOtpButton({ store }: ResendOtpButtonProps) {
-    const { t } = useTranslation([authNamespace]);
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await store.sendOtp();
+    };
 
     return (
-        <Observer>
-            {() => (
-                <div className="flex justify-end">
-                    {store.canResend ? (
-                        <Button
-                            type="button"
-                            variant="link"
-                            size="sm"
-                            className="h-auto p-0"
-                            onClick={() => store.resendOtp()}
-                            loading={store.resentOtpState.isLoading}
-                            disabled={store.resentOtpState.isLoading}
-                        >
-                            {t("actions.resendCode")}
-                        </Button>
-                    ) : (
-                        <span className="text-sm text-secondary">
-                            {t("actions.resendCountdown", { countdown: formatCountdown(store.resendCountdown, {isShort: true}) })}
-                        </span>
-                    )}
+        <AuthFormCard>
+            <AuthFormHeader
+                icon={<Mail className="size-6 text-primary-600" />}
+                title={t("emailVerification.title", { ns: authNamespace })}
+                description={t("emailVerification.description", { ns: authNamespace })}
+            />
+            <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="space-y-4">
+                    <TextFormField
+                        id="input-email"
+                        label={t("fields.email.label", { ns: authNamespace })}
+                        placeholder={t("fields.email.placeholder", { ns: authNamespace })}
+                        field={store.emailField}
+                        required
+                        inputFormatters={[emailFormatter()]}
+                    />
                 </div>
-            )}
-        </Observer>
+                <Observer>
+                    {() => (
+                        <div className="flex flex-col gap-3 pt-2">
+                            <Button
+                                type="submit"
+                                size="lg"
+                                className="w-full"
+                                loading={store.isSendingOtp}
+                            >
+                                {t("actions.sendCode", { ns: authNamespace })}
+                                {!store.isSendingOtp && <ArrowRight className="size-4" />}
+                            </Button>
+                            {store.canSkip && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full"
+                                    onClick={() => store.skipVerification()}
+                                    disabled={store.isSkipping}
+                                    loading={store.isSkipping}
+                                >
+                                    {t("actions.skipForNow", { ns: baseNamespace })}
+                                </Button>
+                            )}
+                        </div>
+                    )}
+                </Observer>
+            </form>
+        </AuthFormCard>
+    );
+}
+//#endregion
+
+
+//#region OTP Verification Page
+/**
+ * Page 2: OTP entry form for verifying the email.
+ */
+function OtpVerificationPage() {
+    const store = useEmailVerificationStore();
+    const t = store.t;
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await store.verifyOtp();
+    };
+
+    return (
+        <AuthFormCard>
+            <AuthFormHeader
+                icon={<ShieldCheck className="size-6 text-primary-600" />}
+                title={t("emailVerification.otpTitle", { ns: authNamespace })}
+                description={t("emailVerification.otpDescription", { ns: authNamespace })}
+            />
+
+            {/* Email Display Banner */}
+            <Observer>
+                {() => (
+                    <div className="mb-6 p-3 bg-primary-50 rounded-lg border border-primary-100">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <Mail className="size-4 text-primary-600" />
+                                <span className="text-sm font-medium text-primary-700">
+                                    {store.emailField.value}
+                                </span>
+                            </div>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-auto py-1 px-2 text-primary-600 hover:text-primary-700 hover:bg-primary-100"
+                                onClick={() => store.goBackToEmail()}
+                            >
+                                <ArrowLeft className="size-3 mr-1" />
+                                {t("emailVerification.actions.changeEmail", { ns: authNamespace })}
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </Observer>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+                {/* OTP Input */}
+                <Observer>
+                    {() => (
+                        <div className="space-y-3">
+                            <OtpFormField
+                                id="input-otp"
+                                label={t("fields.otp.label", { ns: authNamespace })}
+                                field={store.otpField}
+                                maxLength={store.policy.otpLength}
+                                onComplete={() => store.verifyOtp()}
+                                required
+                            />
+
+                            {/* Resend Button */}
+                            <div className="flex justify-center">
+                                {store.canResend ? (
+                                    <Button
+                                        type="button"
+                                        variant="link"
+                                        size="sm"
+                                        className="h-auto p-0"
+                                        onClick={() => store.resendOtp()}
+                                        loading={store.isResendingOtp}
+                                        disabled={store.isResendingOtp}
+                                    >
+                                        {t("actions.resendCode", { ns: authNamespace })}
+                                    </Button>
+                                ) : (
+                                    <span className="text-sm text-secondary">
+                                        {t("actions.resendCountdown", { ns: authNamespace, countdown: formatCountdown(store.resendCountdown, { isShort: true }) })}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </Observer>
+
+                {/* Action Buttons */}
+                <Observer>
+                    {() => (
+                        <div className="flex flex-col gap-3 pt-2">
+                            <Button
+                                type="submit"
+                                size="lg"
+                                className="w-full"
+                                loading={store.isVerifyingOtp}
+                            >
+                                {t("actions.verifyCode", { ns: authNamespace })}
+                                {!store.isVerifyingOtp && <ArrowRight className="size-4" />}
+                            </Button>
+                            {store.canSkip && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full"
+                                    onClick={() => store.skipVerification()}
+                                    disabled={store.isSkipping}
+                                    loading={store.isSkipping}
+                                >
+                                    {t("actions.skipForNow", { ns: baseNamespace })}
+                                </Button>
+                            )}
+                        </div>
+                    )}
+                </Observer>
+            </form>
+        </AuthFormCard>
     );
 }
 //#endregion

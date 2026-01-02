@@ -13,6 +13,7 @@ import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
+import type { IReactionDisposer } from "mobx";
 import { makeObservable, observable, reaction, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { AccountSetupStore } from "../store";
@@ -22,7 +23,7 @@ export const DoctorProfileContext = createContext<DoctorProfileStore | null>(nul
 export const useDoctorProfileStore = () => {
     const store = useContext(DoctorProfileContext);
     if (!store) {
-        throw new Error("DoctorProfileStore not found");
+        throw new Error("useDoctorProfileStore must be used within a DoctorProfileContext.Provider");
     }
     return store;
 }
@@ -34,6 +35,7 @@ export interface DoctorProfileStoreProps {
     t: TFunction;
 }
 
+//#region Store
 export class DoctorProfileStore {
     accountSetupStore: AccountSetupStore;
     t: TFunction;
@@ -41,8 +43,8 @@ export class DoctorProfileStore {
     form = new FieldsController();
 
     initDataState: DataState<void> = DataState.init();
-    submitState: DataState<void> = DataState.init();
-    skipState: DataState<void> = DataState.init();
+    isSubmitting: boolean = false;
+    isSkipping: boolean = false;
 
     // Form Fields
     qualification!: FieldState<string>;
@@ -63,94 +65,52 @@ export class DoctorProfileStore {
     // Staff Details
     _staffDetails: StaffDetails | null = null;
 
+    // Disposers for mobx
+    private _disposers: IReactionDisposer[] = [];
+
+    //#region Constructor
     constructor({ accountSetupStore, t }: DoctorProfileStoreProps) {
         this.accountSetupStore = accountSetupStore;
         this.t = t;
         makeObservable(this, {
             initDataState: observable.ref,
-            submitState: observable.ref,
-            skipState: observable.ref,
+            isSubmitting: observable,
+            isSkipping: observable,
+
             certificateUploadState: observable.ref,
             signUploadState: observable.ref,
             isRemovingCertificate: observable,
             isRemovingSignature: observable,
             certificateError: observable,
             signatureError: observable,
+
             _staffDetails: observable.ref,
         });
         this.initFields();
-        this.initFields();
     }
+    //#endregion
 
     //#region Lifecycle
     mount() {
         // Load initial data
-        this.loadInitData();
+        if (this.initDataState.isInit) this.loadInitData();
 
         // Setup experience calculation when career start date changes
-        reaction(
-            () => this.careerStartDate.value,
-            (date) => {
-                if (date) {
-                    const years = calculateAndFormatExperience(date);
-                    this.yearsOfExperience.set(years);
-                } else {
-                    this.yearsOfExperience.set("");
-                }
-            },
-            { fireImmediately: true }
+        this._disposers.push(
+            reaction(
+                () => this.careerStartDate.value,
+                (date) => this.yearsOfExperience.set(date ? calculateAndFormatExperience(date) : ""),
+                { fireImmediately: true }
+            )
         );
     }
 
     unmount() {
+        this._disposers.forEach(dispose => dispose());
+        this._disposers = [];
     }
     //#endregion
 
-    //#region Data Loading
-    async loadInitData() {
-        try {
-            runInAction(() => {
-                this.initDataState = DataState.loading();
-            });
-
-            const staffId = this.accountSetupStore.actor.userId;
-            const result = await getStaffDetailsById(staffId);
-            const staffDetails = result.getOrThrow();
-
-            runInAction(() => {
-                this._staffDetails = staffDetails;
-                this.populateFormFields(staffDetails);
-                this.initDataState = DataState.data(undefined);
-            });
-        } catch (error) {
-            logger.error("Failed to load staff details", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.initDataState = DataState.error(appError);
-            });
-        }
-    }
-
-    private populateFormFields(staffDetails: StaffDetails) {
-        const doctorDetails = staffDetails.doctorDetails;
-        if (!doctorDetails) {
-            return;
-        }
-
-        if (doctorDetails.qualification) {
-            this.qualification.set(doctorDetails.qualification);
-        }
-        if (doctorDetails.speciality) {
-            this.speciality.set(doctorDetails.speciality);
-        }
-        if (doctorDetails.registrationNo) {
-            this.registrationNo.set(doctorDetails.registrationNo);
-        }
-        if (doctorDetails.careerStartDate) {
-            this.careerStartDate.set(new Date(doctorDetails.careerStartDate));
-        }
-    }
-    //#endregion
 
     //#region Common Getters
     get staffDetails(): StaffDetails {
@@ -185,6 +145,14 @@ export class DoctorProfileStore {
         return this.policy.digitalSignatureAspectRatio;
     }
 
+    get certificateRequired(): boolean {
+        return this.policy.registrationCertificateRequired;
+    }
+
+    get signatureRequired(): boolean {
+        return this.policy.digitalSignatureRequired;
+    }
+
     get canSkip() {
         return !this.policy.required;
     }
@@ -214,41 +182,34 @@ export class DoctorProfileStore {
     }
     //#endregion
 
-
-    //#region Load Init Data
+    //#region Init Data Loading
     async loadInitData() {
         try {
             runInAction(() => this.initDataState = DataState.loading());
-            const result = (await getStaffDetailsById(this.actor.userId)).getOrThrow();
+            const staffDetails = (await getStaffDetailsById(this.actor.userId)).getOrThrow();
             runInAction(() => {
-                this._staffDetails = result;
+                this._staffDetails = staffDetails;
+                this.populateFormFields(staffDetails);
                 this.initDataState = DataState.data(undefined);
             });
-            this.populateFormDataOnLoadStaffDetails();
         }
         catch (error) {
-            logger.error("Failed to load init data", error);
+            logger.error("Failed to load staff details", error);
             const appError = toAppError(error);
             runInAction(() => this.initDataState = DataState.error(appError));
         }
     }
     //#endregion
 
-
-    //#region Populate Form Data on Load Staff Details
-    private populateFormDataOnLoadStaffDetails() {
-        const staffDetails = this.staffDetails;
-        if (!staffDetails) return;
-        const doctorDetails = staffDetails.doctorDetails;
-        if (!doctorDetails) return;
+    //#region Form Population
+    private populateFormFields(staffDetails: StaffDetails) {
+        const doctorDetails = staffDetails.doctorDetails!;
         if (doctorDetails.qualification) this.qualification.set(doctorDetails.qualification);
         if (doctorDetails.speciality) this.speciality.set(doctorDetails.speciality);
         if (doctorDetails.registrationNo) this.registrationNo.set(doctorDetails.registrationNo);
-        if (doctorDetails.careerStartDate) this.careerStartDate.set(doctorDetails.careerStartDate);
+        if (doctorDetails.careerStartDate) this.careerStartDate.set(new Date(doctorDetails.careerStartDate));
     }
     //#endregion
-
-
 
 
     //#region Media Upload Handlers
@@ -266,7 +227,10 @@ export class DoctorProfileStore {
                 this.certificateError = null;
                 this.isRemovingCertificate = false;
             });
-            toast.success(this.t('messages.certUploadSucess', { ns: staffManagementNamespace }));
+            successToast(isRemoving
+                ? this.t('messages.certRemoveSuccess', { ns: staffManagementNamespace })
+                : this.t('messages.certUploadSucess', { ns: staffManagementNamespace })
+            );
         }
         catch (error) {
             logger.error("Registration certificate upload failed", error);
@@ -275,10 +239,11 @@ export class DoctorProfileStore {
                 this.certificateUploadState = DataState.error(appErr);
                 this.isRemovingCertificate = false;
             });
-            toast.error(appErr.message, { description: appErr.description });
+            errorToast(appErr.message, { description: appErr.description });
         }
     }
     //#endregion
+
 
     //#region Signature Upload
     async handleDigitalSignatureSelect(file: File | null) {
@@ -295,7 +260,10 @@ export class DoctorProfileStore {
                 this.signatureError = null;
                 this.isRemovingSignature = false;
             });
-            toast.success(this.t('messages.signUploadSucess', { ns: staffManagementNamespace }));
+            successToast(isRemoving
+                ? this.t('messages.signRemoveSuccess', { ns: staffManagementNamespace })
+                : this.t('messages.signUploadSucess', { ns: staffManagementNamespace })
+            );
         }
         catch (error) {
             logger.error("Digital signature upload failed", error);
@@ -304,7 +272,7 @@ export class DoctorProfileStore {
                 this.signUploadState = DataState.error(appErr);
                 this.isRemovingSignature = false;
             });
-            toast.error(appErr.message, { description: appErr.description });
+            errorToast(appErr.message, { description: appErr.description });
         }
     }
     //#endregion
@@ -314,23 +282,23 @@ export class DoctorProfileStore {
         // Validate standard form fields
         const formValid = this.form.validateForm();
 
-        // Validate documents
+        // Validate documents only if required
         let documentsValid = true;
         const certificateUrl = this.staffDetails?.doctorDetails?.registrationCertificateUrl;
         const signatureUrl = this.staffDetails?.doctorDetails?.digitalSignatureUrl;
 
-        if (!certificateUrl) {
-            this.certificateError = this.t("fields.registrationCertificate.requiredError", { ns: staffManagementNamespace });
+        if (this.certificateRequired && !certificateUrl) {
+            runInAction(() => this.certificateError = this.t("fields.registrationCertificate.requiredError", { ns: staffManagementNamespace }));
             documentsValid = false;
         } else {
-            this.certificateError = null;
+            runInAction(() => this.certificateError = null);
         }
 
-        if (!signatureUrl) {
-            this.signatureError = this.t("fields.digitalSignature.requiredError", { ns: staffManagementNamespace });
+        if (this.signatureRequired && !signatureUrl) {
+            runInAction(() => this.signatureError = this.t("fields.digitalSignature.requiredError", { ns: staffManagementNamespace }));
             documentsValid = false;
         } else {
-            this.signatureError = null;
+            runInAction(() => this.signatureError = null);
         }
 
         return formValid && documentsValid;
@@ -344,7 +312,7 @@ export class DoctorProfileStore {
             return;
         }
         try {
-            runInAction(() => this.submitState = DataState.loading());
+            runInAction(() => this.isSubmitting = true);
             const request: DoctorProfileUpdateReq = {
                 qualification: this.qualification.value,
                 speciality: this.speciality.value,
@@ -352,15 +320,16 @@ export class DoctorProfileStore {
                 careerStartDate: this.careerStartDate.value!,
             };
             const result = (await updateDoctorProfile(this.staffDetails.staffId, request)).getOrThrow();
-            runInAction(() => this.submitState = DataState.data(undefined));
-            successToast(this.t("messages.profileUpdated", { ns: authNamespace }));
+            successToast(this.t("doctorProfile.messageSaveSuccess", { ns: authNamespace }));
             await this.accountSetupStore.loadInitData();
         }
         catch (error) {
             logger.error("Error submitting doctor profile:", error);
             const appError = toAppError(error);
-            runInAction(() => this.submitState = DataState.error(appError));
             errorToast(appError.message, { description: appError.description });
+        }
+        finally {
+            runInAction(() => this.isSubmitting = false);
         }
     }
     //#endregion
@@ -368,19 +337,20 @@ export class DoctorProfileStore {
     //#region Skip
     async skipProfileSetup() {
         try {
-            runInAction(() => this.skipState = DataState.loading());
+            runInAction(() => this.isSkipping = true);
             const res = (await skipDoctorProfileSetup());
             if (res.isError()) {
                 throw res.error;
             }
-            runInAction(() => this.skipState = DataState.data(undefined));
             await this.accountSetupStore.loadInitData();
         }
         catch (error) {
             logger.error("Error skipping doctor profile:", error);
             const appError = toAppError(error);
-            runInAction(() => this.skipState = DataState.error(appError));
             errorToast(appError.message, { description: appError.description });
+        }
+        finally {
+            runInAction(() => this.isSkipping = false);
         }
     }
     //#endregion

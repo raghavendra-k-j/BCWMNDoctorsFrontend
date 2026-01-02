@@ -2,16 +2,18 @@
   "fields": {
     "qualification": {
       "labelSelf": "Highest Qualification",
-      "placeholderSelf": "e.g., MBBS, MD",
+      "placeholderSelf": "e.g., MBBS, MS (OBG), DGO",
+      "helperTextSelf": "Enter your qualifications separated by commas (e.g., MBBS, MS, DGO).",
       "labelOther": "Qualification",
-      "placeholderOther": "e.g., MBBS, MD",
+      "placeholderOther": "e.g., MBBS, MS (OBG)",
       "errorLabel": "Qualification"
     },
     "speciality": {
       "labelSelf": "Your Speciality",
-      "placeholderSelf": "e.g., General Physician, Cardiologist",
+      "placeholderSelf": "e.g., Obstetrics & Gynecology, Infertility Specialist",
+      "helperTextSelf": "Enter your areas of specialization separated by commas (e.g., Obstetrics, Gynecology, IVF).",
       "labelOther": "Speciality",
-      "placeholderOther": "e.g., General Physician, Cardiologist",
+      "placeholderOther": "e.g., Obstetrics & Gynecology",
       "errorLabel": "Speciality"
     },
     "registrationNumber": {
@@ -21,7 +23,7 @@
       "labelOther": "Medical Registration Number",
       "placeholderOther": "Enter medical registration number",
       "helperTextOther": "Unique registration ID issued by the professional licensing authority.",
-      "errorLabel": "Registration Number"
+      "errorLabel": "Medical Registration Number"
     },
     "careerStartDate": {
       "labelSelf": "When did you start your career?",
@@ -65,7 +67,9 @@
   },
   "messages": {
     "signUploadSucess": "Signature uploaded successfully",
-    "certUploadSucess": "Certificate uploaded successfully"
+    "signRemoveSuccess": "Signature removed successfully",
+    "certUploadSucess": "Certificate uploaded successfully",
+    "certRemoveSuccess": "Certificate removed successfully"
   },
   "staff_list_page_title": "All Staff",
   "new_staff_page_title": "New Staff",

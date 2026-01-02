@@ -3,15 +3,168 @@ import { buildAcceptFromExtensions, getFileTypeFromUrl } from "@/core/utils/file
 import { ImagePickerWithCropper, ImageUploadContainer } from "@/features/shared/components/picture-upload";
 import { baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
-import { Button } from "@/ui/components/button";
-import { FieldError, FieldLabel } from "@/ui/components/field/field";
+import { FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
 import { TooltipView } from "@/ui/components/tooltip";
 import { cn } from "@/ui/utils/cn";
+import type { TFunction } from "i18next";
 import type { LucideIcon } from "lucide-react";
-import { Edit, FileText, Trash2 } from "lucide-react";
+import { Edit, ExternalLink, FileText, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useTranslation } from "react-i18next";
 import { useDoctorProfileStore } from "./store";
+
+
+//#region Sub-Components
+
+/**
+ * Displays a loading spinner and text during file upload or removal.
+ * Used to provide feedback while async operations are in progress.
+ */
+function UploadLoadingState({ loadingText }: { loadingText: string }) {
+    return (
+        <div className="border-2 border-dashed border-primary rounded p-4 h-full min-h-[9rem] flex flex-col items-center justify-center text-center bg-primary/5">
+            <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin mb-2" />
+            <div className="text-primary text-sm font-medium">{loadingText}</div>
+        </div>
+    );
+}
+
+/** Empty state with drag-and-drop zone */
+interface EmptyStateProps {
+    icon: LucideIcon;
+    formattedTypes: string;
+    formattedSize: string;
+    getRootProps?: () => any;
+    isDragActive: boolean;
+    t: TFunction;
+}
+
+/**
+ * Renders the empty state of the upload field with a drag-and-drop zone.
+ * Shows the component icon, allowed formats, and max file size.
+ */
+function UploadEmptyState({ icon: Icon, formattedTypes, formattedSize, getRootProps, isDragActive, t }: EmptyStateProps) {
+    return (
+        <div
+            {...(getRootProps?.() ?? {})}
+            className={cn(
+                "border-2 border-dashed border-default rounded p-4 h-full min-h-[9rem] flex flex-col items-center justify-center text-center cursor-pointer transition-colors",
+                isDragActive ? "border-primary bg-primary-50" : "hover:border-primary"
+            )}
+        >
+            <Icon className="size-8 text-tertiary mb-2" />
+            <div className="text-secondary text-sm font-medium">
+                {t('fileUpload.dragOrClick', { ns: baseNamespace })}
+            </div>
+            <div className="text-tertiary text-xs">
+                {t('fileUpload.supportsFormats', { ns: baseNamespace, formats: formattedTypes, size: formattedSize })}
+            </div>
+        </div>
+    );
+}
+
+/** Preview for uploaded file with overlaid actions */
+interface PreviewWithActionsProps {
+    fileUrl: string;
+    label: string;
+    viewLabel?: string;
+    onDelete: () => void;
+    onChangeClick: () => void;
+    changeLabel: string;
+    deleteTooltip: string;
+    t: TFunction;
+}
+
+/**
+ * Shows the file preview (Image/PDF) with an overlaid action bar.
+ * Actions include View (external), Change (re-upload), and Delete.
+ */
+function UploadPreviewWithActions({
+    fileUrl,
+    label,
+    viewLabel,
+    onDelete,
+    onChangeClick,
+    changeLabel,
+    deleteTooltip,
+    t,
+}: PreviewWithActionsProps) {
+    const fileType = getFileTypeFromUrl(fileUrl);
+    const isPdf = fileType === "pdf";
+    const fullUrl = serverFileUrl(fileUrl);
+
+    // Action buttons overlay
+    const ActionOverlay = () => (
+        <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/50 via-black/25 to-transparent">
+            <div className="flex items-center justify-center gap-2">
+                {/* View */}
+                <TooltipView
+                    trigger={
+                        <a
+                            href={fullUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center justify-center size-8 rounded-full bg-white/90 hover:bg-white text-neutral-700 hover:text-primary-600 transition-colors shadow-sm"
+                        >
+                            <ExternalLink className="size-4" />
+                        </a>
+                    }
+                    content={viewLabel ?? t('actions.view', { ns: baseNamespace })}
+                />
+                {/* Change */}
+                <TooltipView
+                    trigger={
+                        <button
+                            type="button"
+                            onClick={onChangeClick}
+                            className="inline-flex items-center justify-center size-8 rounded-full bg-white/90 hover:bg-white text-neutral-700 hover:text-primary-600 transition-colors shadow-sm cursor-pointer"
+                        >
+                            <Edit className="size-4" />
+                        </button>
+                    }
+                    content={changeLabel}
+                />
+                {/* Delete */}
+                <TooltipView
+                    trigger={
+                        <button
+                            type="button"
+                            onClick={onDelete}
+                            className="inline-flex items-center justify-center size-8 rounded-full bg-white/90 hover:bg-white text-neutral-700 hover:text-destructive transition-colors shadow-sm cursor-pointer"
+                        >
+                            <Trash2 className="size-4" />
+                        </button>
+                    }
+                    content={deleteTooltip}
+                />
+            </div>
+        </div>
+    );
+
+    if (isPdf) {
+        return (
+            <div className="border-2 border-dashed border-default rounded h-full min-h-[9rem] max-h-56 flex items-center justify-center relative overflow-hidden">
+                <div className="flex flex-col items-center gap-1 text-center">
+                    <FileText className="size-12 text-tertiary" />
+                    <span className="text-secondary text-xs">PDF Document</span>
+                </div>
+                <ActionOverlay />
+            </div>
+        );
+    }
+
+    // Image preview
+    return (
+        <div className="border-2 border-dashed border-default rounded h-full min-h-[9rem] max-h-56 flex items-center justify-center relative overflow-hidden">
+            <img
+                src={fullUrl}
+                className="max-h-full max-w-full object-contain"
+                alt={label}
+            />
+            <ActionOverlay />
+        </div>
+    );
+}
+//#endregion
 
 
 //#region Document Upload Field Component
@@ -33,8 +186,14 @@ interface DocumentUploadFieldProps {
     isLoading?: boolean;
     loadingText?: string;
     errorMessage?: string;
+    required?: boolean;
+    t: TFunction;
 }
 
+/**
+ * Main orchestration component for document uploads handling all states.
+ * Manages loading, empty, and preview states with unified styling.
+ */
 function DocumentUploadField({
     label,
     tooltip,
@@ -46,103 +205,51 @@ function DocumentUploadField({
     viewLabel,
     allowedFileTypes,
     maxSize,
-    icon: Icon,
+    icon,
     getInputProps,
     getRootProps,
     isDragActive = false,
     isLoading = false,
     loadingText = "Uploading...",
     errorMessage,
+    required = false,
+    t,
 }: DocumentUploadFieldProps) {
-    const { t } = useTranslation(baseNamespace);
-    const fileType = getFileTypeFromUrl(fileUrl);
-    const isImage = fileType === "image";
-    const isPdf = fileType === "pdf";
-
     const formattedSize = formatFileSize(maxSize);
     const formattedTypes = allowedFileTypes.map(ext => ext.toUpperCase()).join(', ');
 
     return (
-        <div className="flex flex-col gap-2">
-            <FieldLabel tooltip={tooltip}>{label}</FieldLabel>
+        <div className="flex flex-col gap-2 h-full">
+            <FieldLabel tooltip={tooltip}>{label}{required && <FieldReqMark />}</FieldLabel>
 
             <input {...getInputProps()} />
 
-            {isLoading ? (
-                <div className="border-2 border-dashed border-primary rounded p-4 h-32 flex flex-col items-center justify-center text-center bg-primary/5">
-                    <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin mb-2" />
-                    <div className="text-primary text-sm font-medium">{loadingText}</div>
-                </div>
-            ) : fileUrl ? (
-                <div className="flex flex-col gap-3">
-                    {/* Preview */}
-                    <div className="border-2 border-dashed border-default rounded p-4 h-32 flex items-center justify-center">
-                        {isImage ? (
-                            <img src={serverFileUrl(fileUrl)} className="max-h-28 object-contain rounded" alt={label} />
-                        ) : isPdf ? (
-                            <div className="flex flex-col items-center gap-2 text-center">
-                                <FileText className="size-10 text-tertiary" />
-                                <a
-                                    className="text-primary underline font-medium text-sm"
-                                    href={serverFileUrl(fileUrl)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    {viewLabel}
-                                </a>
-                            </div>
-                        ) : (
-                            <img src={serverFileUrl(fileUrl)} className="object-contain max-h-full max-w-full" alt={label} />
-                        )}
-                    </div>
+            <div className="flex-1">
+                {isLoading ? (
+                    <UploadLoadingState loadingText={loadingText} />
+                ) : fileUrl ? (
+                    <UploadPreviewWithActions
+                        fileUrl={fileUrl}
+                        label={label}
+                        viewLabel={viewLabel}
+                        onDelete={onDelete}
+                        onChangeClick={onChangeClick}
+                        changeLabel={changeLabel}
+                        deleteTooltip={deleteTooltip}
+                        t={t}
+                    />
+                ) : (
+                    <UploadEmptyState
+                        icon={icon}
+                        formattedTypes={formattedTypes}
+                        formattedSize={formattedSize}
+                        getRootProps={getRootProps}
+                        isDragActive={isDragActive}
+                        t={t}
+                    />
+                )}
+            </div>
 
-                    {/* Action Buttons */}
-                    <div className="flex gap-3">
-                        {/* Delete Icon */}
-                        <TooltipView
-                            trigger={
-                                <Button
-                                    type="button"
-                                    variant="destructive-outline"
-                                    size="icon"
-                                    onClick={onDelete}
-                                >
-                                    <Trash2 className="size-4" />
-                                </Button>
-                            }
-                            content={deleteTooltip}
-                        />
-                        {/* Change Button */}
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={onChangeClick}
-                            className="flex-1"
-                        >
-                            {changeLabel}
-                        </Button>
-                    </div>
-
-                </div>
-            ) : (
-                <div
-                    {...(getRootProps?.() ?? {})}
-                    className={cn(
-                        "border-2 border-dashed border-default rounded p-4 h-32 flex flex-col items-center justify-center text-center cursor-pointer transition-colors",
-                        isDragActive ? "border-primary bg-primary-50" : "hover:border-primary"
-                    )}
-                >
-                    <Icon className="size-8 text-tertiary mb-2" />
-                    <div className="text-secondary text-sm font-medium">
-                        {t('fileUpload.dragOrClick')}
-                    </div>
-                    <div className="text-tertiary text-xs">
-                        {t('fileUpload.supportsFormats', { formats: formattedTypes, size: formattedSize })}
-                    </div>
-                </div>
-            )}
-
-            {/* Error Message */}
             {errorMessage && <FieldError errors={[{ message: errorMessage }]} />}
         </div>
     );
@@ -151,6 +258,10 @@ function DocumentUploadField({
 
 
 //#region Registration Certificate Upload
+/**
+ * Wrapper for the registration certificate upload logic and state.
+ * Connects the store to the UI component with specific configuration.
+ */
 export function RegistrationCertificateUpload() {
     const store = useDoctorProfileStore();
     const t = store.t;
@@ -189,6 +300,8 @@ export function RegistrationCertificateUpload() {
                                             ? t('messages.removing', { ns: baseNamespace })
                                             : t('messages.uploading', { ns: baseNamespace })}
                                         errorMessage={store.certificateError ?? undefined}
+                                        required={store.certificateRequired}
+                                        t={t}
                                     />
                                 );
                             }}
@@ -203,6 +316,10 @@ export function RegistrationCertificateUpload() {
 
 
 //#region Digital Signature Upload
+/**
+ * Wrapper for the digital signature upload logic and state.
+ * Includes image cropping functionality and specific configuration.
+ */
 export function DigitalSignatureUpload() {
     const store = useDoctorProfileStore();
     const t = store.t;
@@ -230,6 +347,7 @@ export function DigitalSignatureUpload() {
                                         onChangeClick={open}
                                         changeLabel={t('fields.digitalSignature.actionChange', { ns: staffManagementNamespace })}
                                         deleteTooltip={t('fields.digitalSignature.actionDelete', { ns: staffManagementNamespace })}
+                                        viewLabel={t('fields.digitalSignature.actionView', { ns: staffManagementNamespace })}
                                         allowedFileTypes={allowedExtensions}
                                         maxSize={maxFileSize}
                                         icon={Edit}
@@ -241,6 +359,8 @@ export function DigitalSignatureUpload() {
                                             ? t('messages.removing', { ns: baseNamespace })
                                             : t('messages.uploading', { ns: baseNamespace })}
                                         errorMessage={store.signatureError ?? undefined}
+                                        required={store.signatureRequired}
+                                        t={t}
                                     />
                                 );
                             }}

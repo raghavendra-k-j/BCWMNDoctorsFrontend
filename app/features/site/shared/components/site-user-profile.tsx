@@ -37,9 +37,14 @@ const SiteProfileTrigger = forwardRef<
         textSizeClass="text-sm"
         className="rounded-full shadow-sm"
       />
-      <span className="hidden lg:block text-default font-medium text-sm max-w-[100px] truncate">
-        {user.fullName}
-      </span>
+      <div className="hidden lg:flex flex-col items-start">
+        <span className="text-default font-medium text-sm max-w-[160px] truncate">
+          {user.fullName}
+        </span>
+        <span className="text-secondary text-xs max-w-[160px] truncate">
+          {user.email}
+        </span>
+      </div>
       <ChevronDown className="size-3.5 text-default hidden lg:block" />
     </button>
   );

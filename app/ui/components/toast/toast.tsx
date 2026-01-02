@@ -80,7 +80,8 @@ export interface PromiseToastOptions<T> {
 }
 
 /**
- * Variant configuration including colors, icons, and styles
+ * Variant configuration with filled/solid background colors for premium toast styling.
+ * Uses darker icon containers (700 shades) for visual separation.
  */
 const variantConfig: Record<
     ToastVariant,
@@ -89,54 +90,55 @@ const variantConfig: Record<
         containerClass: string;
         iconContainerClass: string;
         iconClass: string;
-        titleClass: string;
-        borderClass: string;
+        textClass: string;
+        descriptionClass: string;
     }
 > = {
     success: {
         icon: <CheckCircle className="size-[18px]" strokeWidth={2} />,
-        containerClass: "bg-emerald-50 dark:bg-emerald-950/40",
-        iconContainerClass: "bg-emerald-100 dark:bg-emerald-900/50",
-        iconClass: "text-emerald-600 dark:text-emerald-400",
-        titleClass: "text-emerald-900 dark:text-emerald-100",
-        borderClass: "border-emerald-200/80 dark:border-emerald-800/50",
+        containerClass: "bg-emerald-600 dark:bg-emerald-600",
+        iconContainerClass: "bg-emerald-700 dark:bg-emerald-800",
+        iconClass: "text-white",
+        textClass: "text-white",
+        descriptionClass: "text-white/90",
     },
     error: {
         icon: <AlertCircle className="size-[18px]" strokeWidth={2} />,
-        containerClass: "bg-rose-50 dark:bg-rose-950/40",
-        iconContainerClass: "bg-rose-100 dark:bg-rose-900/50",
-        iconClass: "text-rose-600 dark:text-rose-400",
-        titleClass: "text-rose-900 dark:text-rose-100",
-        borderClass: "border-rose-200/80 dark:border-rose-800/50",
+        containerClass: "bg-rose-600 dark:bg-rose-600",
+        iconContainerClass: "bg-rose-700 dark:bg-rose-800",
+        iconClass: "text-white",
+        textClass: "text-white",
+        descriptionClass: "text-white/90",
     },
     warning: {
         icon: <AlertTriangle className="size-[18px]" strokeWidth={2} />,
-        containerClass: "bg-amber-50 dark:bg-amber-950/40",
-        iconContainerClass: "bg-amber-100 dark:bg-amber-900/50",
-        iconClass: "text-amber-600 dark:text-amber-400",
-        titleClass: "text-amber-900 dark:text-amber-100",
-        borderClass: "border-amber-200/80 dark:border-amber-800/50",
+        containerClass: "bg-amber-600 dark:bg-amber-600",
+        iconContainerClass: "bg-amber-700 dark:bg-amber-800",
+        iconClass: "text-white",
+        textClass: "text-white",
+        descriptionClass: "text-white/90",
     },
     info: {
         icon: <Info className="size-[18px]" strokeWidth={2} />,
-        containerClass: "bg-sky-50 dark:bg-sky-950/40",
-        iconContainerClass: "bg-sky-100 dark:bg-sky-900/50",
-        iconClass: "text-sky-600 dark:text-sky-400",
-        titleClass: "text-sky-900 dark:text-sky-100",
-        borderClass: "border-sky-200/80 dark:border-sky-800/50",
+        containerClass: "bg-sky-600 dark:bg-sky-600",
+        iconContainerClass: "bg-sky-700 dark:bg-sky-800",
+        iconClass: "text-white",
+        textClass: "text-white",
+        descriptionClass: "text-white/90",
     },
     loading: {
         icon: <Loader2 className="size-[18px] animate-spin" strokeWidth={2} />,
-        containerClass: "bg-slate-50 dark:bg-slate-900/40",
-        iconContainerClass: "bg-slate-100 dark:bg-slate-800/50",
-        iconClass: "text-slate-600 dark:text-slate-400",
-        titleClass: "text-slate-900 dark:text-slate-100",
-        borderClass: "border-slate-200/80 dark:border-slate-700/50",
+        containerClass: "bg-slate-600 dark:bg-slate-700",
+        iconContainerClass: "bg-slate-800 dark:bg-slate-900",
+        iconClass: "text-white",
+        textClass: "text-white",
+        descriptionClass: "text-white/90",
     },
 };
 
 /**
- * Custom Toast Component with premium styling
+ * Premium toast component with filled backgrounds and vertically centered content.
+ * Centers title when no description is present for cleaner single-line toasts.
  */
 interface ToastComponentProps {
     variant: ToastVariant;
@@ -160,25 +162,27 @@ export function ToastComponent({
     icon,
 }: ToastComponentProps) {
     const config = variantConfig[variant];
+    const hasDescription = Boolean(description);
+    const hasActions = Boolean(action || cancel);
 
     return (
         <div
             className={cn(
-                "group relative flex items-start gap-3 px-4 py-3.5",
+                "group relative flex gap-3 px-4 py-3.5",
                 "w-[360px] max-w-[calc(100vw-2rem)]",
                 config.containerClass,
-                "border",
-                config.borderClass,
-                "rounded-lg",
-                "shadow-lg shadow-black/5 dark:shadow-black/20",
+                "rounded-md",
+                "shadow-lg shadow-black/15 dark:shadow-black/30",
                 "transition-all duration-200 ease-out",
-                "animate-in slide-in-from-top-2 fade-in-0 duration-200"
+                "animate-in slide-in-from-top-2 fade-in-0 duration-200",
+                // Center items vertically when there's no description or actions
+                hasDescription || hasActions ? "items-start" : "items-center"
             )}
         >
-            {/* Icon */}
+            {/* Icon with darker background for separation */}
             <div
                 className={cn(
-                    "size-8 rounded-lg flex items-center justify-center shrink-0",
+                    "size-8 rounded-md flex items-center justify-center shrink-0",
                     config.iconContainerClass,
                     config.iconClass
                 )}
@@ -187,36 +191,41 @@ export function ToastComponent({
             </div>
 
             {/* Content */}
-            <div className="flex-1 min-w-0 space-y-1">
+            <div className={cn(
+                "flex-1 min-w-0",
+                hasDescription || hasActions ? "space-y-1" : ""
+            )}>
                 {/* Message */}
                 <p className={cn(
-                    "text-sm font-medium leading-snug",
-                    config.titleClass
+                    "leading-snug text-base font-bold",
+                    config.textClass
                 )}>
                     {message}
                 </p>
 
                 {/* Description */}
                 {description && (
-                    <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                    <p className={cn(
+                        "text-base leading-relaxed",
+                        config.descriptionClass
+                    )}>
                         {description}
                     </p>
                 )}
 
                 {/* Actions */}
-                {(action || cancel) && (
-                    <div className="flex items-center gap-2 pt-2">
+                {hasActions && (
+                    <div className="flex items-center gap-2 pt-1.5">
                         {action && (
                             <button
                                 onClick={action.onClick}
                                 className={cn(
                                     "px-3 py-1.5 text-xs font-semibold rounded-md",
-                                    "bg-gray-900 dark:bg-white",
-                                    "text-white dark:text-gray-900",
+                                    "bg-white text-gray-900",
                                     "shadow-sm",
                                     "transition-all duration-150 cursor-pointer",
-                                    "hover:opacity-90 active:scale-[0.98]",
-                                    "focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-1"
+                                    "hover:bg-gray-100 active:scale-[0.98]",
+                                    "focus:outline-none focus:ring-2 focus:ring-white/50"
                                 )}
                             >
                                 {action.label}
@@ -227,12 +236,10 @@ export function ToastComponent({
                                 onClick={cancel.onClick}
                                 className={cn(
                                     "px-3 py-1.5 text-xs font-medium rounded-md",
-                                    "bg-white/60 dark:bg-gray-800/60",
-                                    "text-gray-700 dark:text-gray-300",
-                                    "border border-gray-200 dark:border-gray-700",
+                                    "bg-white/20 text-white",
                                     "transition-all duration-150 cursor-pointer",
-                                    "hover:bg-gray-100 dark:hover:bg-gray-700",
-                                    "focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-1"
+                                    "hover:bg-white/30",
+                                    "focus:outline-none focus:ring-2 focus:ring-white/50"
                                 )}
                             >
                                 {cancel.label}
@@ -242,17 +249,16 @@ export function ToastComponent({
                 )}
             </div>
 
-            {/* Dismiss Button */}
+            {/* Dismiss Button - white for visibility on colored backgrounds */}
             {dismissible && (
                 <button
                     onClick={onDismiss}
                     className={cn(
                         "p-1 rounded-md shrink-0",
-                        "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300",
-                        "hover:bg-black/5 dark:hover:bg-white/10",
-                        "opacity-0 group-hover:opacity-100",
+                        "text-white/70 hover:text-white",
+                        "hover:bg-white/15",
                         "transition-all duration-150 cursor-pointer",
-                        "focus:outline-none focus:opacity-100"
+                        "focus:outline-none"
                     )}
                     aria-label="Dismiss"
                 >
