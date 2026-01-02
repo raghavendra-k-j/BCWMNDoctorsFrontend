@@ -55,7 +55,7 @@ export function FacilityTableView() {
             {
               label: t('action_view', { ns: commonNamespace }),
               icon: Eye,
-              onClick: () => store.navigateToDetails(),
+              onClick: () => store.navigateToDetails(f.facilityId),
             },
           {
           label: t('delete', { ns: commonNamespace }),

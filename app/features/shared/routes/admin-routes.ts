@@ -92,3 +92,6 @@ export const adminConfigurations = "/admin/configurations";
 
 export const facilitySettings="/admin/new-facility";
 export const allFacilities="/admin/all-facilities";
+export const facilityUpdate="/admin/facility-update/:facilityId";
+export const facilityView=(facilityId:string) => `/admin/facility-view/${facilityId}`;
+
