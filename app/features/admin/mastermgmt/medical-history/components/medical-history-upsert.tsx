@@ -155,9 +155,7 @@ export const MedicalHistoryUpsertView = observer(() => {
                                     </div>
                                 )}
                             </Observer>
-                            <FieldDescription>
-                                {t('master.options_description')}
-                            </FieldDescription>
+
                         </div>
                     )}
 

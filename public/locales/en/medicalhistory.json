@@ -115,7 +115,6 @@
     },
     "errors": {
       "duplicate_name": "This name already exists in selected category"
-    },
-    "options_description": "Comma separated values for select inputs."
+    }
   }
 }
