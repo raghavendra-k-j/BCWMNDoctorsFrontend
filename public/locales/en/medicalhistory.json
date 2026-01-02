@@ -1,4 +1,7 @@
 {
+  "common": {
+    "add": "Add"
+  },
   "page": {
     "title": "Medical History",
     "edit": "Edit"
@@ -109,6 +112,9 @@
       "default_yes_desc": "Will be displayed in medical history screen by default",
       "default_no_desc": "Will be displayed only when searched for specific patient",
       "option_placeholder": "Add an option..."
+    },
+    "errors": {
+      "duplicate_name": "This name already exists in selected category"
     },
     "options_description": "Comma separated values for select inputs."
   }
