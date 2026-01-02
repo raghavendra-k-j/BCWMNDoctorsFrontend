@@ -37,7 +37,7 @@ const MedicalHistoryPage = observer(() => {
                 <AdminPageHeaderBar className="z-10 relative">
                     <AdminTitleGroup>
                         <AdminPageCrumb
-                            title={t('master.title', { defaultValue: 'Medical History Master Data' })}
+                            title={t('master.title')}
                             icon={ClipboardList}
                         />
                     </AdminTitleGroup>
@@ -45,12 +45,12 @@ const MedicalHistoryPage = observer(() => {
                     <AdminActionsGroup>
                         <SearchInput
                             className="w-full max-w-md"
-                            placeholder={t('master.filters.search', { defaultValue: 'Search by display name...' })}
+                            placeholder={t('master.filters.search')}
                             onTextChanged={(text) => store.changeSearchQuery(text)}
                         />
                         <MedicalHistoryUnifiedFilter />
                         <CreateButton
-                            text={t('master.actions.add', { defaultValue: 'Add History Item' })}
+                            text={t('master.actions.add')}
                             onClick={() => store.openUpsertDrawer()}
                         />
                     </AdminActionsGroup>
@@ -69,9 +69,9 @@ const MedicalHistoryPage = observer(() => {
                         >
                             <DrawerContent className="h-full">
                                 <DrawerHeader className="border-b border-slate-100 shrink-0">
-                                    <DrawerTitle>{store.upsertItemId ? t('master.actions.edit', { defaultValue: 'Edit History Item' }) : t('master.actions.add', { defaultValue: 'Add History Item' })}</DrawerTitle>
+                                    <DrawerTitle>{store.upsertItemId ? t('master.actions.edit') : t('master.actions.add')}</DrawerTitle>
                                     <DrawerDescription>
-                                        {t('master.upsert_description', { defaultValue: 'Configure the display and input settings for this medical history item.' })}
+                                        {t('master.upsert_description')}
                                     </DrawerDescription>
                                 </DrawerHeader>
                                 <MedicalHistoryUpsertView />
@@ -88,13 +88,13 @@ const MedicalHistoryPage = observer(() => {
                         >
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                    <AlertDialogTitle>{t('master.delete_title', { defaultValue: 'Are you sure?' })}</AlertDialogTitle>
+                                    <AlertDialogTitle>{t('master.delete_title')}</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                        {t('master.delete_description', { defaultValue: 'This action cannot be undone. This will permanently delete the medical history item.' })}
+                                        {t('master.delete_description')}
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel disabled={store.isDeleteInProgress}>{t('actions.cancel', { defaultValue: 'Cancel' })}</AlertDialogCancel>
+                                    <AlertDialogCancel disabled={store.isDeleteInProgress}>{t('actions.cancel')}</AlertDialogCancel>
                                     <AlertDialogAction
                                         className="bg-red-600 hover:bg-red-700 focus:ring-red-600 border-none"
                                         disabled={store.isDeleteInProgress}
@@ -105,7 +105,7 @@ const MedicalHistoryPage = observer(() => {
                                             }
                                         }}
                                     >
-                                        {store.isDeleteInProgress ? t('actions.deleting', { defaultValue: 'Deleting...' }) : t('master.actions.delete', { defaultValue: 'Delete Item' })}
+                                        {store.isDeleteInProgress ? t('actions.deleting') : t('master.actions.delete')}
                                     </AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>

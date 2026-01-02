@@ -1,57 +1,69 @@
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { upsertMedicalHistoryMaster, queryMedicalHistoryMaster } from "@/domain/admin/medical-history-master/services";
-import { MedicalHistoryCategory, MedicalHistoryInputType } from "@/domain/admin/medical-history-master/models";
-import { MedicalHistoryMasterSchema} from "@/domain/admin/medical-history-master/schema";
+import { MedicalHistoryCategory, MedicalHistoryInputType, type MedicalHistoryMasterItem } from "@/domain/admin/medical-history-master/models";
+import { MedicalHistoryMasterSchema } from "@/domain/validation/medhis-master-validation";
 import { toast } from "@/ui/components/toast";
 import { InputValue } from "@/ui/utils/input-value";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { ZodError } from "zod";
 
 export class MedicalHistoryUpsertStore {
     id?: string;
     category = new InputValue<MedicalHistoryCategory>("" as any);
     displayName = new InputValue<string>("");
     inputType = new InputValue<MedicalHistoryInputType>("" as any);
-    options = new InputValue<string>("");
+    // optionsList stores the tags/items locally
+    optionsList: string[] = [];
     displayDefault = new InputValue<boolean>(false);
     displayOrder = new InputValue<number | string>(1);
     active = new InputValue<boolean>(true);
     
     isSaving: boolean = false;
     isLoading: boolean = false;
+    existingItems: MedicalHistoryMasterItem[] = [];
 
     constructor(id: string | null = null) {
         this.id = id || undefined;
         makeObservable(this, {
+            optionsList: observable,
             isSaving: observable,
             isLoading: observable,
+            existingItems: observable.shallow,
+            addOption: action,
+            removeOption: action,
             save: action,
+            isDuplicate: computed,
         });
 
-        if (id) {
-            this.loadItem(id);
-        }
+        this.loadAllAndCurrent(id);
     }
 
-    async loadItem(id: string) {
+    async loadAllAndCurrent(id: string | null) {
         try {
             runInAction(() => { this.isLoading = true; });
             const res = (await queryMedicalHistoryMaster({ page: 1, pageSize: 1000 })).getOrThrow();
-            const item = res.items.find(i => i.id === id);
-            if (item) {
-                runInAction(() => {
-                    this.category.set(item.category);
-                    this.displayName.set(item.displayName);
-                    this.inputType.set(item.inputType);
-                    this.options.set(item.options);
-                    this.displayDefault.set(item.displayDefault);
-                    this.displayOrder.set(item.displayOrder);
-                    this.active.set(item.active);
-                });
+            runInAction(() => {
+                this.existingItems = res.items;
+            });
+
+            if (id) {
+                const item = res.items.find(i => i.id === id);
+                if (item) {
+                    runInAction(() => {
+                        this.category.set(item.category);
+                        this.displayName.set(item.displayName);
+                        this.inputType.set(item.inputType);
+                        this.optionsList = item.options ? item.options.split(",").map(s => s.trim()).filter(Boolean) : [];
+                        this.displayDefault.set(item.displayDefault);
+                        this.displayOrder.set(item.displayOrder);
+                        this.active.set(item.active);
+                    });
+                }
             }
         } catch (error) {
-            logger.error("Failed to load item for edit", error);
-            toast.error("Failed to load item details");
+            logger.error("Failed to load items", error);
+            toast.error("Failed to load medical history settings");
         } finally {
             runInAction(() => {
                 this.isLoading = false;
@@ -59,28 +71,58 @@ export class MedicalHistoryUpsertStore {
         }
     }
 
+    addOption(option: string) {
+        const trimmed = option.trim();
+        if (trimmed && !this.optionsList.includes(trimmed)) {
+            this.optionsList.push(trimmed);
+        }
+    }
+
+    removeOption(index: number) {
+        this.optionsList.splice(index, 1);
+    }
+
+    get isDuplicate(): boolean {
+        if (!this.category.value || !this.displayName.value) return false;
+        return this.existingItems.some(item => 
+            item.id !== this.id && 
+            item.category === this.category.value && 
+            item.displayName.toLowerCase() === this.displayName.value.toLowerCase().trim()
+        );
+    }
+
     async save() {
+        if (this.isDuplicate) {
+            toast.error("An item with this display name already exists in this category");
+            return false;
+        }
+
         try {
             const dataToValidate = {
                 id: this.id,
                 category: this.category.value,
                 displayName: this.displayName.value,
                 inputType: this.inputType.value,
-                options: this.options.value,
+                options: this.optionsList.join(","),
                 displayDefault: this.displayDefault.value,
                 displayOrder: this.displayOrder.value === "" ? 0 : Number(this.displayOrder.value),
                 active: this.active.value,
             };
+            
             const validatedData = MedicalHistoryMasterSchema.parse(dataToValidate);
             
             runInAction(() => {
                 this.isSaving = true;
             });
-            await upsertMedicalHistoryMaster(validatedData).then(res => res.getOrThrow());
+            await upsertMedicalHistoryMaster(validatedData as any).then(res => res.getOrThrow());
             toast.success(this.id ? "Item updated successfully" : "Item added successfully");
             return true;
         } catch (error) {
-            if (error instanceof Error) {
+            if (error instanceof ZodError) {
+                error.issues.forEach(issue => {
+                    toast.error(issue.message);
+                });
+            } else if (error instanceof Error) {
                 logger.error("Validation or Save error", error);
                 toast.error(error.message);
             } else {

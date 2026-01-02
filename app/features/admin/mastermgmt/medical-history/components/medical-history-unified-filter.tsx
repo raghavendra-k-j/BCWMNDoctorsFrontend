@@ -71,7 +71,7 @@ export function MedicalHistoryUnifiedFilter() {
                             if (store.selectedStatuses.length) labels.push(`${store.selectedStatuses.length} status`);
                             return (
                                 <span className="font-medium">
-                                    {labels.length ? labels.join(" · ") : t('master.filters.label', { defaultValue: 'Filters' })}
+                                    {labels.length ? labels.join(" · ") : t('master.filters.label')}
                                 </span>
                             );
                         }}
@@ -82,7 +82,7 @@ export function MedicalHistoryUnifiedFilter() {
             <PopoverContent className="w-80 p-0 overflow-hidden shadow-xl " align="end">
                 <div className="p-4 space-y-6 max-h-[400px] overflow-y-auto">
                     <div>
-                        <h4 className="font-medium text-sm mb-1">{t('master.table.category', { defaultValue: 'Category' })}</h4>
+                        <h4 className="font-medium text-sm mb-1">{t('master.table.category')}</h4>
                         <div className="space-y-2">
                             {Object.values(MedicalHistoryCategory).map((cat) => (
                                 <label key={cat} className="flex items-center gap-2 cursor-pointer ">
@@ -97,21 +97,21 @@ export function MedicalHistoryUnifiedFilter() {
                     </div>
 
                     <div>
-                        <h4 className="font-medium text-sm mb-1">{t('master.table.status', { defaultValue: 'Status' })}</h4>
+                        <h4 className="font-medium text-sm mb-1">{t('master.table.status')}</h4>
                         <div className="space-y-2">
                             <label className="flex items-center gap-2 cursor-pointer">
                                 <Checkbox
                                     checked={statuses.includes('Active')}
                                     onCheckedChange={() => toggleStatus('Active')}
                                 />
-                                <span className="text-sm">{t('master.filters.active', { defaultValue: 'Active' })}</span>
+                                <span className="text-sm">{t('master.filters.active')}</span>
                             </label>
                             <label className="flex items-center gap-2 cursor-pointer ">
                                 <Checkbox
                                     checked={statuses.includes('Inactive')}
                                     onCheckedChange={() => toggleStatus('Inactive')}
                                 />
-                                <span className="text-sm">{t('master.filters.inactive', { defaultValue: 'Inactive' })}</span>
+                                <span className="text-sm">{t('master.filters.inactive')}</span>
                             </label>
                         </div>
                     </div>
@@ -119,10 +119,10 @@ export function MedicalHistoryUnifiedFilter() {
 
                 <div className="flex justify-between border-t border-slate-100 p-3 bg-slate-50/50">
                     <Button variant="ghost" size="sm" onClick={clearAll} className="text-slate-500 hover:text-slate-900 font-medium">
-                        {t('master.filters.clear', { defaultValue: 'Clear All' })}
+                        {t('master.filters.clear')}
                     </Button>
                     <Button size="sm" onClick={apply} className="font-medium px-4">
-                        {t('master.filters.apply', { defaultValue: 'Apply' })}
+                        {t('master.filters.apply')}
                     </Button>
                 </div>
             </PopoverContent>

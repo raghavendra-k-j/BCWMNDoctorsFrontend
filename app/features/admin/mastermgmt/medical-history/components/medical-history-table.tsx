@@ -21,13 +21,13 @@ export const MedicalHistoryTable = observer(() => {
         // ... (columns remain the same)
         {
             id: 'category',
-            headerRenderFn: () => t('master.table.category', { defaultValue: 'Category' }),
+            headerRenderFn: () => t('master.table.category'),
             cellRenderFn: (item) => <span className="font-medium text-slate-600">{item.category}</span>,
             width: { kind: 'flex', weight: 1.5 }
         },
         {
             id: 'displayName',
-            headerRenderFn: () => t('master.table.display_name', { defaultValue: 'Display Name' }),
+            headerRenderFn: () => t('master.table.display_name'),
             cellRenderFn: (item) => <span className="font-medium text-slate-800">{item.displayName}</span>,
             width: { kind: 'flex', weight: 2 }
         },
@@ -43,13 +43,13 @@ export const MedicalHistoryTable = observer(() => {
         // },
         {
             id: 'options',
-            headerRenderFn: () => t('master.table.options', { defaultValue: 'Options' }),
+            headerRenderFn: () => t('master.table.options'),
             cellRenderFn: (item) => <span className="truncate block max-w-[150px] text-slate-500" title={item.options}>{item.options || "-"}</span>,
             width: { kind: 'flex', weight: 1.5 }
         },
         {
             id: 'displayDefault',
-            headerRenderFn: () => t('master.table.default', { defaultValue: 'Default' }),
+            headerRenderFn: () => t('master.table.default'),
             cellRenderFn: (item) => (
                 <div className="flex justify-center w-full">
                     {item.displayDefault ? (
@@ -64,14 +64,14 @@ export const MedicalHistoryTable = observer(() => {
         },
         {
             id: 'displayOrder',
-            headerRenderFn: () => t('master.table.order', { defaultValue: 'Order' }),
+            headerRenderFn: () => t('master.table.order'),
             cellRenderFn: (item) => <span className="font-medium text-slate-700">{item.displayOrder}</span>,
             width: { kind: 'fixed', value: 80 },
             align: 'center'
         },
         {
             id: 'status',
-            headerRenderFn: () => t('master.table.status', { defaultValue: 'Status' }),
+            headerRenderFn: () => t('master.table.status'),
             cellRenderFn: (item) => (
                 <ActiveStatusBadge isActive={item.active} />
             ),
@@ -80,14 +80,14 @@ export const MedicalHistoryTable = observer(() => {
         },
         {
             id: 'actions',
-            headerRenderFn: () => t('master.table.actions', { defaultValue: 'Actions' }),
+            headerRenderFn: () => t('master.table.actions'),
             cellRenderFn: (item) => (
                 <div className="flex justify-end pr-2">
                     <ActionCell
                         actions={[
                             {
                                 id: 'edit',
-                                label: t('master.actions.edit', { defaultValue: 'Edit' }),
+                                label: t('master.actions.edit'),
                                 icon: Edit,
                                 onClick: (e) => {
                                     e.stopPropagation();
@@ -116,7 +116,7 @@ export const MedicalHistoryTable = observer(() => {
                 getData={() => store.items}
                 errorRenderFn={(error) => (
                     <DataTableError
-                        message={t('errors.load', { defaultValue: 'Failed to load data' })}
+                        message={t('errors.load')}
                         description={error.message}
                         retryOptions={{
                             onRetry: () => store.loadList()
@@ -126,13 +126,13 @@ export const MedicalHistoryTable = observer(() => {
                 emptyRenderFn={() => (
                     <DataTableEmpty
                         icon={<SearchX className="size-12 text-slate-300" />}
-                        messsage={t('master.no_items', { defaultValue: 'No items found' })}
-                        description={t('master.no_items_description', { defaultValue: 'Try adjusting your filters or search query.' })}
+                        messsage={t('master.no_items')}
+                        description={t('master.no_items_description')}
                     />
                 )}
                 loadingRenderFn={() => (
                     <div className="flex justify-center items-center h-48 text-slate-500 font-medium font-inter animate-pulse">
-                        {t('status.loading', { defaultValue: 'Loading history items...' })}
+                        {t('status.loading')}
                     </div>
                 )}
             />

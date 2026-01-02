@@ -272,33 +272,48 @@ const SAMPLE_DATA: MedicalHistoryMasterItem[] = [
     }
 ];
 
-let items: MedicalHistoryMasterItem[] = [...SAMPLE_DATA];
+const STORAGE_KEY = 'gyancl_medhis_master_v2';
+
+function getItems(): MedicalHistoryMasterItem[] {
+    if (typeof window === 'undefined') return SAMPLE_DATA;
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_DATA));
+        return SAMPLE_DATA;
+    }
+    try {
+        return JSON.parse(saved);
+    } catch {
+        return SAMPLE_DATA;
+    }
+}
+
+function saveItems(items: MedicalHistoryMasterItem[]) {
+    if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+}
 
 export async function queryMedicalHistoryMaster(req: QueryMedicalHistoryMasterReq): Promise<ResEither<AppError, QueryMedicalHistoryMasterRes>> {
     try {
-        let filtered = items.filter(item => {
+        const allItems = getItems();
+        let filtered = allItems.filter(item => {
             const matchesSearch = !req.searchQuery || item.displayName.toLowerCase().includes(req.searchQuery.toLowerCase());
             const matchesCategory = !req.categories || req.categories.length === 0 || req.categories.includes(item.category);
             const matchesStatus = !req.statuses || req.statuses.length === 0 || (item.active ? req.statuses.includes('Active') : req.statuses.includes('Inactive'));
             return matchesSearch && matchesCategory && matchesStatus;
         });
 
-        // Sort by category first, then by display order
         filtered.sort((a, b) => {
-            if (a.category !== b.category) {
-                return a.category.localeCompare(b.category);
-            }
+            if (a.category !== b.category) return a.category.localeCompare(b.category);
             return a.displayOrder - b.displayOrder;
         });
 
-        const totalCount = items.length;
-        const filteredCount = filtered.length;
         const pagedItems = filtered.slice((req.page - 1) * req.pageSize, req.page * req.pageSize);
-
         return ResEither.data({
             items: pagedItems,
-            totalCount,
-            filteredCount
+            totalCount: allItems.length,
+            filteredCount: filtered.length
         });
     } catch (error) {
         return ResEither.error(AppError.fromAny(error));
@@ -307,30 +322,38 @@ export async function queryMedicalHistoryMaster(req: QueryMedicalHistoryMasterRe
 
 export async function upsertMedicalHistoryMaster(item: Partial<MedicalHistoryMasterItem>): Promise<ResEither<AppError, MedicalHistoryMasterItem>> {
     try {
+        const allItems = getItems();
+        let result: MedicalHistoryMasterItem;
+
         if (item.id) {
-            const index = items.findIndex(i => i.id === item.id);
+            const index = allItems.findIndex(i => i.id === item.id);
             if (index !== -1) {
-                items[index] = { ...items[index], ...item, updatedAt: new Date().toISOString(), updatedBy: 'Admin' } as MedicalHistoryMasterItem;
-                return ResEither.data(items[index]);
+                allItems[index] = { ...allItems[index], ...item, updatedAt: new Date().toISOString(), updatedBy: 'Admin' } as MedicalHistoryMasterItem;
+                result = allItems[index];
+            } else {
+                throw new Error("Item not found");
             }
+        } else {
+            result = {
+                id: (Math.max(0, ...allItems.map(i => parseInt(i.id))) + 1).toString(),
+                category: item.category!,
+                displayName: item.displayName!,
+                inputType: item.inputType!,
+                options: item.options || "",
+                displayDefault: item.displayDefault || false,
+                displayOrder: item.displayOrder || 1,
+                active: item.active !== undefined ? item.active : true,
+                createdAt: new Date().toISOString(),
+                createdBy: 'Admin',
+                updatedAt: new Date().toISOString(),
+                updatedBy: 'Admin',
+                ...item
+            } as MedicalHistoryMasterItem;
+            allItems.push(result);
         }
-        const newItem: MedicalHistoryMasterItem = {
-            id: (items.length + 1).toString(),
-            category: item.category!,
-            displayName: item.displayName!,
-            inputType: item.inputType!,
-            options: item.options || "",
-            displayDefault: item.displayDefault || false,
-            displayOrder: item.displayOrder || 1,
-            active: item.active !== undefined ? item.active : true,
-            createdAt: new Date().toISOString(),
-            createdBy: 'Admin',
-            updatedAt: new Date().toISOString(),
-            updatedBy: 'Admin',
-            ...item
-        } as MedicalHistoryMasterItem;
-        items.push(newItem);
-        return ResEither.data(newItem);
+        
+        saveItems(allItems);
+        return ResEither.data(result);
     } catch (error) {
         return ResEither.error(AppError.fromAny(error));
     }
@@ -338,7 +361,8 @@ export async function upsertMedicalHistoryMaster(item: Partial<MedicalHistoryMas
 
 export async function deleteMedicalHistoryMaster(id: string): Promise<ResEither<AppError, void>> {
     try {
-        items = items.filter(i => i.id !== id);
+        const remaining = getItems().filter(i => i.id !== id);
+        saveItems(remaining);
         return ResEither.data(undefined);
     } catch (error) {
         return ResEither.error(AppError.fromAny(error));
