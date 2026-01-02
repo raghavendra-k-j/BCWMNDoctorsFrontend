@@ -12,6 +12,7 @@ import { medicalHistoryNamespace, commonNamespace } from '@/i18n/namespaces';
 import type { MedicalHistoryMasterItem } from '@/domain/admin/medical-history-master/models';
 import { SearchX } from 'lucide-react';
 import { ActiveStatusBadge } from '@/features/shared/components/badges/active-status-badge';
+import { InlineEditableOrder } from './inline-editable-order';
 
 export const MedicalHistoryTable = observer(() => {
     const store = useMedicalHistoryStore();
@@ -65,8 +66,15 @@ export const MedicalHistoryTable = observer(() => {
         {
             id: 'displayOrder',
             headerRenderFn: () => t('master.table.order'),
-            cellRenderFn: (item) => <span className="font-medium text-slate-700">{item.displayOrder}</span>,
-            width: { kind: 'fixed', value: 80 },
+            cellRenderFn: (item) => (
+                <InlineEditableOrder
+                    value={item.displayOrder}
+                    itemId={item.id}
+                    category={item.category}
+                    onSave={(itemId, newOrder, category) => store.updateItemDisplayOrder(itemId, newOrder, category)}
+                />
+            ),
+            width: { kind: 'fixed', value: 100 },
             align: 'center'
         },
         {

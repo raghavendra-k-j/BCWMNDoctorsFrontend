@@ -1,4 +1,4 @@
-import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { upsertMedicalHistoryMaster, queryMedicalHistoryMaster } from "@/domain/admin/medical-history-master/services";
@@ -34,6 +34,7 @@ export class MedicalHistoryUpsertStore {
             removeOption: action,
             save: action,
             isDuplicate: computed,
+            nextAvailableOrder: computed,
         });
 
         this.loadAllAndCurrent(id);
@@ -89,6 +90,16 @@ export class MedicalHistoryUpsertStore {
             item.category === this.category.value && 
             item.displayName.toLowerCase() === this.displayName.value.toLowerCase().trim()
         );
+    }
+
+    get nextAvailableOrder(): number {
+        if (!this.category.value) return 1;
+        
+        const categoryItems = this.existingItems.filter(i => i.category === this.category.value);
+        if (categoryItems.length === 0) return 1;
+        
+        const maxOrder = Math.max(...categoryItems.map(i => i.displayOrder));
+        return maxOrder + 1;
     }
 
     async save() {

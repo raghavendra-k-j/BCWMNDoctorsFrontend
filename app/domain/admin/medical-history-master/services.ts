@@ -3,7 +3,8 @@ import { ResEither } from "@/core/utils/res-either";
 import { MedicalHistoryCategory, MedicalHistoryInputType, type MedicalHistoryMasterItem, type QueryMedicalHistoryMasterReq, type QueryMedicalHistoryMasterRes } from "./models";
 
 // Sample Data
-const SAMPLE_DATA: MedicalHistoryMasterItem[] = [
+// Initial Sample Data
+const INITIAL_DATA: MedicalHistoryMasterItem[] = [
     {
         id: "1",
         category: "Past Medical History",
@@ -49,9 +50,9 @@ const SAMPLE_DATA: MedicalHistoryMasterItem[] = [
     {
         id: "4",
         category: "Past Medical History",
-        displayName: "Thyroid",
+        displayName: "Thyroid Disorders",
         inputType: "Single select",
-        options: "No, Hypo, Hyper, Others",
+        options: "No, Hypothyroid, Hyperthyroid",
         displayDefault: true,
         displayOrder: 4,
         active: true,
@@ -62,12 +63,12 @@ const SAMPLE_DATA: MedicalHistoryMasterItem[] = [
     },
     {
         id: "5",
-        category: "Past Medical History",
-        displayName: "Cardiac Problems",
-        inputType: "Single select",
-        options: "No, CHD, RHD, PPCM, Others",
+        category: "Family History",
+        displayName: "Family History of Cancer",
+        inputType: "Multi select",
+        options: "None, Breast, Colon, Ovarian, Prostate, Others",
         displayDefault: true,
-        displayOrder: 5,
+        displayOrder: 1,
         active: true,
         createdAt: new Date().toISOString(),
         createdBy: "Admin",
@@ -76,48 +77,6 @@ const SAMPLE_DATA: MedicalHistoryMasterItem[] = [
     },
     {
         id: "6",
-        category: "Surgical History",
-        displayName: "Appendectomy",
-        inputType: "Single select",
-        options: "No, Yes",
-        displayDefault: false,
-        displayOrder: 1,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "7",
-        category: "Personal History",
-        displayName: "Smoking",
-        inputType: "Single select",
-        options: "No, Current, Former",
-        displayDefault: true,
-        displayOrder: 1,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "8",
-        category: "Family History",
-        displayName: "Family History of Cancer",
-        inputType: "Multi select",
-        options: "None, Breast, Colon, Ovarian, Others",
-        displayDefault: true,
-        displayOrder: 1,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "9",
         category: "Family History",
         displayName: "Family History of Heart Disease",
         inputType: "Single select",
@@ -131,7 +90,7 @@ const SAMPLE_DATA: MedicalHistoryMasterItem[] = [
         updatedBy: "Admin"
     },
     {
-        id: "10",
+        id: "7",
         category: "Drug Allergy History",
         displayName: "Penicillin Allergy",
         inputType: "Single select",
@@ -145,9 +104,9 @@ const SAMPLE_DATA: MedicalHistoryMasterItem[] = [
         updatedBy: "Admin"
     },
     {
-        id: "11",
+        id: "8",
         category: "Drug Allergy History",
-        displayName: "Sulfa Drug Allergy",
+        displayName: "Sulfa Allergy",
         inputType: "Single select",
         options: "No, Yes, Unknown",
         displayDefault: true,
@@ -159,27 +118,13 @@ const SAMPLE_DATA: MedicalHistoryMasterItem[] = [
         updatedBy: "Admin"
     },
     {
-        id: "12",
-        category: "Past Medical History",
-        displayName: "Epilepsy",
-        inputType: "Single select",
-        options: "No, Well Controlled, Partially, Uncontrolled",
-        displayDefault: false,
-        displayOrder: 6,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "13",
+        id: "9",
         category: "Surgical History",
-        displayName: "Cholecystectomy",
+        displayName: "Appendectomy",
         inputType: "Single select",
         options: "No, Yes",
         displayDefault: false,
-        displayOrder: 2,
+        displayOrder: 1,
         active: true,
         createdAt: new Date().toISOString(),
         createdBy: "Admin",
@@ -187,84 +132,14 @@ const SAMPLE_DATA: MedicalHistoryMasterItem[] = [
         updatedBy: "Admin"
     },
     {
-        id: "14",
+        id: "10",
         category: "Personal History",
-        displayName: "Alcohol Consumption",
+        displayName: "Smoking",
         inputType: "Single select",
-        options: "None, Occasional, Moderate, Heavy",
+        options: "Non-smoker, Smoker, Ex-smoker",
         displayDefault: true,
-        displayOrder: 2,
+        displayOrder: 1,
         active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "15",
-        category: "Personal History",
-        displayName: "Exercise Habits",
-        inputType: "Single select",
-        options: "Sedentary, Light, Moderate, Vigorous",
-        displayDefault: true,
-        displayOrder: 3,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "16",
-        category: "Surgical History",
-        displayName: "C-Section",
-        inputType: "Single select",
-        options: "No, 1, 2, 3+",
-        displayDefault: false,
-        displayOrder: 3,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "17",
-        category: "Drug Allergy History",
-        displayName: "Other Drug Allergies",
-        inputType: "Free text",
-        options: "",
-        displayDefault: false,
-        displayOrder: 3,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "18",
-        category: "Past Medical History",
-        displayName: "Other Medical History",
-        inputType: "Free text",
-        options: "",
-        displayDefault: false,
-        displayOrder: 100,
-        active: false,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "19",
-        category: "Personal History",
-        displayName: "Obsolete Record",
-        inputType: "Single select",
-        options: "No, Yes",
-        displayDefault: false,
-        displayOrder: 10,
-        active: false,
         createdAt: new Date().toISOString(),
         createdBy: "Admin",
         updatedAt: new Date().toISOString(),
@@ -272,19 +147,20 @@ const SAMPLE_DATA: MedicalHistoryMasterItem[] = [
     }
 ];
 
-const STORAGE_KEY = 'gyancl_medhis_master_v2';
+const STORAGE_KEY = 'gyancl_medhis_master_v3';
 
 function getItems(): MedicalHistoryMasterItem[] {
-    if (typeof window === 'undefined') return SAMPLE_DATA;
+    if (typeof window === 'undefined') return INITIAL_DATA;
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_DATA));
-        return SAMPLE_DATA;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
+        return INITIAL_DATA;
     }
     try {
         return JSON.parse(saved);
-    } catch {
-        return SAMPLE_DATA;
+    } catch (error) {
+        console.error('Error parsing medical history master', error);
+        return INITIAL_DATA;
     }
 }
 
@@ -359,12 +235,78 @@ export async function upsertMedicalHistoryMaster(item: Partial<MedicalHistoryMas
     }
 }
 
-export async function deleteMedicalHistoryMaster(id: string): Promise<ResEither<AppError, void>> {
+export async function updateDisplayOrder(
+    itemId: string,
+    newOrder: number,
+    category: string
+): Promise<ResEither<AppError, boolean>> {
     try {
-        const remaining = getItems().filter(i => i.id !== id);
-        saveItems(remaining);
-        return ResEither.data(undefined);
+        const allItems = getItems();
+        const targetItem = allItems.find(i => i.id === itemId);
+        
+        if (!targetItem) {
+            throw new Error("Item not found");
+        }
+
+        // Validate that the category matches
+        if (targetItem.category !== category) {
+            throw new Error(`Category mismatch: item belongs to ${targetItem.category}, not ${category}`);
+        }
+
+        const oldOrder = targetItem.displayOrder;
+        
+        // If order hasn't changed, no need to do anything
+        if (oldOrder === newOrder) {
+            return ResEither.data(true);
+        }
+
+        // Get all items in the same category
+        const categoryItems = allItems.filter(i => i.category === category && i.id !== itemId);
+
+        // Auto-shift logic: shift items between old and new positions
+        categoryItems.forEach(item => {
+            if (newOrder < oldOrder) {
+                // Moving up: shift items down that are >= newOrder and < oldOrder
+                if (item.displayOrder >= newOrder && item.displayOrder < oldOrder) {
+                    item.displayOrder += 1;
+                    item.updatedAt = new Date().toISOString();
+                    item.updatedBy = 'Admin';
+                }
+            } else {
+                // Moving down: shift items up that are > oldOrder and <= newOrder
+                if (item.displayOrder > oldOrder && item.displayOrder <= newOrder) {
+                    item.displayOrder -= 1;
+                    item.updatedAt = new Date().toISOString();
+                    item.updatedBy = 'Admin';
+                }
+            }
+        });
+
+        // Update target item
+        targetItem.displayOrder = newOrder;
+        targetItem.updatedAt = new Date().toISOString();
+        targetItem.updatedBy = 'Admin';
+
+        saveItems(allItems);
+        return ResEither.data(true);
     } catch (error) {
         return ResEither.error(AppError.fromAny(error));
     }
 }
+
+export async function deleteMedicalHistoryMaster(id: string): Promise<ResEither<AppError, boolean>> {
+    try {
+        const remaining = getItems().filter(i => i.id !== id);
+        saveItems(remaining);
+        return ResEither.data(true);
+    } catch (error) {
+        return ResEither.error(AppError.fromAny(error));
+    }
+}
+
+// Temporary function to reset data for testing
+export async function resetMedicalHistoryData(): Promise<void> {
+    saveItems(INITIAL_DATA);
+    window.location.reload();
+}
+

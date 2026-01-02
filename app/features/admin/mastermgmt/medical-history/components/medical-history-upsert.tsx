@@ -194,12 +194,17 @@ export const MedicalHistoryUpsertView = observer(() => {
                         )}
                     </Observer>
 
-                    <TextField
-                        label={t('master.table.order')}
-                        type="number"
-                        required
-                        field={upsertStore.displayOrder}
-                    />
+                    <Observer>
+                        {() => (
+                            <TextField
+                                label={t('master.table.order')}
+                                type="number"
+                                required
+                                field={upsertStore.displayOrder}
+                                placeholder={!upsertStore.id && upsertStore.category.value ? `Suggested: ${upsertStore.nextAvailableOrder}` : undefined}
+                            />
+                        )}
+                    </Observer>
 
                     {upsertStore.id && (
                         <Observer>
