@@ -79,6 +79,7 @@ export class DoctorProfileStore {
             _staffDetails: observable.ref,
         });
         this.initFields();
+        this.initFields();
     }
 
     //#region Lifecycle
@@ -102,7 +103,52 @@ export class DoctorProfileStore {
     }
 
     unmount() {
-        // Cleanup if needed
+    }
+    //#endregion
+
+    //#region Data Loading
+    async loadInitData() {
+        try {
+            runInAction(() => {
+                this.initDataState = DataState.loading();
+            });
+
+            const staffId = this.accountSetupStore.actor.userId;
+            const result = await getStaffDetailsById(staffId);
+            const staffDetails = result.getOrThrow();
+
+            runInAction(() => {
+                this._staffDetails = staffDetails;
+                this.populateFormFields(staffDetails);
+                this.initDataState = DataState.data(undefined);
+            });
+        } catch (error) {
+            logger.error("Failed to load staff details", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.initDataState = DataState.error(appError);
+            });
+        }
+    }
+
+    private populateFormFields(staffDetails: StaffDetails) {
+        const doctorDetails = staffDetails.doctorDetails;
+        if (!doctorDetails) {
+            return;
+        }
+
+        if (doctorDetails.qualification) {
+            this.qualification.set(doctorDetails.qualification);
+        }
+        if (doctorDetails.speciality) {
+            this.speciality.set(doctorDetails.speciality);
+        }
+        if (doctorDetails.registrationNo) {
+            this.registrationNo.set(doctorDetails.registrationNo);
+        }
+        if (doctorDetails.careerStartDate) {
+            this.careerStartDate.set(new Date(doctorDetails.careerStartDate));
+        }
     }
     //#endregion
 
@@ -232,7 +278,9 @@ export class DoctorProfileStore {
             toast.error(appErr.message, { description: appErr.description });
         }
     }
+    //#endregion
 
+    //#region Signature Upload
     async handleDigitalSignatureSelect(file: File | null) {
         const isRemoving = file === null;
         try {
@@ -307,6 +355,8 @@ export class DoctorProfileStore {
             runInAction(() => this.submitState = DataState.data(undefined));
             successToast(this.t("messages.profileUpdated", { ns: authNamespace }));
             await this.accountSetupStore.loadInitData();
+        }
+        catch (error) {
         }
         catch (error) {
             logger.error("Error submitting doctor profile:", error);

@@ -8,7 +8,7 @@ import { isPasswordChangeRequired } from "@/domain/common/models/password-change
 import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { AccountSetupStep } from "./models";
 import { shouldRequestDoctorProfileSetup, shouldRequestEmailVerification } from "./utils";
@@ -45,13 +45,16 @@ export class AccountSetupStore {
             initDataState: observable.ref,
             redirectPath: observable,
             _accountSetupPolicy: observable.ref,
+            _accountSetupPolicy: observable.ref,
             _accountSetupStatus: observable.ref,
-            _currentStep: observable.ref,
             setRedirectPath: action,
+            totalSteps: computed,
+            completedSteps: computed,
+            currentStep: computed,
         });
     }
 
-    //#region Lifecycle
+    // #region Lifecycle
     mount() {
         if (this.initDataState.isInit) {
             this.loadInitData();
@@ -61,9 +64,9 @@ export class AccountSetupStore {
     unmount() {
 
     }
-    //#endregion
+    // #endregion
 
-    //#region Common Getters
+    // #region Getters
     get accountSetupStatus() {
         return this._accountSetupStatus!;
     }
@@ -119,8 +122,7 @@ export class AccountSetupStore {
                 this.sessionStore.updateSession({ currentUser });
                 this.initDataState = DataState.data(undefined);
             });
-        }
-        catch (error) {
+        } catch (error) {
             logger.error("Failed to load init data", error);
             const appError = toAppError(error);
             runInAction(() => {
@@ -148,11 +150,11 @@ export class AccountSetupStore {
         }
         return AccountSetupStep.SETUP_COMPLETED;
     }
-    //#endregion
+    // #endregion
 
-    //#region Navigation
+    // #region Navigation
     navigateToRedirectPath() {
         this.navigate(this.redirectPath, { replace: true });
     }
-    //#endregion
+    // #endregion
 }

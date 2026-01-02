@@ -13,7 +13,9 @@
         "next": "Next",
         "previous": "Previous",
         "remove": "Remove",
-        "chooseFile": "Choose File"
+        "chooseFile": "Choose File",
+        "saveAndContinue": "Save & Continue",
+        "saving": "Saving..."
     },
     "pagination": {
         "btnFirst": "First",
@@ -66,6 +68,12 @@
     },
     "units": {
         "year_one": "{{count}} year",
-        "year_other": "{{count}} years"
+        "year_other": "{{count}} years",
+        "month_one": "{{count}} month",
+        "month_other": "{{count}} months"
+    },
+    "footer": {
+        "copyright": "© {{year}} {{brandName}}. All rights reserved.",
+        "developed": "Designed & Developed by"
     }
 }

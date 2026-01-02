@@ -12,6 +12,13 @@ export const ConsentAcceptanceJsonSchema = z.object({
 export type ConsentAcceptanceJson = z.infer<typeof ConsentAcceptanceJsonSchema>;
 
 /**
+ * Schema that parses and transforms JSON into a ConsentAcceptance class instance.
+ */
+export const ConsentAcceptanceSchema = ConsentAcceptanceJsonSchema.transform(
+    (data) => new ConsentAcceptance(data)
+);
+
+/**
  * Represents the consent acceptance status for a document.
  * Tracks both the current document version and the version the user has accepted.
  */

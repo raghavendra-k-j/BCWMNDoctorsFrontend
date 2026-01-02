@@ -12,6 +12,7 @@ import { AuthFormContainer, AuthFormHeader, AuthMainContainer, AuthPageError, Au
 import { useAccountSetupStore } from "../context";
 import { DigitalSignatureUpload, RegistrationCertificateUpload } from "./document-upload";
 import { DoctorProfileContext, DoctorProfileStore, useDoctorProfileStore } from "./store";
+import { FieldLabel, FieldReqMark } from "@/ui/components/field";
 
 
 //#region Doctor Profile Step View
@@ -38,8 +39,8 @@ export function DoctorProfileStepView() {
                     {/* Hero Section */}
                     <AuthFormHeader
                         icon={Stethoscope}
-                        title={t("doctorProfile.title")}
-                        subtitle={t("doctorProfile.description")}
+                        title={t("doctorProfile.title", { ns: authNamespace })}
+                        subtitle={t("doctorProfile.description", { ns: authNamespace })}
                     />
                     {/* Main Form */}
                     <Observer>
@@ -80,7 +81,6 @@ function DoctorProfileForm() {
         e.preventDefault();
         await store.submitForm();
     };
-
     return (
         <form onSubmit={handleFormSubmit} className="space-y-6">
             {/* Qualification & Speciality */}
