@@ -68,7 +68,7 @@ const MedicalHistoryPage = observer(() => {
                             direction="right"
                         >
                             <DrawerContent className="h-full">
-                                <DrawerHeader className="border-b shrink-0">
+                                <DrawerHeader className="border-b border-slate-100 shrink-0">
                                     <DrawerTitle>{store.upsertItemId ? t('master.actions.edit', { defaultValue: 'Edit History Item' }) : t('master.actions.add', { defaultValue: 'Add History Item' })}</DrawerTitle>
                                     <DrawerDescription>
                                         {t('master.upsert_description', { defaultValue: 'Configure the display and input settings for this medical history item.' })}

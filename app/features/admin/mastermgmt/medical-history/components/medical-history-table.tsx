@@ -31,16 +31,16 @@ export const MedicalHistoryTable = observer(() => {
             cellRenderFn: (item) => <span className="font-medium text-slate-800">{item.displayName}</span>,
             width: { kind: 'flex', weight: 2 }
         },
-        {
-            id: 'inputType',
-            headerRenderFn: () => t('master.table.input_type', { defaultValue: 'Input Type' }),
-            cellRenderFn: (item) => (
-                <span className="text-slate-600 text-sm">
-                    {item.inputType}
-                </span>
-            ),
-            width: { kind: 'flex', weight: 1 }
-        },
+        // {
+        //     id: 'inputType',
+        //     headerRenderFn: () => t('master.table.input_type', { defaultValue: 'Input Type' }),
+        //     cellRenderFn: (item) => (
+        //         <span className="text-slate-600 text-sm">
+        //             {item.inputType}
+        //         </span>
+        //     ),
+        //     width: { kind: 'flex', weight: 1 }
+        // },
         {
             id: 'options',
             headerRenderFn: () => t('master.table.options', { defaultValue: 'Options' }),
