@@ -90,6 +90,7 @@ export function FacilityTableView() {
             retryOptions={{ onRetry: () => store.loadFacilities() }}
           />
         )}
+        onRowClick={(item) => store.navigateToDetails(item.facilityId)}
       />
 
       <Observer>
