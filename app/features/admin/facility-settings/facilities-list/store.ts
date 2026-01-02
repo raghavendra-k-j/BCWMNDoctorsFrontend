@@ -59,8 +59,15 @@ export class FacilityListPageStore {
     });
 
     runInAction(() => {
-      this.facilityListState = DataState.data(res.items);
-      this.totalItems = res.total;
+      if (res.isError()) {
+        this.facilityListState = DataState.error(res.getError());
+        this.totalItems = 0;
+        return;
+      }
+
+      const data = res.getData();
+      this.facilityListState = DataState.data(data.items);
+      this.totalItems = data.total;
     });
   }
 

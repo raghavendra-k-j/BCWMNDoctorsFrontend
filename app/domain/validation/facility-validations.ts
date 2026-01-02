@@ -51,7 +51,7 @@ export function validateFacilityType({
     label = "Facility Type",
     required = true,
     requiredError = '{label} is required',
-    invalidValueError = '{label} must be either Clinic or Hospital'
+    //invalidValueError = '{label} must be either Clinic or Hospital'
 }: {
     value: string | undefined;
     label?: string;
@@ -62,9 +62,7 @@ export function validateFacilityType({
     if (required && !value) return formatTemplate(requiredError, { label });
     if (!required && !value) return null;
 
-    if (value !== "clinic" && value !== "hospital") {
-        return formatTemplate(invalidValueError, { label });
-    }
+    
 
     return null;
 }

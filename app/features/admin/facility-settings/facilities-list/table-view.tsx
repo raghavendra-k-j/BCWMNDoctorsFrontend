@@ -2,7 +2,7 @@ import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/co
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { Eye } from "lucide-react";
+import { Eye, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useFacilityListStore } from "./store";
@@ -57,6 +57,14 @@ export function FacilityTableView() {
               icon: Eye,
               onClick: () => store.navigateToDetails(),
             },
+          {
+          label: t('delete', { ns: commonNamespace }),
+          icon: Trash2,
+          onClick: () => {
+            /* UI only */
+          },
+          variant: "destructive", // if your ActionCell supports it
+        },
           ]}
         />
       ),
