@@ -56,11 +56,7 @@ function BasicInformationView({ facility }: { facility: FacilityDetails }) {
                         />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <div className="flex flex-col gap-3 mb-6">
-                            <h1 className="text-xl font-semibold text-default truncate">
-                                {facility.name}
-                            </h1>
-                        </div>
+                        
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
                             <FormDataItem
                                 label={t('facilitySettings.fields.name.label', { ns: facilityMgmtNamespace })}

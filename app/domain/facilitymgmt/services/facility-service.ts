@@ -189,3 +189,20 @@ export async function getFacilitiesDummy(
     return ResEither.error(appError);
   }
 }
+
+
+export async function deleteFacility(
+    facilityId: string
+): Promise<ResEither<AppError, void>> {
+    try {
+        await api.client.post(
+            `http://45.194.46.34:20040/dev/api/v2/facilities/${facilityId}/delete`
+        );
+
+        return ResEither.data(undefined);
+    }
+    catch (error) {
+        const apiError = AppError.fromAny(error);
+        return ResEither.error(apiError);
+    }
+}

@@ -3,10 +3,12 @@ import { createContext, useContext } from "react";
 import type { TFunction } from "i18next";
 import type { NavigateFunction } from "react-router";
 import { DataState } from "@/ui/utils/data-state";
-import { getFacilitiesDummy } from "@/domain/facilitymgmt/services/facility-service";
+import { getFacilitiesDummy, deleteFacility } from "@/domain/facilitymgmt/services/facility-service";
 import type { FacilityListItem } from "@/domain/facilitymgmt/models/facility-list-item";
-import { adminFacilitySettings ,facilityView} from "@/features/shared/routes/admin-routes";
-import { fa } from "zod/v4/locales";
+import { adminFacilitySettings, facilityView } from "@/features/shared/routes/admin-routes";
+import { logger } from "@/core/utils/logger";
+import { AppError } from "@/core/error/app-error";
+import { toast } from "@/ui/components/toast";
 
 export class FacilityListPageStore {
   t: TFunction;
@@ -23,6 +25,11 @@ export class FacilityListPageStore {
 
   facilityListState: DataState<FacilityListItem[]> = DataState.init();
 
+  // Delete state
+  isDeleteConfirmationOpen: boolean = false;
+  deletingFacilityId: string | null = null;
+  isDeleteInProgress: boolean = false;
+
   constructor({ t, navigate }: { t: TFunction; navigate: NavigateFunction }) {
     this.t = t;
     this.navigate = navigate;
@@ -37,10 +44,16 @@ export class FacilityListPageStore {
       typeFilter: observable,
       cityFilter: observable,
       facilityListState: observable.ref,
+      // delete
+      isDeleteConfirmationOpen: observable,
+      deletingFacilityId: observable,
+      isDeleteInProgress: observable,
       changePage: action,
       changePageSize: action,
       updateFiltersWithoutLoad: action,
       applyFilters: action,
+      openDeleteConfirmation: action,
+      closeDeleteConfirmation: action,
     });
   }
 
@@ -84,7 +97,12 @@ export class FacilityListPageStore {
   }
 
   // Batch update filters without triggering load
-  updateFiltersWithoutLoad(updates: { searchQuery?: string; statusFilter?: boolean | null; typeFilter?: string | null; cityFilter?: string | null }) {
+  updateFiltersWithoutLoad(updates: { 
+    searchQuery?: string; 
+    statusFilter?: boolean | null; 
+    typeFilter?: string | null; 
+    cityFilter?: string | null 
+  }) {
     if (updates.searchQuery !== undefined) this.searchQuery = updates.searchQuery;
     if (updates.statusFilter !== undefined) this.statusFilter = updates.statusFilter;
     if (updates.typeFilter !== undefined) this.typeFilter = updates.typeFilter;
@@ -98,6 +116,53 @@ export class FacilityListPageStore {
 
   navigateToDetails(facilityId: string) {
     this.navigate(facilityView(facilityId));
+  }
+
+  onClickDelete(facilityId: string) {
+    this.openDeleteConfirmation(facilityId);
+  }
+
+  openDeleteConfirmation(facilityId: string) {
+    this.deletingFacilityId = facilityId;
+    this.isDeleteConfirmationOpen = true;
+  }
+
+  closeDeleteConfirmation() {
+    this.isDeleteConfirmationOpen = false;
+    this.deletingFacilityId = null;
+  }
+
+  async deleteFacility(facilityId: string) {
+    if (!this.deletingFacilityId) {
+      logger.error("Attempted to delete without deletingFacilityId set");
+      return;
+    }
+
+    try {
+      runInAction(() => {
+        this.isDeleteInProgress = true;
+      });
+
+      const res = await deleteFacility(facilityId);
+
+      if (res.isError()) {
+        throw res.getError();
+      }
+
+      toast.success("Facility deleted successfully");
+      this.closeDeleteConfirmation();
+      await this.loadFacilities();
+    } catch (error) {
+      logger.error("Failed to delete facility", error);
+      const appError = AppError.fromAny(error);
+      toast.error(appError.message, {
+        description: appError.description,
+      });
+    } finally {
+      runInAction(() => {
+        this.isDeleteInProgress = false;
+      });
+    }
   }
 }
 

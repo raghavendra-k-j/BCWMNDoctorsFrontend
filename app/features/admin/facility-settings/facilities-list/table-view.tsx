@@ -2,12 +2,13 @@ import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/co
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { Eye, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useFacilityListStore } from "./store";
 import type { FacilityListItem } from "@/domain/facilitymgmt/models/facility-list-item";
-import { commonNamespace, facilityMgmtNamespace ,patientManagementNamespace} from "@/i18n/namespaces";
+import { commonNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 
 export function FacilityTableView() {
   const store = useFacilityListStore();
@@ -57,20 +58,18 @@ export function FacilityTableView() {
               icon: Eye,
               onClick: () => store.navigateToDetails(f.facilityId),
             },
-          {
-          label: t('delete', { ns: commonNamespace }),
-          icon: Trash2,
-          onClick: () => {
-            /* UI only */
-          },
-          variant: "destructive", // if your ActionCell supports it
-        },
+            {
+              label: t('delete', { ns: commonNamespace }),
+              icon: Trash2,
+              onClick: () => store.onClickDelete(f.facilityId),
+              variant: "destructive",
+            },
           ]}
         />
       ),
       width: { kind: "flex", min: 120 },
     },
-  ], []);
+  ], [store, t]);
 
   return (
     <>
@@ -105,6 +104,26 @@ export function FacilityTableView() {
             />
           ) : null
         }
+      </Observer>
+
+      {/* Delete Confirmation Dialog */}
+      <Observer>
+        {() => {
+          if (!store.isDeleteConfirmationOpen || !store.deletingFacilityId) {
+            return null;
+          }
+          return (
+            <DeleteConfirmationDialog
+              open={store.isDeleteConfirmationOpen}
+              onOpenChange={(open) => {
+                if (!open) store.closeDeleteConfirmation();
+              }}
+              title="Confirm Deletion"
+              description="Are you sure you want to delete this facility? This action cannot be undone."
+              onConfirm={() => store.deleteFacility(store.deletingFacilityId!)}
+            />
+          );
+        }}
       </Observer>
     </>
   );
