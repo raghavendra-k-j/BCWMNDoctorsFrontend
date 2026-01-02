@@ -4,7 +4,7 @@
  */
 
 import { useSessionStore } from "@/features/session/context";
-import { getAdminHomePath } from "@/features/shared/utils/auth-nav-util";
+import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
@@ -183,8 +183,9 @@ export function AdminUserProfile() {
     const user = sessionStore.currentUser;
 
     const handleLogout = () => {
+        const homeRoute = getUserHomeRoute(user.userType);
         sessionStore.logout();
-        navigate(getAdminHomePath());
+        navigate(homeRoute);
     };
 
     const roleName = sessionStore.adminUser.sessionRole.name;
@@ -199,13 +200,14 @@ export function AdminUserProfile() {
             }
             side="bottom"
             align="end"
-            contentClassName="p-0 rounded-none border-0 shadow-lg"
+            contentClassName="p-0 rounded-none shadow-lg"
+            contentStyle={{ border: 'none' }}
         >
             <ProfilePopoverContent
                 user={user}
                 roleName={roleName}
                 onLogout={handleLogout}
-                logoutLabel={t('profile.actions.logout')}
+                logoutLabel={t('actions.logout')}
             />
         </ActionPopover>
     );

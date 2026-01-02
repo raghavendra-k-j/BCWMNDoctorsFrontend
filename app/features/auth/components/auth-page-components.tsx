@@ -413,8 +413,9 @@ export function AuthLegalFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="mt-8 text-center shrink-0 space-y-2">
-      <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
+    <div className="mt-8 text-center shrink-0 space-y-3">
+      {/* Legal Links */}
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
         <a
           href={facilityConfig.legalLinks.termsOfService}
           target="_blank"
@@ -442,8 +443,30 @@ export function AuthLegalFooter() {
           {t("legal.refund")}
         </a>
       </div>
-      <p className="text-xs text-muted">
-        {t("footer.copyright", { year: currentYear, brandName: facilityConfig.brandName })}
+
+      {/* Copyright with linked brand name */}
+      <p className="text-sm text-muted">
+        © {currentYear}{" "}
+        <Link
+          to={siteHomeRoute}
+          className="font-semibold text-secondary hover:text-primary transition-colors"
+        >
+          {facilityConfig.brandName}
+        </Link>
+        . All rights reserved.
+      </p>
+
+      {/* Developer Branding */}
+      <p className="text-sm text-muted">
+        {t("footer.developed")}{" "}
+        <a
+          href={facilityConfig.developerBrandingURL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-secondary hover:text-primary transition-colors"
+        >
+          {facilityConfig.developerBrandingName}
+        </a>
       </p>
     </div>
   );

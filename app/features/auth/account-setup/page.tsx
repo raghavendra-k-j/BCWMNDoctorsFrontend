@@ -46,9 +46,9 @@ export default function AccountSetupPage() {
     // Get the default redirect based on user type
     const redirectPath = getRedirectPath(searchParams, getUserHomeRoute(currentUser.userType));
 
-    // Check if reset-account-setup is requested via query parameter
+    // Check if reset is requested via query parameter
     // Used for testing account reset flow by calling the reset API
-    const shouldResetAccountSetup = searchParams.get('reset-account-setup') === 'true';
+    const shouldResetAccountSetup = searchParams.get('reset') === 'true';
 
     // Store Creation
     const store = useMemo(() => new AccountSetupStore({
@@ -58,7 +58,7 @@ export default function AccountSetupPage() {
         shouldResetAccountSetup: shouldResetAccountSetup,
         onResetComplete: () => {
             const newParams = new URLSearchParams(searchParams);
-            newParams.delete('reset-account-setup');
+            newParams.delete('reset');
             setSearchParams(newParams, { replace: true });
         },
     }), []);
@@ -76,7 +76,7 @@ export default function AccountSetupPage() {
 
     return (
         <AccountSetupContext.Provider value={store}>
-            <AuthPage contentClassName="flex flex-col">
+            <AuthPage contentClassName="flex flex-col" disableNavigation>
                 <Observer>
                     {() => {
                         const initDataState = store.initDataState;

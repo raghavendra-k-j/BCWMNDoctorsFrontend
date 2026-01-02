@@ -21,8 +21,10 @@ interface BaseProps {
 /**
  * Top navigation bar containing the brand logo and user profile.
  * Used across all authentication pages for consistent navigation.
+ * 
+ * @param disableNavigation - When true, hides navigation actions in user profile dropdown
  */
-export function AuthHeader({ className }: { className?: string }) {
+export function AuthHeader({ className, disableNavigation = false }: { className?: string; disableNavigation?: boolean }) {
   return (
     <header
       className={cn(
@@ -35,7 +37,7 @@ export function AuthHeader({ className }: { className?: string }) {
       <Link to={siteHomeRoute} className="flex items-center">
         <BrandLogoImage className="h-9 lg:h-10 w-auto" />
       </Link>
-      <SiteUserProfile />
+      <SiteUserProfile disableNavigation={disableNavigation} />
     </header>
   );
 }
@@ -44,16 +46,18 @@ export function AuthHeader({ className }: { className?: string }) {
 //#region Page Layout
 interface AuthPageProps extends BaseProps {
   contentClassName?: string;
+  /** When true, disables navigation actions in the user profile dropdown */
+  disableNavigation?: boolean;
 }
 
 /**
  * Main layout wrapper for authentication pages.
  * Handles the background, header placement, and scrollable content area.
  */
-export function AuthPage({ children, className, contentClassName }: AuthPageProps) {
+export function AuthPage({ children, className, contentClassName, disableNavigation = false }: AuthPageProps) {
   return (
     <div className={cn("flex flex-col h-full min-h-screen bg-neutral-50 relative overflow-hidden", className)}>
-      <AuthHeader className="relative z-20" />
+      <AuthHeader className="relative z-20" disableNavigation={disableNavigation} />
       <main
         className={cn("flex-1 overflow-y-auto relative z-10", contentClassName)}
         style={{ scrollbarGutter: "stable" }}

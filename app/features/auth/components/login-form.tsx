@@ -2,21 +2,33 @@ import { Button } from "@/ui/components/button/button";
 import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
 import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { FieldState } from "@/ui/forms/field-state";
-import { DataState } from "@/ui/utils/data-state";
+import type { FieldState } from "@/ui/forms/field-state";
 import { ArrowRight } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 
+//#region Types
+/**
+ * Interface defining the required store shape for the LoginForm component.
+ * Both StaffLoginStore and PatientLoginStore implement this interface.
+ */
 export interface LoginStoreLike {
+    // Form Fields
     identifierField: FieldState<string>;
     passwordField: FieldState<string>;
+
+    // UI State
     rememberMe: boolean;
+    isLoggingIn: boolean;
+
+    // Actions
     setRememberMe(value: boolean): void;
     goToForgotPassword(): void;
     login(): Promise<void>;
-    loginState: DataState<void>;
 }
+//#endregion
 
+
+//#region Props
 interface LoginFormProps {
     store: LoginStoreLike;
     identifierLabel: string;
@@ -27,7 +39,14 @@ interface LoginFormProps {
     loginLabel: string;
     loginInProgressLabel: string;
 }
+//#endregion
 
+
+//#region Login Form
+/**
+ * Reusable login form component for staff and patient authentication.
+ * Renders identifier input, password input, remember me checkbox, and submit button.
+ */
 export function LoginForm({
     store,
     identifierLabel,
@@ -38,13 +57,14 @@ export function LoginForm({
     loginLabel,
     loginInProgressLabel
 }: LoginFormProps) {
-    const onSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         await store.login();
     };
 
     return (
-        <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+            {/* Identifier Field */}
             <div className="relative">
                 <TextFormField
                     id="input-identifier"
@@ -54,15 +74,17 @@ export function LoginForm({
                     required
                 />
             </div>
-            
+
+            {/* Password Field */}
             <PasswordFormField
                 id="input-password"
-                label="Password" 
+                label="Password"
                 placeholder="Enter your password"
                 field={store.passwordField}
                 required
             />
 
+            {/* Remember Me & Forgot Password */}
             <div className="flex items-center justify-between flex-wrap gap-2 mt-2">
                 <Observer>
                     {() => (
@@ -86,21 +108,23 @@ export function LoginForm({
                 </Button>
             </div>
 
+            {/* Submit Button */}
             <Observer>
                 {() => (
                     <Button
                         type="submit"
                         size="lg"
-                        disabled={store.loginState.isLoading}
+                        loading={store.isLoggingIn}
                         className="w-full mt-2"
                     >
-                        {store.loginState.isLoading
+                        {store.isLoggingIn
                             ? loginInProgressLabel
                             : loginLabel}
-                        <ArrowRight className="size-4 ml-1" />
+                        {!store.isLoggingIn && <ArrowRight className="size-4 ml-1" />}
                     </Button>
                 )}
             </Observer>
         </form>
     );
 }
+//#endregion

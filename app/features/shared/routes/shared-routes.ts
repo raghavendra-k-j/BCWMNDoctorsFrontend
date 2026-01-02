@@ -6,12 +6,20 @@ import { patientHomePageRoute } from "./patient-routes";
 export const meetingRoute = "/meeting/:meetingLink";
 
 
-// Get the homepage route based on the user type
+//#region Route Helpers
+/**
+ * Get the homepage route based on user type.
+ * @param userType - The user type (UserType.STAFF or UserType.PATIENT)
+ */
 export function getUserHomeRoute(userType: UserType) {
     return userType.isStaff ? adminHomeRoute : patientHomePageRoute;
 }
 
-// Get the login page route based on the user type
+/**
+ * Get the login page route based on user type.
+ * @param userType - The user type (UserType.STAFF or UserType.PATIENT)
+ */
 export function getLoginPageRoute(userType: UserType) {
     return userType.isStaff ? adminLoginRoute : patientLoginRoute;
 }
+//#endregion

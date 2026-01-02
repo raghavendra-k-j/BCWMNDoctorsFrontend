@@ -1,79 +1,213 @@
+import { formatPhoneSafe } from "@/core/utils/phone-fmt";
 import type { CurrentUser } from "@/domain/common/models/current-user";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
+import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
+import { baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
-import { LogOut } from "lucide-react";
+import { cn } from "@/ui/utils/cn";
+import { LayoutDashboard, LogOut, User, type LucideIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
+//#region Props
 type ProfilePopoverContentProps = {
     user: CurrentUser;
     roleName?: string;
     onLogout: () => void;
-    actionButton?: React.ReactNode;
+    disableActions?: boolean;
 };
+//#endregion
 
+
+//#region Detail Row
 /**
- * Shared profile popover content used in both site and app user profiles
+ * Compact detail row for displaying user information.
+ * Uses left alignment for better readability.
+ * Uses project text tokens: text-tertiary for labels, text-default for values.
+ */
+function DetailRow({ 
+    label, 
+    value, 
+    className,
+    hasDivider = false
+}: { 
+    label: string; 
+    value: string; 
+    className?: string;
+    hasDivider?: boolean;
+}) {
+    return (
+        <div className={cn(
+            "flex flex-col px-4 py-2 hover:bg-neutral-50/50 transition-colors",
+            hasDivider && "border-b border-neutral-100",
+            className
+        )}>
+            <span className="text-[10px] uppercase tracking-wider text-tertiary font-medium mb-0.5">{label}</span>
+            <span className="text-sm text-default font-bold truncate">{value}</span>
+        </div>
+    );
+}
+//#endregion
+
+
+//#region Menu Item
+/**
+ * Compact menu item button for actions like Dashboard, Profile, Logout.
+ */
+function MenuItem({ 
+    icon: Icon, 
+    label, 
+    onClick,
+    variant = "default",
+}: { 
+    icon: LucideIcon; 
+    label: string; 
+    onClick?: () => void;
+    variant?: "default" | "danger";
+}) {
+    return (
+        <button
+            onClick={onClick}
+            className={cn(
+                "flex items-center w-full gap-2 px-4 py-2.5 text-sm transition-colors cursor-pointer",
+                variant === "danger" 
+                    ? "text-destructive hover:bg-red-50" 
+                    : "text-default hover:bg-neutral-50"
+            )}
+        >
+            <Icon className="size-4" />
+            <span>{label}</span>
+        </button>
+    );
+}
+//#endregion
+
+
+//#region Navigation Menu Item
+/**
+ * Menu item that navigates to a route using Link component.
+ */
+function NavigationMenuItem({ 
+    icon: Icon, 
+    label, 
+    to,
+}: { 
+    icon: LucideIcon; 
+    label: string; 
+    to: string;
+}) {
+    return (
+        <Link
+            to={to}
+            className="flex items-center w-full gap-2 px-4 py-2.5 text-sm text-default hover:bg-neutral-50 transition-colors cursor-pointer"
+        >
+            <Icon className="size-4" />
+            <span>{label}</span>
+        </Link>
+    );
+}
+//#endregion
+
+
+//#region Profile Popover Content
+/**
+ * Shared profile popover content used in site user profiles.
+ * Compact design with user info, details, and action menu.
+ * 
+ * @param disableActions - When true, hides navigation action buttons (useful during account setup)
  */
 export function ProfilePopoverContent({
     user,
     roleName,
     onLogout,
-    actionButton,
+    disableActions = false,
 }: ProfilePopoverContentProps) {
+    const { t } = useTranslation(baseNamespace);
+    
+    // Determine labels based on user type
+    const userRoleLabel = user.isStaff 
+        ? (roleName || t('labels.staff'))
+        : t('labels.patient');
+
+    const idLabel = user.isStaff
+        ? t('labels.staffId')
+        : t('labels.patientId');
+
+    // Determine home route based on user type
+    const homeRoute = getUserHomeRoute(user.userType);
+    
     return (
-        <div className="min-w-[260px]">
-            {/* Avatar and Info Section */}
-            <div className="flex flex-col items-center py-4 px-4">
+        <div className="min-w-[280px] bg-surface">
+            {/* Header - Avatar, Name, Role */}
+            <div className="flex flex-col items-center py-5 px-4 border-b border-neutral-100 bg-neutral-50/30">
                 <Avatar
                     id={user.idString}
                     name={user.fullName}
                     imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
-                    sizeClass="w-16 h-16"
-                    textSizeClass="text-xl"
-                    className="ring-2 ring-primary-100"
+                    sizeClass="w-14 h-14"
+                    textSizeClass="text-lg"
+                    className="ring-2 ring-white shadow-sm"
                 />
                 
                 {/* Name */}
-                <h3 className="mt-3 text-base font-semibold text-default text-center">
+                <h3 className="mt-2 text-sm font-semibold text-default text-center leading-tight">
                     {user.fullName}
                 </h3>
                 
-                {/* Email */}
-                <p className="text-sm text-muted truncate max-w-full">
-                    {user.identifier}
-                </p>
+                {/* Role Badge - Primary background */}
+                <span className="mt-2 inline-flex items-center bg-primary-600 text-on-primary px-2.5 py-0.5 rounded text-xs font-medium shadow-sm">
+                    {userRoleLabel}
+                </span>
+            </div>
+
+            {/* User Details Section - Stacked with Dividers */}
+            <div className="border-b border-neutral-100">
+                {/* User ID (Staff/Patient ID) with hash */}
+                <DetailRow 
+                    label={idLabel} 
+                    value={formatHashedId(user.idString)} 
+                    hasDivider
+                />
                 
-                {/* Role Badge for Staff */}
-                {user.isStaff && roleName && (
-                    <span className="mt-2 inline-flex items-center bg-primary-100 text-primary-700 px-2.5 py-0.5 rounded-full text-xs font-medium">
-                        {roleName}
-                    </span>
+                {/* Email */}
+                {user.email && (
+                    <DetailRow 
+                        label={t('labels.email')} 
+                        value={user.email} 
+                        hasDivider={!!user.phone} // Add divider only if phone exists
+                    />
                 )}
                 
-                {/* Patient Badge */}
-                {user.isPatient && (
-                    <span className="mt-2 inline-flex items-center bg-teal-100 text-teal-700 px-2.5 py-0.5 rounded-full text-xs font-medium">
-                        Patient
-                    </span>
+                {/* Phone */}
+                {user.phone && (
+                    <DetailRow 
+                        label={t('labels.phone')} 
+                        value={formatPhoneSafe(user.phone) || user.phone} 
+                    />
                 )}
             </div>
 
-            {/* Action Button (optional) */}
-            {actionButton && (
-                <div className="px-3 pb-2">
-                    {actionButton}
-                </div>
-            )}
-
-            {/* Logout Section */}
-            <div className="px-3 py-2 border-t border-neutral-100">
-                <button
+            {/* Menu Actions */}
+            <div className="py-1">
+                {/* Dashboard/Profile Action (can be disabled) */}
+                {!disableActions && (
+                    <NavigationMenuItem 
+                        icon={user.isStaff ? LayoutDashboard : User}
+                        label={user.isStaff ? t('profile.actions.dashboard') : t('profile.actions.myProfile')}
+                        to={homeRoute}
+                    />
+                )}
+                
+                {/* Logout */}
+                <MenuItem 
+                    icon={LogOut}
+                    label={t('actions.logout')}
                     onClick={onLogout}
-                    className="flex items-center justify-center gap-2 w-full px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                >
-                    <LogOut size={16} />
-                    Logout
-                </button>
+                    variant="danger"
+                />
             </div>
         </div>
     );
 }
+//#endregion

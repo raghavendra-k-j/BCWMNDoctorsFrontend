@@ -7,6 +7,7 @@ import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Check, Stethoscope } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { motion } from "motion/react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AuthFormCard, AuthFormHeader, AuthPageError, AuthPageLoader } from "../../components/auth-page-container";
@@ -82,7 +83,19 @@ function DoctorProfileForm() {
     return (
         <AuthFormCard>
             <AuthFormHeader
-                icon={<Stethoscope className="size-6 text-primary-600" />}
+                icon={
+                    <motion.div
+                        initial={{ scale: 0, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{
+                            type: "spring",
+                            stiffness: 260,
+                            damping: 20
+                        }}
+                    >
+                        <Stethoscope className="size-6 text-primary-600" />
+                    </motion.div>
+                }
                 title={t("doctorProfile.title", { ns: authNamespace })}
                 description={t("doctorProfile.description", { ns: authNamespace })}
             />

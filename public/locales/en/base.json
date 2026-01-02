@@ -16,7 +16,9 @@
         "chooseFile": "Choose File",
         "saveAndContinue": "Save & Continue",
         "saving": "Saving...",
-        "skipForNow": "Skip For Now"
+        "skipForNow": "Skip For Now",
+        "login": "Login",
+        "logout": "Log Out"
     },
     "pagination": {
         "btnFirst": "First",
@@ -64,8 +66,17 @@
             "menu": "User profile menu"
         },
         "actions": {
-            "logout": "Logout"
+            "dashboard": "Dashboard",
+            "myProfile": "My Profile"
         }
+    },
+    "labels": {
+        "staff": "Staff",
+        "patient": "Patient",
+        "staffId": "Staff ID",
+        "patientId": "Patient ID",
+        "email": "Email Address",
+        "phone": "Phone Number"
     },
     "units": {
         "year_one": "{{count}} year",

@@ -6,6 +6,7 @@ import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
 import { PasswordFormField, PasswordRequirementsChecklist } from "@/ui/components/password-field";
 import { ArrowRight, ExternalLink, KeyRound } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { motion } from "motion/react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AuthFormCard, AuthFormHeader } from "../../components/auth-page-container";
@@ -47,7 +48,19 @@ export function ChangePasswordStepView() {
         <ChangePasswordContext.Provider value={store}>
             <AuthFormCard>
                 <AuthFormHeader
-                    icon={<KeyRound className="size-6 text-primary-600" />}
+                    icon={
+                        <motion.div
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{
+                                type: "spring",
+                                stiffness: 260,
+                                damping: 20
+                            }}
+                        >
+                            <KeyRound className="size-6 text-primary-600" />
+                        </motion.div>
+                    }
                     title={t(`${translationKey}.title`)}
                     description={t(`${translationKey}.description`)}
                 />

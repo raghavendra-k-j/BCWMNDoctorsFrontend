@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Mail, ShieldCheck } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { motion } from "motion/react";
 import { AuthFormCard, AuthFormHeader } from "../../components/auth-page-container";
 import { useAccountSetupStore } from "../context";
 import { EmailVerificationContext, EmailVerificationStore, useEmailVerificationStore } from "./store";
@@ -66,7 +67,19 @@ function EmailEntryPage() {
     return (
         <AuthFormCard>
             <AuthFormHeader
-                icon={<Mail className="size-6 text-primary-600" />}
+                icon={
+                    <motion.div
+                        initial={{ scale: 0, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{
+                            type: "spring",
+                            stiffness: 260,
+                            damping: 20
+                        }}
+                    >
+                        <Mail className="size-6 text-primary-600" />
+                    </motion.div>
+                }
                 title={t("emailVerification.title", { ns: authNamespace })}
                 description={t("emailVerification.description", { ns: authNamespace })}
             />
@@ -131,7 +144,19 @@ function OtpVerificationPage() {
     return (
         <AuthFormCard>
             <AuthFormHeader
-                icon={<ShieldCheck className="size-6 text-primary-600" />}
+                icon={
+                    <motion.div
+                        initial={{ scale: 0, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{
+                            type: "spring",
+                            stiffness: 260,
+                            damping: 20
+                        }}
+                    >
+                        <ShieldCheck className="size-6 text-primary-600" />
+                    </motion.div>
+                }
                 title={t("emailVerification.otpTitle", { ns: authNamespace })}
                 description={t("emailVerification.otpDescription", { ns: authNamespace })}
             />
@@ -139,7 +164,12 @@ function OtpVerificationPage() {
             {/* Email Display Banner */}
             <Observer>
                 {() => (
-                    <div className="mb-6 p-3 bg-primary-50 rounded-lg border border-primary-100">
+                    <motion.div
+                        className="mb-6 p-3 bg-primary-50 rounded-lg border border-primary-100"
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                    >
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <Mail className="size-4 text-primary-600" />
@@ -158,7 +188,7 @@ function OtpVerificationPage() {
                                 {t("emailVerification.actions.changeEmail", { ns: authNamespace })}
                             </Button>
                         </div>
-                    </div>
+                    </motion.div>
                 )}
             </Observer>
 

@@ -98,7 +98,10 @@ export class AccountSetupStore {
                     throw resetRes.error;
                 }
                 this.onResetComplete?.();
-                return;
+                // Reset the flag internally so we don't reset again if called
+                this.shouldResetAccountSetup = false;
+                
+                // IMPORTANT: Do NOT return here. Continue to load fresh data.
             }
 
             // Fetch account setup status and refresh session user in parallel

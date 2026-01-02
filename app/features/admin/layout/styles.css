@@ -117,6 +117,7 @@
   --profile-popover-menu-padding-container: 3px;
   --profile-popover-menu-icon-size: 16px;
   --profile-popover-menu-hover-bg: rgba(255, 255, 255, 0.1);
+  --profile-popover-border: transparent;
   
   /* ==========================================
      TEXT COLORS
