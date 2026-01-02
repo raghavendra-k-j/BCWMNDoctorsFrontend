@@ -16,7 +16,7 @@ export const ApiAppointmentSchema = z.object({
         z.undefined().transform(() => 'unknown')
     ]).optional().transform(val => val || 'unknown'),
     status: z.string(),
-    paymentStatus: z.string(),
+    paymentStatus: z.string().nullable().optional(),
     apptUid: z.string().nullable().optional(),
 });
 
@@ -33,7 +33,7 @@ export interface CalendarAppointment {
     doctorName: string;
     doctorId: string;
     status: string;
-    paymentStatus: string;
+    paymentStatus?: string|null;
     uid: string;
 }
 
