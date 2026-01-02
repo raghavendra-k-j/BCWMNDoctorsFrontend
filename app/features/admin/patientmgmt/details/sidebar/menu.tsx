@@ -9,9 +9,10 @@ import {
     adminPatientDetailsCurrentPregnancyRoute, 
     adminPatientDetailsObstetricHistoryRoute,
     adminPatientDetailsMedicalHistoryRoute,
-    adminPatientDetailsConsultationFormRoute 
+    adminPatientDetailsConsultationFormRoute,
+    adminPatientDetailsGynecologyRecordsRoute 
 } from "@/features/shared/routes/admin-routes";
-import { User, Baby, Stethoscope, FileHeart, CalendarDays, ChevronRight, type LucideIcon } from "lucide-react";
+import { User, Baby, Stethoscope, FileHeart, CalendarDays, ClipboardList, ChevronRight, type LucideIcon } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { usePatientDetailsStore } from "../context";
 import { patientDetailsTabRoute } from "../utils";
@@ -33,31 +34,37 @@ const menuItems: MenuItemConfig[] = [
         label: "Profile Details",
         icon: User,
         route: adminPatientDetailsProfileRoute,
-        iconColor: "#6366f1" // Indigo
+        iconColor: "var(--ps-menu-icon-profile)"
     },
     {
         label: "Current Pregnancy",
         icon: Baby,
         route: adminPatientDetailsCurrentPregnancyRoute,
-        iconColor: "#f43f5e" // Rose
+        iconColor: "var(--ps-menu-icon-pregnancy)"
     },
     {
         label: "Obstetric History",
         icon: FileHeart,
         route: adminPatientDetailsObstetricHistoryRoute,
-        iconColor: "#ec4899" // Pink
+        iconColor: "var(--ps-menu-icon-obstetric)"
     },
     {
         label: "Medical History",
         icon: Stethoscope,
         route: adminPatientDetailsMedicalHistoryRoute,
-        iconColor: "#14b8a6" // Teal
+        iconColor: "var(--ps-menu-icon-medical)"
     },
     {
         label: "Visits",
         icon: CalendarDays,
         route: adminPatientDetailsConsultationFormRoute,
-        iconColor: "#3b82f6" // Blue
+        iconColor: "var(--ps-menu-icon-visits)"
+    },
+    {
+        label: "Gynecology Records",
+        icon: ClipboardList,
+        route: adminPatientDetailsGynecologyRecordsRoute,
+        iconColor: "var(--ps-menu-icon-gynac)"
     }
 ];
 
@@ -71,6 +78,16 @@ export function PatientMenu() {
     
     return (
         <div className="ps-menu">
+            <div 
+                className="ps-section-title"
+                style={{
+                    paddingLeft: 'var(--ps-menu-item-padding-x)',
+                    paddingRight: 'var(--ps-menu-item-padding-x)',
+                    marginTop: '8px'
+                }}
+            >
+                Menu
+            </div>
             <nav className="ps-menu__nav">
                 {menuItems.map((item, index) => (
                     <MenuItem 
@@ -118,7 +135,7 @@ function MenuItem({
             <div 
                 className="ps-menu-item__icon"
                 style={{
-                    color: isActive ? '#ffffff' : iconColor
+                    color: isActive ? 'var(--ps-menu-active-text)' : iconColor
                 }}
             >
                 <Icon />

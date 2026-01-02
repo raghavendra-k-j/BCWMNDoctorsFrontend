@@ -5,6 +5,7 @@
 
 import { InAppMeetingLayout } from "@/features/meeting/in-app";
 import { useSessionStore } from "@/features/session/context";
+import { GlobalTranscriberProvider } from "@/features/transcribe";
 import { useRef } from "react";
 import { Outlet, useNavigate } from "react-router";
 import { AdminAppBar } from "./appbar";
@@ -38,10 +39,12 @@ export default function AdminLayoutView() {
     const store = storeRef.current;
 
     return (
-        <InAppMeetingLayout>
-            <AdminLayoutContext.Provider value={store}>
-                <AdminLayoutInner />
-            </AdminLayoutContext.Provider>
-        </InAppMeetingLayout>
+        <GlobalTranscriberProvider>
+            <InAppMeetingLayout>
+                <AdminLayoutContext.Provider value={store}>
+                    <AdminLayoutInner />
+                </AdminLayoutContext.Provider>
+            </InAppMeetingLayout>
+        </GlobalTranscriberProvider>
     );
 }

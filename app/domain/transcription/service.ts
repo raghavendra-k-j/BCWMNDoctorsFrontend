@@ -1,0 +1,94 @@
+import type { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
+import { ResEither } from "@/core/utils/res-either";
+import { api } from "@/infra/api/api";
+import { parseApiError } from "@/infra/api/api-error-utils";
+import { 
+    getTranscriptionPolicyEndpoint, 
+    transcribeEndpoint 
+} from "@/features/shared/endpoints/transcription";
+import { 
+    parseTranscriptionPolicy, 
+    parseTranscriptionResponse, 
+    type TranscriptionPolicy, 
+    type TranscriptionResponse 
+} from "./models";
+
+/**
+ * Maps audio MIME types to file extensions.
+ * Supported formats: wav, mp3, aiff, aac, ogg, flac
+ */
+function getExtensionFromMimeType(mimeType: string): string {
+    const mimeToExt: Record<string, string> = {
+        "audio/wav": "wav",
+        "audio/wave": "wav",
+        "audio/x-wav": "wav",
+        "audio/mp3": "mp3",
+        "audio/mpeg": "mp3",
+        "audio/aiff": "aiff",
+        "audio/x-aiff": "aiff",
+        "audio/aac": "aac",
+        "audio/mp4": "aac",
+        "audio/ogg": "ogg",
+        "audio/flac": "flac",
+        "audio/x-flac": "flac",
+    };
+    
+    return mimeToExt[mimeType] || "wav";
+}
+
+/**
+ * Service for handling transcription-related API calls.
+ */
+export class TranscriptionService {
+    
+    /**
+     * Retrieves the current transcription policy/configuration.
+     */
+    static async getPolicy(): Promise<ResEither<AppError, TranscriptionPolicy>> {
+        try {
+            const response = await api.client.get(getTranscriptionPolicyEndpoint);
+            const data = parseTranscriptionPolicy(response.data);
+            return ResEither.data(data);
+        } catch (error) {
+            logger.error("Failed to get transcription policy:", error);
+            const appError = parseApiError(error);
+            return ResEither.error(appError);
+        }
+    }
+
+    /**
+     * Uploads an audio file for transcription.
+     * 
+     * @param params.audioBlob The audio file/blob to transcribe.
+     * @param params.prompt Prompt or context for the transcription.
+     */
+    static async transcribe(params: {
+        audioBlob: Blob; 
+        prompt: string;
+    }): Promise<ResEither<AppError, TranscriptionResponse>> {
+        try {
+            const formData = new FormData();
+            // Determine file extension from MIME type
+            const extension = getExtensionFromMimeType(params.audioBlob.type);
+            const filename = `recording.${extension}`;
+            
+            // Append audio file. 'audioFile' key matches API spec.
+            formData.append("audioFile", params.audioBlob, filename);
+            formData.append("prompt", params.prompt);
+
+            const response = await api.client.post(transcribeEndpoint, formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            });
+
+            const data = parseTranscriptionResponse(response.data);
+            return ResEither.data(data);
+        } catch (error) {
+            logger.error("Failed to transcribe audio:", error);
+            const appError = parseApiError(error);
+            return ResEither.error(appError);
+        }
+    }
+}

@@ -1,0 +1,55 @@
+{
+    "recording": {
+        "actions": {
+            "start": "Start recording",
+            "pause": "Pause recording",
+            "resume": "Resume recording",
+            "stop": "Stop and transcribe",
+            "discard": "Discard recording"
+        },
+        "status": {
+            "processing": "Processing..."
+        },
+        "timer": {
+            "separator": "/"
+        },
+        "errors": {
+            "microphoneBlocked": {
+                "message": "Microphone access blocked",
+                "description": "Please enable microphone permissions in your browser settings to use voice input."
+            },
+            "microphoneFailed": {
+                "message": "Failed to access microphone",
+                "description": "Could not get access to your microphone. Please check your browser permissions."
+            },
+            "startFailed": {
+                "message": "Failed to start recording",
+                "description": "Could not initialize the audio recorder."
+            },
+            "recordingError": {
+                "message": "Recording error",
+                "description": "An error occurred during recording."
+            },
+            "noAudio": {
+                "message": "No audio recorded",
+                "description": "The recording appears to be empty. Please try again."
+            },
+            "tooShort": {
+                "message": "Recording too short",
+                "description": "Please record for at least {{minSeconds}} seconds."
+            }
+        }
+    },
+    "global": {
+        "selector": {
+            "title": "Select Form",
+            "subtitle": "Choose which form to fill with voice"
+        },
+        "errors": {
+            "noForms": {
+                "message": "No forms available",
+                "description": "There are no forms on this page that support voice input."
+            }
+        }
+    }
+}

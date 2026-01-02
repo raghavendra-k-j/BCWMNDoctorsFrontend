@@ -44,55 +44,31 @@ export function PatientInfo() {
 function ProfileHeader({ patient }: { patient: any }) {
     // Format display ID with hash prefix
     const displayId = patient.hospitalNo ? `#${patient.hospitalNo}` : 'N/A';
+    const bloodGroup = `${patient.bloodGroup?.label || '?'}${patient.bloodRhFactor?.label || ''}`;
     
     return (
-        <div className="flex gap-[var(--ps-info-gap)]">
+        <div className="ps-profile">
             {/* Avatar - Using standard Avatar component */}
             <Avatar
                 id={patient.patientId}
                 name={patient.name}
                 imageUrl={patient.profilePictureUrl ? serverFileUrl(patient.profilePictureUrl) : null}
                 sizeClass="size-[var(--ps-avatar-size)]"
-                textSizeClass="text-base"
+                textSizeClass="text-[length:var(--ps-profile-avatar-text-size)]"
                 className="shrink-0 rounded-none"
             />
 
             {/* Patient Details */}
-            <div className="flex-1 min-w-0">
-                <h2 
-                    className="text-[color:var(--color-gray-900)] uppercase truncate"
-                    style={{
-                        fontSize: 'var(--ps-name-size)',
-                        fontWeight: 'var(--ps-name-weight)'
-                    }}
-                >
+            <div className="ps-profile__details">
+                <h2 className="ps-profile__name">
                     {patient.name}
                 </h2>
                 
-                {/* Hospital Number with # prefix */}
-                <div 
-                    className="mt-1 inline-block px-1.5 py-0.5 bg-[var(--color-primary-50)] text-[color:var(--color-primary-700)] tracking-wide font-mono"
-                    style={{
-                        fontSize: 'var(--ps-hospital-no-size)',
-                        fontWeight: 600
-                    }}
-                >
-                    {displayId}
-                </div>
-                
-                {/* Age & Blood Group - Below ID */}
-                <div 
-                    className="mt-1.5 text-[color:var(--color-gray-700)] border border-[var(--color-gray-200)] px-2 py-1 flex items-center gap-1.5 uppercase bg-[var(--color-gray-50)] w-fit"
-                    style={{
-                        fontSize: 'var(--ps-info-size)',
-                        fontWeight: 600
-                    }}
-                >
-                    <span>{patient.age} Years</span>
-                    <span className="text-[color:var(--color-gray-300)]">|</span>
-                    <span className="text-[color:var(--color-error-600)] font-bold">
-                        {patient.bloodGroup?.label || '?'}{patient.bloodRhFactor?.label || ''}
-                    </span>
+                {/* Inline Meta: Hospital ID, Age, Blood Group */}
+                <div className="ps-profile__meta">
+                    <span className="ps-profile__hospital-no">{displayId}</span>
+                    <span className="ps-profile__meta-item">{patient.age}Y</span>
+                    <span className="ps-profile__blood-group">{bloodGroup}</span>
                 </div>
             </div>
         </div>
@@ -136,7 +112,7 @@ export function ContactInfoSection() {
                         defaultOpen={false}
                         variant="neutral"
                     >
-                        <div className="space-y-2">
+                        <div className="ps-contact-info">
                             {hasPhone && (
                                 <InfoRow icon={Phone}>
                                     {formatPhone(patient.phone)}

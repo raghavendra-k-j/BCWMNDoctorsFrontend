@@ -1,7 +1,7 @@
+import { formatInputDateString } from "@/core/utils/date-input-format";
 import { formatFileSize } from "@/core/utils/file-size-fmt";
-import { MEDICAL_CERT_ALLOWED_FILE_TYPES, MEDICAL_CERT_MAX_SIZE, SIGNATURE_ALLOWED_EXTENSIONS, SIGNATURE_ALLOWED_FILE_TYPES, SIGNATURE_MAX_SIZE } from "@/domain/common/const/staff-const";
 import { ImagePickerWithCropper, ImageUploadContainer, useImagePickerWithCropper } from "@/features/shared/components/picture-upload";
-import { authNamespace, baseNamespace } from "@/i18n/namespaces";
+import { authNamespace, baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Button } from "@/ui/components/button";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
@@ -15,12 +15,13 @@ import { useTranslation } from "react-i18next";
 import { AuthFormContainer, AuthFormHeader, AuthMainContainer } from "../../components/auth-page-components";
 import { useAccountSetupStore } from "../context";
 import { DoctorProfileContext, DoctorProfileStore, useDoctorProfileStore } from "./store";
+import { FieldLabel, FieldReqMark } from "@/ui/components/field";
 
 
 //#region Doctor Profile Step View
 export function DoctorProfileStepView() {
     const accountSetupStore = useAccountSetupStore();
-    const { t } = useTranslation([authNamespace, baseNamespace]);
+    const { t } = useTranslation([authNamespace, staffManagementNamespace, baseNamespace]);
     const store = useMemo(() => new DoctorProfileStore({
         accountSetupStore: accountSetupStore,
         t: t,
@@ -34,13 +35,34 @@ export function DoctorProfileStepView() {
     return (
         <AuthMainContainer>
             <DoctorProfileContext.Provider value={store}>
-                <AuthFormContainer className="max-w-2xl">
+                <AuthFormContainer className="max-w-3xl">
                     <AuthFormHeader
                         icon={Stethoscope}
-                        title={t("doctorProfile.title")}
-                        subtitle={t("doctorProfile.description")}
+                        title={t("doctorProfile.title", { ns: authNamespace })}
+                        subtitle={t("doctorProfile.description", { ns: authNamespace })}
                     />
-                    <DoctorProfileForm />
+                    <Observer>
+                        {() => {
+                            if (store.initDataState.isLoading) {
+                                return (
+                                    <div className="flex justify-center items-center py-12">
+                                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                                    </div>
+                                );
+                            }
+                            if (store.initDataState.isError) {
+                                return (
+                                    <div className="text-center py-12">
+                                        <p className="text-destructive">{store.initDataState.error?.message}</p>
+                                        <Button onClick={() => store.loadInitData()} className="mt-4">
+                                            {t("actions.retry", { ns: baseNamespace })}
+                                        </Button>
+                                    </div>
+                                );
+                            }
+                            return <DoctorProfileForm />;
+                        }}
+                    </Observer>
                 </AuthFormContainer>
             </DoctorProfileContext.Provider>
         </AuthMainContainer>
@@ -52,54 +74,58 @@ export function DoctorProfileStepView() {
 //#region Doctor Profile Form
 function DoctorProfileForm() {
     const store = useDoctorProfileStore();
-    const { t } = useTranslation(authNamespace);
-
+    const t = store.t;
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         await store.submitProfile();
     };
-
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Professional Details */}
             <div className="grid grid-cols-1 gap-4">
-                {/* Qualification & Speciality - side by side on lg */}
+
+                {/* Qualification & Speciality */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <TextFormField
+                        required
                         id="input-qualification"
-                        label={t("doctorProfile.fields.qualification.label")}
-                        placeholder={t("doctorProfile.fields.qualification.placeholder")}
+                        label={t("fields.qualification.label", { ns: staffManagementNamespace })}
+                        placeholder={t("fields.qualification.placeholder", { ns: staffManagementNamespace })}
                         field={store.qualification}
                     />
-
                     <TextFormField
+                        required
                         id="input-speciality"
-                        label={t("doctorProfile.fields.speciality.label")}
-                        placeholder={t("doctorProfile.fields.speciality.placeholder")}
+                        label={t("fields.speciality.label", { ns: staffManagementNamespace })}
+                        placeholder={t("fields.speciality.placeholder", { ns: staffManagementNamespace })}
                         field={store.speciality}
                     />
                 </div>
 
+                {/* Registration Number */}
                 <TextFormField
+                    required
                     id="input-registration-number"
-                    label={t("doctorProfile.fields.registrationNumber.label")}
-                    placeholder={t("doctorProfile.fields.registrationNumber.placeholder")}
+                    label={t("fields.registrationNumber.label", { ns: staffManagementNamespace })}
+                    placeholder={t("fields.registrationNumber.placeholder", { ns: staffManagementNamespace })}
                     field={store.registrationNo}
                 />
 
-                {/* Career Start Date & Experience - side by side */}
+                {/* Career Start Date & Experience */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <DateFormField
+                        required
                         id="input-career-start-date"
-                        label={t("doctorProfile.fields.careerStart.label")}
-                        placeholder={t("doctorProfile.fields.careerStart.placeholder")}
+                        label={t("fields.careerStart.label", { ns: staffManagementNamespace })}
+                        placeholder={t("fields.careerStart.placeholder", { ns: staffManagementNamespace })}
                         field={store.careerStartDate}
+                        max={formatInputDateString(new Date())}
                     />
 
                     <TextFormField
+                        required
                         id="input-experience"
-                        label={t("doctorProfile.fields.experience.label")}
-                        placeholder={t("doctorProfile.fields.experience.placeholder")}
+                        label={t("fields.experience.label", { ns: staffManagementNamespace })}
+                        placeholder={t("fields.experience.placeholder", { ns: staffManagementNamespace })}
                         field={store.yearsOfExperience}
                         disabled
                     />
@@ -115,35 +141,140 @@ function DoctorProfileForm() {
             {/* Submit Button */}
             <Observer>
                 {() => {
-                    const isLoading = store.isSubmitting;
                     return (
                         <Button
                             type="submit"
                             size="lg"
                             className="w-full"
-                            loading={isLoading}
+                            loading={store.isSubmitting}
                         >
-                            {t("doctorProfile.actions.saveAndContinue")}
-                            {!isLoading && <ArrowRight className="size-4" />}
+                            {t("actions.saveAndContinue", { ns: baseNamespace })}
+                            {store.isSubmitting && <ArrowRight className="size-4" />}
                         </Button>
                     );
                 }}
             </Observer>
-
-            {/* Error Message */}
-            <Observer>
-                {() => {
-                    if (store.submitState.isError) {
-                        return (
-                            <p className="text-sm text-destructive text-center">
-                                {store.submitState.error?.message}
-                            </p>
-                        );
-                    }
-                    return null;
-                }}
-            </Observer>
         </form>
+    );
+}
+//#endregion
+
+//#region Document Upload Field (Reusable for Certificate & Signature)
+interface DocumentUploadFieldProps {
+    label: string;
+    required: boolean;
+    fileUrl: string | null | undefined;
+    onFileSelect: (file: File | null) => void;
+    openFileDialog: () => void;
+    getInputProps: () => any;
+    getRootProps?: () => any;
+    isDragActive?: boolean;
+    icon: React.ElementType;
+    maxFileSize: number;
+    supportedFormats: string;
+    errorMessage?: string | null;
+    translations: {
+        placeholder: string;
+        view: string;
+        change: string;
+        delete: string;
+    };
+}
+
+function DocumentUploadField({
+    label,
+    required,
+    fileUrl,
+    onFileSelect,
+    openFileDialog,
+    getInputProps,
+    getRootProps,
+    isDragActive = false,
+    icon: Icon,
+    maxFileSize,
+    supportedFormats,
+    errorMessage,
+    translations,
+}: DocumentUploadFieldProps) {
+    const isImage = !!fileUrl && /\.(jpg|jpeg|png)$/i.test(fileUrl);
+
+    return (
+        <div className="flex flex-col gap-2">
+            <FieldLabel>{label} {required && <FieldReqMark />}</FieldLabel>
+            <input {...getInputProps()} />
+
+            {fileUrl ? (
+                <div className="flex flex-col gap-3">
+                    {/* Preview */}
+                    <div className="border-2 border-dashed border-default rounded p-4 h-32 flex items-center justify-center">
+                        {isImage ? (
+                            <img src={serverFileUrl(fileUrl)} className="max-h-28 object-contain rounded" alt={label} />
+                        ) : (
+                            <div className="flex flex-col items-center gap-2 text-center">
+                                <Icon className="size-10 text-tertiary" />
+                                <a
+                                    className="text-primary underline font-medium text-sm"
+                                    href={serverFileUrl(fileUrl)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    {translations.view}
+                                </a>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex gap-3">
+                        <TooltipView
+                            trigger={
+                                <Button
+                                    type="button"
+                                    variant="destructive-outline"
+                                    size="icon"
+                                    onClick={() => onFileSelect(null)}
+                                >
+                                    <Trash2 className="size-4" />
+                                </Button>
+                            }
+                            content={translations.delete}
+                        />
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={openFileDialog}
+                            className="flex-1"
+                        >
+                            {translations.change}
+                        </Button>
+                    </div>
+                </div>
+            ) : (
+                <div
+                    {...(getRootProps?.() ?? {})}
+                    className={cn(
+                        "border-2 border-dashed border-default rounded p-4 h-32 flex flex-col items-center justify-center text-center cursor-pointer transition-colors",
+                        isDragActive ? "border-primary bg-primary-50" : "hover:border-primary",
+                        errorMessage && "border-destructive"
+                    )}
+                    onClick={openFileDialog}
+                >
+                    <Icon className="size-8 text-tertiary mb-2" />
+                    <div className="text-tertiary text-xs">
+                        {supportedFormats}
+                        <span className="whitespace-nowrap">{` up to ${formatFileSize(maxFileSize)}`}</span>
+                    </div>
+                    <div className="text-tertiary text-xs font-semibold mt-1">
+                        {translations.placeholder}
+                    </div>
+                </div>
+            )}
+            
+            {/* Error Message */}
+            {errorMessage && (
+                <p className="text-xs text-destructive">{errorMessage}</p>
+            )}
+        </div>
     );
 }
 //#endregion
@@ -152,96 +283,38 @@ function DoctorProfileForm() {
 //#region Registration Certificate Upload
 function RegistrationCertificateUpload() {
     const store = useDoctorProfileStore();
+    const { t } = useTranslation(staffManagementNamespace);
+
     return (
         <ImageUploadContainer
             onFileSelected={(file) => store.handleRegistrationCertificateSelect(file)}
             accept={{ 'application/pdf': ['.pdf'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'] }}
-            maxSize={MEDICAL_CERT_MAX_SIZE}
-            render={({ open, getInputProps }) => <RegistrationCertificateContent openFileDialog={open} getInputProps={getInputProps} />}
+            maxSize={store.policy.registrationCertificateMaxFileSizeInBytes}
+            render={({ open, getInputProps }) => (
+                <Observer>
+                    {() => (
+                        <DocumentUploadField
+                            required={store.policy.registrationCertificateRequired}
+                            label={t('fields.registrationCertificate.label')}
+                            fileUrl={store.staffDetails?.doctorDetails?.registrationCertificateUrl}
+                            onFileSelect={(file) => store.handleRegistrationCertificateSelect(file)}
+                            openFileDialog={open}
+                            getInputProps={getInputProps}
+                            icon={FileText}
+                            maxFileSize={store.policy.registrationCertificateMaxFileSizeInBytes}
+                            supportedFormats={t('fields.registrationCertificate.supportedFormats')}
+                            errorMessage={store.certificateErrorMessage}
+                            translations={{
+                                placeholder: t('fields.registrationCertificate.placeholder'),
+                                view: t('fields.registrationCertificate.view'),
+                                change: t('fields.registrationCertificate.change'),
+                                delete: t('fields.registrationCertificate.delete'),
+                            }}
+                        />
+                    )}
+                </Observer>
+            )}
         />
-    );
-}
-
-function RegistrationCertificateContent({ openFileDialog, getInputProps }: { openFileDialog: () => void; getInputProps: () => any }) {
-    const store = useDoctorProfileStore();
-    const { t } = useTranslation(authNamespace);
-
-    return (
-        <Observer>
-            {() => {
-                const staffDetails = store.staffDetails;
-                const certUrl = staffDetails?.doctorDetails?.registrationCertificateUrl;
-                const isImage = !!certUrl && (certUrl.endsWith('.jpg') || certUrl.endsWith('.jpeg') || certUrl.endsWith('.png'));
-                return (
-                    <div className="flex flex-col gap-2">
-                        <label className="text-sm font-medium">{t('doctorProfile.media.certificate.label')}</label>
-                        <input {...getInputProps()} />
-
-                        {certUrl ? (
-                            <div className="flex flex-col gap-3">
-                                {/* Certificate Preview */}
-                                <div className="border-2 border-dashed border-default rounded p-4 h-32 flex items-center justify-center">
-                                    {isImage ? (
-                                        <img src={serverFileUrl(certUrl)} className="max-h-28 object-contain rounded" />
-                                    ) : (
-                                        <div className="flex flex-col items-center gap-2 text-center">
-                                            <FileText className="size-10 text-tertiary" />
-                                            <a
-                                                className="text-primary underline font-medium text-sm"
-                                                href={serverFileUrl(certUrl)}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                            >
-                                                {t('doctorProfile.media.certificate.view')}
-                                            </a>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Action Buttons */}
-                                <div className="flex gap-3">
-                                    <TooltipView
-                                        trigger={
-                                            <Button
-                                                type="button"
-                                                variant="destructive-outline"
-                                                size="icon"
-                                                onClick={() => store.handleRegistrationCertificateSelect(null)}
-                                            >
-                                                <Trash2 className="size-4" />
-                                            </Button>
-                                        }
-                                        content={t('doctorProfile.media.certificate.delete')}
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={openFileDialog}
-                                        className="flex-1"
-                                    >
-                                        {t('doctorProfile.media.certificate.change')}
-                                    </Button>
-                                </div>
-                            </div>
-                        ) : (
-                            <div
-                                className="border-2 border-dashed border-default rounded p-4 h-32 flex flex-col items-center justify-center text-center cursor-pointer hover:border-primary transition-colors"
-                                onClick={openFileDialog}
-                            >
-                                <FileText className="size-10 text-tertiary mb-2" />
-                                <div className="text-tertiary text-xs">
-                                    {`Supports ${MEDICAL_CERT_ALLOWED_FILE_TYPES.join(', ')} `}
-                                    <span className="whitespace-nowrap">{`up to ${formatFileSize(MEDICAL_CERT_MAX_SIZE)}`}</span>
-                                </div>
-                                <div className="text-tertiary text-xs font-semibold mt-2">
-                                    {t('doctorProfile.media.certificate.placeholder')}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                );
-            }}
-        </Observer>
     );
 }
 //#endregion
@@ -250,87 +323,48 @@ function RegistrationCertificateContent({ openFileDialog, getInputProps }: { ope
 //#region Digital Signature Upload
 function DigitalSignatureUpload() {
     const store = useDoctorProfileStore();
+    const { t } = useTranslation(staffManagementNamespace);
+
     return (
         <ImagePickerWithCropper
             onImageSelected={file => store.handleDigitalSignatureSelect(file)}
-            extensions={SIGNATURE_ALLOWED_EXTENSIONS.map((e: string) => e.replace('.', ''))}
-            maxFileSizeInBytes={SIGNATURE_MAX_SIZE}
+            extensions={store.policy.digitalSignatureAllowedExtensions.map((e: string) => e.replace('.', ''))}
+            maxFileSizeInBytes={store.policy.digitalSignatureMaxFileSizeInBytes}
             aspectRatio={4}
         >
-            <DigitalSignatureContent />
+            <DigitalSignatureContent t={t} />
         </ImagePickerWithCropper>
     );
 }
 
-function DigitalSignatureContent() {
+function DigitalSignatureContent({ t }: { t: (key: string) => string }) {
     const { open: openFileDialog, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
     const store = useDoctorProfileStore();
-    const { t } = useTranslation(authNamespace);
 
     return (
         <Observer>
-            {() => {
-                const staffDetails = store.staffDetails;
-                const url = staffDetails?.doctorDetails?.digitalSignatureUrl;
-                return (
-                    <div className="flex flex-col gap-2">
-                        <label className="text-sm font-medium">{t('doctorProfile.media.signature.label')}</label>
-                        <input {...getInputProps()} />
-
-                        {url ? (
-                            <div className="flex flex-col gap-3">
-                                {/* Signature Preview */}
-                                <div className="border-2 border-dashed border-default rounded p-4 h-32 flex items-center justify-center">
-                                    <img src={serverFileUrl(url)} className="object-contain max-h-full max-w-full" />
-                                </div>
-
-                                {/* Action Buttons */}
-                                <div className="flex gap-3">
-                                    <TooltipView
-                                        trigger={
-                                            <Button
-                                                type="button"
-                                                variant="destructive-outline"
-                                                size="icon"
-                                                onClick={() => store.handleDigitalSignatureSelect(null)}
-                                            >
-                                                <Trash2 className="size-4" />
-                                            </Button>
-                                        }
-                                        content={t('doctorProfile.media.signature.delete')}
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="flex-1"
-                                        onClick={openFileDialog}
-                                    >
-                                        {t('doctorProfile.media.signature.change')}
-                                    </Button>
-                                </div>
-                            </div>
-                        ) : (
-                            <div
-                                {...getRootProps()}
-                                className={cn(
-                                    "border-2 border-dashed border-default rounded p-4 h-32 flex flex-col items-center justify-center text-center cursor-pointer transition-colors",
-                                    isDragActive ? "border-primary bg-primary-50" : "hover:border-primary"
-                                )}
-                                onClick={openFileDialog}
-                            >
-                                <Edit className="size-8 text-tertiary mb-2" />
-                                <div className="text-tertiary text-xs">
-                                    {`Supports ${SIGNATURE_ALLOWED_FILE_TYPES.join(', ')} `}
-                                    <span className="whitespace-nowrap">{`up to ${formatFileSize(SIGNATURE_MAX_SIZE)}`}</span>
-                                </div>
-                                <div className="text-tertiary text-xs font-semibold mt-1">
-                                    {t('doctorProfile.media.signature.placeholder')}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                );
-            }}
+            {() => (
+                <DocumentUploadField
+                    required={store.policy.digitalSignatureRequired}
+                    label={t('fields.digitalSignature.label')}
+                    fileUrl={store.staffDetails?.doctorDetails?.digitalSignatureUrl}
+                    onFileSelect={(file) => store.handleDigitalSignatureSelect(file)}
+                    openFileDialog={openFileDialog}
+                    getInputProps={getInputProps}
+                    getRootProps={getRootProps}
+                    isDragActive={isDragActive}
+                    icon={Edit}
+                    maxFileSize={store.policy.digitalSignatureMaxFileSizeInBytes}
+                    supportedFormats={t('fields.digitalSignature.supportedFormats')}
+                    errorMessage={store.signatureErrorMessage}
+                    translations={{
+                        placeholder: t('fields.digitalSignature.placeholder'),
+                        view: t('fields.digitalSignature.view'),
+                        change: t('fields.digitalSignature.change'),
+                        delete: t('fields.digitalSignature.delete'),
+                    }}
+                />
+            )}
         </Observer>
     );
 }

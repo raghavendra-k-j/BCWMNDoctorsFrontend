@@ -49,7 +49,7 @@ function DesktopHeroSection({ hero, widthLg, widthXl }: { hero: React.ReactNode;
   return (
     <div
       className={cn(
-        "hidden lg:flex flex-col h-screen sticky top-0 p-8 xl:p-12 relative overflow-y-auto bg-gradient-to-br from-primary-600 via-primary-700 to-pblend-800",
+        "hidden lg:flex flex-col h-screen sticky top-0 p-8 xl:p-12 relative overflow-y-auto bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900",
         widthLg,
         widthXl
       )}
@@ -114,39 +114,7 @@ function FormSection({ children, formMaxWidth }: { children: React.ReactNode; fo
             {children}
           </div>
 
-          <div className="mt-8 text-center shrink-0 space-y-2">
-            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
-              <a
-                href={facilityConfig.legalLinks.termsOfService}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-secondary hover:text-primary transition-colors"
-              >
-                {t("legal.tac")}
-              </a>
-              <span className="text-neutral-300">•</span>
-              <a
-                href={facilityConfig.legalLinks.privacyPolicy}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-secondary hover:text-primary transition-colors"
-              >
-                {t("legal.privacy")}
-              </a>
-              <span className="text-neutral-300">•</span>
-              <a
-                href={facilityConfig.legalLinks.refundPolicy}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-secondary hover:text-primary transition-colors"
-              >
-                {t("legal.refund")}
-              </a>
-            </div>
-            <p className="text-xs text-muted">
-              {t("footer.copyright", { year: currentYear, brandName: facilityConfig.brandName })}
-            </p>
-          </div>
+
         </div>
       </div>
 
@@ -167,41 +135,7 @@ function FormSection({ children, formMaxWidth }: { children: React.ReactNode; fo
           </div>
         </div>
 
-        <footer className="py-4 px-4 text-center border-t border-neutral-200/60 shrink-0">
-          <div className="space-y-2">
-            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
-              <a
-                href={facilityConfig.legalLinks.termsOfService}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-secondary hover:text-primary transition-colors"
-              >
-                {t("legal.tac")}
-              </a>
-              <span className="text-neutral-300">•</span>
-              <a
-                href={facilityConfig.legalLinks.privacyPolicy}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-secondary hover:text-primary transition-colors"
-              >
-                {t("legal.privacy")}
-              </a>
-              <span className="text-neutral-300">•</span>
-              <a
-                href={facilityConfig.legalLinks.refundPolicy}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-secondary hover:text-primary transition-colors"
-              >
-                {t("legal.refund")}
-              </a>
-            </div>
-            <p className="text-xs text-muted">
-              {t("footer.copyright", { year: currentYear, brandName: facilityConfig.brandName })}
-            </p>
-          </div>
-        </footer>
+
       </div>
     </div>
   );
@@ -211,7 +145,7 @@ function FormSection({ children, formMaxWidth }: { children: React.ReactNode; fo
 //#region MobileHeader
 function MobileHeader() {
   return (
-    <div className="lg:hidden relative min-h-[100px] bg-gradient-to-br from-primary-600 via-primary-700 to-pblend-800 text-on-primary shrink-0">
+    <div className="lg:hidden relative min-h-[100px] bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 text-on-primary shrink-0">
       <AuthBackgroundPattern />
       <div className="relative z-10 flex justify-center items-center h-full py-10">
         <Link to={siteHomeRoute}>

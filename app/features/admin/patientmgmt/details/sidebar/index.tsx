@@ -47,12 +47,7 @@ function ObstetricSection() {
                 return (
                     <div className="patient-sidebar__section border-b border-[var(--ps-divider-color)]">
                         <div 
-                            className="uppercase tracking-widest text-[color:var(--color-gray-400)] mb-2"
-                            style={{
-                                fontSize: 'var(--ps-collapse-font-size)',
-                                fontWeight: 'var(--ps-collapse-font-weight)',
-                                letterSpacing: 'var(--ps-collapse-letter-spacing)'
-                            }}
+                            className="ps-section-title"
                         >
                             Obstetric Summary
                         </div>
@@ -81,19 +76,10 @@ interface TagProps {
 }
 
 function Tag({ name, icon, variant }: TagProps) {
-    const variantStyles = {
-        warning: "bg-[rgba(251,191,36,0.1)] text-[color:var(--color-warning-800)] border-[var(--color-warning-200)]",
-        danger: "bg-[rgba(239,68,68,0.08)] text-[color:var(--color-error-700)] border-[var(--color-error-200)]"
-    };
+    const variantClass = variant === "warning" ? "ps-tag--warning" : "ps-tag--danger";
 
     return (
-        <div className={`
-            inline-flex items-center gap-1.5 
-            px-2 py-1 
-            text-[11px] font-medium
-            border
-            ${variantStyles[variant]}
-        `}>
+        <div className={`ps-tag ${variantClass}`}>
             {icon}
             <span>{name}</span>
         </div>
@@ -125,12 +111,12 @@ function DrugAllergiesSection() {
                         badge={allergies.length}
                         defaultOpen={false}
                     >
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="ps-tags-container">
                             {allergies.map((name, index) => (
                                 <Tag 
                                     key={index} 
                                     name={name} 
-                                    icon={<Pill size={11} />}
+                                    icon={<Pill className="ps-tag__icon" />}
                                     variant="warning"
                                 />
                             ))}
@@ -167,12 +153,12 @@ function RisksSummarySection() {
                         badge={risks.length}
                         defaultOpen={false}
                     >
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="ps-tags-container">
                             {risks.map((name, index) => (
                                 <Tag 
                                     key={index} 
                                     name={name} 
-                                    icon={<AlertTriangle size={11} />}
+                                    icon={<AlertTriangle className="ps-tag__icon" />}
                                     variant="danger"
                                 />
                             ))}

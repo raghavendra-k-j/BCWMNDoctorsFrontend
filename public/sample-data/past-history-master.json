@@ -1,0 +1,105 @@
+[
+  {
+    "key": "diabetes",
+    "label": "Diabetes",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "type_1", "label": "Diabetes Type 1" },
+      { "key": "type_2", "label": "Diabetes Type 2" },
+      { "key": "gestational", "label": "Gestational Diabetes" }
+    ]
+  },
+  {
+    "key": "hypertension",
+    "label": "Hypertension",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "essential", "label": "Essential (Primary)" },
+      { "key": "secondary", "label": "Secondary" }
+    ]
+  },
+  {
+    "key": "thyroid_dysfunction",
+    "label": "Thyroid Dysfunction",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "hypothyroidism", "label": "Hypothyroidism" },
+      { "key": "hyperthyroidism", "label": "Hyperthyroidism" },
+      { "key": "goiter", "label": "Goiter" }
+    ]
+  },
+  {
+    "key": "migraine",
+    "label": "Migraine",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "with_aura", "label": "Migraine with Aura" },
+      { "key": "without_aura", "label": "Migraine without Aura" }
+    ]
+  },
+  {
+    "key": "cardiac",
+    "label": "Cardiac",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "cad", "label": "Coronary Artery Disease" },
+      { "key": "heart_failure", "label": "Heart Failure" },
+      { "key": "arrhythmia", "label": "Arrhythmia" }
+    ]
+  },
+  {
+    "key": "epilepsy",
+    "label": "Epilepsy",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "generalized", "label": "Generalized Seizures" },
+      { "key": "focal", "label": "Focal Seizures" }
+    ]
+  },
+  {
+    "key": "asthma",
+    "label": "Asthma",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "intermittent", "label": "Intermittent" },
+      { "key": "persistent", "label": "Persistent" }
+    ]
+  },
+  {
+    "key": "tb",
+    "label": "TB (Tuberculosis)",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "latent", "label": "Latent TB" },
+      { "key": "active", "label": "Active TB" },
+      { "key": "treated", "label": "Completed Treatment" }
+    ]
+  },
+  {
+    "key": "blood_transfusion",
+    "label": "Blood Transfusion",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "single", "label": "Single Episode" },
+      { "key": "multiple", "label": "Multiple Episodes" }
+    ]
+  },
+  {
+    "key": "surgery",
+    "label": "Surgery",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "minor", "label": "Minor Surgery" },
+      { "key": "major", "label": "Major Surgery" }
+    ]
+  },
+  {
+    "key": "thromboembolism",
+    "label": "Thromboembolism",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "dvt", "label": "Deep Vein Thrombosis (DVT)" },
+      { "key": "pe", "label": "Pulmonary Embolism (PE)" }
+    ]
+  }
+]

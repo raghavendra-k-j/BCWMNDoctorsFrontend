@@ -1,6 +1,17 @@
 import type { NavigateFunction } from "react-router"
 import { adminHomeRoute } from "../routes/admin-routes";
 import { patientHomePageRoute } from "../routes/patient-routes";
+import type { UserType } from "@/domain/common/models/user-type";
+
+export function getUserHomeRoute(userType: UserType) {
+    return userType.isStaff ? adminHomeRoute : patientHomePageRoute;
+}
+
+
+
+
+
+
 
 export function navigateToAdminLogin(navigate: NavigateFunction) {
     navigate(getAdminLoginPath());

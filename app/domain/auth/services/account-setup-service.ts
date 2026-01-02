@@ -1,11 +1,13 @@
 import type { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
+import { parseAccountSetupPolicy, type AccountSetupPolicy } from "@/domain/common/models/account-setup-policy";
 import { parseAccountSetupStatus, type AccountSetupStatus } from "@/domain/common/models/account-setup-status";
-import { acceptConsentEndpoint, getAccountSetupStatusEndpoint } from "@/features/shared/endpoints/account-setup";
+import { acceptConsentEndpoint, getAccountSetupPolicyEndpoint, getAccountSetupStatusEndpoint, refreshAccountSetupStatusEndpoint } from "@/features/shared/endpoints/account-setup";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 
+/// Retrieves the account setup status for the current user 
 export async function getAccountSetupStatus(): Promise<ResEither<AppError, AccountSetupStatus>> {
     try {
         const response = await api.client.get(getAccountSetupStatusEndpoint);
@@ -19,6 +21,21 @@ export async function getAccountSetupStatus(): Promise<ResEither<AppError, Accou
     }
 }
 
+/// Retrieves the account setup policy for the current user 
+export async function getAccountSetupPolicy(): Promise<ResEither<AppError, AccountSetupPolicy>> {
+    try {
+        const response = await api.client.get(getAccountSetupPolicyEndpoint);
+        const data = parseAccountSetupPolicy(response.data);
+        return ResEither.data(data);
+    }
+    catch (error) {
+        logger.error("Failed to get account setup policy:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+/// Accepts the consent for the current user 
 export async function acceptConsent(): Promise<ResEither<AppError, void>> {
     try {
         await api.client.post(acceptConsentEndpoint);
@@ -26,6 +43,21 @@ export async function acceptConsent(): Promise<ResEither<AppError, void>> {
     }
     catch (error) {
         logger.error("Failed to accept consent:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+
+/// Refreshes the account setup status for the current user 
+export async function refreshAccountSetupStatus(): Promise<ResEither<AppError, AccountSetupStatus>> {
+    try {
+        const response = await api.client.post(refreshAccountSetupStatusEndpoint);
+        const data = parseAccountSetupStatus(response.data);
+        return ResEither.data(data);
+    }
+    catch (error) {
+        logger.error("Failed to refresh account setup status:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

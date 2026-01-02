@@ -20,3 +20,35 @@ export function formatInputDateString(date: Date | null): string {
     const formattedDate = `${year}-${month}-${day}`;
     return formattedDate;
 }
+
+/* TimeValue represents a time with hours and minutes. */
+export interface TimeValue {
+    hours: number;
+    minutes: number;
+}
+
+/* Parses a time string in HH:MM format and returns a TimeValue object.
+   Returns null if the string is empty or invalid.
+*/
+export function parseInputTimeString(timeString: string): TimeValue | null {
+    if (!timeString.trim()) return null;
+    
+    const [hoursStr, minutesStr] = timeString.split(':');
+    const hours = parseInt(hoursStr, 10);
+    const minutes = parseInt(minutesStr, 10);
+    
+    if (isNaN(hours) || isNaN(minutes)) return null;
+    if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+    
+    return { hours, minutes };
+}
+
+/* Converts a TimeValue object to a time string in HH:MM format.
+   Returns empty string if the value is null.
+*/
+export function formatInputTimeString(time: TimeValue | null): string {
+    if (!time) return '';
+    const hours = time.hours.toString().padStart(2, '0');
+    const minutes = time.minutes.toString().padStart(2, '0');
+    return `${hours}:${minutes}`;
+}
