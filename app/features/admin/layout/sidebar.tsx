@@ -33,7 +33,9 @@ import {
     Sliders,
     Stethoscope,
     UserPlus,
-    UsersRound
+    UsersRound,
+    Building,
+    Building2,
 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
@@ -234,7 +236,7 @@ export function AdminSidebar() {
                                 <MenuItem
                                     to={facilitySettings}
                                     label={t("navmenu.new-facility")}
-                                    icon={Settings}
+                                    icon={Building}
                                     iconColor="settings"
                                     isCollapsed={isCollapsed}   
                                 />
@@ -244,7 +246,7 @@ export function AdminSidebar() {
                                 <MenuItem
                                     to={allFacilities}
                                     label= "All Facilities"
-                                    icon={Settings}
+                                    icon={Building2}
                                     iconColor="settings"
                                     isCollapsed={isCollapsed}   
                                 />

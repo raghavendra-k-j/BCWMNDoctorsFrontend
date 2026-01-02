@@ -5,7 +5,7 @@ import { AdminPageHeaderBar, AdminTitleGroup, AdminActionsGroup } from "@/featur
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { Building } from "lucide-react";
+import { Building, Building2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -39,7 +39,7 @@ export default function FacilityListPage() {
               <AdminTitleGroup>
                 <AdminPageCrumb
                   title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
-                  icon={Building}
+                  icon={Building2}
                 />
               </AdminTitleGroup>
 

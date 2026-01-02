@@ -16,7 +16,7 @@ import { TooltipView } from "@/ui/components/tooltip";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { addressFormatter, locationFormatter } from "@/ui/input-formatters/identity-formatters";
 import { cn } from "@/ui/utils/cn";
-import { Building, CircleUserRound, Trash2 } from "lucide-react";
+import { Building, Building2, CircleUserRound, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -45,10 +45,10 @@ export default function FacilityCreatePage() {
                                     title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
                                     variant="inactive"
                                     to={allFacilities}
-                                    icon={Building}
+                                    icon={Building2}
                                 />
                                 <AdminPageCrumbSeparator />
-            <AdminPageCrumb title={store.t('facilitySettings.title', { ns: facilityMgmtNamespace })}
+            <AdminPageCrumb title="New Facility" variant="active"
               icon={Building} />
           </AdminTitleGroup>
 
