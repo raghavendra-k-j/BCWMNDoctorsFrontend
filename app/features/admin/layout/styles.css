@@ -30,7 +30,7 @@
   --sidebar-transition-easing: ease-out;
 
   /* Backgrounds */
-  --sidebar-bg: var(--color-primary-1000);
+  --sidebar-bg: #0a1d2c;
   --sidebar-bg-hover: var(--color-primary-900);
   --sidebar-bg-active: var(--color-primary-800);
 
@@ -59,8 +59,8 @@
   --sidebar-icon-doctor: #22d3ee;
   --sidebar-icon-role: #f472b6;
   --sidebar-icon-settings: #94a3b8;
-  --sidebar-icon-config: #fb923c;
   --sidebar-icon-facility-unavailability: #ef4444;
+  --sidebar-icon-config: #fb923c;
   --sidebar-icon-default: rgba(255, 255, 255, 0.6);
 
   /* ==========================================
@@ -69,7 +69,7 @@
   --appbar-height: 48px;
   --appbar-padding-x: 12px;
   --appbar-gap: 8px;
-  --appbar-bg: var(--color-primary-800);
+  --appbar-bg: var(--color-primary-500);
   
   /* App Bar Button */
   --appbar-button-size: 36px;
@@ -160,6 +160,27 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: var(--sidebar-padding) 0;
+  
+  /* Scrollbar Styling */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 0;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.3);
 }
 
 /* Menu Item */

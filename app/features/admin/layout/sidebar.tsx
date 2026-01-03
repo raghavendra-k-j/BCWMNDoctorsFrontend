@@ -124,14 +124,9 @@ function SectionLabel({ label, isCollapsed }: { label: string; isCollapsed: bool
 
 
 // Main sidebar component
-export function AdminSidebar() {
-    const layoutStore = useAdminLayoutStore();
-    const sessionStore = useSessionStore();
-    const sessionRole = sessionStore.adminUser.sessionRole;
-    const { t } = useTranslation(adminNamespace);
-
-    // Permission checks
+function useSidebarPermissions(sessionRole: { hasPermission: (p: string) => boolean }) {
     const hasPermission = (permission: string) => sessionRole.hasPermission(permission);
+    
     const canViewAppointments = hasPermission(Permissions.ONLINE_APPOINTMENTS_VIEW);
     const canCreateAppointments = hasPermission(Permissions.ONLINE_APPOINTMENTS_CREATE);
     const canViewPatients = hasPermission(Permissions.PATIENT_VIEW);
@@ -139,6 +134,42 @@ export function AdminSidebar() {
     const canViewStaff = hasPermission(Permissions.STAFF_VIEW);
     const canViewRoles = hasPermission(Permissions.ROLE_VIEW);
     const canViewFacilitySettings = hasPermission(Permissions.FACILITY_SETTINGS_VIEW);
+
+    return {
+        canViewAppointments,
+        canCreateAppointments,
+        canViewPatients,
+        canCreatePatients,
+        canViewStaff,
+        canViewRoles,
+        canViewFacilitySettings,
+        showAppointmentsSection: canCreateAppointments || canViewAppointments,
+        showPatientsSection: canCreatePatients || canViewPatients,
+        showStaffSection: canViewStaff || canViewRoles,
+        showAdministrationSection: canViewFacilitySettings || true,
+    };
+}
+
+export function AdminSidebar() {
+    const layoutStore = useAdminLayoutStore();
+    const sessionStore = useSessionStore();
+    const sessionRole = sessionStore.adminUser.sessionRole;
+    const { t } = useTranslation(adminNamespace);
+
+    // Permission checks and section visibility
+    const {
+        canViewAppointments,
+        canCreateAppointments,
+        canViewPatients,
+        canCreatePatients,
+        canViewStaff,
+        canViewRoles,
+        canViewFacilitySettings,
+        showAppointmentsSection,
+        showPatientsSection,
+        showStaffSection,
+        showAdministrationSection
+    } = useSidebarPermissions(sessionRole);
 
     return (
         <Observer>
@@ -150,6 +181,53 @@ export function AdminSidebar() {
                         "admin-sidebar",
                         isCollapsed ? "admin-sidebar--collapsed" : "admin-sidebar--expanded"
                     )}>
+                        {/* Collapse Toggle */}
+                        <div className={cn(
+                            "flex items-center border-b border-[var(--sidebar-border)]",
+                            // Use same margin as sidebar items for vertical rhythm, and padding to match
+                            "m-[var(--sidebar-item-margin)] p-[var(--sidebar-item-margin)]",
+                            isCollapsed ? "justify-center" : "justify-start"
+                        )}>
+                            {(() => {
+                                const toggleButton = (
+                                    <button
+                                        onClick={() => layoutStore.toggleSidebar()}
+                                        className={cn(
+                                            "flex items-center rounded-[var(--sidebar-item-radius)] transition-colors",
+                                            "h-[var(--sidebar-item-height)]", // Match item height
+                                            isCollapsed 
+                                                ? "justify-center w-full p-0" 
+                                                : "justify-start w-full gap-[var(--sidebar-item-gap)] px-[var(--sidebar-item-padding-x)]",
+                                            "text-[var(--sidebar-text-secondary)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-bg-hover)]"
+                                        )}
+                                    >
+                                        {isCollapsed ? (
+                                            <PanelLeft size={18} />
+                                        ) : (
+                                            <>
+                                                <PanelLeftClose size={18} className="shrink-0" />
+                                                <span className="text-[length:var(--sidebar-font-size)] font-medium whitespace-nowrap overflow-hidden text-ellipsis">
+                                                    {t("navmenu.collapse", { defaultValue: "Collapse Sidebar" })}
+                                                </span>
+                                            </>
+                                        )}
+                                    </button>
+                                );
+
+                                if (isCollapsed) {
+                                    return (
+                                        <TooltipView
+                                            trigger={toggleButton}
+                                            content={t("navmenu.expand", { defaultValue: "Expand Sidebar" })}
+                                            contentProps={{ side: "right" }}
+                                        />
+                                    );
+                                }
+
+                                return toggleButton;
+                            })()}
+                        </div>
+
                         <nav className="sidebar-nav">
                             {/* Home */}
                             <MenuItem
@@ -162,7 +240,9 @@ export function AdminSidebar() {
                             />
 
                             {/* Appointments */}
-                            <SectionLabel label={t("navmenu.appointments-section-title")} isCollapsed={isCollapsed} />
+                            {showAppointmentsSection && (
+                                <SectionLabel label={t("navmenu.appointments-section-title")} isCollapsed={isCollapsed} />
+                            )}
                             
                             {canCreateAppointments && (
                                 <MenuItem
@@ -195,7 +275,9 @@ export function AdminSidebar() {
                             )}
 
                             {/* Patients */}
-                            <SectionLabel label={t("navmenu.patients-section-title")} isCollapsed={isCollapsed} />
+                            {showPatientsSection && (
+                                <SectionLabel label={t("navmenu.patients-section-title")} isCollapsed={isCollapsed} />
+                            )}
                             
                             {canCreatePatients && (
                                 <MenuItem
@@ -218,7 +300,9 @@ export function AdminSidebar() {
                             )}
 
                             {/* Staff */}
-                            <SectionLabel label={t("navmenu.staff-section-title")} isCollapsed={isCollapsed} />
+                            {showStaffSection && (
+                                <SectionLabel label={t("navmenu.staff-section-title")} isCollapsed={isCollapsed} />
+                            )}
                             
                             {canViewStaff && (
                                 <MenuItem
@@ -251,7 +335,9 @@ export function AdminSidebar() {
                             )}
 
                             {/* Settings */}
-                            <SectionLabel label={t("navmenu.administration-section-title")} isCollapsed={isCollapsed} />
+                            {showAdministrationSection && (
+                                <SectionLabel label={t("navmenu.administration-section-title")} isCollapsed={isCollapsed} />
+                            )}
                             
                             {canViewFacilitySettings && (
                                 <MenuItem
@@ -280,35 +366,8 @@ export function AdminSidebar() {
                                 iconColor="config"
                                 isCollapsed={isCollapsed}
                             />
-                    </nav>
-
-                    {/* Collapse Toggle */}
-                    <div className={cn(
-                        "flex items-center border-t border-[var(--sidebar-border)] p-[var(--sidebar-padding)]",
-                        isCollapsed ? "justify-center" : "justify-end"
-                    )}>
-                        <TooltipView
-                            trigger={
-                                <button
-                                    onClick={() => layoutStore.toggleSidebar()}
-                                    className={cn(
-                                        "flex items-center justify-center rounded-[var(--sidebar-item-radius)] transition-colors p-2",
-                                        "text-[var(--sidebar-text-secondary)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-bg-hover)]"
-                                    )}
-                                    // title removed in favor of TooltipView
-                                >
-                                    {isCollapsed ? (
-                                        <PanelLeft size={18} />
-                                    ) : (
-                                        <PanelLeftClose size={18} />
-                                    )}
-                                </button>
-                            }
-                            content={isCollapsed ? t("navmenu.expand", { defaultValue: "Expand" }) : t("navmenu.collapse", { defaultValue: "Collapse" })}
-                            contentProps={{ side: "right" }}
-                        />
-                    </div>
-                </aside>
+                        </nav>
+                    </aside>
                 );
             }}
         </Observer>
