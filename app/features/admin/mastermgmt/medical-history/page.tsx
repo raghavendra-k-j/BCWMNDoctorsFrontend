@@ -68,13 +68,7 @@ const MedicalHistoryPage = observer(() => {
                             onOpenChange={(open) => !open && store.closeUpsertDrawer()}
                             direction="right"
                         >
-                            <DrawerContent className="h-full">
-                                <DrawerHeader className="border-b border-slate-100 shrink-0">
-                                    <DrawerTitle>{store.upsertItemId ? t('master.actions.edit') : t('master.actions.add')}</DrawerTitle>
-                                    <DrawerDescription>
-                                        {t('master.upsert_description')}
-                                    </DrawerDescription>
-                                </DrawerHeader>
+                            <DrawerContent className="h-full flex flex-col w-[400px] sm:w-[500px]">
                                 <MedicalHistoryUpsertView />
                             </DrawerContent>
                         </Drawer>

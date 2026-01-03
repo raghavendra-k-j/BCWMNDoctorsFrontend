@@ -73,8 +73,8 @@ export const InlineEditableOrder = observer(({ value, itemId, category, onSave }
                 disabled={isSaving}
                 className={cn(
                     "w-16 px-2 py-1 text-center font-medium text-slate-700",
-                    "border border-[#0089d1] rounded",
-                    "focus:outline-none focus:ring-1 focus:ring-[#0089d1]",
+                    "border border-(--color-primary) rounded",
+                    "focus:outline-none focus:ring-1 focus:ring-(--color-primary)",
                     isSaving && "opacity-50 cursor-wait"
                 )}
                 min={1}
@@ -88,7 +88,7 @@ export const InlineEditableOrder = observer(({ value, itemId, category, onSave }
             className={cn(
                 "group flex items-center gap-1.5 px-2 py-1 rounded",
                 "hover:bg-slate-100 transition-colors",
-                "focus:outline-none focus:ring-1 focus:ring-[#0089d1]"
+                "focus:outline-none focus:ring-1 focus:ring-(--color-primary)"
             )}
         >
             <span className="font-medium text-slate-700">{value}</span>

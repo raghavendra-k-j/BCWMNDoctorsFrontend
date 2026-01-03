@@ -22,7 +22,7 @@ export const MedicalHistoryTable = observer(() => {
         {
             id: 'category',
             headerRenderFn: () => t('master.table.category'),
-            cellRenderFn: (item) => <span className="font-medium text-slate-600">{item.category}</span>,
+            cellRenderFn: (item) => <span >{item.category}</span>,
             width: { kind: 'flex', weight: 1.5 }
         },
         {
@@ -35,7 +35,7 @@ export const MedicalHistoryTable = observer(() => {
         {
             id: 'options',
             headerRenderFn: () => t('master.table.options'),
-            cellRenderFn: (item) => <span className="truncate block max-w-[150px] text-slate-500" title={item.options}>{item.options || "-"}</span>,
+            cellRenderFn: (item) => <span title={item.options}>{item.options || "-"}</span>,
             width: { kind: 'flex', weight: 1.5 }
         },
         {
@@ -123,7 +123,7 @@ export const MedicalHistoryTable = observer(() => {
                 )}
                 emptyRenderFn={() => (
                     <DataTableEmpty
-                        icon={<SearchX className="size-12 text-slate-300" />}
+                        icon={<SearchX />}
                         messsage={t('master.no_items')}
                         description={t('master.no_items_description')}
                     />
