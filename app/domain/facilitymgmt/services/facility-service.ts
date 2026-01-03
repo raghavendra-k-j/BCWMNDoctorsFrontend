@@ -3,7 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { parseFacilityDetails, type FacilityDetails, } from "@/domain/facilitymgmt/models/facility-details";
 import type { FacilityUpdateReq } from "@/domain/facilitymgmt/models/facility-upsert-models";
-import { getFacilityDetailsEndpoint, updateFacilityDetailsEndpoint, updateFacilityLogoEndpoint } from "@/features/shared/endpoints/facility-mgmt";
+import { createFacilityEndpoint, deleteFacilityEndpoint, getFacilitiesEndpoint, getFacilityDetailsEndpoint, updateFacilityDetailsEndpoint, updateFacilityLogoEndpoint } from "@/features/shared/endpoints/facility-mgmt";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { parseFacilityType, type FacilityType } from "../models/facility-type";
@@ -75,7 +75,7 @@ export async function getFacilityTypeOptions(): Promise<ResEither<AppError, Arra
     return ResEither.data(facilityTypes);
 }
 
-const createFacilityEndpoint = () => `http://45.194.46.34:20040/dev/api/v2/facilities`;
+//const createFacilityEndpoint = () => createFacilityEndpoint();
 
 export async function createFacility(
   req: FacilityUpdateReq
@@ -163,7 +163,7 @@ export async function getFacilitiesDummy(
 ): Promise<ResEither<AppError, { items: FacilityListItem[]; total: number }>> {
   try {
     const response = await api.client.post<FacilitySearchResponse>(
-      "http://45.194.46.34:20040/dev/api/v2/facilities/search",
+      getFacilitiesEndpoint,
       {
         page: page - 1, // backend is 0-based
         size,
@@ -196,7 +196,7 @@ export async function deleteFacility(
 ): Promise<ResEither<AppError, void>> {
     try {
         await api.client.post(
-            `http://45.194.46.34:20040/dev/api/v2/facilities/${facilityId}/delete`
+            deleteFacilityEndpoint(facilityId)
         );
 
         return ResEither.data(undefined);
