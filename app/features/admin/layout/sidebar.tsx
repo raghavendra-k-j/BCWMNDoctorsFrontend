@@ -11,6 +11,7 @@ import {
     adminConfigurations,
     adminDoctorListRoute,
     adminFacilitySettings,
+    adminFacilityUnavailability,
     adminHomeRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
@@ -25,7 +26,10 @@ import {
     CalendarCheck,
     CalendarDays,
     CalendarPlus,
+    CalendarX,
     Home,
+    PanelLeft,
+    PanelLeftClose,
     Settings,
     ShieldCheck,
     Sliders,
@@ -35,8 +39,9 @@ import {
 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { NavLink } from "react-router";
+import { NavLink, useMatch, useResolvedPath } from "react-router";
 import { useAdminLayoutStore } from "./context";
+import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import "./styles.css";
 
 
@@ -44,7 +49,7 @@ import "./styles.css";
 type IconColorKey = 
     | "home" | "newAppointment" | "allAppointments" | "calendar" 
     | "newPatient" | "allPatients" | "staff" | "doctor" 
-    | "role" | "settings" | "config" | "default";
+    | "role" | "settings" | "facilityUnavailability" | "config" | "default";
 
 const ICON_COLORS: Record<IconColorKey, string> = {
     home: "text-(--sidebar-icon-home)",
@@ -57,6 +62,7 @@ const ICON_COLORS: Record<IconColorKey, string> = {
     doctor: "text-(--sidebar-icon-doctor)",
     role: "text-(--sidebar-icon-role)",
     settings: "text-(--sidebar-icon-settings)",
+    facilityUnavailability: "text-(--sidebar-icon-facility-unavailability)",
     config: "text-(--sidebar-icon-config)",
     default: "text-(--sidebar-icon-default)",
 };
@@ -73,20 +79,38 @@ type MenuItemProps = {
 };
 
 function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, isCollapsed }: MenuItemProps) {
-    return (
+    const resolved = useResolvedPath(to);
+    const match = useMatch({ path: resolved.pathname, end });
+    const isActive = !!match;
+
+    const className = cn(
+        "sidebar-item",
+        isActive && "sidebar-item--active",
+        isCollapsed && "sidebar-item--collapsed"
+    );
+
+    const link = (
         <NavLink
             to={to}
             end={end}
-            className={({ isActive }) => cn(
-                "sidebar-item",
-                isActive && "sidebar-item--active",
-                isCollapsed && "sidebar-item--collapsed"
-            )}
+            className={className}
         >
             <Icon className={cn("sidebar-item__icon", ICON_COLORS[iconColor])} />
             {!isCollapsed && <span className="sidebar-item__label">{label}</span>}
         </NavLink>
     );
+
+    if (isCollapsed) {
+        return (
+            <TooltipView 
+                trigger={link}
+                content={label} 
+                contentProps={{ side: "right", sideOffset: 5 }}
+            />
+        );
+    }
+
+    return link;
 }
 
 
@@ -227,7 +251,7 @@ export function AdminSidebar() {
                             )}
 
                             {/* Settings */}
-                            <SectionLabel label={t("navmenu.settings-section-title")} isCollapsed={isCollapsed} />
+                            <SectionLabel label={t("navmenu.administration-section-title")} isCollapsed={isCollapsed} />
                             
                             {canViewFacilitySettings && (
                                 <MenuItem
@@ -239,6 +263,16 @@ export function AdminSidebar() {
                                 />
                             )}
                             
+                            {canViewFacilitySettings && (
+                                <MenuItem
+                                    to={adminFacilityUnavailability}
+                                    label={t("navmenu.facility-unavailability")}
+                                    icon={CalendarX}
+                                    iconColor="facilityUnavailability"
+                                    isCollapsed={isCollapsed}
+                                />
+                            )}
+                            
                             <MenuItem
                                 to={adminConfigurations}
                                 label={t("navmenu.app-config")}
@@ -246,8 +280,35 @@ export function AdminSidebar() {
                                 iconColor="config"
                                 isCollapsed={isCollapsed}
                             />
-                        </nav>
-                    </aside>
+                    </nav>
+
+                    {/* Collapse Toggle */}
+                    <div className={cn(
+                        "flex items-center border-t border-[var(--sidebar-border)] p-[var(--sidebar-padding)]",
+                        isCollapsed ? "justify-center" : "justify-end"
+                    )}>
+                        <TooltipView
+                            trigger={
+                                <button
+                                    onClick={() => layoutStore.toggleSidebar()}
+                                    className={cn(
+                                        "flex items-center justify-center rounded-[var(--sidebar-item-radius)] transition-colors p-2",
+                                        "text-[var(--sidebar-text-secondary)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-bg-hover)]"
+                                    )}
+                                    // title removed in favor of TooltipView
+                                >
+                                    {isCollapsed ? (
+                                        <PanelLeft size={18} />
+                                    ) : (
+                                        <PanelLeftClose size={18} />
+                                    )}
+                                </button>
+                            }
+                            content={isCollapsed ? t("navmenu.expand", { defaultValue: "Expand" }) : t("navmenu.collapse", { defaultValue: "Collapse" })}
+                            contentProps={{ side: "right" }}
+                        />
+                    </div>
+                </aside>
                 );
             }}
         </Observer>
