@@ -33,11 +33,11 @@ export default defineConfig(({ mode }) => {
       tsconfigPaths()
     ],
     optimizeDeps: {
-      include: ['react-advanced-cropper'],
+      include: ['react-advanced-cropper', 'motion'],
       exclude: ['virtual:react-router/server-build']
     },
     ssr: {
-      noExternal: ['react-advanced-cropper']
+      noExternal: ['react-advanced-cropper', 'motion']
     },
   };
 });
