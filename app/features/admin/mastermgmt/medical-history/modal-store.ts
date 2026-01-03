@@ -34,6 +34,12 @@ export class MedicalHistoryUpsertStore {
     isLoading: boolean = false;
     existingItems: MedicalHistoryMasterItem[] = [];
 
+    createdAt?: string;
+    createdBy?: string;
+    updatedAt?: string;
+    updatedBy?: string;
+    inactivatedAt?: string;
+
     constructor(id: string | null = null) {
         this.id = id || undefined;
         this.initFormFields();
@@ -48,7 +54,12 @@ export class MedicalHistoryUpsertStore {
             save: action,
             isDuplicate: computed,
             nextAvailableOrder: computed,
-            loadAllAndCurrent: action
+            loadAllAndCurrent: action,
+            createdAt: observable,
+            createdBy: observable,
+            updatedAt: observable,
+            updatedBy: observable,
+            inactivatedAt: observable
         });
 
         this.loadAllAndCurrent(id);
@@ -102,6 +113,11 @@ export class MedicalHistoryUpsertStore {
                         this.displayDefault.set(item.displayDefault);
                         this.displayOrder.set(String(item.displayOrder));
                         this.active.set(item.active);
+                        this.createdAt = item.createdAt;
+                        this.createdBy = item.createdBy;
+                        this.updatedAt = item.updatedAt;
+                        this.updatedBy = item.updatedBy;
+                        this.inactivatedAt = item.inactivatedAt;
                     });
                 }
             }

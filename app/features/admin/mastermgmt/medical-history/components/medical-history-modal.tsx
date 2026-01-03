@@ -7,7 +7,6 @@ import { useMedicalHistoryStore } from '../context';
 import { useTranslation } from 'react-i18next';
 import { medicalHistoryNamespace, commonNamespace } from '@/i18n/namespaces';
 import { cn } from '@/ui/utils/cn';
-import { Label } from '@/ui/components/label/label';
 import { FieldLabel, FieldDescription } from '@/ui/components/field/field';
 import { X } from 'lucide-react';
 import { Badge } from '@/ui/components/badge';
@@ -20,6 +19,7 @@ import { CreateButton } from '@/features/shared/components/button/create-button'
 import { alphanumericFormatter, digitsOnlyFormatter } from '@/ui/input-formatters';
 import { QuickDrawerBody, QuickDrawerFooter, QuickDrawerHeader } from '@/features/shared/components/admin-containers/quick-drawer';
 import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader';
+import { AuditHistoryCard } from './audit-history-card';
 
 export const MedicalHistoryUpsertView = observer(() => {
     const mainStore = useMedicalHistoryStore();
@@ -127,7 +127,7 @@ export const MedicalHistoryUpsertView = observer(() => {
 
                                 <div className="flex flex-wrap gap-2 min-h-[40px] p-3 rounded-lg bg-slate-50 border border-slate-100">
                                     {upsertStore.optionsList.length === 0 ? (
-                                        <span className="text-xs text-slate-400 italic">No options added yet</span>
+                                        <div className="text-xs text-slate-400 italic">No options added yet</div>
                                     ) : (
                                         upsertStore.optionsList.map((opt, idx) => (
                                             <Badge
@@ -203,6 +203,22 @@ export const MedicalHistoryUpsertView = observer(() => {
                         </Observer>
                     )}
                 </div>
+
+                {upsertStore.id && (
+                    <Observer>
+                        {() => (
+                            <div className="mt-8 pt-6 border-t border-slate-100">
+                                <AuditHistoryCard
+                                    createdAt={upsertStore.createdAt}
+                                    createdBy={upsertStore.createdBy}
+                                    updatedAt={upsertStore.updatedAt}
+                                    updatedBy={upsertStore.updatedBy}
+                                    inactivatedAt={upsertStore.inactivatedAt}
+                                />
+                            </div>
+                        )}
+                    </Observer>
+                )}
             </QuickDrawerBody>
 
             <QuickDrawerFooter>

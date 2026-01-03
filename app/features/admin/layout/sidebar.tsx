@@ -118,6 +118,7 @@ export function AdminSidebar() {
     const canViewStaff = hasPermission(Permissions.STAFF_VIEW);
     const canViewRoles = hasPermission(Permissions.ROLE_VIEW);
     const canViewFacilitySettings = hasPermission(Permissions.FACILITY_SETTINGS_VIEW);
+    const isAdmin = sessionRole.type.isAdmin;
 
     return (
         <Observer>
@@ -230,15 +231,19 @@ export function AdminSidebar() {
                             )}
 
                             {/* Master Data */}
-                            <SectionLabel label={t("navmenu.master-data-section-title")} isCollapsed={isCollapsed} />
+                            {isAdmin && (
+                                <>
+                                    <SectionLabel label={t("navmenu.master-data-section-title")} isCollapsed={isCollapsed} />
 
-                            <MenuItem
-                                to={adminMasterMedicalHistoryRoute}
-                                label={t("navmenu.medical-history")}
-                                icon={History}
-                                iconColor="medicalHistory"
-                                isCollapsed={isCollapsed}
-                            />
+                                    <MenuItem
+                                        to={adminMasterMedicalHistoryRoute}
+                                        label={t("navmenu.medical-history")}
+                                        icon={History}
+                                        iconColor="medicalHistory"
+                                        isCollapsed={isCollapsed}
+                                    />
+                                </>
+                            )}
 
                             {/* Settings */}
                             <SectionLabel label={t("navmenu.settings-section-title")} isCollapsed={isCollapsed} />
