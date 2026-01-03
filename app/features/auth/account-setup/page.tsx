@@ -9,7 +9,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { AuthPageError, AuthPageLoader } from "../components/auth-page-components";
+import { AuthLegalFooter, AuthPageError, AuthPageLoader } from "../components/auth-page-components";
 import { AuthCenteredContent, AuthContent, AuthPage } from "../components/auth-page-container";
 import { ChangePasswordStepView } from "./change-password/view";
 import { AccountSetupContext, useAccountSetupStore } from "./context";
@@ -127,6 +127,9 @@ export function MainStepView() {
                             <motion.div key="doctor-profile" className="flex-1 flex flex-col" {...pageTransition}>
                                 <AuthContent className="flex-1 flex flex-col max-w-4xl">
                                     <DoctorProfileStepView />
+                                    <div className="mt-auto">
+                                        <AuthLegalFooter />
+                                    </div>
                                 </AuthContent>
                             </motion.div>
                         )}
@@ -135,6 +138,7 @@ export function MainStepView() {
                             <motion.div key="password-change" className="flex-1 flex flex-col" {...pageTransition}>
                                 <AuthCenteredContent className="max-w-lg">
                                     <ChangePasswordStepView />
+                                    <AuthLegalFooter />
                                 </AuthCenteredContent>
                             </motion.div>
                         )}
@@ -143,6 +147,7 @@ export function MainStepView() {
                             <motion.div key="email-verification" className="flex-1 flex flex-col" {...pageTransition}>
                                 <AuthCenteredContent className="max-w-lg">
                                     <EmailVerificationStepView />
+                                    <AuthLegalFooter />
                                 </AuthCenteredContent>
                             </motion.div>
                         )}
@@ -151,6 +156,7 @@ export function MainStepView() {
                             <motion.div key="setup-completed" className="flex-1 flex flex-col" {...pageTransition}>
                                 <AuthCenteredContent className="max-w-lg">
                                     <SetupCompletedView />
+                                    <AuthLegalFooter />
                                 </AuthCenteredContent>
                             </motion.div>
                         )}
