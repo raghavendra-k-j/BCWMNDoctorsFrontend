@@ -39,7 +39,8 @@ export default function FacilitySettingsPage() {
     if (!storeRef.current) {
         storeRef.current = new FacilitySettingsStore({
             sessionStore: sessionStore,
-            t: t
+            t: t,
+            facilityId: facilityId
         });
     }
     if (!canEditFacilitySettings(sessionStore.adminUser)) {
@@ -51,7 +52,7 @@ export default function FacilitySettingsPage() {
         if (store.initDataState.isInit) {
             store.loadFacilityData();
         }
-    }, []);
+    }, [facilityId]);
 
     return (
         <FacilitySettingsContext.Provider value={store}>

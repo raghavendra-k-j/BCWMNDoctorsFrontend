@@ -29,6 +29,7 @@ export const useFacilitySettingsStore = () => {
 export type FacilitySettingsStoreProps = {
     sessionStore: SessionStore;
     t: TFunction;
+    facilityId?: string;
 }
 //endregion
 
@@ -38,6 +39,7 @@ export class FacilitySettingsStore {
 
     sessionStore: SessionStore;
     t: TFunction;
+    facilityId: string;
 
     facilityTypes: Array<FacilityType> = [];
     _facilityDetails: FacilityDetails | null = null;
@@ -70,6 +72,7 @@ export class FacilitySettingsStore {
     constructor(props: FacilitySettingsStoreProps) {
         this.sessionStore = props.sessionStore;
         this.t = props.t;
+        this.facilityId = props.facilityId ?? facilityConfig.facilityId.toString();
         makeObservable(this, {
             _facilityDetails: observable.ref,
             initDataState: observable.ref,
@@ -130,7 +133,7 @@ export class FacilitySettingsStore {
                 this.initDataState = DataState.loading();
             });
             this.facilityTypes = (await getFacilityTypeOptions()).getOrThrow();
-            this._facilityDetails = (await getFacilityDetailsById(facilityConfig.facilityId.toString())).getOrThrow();
+            this._facilityDetails = (await getFacilityDetailsById(this.facilityId)).getOrThrow();
             runInAction(() => {
                 this.initDataState = DataState.data(undefined);
             });
