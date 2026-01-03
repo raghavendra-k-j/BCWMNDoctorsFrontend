@@ -19,7 +19,8 @@ export const MedicalHistoryMasterSchema = z.object({
     options: z.string().optional(),
     displayDefault: z.boolean().default(false),
     displayOrder: z.coerce.number()
-        .int("Display order must be a whole number")
+        .int("Display order must be a whole number (no decimals)")
+        .positive("Display order must be specific positive number")
         .min(MEDHIS_DISPLAY_ORDER_MIN, `Order must be at least ${MEDHIS_DISPLAY_ORDER_MIN}`)
         .max(MEDHIS_DISPLAY_ORDER_MAX, `Order cannot exceed ${MEDHIS_DISPLAY_ORDER_MAX}`),
     active: z.boolean().default(true),

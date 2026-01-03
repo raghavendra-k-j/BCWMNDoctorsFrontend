@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 export const MedicalHistoryCategory = {
     PAST_MEDICAL_HISTORY: "Past Medical History",
     FAMILY_HISTORY: "Family History",

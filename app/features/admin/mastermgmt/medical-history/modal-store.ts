@@ -1,23 +1,34 @@
-import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { upsertMedicalHistoryMaster, queryMedicalHistoryMaster } from "@/domain/admin/medical-history-master/services";
 import { MedicalHistoryCategory, MedicalHistoryInputType, type MedicalHistoryMasterItem } from "@/domain/admin/medical-history-master/models";
+import { calculateMaxDisplayOrder } from "@/domain/admin/medical-history-master/utils";
 import { MedicalHistoryMasterSchema } from "@/domain/validation/medhis-master-validation";
+import {
+    MEDHIS_DISPLAY_NAME_MAX_LENGTH,
+    MEDHIS_DISPLAY_NAME_MIN_LENGTH,
+    MEDHIS_DISPLAY_ORDER_MIN
+} from "@/domain/common/const/medhis-master-const";
 import { toast } from "@/ui/components/toast";
-import { InputValue } from "@/ui/utils/input-value";
 import { ZodError } from "zod";
+import type { FieldState } from "@/ui/forms/field-state";
+import { FieldsController } from "@/ui/forms/fields-controller";
 
 export class MedicalHistoryUpsertStore {
     id?: string;
-    category = new InputValue<MedicalHistoryCategory>("" as any);
-    displayName = new InputValue<string>("");
-    inputType = new InputValue<MedicalHistoryInputType>("" as any);
-    // optionsList stores the tags/items locally
+    
+    form = new FieldsController();
+
+    category!: FieldState<MedicalHistoryCategory | null>;
+    displayName!: FieldState<string>;
+    inputType!: FieldState<MedicalHistoryInputType | null>;
+    displayDefault!: FieldState<boolean>;
+    displayOrder!: FieldState<string>;
+    active!: FieldState<boolean>;
+
+    // optionsList stores the tags/items locally. Managed separately from FieldsController for now.
     optionsList: string[] = [];
-    displayDefault = new InputValue<boolean>(false);
-    displayOrder = new InputValue<number | string>(1);
-    active = new InputValue<boolean>(true);
     
     isSaving: boolean = false;
     isLoading: boolean = false;
@@ -25,6 +36,8 @@ export class MedicalHistoryUpsertStore {
 
     constructor(id: string | null = null) {
         this.id = id || undefined;
+        this.initFormFields();
+        
         makeObservable(this, {
             optionsList: observable,
             isSaving: observable,
@@ -35,9 +48,39 @@ export class MedicalHistoryUpsertStore {
             save: action,
             isDuplicate: computed,
             nextAvailableOrder: computed,
+            loadAllAndCurrent: action
         });
 
         this.loadAllAndCurrent(id);
+    }
+
+    private initFormFields() {
+        this.category = this.form.field<MedicalHistoryCategory | null>("category", null, {
+            validator: (v) => v ? null : "Category is required"
+        });
+        this.displayName = this.form.field<string>("displayName", "", {
+            validator: (v) => {
+                const trimmed = v ? v.trim() : "";
+                if (trimmed.length < MEDHIS_DISPLAY_NAME_MIN_LENGTH) return "Display name is required";
+                if (trimmed.length > MEDHIS_DISPLAY_NAME_MAX_LENGTH) return `Display name cannot exceed ${MEDHIS_DISPLAY_NAME_MAX_LENGTH} characters`;
+                return null;
+            }
+        });
+        this.inputType = this.form.field<MedicalHistoryInputType | null>("inputType", null, {
+            validator: (v) => v ? null : "Input type is required"
+        });
+        this.displayDefault = this.form.field<boolean>("displayDefault", false);
+        this.displayOrder = this.form.field<string>("displayOrder", "", {
+            validator: (v) => {
+                if (!v) return "Display order is required";
+                const num = Number(v);
+                if (isNaN(num)) return "Display order must be a number";
+                if (!Number.isInteger(num)) return "Display order must be an integer";
+                if (num < MEDHIS_DISPLAY_ORDER_MIN) return `Order must be at least ${MEDHIS_DISPLAY_ORDER_MIN}`;
+                return null;
+            }
+        });
+        this.active = this.form.field<boolean>("active", true);
     }
 
     async loadAllAndCurrent(id: string | null) {
@@ -57,7 +100,7 @@ export class MedicalHistoryUpsertStore {
                         this.inputType.set(item.inputType);
                         this.optionsList = item.options ? item.options.split(",").map(s => s.trim()).filter(Boolean) : [];
                         this.displayDefault.set(item.displayDefault);
-                        this.displayOrder.set(item.displayOrder);
+                        this.displayOrder.set(String(item.displayOrder));
                         this.active.set(item.active);
                     });
                 }
@@ -108,6 +151,9 @@ export class MedicalHistoryUpsertStore {
             return false;
         }
 
+        // Clear previous server/zod errors
+        this.form.validateForm();
+
         try {
             const dataToValidate = {
                 id: this.id,
@@ -116,11 +162,25 @@ export class MedicalHistoryUpsertStore {
                 inputType: this.inputType.value,
                 options: this.optionsList.join(","),
                 displayDefault: this.displayDefault.value,
-                displayOrder: this.displayOrder.value === "" ? 0 : Number(this.displayOrder.value),
+                displayOrder: Number(this.displayOrder.value),
                 active: this.active.value,
             };
             
             const validatedData = MedicalHistoryMasterSchema.parse(dataToValidate);
+            
+            // Dynamic Validation: Check display order range against total items
+            if (this.category.value) {
+                const maxAllowed = calculateMaxDisplayOrder(this.existingItems, this.category.value, this.id);
+                
+                if (validatedData.displayOrder > maxAllowed) {
+                    const msg = `Display order cannot exceed ${maxAllowed} for this category`;
+                    runInAction(() => {
+                        this.displayOrder.error = msg;
+                    });
+                    toast.error(msg);
+                    return false;
+                }
+            }
             
             runInAction(() => {
                 this.isSaving = true;
@@ -130,9 +190,8 @@ export class MedicalHistoryUpsertStore {
             return true;
         } catch (error) {
             if (error instanceof ZodError) {
-                error.issues.forEach(issue => {
-                    toast.error(issue.message);
-                });
+                // Show single generic validation error
+                toast.error("Validation failed. Please check the form.");
             } else if (error instanceof Error) {
                 logger.error("Validation or Save error", error);
                 toast.error(error.message);

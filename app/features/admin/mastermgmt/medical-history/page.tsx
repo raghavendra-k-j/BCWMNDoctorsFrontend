@@ -6,7 +6,7 @@ import { MedicalHistoryStore } from './store';
 import { MedicalHistoryContext } from './context';
 import { MedicalHistoryTable } from './components/medical-history-table';
 import { MedicalHistoryUnifiedFilter } from './components/medical-history-unified-filter';
-import { MedicalHistoryUpsertView } from './components/medical-history-upsert';
+
 import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main';
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from '@/features/shared/components/admin-containers/admin-page-header-container';
 import { AdminPageCrumb } from '@/features/shared/components/admin-containers/admin-page-title';
@@ -18,6 +18,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { SearchInput } from '@/ui/components/search-input';
 import { useTranslation } from 'react-i18next';
 import { medicalHistoryNamespace, commonNamespace } from '@/i18n/namespaces';
+import { MedicalHistoryUpsertView } from './components/medical-history-modal';
 
 const MedicalHistoryPage = observer(() => {
     const storeRef = useRef<MedicalHistoryStore | null>(null);

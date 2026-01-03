@@ -1,6 +1,7 @@
 import { AppError } from "@/core/error/app-error";
+import { calculateMaxDisplayOrder } from "./utils";
 import { ResEither } from "@/core/utils/res-either";
-import { MedicalHistoryCategory, MedicalHistoryInputType, type MedicalHistoryMasterItem, type QueryMedicalHistoryMasterReq, type QueryMedicalHistoryMasterRes } from "./models";
+import {  type MedicalHistoryMasterItem, type QueryMedicalHistoryMasterReq, type QueryMedicalHistoryMasterRes } from "./models";
 
 // Sample Data
 // Initial Sample Data
@@ -254,6 +255,15 @@ export async function updateDisplayOrder(
         }
 
         const oldOrder = targetItem.displayOrder;
+        
+        // Validate newOrder range
+        const maxOrder = calculateMaxDisplayOrder(allItems, category, itemId);
+        if (newOrder < 1 || newOrder > maxOrder) {
+            return ResEither.error(new AppError({ 
+                message: "Invalid Configuration", 
+                description: `Display order must be between 1 and ${maxOrder} for this category`
+            }));
+        }
         
         // If order hasn't changed, no need to do anything
         if (oldOrder === newOrder) {

@@ -19,7 +19,6 @@ export const MedicalHistoryTable = observer(() => {
     const { t } = useTranslation([medicalHistoryNamespace, commonNamespace]);
 
     const columns = useMemo<ColumnDef<MedicalHistoryMasterItem>[]>(() => [
-        // ... (columns remain the same)
         {
             id: 'category',
             headerRenderFn: () => t('master.table.category'),
@@ -32,16 +31,7 @@ export const MedicalHistoryTable = observer(() => {
             cellRenderFn: (item) => <span className="font-medium text-slate-800">{item.displayName}</span>,
             width: { kind: 'flex', weight: 2 }
         },
-        // {
-        //     id: 'inputType',
-        //     headerRenderFn: () => t('master.table.input_type', { defaultValue: 'Input Type' }),
-        //     cellRenderFn: (item) => (
-        //         <span className="text-slate-600 text-sm">
-        //             {item.inputType}
-        //         </span>
-        //     ),
-        //     width: { kind: 'flex', weight: 1 }
-        // },
+
         {
             id: 'options',
             headerRenderFn: () => t('master.table.options'),
@@ -139,7 +129,7 @@ export const MedicalHistoryTable = observer(() => {
                     />
                 )}
                 loadingRenderFn={() => (
-                    <div className="flex justify-center items-center h-48 text-slate-500 font-medium font-inter animate-pulse">
+                    <div className="flex justify-center items-center h-48 font-medium font-inter animate-pulse">
                         {t('status.loading')}
                     </div>
                 )}

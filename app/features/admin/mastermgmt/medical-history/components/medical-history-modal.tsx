@@ -1,20 +1,24 @@
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import { MedicalHistoryUpsertStore } from '../upsert-store';
 import { MedicalHistoryCategory, MedicalHistoryInputType } from '@/domain/admin/medical-history-master/models';
-import { TextField } from '@/ui/components/text-field';
-import { SelectField } from '@/ui/components/select-field';
 import { Button } from '@/ui/components/button';
+import { SaveButton } from '@/features/shared/components/button/save-button';
 import { useMedicalHistoryStore } from '../context';
 import { useTranslation } from 'react-i18next';
 import { medicalHistoryNamespace, commonNamespace } from '@/i18n/namespaces';
 import { cn } from '@/ui/utils/cn';
 import { RadioGroup, RadioGroupItem } from '@/ui/components/radio/radio-group';
 import { Label } from '@/ui/components/label/label';
-import { Field, FieldLabel, FieldDescription, FieldReqMark, FieldError } from '@/ui/components/field/field';
+import { Field, FieldLabel, FieldDescription, FieldReqMark } from '@/ui/components/field/field';
 import { Observer } from 'mobx-react-lite';
 import { X } from 'lucide-react';
 import { Badge } from '@/ui/components/badge';
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { SelectFormField } from "@/ui/components/select-field/select-form-field";
+import { MedicalHistoryUpsertStore } from '../modal-store';
+import { Input } from '@/ui/components/input/input';
+import { CreateButton } from '@/features/shared/components/button/create-button';
+import { alphanumericFormatter, digitsOnlyFormatter } from '@/ui/input-formatters';
 
 export const MedicalHistoryUpsertView = observer(() => {
     const mainStore = useMedicalHistoryStore();
@@ -53,25 +57,20 @@ export const MedicalHistoryUpsertView = observer(() => {
     return (
         <div className="flex flex-col h-full bg-white">
             <div className="flex-1 p-8 space-y-8 overflow-y-auto">
-                <SelectField
+                <SelectFormField
+                    id="input-category"
                     label={t('master.table.category')}
                     required
                     field={upsertStore.category}
-                    options={[
-                        { label: "Select category...", value: "__placeholder__" },
-                        ...Object.values(MedicalHistoryCategory).map(c => ({ label: c, value: c }))
-                    ]}
-                    valueGetter={(v) => v || "__placeholder__"}
-                    valueSetter={(v) => v === "__placeholder__" ? "" : v}
+                    options={Object.values(MedicalHistoryCategory)}
+                    optionLabel={(v) => v}
+                    optionValue={(v) => v}
                     placeholder="Select category..."
-                    className={cn(((upsertStore.category.value as any) === "" || (upsertStore.category.value as any) === "__placeholder__") && "[&_button>span]:text-slate-400")}
-                    optionRenderer={(opt) => (
-                        <span className={opt.value === "__placeholder__" ? "text-slate-400" : ""}>{opt.label}</span>
-                    )}
                 />
 
                 <div className="space-y-1">
-                    <TextField
+                    <TextFormField
+                        id="input-display-name"
                         label={t('master.table.display_name')}
                         placeholder="e.g. Diabetes"
                         required
@@ -85,21 +84,15 @@ export const MedicalHistoryUpsertView = observer(() => {
                     )}
                 </div>
 
-                <SelectField
+                <SelectFormField
+                    id="input-input-type"
                     label={t('master.table.input_type')}
                     required
                     field={upsertStore.inputType}
-                    options={[
-                        { label: "Select input type...", value: "__placeholder__" },
-                        ...Object.values(MedicalHistoryInputType).map(t => ({ label: t, value: t }))
-                    ]}
-                    valueGetter={(v) => v || "__placeholder__"}
-                    valueSetter={(v) => v === "__placeholder__" ? "" : v}
+                    options={Object.values(MedicalHistoryInputType)}
+                    optionLabel={(v) => v}
+                    optionValue={(v) => v}
                     placeholder="Select input type..."
-                    className={cn(((upsertStore.inputType.value as any) === "" || (upsertStore.inputType.value as any) === "__placeholder__") && "[&_button>span]:text-slate-400")}
-                    optionRenderer={(opt) => (
-                        <span className={opt.value === "__placeholder__" ? "text-slate-400" : ""}>{opt.label}</span>
-                    )}
                 />
 
                 {(upsertStore.inputType.value === MedicalHistoryInputType.SINGLE_SELECT ||
@@ -109,22 +102,19 @@ export const MedicalHistoryUpsertView = observer(() => {
                                 <div className="flex-1">
                                     <FieldLabel>{t('master.table.options')}</FieldLabel>
                                     <div className="flex gap-2">
-                                        <input
-                                            type="text"
+                                        <Input
                                             value={currentOption}
                                             onChange={(e) => setCurrentOption(e.target.value)}
                                             onKeyDown={handleKeyPress}
                                             placeholder={t('master.upsert.option_placeholder')}
-                                            className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0089d1] disabled:cursor-not-allowed disabled:opacity-50"
+                                            inputFormatters={[alphanumericFormatter()]}
                                         />
-                                        <Button
+                                        <CreateButton
                                             type="button"
                                             variant="outline"
                                             onClick={handleAddOption}
-                                            className="h-10 border-slate-200"
-                                        >
-                                            {t('common.add')}
-                                        </Button>
+                                            text={t('common.add')}
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -174,13 +164,13 @@ export const MedicalHistoryUpsertView = observer(() => {
                                 >
                                     <div className="flex items-center space-x-2">
                                         <RadioGroupItem value="yes" id="default-yes" />
-                                        <Label htmlFor="default-yes" className="font-normal cursor-pointer text-slate-600">
+                                        <Label htmlFor="default-yes" className="font-normal cursor-pointer ">
                                             {t('master.upsert.default_yes')}
                                         </Label>
                                     </div>
                                     <div className="flex items-center space-x-2">
                                         <RadioGroupItem value="no" id="default-no" />
-                                        <Label htmlFor="default-no" className="font-normal cursor-pointer text-slate-600">
+                                        <Label htmlFor="default-no" className="font-normal cursor-pointer ">
                                             {t('master.upsert.default_no')}
                                         </Label>
                                     </div>
@@ -196,12 +186,13 @@ export const MedicalHistoryUpsertView = observer(() => {
 
                     <Observer>
                         {() => (
-                            <TextField
+                            <TextFormField
+                                id="input-display-order"
                                 label={t('master.table.order')}
-                                type="number"
                                 required
                                 field={upsertStore.displayOrder}
-                                placeholder={!upsertStore.id && upsertStore.category.value ? `Suggested: ${upsertStore.nextAvailableOrder}` : undefined}
+                                inputFormatters={[digitsOnlyFormatter()]}
+                                placeholder={!upsertStore.id ? `Suggested: ${upsertStore.nextAvailableOrder}` : undefined}
                             />
                         )}
                     </Observer>
@@ -221,13 +212,13 @@ export const MedicalHistoryUpsertView = observer(() => {
                                     >
                                         <div className="flex items-center space-x-2">
                                             <RadioGroupItem value="active" id="status-active" />
-                                            <Label htmlFor="status-active" className="font-normal cursor-pointer text-slate-600">
+                                            <Label htmlFor="status-active" className="font-normal cursor-pointer ">
                                                 {t('master.filters.active')}
                                             </Label>
                                         </div>
                                         <div className="flex items-center space-x-2">
                                             <RadioGroupItem value="inactive" id="status-inactive" />
-                                            <Label htmlFor="status-inactive" className="font-normal cursor-pointer text-slate-600">
+                                            <Label htmlFor="status-inactive" className="font-normal cursor-pointer ">
                                                 {t('master.filters.inactive')}
                                             </Label>
                                         </div>
@@ -239,22 +230,21 @@ export const MedicalHistoryUpsertView = observer(() => {
                 </div>
             </div>
 
-            <div className="p-4 bg-white border-t border-slate-100 flex justify-end gap-3">
+            <div className="p-4 border-t flex justify-end gap-3">
                 <Button
                     variant="outline"
                     onClick={() => mainStore.closeUpsertDrawer()}
-                    className="h-9 px-4 text-slate-700 border-slate-200 hover:bg-slate-50 rounded-md text-sm font-medium"
+                    className="h-9 px-4 rounded-md text-sm font-medium"
                 >
                     {t('actions.cancel')}
                 </Button>
-                <Button
+                <SaveButton
                     variant="default"
                     onClick={handleSave}
                     disabled={upsertStore.isSaving || upsertStore.isDuplicate}
-                    className="h-9 px-6 bg-[#0089d1] hover:bg-[#0077b5] text-white rounded-md text-sm font-medium border-none disabled:bg-slate-300"
-                >
-                    {upsertStore.isSaving ? t('actions.saving') : (mainStore.upsertItemId ? t('actions.update') : t('actions.save'))}
-                </Button>
+                    className="h-9 px-6 rounded-md text-sm font-medium border-none"
+                    text={upsertStore.isSaving ? t('actions.saving') : (mainStore.upsertItemId ? t('actions.update') : t('actions.save'))}
+                />
             </div>
         </div>
     );

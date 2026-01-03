@@ -117,15 +117,15 @@ export function MedicalHistoryUnifiedFilter() {
                     </div>
                 </div>
 
-                <div className="flex justify-between border-t border-slate-100 p-3 bg-slate-50/50">
-                    <Button variant="ghost" size="sm" onClick={clearAll} className="text-slate-500 hover:text-slate-900 font-medium">
+                <div className="flex justify-between border-t p-3 ">
+                    <Button variant="ghost" size="sm" onClick={clearAll} >
                         {t('master.filters.clear')}
                     </Button>
-                    <Button size="sm" onClick={apply} className="font-medium px-4">
+                    <Button size="sm" onClick={apply} >
                         {t('master.filters.apply')}
                     </Button>
                 </div>
-            </PopoverContent>
-        </Popover>
+            </PopoverContent >
+        </Popover >
     );
 }
