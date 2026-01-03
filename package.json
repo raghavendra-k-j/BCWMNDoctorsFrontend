@@ -1,9 +1,9 @@
 {
-  "name": "clinicmgmtreact",
+  "name": "wmn-react",
   "private": true,
   "type": "module",
   "appConfig": {
-    "displayName": "ClinicMgmt Frontend",
+    "displayName": "WMN Frontend",
     "port": 3000
   },
   "scripts": {
