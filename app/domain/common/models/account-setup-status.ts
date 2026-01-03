@@ -11,7 +11,6 @@ export const AccountSetupStatusSchema = z.object({
     phoneVerification: PhoneVerificationStatusSchema,
     emailVerification: EmailVerificationStatusSchema,
     doctorProfileSetup: DoctorProfileSetupStatusSchema.nullable(),
-    doctorProfileSetup: DoctorProfileSetupStatusSchema.nullable(),
     accountSetupCompleted: z.boolean(),
 });
 
