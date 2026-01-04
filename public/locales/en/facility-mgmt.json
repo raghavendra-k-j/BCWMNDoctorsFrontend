@@ -1,6 +1,10 @@
 {
+  "actions": {
+    "create": "Add Facility"
+  },
   "facilitySettings": {
     "title": "Facility Settings",
+    "titlelist":"All Facilities",
     "fields": {
       "name": {
         "label": "Name",
@@ -33,6 +37,11 @@
       "address2": {
         "label": "Address Line 2",
         "placeholder": "Area, street, village, landmark"
+      },
+      "status": {
+        "label": "Status",
+        "active": "Active",
+        "inactive": "Inactive"
       },
       "city": {
         "label": "City",

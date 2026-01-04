@@ -187,7 +187,7 @@ function DoctorUnavailabilityTable() {
                     <DataTableFooter
                         currentPage={store.currentPage}
                         pageSize={store.pageSize}
-                        totalItems={store.res.pageInfo.totalItems}
+                        totalItems={store.pagination.totalItems}
                         onPageChange={(page) => store.changePage(page)}
                         onPageSizeChange={(size) => store.changePageSize(size)}
                     />

@@ -17,7 +17,9 @@ import {
     adminNewPatientRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
-    adminStaffsListRoute
+    adminStaffsListRoute,
+    allFacilities,
+    facilitySettings
 } from "@/features/shared/routes/admin-routes";
 import { adminNamespace } from "@/i18n/namespaces";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
@@ -37,7 +39,9 @@ import {
     Sliders,
     Stethoscope,
     UserPlus,
-    UsersRound
+    UsersRound,
+    Building,
+    Building2,
 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
@@ -350,6 +354,28 @@ export function AdminSidebar() {
                                 />
                             )}
 
+                            {/* Facility Settings*/}
+                            <SectionLabel label={t("navmenu.facility-management-section-title")} isCollapsed={isCollapsed} />
+                                    {canViewFacilitySettings && (
+                                <MenuItem
+                                    to={facilitySettings}
+                                    label={t("navmenu.new-facility")}
+                                    icon={Building}
+                                    iconColor="settings"
+                                    isCollapsed={isCollapsed}   
+                                />
+                                
+                            )}
+                            {canViewFacilitySettings && (
+                                <MenuItem
+                                    to={allFacilities}
+                                    label= "All Facilities"
+                                    icon={Building2}
+                                    iconColor="settings"
+                                    isCollapsed={isCollapsed}   
+                                />
+                                
+                            )}
                             {/* Master Data */}
                             {canViewMasterData && (
                                 <>
@@ -369,14 +395,13 @@ export function AdminSidebar() {
                             {showAdministrationSection && (
                                 <SectionLabel label={t("navmenu.administration-section-title")} isCollapsed={isCollapsed} />
                             )}
-                            
                             {canViewFacilitySettings && (
                                 <MenuItem
                                     to={adminFacilitySettings}
                                     label={t("navmenu.facility-settings")}
                                     icon={Settings}
                                     iconColor="settings"
-                                    isCollapsed={isCollapsed}
+                                    isCollapsed={isCollapsed}   
                                 />
                             )}
                             

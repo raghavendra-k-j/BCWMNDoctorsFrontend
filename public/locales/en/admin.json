@@ -21,7 +21,9 @@
         "facility-unavailability": "Facility Unavailability",
         "app-config": "Application Configuration",
         "collapse": "Collapse",
-        "expand": "Expand"
+        "expand": "Expand",
+        "facility-management-section-title":"Facility Management",
+        "new-facility":"New Facility"
     },
     "rolefilter": {
         "header": "Select Role",

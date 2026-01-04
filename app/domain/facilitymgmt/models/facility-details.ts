@@ -3,7 +3,7 @@ import z from "zod";
 
 export const FacilityDetailsSchema = z.object({
     facilityId: z.string(),
-    facilityCode: z.string(),
+    facilityCode: z.string().nullish(),
     name: z.string(),
     type: z.string(),
     logoUrl: z.string().nullable(),

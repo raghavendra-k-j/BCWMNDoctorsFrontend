@@ -91,8 +91,8 @@ export class UpsertDoctorAvailabilityReq {
             ),
             bufferTime: 0,
             isRecurring: this.isRecurring,
-            effectiveFrom: this.effectiveFrom.toISOString().split('T')[0],
-            effectiveTo: this.effectiveTo.toISOString().split('T')[0],
+            effectiveFrom: `${this.effectiveFrom.getFullYear()}-${String(this.effectiveFrom.getMonth() + 1).padStart(2, '0')}-${String(this.effectiveFrom.getDate()).padStart(2, '0')}`,
+            effectiveTo: `${this.effectiveTo.getFullYear()}-${String(this.effectiveTo.getMonth() + 1).padStart(2, '0')}-${String(this.effectiveTo.getDate()).padStart(2, '0')}`,
             generateSlotsOnHolidays: this.generateSlotsOnHolidays,
             isActive: this.isActive
         };

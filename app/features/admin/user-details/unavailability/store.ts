@@ -1,4 +1,4 @@
-import { AppError } from "@/core/error/app-error"; 
+import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { QueryDoctorUnavailabilityNewReq, QueryDoctorUnavailabilityNewRes } from "@/domain/availability/models/query-doctor-unavailability-new-models";
 import { deleteDoctorUnavailabilityNew, queryDoctorUnavailabilitiesNew } from "@/domain/availability/services/doctor-unavailability-new-service";
@@ -6,7 +6,9 @@ import type { StaffId } from "@/domain/common/types/staff-id";
 import { debounce } from "@/features/shared/utils/debounce";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { action, makeObservable, observable, runInAction, computed } from "mobx";
+import { ClientSidePagination } from "@/features/shared/utils/pagination";
+import type { DoctorUnavailabilityNew } from "@/domain/availability/models/doctor-unavailability-new";
 
 type DoctorUnavailabilityStoreParams = {
     staffId: StaffId
@@ -20,8 +22,7 @@ type DeletingItem = {
 export class DoctorUnavailabilityStore {
     staffId: StaffId;
     searchQuery: string = '';
-    currentPage: number = 1;
-    pageSize: number = 10;
+    pagination = new ClientSidePagination<DoctorUnavailabilityNew>();
     unavailabilityListState: DataState<QueryDoctorUnavailabilityNewRes> = DataState.init();
 
     isUpsertDrawerOpen: boolean = false;
@@ -37,8 +38,6 @@ export class DoctorUnavailabilityStore {
         this.staffId = staffId;
         makeObservable(this, {
             searchQuery: observable,
-            currentPage: observable,
-            pageSize: observable,
             changeSearchQuery: action,
             changePageSize: action,
             changePage: action,
@@ -54,6 +53,10 @@ export class DoctorUnavailabilityStore {
             isDeleteInProgress: observable,
             openDeleteConfirmation: action,
             closeDeleteConfirmation: action,
+
+            items: computed,
+            currentPage: computed,
+            pageSize: computed,
         });
         this.debouncedLoadList = debounce({ callback: () => this.loadUnavailabilityList() });
     }
@@ -63,7 +66,15 @@ export class DoctorUnavailabilityStore {
     }
 
     get items() {
-        return this.res.items;
+        return this.pagination.pagedItems;
+    }
+
+    get currentPage() {
+        return this.pagination.currentPage;
+    }
+
+    get pageSize() {
+        return this.pagination.pageSize;
     }
 
     // For backward compatibility with the component
@@ -73,19 +84,18 @@ export class DoctorUnavailabilityStore {
 
     changeSearchQuery(query: string) {
         this.searchQuery = query;
-        this.currentPage = 1;
-        this.debouncedLoadList();
+        this.pagination.setFilter((item) => {
+            if (!query) return true;
+            return item.reason.toLowerCase().includes(query.toLowerCase());
+        });
     }
 
     changePageSize(pageSize: number) {
-        this.pageSize = pageSize;
-        this.currentPage = 1;
-        this.loadUnavailabilityList();
+        this.pagination.changePageSize(pageSize);
     }
 
     changePage(page: number) {
-        this.currentPage = page;
-        this.loadUnavailabilityList();
+        this.pagination.changePage(page);
     }
 
     async loadUnavailabilityList() {
@@ -95,16 +105,19 @@ export class DoctorUnavailabilityStore {
             });
             const req = new QueryDoctorUnavailabilityNewReq({
                 userId: this.staffId,
-                page: this.currentPage,
-                pageSize: this.pageSize,
+                page: 1,
+                pageSize: 1000, // Fetch a large number for client side pagination
                 searchQuery: this.searchQuery,
             });
-            const res = (await queryDoctorUnavailabilitiesNew({ 
-                doctorId: String(this.staffId), 
-                ...req 
+            const res = (await queryDoctorUnavailabilitiesNew({
+                doctorId: String(this.staffId),
+                ...req
             })).getOrThrow();
             runInAction(() => {
                 this.unavailabilityListState = DataState.data(res);
+                this.pagination.setItems(res.items);
+                // Apply current search filter
+                this.changeSearchQuery(this.searchQuery);
             });
         }
         catch (error) {
@@ -154,12 +167,12 @@ export class DoctorUnavailabilityStore {
             runInAction(() => {
                 this.isDeleteInProgress = true;
             });
-            
+
             await deleteDoctorUnavailabilityNew(
-                String(this.staffId), 
+                String(this.staffId),
                 this.deletingItem.batchId
             );
-            
+
             toast.success("Unavailability deleted successfully");
             this.closeDeleteConfirmation();
             await this.loadUnavailabilityList();

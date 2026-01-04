@@ -46,6 +46,10 @@ export const adminPatientDetailsProfileRoute = "/admin/patients/:patientId/profi
 export const adminPatientDetailsObstetricHistoryRoute = "/admin/patients/:patientId/obstetric-history";
 export const adminPatientDetailsMedicalHistoryRoute = "/admin/patients/:patientId/medical-history";
 export const adminPatientDetailsCurrentPregnancyRoute = "/admin/patients/:patientId/current-pregnancy";
+export const adminPatientMedicalHistorynewRoute = "/admin/patients/:patientId/medical-history-2";
+export const adminPatientMedicalHistory3Route = "/admin/patients/:patientId/medical-history-3";
+export const adminPatientMedicalHistory3PastHistoryRoute = "/admin/patients/:patientId/medical-history-3/past-history";
+export const adminPatientMedicalHistory3PersonalHistoryRoute = "/admin/patients/:patientId/medical-history-3/personal-history";
 // Add these route constants
 export const adminPatientDetailsConsultationFormRoute = "/admin/patients/:patientId/consultation-form";
 export const adminPatientDetailsConsultationFormAddRoute = "/admin/patients/:patientId/consultation-form/add";
@@ -55,13 +59,13 @@ export const adminPatientDetailsGynecologyRecordsAddRoute = "/admin/patients/:pa
 export const adminPatientDetailsGynecologyRecordsEditRoute = "/admin/patients/:patientId/gynecology-records/edit/:visitId";
 
 // Add these helper functions
-export const buildConsultationFormRoute = (patientId: number | string) => 
+export const buildConsultationFormRoute = (patientId: number | string) =>
   `/admin/patients/${patientId}/consultation-form`;
 
-export const buildConsultationFormAddRoute = (patientId: number | string) => 
+export const buildConsultationFormAddRoute = (patientId: number | string) =>
   `/admin/patients/${patientId}/consultation-form/add`;
 
-export const buildConsultationFormEditRoute = (patientId: number | string, consultationId: string) => 
+export const buildConsultationFormEditRoute = (patientId: number | string, consultationId: string) =>
   `/admin/patients/${patientId}/consultation-form/edit/${consultationId}`;
 export const adminMyAppointmentsRoute = "/admin/my-appointments";
 
@@ -93,3 +97,9 @@ export const adminFacilitySettings = "/admin/facility-settings";
 
 export const adminFacilityUnavailability = "/admin/facility-unavailability";
 export const adminConfigurations = "/admin/configurations";
+
+export const facilitySettings="/admin/new-facility";
+export const allFacilities="/admin/all-facilities";
+export const facilityUpdate="/admin/facility-update/:facilityId";
+export const facilityView=(facilityId:string) => `/admin/facility-view/${facilityId}`;
+
