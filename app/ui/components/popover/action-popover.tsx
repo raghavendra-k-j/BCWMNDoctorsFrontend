@@ -63,10 +63,11 @@ export interface ActionPopoverProps {
   side?: "top" | "right" | "bottom" | "left"
   sideOffset?: number
   contentClassName?: string
+  contentStyle?: React.CSSProperties
   showArrow?: boolean
 }
 
-export function ActionPopover({ trigger, children, align = "end", side = "bottom", sideOffset = 8, contentClassName, showArrow = false }: ActionPopoverProps) {
+export function ActionPopover({ trigger, children, align = "end", side = "bottom", sideOffset = 8, contentClassName, contentStyle, showArrow = false }: ActionPopoverProps) {
   const [open, setOpen] = React.useState(false)
   const close = React.useCallback(() => setOpen(false), [])
   return (
@@ -74,7 +75,7 @@ export function ActionPopover({ trigger, children, align = "end", side = "bottom
       <PopoverTrigger asChild>
         {trigger}
       </PopoverTrigger>
-      <PopoverContent align={align} side={side} sideOffset={sideOffset} className={contentClassName} showArrow={showArrow}>
+      <PopoverContent align={align} side={side} sideOffset={sideOffset} className={contentClassName} style={contentStyle} showArrow={showArrow}>
         <ActionPopoverContext.Provider value={{ close }}>{children}</ActionPopoverContext.Provider>
       </PopoverContent>
     </Popover>

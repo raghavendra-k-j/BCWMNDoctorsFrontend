@@ -1,16 +1,17 @@
 import { useSessionStore } from "@/features/session/context";
+import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
-import { getUserHomeRoute } from "@/features/shared/utils/auth-nav-util";
 import { getRedirectPath } from "@/features/shared/utils/route-utils";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
+import { AnimatePresence, motion } from "motion/react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { AuthDefaultCenteredPage, AuthPageContainer, AuthPageError, AuthPageHero, AuthPageLoader } from "../components/auth-page-components";
+import { AuthLegalFooter, AuthPageError, AuthPageLoader } from "../components/auth-page-components";
+import { AuthCenteredContent, AuthContent, AuthPage } from "../components/auth-page-container";
 import { ChangePasswordStepView } from "./change-password/view";
-import { ConsentStepView } from "./consent/view";
 import { AccountSetupContext, useAccountSetupStore } from "./context";
 import { DoctorProfileStepView } from "./doctor-profile/view";
 import { EmailVerificationStepView } from "./email-verification/view";
@@ -18,26 +19,48 @@ import { AccountSetupStep } from "./models";
 import { SetupCompletedView } from "./setup-completed/view";
 import { AccountSetupStore } from "./store";
 
+
+//#region Animation Variants
+const pageTransition = {
+    initial: { opacity: 0, y: 10 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -10 },
+    transition: { duration: 0.2, ease: "easeOut" as const }
+};
+//#endregion
+
+
 //#region Account Setup Page
 export default function AccountSetupPage() {
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
     const { t } = useTranslation([authNamespace, baseNamespace]);
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     // If not logged in redirect to site home page
     if (!sessionStore.isLoggedIn) {
         return <Navigate to={siteHomeRoute} replace />;
     }
+    const currentUser = sessionStore.currentUser;
 
     // Get the default redirect based on user type
-    const redirectPath = getRedirectPath(searchParams, getUserHomeRoute(sessionStore.currentUser.userType));
+    const redirectPath = getRedirectPath(searchParams, getUserHomeRoute(currentUser.userType));
+
+    // Check if reset is requested via query parameter
+    // Used for testing account reset flow by calling the reset API
+    const shouldResetAccountSetup = searchParams.get('reset') === 'true';
 
     // Store Creation
     const store = useMemo(() => new AccountSetupStore({
         navigate: navigate,
         sessionStore: sessionStore,
         t: t,
+        shouldResetAccountSetup: shouldResetAccountSetup,
+        onResetComplete: () => {
+            const newParams = new URLSearchParams(searchParams);
+            newParams.delete('reset');
+            setSearchParams(newParams, { replace: true });
+        },
     }), []);
 
     // Set redirect path
@@ -53,31 +76,37 @@ export default function AccountSetupPage() {
 
     return (
         <AccountSetupContext.Provider value={store}>
-            <Observer>
-                {() => {
-                    const initDataState = store.initDataState;
-                    switch (initDataState.state) {
-                        case DataStatus.INIT:
-                        case DataStatus.LOADING:
-                            return (<AuthDefaultCenteredPage>
-                                <AuthPageLoader />
-                            </AuthDefaultCenteredPage>);
-                        case DataStatus.ERROR: {
-                            const appError = initDataState.error;
-                            return (<AuthDefaultCenteredPage>
-                                <AuthPageError
-                                    appError={appError}
-                                    onRetry={() => store.loadInitData()}
-                                />
-                            </AuthDefaultCenteredPage>);
+            <AuthPage contentClassName="flex flex-col" disableNavigation>
+                <Observer>
+                    {() => {
+                        const initDataState = store.initDataState;
+                        switch (initDataState.state) {
+                            case DataStatus.INIT:
+                            case DataStatus.LOADING:
+                                return (
+                                    <AuthCenteredContent>
+                                        <AuthPageLoader />
+                                    </AuthCenteredContent>
+                                );
+                            case DataStatus.ERROR: {
+                                const appError = initDataState.error;
+                                return (
+                                    <AuthCenteredContent>
+                                        <AuthPageError
+                                            appError={appError}
+                                            onRetry={() => store.loadInitData()}
+                                        />
+                                    </AuthCenteredContent>
+                                );
+                            }
+                            case DataStatus.LOADED:
+                                return <MainStepView />;
+                            default:
+                                return null;
                         }
-                        case DataStatus.LOADED:
-                            return (<MainStepView />);
-                        default:
-                            return null;
-                    }
-                }}
-            </Observer>
+                    }}
+                </Observer>
+            </AuthPage>
         </AccountSetupContext.Provider>
     );
 }
@@ -88,28 +117,53 @@ export default function AccountSetupPage() {
 export function MainStepView() {
     const store = useAccountSetupStore();
     return (
-        <AuthPageContainer>
-            <AuthPageHero />
-            <Observer>
-                {() => {
-                    const currentStep = store.currentStep;
-                    switch (currentStep) {
-                        case AccountSetupStep.CONSENT_ACCEPTANCE:
-                            return <ConsentStepView />;
-                        case AccountSetupStep.PASSWORD_CHANGE:
-                            return <ChangePasswordStepView />;
-                        case AccountSetupStep.EMAIL_VERIFICATION:
-                            return <EmailVerificationStepView />;
-                        case AccountSetupStep.DOCTOR_PROFILE_SETUP:
-                            return <DoctorProfileStepView />;
-                        case AccountSetupStep.SETUP_COMPLETED:
-                            return <SetupCompletedView />;
-                        default:
-                            return (<div>{currentStep}</div>);
-                    }
-                }}
-            </Observer>
-        </AuthPageContainer>
+        <Observer>
+            {() => {
+                const currentStep = store.computeCurrentStep();
+
+                return (
+                    <AnimatePresence mode="wait">
+                        {currentStep === AccountSetupStep.DOCTOR_PROFILE_SETUP && (
+                            <motion.div key="doctor-profile" className="flex-1 flex flex-col" {...pageTransition}>
+                                <AuthContent className="flex-1 flex flex-col max-w-4xl">
+                                    <DoctorProfileStepView />
+                                    <div className="mt-auto">
+                                        <AuthLegalFooter />
+                                    </div>
+                                </AuthContent>
+                            </motion.div>
+                        )}
+
+                        {currentStep === AccountSetupStep.PASSWORD_CHANGE && (
+                            <motion.div key="password-change" className="flex-1 flex flex-col" {...pageTransition}>
+                                <AuthCenteredContent className="max-w-lg">
+                                    <ChangePasswordStepView />
+                                    <AuthLegalFooter />
+                                </AuthCenteredContent>
+                            </motion.div>
+                        )}
+
+                        {currentStep === AccountSetupStep.EMAIL_VERIFICATION && (
+                            <motion.div key="email-verification" className="flex-1 flex flex-col" {...pageTransition}>
+                                <AuthCenteredContent className="max-w-lg">
+                                    <EmailVerificationStepView />
+                                    <AuthLegalFooter />
+                                </AuthCenteredContent>
+                            </motion.div>
+                        )}
+
+                        {currentStep === AccountSetupStep.SETUP_COMPLETED && (
+                            <motion.div key="setup-completed" className="flex-1 flex flex-col" {...pageTransition}>
+                                <AuthCenteredContent className="max-w-lg">
+                                    <SetupCompletedView />
+                                    <AuthLegalFooter />
+                                </AuthCenteredContent>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                );
+            }}
+        </Observer>
     );
 }
 //#endregion

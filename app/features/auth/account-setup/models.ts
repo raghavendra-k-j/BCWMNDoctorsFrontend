@@ -1,5 +1,4 @@
 export enum AccountSetupStep {
-    CONSENT_ACCEPTANCE,
     PASSWORD_CHANGE,
     PHONE_VERIFICATION,
     EMAIL_VERIFICATION,

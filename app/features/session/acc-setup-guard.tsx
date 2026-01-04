@@ -6,7 +6,7 @@ export function AccSetupGuard({ children }: { children: React.ReactNode }) {
     const sessionStore = useSessionStore();
     const { isLoggedIn, currentUser } = sessionStore;
     if (isLoggedIn) {
-        if (!currentUser.accountSetupCompleted) {
+        if(!currentUser.accountSetupCompleted) {
             return <Navigate to={accountSetupRoute} replace />;
         }
     }

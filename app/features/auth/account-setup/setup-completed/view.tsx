@@ -1,31 +1,40 @@
-import { authNamespace } from "@/i18n/namespaces";
+import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { DataStatus } from "@/ui/utils/data-state";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import { motion } from "motion/react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { AuthMainContainer, AuthPageError, AuthPageLoader } from "../../components/auth-page-components";
+import { AuthFormCard, AuthPageError, AuthPageLoader } from "../../components/auth-page-container";
 import { useAccountSetupStore } from "../context";
 import { SetupCompletedContext, SetupCompletedStore, useSetupCompletedStore } from "./store";
 
-//#region Setup Completed View
+
+//#region Setup Completed Step View
+/**
+ * Orchestrates the setup completed step, managing store lifecycle.
+ * Shows a success message and redirects the user after a countdown.
+ */
 export function SetupCompletedView() {
     const accountSetupStore = useAccountSetupStore();
-    const { t } = useTranslation([authNamespace]);
+    const { t } = useTranslation([authNamespace, baseNamespace]);
 
+    // Store Creation
     const store = useMemo(() => new SetupCompletedStore({
         accountSetupStore: accountSetupStore,
+        t: t,
     }), [accountSetupStore]);
 
+    // Store Lifecycle
     useEffect(() => {
         store.mount();
         return () => store.unmount();
     }, [store]);
 
     return (
-        <AuthMainContainer className="flex items-center justify-center">
-            <SetupCompletedContext.Provider value={store}>
+        <SetupCompletedContext.Provider value={store}>
+            <AuthFormCard>
                 <Observer>
                     {() => {
                         const initDataState = store.initDataState;
@@ -33,15 +42,13 @@ export function SetupCompletedView() {
                             case DataStatus.INIT:
                             case DataStatus.LOADING:
                                 return <AuthPageLoader />;
-                            case DataStatus.ERROR: {
-                                const appError = initDataState.error;
+                            case DataStatus.ERROR:
                                 return (
                                     <AuthPageError
-                                        appError={appError}
+                                        appError={initDataState.error}
                                         onRetry={() => store.recomputeStatus()}
                                     />
                                 );
-                            }
                             case DataStatus.LOADED:
                                 return <SetupCompletedContent />;
                             default:
@@ -49,67 +56,101 @@ export function SetupCompletedView() {
                         }
                     }}
                 </Observer>
-            </SetupCompletedContext.Provider>
-        </AuthMainContainer>
+            </AuthFormCard>
+        </SetupCompletedContext.Provider>
     );
 }
 //#endregion
 
 
 //#region Setup Completed Content
+/**
+ * Renders the success message with centered icon, title, and description.
+ */
 function SetupCompletedContent() {
     const store = useSetupCompletedStore();
-    const { t } = useTranslation([authNamespace]);
-    const [countdown, setCountdown] = useState(3);
-
-    // Countdown timer and auto-redirect
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setCountdown((prev) => {
-                if (prev <= 1) {
-                    clearInterval(interval);
-                    store.accountSetupStore.navigateToRedirectPath();
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-        return () => clearInterval(interval);
-    }, [store]);
+    const t = store.t;
 
     return (
-        <div className="flex flex-col items-center text-center max-w-md px-6 py-12">
-            {/* Success Icon */}
-            <div className="mb-6 p-4 rounded-full bg-success/10">
-                <CheckCircle2 className="size-16 text-success" />
-            </div>
+        <Observer>
+            {() => (
+                <div className="flex flex-col items-center text-center py-4">
+                    {/* Success Icon with Animation */}
+                    <motion.div
+                        className="mb-6 p-4 rounded-full bg-success/10"
+                        initial={{ scale: 0, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{
+                            type: "spring",
+                            stiffness: 260,
+                            damping: 20,
+                            delay: 0.1
+                        }}
+                    >
+                        <motion.div
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{
+                                type: "spring",
+                                stiffness: 400,
+                                damping: 15,
+                                delay: 0.3
+                            }}
+                        >
+                            <Check className="size-12 text-success" strokeWidth={3} />
+                        </motion.div>
+                    </motion.div>
 
-            {/* Title */}
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight mb-3">
-                {t("setupCompleted.title")}
-            </h1>
+                    {/* Title */}
+                    <motion.h2
+                        className="text-2xl font-bold tracking-tight text-default mb-2"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.4, duration: 0.3 }}
+                    >
+                        {t("setupCompleted.title", { ns: authNamespace })}
+                    </motion.h2>
 
-            {/* Description */}
-            <p className="text-base text-muted-foreground mb-8">
-                {t("setupCompleted.description")}
-            </p>
+                    {/* Description */}
+                    <motion.p
+                        className="text-secondary mb-2"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.5, duration: 0.3 }}
+                    >
+                        {t("setupCompleted.description", { ns: authNamespace })}
+                    </motion.p>
 
-            {/* Redirect Countdown */}
-            <p className="text-sm text-muted-foreground/70 mb-6">
-                Redirecting in <span className="font-semibold text-primary">{countdown}</span> seconds...
-            </p>
+                    {/* Redirect Message with Countdown */}
+                    <motion.p
+                        className="text-sm text-tertiary mb-8"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.6, duration: 0.3 }}
+                    >
+                        {t("setupCompleted.redirectMessage", { ns: authNamespace, countdown: store.redirectCountdown })}
+                    </motion.p>
 
-            {/* Action Button */}
-            <Button
-                size="lg"
-                className="min-w-48"
-                onClick={() => store.accountSetupStore.navigateToRedirectPath()}
-            >
-                {t("setupCompleted.action")}
-                <ArrowRight className="size-4" />
-            </Button>
-        </div>
+                    {/* Action Button */}
+                    <motion.div
+                        className="w-full flex justify-center"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.7, duration: 0.3 }}
+                    >
+                        <Button
+                            type="button"
+                            size="lg"
+                            className="w-full max-w-xs"
+                            onClick={() => store.navigateToRedirectPath()}
+                        >
+                            {t("setupCompleted.action", { ns: authNamespace })}
+                            <ArrowRight className="size-4" />
+                        </Button>
+                    </motion.div>
+                </div>
+            )}
+        </Observer>
     );
 }
 //#endregion
-

@@ -2,24 +2,40 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import {
+    EmailOtpResendReqSchema,
+    EmailOtpResendResSchema,
+    EmailOtpVerifyReqSchema,
+    EmailOtpVerifyResSchema,
     EmailVerificationConfigSchema,
+    EmailVerificationInitReqSchema,
+    EmailVerificationInitResSchema,
     InitVerificationReqSchema,
     InitVerificationResSchema,
     PhoneVerificationConfigSchema,
     ResendVerificationOtpReqSchema,
     VerifyOtpReqSchema,
     VerifyOtpResSchema,
+    type EmailOtpResendReq,
+    type EmailOtpResendRes,
+    type EmailOtpVerifyReq,
+    type EmailOtpVerifyRes,
     type EmailVerificationConfig,
+    type EmailVerificationInitReq,
+    type EmailVerificationInitRes,
     type InitVerificationReq,
     type InitVerificationRes,
     type PhoneVerificationConfig,
     type ResendVerificationOtpReq,
     type VerifyOtpReq,
     type VerifyOtpRes
-} from "@/domain/common/models/identity-verification-models";
+} from "@/domain/common/models/verification-models";
 import { emailVerificationConfigEndpoint, initiateVerificationEndpoint, phoneVerificationConfigEndpoint, resendVerificationOtpEndpoint, verifyOtpEndpoint } from "@/features/shared/endpoints/identity-verification";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
+import { emailVerificationInitEndpoint, emailVerificationResendOtpEndpoint, emailVerificationVerifyOtpEndpoint } from "@/features/shared/endpoints/identity-verification";
+
+
+
 
 //#region Phone Verification Configuration
 export async function getPhoneVerificationConfig(): Promise<ResEither<AppError, PhoneVerificationConfig>> {
@@ -92,6 +108,47 @@ export async function resendVerificationOtp(req: ResendVerificationOtpReq): Prom
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to resend verification OTP:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//#endregion
+
+//#region Email Verification
+export async function initEmailVerification(req: EmailVerificationInitReq): Promise<ResEither<AppError, EmailVerificationInitRes>> {
+    try {
+        const payload = EmailVerificationInitReqSchema.parse(req);
+        const response = await api.client.post(emailVerificationInitEndpoint, payload);
+        const data = EmailVerificationInitResSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to initiate email verification:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function resendEmailOtp(req: EmailOtpResendReq): Promise<ResEither<AppError, EmailOtpResendRes>> {
+    try {
+        const payload = EmailOtpResendReqSchema.parse(req);
+        const response = await api.client.post(emailVerificationResendOtpEndpoint, payload);
+        const data = EmailOtpResendResSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to resend email OTP:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function verifyEmailOtp(req: EmailOtpVerifyReq): Promise<ResEither<AppError, EmailOtpVerifyRes>> {
+    try {
+        const payload = EmailOtpVerifyReqSchema.parse(req);
+        const response = await api.client.post(emailVerificationVerifyOtpEndpoint, payload);
+        const data = EmailOtpVerifyResSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to verify email OTP:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

@@ -6,7 +6,7 @@ export const PhoneVerificationPolicySchema = z.object({
     required: z.boolean(),
     otpChannels: z.array(PhoneOtpChannelSchema),
     defaultOtpChannel: PhoneOtpChannelSchema.nullable(),
-    otpResentIntervalSeconds: z.number(),
+    otpLength: z.number(),
 });
 
 export type PhoneVerificationPolicy = z.infer<typeof PhoneVerificationPolicySchema>;
@@ -14,7 +14,7 @@ export type PhoneVerificationPolicy = z.infer<typeof PhoneVerificationPolicySche
 export const EmailVerificationPolicySchema = z.object({
     enabled: z.boolean(),
     required: z.boolean(),
-    otpResentIntervalSeconds: z.number(),
+    otpLength: z.number(),
 });
 
 export type EmailVerificationPolicy = z.infer<typeof EmailVerificationPolicySchema>;

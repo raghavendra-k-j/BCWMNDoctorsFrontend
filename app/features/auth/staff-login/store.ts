@@ -8,18 +8,18 @@ import { buildLoginPasswordValidator, buildStaffIdentifierValidator } from "@/do
 import { adminHomeRoute } from "@/features/shared/routes/admin-routes";
 import { forgotPasswordRoute } from "@/features/shared/routes/auth-routes";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
-import { errorToast, toast } from "@/ui/components/toast";
-import { FieldState } from "@/ui/forms/field-state";
+import { errorToast, successToast } from "@/ui/components/toast";
+import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
-import { SessionStore } from "../../session/store";
+import type { SessionStore } from "../../session/store";
 
-//#region Context, Hooks and Types
+//#region Context, Hooks
 export const StaffLoginContext = createContext<StaffLoginStore | null>(null);
+
 export const useStaffLoginStore = () => {
     const store = useContext(StaffLoginContext);
     if (!store) {
@@ -27,46 +27,64 @@ export const useStaffLoginStore = () => {
     }
     return store;
 };
+//#endregion
 
+
+//#region Store Props
 export interface StaffLoginStoreProps {
-    t: TFunction;
-    navigate: NavigateFunction;
     sessionStore: SessionStore;
+    navigate: NavigateFunction;
+    t: TFunction;
 }
 //#endregion
 
-//#region StaffLoginStore
-export class StaffLoginStore {
-    t: TFunction;
-    navigate: NavigateFunction;
-    sessionStore: SessionStore;
-    redirectPath: string = adminHomeRoute;
 
-    loginState: DataState<void> = DataState.init<void>();
+//#region Store
+export class StaffLoginStore {
+    sessionStore: SessionStore;
+    navigate: NavigateFunction;
+    t: TFunction;
 
     form = new FieldsController();
 
+    // Form Fields
     identifierField!: FieldState<string>;
     passwordField!: FieldState<string>;
-    rememberMe = false;
 
+    // UI State
+    rememberMe: boolean = false;
+    redirectPath: string = adminHomeRoute;
+
+    // Loading State
+    isLoggingIn: boolean = false;
+
+    // #region Constructor
     constructor({ sessionStore, navigate, t }: StaffLoginStoreProps) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
         this.t = t;
         makeObservable(this, {
             rememberMe: observable,
-            loginState: observable.ref,
             redirectPath: observable,
-            setRememberMe: action,
-            setRedirectPath: action,
-            dismissError: action,
+            isLoggingIn: observable,
         });
-
         this.initFields();
         this.form.captureInitialState();
     }
+    // #endregion
 
+    // #region Lifecycle
+    mount() {
+        // No side effects to setup currently
+    }
+
+    unmount() {
+        // No cleanup needed
+    }
+    // #endregion
+
+
+    // #region Init Fields
     private initFields() {
         this.identifierField = this.form.field<string>("identifier", "", {
             validator: buildStaffIdentifierValidator({ t: this.t }),
@@ -75,66 +93,72 @@ export class StaffLoginStore {
             validator: buildLoginPasswordValidator({ t: this.t }),
         });
     }
+    // #endregion
 
-    mount() {
-        // No side effects to setup currently
-    }
 
-    unmount() {
-        // No cleanup needed
-    }
-
-    setRememberMe(rememberMe: boolean) {
-        this.rememberMe = rememberMe;
+    // #region Actions
+    setRememberMe(value: boolean) {
+        runInAction(() => {
+            this.rememberMe = value;
+        });
     }
 
     setRedirectPath(path: string) {
-        this.redirectPath = path;
+        runInAction(() => {
+            this.redirectPath = path;
+        });
     }
 
     goToForgotPassword() {
         this.navigate(forgotPasswordRoute);
     }
+    // #endregion
 
-    dismissError() {
-        this.loginState = DataState.init();
-    }
 
-    async login() {
+    // #region Login
+    async login(): Promise<void> {
         if (!this.form.validateForm()) {
-            errorToast(this.t("validation.formHasErrors", { ns: baseNamespace }));
             return;
         }
         try {
             runInAction(() => {
-                this.loginState = DataState.loading();
+                this.isLoggingIn = true;
             });
+
             const req: LoginReq = {
-                identifier: this.identifierField.value,
+                identifier: this.identifierField.value.trim(),
                 password: this.passwordField.value,
                 facilityId: facilityConfig.facilityId,
             };
+
             const result = (await login({ userType: UserType.STAFF, req })).getOrThrow();
+
+            // Update session
             this.sessionStore.updateSession({
                 currentUser: result.currentUser,
                 authToken: result.authToken
             });
-            runInAction(() => {
-                this.loginState = DataState.data(undefined);
-            });
+
+            // Save auth details
             saveAuthDetails({
                 authToken: result.authToken,
                 userType: UserType.STAFF,
                 rememberMe: this.rememberMe
             });
-            toast.success(this.t("commonLogin.success", { ns: authNamespace }));
+
+            successToast(this.t("commonLogin.success", { ns: authNamespace }));
         }
         catch (error) {
             logger.error("Staff login failed", error);
             const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
+        }
+        finally {
             runInAction(() => {
-                this.loginState = DataState.error(appError);
+                this.isLoggingIn = false;
             });
         }
     }
+    // #endregion
 }
+//#endregion

@@ -9,7 +9,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Spinner } from "@/ui/components/spinner";
 import { BREAKPOINT_LG } from "@/ui/utils/breakpoints";
 import { cn } from "@/ui/utils/cn";
-import { Activity, CircleAlert, HeartPulse, Pill, Stethoscope } from "lucide-react";
+import { Activity, BriefcaseMedical, CircleAlert, CircleCheckBig, FileCheck, Heart, HeartPulse, KeyRound, Mail, Pill, Smartphone, Stethoscope, UserCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "react-responsive";
 import { Link } from "react-router";
@@ -189,6 +189,196 @@ function AuthBackgroundPattern() {
 }
 //#endregion
 
+//#region Hero Content (Shared)
+interface HeroContentProps {
+  mainIcon: React.ElementType;
+  title: string;
+  subtitle: string;
+}
+
+function HeroContent({ mainIcon: MainIcon, title, subtitle }: HeroContentProps) {
+  return (
+    <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center p-8 overflow-y-auto scrollbar-transparent">
+      {/* Main Icon */}
+      <div className="relative mb-6">
+        {/* Glow effect */}
+        <div className="absolute inset-0 bg-white/20 rounded-full blur-xl scale-150 animate-pulse" />
+        <div className="relative p-5 bg-white/15 backdrop-blur-sm rounded-2xl border border-white/20 shadow-lg">
+          <MainIcon className="size-10 xl:size-12 text-on-primary" />
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div>
+        <h1 className="text-2xl xl:text-4xl font-bold text-on-primary leading-tight mb-4 whitespace-pre-line">
+          {title}
+        </h1>
+        <p className="text-sm xl:text-base text-on-primary-secondary max-w-sm mx-auto leading-relaxed">
+          {subtitle}
+        </p>
+      </div>
+    </div>
+  );
+}
+//#endregion
+
+//#region Login Hero Sections
+export function PatientLoginHero() {
+  const { t } = useTranslation(authNamespace);
+  const isDesktop = useMediaQuery({ minWidth: BREAKPOINT_LG });
+
+  if (!isDesktop) {
+    // Mobile: Simple hero
+    return (
+      <div className="relative bg-gradient-to-br from-primary-700 to-primary-900 text-on-primary row-start-1 row-end-2 pb-6 shrink-0">
+        <AuthBackgroundPattern />
+        <div className="relative z-10 flex items-center justify-center py-6 px-6">
+          <Link to={siteHomeRoute}>
+            <BrandLogoImage className="h-12 w-auto" inverted />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col w-[40%] xl:w-[35%] h-full relative bg-gradient-to-br from-primary-700 to-primary-900 text-on-primary">
+      <AuthBackgroundPattern />
+
+      {/* Decorative blurs */}
+      <div className="absolute top-20 right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
+      <div className="absolute bottom-20 left-10 w-48 h-48 bg-white/5 rounded-full blur-3xl" />
+
+      {/* Logo */}
+      <div className="relative z-10 p-8 shrink-0">
+        <Link to={siteHomeRoute}>
+          <BrandLogoImage className="h-12 xl:h-14 w-auto" inverted />
+        </Link>
+      </div>
+
+      <HeroContent
+        mainIcon={Heart}
+        title={t("patientLogin.hero.title")}
+        subtitle={t("patientLogin.hero.subtitle")}
+      />
+    </div>
+  );
+}
+
+export function StaffLoginHero() {
+  const { t } = useTranslation(authNamespace);
+  const isDesktop = useMediaQuery({ minWidth: BREAKPOINT_LG });
+
+  if (!isDesktop) {
+    // Mobile: Simple hero
+    return (
+      <div className="relative bg-gradient-to-br from-primary-700 to-primary-900 text-on-primary row-start-1 row-end-2 pb-6 shrink-0">
+        <AuthBackgroundPattern />
+        <div className="relative z-10 flex items-center justify-center py-6 px-6">
+          <Link to={siteHomeRoute}>
+            <BrandLogoImage className="h-12 w-auto" inverted />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col w-[40%] xl:w-[35%] h-full relative bg-gradient-to-br from-primary-700 to-primary-900 text-on-primary">
+      <AuthBackgroundPattern />
+
+      {/* Decorative blurs */}
+      <div className="absolute top-20 right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
+      <div className="absolute bottom-20 left-10 w-48 h-48 bg-white/5 rounded-full blur-3xl" />
+
+      {/* Logo */}
+      <div className="relative z-10 p-8 shrink-0">
+        <Link to={siteHomeRoute}>
+          <BrandLogoImage className="h-12 xl:h-14 w-auto" inverted />
+        </Link>
+      </div>
+
+      <HeroContent
+        mainIcon={BriefcaseMedical}
+        title={t("staffLogin.hero.title")}
+        subtitle={t("staffLogin.hero.subtitle")}
+      />
+    </div>
+  );
+}
+//#endregion
+
+//#region Account Setup Hero
+export type AccountSetupStepType = 
+  | 'consent'
+  | 'passwordChange'
+  | 'phoneVerification'
+  | 'emailVerification'
+  | 'staffProfileSetup'
+  | 'doctorProfileSetup'
+  | 'setupCompleted';
+
+const STEP_ICONS: Record<AccountSetupStepType, React.ElementType> = {
+  consent: FileCheck,
+  passwordChange: KeyRound,
+  phoneVerification: Smartphone,
+  emailVerification: Mail,
+  staffProfileSetup: UserCircle,
+  doctorProfileSetup: BriefcaseMedical,
+  setupCompleted: CircleCheckBig,
+};
+
+interface AccountSetupHeroProps {
+  step: AccountSetupStepType;
+}
+
+export function AccountSetupHero({ step }: AccountSetupHeroProps) {
+  const { t } = useTranslation(authNamespace);
+  const isDesktop = useMediaQuery({ minWidth: BREAKPOINT_LG });
+
+  const icon = STEP_ICONS[step];
+  const title = t(`onboarding.hero.${step}.title`);
+  const subtitle = t(`onboarding.hero.${step}.subtitle`);
+
+  if (!isDesktop) {
+    // Mobile: Simple hero
+    return (
+      <div className="relative bg-gradient-to-br from-primary-700 to-primary-900 text-on-primary row-start-1 row-end-2 pb-6 shrink-0">
+        <AuthBackgroundPattern />
+        <div className="relative z-10 flex items-center justify-center py-6 px-6">
+          <Link to={siteHomeRoute}>
+            <BrandLogoImage className="h-12 w-auto" inverted />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col w-[40%] xl:w-[35%] h-full relative bg-gradient-to-br from-primary-700 to-primary-900 text-on-primary">
+      <AuthBackgroundPattern />
+
+      {/* Decorative blurs */}
+      <div className="absolute top-20 right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
+      <div className="absolute bottom-20 left-10 w-48 h-48 bg-white/5 rounded-full blur-3xl" />
+
+      {/* Logo */}
+      <div className="relative z-10 p-8 shrink-0">
+        <Link to={siteHomeRoute}>
+          <BrandLogoImage className="h-12 xl:h-14 w-auto" inverted />
+        </Link>
+      </div>
+
+      <HeroContent
+        mainIcon={icon}
+        title={title}
+        subtitle={subtitle}
+      />
+    </div>
+  );
+}
+//#endregion
+
 
 //#region AuthDefaultPage
 export function AuthDefaultPage({ children, mainContainerClassName }: { children: React.ReactNode, mainContainerClassName?: string }) {
@@ -223,8 +413,9 @@ export function AuthLegalFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="mt-8 text-center shrink-0 space-y-2">
-      <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
+    <div className="mt-8 text-center shrink-0 space-y-3">
+      {/* Legal Links */}
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
         <a
           href={facilityConfig.legalLinks.termsOfService}
           target="_blank"
@@ -252,8 +443,30 @@ export function AuthLegalFooter() {
           {t("legal.refund")}
         </a>
       </div>
-      <p className="text-xs text-muted">
-        {t("footer.copyright", { year: currentYear, brandName: facilityConfig.brandName })}
+
+      {/* Copyright with linked brand name */}
+      <p className="text-sm text-muted">
+        © {currentYear}{" "}
+        <Link
+          to={siteHomeRoute}
+          className="font-semibold text-secondary hover:text-primary transition-colors"
+        >
+          {facilityConfig.brandName}
+        </Link>
+        . All rights reserved.
+      </p>
+
+      {/* Developer Branding */}
+      <p className="text-sm text-muted">
+        {t("footer.developed")}{" "}
+        <a
+          href={facilityConfig.developerBrandingURL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-secondary hover:text-primary transition-colors"
+        >
+          {facilityConfig.developerBrandingName}
+        </a>
       </p>
     </div>
   );

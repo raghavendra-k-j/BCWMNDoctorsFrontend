@@ -1,50 +1,88 @@
-import { Button } from "@/ui/components/button";
-import { AlertCircle, LogOut } from "lucide-react";
-import { useTranslation, Trans } from "react-i18next";
 import { authNamespace } from "@/i18n/namespaces";
+import { Button } from "@/ui/components/button";
+import { AlertTriangle, LogOut } from "lucide-react";
+import { motion } from "motion/react";
+import { Trans, useTranslation } from "react-i18next";
+import { AuthFormHeader } from "./auth-page-container";
 
+//#region Props
 interface SessionConflictProps {
     currentRoleLabel: string;
     targetRoleLabel: string;
     onLogout: () => void;
 }
+//#endregion
 
+
+//#region Session Conflict
+/**
+ * Displays a session conflict message when a user tries to access a portal
+ * while logged in as a different user type (e.g., patient trying to access staff portal).
+ * Provides a clear explanation and logout action to resolve the conflict.
+ */
 export function SessionConflict({ currentRoleLabel, targetRoleLabel, onLogout }: SessionConflictProps) {
     const { t } = useTranslation(authNamespace);
 
     return (
-        <div className="w-full max-w-[400px] mx-auto">
-            <div className="flex flex-col items-center justify-center py-6 gap-4 text-center">
-                <div className="p-3 rounded-full bg-destructive/10">
-                    <AlertCircle className="size-8 text-destructive" />
-                </div>
-                <div className="space-y-2">
-                    <h3 className="font-semibold text-strong text-lg">
-                        {t("conflictAccount.title")}
-                    </h3>
-                    <p className="text-secondary text-base">
-                        <Trans
-                            t={t}
-                            i18nKey="conflictAccount.description"
-                            values={{
-                                currentRole: currentRoleLabel,
-                                targetRole: targetRoleLabel
-                            }}
-                            components={{
-                                strong: <span className="font-semibold text-strong" />
-                            }}
-                        />
-                    </p>
-                </div>
-                <Button 
+        <div className="flex flex-col">
+            {/* Header with animated icon */}
+            <AuthFormHeader
+                icon={
+                    <motion.div
+                        initial={{ scale: 0, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{
+                            type: "spring",
+                            stiffness: 260,
+                            damping: 20
+                        }}
+                    >
+                        <AlertTriangle className="size-6 text-warning-600" />
+                    </motion.div>
+                }
+                title={t("conflictAccount.title")}
+                description={t("conflictAccount.subtitle")}
+            />
+
+            {/* Description with dynamic values */}
+            <motion.div
+                className="mb-6 p-4 bg-warning-50 rounded-lg border border-warning-100"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+            >
+                <p className="text-sm text-warning-800 leading-relaxed">
+                    <Trans
+                        t={t}
+                        i18nKey="conflictAccount.description"
+                        values={{
+                            currentRole: currentRoleLabel,
+                            targetRole: targetRoleLabel
+                        }}
+                        components={{
+                            strong: <span className="font-semibold" />
+                        }}
+                    />
+                </p>
+            </motion.div>
+
+            {/* Logout Button */}
+            <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+            >
+                <Button
                     size="lg"
-                    className="w-full mt-2 gap-2" 
+                    variant="default"
+                    className="w-full gap-2"
                     onClick={onLogout}
                 >
                     <LogOut className="size-4" />
                     {t("conflictAccount.logout")}
                 </Button>
-            </div>
+            </motion.div>
         </div>
     );
 }
+//#endregion

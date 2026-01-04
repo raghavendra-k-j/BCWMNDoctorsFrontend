@@ -1,50 +1,75 @@
 {
   "fields": {
     "qualification": {
-      "label": "Qualification",
-      "placeholder": "Enter qualification"
+      "labelSelf": "Highest Qualification",
+      "placeholderSelf": "e.g., MBBS, MS (OBG), DGO",
+      "helperTextSelf": "Enter your qualifications separated by commas (e.g., MBBS, MS, DGO).",
+      "labelOther": "Qualification",
+      "placeholderOther": "e.g., MBBS, MS (OBG)",
+      "errorLabel": "Qualification"
     },
     "speciality": {
-      "label": "Speciality",
-      "placeholder": "Enter speciality"
+      "labelSelf": "Your Speciality",
+      "placeholderSelf": "e.g., Obstetrics & Gynecology, Infertility Specialist",
+      "helperTextSelf": "Enter your areas of specialization separated by commas (e.g., Obstetrics, Gynecology, IVF).",
+      "labelOther": "Speciality",
+      "placeholderOther": "e.g., Obstetrics & Gynecology",
+      "errorLabel": "Speciality"
     },
     "registrationNumber": {
-      "label": "Registration Number",
-      "placeholder": "Enter registration number"
+      "labelSelf": "Medical Registration Number",
+      "placeholderSelf": "Enter your medical registration number",
+      "helperTextSelf": "Your unique registration ID provided by your licensing authority to verify your medical practice.",
+      "labelOther": "Medical Registration Number",
+      "placeholderOther": "Enter medical registration number",
+      "helperTextOther": "Unique registration ID issued by the professional licensing authority.",
+      "errorLabel": "Medical Registration Number"
     },
-    "careerStart": {
-      "label": "Career Start Date",
-      "placeholder": "Select career start date"
+    "careerStartDate": {
+      "labelSelf": "When did you start your career?",
+      "placeholderSelf": "DD-MM-YYYY",
+      "labelOther": "Career Start Date",
+      "placeholderOther": "DD-MM-YYYY",
+      "errorLabel": "Career Start Date"
     },
     "experience": {
-      "label": "Experience",
-      "placeholder": "Calculated automatically"
+      "labelSelf": "Total Experience",
+      "placeholderSelf": "We'll calculate this for you",
+      "labelOther": "Experience",
+      "placeholderOther": "Calculated automatically"
     },
     "registrationCertificate": {
-      "label": "Registration Certificate",
-      "placeholder": "Click to upload certificate",
-      "supportedFormats": "Supports PDF, JPG, PNG",
-      "view": "View Certificate",
-      "change": "Change Certificate",
-      "delete": "Delete Certificate",
-      "uploadInProgress": "Uploading certificate...",
-      "uploadSuccess": "Certificate uploaded successfully",
-      "required": "Registration certificate is required"
+      "labelSelf": "Medical Registration Certificate",
+      "labelOther": "Medical Registration Certificate",
+      "placeholderSelf": "Upload a clear copy",
+      "placeholderOther": "Upload a clear copy",
+      "helperTextSelf": "This helps us verify your medical credentials and confirm that you are a registered doctor.",
+      "helperTextOther": "Required for verifying the practitioner's medical registration and record keeping.",
+      "errorLabel": "Registration Certificate",
+      "requiredError": "Registration Certificate is required",
+      "actionChange": "Change Certificate",
+      "actionDelete": "Delete Certificate",
+      "actionView": "View Certificate"
     },
     "digitalSignature": {
-      "label": "Digital Signature",
-      "placeholder": "Click to upload signature",
-      "supportedFormats": "Supports JPG, PNG",
-      "view": "View Signature",
-      "change": "Change Signature",
-      "delete": "Delete Signature",
-      "uploadInProgress": "Uploading signature...",
-      "uploadSuccess": "Signature uploaded successfully",
-      "required": "Digital signature is required"
+      "labelSelf": "Your Digital Signature",
+      "labelOther": "Digital Signature",
+      "placeholderSelf": "Upload your signature",
+      "placeholderOther": "Upload signature",
+      "helperTextSelf": "We’ll use this to automatically add your signature to your prescriptions and digital documents.",
+      "helperTextOther": "Used to automatically insert the doctor's signature into digital documents.",
+      "errorLabel": "Digital Signature",
+      "requiredError": "Digital Signature is required",
+      "actionChange": "Change Signature",
+      "actionDelete": "Delete Signature",
+      "actionView": "View Signature"
     }
   },
   "messages": {
-    "professionalDetailsSaveSuccess": "Professional details saved successfully"
+    "signUploadSucess": "Signature uploaded successfully",
+    "signRemoveSuccess": "Signature removed successfully",
+    "certUploadSucess": "Certificate uploaded successfully",
+    "certRemoveSuccess": "Certificate removed successfully"
   },
   "staff_list_page_title": "All Staff",
   "new_staff_page_title": "New Staff",

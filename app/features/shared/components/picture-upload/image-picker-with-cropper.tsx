@@ -7,12 +7,20 @@ import { useDropzone } from "react-dropzone";
 import { useTranslation } from "react-i18next";
 import { ImageCropperDialog } from "../image-cropper";
 
+interface ImagePickerWithCropperRenderProps {
+    open: () => void;
+    getInputProps: () => any;
+    getRootProps: () => any;
+    isDragActive: boolean;
+}
+
 interface ImagePickerWithCropperProps {
     onImageSelected: (file: File) => void;
     aspectRatio?: number;
     extensions?: string[];
-    children: ReactNode;
     maxFileSizeInBytes?: number;
+    children?: React.ReactNode;
+    render?: (props: ImagePickerWithCropperRenderProps) => React.ReactNode;
 }
 
 interface ImagePickerWithCropperHook {
@@ -37,6 +45,7 @@ export function ImagePickerWithCropper({
     aspectRatio = 1,
     extensions,
     children,
+    render,
     maxFileSizeInBytes,
 }: ImagePickerWithCropperProps) {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -83,8 +92,6 @@ export function ImagePickerWithCropper({
         multiple: false,
         accept,
         maxSize: maxFileSizeInBytes,
-        noClick: true,
-        noDrag: false,
     });
 
     const handleOpenChange = (open: boolean) => {
@@ -108,9 +115,13 @@ export function ImagePickerWithCropper({
         isDragActive,
     };
 
+    const content = render 
+        ? render({ open, getInputProps, getRootProps, isDragActive })
+        : children;
+
     return (
         <ImagePickerWithCropperContext.Provider value={hookValue}>
-            {children}
+            {content}
             <ImageCropperDialog
                 open={isCropperOpen}
                 onOpenChange={handleOpenChange}

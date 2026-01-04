@@ -114,7 +114,7 @@ export const SiteHeader = observer(function SiteHeader() {
                     <Link
                       key={label}
                       to={href}
-                      className="text-primary-600 hover:text-primary-700 bg-primary-50 hover:bg-primary-100 px-3 py-2 rounded-lg transition-all duration-200 font-medium cursor-pointer"
+                      className="text-default hover:text-primary-600 hover:bg-primary-50 px-3 py-2 rounded-lg transition-all duration-200 font-medium cursor-pointer"
                     >
                       {label}
                     </Link>
@@ -154,7 +154,7 @@ export const SiteHeader = observer(function SiteHeader() {
                     <Link
                       key={label}
                       to={href}
-                      className="py-2 px-3 rounded-lg hover:bg-white/30 transition-colors text-primary-700 font-semibold cursor-pointer"
+                      className="py-2 px-3 rounded-lg hover:bg-white/30 transition-colors text-default font-medium cursor-pointer"
                       onClick={() => setOpen(false)}
                     >
                       {label}

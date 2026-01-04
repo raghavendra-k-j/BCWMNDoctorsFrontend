@@ -31,5 +31,5 @@ export class PhoneOtpChannel {
     }
 }
 
-export const PhoneOtpChannelSchema = z.enum(["SMS", "WHATSAPP"]);
+export const PhoneOtpChannelSchema = z.string().transform(value => PhoneOtpChannel.requireFromValue(value));
 export type PhoneOtpChannelType = z.infer<typeof PhoneOtpChannelSchema>;

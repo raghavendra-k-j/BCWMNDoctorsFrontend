@@ -28,10 +28,17 @@ export function ImageUploadPreview({ src, alt, className, onClick }: ImageUpload
 }
 
 
+export type ImageUploadContainerRenderProps = {
+    open: () => void;
+    getInputProps: () => any;
+    getRootProps: () => any;
+    isDragActive: boolean;
+};
+
 export type ImageUploadContainerProps = {
     className?: string;
     onFileSelected: (file: File) => void;
-    render: ({ open, getInputProps }: { open: () => void; getInputProps: () => any }) => React.ReactNode;
+    render: (props: ImageUploadContainerRenderProps) => React.ReactNode;
     accept?: Record<string, string[]>;
     maxSize?: number;
 }
@@ -42,14 +49,14 @@ export function ImageUploadContainer(props: ImageUploadContainerProps) {
         if (!file) return;
         props.onFileSelected(file);
     };
-    const { getInputProps, open } = useDropzone({
+    const { getInputProps, getRootProps, isDragActive, open } = useDropzone({
         onDrop: onFileDrop,
         maxFiles: 1,
         multiple: false,
         accept: props.accept,
         maxSize: props.maxSize,
     });
-    return props.render({ open, getInputProps });
+    return props.render({ open, getInputProps, getRootProps, isDragActive });
 }
 
 

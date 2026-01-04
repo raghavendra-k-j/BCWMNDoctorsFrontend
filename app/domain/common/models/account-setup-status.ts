@@ -1,12 +1,12 @@
 import type { JsonObject } from "@/core/types/json";
 import z from "zod";
-import { ConsentAcceptanceSchema } from "./consent-acceptance";
+import { ConsentAcceptanceJsonSchema, parseConsentAcceptance } from "./consent-acceptance";
 import { DoctorProfileSetupStatusSchema } from "./doctor-profile-setup-status";
 import { PasswordChangeRequirement } from "./password-change-requirement";
 import { EmailVerificationStatusSchema, PhoneVerificationStatusSchema } from "./verification-status";
 
 export const AccountSetupStatusSchema = z.object({
-    consentAcceptance: ConsentAcceptanceSchema,
+    consentAcceptance: ConsentAcceptanceJsonSchema.transform((v) => parseConsentAcceptance(v)),
     passwordChangeRequirement: z.enum(PasswordChangeRequirement),
     phoneVerification: PhoneVerificationStatusSchema,
     emailVerification: EmailVerificationStatusSchema,

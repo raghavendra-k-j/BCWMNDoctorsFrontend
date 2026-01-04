@@ -1,11 +1,20 @@
 {
-  "name": "clinicmgmtreact",
+  "name": "wmn-react",
   "private": true,
   "type": "module",
+  "appConfig": {
+    "displayName": "WMN Frontend",
+    "port": 3000
+  },
   "scripts": {
     "build": "react-router build",
     "dev": "react-router dev",
-    "start": "react-router-serve ./build/server/index.js",
+    "start": "node server.js",
+    "start:local": "cross-env NODE_ENV=local node server.js",
+    "start:dev": "cross-env NODE_ENV=dev node server.js",
+    "start:test": "cross-env NODE_ENV=test node server.js",
+    "start:prod": "cross-env NODE_ENV=prod node server.js",
+    "start:legacy": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {
@@ -48,6 +57,8 @@
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",
     "dayjs": "^1.11.18",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
     "framer-motion": "^12.23.22",
     "gsap": "^3.13.0",
     "i18next": "^25.6.0",
@@ -60,6 +71,7 @@
     "lucide-react": "^0.544.0",
     "mobx": "^6.15.0",
     "mobx-react-lite": "^4.1.1",
+    "motion": "^12.23.26",
     "react": "^19.1.1",
     "react-advanced-cropper": "^0.20.1",
     "react-country-state-city": "^1.1.12",
@@ -99,6 +111,7 @@
     "@types/react-dom": "^19.1.9",
     "@types/recharts": "^1.8.29",
     "@types/validator": "^13.15.4",
+    "cross-env": "^10.1.0",
     "tailwindcss": "^4.1.13",
     "typescript": "^5.9.2",
     "vite": "^7.1.7",

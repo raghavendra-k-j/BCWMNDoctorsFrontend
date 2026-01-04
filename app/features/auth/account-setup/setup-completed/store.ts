@@ -2,9 +2,15 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { refreshAccountSetupStatus } from "@/domain/auth/services/account-setup-service";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { AccountSetupStore } from "../store";
+
+//#region Constants
+const REDIRECT_DELAY_SECONDS = 3;
+//#endregion
+
 
 //#region Context, Hooks
 export const SetupCompletedContext = createContext<SetupCompletedStore | null>(null);
@@ -18,21 +24,37 @@ export const useSetupCompletedStore = () => {
 //#endregion
 
 
+//#region Store Props
 export interface SetupCompletedStoreProps {
     accountSetupStore: AccountSetupStore;
+    t: TFunction;
 }
+//#endregion
 
+
+//#region Store
 export class SetupCompletedStore {
     accountSetupStore: AccountSetupStore;
+    t: TFunction;
 
     initDataState: DataState<void> = DataState.init();
 
-    constructor({ accountSetupStore }: SetupCompletedStoreProps) {
+    // Countdown State
+    redirectCountdown: number = REDIRECT_DELAY_SECONDS;
+
+    // Private
+    private _countdownIntervalId: ReturnType<typeof setInterval> | null = null;
+
+    //#region Constructor
+    constructor({ accountSetupStore, t }: SetupCompletedStoreProps) {
         this.accountSetupStore = accountSetupStore;
+        this.t = t;
         makeObservable(this, {
             initDataState: observable.ref,
+            redirectCountdown: observable,
         });
     }
+    //#endregion
 
     //#region Lifecycle
     mount() {
@@ -42,9 +64,38 @@ export class SetupCompletedStore {
     }
 
     unmount() {
-        // Cleanup if needed
+        this.stopCountdownTimer();
     }
     //#endregion
+
+
+    //#region Countdown Timer
+    private startCountdownTimer() {
+        this.stopCountdownTimer();
+
+        runInAction(() => {
+            this.redirectCountdown = REDIRECT_DELAY_SECONDS;
+        });
+
+        this._countdownIntervalId = setInterval(() => {
+            runInAction(() => {
+                this.redirectCountdown -= 1;
+            });
+            if (this.redirectCountdown <= 0) {
+                this.stopCountdownTimer();
+                this.navigateToRedirectPath();
+            }
+        }, 1000);
+    }
+
+    private stopCountdownTimer() {
+        if (this._countdownIntervalId) {
+            clearInterval(this._countdownIntervalId);
+            this._countdownIntervalId = null;
+        }
+    }
+    //#endregion
+
 
     //#region Recompute Status
     /**
@@ -60,13 +111,14 @@ export class SetupCompletedStore {
 
             // Recompute status on the backend
             const statusRes = await refreshAccountSetupStatus();
-            const status = statusRes.getOrThrow();
+            statusRes.getOrThrow();
 
             runInAction(() => {
-                // Update the parent store's status
-                this.accountSetupStore.updateAccountSetupStatus(status);
                 this.initDataState = DataState.data(undefined);
             });
+
+            // Start the countdown timer after successful status update
+            this.startCountdownTimer();
         }
         catch (error) {
             logger.error("Failed to recompute account setup status", error);
@@ -77,4 +129,12 @@ export class SetupCompletedStore {
         }
     }
     //#endregion
+
+
+    //#region Navigation
+    navigateToRedirectPath() {
+        this.accountSetupStore.navigateToRedirectPath();
+    }
+    //#endregion
 }
+//#endregion

@@ -10,26 +10,25 @@ export interface DateInputProps extends Omit<React.InputHTMLAttributes<HTMLInput
 }
 
 export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
-    ({ onDateChange, onBlur, className, value, placeholder, disabled, ...props }, ref) => {
+    ({ onDateChange, className, value, placeholder, disabled, ...props }, ref) => {
+        const [localValue, setLocalValue] = React.useState(() => formatInputDateString(value ?? null));
         const inputRef = React.useRef<HTMLInputElement>(null);
-        const isFocusedRef = React.useRef(false);
-        
-        // Track the raw input string locally to allow free typing without reset
-        const [inputValue, setInputValue] = React.useState(() => formatInputDateString(value ?? null));
 
-        // Sync local state when parent value changes externally (e.g., form reset, picker selection)
-        // Skip syncing if the input is focused (user is typing)
         React.useEffect(() => {
-            if (!isFocusedRef.current) {
-                setInputValue(formatInputDateString(value ?? null));
+            const localDate = parseInputDateString(localValue);
+            const isSameDate =
+                (localDate === null && value === null) ||
+                (localDate && value && localDate.getTime() === value.getTime());
+
+            if (!isSameDate) {
+                setLocalValue(formatInputDateString(value ?? null));
             }
         }, [value]);
 
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             const dateStr = e.target.value;
-            setInputValue(dateStr);
+            setLocalValue(dateStr);
 
-            // Only propagate to parent when input is empty or parses to valid date
             if (!dateStr.trim()) {
                 onDateChange?.(null);
                 return;
@@ -41,18 +40,6 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             }
         };
 
-        const handleFocus = () => {
-            isFocusedRef.current = true;
-        };
-
-        const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-            isFocusedRef.current = false;
-            // Sync with parent value on blur to ensure consistency
-            setInputValue(formatInputDateString(value ?? null));
-            // Call external onBlur handler if provided
-            onBlur?.(e);
-        };
-
         const openPicker = () => {
             inputRef.current?.showPicker();
         };
@@ -60,21 +47,19 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
         return (
             <InputGroup className={cn(className, "custom-date-picker")}>
                 <InputGroupInput
-                    {...props}
                     ref={(el) => {
                         inputRef.current = el;
                         if (typeof ref === 'function') ref(el);
                         else if (ref) ref.current = el;
                     }}
                     type="date"
-                    value={inputValue}
+                    value={localValue}
                     onChange={handleChange}
-                    onFocus={handleFocus}
-                    onBlur={handleBlur}
                     placeholder={placeholder}
                     onPointerDownCapture={(e) => e.stopPropagation()}
                     onClickCapture={(e) => e.stopPropagation()}
                     disabled={disabled}
+                    {...props}
                 />
                 <InputGroupButton onClick={openPicker}>
                     <Calendar />

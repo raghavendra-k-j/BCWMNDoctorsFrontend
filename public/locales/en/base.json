@@ -15,7 +15,10 @@
         "remove": "Remove",
         "chooseFile": "Choose File",
         "saveAndContinue": "Save & Continue",
-        "saving": "Saving..."
+        "saving": "Saving...",
+        "skipForNow": "Skip For Now",
+        "login": "Login",
+        "logout": "Log Out"
     },
     "pagination": {
         "btnFirst": "First",
@@ -50,13 +53,30 @@
         "actionRetry": "Try Again",
         "actionDismiss": "Dismiss"
     },
+    "messages": {
+        "uploading": "Uploading...",
+        "removing": "Removing..."
+    },
+    "fileUpload": {
+        "dragOrClick": "Drag and drop or click here to upload",
+        "supportsFormats": "Supports {{formats}} up to {{size}}"
+    },
     "profile": {
         "aria": {
             "menu": "User profile menu"
         },
         "actions": {
-            "logout": "Logout"
+            "dashboard": "Dashboard",
+            "myProfile": "My Profile"
         }
+    },
+    "labels": {
+        "staff": "Staff",
+        "patient": "Patient",
+        "staffId": "Staff ID",
+        "patientId": "Patient ID",
+        "email": "Email Address",
+        "phone": "Phone Number"
     },
     "units": {
         "year_one": "{{count}} year",

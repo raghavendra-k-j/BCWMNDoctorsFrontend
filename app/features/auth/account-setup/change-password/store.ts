@@ -1,10 +1,13 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { ChangePasswordReq } from "@/domain/auth/models/change-password-models";
+import { acceptConsent } from "@/domain/auth/services/account-setup-service";
 import { changePassword } from "@/domain/auth/services/auth-service";
 import { buildConfirmPasswordValidator, buildNewPasswordValidator } from "@/domain/validation/common-validations";
+import { PasswordChangeRequirement } from "@/domain/common/models/password-change-requirement";
+import { authNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
-import { FieldState } from "@/ui/forms/field-state";
+import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { TFunction } from "i18next";
 import type { IReactionDisposer } from "mobx";
@@ -29,25 +32,39 @@ export interface ChangePasswordStoreProps {
     t: TFunction;
 }
 
+//#region Store
 export class ChangePasswordStore {
     accountSetupStore: AccountSetupStore;
     t: TFunction;
 
     form: FieldsController = new FieldsController();
+
+    // Form Fields
     newPasswordField!: FieldState<string>;
     confirmPasswordField!: FieldState<string>;
+
+    // Consent Checkbox State
+    consentAccepted: boolean = false;
+    consentAcceptError: string | null = null;
+
+    // Submit State
     isSubmitting: boolean = false;
 
+    // Disposers for mobx
     private _disposers: IReactionDisposer[] = [];
 
+    //#region Constructor
     constructor({ accountSetupStore, t }: ChangePasswordStoreProps) {
         this.accountSetupStore = accountSetupStore;
         this.t = t;
         makeObservable(this, {
+            consentAccepted: observable,
+            consentAcceptError: observable,
             isSubmitting: observable,
         });
         this.initFields();
     }
+    //#endregion
 
     //#region Lifecycle
     mount() {
@@ -79,11 +96,18 @@ export class ChangePasswordStore {
     get userType() {
         return this.accountSetupStore.sessionStore.currentUser.userType;
     }
+
+    get consentDocument() {
+        return this.accountSetupStore.accountSetupPolicy.consentDocument;
+    }
+
+    get needsConsentAcceptance() {
+        return this.accountSetupStore.accountSetupStatus.consentAcceptance.needsAcceptance();
+    }
     //#endregion
 
-
     //#region Init Fields
-    initFields() {
+    private initFields() {
         this.newPasswordField = this.form.field<string>("new-password", "", {
             validator: buildNewPasswordValidator({ t: this.t })
         });
@@ -94,17 +118,53 @@ export class ChangePasswordStore {
     //#endregion
 
     //#region Actions
-    async changePassword() {
-        // Validate form before submission
-        const isValid = this.form.validateForm();
+    setConsentAccepted(value: boolean) {
+        runInAction(() => {
+            this.consentAccepted = value;
+            // Clear error when user accepts consent
+            if (value) {
+                this.consentAcceptError = null;
+            }
+        });
+    }
+    //#endregion
+
+    //#region Validate Form
+    validateForm(): boolean {
+        // Validate standard form fields
+        const formValid = this.form.validateForm();
+
+        // Validate consent acceptance if required
+        let consentValid = true;
+        if (this.needsConsentAcceptance && !this.consentAccepted) {
+            runInAction(() => this.consentAcceptError = this.t("validations.consentRequired", { ns: authNamespace }));
+            consentValid = false;
+        } else {
+            runInAction(() => this.consentAcceptError = null);
+        }
+
+        return formValid && consentValid;
+    }
+    //#endregion
+
+    //#region Submit
+    async submitForm(): Promise<void> {
+        const isValid = this.validateForm();
         if (!isValid) {
             return;
         }
         try {
-            runInAction(() => {
-                this.isSubmitting = true;
-            });
+            runInAction(() => this.isSubmitting = true);
 
+            // Accept consent if required
+            if (this.needsConsentAcceptance) {
+                const acceptResult = await acceptConsent();
+                if (acceptResult.isError()) {
+                    throw acceptResult.error;
+                }
+            }
+
+            // Change password
             const req: ChangePasswordReq = {
                 newPassword: this.newPasswordField.value.trim()
             };
@@ -116,21 +176,21 @@ export class ChangePasswordStore {
                 throw result.getError();
             }
 
-            // Show success message
-            successToast(this.t("messages.passwordChanged"));
-
+            const messageKey = this.changeRequirement === PasswordChangeRequirement.FIRST_LOGIN
+                ? "messages.passwordSet"
+                : "messages.passwordChanged";
+            successToast(this.t(messageKey, { ns: authNamespace }));
             await this.accountSetupStore.loadInitData();
         }
         catch (error) {
-            logger.error("Error changing password", error);
+            logger.error("Error during password change:", error);
             const appError = toAppError(error);
             errorToast(appError.message, { description: appError.description });
         }
         finally {
-            runInAction(() => {
-                this.isSubmitting = false;
-            });
+            runInAction(() => this.isSubmitting = false);
         }
     }
     //#endregion
 }
+//#endregion
