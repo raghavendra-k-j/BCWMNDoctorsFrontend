@@ -1,6 +1,5 @@
 /**
- * Admin Sidebar
- * Collapsible navigation sidebar with menu items
+ * Admin Sidebar - Collapsible navigation with permission-based menu items
  */
 
 import { Permissions } from "@/domain/auth/models/permissions";
@@ -21,6 +20,7 @@ import {
     adminStaffsListRoute
 } from "@/features/shared/routes/admin-routes";
 import { adminNamespace } from "@/i18n/namespaces";
+import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { cn } from "@/ui/utils/cn";
 import {
     Briefcase,
@@ -28,6 +28,7 @@ import {
     CalendarDays,
     CalendarPlus,
     CalendarX,
+    History,
     Home,
     PanelLeft,
     PanelLeftClose,
@@ -42,17 +43,15 @@ import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { NavLink, useMatch, useResolvedPath } from "react-router";
 import { useAdminLayoutStore } from "./context";
-import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import "./styles.css";
 
 
-// Icon color keys
 type IconColorKey = 
     | "home" | "newAppointment" | "allAppointments" | "calendar" 
     | "newPatient" | "allPatients" | "staff" | "doctor" 
-    | "role" | "settings" | "facilityUnavailability" | "config" | "default";
+    | "role" | "settings" | "facilityUnavailability" | "config" 
+    | "medicalHistory" | "default";
 
-// Icon CSS keys mapping
 const ICON_CSS_KEYS: Record<IconColorKey, string> = {
     home: "home",
     newAppointment: "new-appointment",
@@ -66,11 +65,11 @@ const ICON_CSS_KEYS: Record<IconColorKey, string> = {
     settings: "settings",
     facilityUnavailability: "facility-unavailability",
     config: "config",
+    medicalHistory: "medical-history",
     default: "default",
 };
 
 
-// Single menu item
 type MenuItemProps = {
     to: string;
     label: string;
@@ -80,6 +79,7 @@ type MenuItemProps = {
     isCollapsed: boolean;
 };
 
+/** Single navigation item with icon and optional tooltip */
 function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, isCollapsed }: MenuItemProps) {
     const resolved = useResolvedPath(to);
     const match = useMatch({ path: resolved.pathname, end });
@@ -93,13 +93,11 @@ function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, i
 
     const cssKey = ICON_CSS_KEYS[iconColor] || "default";
     
-    // Base icon style (always used for the icon wrapper)
     const iconStyle = {
         color: `var(--sidebar-icon-${cssKey}-fg)`,
         backgroundColor: `var(--sidebar-icon-${cssKey}-bg)`
     };
 
-    // Active item style: Use the specific color variables for the item background and border
     const itemStyle = isActive ? {
         backgroundColor: `var(--sidebar-icon-${cssKey}-bg)`,
         borderLeftColor: `var(--sidebar-icon-${cssKey}-fg)`,
@@ -107,12 +105,7 @@ function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, i
     } : undefined;
 
     const link = (
-        <NavLink
-            to={to}
-            end={end}
-            className={className}
-            style={itemStyle}
-        >
+        <NavLink to={to} end={end} className={className} style={itemStyle}>
             <div className="sidebar-item__icon-wrapper" style={iconStyle}>
                 <Icon className="sidebar-item__icon" />
             </div>
@@ -134,7 +127,7 @@ function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, i
 }
 
 
-// Section label or divider
+/** Section header or divider when collapsed */
 function SectionLabel({ label, isCollapsed }: { label: string; isCollapsed: boolean }) {
     if (isCollapsed) {
         return <div className="sidebar-section-divider" />;
@@ -143,7 +136,7 @@ function SectionLabel({ label, isCollapsed }: { label: string; isCollapsed: bool
 }
 
 
-// Main sidebar component
+/** Permission checks for sidebar visibility */
 function useSidebarPermissions(sessionRole: { hasPermission: (p: string) => boolean }) {
     const hasPermission = (permission: string) => sessionRole.hasPermission(permission);
     
@@ -153,6 +146,7 @@ function useSidebarPermissions(sessionRole: { hasPermission: (p: string) => bool
     const canCreatePatients = hasPermission(Permissions.PATIENT_CREATE);
     const canViewStaff = hasPermission(Permissions.STAFF_VIEW);
     const canViewRoles = hasPermission(Permissions.ROLE_VIEW);
+    const canViewMasterData = true; // TODO: Add proper permission check
     const canViewFacilitySettings = hasPermission(Permissions.FACILITY_SETTINGS_VIEW);
 
     return {
@@ -162,6 +156,7 @@ function useSidebarPermissions(sessionRole: { hasPermission: (p: string) => bool
         canCreatePatients,
         canViewStaff,
         canViewRoles,
+        canViewMasterData,
         canViewFacilitySettings,
         showAppointmentsSection: canCreateAppointments || canViewAppointments,
         showPatientsSection: canCreatePatients || canViewPatients,
@@ -170,13 +165,14 @@ function useSidebarPermissions(sessionRole: { hasPermission: (p: string) => bool
     };
 }
 
+
+/** Collapsible sidebar with navigation menu */
 export function AdminSidebar() {
     const layoutStore = useAdminLayoutStore();
     const sessionStore = useSessionStore();
     const sessionRole = sessionStore.adminUser.sessionRole;
     const { t } = useTranslation(adminNamespace);
 
-    // Permission checks and section visibility
     const {
         canViewAppointments,
         canCreateAppointments,
@@ -184,6 +180,7 @@ export function AdminSidebar() {
         canCreatePatients,
         canViewStaff,
         canViewRoles,
+        canViewMasterData,
         canViewFacilitySettings,
         showAppointmentsSection,
         showPatientsSection,
@@ -201,10 +198,9 @@ export function AdminSidebar() {
                         "admin-sidebar",
                         isCollapsed ? "admin-sidebar--collapsed" : "admin-sidebar--expanded"
                     )}>
-                        {/* Collapse Toggle */}
+                        {/* Toggle Button */}
                         <div className={cn(
                             "flex items-center border-b border-[var(--sidebar-border)]",
-                            // Use same margin as sidebar items for vertical rhythm, and padding to match
                             "m-[var(--sidebar-item-margin)] p-[var(--sidebar-item-margin)]",
                             isCollapsed ? "justify-center" : "justify-start"
                         )}>
@@ -214,7 +210,7 @@ export function AdminSidebar() {
                                         onClick={() => layoutStore.toggleSidebar()}
                                         className={cn(
                                             "flex items-center rounded-[var(--sidebar-item-radius)] transition-colors",
-                                            "h-[var(--sidebar-item-height)]", // Match item height
+                                            "h-[var(--sidebar-item-height)]",
                                             isCollapsed 
                                                 ? "justify-center w-full p-0" 
                                                 : "justify-start w-full gap-[var(--sidebar-item-gap)] px-[var(--sidebar-item-padding-x)]",
@@ -355,7 +351,7 @@ export function AdminSidebar() {
                             )}
 
                             {/* Master Data */}
-                            {isAdmin && (
+                            {canViewMasterData && (
                                 <>
                                     <SectionLabel label={t("navmenu.master-data-section-title")} isCollapsed={isCollapsed} />
 
@@ -369,7 +365,7 @@ export function AdminSidebar() {
                                 </>
                             )}
 
-                            {/* Settings */}
+                            {/* Administration */}
                             {showAdministrationSection && (
                                 <SectionLabel label={t("navmenu.administration-section-title")} isCollapsed={isCollapsed} />
                             )}
@@ -401,7 +397,6 @@ export function AdminSidebar() {
                                 iconColor="config"
                                 isCollapsed={isCollapsed}
                             />
-
                         </nav>
                     </aside>
                 );

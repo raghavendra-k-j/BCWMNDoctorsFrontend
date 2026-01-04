@@ -1,14 +1,13 @@
 /**
- * Admin Layout Styles
- * Design tokens and styles for sidebar navigation
+ * Admin Layout Styles - Design tokens and component styles
  */
 
 :root {
-  /* Dimensions */
+  /* Sidebar Dimensions */
   --sidebar-width-expanded: 240px;
   --sidebar-width-collapsed: 56px;
   
-  /* Spacing */
+  /* Sidebar Spacing */
   --sidebar-padding: 8px;
   --sidebar-item-height: 36px;
   --sidebar-item-padding-x: 12px;
@@ -17,7 +16,7 @@
   --sidebar-item-radius: 0;
   --sidebar-icon-size: 18px;
 
-  /* Typography */
+  /* Sidebar Typography */
   --sidebar-font-size: 13px;
   --sidebar-font-weight: 500;
   --sidebar-section-font-size: 10px;
@@ -25,94 +24,72 @@
   --sidebar-section-spacing: 16px;
   --sidebar-section-letter-spacing: 0.05em;
 
-  /* Timing */
+  /* Sidebar Timing */
   --sidebar-transition-duration: 150ms;
   --sidebar-transition-easing: ease-out;
 
-  /* Backgrounds */
+  /* Sidebar Colors */
   --sidebar-bg: #0a1d2c;
   --sidebar-bg-hover: var(--color-primary-900);
   --sidebar-bg-active: var(--color-primary-800);
-
-  /* Text */
   --sidebar-text: #ffffff;
   --sidebar-text-secondary: rgba(255, 255, 255, 0.7);
   --sidebar-text-muted: rgba(255, 255, 255, 0.4);
-
-  /* Borders */
   --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-divider: rgba(255, 255, 255, 0.06);
-
-  /* Accent (Selection) */
   --sidebar-accent: var(--color-primary-400);
   --sidebar-accent-bg: rgba(56, 189, 248, 0.15);
   --sidebar-active-border-width: 3px;
 
-  /* Icon Colors - Unique for each menu item */
+  /* Sidebar Icon Colors */
   --sidebar-icon-home-fg: #38bdf8;
   --sidebar-icon-home-bg: rgba(56, 189, 248, 0.15);
-  
   --sidebar-icon-new-appointment-fg: #a78bfa;
   --sidebar-icon-new-appointment-bg: rgba(167, 139, 250, 0.15);
-  
   --sidebar-icon-all-appointments-fg: #818cf8;
   --sidebar-icon-all-appointments-bg: rgba(129, 140, 248, 0.15);
-  
   --sidebar-icon-calendar-fg: #c084fc;
   --sidebar-icon-calendar-bg: rgba(192, 132, 252, 0.15);
-  
   --sidebar-icon-new-patient-fg: #34d399;
   --sidebar-icon-new-patient-bg: rgba(52, 211, 153, 0.15);
-  
   --sidebar-icon-all-patients-fg: #14b8a6;
   --sidebar-icon-all-patients-bg: rgba(20, 184, 166, 0.15);
-  
   --sidebar-icon-staff-fg: #fbbf24;
   --sidebar-icon-staff-bg: rgba(251, 191, 36, 0.15);
-  
   --sidebar-icon-doctor-fg: #22d3ee;
   --sidebar-icon-doctor-bg: rgba(34, 211, 238, 0.15);
-  
   --sidebar-icon-role-fg: #f472b6;
   --sidebar-icon-role-bg: rgba(244, 114, 182, 0.15);
-  
   --sidebar-icon-settings-fg: #94a3b8;
   --sidebar-icon-settings-bg: rgba(148, 163, 184, 0.15);
-  
   --sidebar-icon-facility-unavailability-fg: #ef4444;
   --sidebar-icon-facility-unavailability-bg: rgba(239, 68, 68, 0.15);
-  
   --sidebar-icon-config-fg: #fb923c;
   --sidebar-icon-config-bg: rgba(251, 146, 60, 0.15);
-  
+  --sidebar-icon-medical-history-fg: #e879f9;
+  --sidebar-icon-medical-history-bg: rgba(232, 121, 249, 0.15);
   --sidebar-icon-default-fg: rgba(255, 255, 255, 0.8);
   --sidebar-icon-default-bg: rgba(255, 255, 255, 0.1);
 
-  /* ==========================================
-     APP BAR
-     ========================================== */
+  /* App Bar */
   --appbar-height: 48px;
   --appbar-padding-x: 12px;
   --appbar-gap: 8px;
   --appbar-bg: var(--color-primary-500);
-  
-  /* App Bar Button */
   --appbar-button-size: 36px;
   --appbar-button-text: rgba(255, 255, 255, 0.8);
   --appbar-button-text-hover: rgb(255, 255, 255);
   --appbar-button-bg-hover: rgba(255, 255, 255, 0.1);
   --appbar-button-bg-active: rgba(255, 255, 255, 0.15);
-  
+
   /* Icon Sizes */
   --icon-size-xs: 14px;
   --icon-size-sm: 16px;
   --icon-size-md: 18px;
   --icon-size-lg: 28px;
   --icon-size-xl: 56px;
-  
-  /* ==========================================
-     PROFILE TRIGGER
-     ========================================== */
+
+  /* Profile Trigger */
   --profile-trigger-gap: 8px;
   --profile-trigger-padding-x: 8px;
   --profile-trigger-padding-y: 6px;
@@ -121,10 +98,8 @@
   --profile-trigger-text-primary: 12px;
   --profile-trigger-text-secondary: 11px;
   --profile-trigger-icon-size: 14px;
-  
-  /* ==========================================
-     PROFILE POPOVER
-     ========================================== */
+
+  /* Profile Popover */
   --profile-popover-min-width: 240px;
   --profile-popover-header-padding: 12px;
   --profile-popover-avatar-size: 48px;
@@ -144,23 +119,19 @@
   --profile-popover-menu-icon-size: 16px;
   --profile-popover-menu-hover-bg: rgba(255, 255, 255, 0.1);
   --profile-popover-border: transparent;
-  
-  /* ==========================================
-     TEXT COLORS
-     ========================================== */
+
+  /* Common */
   --text-white-primary: rgb(255, 255, 255);
   --text-white-secondary: rgba(255, 255, 255, 0.8);
   --text-white-tertiary: rgba(255, 255, 255, 0.7);
   --text-error: rgb(248, 113, 113);
   --text-error-hover: rgb(252, 165, 165);
-  
-  /* ==========================================
-     TRANSITIONS
-     ========================================== */
   --transition-duration: 150ms;
 }
 
-/* Sidebar Container */
+
+/* Sidebar */
+
 .admin-sidebar {
   display: flex;
   flex-direction: column;
@@ -179,14 +150,11 @@
   width: var(--sidebar-width-collapsed);
 }
 
-/* Sidebar Nav */
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
   padding: var(--sidebar-padding) 0;
-  
-  /* Scrollbar Styling */
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
@@ -208,7 +176,9 @@
   background-color: rgba(255, 255, 255, 0.3);
 }
 
+
 /* Menu Item */
+
 .sidebar-item {
   position: relative;
   display: flex;
@@ -253,7 +223,6 @@
   border-bottom: 2px solid var(--sidebar-accent);
 }
 
-/* Item Icon Wrapper */
 .sidebar-item__icon-wrapper {
   display: flex;
   align-items: center;
@@ -265,14 +234,12 @@
   transition: background-color var(--transition-duration);
 }
 
-/* Item Icon */
 .sidebar-item__icon {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
 }
 
-/* Item Label */
 .sidebar-item__label {
   white-space: nowrap;
   overflow: hidden;
@@ -280,7 +247,9 @@
   line-height: 1;
 }
 
-/* Section Label */
+
+/* Section */
+
 .sidebar-section {
   padding: var(--sidebar-section-spacing) var(--sidebar-item-padding-x) 6px;
   margin: 0 var(--sidebar-item-margin);
@@ -291,7 +260,6 @@
   letter-spacing: var(--sidebar-section-letter-spacing);
 }
 
-/* Section Divider (Collapsed) */
 .sidebar-section-divider {
   height: 1px;
   background-color: var(--sidebar-divider);

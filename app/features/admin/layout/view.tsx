@@ -1,6 +1,5 @@
 /**
- * Admin Layout View
- * Root layout component with app bar, sidebar, and content area
+ * Admin Layout - Main layout with app bar, sidebar and content area
  */
 
 import { InAppMeetingLayout } from "@/features/meeting/in-app";
@@ -13,6 +12,7 @@ import { AdminLayoutContext } from "./context";
 import { AdminSidebar } from "./sidebar";
 import { AdminLayoutStore } from "./store";
 
+/** Inner layout structure */
 function AdminLayoutInner() {
     return (
         <div className="flex flex-col h-full overflow-hidden">
@@ -25,6 +25,7 @@ function AdminLayoutInner() {
     );
 }
 
+/** Root layout with providers */
 export default function AdminLayoutView() {
     const sessionStore = useSessionStore();
     const navigate = useNavigate();

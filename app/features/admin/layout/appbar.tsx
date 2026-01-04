@@ -1,6 +1,5 @@
 /**
- * Admin App Bar
- * Top navigation bar with brand logo, sidebar toggle, global transcriber, and user profile
+ * Admin App Bar - Top navigation with brand, transcriber and profile
  */
 
 import { BrandTextLogo } from "@/features/shared/components/branding/brand-logo";
@@ -12,7 +11,6 @@ import { useSessionStore } from "@/features/session/context";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { Link } from "react-router";
 import "./styles.css";
-
 
 export function AdminAppBar() {
     const store = useAdminLayoutStore();
@@ -26,12 +24,14 @@ export function AdminAppBar() {
 
                 return (
                     <header className="h-(--appbar-height) bg-(--appbar-bg) shadow-md z-50 flex items-center justify-between px-(--appbar-padding-x)">
+                        {/* Left: Brand */}
                         <div className="flex items-center gap-(--appbar-gap)">
                             <Link to={homeRoute} className="no-underline hover:opacity-90 transition-opacity">
                                 <BrandTextLogo className="text-(--text-white-primary)" />
                             </Link>
                         </div>
                         
+                        {/* Right: Actions */}
                         <div className="flex items-center gap-(--appbar-gap)">
                             <GlobalRecordButton />
                             <AdminUserProfile />
@@ -42,4 +42,3 @@ export function AdminAppBar() {
         </Observer>
     );
 }
-

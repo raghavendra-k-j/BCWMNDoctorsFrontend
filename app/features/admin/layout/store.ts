@@ -1,6 +1,5 @@
 /**
  * Admin Layout Store
- * Manages sidebar collapse state and user session
  */
 
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
