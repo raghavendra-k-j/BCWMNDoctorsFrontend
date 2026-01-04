@@ -51,20 +51,21 @@ type IconColorKey =
     | "newPatient" | "allPatients" | "staff" | "doctor" 
     | "role" | "settings" | "facilityUnavailability" | "config" | "default";
 
-const ICON_COLORS: Record<IconColorKey, string> = {
-    home: "text-(--sidebar-icon-home)",
-    newAppointment: "text-(--sidebar-icon-new-appointment)",
-    allAppointments: "text-(--sidebar-icon-all-appointments)",
-    calendar: "text-(--sidebar-icon-calendar)",
-    newPatient: "text-(--sidebar-icon-new-patient)",
-    allPatients: "text-(--sidebar-icon-all-patients)",
-    staff: "text-(--sidebar-icon-staff)",
-    doctor: "text-(--sidebar-icon-doctor)",
-    role: "text-(--sidebar-icon-role)",
-    settings: "text-(--sidebar-icon-settings)",
-    facilityUnavailability: "text-(--sidebar-icon-facility-unavailability)",
-    config: "text-(--sidebar-icon-config)",
-    default: "text-(--sidebar-icon-default)",
+// Icon CSS keys mapping
+const ICON_CSS_KEYS: Record<IconColorKey, string> = {
+    home: "home",
+    newAppointment: "new-appointment",
+    allAppointments: "all-appointments",
+    calendar: "calendar",
+    newPatient: "new-patient",
+    allPatients: "all-patients",
+    staff: "staff",
+    doctor: "doctor",
+    role: "role",
+    settings: "settings",
+    facilityUnavailability: "facility-unavailability",
+    config: "config",
+    default: "default",
 };
 
 
@@ -89,13 +90,31 @@ function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, i
         isCollapsed && "sidebar-item--collapsed"
     );
 
+    const cssKey = ICON_CSS_KEYS[iconColor] || "default";
+    
+    // Base icon style (always used for the icon wrapper)
+    const iconStyle = {
+        color: `var(--sidebar-icon-${cssKey}-fg)`,
+        backgroundColor: `var(--sidebar-icon-${cssKey}-bg)`
+    };
+
+    // Active item style: Use the specific color variables for the item background and border
+    const itemStyle = isActive ? {
+        backgroundColor: `var(--sidebar-icon-${cssKey}-bg)`,
+        borderLeftColor: `var(--sidebar-icon-${cssKey}-fg)`,
+        color: "#fff" 
+    } : undefined;
+
     const link = (
         <NavLink
             to={to}
             end={end}
             className={className}
+            style={itemStyle}
         >
-            <Icon className={cn("sidebar-item__icon", ICON_COLORS[iconColor])} />
+            <div className="sidebar-item__icon-wrapper" style={iconStyle}>
+                <Icon className="sidebar-item__icon" />
+            </div>
             {!isCollapsed && <span className="sidebar-item__label">{label}</span>}
         </NavLink>
     );
