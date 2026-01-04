@@ -23,7 +23,8 @@
         "collapse": "Collapse",
         "expand": "Expand",
         "facility-management-section-title":"Facility Management",
-        "new-facility":"New Facility"
+        "new-facility": "New Facility",
+        "all-facilities": "All Facilities"
     },
     "rolefilter": {
         "header": "Select Role",

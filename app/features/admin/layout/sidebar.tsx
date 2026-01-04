@@ -354,27 +354,27 @@ export function AdminSidebar() {
                                 />
                             )}
 
-                            {/* Facility Settings*/}
+                            {/* Facility Management */}
                             <SectionLabel label={t("navmenu.facility-management-section-title")} isCollapsed={isCollapsed} />
-                                    {canViewFacilitySettings && (
+                            
+                            {canViewFacilitySettings && (
                                 <MenuItem
                                     to={facilitySettings}
                                     label={t("navmenu.new-facility")}
                                     icon={Building}
                                     iconColor="settings"
-                                    isCollapsed={isCollapsed}   
+                                    isCollapsed={isCollapsed}
                                 />
-                                
                             )}
+
                             {canViewFacilitySettings && (
                                 <MenuItem
                                     to={allFacilities}
-                                    label= "All Facilities"
+                                    label={t("navmenu.all-facilities")}
                                     icon={Building2}
                                     iconColor="settings"
-                                    isCollapsed={isCollapsed}   
+                                    isCollapsed={isCollapsed}
                                 />
-                                
                             )}
                             {/* Master Data */}
                             {canViewMasterData && (
