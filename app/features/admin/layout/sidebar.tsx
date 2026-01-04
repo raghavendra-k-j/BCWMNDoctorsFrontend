@@ -13,6 +13,7 @@ import {
     adminFacilitySettings,
     adminFacilityUnavailability,
     adminHomeRoute,
+    adminMasterMedicalHistoryRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
     adminPatientsListRoute,
@@ -272,7 +273,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewAppointments && (
                                 <MenuItem
                                     to={adminAppointmentsListRoute}
@@ -282,7 +283,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewAppointments && (
                                 <MenuItem
                                     to={adminAppointmentsCalendarRoute}
@@ -307,7 +308,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewPatients && (
                                 <MenuItem
                                     to={adminPatientsListRoute}
@@ -332,7 +333,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewStaff && (
                                 <MenuItem
                                     to={adminDoctorListRoute}
@@ -342,7 +343,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewRoles && (
                                 <MenuItem
                                     to={adminRolesListRoute}
@@ -351,6 +352,21 @@ export function AdminSidebar() {
                                     iconColor="role"
                                     isCollapsed={isCollapsed}
                                 />
+                            )}
+
+                            {/* Master Data */}
+                            {isAdmin && (
+                                <>
+                                    <SectionLabel label={t("navmenu.master-data-section-title")} isCollapsed={isCollapsed} />
+
+                                    <MenuItem
+                                        to={adminMasterMedicalHistoryRoute}
+                                        label={t("navmenu.medical-history")}
+                                        icon={History}
+                                        iconColor="medicalHistory"
+                                        isCollapsed={isCollapsed}
+                                    />
+                                </>
                             )}
 
                             {/* Settings */}
@@ -385,6 +401,7 @@ export function AdminSidebar() {
                                 iconColor="config"
                                 isCollapsed={isCollapsed}
                             />
+
                         </nav>
                     </aside>
                 );

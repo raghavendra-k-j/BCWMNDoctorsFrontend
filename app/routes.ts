@@ -144,6 +144,10 @@ const adminFacilityRoutes = [
     route("facility-unavailability", "./features/admin/facility-unavailability/page.tsx"),
 ];
 
+const adminMasterDataRoutes = [
+    route("master-data/medical-history", "./features/admin/mastermgmt/medical-history/page.tsx"),
+];
+
 
 // Combined admin routes
 const adminRoutes = [
@@ -156,6 +160,7 @@ const adminRoutes = [
             ...adminPatientRoutes,
             ...adminNotificationRoutes,
             ...adminFacilityRoutes,
+            ...adminMasterDataRoutes,
             ...adminAppConfig,
         ])
     ],)

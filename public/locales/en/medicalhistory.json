@@ -1,4 +1,7 @@
 {
+  "common": {
+    "add": "Add"
+  },
   "page": {
     "title": "Medical History",
     "edit": "Edit"
@@ -41,7 +44,9 @@
     "saveChanges": "Save Changes",
     "cancel": "Cancel",
     "edit": "Edit",
-    "retry": "Retry"
+    "retry": "Retry",
+    "update": "Update Item",
+    "deleting": "Deleting..."
   },
   "dialogs": {
     "unsaved": {
@@ -63,5 +68,53 @@
   },
   "success": {
     "submit": "Medical history saved successfully! 🎉"
+  },
+  "master": {
+    "title": "Medical History Master Data",
+    "table_title": "History Items List",
+    "count_total": "Total",
+    "count_filtered": "Filtered",
+    "upsert_description": "Configure the display and input settings for this medical history item.",
+    "delete_title": "Are you sure?",
+    "delete_description": "This action cannot be undone. This will permanently delete the medical history item.",
+    "no_items": "No items found match your criteria.",
+    "no_items_description": "Try adjusting your filters or search query.",
+    "showing_entries": "Showing {{start}} to {{end}} of {{total}} entries",
+    "table": {
+      "category": "Category",
+      "display_name": "Display Name",
+      "input_type": "Input Type",
+      "options": "Options",
+      "default": "Display Default",
+      "order": "Display Order",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "filters": {
+      "label": "Filters",
+      "clear": "Clear All",
+      "apply": "Apply Filters",
+      "search_label": "Search displayName",
+      "search": "Search by display name...",
+      "all_categories": "All Categories",
+      "all_status": "All Status",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "actions": {
+      "add": "Add History Item",
+      "edit": "Edit History Item",
+      "delete": "Delete Item"
+    },
+    "upsert": {
+      "default_yes": "Yes - Display by default",
+      "default_no": "No - Display on search",
+      "default_yes_desc": "Will be displayed in medical history screen by default",
+      "default_no_desc": "Will be displayed only when searched for specific patient",
+      "option_placeholder": "Add an option..."
+    },
+    "errors": {
+      "duplicate_name": "This name already exists in selected category"
+    }
   }
 }
