@@ -1,7 +1,7 @@
-import { joinMeetingURL } from "@/features/meeting/utils";
+import { joinMeetingFullURL } from "@/features/meeting/utils";
 import { copyToClipboard } from "@/ui/utils/copy-to-clipboard";
 
 export function copyMeetingLink(linkId: string, message: string) {
-    const url = joinMeetingURL(linkId);
+    const url = joinMeetingFullURL(linkId);
     copyToClipboard(url, { message });
 }

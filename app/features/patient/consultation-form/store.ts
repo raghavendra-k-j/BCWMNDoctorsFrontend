@@ -17,7 +17,7 @@ export class PatientConsultationStore {
     consultations: ConsultationRecord[] = [];
     allConsultations: ConsultationRecord[] = [];
     selectedConsultation: ConsultationRecord | null = null;
-    currentPatientId: number | null = null;
+    currentPatientId: string | null = null;
     
     // Search & Filter
     searchQuery: string = "";
@@ -67,7 +67,7 @@ export class PatientConsultationStore {
     
     // ============ LOAD CONSULTATIONS ============
     
-    async loadConsultations(patientId: number): Promise<void> {
+    async loadConsultations(patientId: string): Promise<void> {
         this.currentPatientId = patientId;
         runInAction(() => {
             this.loadState = DataState.loading();

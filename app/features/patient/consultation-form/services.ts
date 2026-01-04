@@ -19,12 +19,12 @@ import {
 // ============ FETCH ALL CONSULTATIONS FOR PATIENT ============
 
 export async function fetchPatientConsultations(
-    patientId: number
+    patientId: string
 ): Promise<ResEither<AppError, ConsultationRecord[]>> {
     try {
         logger.info("Fetching patient consultations", { patientId });
         
-        const response = await api.client.get(
+        const response = await api.client.post(
             fetchPatientConsultationsEndpoint(patientId),
             {
                 headers: {

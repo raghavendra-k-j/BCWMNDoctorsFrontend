@@ -17,45 +17,64 @@ const authRoutes = [
 ];
 
 
-// Patient routes
+// Patient home routes
+const patientHomeRoutes = [
+    index("./features/patient/home/redirect.tsx"),
+    route("home", "./features/patient/home/page.tsx"),
+];
+
+// Patient appointment routes
+const patientApptRoutes = [
+    route("appointments", "./features/patient/appointments/page.tsx"),
+    route(
+        "appointments-details",
+        "./features/patient/appointments/details/layout.tsx",
+        [
+            index("./features/patient/appointments/details/redirect.tsx"),
+            route(
+                "overview/:apptId",
+                "./features/patient/appointments/overview/page.tsx"
+            ),
+        ]
+    ),
+];
+
+// Patient profile routes
+const patientProfileRoutes = [
+    route("profile", "./features/patient/profile/page.tsx", [
+        route("overview", "./features/patient/profile/profilecontent.tsx"),
+        route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx"),
+        route("obstetric-history", "./features/patient/profile/obstrichistory.tsx")
+    ]),
+    route("me", "./features/patient/my-profile/page.tsx"),
+];
+
+// Patient records routes
+const patientRecordsRoutes = [
+    route("visits", "./features/patient/visits/page.tsx"),
+    route("lab-records", "./features/patient/lab-records/page.tsx"),
+    route("consultation-form", "./features/patient/consultation-form/page.tsx", { id: "patient-consultation-form-redirect" }),
+    route("consultation-form/:patientId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-view" }),
+    route("consultation-form/:patientId/add", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-add" }),
+    route("consultation-form/:patientId/edit/:consultationId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-edit" }),
+    route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
+];
+
+// Patient misc routes
+const patientMiscRoutes = [
+    route("faqs", "./features/patient/faq/faq.tsx"),
+];
+
+// Combined patient routes (matching admin structure)
 const patientRoutes = [
-    route("patient", "./features/patient-shell/shell.tsx", [
-        index("./features/patient/home/redirect.tsx"),
-        route("home", "./features/patient/home/page.tsx"),
-        route("appointments", "./features/patient/appointments/page.tsx"),
-
-        route(
-            "appointments-details",
-            "./features/patient/appointments/details/layout.tsx",
-            [
-                // redirect to overview if needed
-                index("./features/patient/appointments/details/redirect.tsx"),
-
-                route(
-                    "overview/:apptId",
-                    "./features/patient/appointments/overview/page.tsx"
-                ),
-            ]
-        ),
-
-
-        route("profile", "./features/patient/profile/page.tsx", [
-
-            route("overview", "./features/patient/profile/profilecontent.tsx"),
-            route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx"),
-            route("obstetric-history", "./features/patient/profile/obstrichistory.tsx")
-        ]),
-
-        route("visits", "./features/patient/visits/page.tsx"),
-        route("lab-records", "./features/patient/lab-records/page.tsx"),
-        route("consultation-form", "./features/patient/consultation-form/page.tsx", { id: "patient-consultation-form-redirect" }),
-        route("consultation-form/:patientId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-view" }),
-        route("consultation-form/:patientId/add", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-add" }),
-        route("consultation-form/:patientId/edit/:consultationId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-edit" }),
-        //route("upload-report", "./features/patient/uploadreports/page.tsx")
-        route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
-        route("me", "./features/patient/my-profile/page.tsx"),
-        route("faqs", "./features/patient/faq/faq.tsx")
+    route("patient", "./features/patient/root/view.tsx", [
+        layout("./features/patient/layout/view.tsx", { id: "patient-layout" }, [
+            ...patientHomeRoutes,
+            ...patientApptRoutes,
+            ...patientProfileRoutes,
+            ...patientRecordsRoutes,
+            ...patientMiscRoutes,
+        ])
     ])
 ];
 // Admin routes - split into manageable sections

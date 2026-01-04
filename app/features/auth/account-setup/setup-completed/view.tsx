@@ -1,12 +1,13 @@
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
+import { Skeleton } from "@/ui/components/skeleton/skeleton";
 import { DataStatus } from "@/ui/utils/data-state";
 import { ArrowRight, Check } from "lucide-react";
 import { motion } from "motion/react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { AuthFormCard, AuthPageError, AuthPageLoader } from "../../components/auth-page-container";
+import { AuthFormCard, AuthPageError } from "../../components/auth-page-container";
 import { useAccountSetupStore } from "../context";
 import { SetupCompletedContext, SetupCompletedStore, useSetupCompletedStore } from "./store";
 
@@ -41,7 +42,7 @@ export function SetupCompletedView() {
                         switch (initDataState.state) {
                             case DataStatus.INIT:
                             case DataStatus.LOADING:
-                                return <AuthPageLoader />;
+                                return <SetupCompletedSkeleton />;
                             case DataStatus.ERROR:
                                 return (
                                     <AuthPageError
@@ -151,6 +152,36 @@ function SetupCompletedContent() {
                 </div>
             )}
         </Observer>
+    );
+}
+//#endregion
+
+
+//#region Setup Completed Skeleton
+/**
+ * Skeleton loading state that mimics the SetupCompletedContent layout.
+ * Shows shimmer effect while the refresh API is being called.
+ */
+function SetupCompletedSkeleton() {
+    return (
+        <div className="flex flex-col items-center text-center py-4">
+            {/* Success Icon Skeleton */}
+            <div className="mb-6 p-4 rounded-full bg-neutral-100">
+                <Skeleton className="size-12 rounded-full" />
+            </div>
+
+            {/* Title Skeleton */}
+            <Skeleton className="h-7 w-48 mb-3" />
+
+            {/* Description Skeleton */}
+            <Skeleton className="h-5 w-64 mb-2" />
+
+            {/* Redirect Message Skeleton */}
+            <Skeleton className="h-4 w-52 mb-8" />
+
+            {/* Action Button Skeleton */}
+            <Skeleton className="h-11 w-full max-w-xs rounded-md" />
+        </div>
     );
 }
 //#endregion

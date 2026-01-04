@@ -1,0 +1,143 @@
+/**
+ * Patient Sidebar - Side navigation for patient portal
+ */
+
+import { Button } from "@/ui/components/button";
+import { DialogHeader } from "@/ui/components/dialog";
+import { Drawer, DrawerContent } from "@/ui/components/drawer";
+import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import clsx from "clsx";
+import { Calendar, FileText, FlaskConical, HelpCircle, User, X } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useEffect } from "react";
+import { useMediaQuery } from "react-responsive";
+import { NavLink, useLocation } from "react-router";
+import { usePatientLayoutStore } from "./context";
+import styles from "./styles.module.css";
+
+/** Patient menu items */
+function PatientMenuList() {
+    return (
+        <div className={clsx("flex flex-col", styles.menuList)}>
+            <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
+            <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
+            <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
+            <NavLinkItem to="/patient/consultation-form" label="Visit History" icon={FileText} />
+            <NavLinkItem to="/patient/faqs" label="FAQs" icon={HelpCircle} />
+        </div>
+    );
+}
+
+/** Single nav link item */
+function NavLinkItem({
+    to,
+    label,
+    icon: Icon,
+}: {
+    to: string;
+    label: string;
+    icon: React.ComponentType<{ size?: number; className?: string }>;
+}) {
+    return (
+        <NavLink
+            to={to}
+            className={({ isActive }) =>
+                clsx(
+                    styles.navItem,
+                    { [styles.active]: isActive },
+                    "flex items-center gap-2 px-3 py-2 rounded-md"
+                )
+            }
+        >
+            <Icon className="shrink-0" size={18} />
+            <span className={styles.navItemLabel}>{label}</span>
+        </NavLink>
+    );
+}
+
+/** Persistent desktop sidebar */
+function PersistentSidebar() {
+    return (
+        <aside className="h-full shadow-xs z-50 border-r border-[var(--patient-sidebar-border-color)] w-[var(--patient-sidebar-width)] min-w-[var(--patient-sidebar-width)] bg-[var(--patient-sidebar-bg)] hidden lg:flex flex-col overflow-y-auto">
+            <PatientMenuList />
+        </aside>
+    );
+}
+
+/** Mobile drawer sidebar */
+function DrawerSidebar() {
+    const layoutStore = usePatientLayoutStore();
+
+    return (
+        <Observer>
+            {() => (
+                <Drawer
+                    open={layoutStore.isDrawerOpen}
+                    onOpenChange={(open) => !open && layoutStore.closeDrawer()}
+                    direction="left"
+                >
+                    <DrawerContent>
+                        <DialogHeader className="px-4 py-2 border-b border-default flex flex-row items-center justify-between gap-2">
+                            <div>
+                                <DialogTitle className="text-lg font-bold mb-0">Menu</DialogTitle>
+                                <VisuallyHidden>
+                                    <DialogDescription>Patient navigation menu</DialogDescription>
+                                </VisuallyHidden>
+                            </div>
+                            <Button
+                                onClick={() => layoutStore.closeDrawer()}
+                                variant="ghost"
+                                className="shadow-none"
+                            >
+                                <X className="size-5" />
+                            </Button>
+                        </DialogHeader>
+                        <PatientMenuList />
+                    </DrawerContent>
+                </Drawer>
+            )}
+        </Observer>
+    );
+}
+
+/** Patient sidebar with responsive behavior */
+export function PatientSidebar() {
+    const store = usePatientLayoutStore();
+    const location = useLocation();
+
+    // Close drawer on navigation
+    useEffect(() => {
+        store.closeDrawer();
+    }, [location.pathname]);
+
+    // Close drawer on Escape key
+    useEffect(() => {
+        if (!store.isDrawerOpen) return;
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                store.closeDrawer();
+            }
+        };
+        window.addEventListener("keydown", handleEscape);
+        return () => window.removeEventListener("keydown", handleEscape);
+    }, [store.isDrawerOpen]);
+
+    // Close drawer when screen size changes to desktop (1024px and up)
+    const isLgUp = useMediaQuery({ minWidth: 1024 });
+    useEffect(() => {
+        if (isLgUp && store.isDrawerOpen) {
+            store.closeDrawer();
+        }
+    }, [isLgUp, store.isDrawerOpen]);
+
+    return (
+        <Observer>
+            {() => (
+                <>
+                    {isLgUp ? <PersistentSidebar /> : store.isDrawerOpen ? <DrawerSidebar /> : null}
+                </>
+            )}
+        </Observer>
+    );
+}
