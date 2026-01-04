@@ -10,14 +10,14 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import type { PatientUpsertStore } from "./store";
 import { toast } from "@/ui/components/toast";
 import { patientManagementNamespace } from '@/i18n/namespaces';
-import { makeAutoObservable, reaction } from "mobx";
+import { makeAutoObservable, reaction, runInAction } from "mobx";
 
 //region Types
 export type PatientFormStoreProps = {
     parentStore: PatientUpsertStore;
 }
 //endregion
-
+ 
 //region Store
 export class PatientFormStore {
 
@@ -31,6 +31,7 @@ export class PatientFormStore {
     dob!: FieldState<Date | null>;
     age!: FieldState<string>;
     useDobField!: FieldState<boolean>;
+    manualAge: string = "";
 
     // Contact Info
     phone!: FieldState<string>;
@@ -246,26 +247,32 @@ export class PatientFormStore {
             }
         );
 
-        // Auto-calculate age when DOB changes
+        // Auto-calculate age and handle disabled state when DOB changes
         reaction(
             () => this.dob.value,
             (dob) => {
-                if (dob) {
-                    this.age.set(calculateAge(dob).toString());
-                } else {
-                    this.age.set("");
-                }
-            }
+                runInAction(() => {
+                    if (dob) {
+                        const computedAge = calculateAge(dob).toString();
+                        this.age.value = computedAge; // Direct property assignment to avoid triggering validator/error state
+                        this.age.setDisabled(true);
+                        this.age.error = undefined;
+                    } else {
+                        this.age.value = this.manualAge; // Restore manual age if DOB is cleared
+                        this.age.setDisabled(false);
+                        this.age.error = undefined;
+                    }
+                });
+            },
+            { fireImmediately: false } // Avoid immediate validation during store init
         );
 
-        // Clear age when switching to DOB field
+        // Keep manualAge in sync when Age is editable (DOB is null)
         reaction(
-            () => this.useDobField.value,
-            (useDob) => {
-                if (useDob) {
-                    this.age.set("");
-                } else {
-                    this.dob.set(null);
+            () => this.age.value,
+            (ageValue) => {
+                if (!this.dob.value) {
+                    this.manualAge = ageValue;
                 }
             }
         );
@@ -288,15 +295,13 @@ export class PatientFormStore {
             return new Date(birthYear, 0, 1);
         };
 
-        // Determine DOB - use actual DOB if provided, otherwise compute from Age (which is required)
-        let dobValue: Date | null = null;
-        if (this.dob.value) {
-            // User provided DOB - use it
-            dobValue = this.dob.value;
-        } else if (this.age.value) {
-            // DOB not provided - compute from Age (Age is required, so should always have a value)
-            const ageNum = parseInt(this.age.value);
-            dobValue = computeDobFromAge(ageNum);
+        // Determine DOB - use actual DOB if provided, otherwise compute from Age
+        let dobValue = this.dob.value;
+        const ageValue = this.age.value ? parseInt(this.age.value) : null;
+        
+        if (!dobValue && ageValue !== null) {
+            // DOB not provided - compute from Age
+            dobValue = computeDobFromAge(ageValue);
         }
 
         const rawData = {
@@ -304,7 +309,7 @@ export class PatientFormStore {
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
             name: this.name.value,
             dob: dobValue,
-            age: this.useDobField.value ? null : (this.age.value ? parseInt(this.age.value) : null),
+            age: ageValue,
 
             // Contact Info
             phone: this.phone.value,
@@ -379,13 +384,15 @@ export class PatientFormStore {
         this.hospitalNo.set(patientDetails.hospitalNo || "");
         this.name.set(patientDetails.name);
         
-        // Set DOB or Age based on what's available
+        // Set DOB and Age
         if (patientDetails.dob) {
-            this.useDobField.set(true);
             this.dob.set(patientDetails.dob);
+            // Reaction will handle age.set and disabling
         } else if (patientDetails.age) {
-            this.useDobField.set(false);
-            this.age.set(patientDetails.age.toString());
+            this.dob.set(null);
+            this.manualAge = patientDetails.age.toString();
+            this.age.set(this.manualAge);
+            this.age.setDisabled(false);
         }
 
         this.phone.set(patientDetails.phone);
