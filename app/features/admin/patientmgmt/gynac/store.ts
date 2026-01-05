@@ -19,6 +19,9 @@ export interface VisitItem {
   visit_date: string;
   visit_time?: string;
   seen_by: string;
+  consultation_mode?: string;
+  recent_weight_change?: string;
+  recent_weight_change_comments?: string;
     follow_up_date?: string; 
   // Basic Vitals
   weight: number;
@@ -37,15 +40,31 @@ export interface VisitItem {
   amount_to_collect?: number;
 
   // ✅ Obstetric History
+  menstrual_status?: string;
+  menopause_attained_year?: string;
   lmp?: string;
   para?: string;
   contraception?: string;
+  cervical_screening_done?: string;
+  cervical_screening_type?: string;
+  cervical_screening_last_date?: string;
+  cervical_screening_result?: string;
   previous_smear?: string;
   menstrual_cycles?: string;
 
   // ✅ Presenting Complaints
   micturition?: string;
   bowels?: string;
+
+  // ✅ Menstrual Pattern
+  menstrual_pattern?: string;
+  menarche_age?: string;
+  flow?: string;
+  cycle_length?: string;
+  bleeding_duration?: string;
+  pain_with_periods?: string;
+  duration_of_pain?: string[];
+  inter_menstrual_bleeding?: string;
 
   // ✅ Physical Examination
   height?: number;

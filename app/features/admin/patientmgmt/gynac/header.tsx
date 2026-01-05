@@ -167,6 +167,7 @@ interface AddEditHeaderProps {
   hopiContent: ReactNode;
   medicalHistoryContent?: ReactNode;
   examinationContent?: ReactNode;
+  diagnosisContent?: ReactNode;
   managementContent?: ReactNode;
 }
 
@@ -182,6 +183,7 @@ export function AddEditHeader({
   hopiContent,
   medicalHistoryContent,
   examinationContent,
+  diagnosisContent,
   managementContent
 }: AddEditHeaderProps) {
   return (
@@ -229,9 +231,10 @@ export function AddEditHeader({
             <SquareTabTrigger value="hopi">HOPI</SquareTabTrigger>
             <SquareTabTrigger value="medical-history">Medical History</SquareTabTrigger>
             <SquareTabTrigger value="examination">Examination</SquareTabTrigger>
+            <SquareTabTrigger value="diagnosis">Diagnosis</SquareTabTrigger>
             <SquareTabTrigger value="management">Management</SquareTabTrigger>
           </SquareTabList>
-          
+
           <SquareTabContent value="hopi" className="mt-0">
             <div className="p-6 pb-32 max-h-[calc(100vh-200px)] overflow-y-auto">
               <form id={formId} onSubmit={onSubmit} className="space-y-8">

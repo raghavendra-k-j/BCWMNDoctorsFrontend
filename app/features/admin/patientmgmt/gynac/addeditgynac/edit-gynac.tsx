@@ -84,15 +84,15 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
     try {
       // Try to extract JSON from the response
       let jsonStr = text;
-      
+
       // Handle markdown code blocks
       const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
       if (jsonMatch) {
         jsonStr = jsonMatch[1].trim();
       }
-      
+
       const data: GynacFormFieldValues = JSON.parse(jsonStr);
-      
+
       // Apply parsed values to form fields
       if (data.visitNumber) store.visitNumber.set(data.visitNumber);
       if (data.visitTime) store.visitTime.set(data.visitTime);
@@ -104,24 +104,23 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
       if (data.lmp) store.lmp.set(new Date(data.lmp));
       if (data.para) store.para.set(data.para);
       if (data.contraception) store.contraception.set(data.contraception);
-      if (data.papSmearDone) store.papSmearDone.set(data.papSmearDone);
-      if (data.lastPapSmearDate) store.lastPapSmearDate.set(new Date(data.lastPapSmearDate));
-      if (data.papSmearResult) store.papSmearResult.set(data.papSmearResult);
-      if (data.hpvTestDone) store.hpvTestDone.set(data.hpvTestDone);
-      if (data.lastHpvTestDate) store.lastHpvTestDate.set(new Date(data.lastHpvTestDate));
-      if (data.hpvResult) store.hpvResult.set(data.hpvResult);
+      if (data.cervicalScreeningDone) store.cervicalScreeningDone.set(data.cervicalScreeningDone);
+      if (data.cervicalScreeningType) store.cervicalScreeningType.set(data.cervicalScreeningType);
+      if (data.cervicalScreeningLastDate) store.cervicalScreeningLastDate.set(new Date(data.cervicalScreeningLastDate));
+      if (data.cervicalScreeningResult) store.cervicalScreeningResult.set(data.cervicalScreeningResult);
       if (data.menstrualPattern) store.menstrualPattern.set(data.menstrualPattern);
       if (data.menarcheAge) store.menarcheAge.set(data.menarcheAge);
       if (data.flow) store.flow.set(data.flow);
       if (data.cycleLength) store.cycleLength.set(data.cycleLength);
       if (data.bleedingDuration) store.bleedingDuration.set(data.bleedingDuration);
       if (data.painWithPeriods) store.painWithPeriods.set(data.painWithPeriods);
+      if (data.durationOfPain) store.durationOfPain.set(data.durationOfPain);
       if (data.interMenstrualBleeding) store.interMenstrualBleeding.set(data.interMenstrualBleeding);
       if (data.micturition) store.micturition.set(data.micturition);
       if (data.micturitionComments) store.micturitionComments.set(data.micturitionComments);
       if (data.bowels) store.bowels.set(data.bowels);
       if (data.bowelsComments) store.bowelsComments.set(data.bowelsComments);
-      
+
       console.log("✅ Form filled from voice:", data);
     } catch (e) {
       // If JSON parsing fails, treat as free-text complaint
@@ -179,7 +178,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               submitButtonText={store.submitState.isLoading ? "Updating..." : "Update"}
               isLoading={store.submitState.isLoading}
               headerActions={
-                <RecordButton 
+                <RecordButton
                   prompt={generateFormFillingPrompt()}
                   onResult={handleTranscription}
                 />

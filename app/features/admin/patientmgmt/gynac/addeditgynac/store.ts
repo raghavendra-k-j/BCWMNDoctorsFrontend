@@ -35,17 +35,18 @@ export class AncAddStore {
   visitDate!: FieldState<Date | null>;
   visitTime!: FieldState<string>;
   seenBy!: FieldState<string>;
+  consultationMode!: FieldState<string | null>;
 
   // Obstetric History
+  menstrualStatus!: FieldState<string | null>;
+  menopauseAttainedYear!: FieldState<string>;
   lmp!: FieldState<Date | null>;
   para!: FieldState<string>;
   contraception!: FieldState<string | null>;
-  papSmearDone!: FieldState<string | null>;
-  lastPapSmearDate!: FieldState<Date | null>;
-  papSmearResult!: FieldState<string | null>;
-  hpvTestDone!: FieldState<string | null>;
-  lastHpvTestDate!: FieldState<Date | null>;
-  hpvResult!: FieldState<string | null>;
+  cervicalScreeningDone!: FieldState<string | null>;
+  cervicalScreeningType!: FieldState<string | null>;
+  cervicalScreeningLastDate!: FieldState<Date | null>;
+  cervicalScreeningResult!: FieldState<string | null>;
   previousSmear!: FieldState<string>;
   menstrualCycles!: FieldState<string>;
   
@@ -56,7 +57,8 @@ export class AncAddStore {
   cycleLength!: FieldState<string>;
   bleedingDuration!: FieldState<string>;
   painWithPeriods!: FieldState<string | null>;
-  interMenstrualBleeding!: FieldState<string>;
+  durationOfPain!: FieldState<string[]>;
+  interMenstrualBleeding!: FieldState<string | null>;
 
   // Presenting Complaints Additional
   micturition!: FieldState<string | null>;
@@ -64,6 +66,8 @@ export class AncAddStore {
   bowels!: FieldState<string | null>;
   bowelsComments!: FieldState<string>;
   complaints!: FieldState<string>;
+  recentWeightChange!: FieldState<string | null>;
+  recentWeightChangeComments!: FieldState<string>;
 
   // Physical Examinations
   height!: FieldState<string>;
@@ -200,6 +204,15 @@ export class AncAddStore {
       impression: this.impression.value,
       labTest: this.labTest.value,
       visitTime: this.visitTime.value,
+      consultationMode: this.consultationMode.value,
+      recentWeightChange: this.recentWeightChange.value,
+      recentWeightChangeComments: this.recentWeightChangeComments.value,
+      menstrualStatus: this.menstrualStatus.value,
+      menopauseAttainedYear: this.menopauseAttainedYear.value,
+      cervicalScreeningDone: this.cervicalScreeningDone.value,
+      cervicalScreeningType: this.cervicalScreeningType.value,
+      cervicalScreeningLastDate: this.cervicalScreeningLastDate.value,
+      cervicalScreeningResult: this.cervicalScreeningResult.value,
       // followUpDate: this.nextVisitDate.value
       followUpDate: this.followUpDate.value
     };
@@ -290,21 +303,22 @@ export class AncAddStore {
   initFormSchema() {
     // Visit Details
     this.visitType = this.form.field<string>("visitType", "");
-    this.visitNumber = this.form.field<string>("visitNumber", "");
+    this.visitNumber = this.form.field<string>("visitNumber", "1");
     this.visitDate = this.form.field<Date | null>("visitDate", new Date());
     this.visitTime = this.form.field<string>("visitTime", dayjs().format("HH:mm"));
     this.seenBy = this.form.field<string>("seenBy", "", { validator: validateSeenBy });
+    this.consultationMode = this.form.field<string | null>("consultationMode", "In-person");
 
     // Obstetric History
+    this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
+    this.menopauseAttainedYear = this.form.field<string>("menopauseAttainedYear", "");
     this.lmp = this.form.field<Date | null>("lmp", null);
     this.para = this.form.field<string>("para", "");
     this.contraception = this.form.field<string | null>("contraception", null);
-    this.papSmearDone = this.form.field<string | null>("papSmearDone", null);
-    this.lastPapSmearDate = this.form.field<Date | null>("lastPapSmearDate", null);
-    this.papSmearResult = this.form.field<string | null>("papSmearResult", null);
-    this.hpvTestDone = this.form.field<string | null>("hpvTestDone", null);
-    this.lastHpvTestDate = this.form.field<Date | null>("lastHpvTestDate", null);
-    this.hpvResult = this.form.field<string | null>("hpvResult", null);
+    this.cervicalScreeningDone = this.form.field<string | null>("cervicalScreeningDone", null);
+    this.cervicalScreeningType = this.form.field<string | null>("cervicalScreeningType", null);
+    this.cervicalScreeningLastDate = this.form.field<Date | null>("cervicalScreeningLastDate", null);
+    this.cervicalScreeningResult = this.form.field<string | null>("cervicalScreeningResult", null);
     this.previousSmear = this.form.field<string>("previousSmear", "");
     this.menstrualCycles = this.form.field<string>("menstrualCycles", "");
 
@@ -315,7 +329,8 @@ export class AncAddStore {
     this.cycleLength = this.form.field<string>("cycleLength", "");
     this.bleedingDuration = this.form.field<string>("bleedingDuration", "");
     this.painWithPeriods = this.form.field<string | null>("painWithPeriods", null);
-    this.interMenstrualBleeding = this.form.field<string>("interMenstrualBleeding", "");
+    this.durationOfPain = this.form.field<string[]>("durationOfPain", []);
+    this.interMenstrualBleeding = this.form.field<string | null>("interMenstrualBleeding", "no");
 
     // Presenting Complaints Additional
     this.micturition = this.form.field<string | null>("micturition", null);
@@ -323,6 +338,8 @@ export class AncAddStore {
     this.bowels = this.form.field<string | null>("bowels", null);
     this.bowelsComments = this.form.field<string>("bowelsComments", "");
     this.complaints = this.form.field<string>("complaints", "");
+    this.recentWeightChange = this.form.field<string | null>("recentWeightChange", "No change");
+    this.recentWeightChangeComments = this.form.field<string>("recentWeightChangeComments", "");
 
     // Physical Examinations
     this.height = this.form.field<string>("height", "");
@@ -387,6 +404,9 @@ export class AncAddStore {
         : new Date();
       this.visitTime.value = data.visit_time || dayjs().format("HH:mm");
       this.seenBy.value = this.sessionStore.adminUser.fullName;
+      this.consultationMode.value = data.consultation_mode || "In-person";
+      this.menstrualStatus.value = data.menstrual_status || "Reproductive";
+      this.menopauseAttainedYear.value = data.menopause_attained_year || "";
 
       this.weight.value = data.weight?.toString() || "";
       this.bpSystolic.value = data.bp?.split("/")[0] || "";
@@ -394,6 +414,8 @@ export class AncAddStore {
       this.pulse.value = data.pulse?.toString() || "";
 
       this.complaints.value = data.complaints || "";
+      this.recentWeightChange.value = data.recent_weight_change || "No change";
+      this.recentWeightChangeComments.value = data.recent_weight_change_comments || "";
       this.risks.value = data.risks || "";
 
       this.nextVisitDate.value = data.next_visit
@@ -404,8 +426,24 @@ export class AncAddStore {
       this.lmp.value = data.lmp ? new Date(data.lmp) : null;
       this.para.value = data.para || "";
       this.contraception.value = data.contraception || "";
+      
+      this.cervicalScreeningDone.value = data.cervical_screening_done || ((data as any).pap_smear_done === 'yes' || (data as any).hpv_test_done === 'yes' ? 'yes' : null);
+      this.cervicalScreeningType.value = data.cervical_screening_type || ((data as any).pap_smear_done === 'yes' ? 'Pap smear' : (data as any).hpv_test_done === 'yes' ? 'HPV' : null);
+      this.cervicalScreeningLastDate.value = data.cervical_screening_last_date ? new Date(data.cervical_screening_last_date) : ((data as any).last_pap_smear_date ? new Date((data as any).last_pap_smear_date) : ((data as any).last_hpv_test_date ? new Date((data as any).last_hpv_test_date) : null));
+      this.cervicalScreeningResult.value = data.cervical_screening_result || (data as any).pap_smear_result || (data as any).hpv_result || null;
+
       this.previousSmear.value = data.previous_smear || "";
       this.menstrualCycles.value = data.menstrual_cycles || "";
+
+      // Menstrual Pattern
+      this.menstrualPattern.value = data.menstrual_pattern || null;
+      this.menarcheAge.value = data.menarche_age || "";
+      this.flow.value = data.flow || null;
+      this.cycleLength.value = data.cycle_length || "";
+      this.bleedingDuration.value = data.bleeding_duration || "";
+      this.painWithPeriods.value = data.pain_with_periods || null;
+      this.durationOfPain.value = data.duration_of_pain || [];
+      this.interMenstrualBleeding.value = data.inter_menstrual_bleeding || "no";
 
       this.micturition.value = data.micturition || "";
       this.bowels.value = data.bowels || "";
@@ -440,7 +478,7 @@ this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : 
     runInAction(() => {
       this.editData = null;
       this.visitType.value = "";
-      this.visitNumber.value = "";
+      this.visitNumber.value = "1";
       this.visitType.error = undefined;
       this.visitDate.value = new Date();
       this.visitDate.error = undefined;
@@ -483,6 +521,15 @@ this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : 
       this.previousSmear.error = undefined;
       this.menstrualCycles.value = "";
       this.menstrualCycles.error = undefined;
+
+      this.menstrualPattern.value = null;
+      this.menarcheAge.value = "";
+      this.flow.value = null;
+      this.cycleLength.value = "";
+      this.bleedingDuration.value = "";
+      this.painWithPeriods.value = null;
+      this.durationOfPain.value = [];
+      this.interMenstrualBleeding.value = "no";
 
       this.micturition.value = "";
       this.micturition.error = undefined;
@@ -564,6 +611,11 @@ this.followUpDate.error = undefined;
           : new Date().toISOString().split('T')[0],
         visit_time: this.visitTime.value,
         seen_by: this.seenBy.value,
+        consultation_mode: this.consultationMode.value as any,
+        menstrual_status: this.menstrualStatus.value || undefined,
+        menopause_attained_year: this.menopauseAttainedYear.value || undefined,
+        recent_weight_change: this.recentWeightChange.value || undefined,
+        recent_weight_change_comments: this.recentWeightChangeComments.value || undefined,
         weight: parseFloat(this.weight.value) || 0,
         bp: `${this.bpSystolic.value}/${this.bpDiastolic.value}`,
         pulse: parseInt(this.pulse.value) || undefined,
@@ -583,6 +635,17 @@ this.followUpDate.error = undefined;
         contraception: this.contraception.value || undefined,
         previous_smear: this.previousSmear.value || undefined,
         menstrual_cycles: this.menstrualCycles.value || undefined,
+        
+        // Menstrual Pattern fields
+        menstrual_pattern: this.menstrualPattern.value || undefined,
+        menarche_age: this.menarcheAge.value || undefined,
+        flow: this.flow.value || undefined,
+        cycle_length: this.cycleLength.value || undefined,
+        bleeding_duration: this.bleedingDuration.value || undefined,
+        pain_with_periods: this.painWithPeriods.value || undefined,
+        duration_of_pain: this.durationOfPain.value,
+        inter_menstrual_bleeding: this.interMenstrualBleeding.value || "no",
+
         micturition: this.micturition.value || undefined,
         bowels: this.bowels.value || undefined,
         height: parseFloat(this.height.value) || undefined,
