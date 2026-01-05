@@ -24,7 +24,7 @@ const patientRoutes = [
         route("home", "./features/patient/home/page.tsx"),
         route("appointments", "./features/patient/appointments/page.tsx"),
         route("create-appointment", "./features/patient/create-appointments/page.tsx"),
-
+        route("new-appointment", "./features/patient/new-appointments/page.tsx"),
 
         route(
             "appointments-details",
