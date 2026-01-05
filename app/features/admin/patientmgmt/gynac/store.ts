@@ -17,6 +17,7 @@ export interface VisitItem {
   id: number;
   visit_type: string;
   visit_date: string;
+  visit_time?: string;
   seen_by: string;
     follow_up_date?: string; 
   // Basic Vitals
@@ -83,6 +84,7 @@ export class VisitStorage {
       id: 1,
       visit_type: "First Trimester",
       visit_date: "2025-01-13",
+      visit_time: "10:30",
       weight: 52.5,
       bp: "120/80",
       menstrual_cycles: "regular",
@@ -120,6 +122,7 @@ export class VisitStorage {
       id: 2,
       visit_type: "Second Trimester",
       visit_date: "2025-02-15",
+      visit_time: "14:15",
       weight: 55.0,
       bp: "118/78",
       menstrual_cycles: "irregular",
@@ -152,7 +155,7 @@ export class VisitStorage {
       impression: "Monitor Hb",
       lab_test: "Hb, Iron studies",
       amount_to_collect: 600
-    }
+    },
   ];
 
   private static nextId = 3;

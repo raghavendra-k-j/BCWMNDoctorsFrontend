@@ -6,6 +6,7 @@ import {
   action,
   reaction
 } from "mobx";
+import dayjs from "dayjs";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import { DataState } from "@/ui/utils/data-state";
@@ -198,9 +199,9 @@ export class AncAddStore {
       adnexa: this.adnexa.value,
       impression: this.impression.value,
       labTest: this.labTest.value,
+      visitTime: this.visitTime.value,
       // followUpDate: this.nextVisitDate.value
       followUpDate: this.followUpDate.value
-
     };
   }
 
@@ -291,7 +292,7 @@ export class AncAddStore {
     this.visitType = this.form.field<string>("visitType", "");
     this.visitNumber = this.form.field<string>("visitNumber", "");
     this.visitDate = this.form.field<Date | null>("visitDate", new Date());
-    this.visitTime = this.form.field<string>("visitTime", "");
+    this.visitTime = this.form.field<string>("visitTime", dayjs().format("HH:mm"));
     this.seenBy = this.form.field<string>("seenBy", "", { validator: validateSeenBy });
 
     // Obstetric History
@@ -384,6 +385,7 @@ export class AncAddStore {
       this.visitDate.value = data.visit_date
         ? new Date(data.visit_date)
         : new Date();
+      this.visitTime.value = data.visit_time || dayjs().format("HH:mm");
       this.seenBy.value = this.sessionStore.adminUser.fullName;
 
       this.weight.value = data.weight?.toString() || "";
@@ -442,6 +444,8 @@ this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : 
       this.visitType.error = undefined;
       this.visitDate.value = new Date();
       this.visitDate.error = undefined;
+      this.visitTime.value = dayjs().format("HH:mm");
+      this.visitTime.error = undefined;
       this.seenBy.value = this.sessionStore.adminUser.fullName;
       this.seenBy.error = undefined;
       this.weight.value = "";
@@ -558,6 +562,7 @@ this.followUpDate.error = undefined;
         visit_date: this.visitDate.value 
           ? this.visitDate.value.toISOString().split('T')[0] 
           : new Date().toISOString().split('T')[0],
+        visit_time: this.visitTime.value,
         seen_by: this.seenBy.value,
         weight: parseFloat(this.weight.value) || 0,
         bp: `${this.bpSystolic.value}/${this.bpDiastolic.value}`,
