@@ -23,6 +23,8 @@ const patientRoutes = [
         index("./features/patient/home/redirect.tsx"),
         route("home", "./features/patient/home/page.tsx"),
         route("appointments", "./features/patient/appointments/page.tsx"),
+        route("create-appointment", "./features/patient/create-appointments/page.tsx"),
+
 
         route(
             "appointments-details",

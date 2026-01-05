@@ -16,9 +16,15 @@ import { ApptConfigurationsSchema, type ApptConfigurations } from '../models/app
 import { ApptPaymentInfo } from '../models/appt-payment-info';
 import { CancellationContextSchema, type CancellationContext } from '../models/cancellation-context';
 
+const STATIC_AUTH_TOKEN = "Bearer eyJhbGciOiJIUzM4NCJ9.eyJpc3MiOiJ3bW5oZWFsdGhjYXJlIiwic3ViIjoiNiIsImlhdCI6MTc2NzYwODQwMSwiZXhwIjoxNzY3NjUxNjAxLCJ1c2VyVHlwZSI6IlNUQUZGIiwiZmFjaWxpdHlJZCI6MSwidXNlcklkIjo2LCJzZXNzaW9uSWQiOjUzLCJzZXNzaW9uU2VjcmV0S2V5IjoiYjIwOTBjOTc0MzNhNGYxMWE5ZmZkMjQxZmQ3NDk0YTgifQ.Yq_02YAtYpZP1fSMB9b0VQwxWpIOMxROgNeMjAi9loYTa-OQQncWHd4EAdTzinnN";
+
 export async function getApptConfigurations(): Promise<ResEither<AppError, ApptConfigurations>> {
     try {
-        const response = await api.client.get(apptConfigurationsEndpoint);
+        const response = await api.client.get(apptConfigurationsEndpoint, {
+            headers: {
+                "Authorization": STATIC_AUTH_TOKEN
+            }
+        });
         const configurations = ApptConfigurationsSchema.parse(response.data);
         return ResEither.data(configurations);
     }
@@ -33,7 +39,11 @@ export async function getApptConfigurations(): Promise<ResEither<AppError, ApptC
 export async function queryAppointmentsAvailabilitySearch(req: QueryDoctorSlotsReq): Promise<ResEither<AppError, PagedRes<DoctorSlotListItem>>> {
     try {
         const parsedReq = QueryDoctorSlotsReqSchema.parse(req);
-        const response = await api.client.post(appointmentsAvailabilitySearchEndpoint, parsedReq);
+        const response = await api.client.post(appointmentsAvailabilitySearchEndpoint, parsedReq, {
+            headers: {
+                "Authorization": STATIC_AUTH_TOKEN
+            }
+        });
         const result = PagedRes.fromJson(response.data, DoctorSlotListItemSchema.parse);
         return ResEither.data(result);
     }
