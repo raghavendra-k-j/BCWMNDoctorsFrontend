@@ -49,7 +49,12 @@
   },
   {
     "key": "epilepsy",
-    "options": ["none", "generalized", "focal"]
+    "label": "Epilepsy",
+    "options": [
+      { "key": "none", "label": "No" },
+      { "key": "generalized", "label": "Generalized Seizures" },
+      { "key": "focal", "label": "Focal Seizures" }
+    ]
   },
   {
     "key": "asthma",
