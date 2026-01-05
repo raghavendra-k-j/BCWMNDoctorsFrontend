@@ -1,4 +1,5 @@
 import { makeObservable, observable, action } from "mobx";
+import diseasesData from "./diseases.json";
 
 export interface DiseaseEntry {
     disease: string;
@@ -53,19 +54,7 @@ export class PastHistoryStore {
     }
 
     initializeDiseases() {
-        const diseaseList = [
-            "Diabetes",
-            "Hypertension",
-            "Thyroid Dysfunction",
-            "Migraine",
-            "Cardiac",
-            "Epilepsy",
-            "Asthma",
-            "TB",
-            "Blood Transfusion",
-            "Surgery",
-            "Thromboembolism",
-        ];
+        const diseaseList = diseasesData.diseases;
         
         this.diseases = diseaseList.map(disease => ({
             disease,
@@ -124,17 +113,13 @@ export class PastHistoryStore {
 
             // Create new saved record with timestamp
             const newRecord: SavedPastHistory = {
-                id: Date.now().toString(), // Simple ID generation
+                id: Date.now().toString(),
                 date: new Date(),
                 hasPastHistory: this.hasPastHistory!,
-                diseases: activeDiseases.map(d => ({ ...d })), // Deep copy
+                diseases: activeDiseases.map(d => ({ ...d })),
             };
 
-            // Add to saved records
-            this.savedRecords.unshift(newRecord); // Add to beginning of array
-
-            // TODO: Add API call here
-            // await api.post('/medical-history/past-history', newRecord);
+            this.savedRecords.unshift(newRecord);
 
             console.log("Successfully saved past history:", newRecord);
 
@@ -153,23 +138,12 @@ export class PastHistoryStore {
     }
 
     resetForm() {
-        // Don't reset hasPastHistory - keep the form visible
-        // Just reset the disease data to allow new entry
-        
-        // Re-initialize diseases to default state (clears all inputs)
         this.initializeDiseases();
-        
-        // Clear any custom disease input
         this.newDiseaseName = "";
         this.duplicateError = "";
     }
 
     loadSavedRecords() {
-        // TODO: Load from API
-        // const response = await api.get('/medical-history/past-history');
-        // this.savedRecords = response.data;
-
-        // For now, load from localStorage if available
         try {
             const stored = localStorage.getItem('pastHistoryRecords');
             if (stored) {
@@ -186,8 +160,6 @@ export class PastHistoryStore {
 
     deleteSavedRecord(id: string) {
         this.savedRecords = this.savedRecords.filter(r => r.id !== id);
-        // TODO: Add API call to delete
-        // await api.delete(`/medical-history/past-history/${id}`);
     }
 
     setNewDiseaseName(name: string) {
@@ -206,16 +178,13 @@ export class PastHistoryStore {
             );
 
             if (existingDisease) {
-                // Show error message for duplicate
                 this.duplicateError = `"${existingDisease.disease}" is already in the list`;
-                // Clear error after 3 seconds
                 setTimeout(() => {
                     this.duplicateError = "";
                 }, 3000);
                 return false;
             }
 
-            // Add new disease
             const newDisease: DiseaseEntry = {
                 disease: this.newDiseaseName.trim(),
                 status: null,
@@ -225,14 +194,13 @@ export class PastHistoryStore {
                 planOfManagement: "",
             };
             this.diseases.push(newDisease);
-            this.newDiseaseName = ""; // Clear input
-            this.duplicateError = ""; // Clear any error
+            this.newDiseaseName = "";
+            this.duplicateError = "";
             return true;
         }
         return false;
     }
 
-    //#region Lifecycle
     mount() {
         // Initialize data loading here
         this.loadSavedRecords();
