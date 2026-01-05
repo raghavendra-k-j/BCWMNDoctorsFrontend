@@ -94,6 +94,7 @@ export interface VisitItem {
   fetal_heart?: string;
   plan_of_management?: string;
   tests?: string;
+  prescriptions_data?: any[];
 }
 
 // ✅ EXPORT VisitStorage class for Gynac visits

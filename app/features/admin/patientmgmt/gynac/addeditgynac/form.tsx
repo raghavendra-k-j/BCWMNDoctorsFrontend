@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { usegyaneStore } from "./context";
 import { useGlobalTranscriber } from "@/features/transcribe";
 import type { JsonObject } from "@/core/types/json";
+import { formatDate } from "@/core/utils/date-fmt";
 import {
   FormCard,
   FormCardSection,
@@ -18,11 +19,6 @@ import { RadioGroup } from "@/ui/components/radio/radio-group";
 import { RadioField } from "@/ui/components/radio-field";
 import { Observer } from "mobx-react-lite";
 import { Field, FieldLabel } from "@/ui/components/field/field";
-import { Input } from "@/ui/components/input/input";
-import { Plus, Trash2 } from "lucide-react";
-import { Button } from "@/ui/components/button";
-import { cn } from "@/ui/utils/cn";
-import dayjs from "dayjs";
 import { MultiSelection } from "@/ui/components/custom-styling -colors-multi-select";
 
 
@@ -859,7 +855,7 @@ export function InvestigationsView() {
     <FormCard>
       <FormCardSection>
         <FormSectionHeader>
-          <FormSectionTitle>Investigations and Prescription</FormSectionTitle>
+          <FormSectionTitle>Investigations</FormSectionTitle>
         </FormSectionHeader>
         <FormSectionContent className="p-4">
           <div className="grid grid-cols-12 gap-6">
@@ -882,7 +878,7 @@ export function InvestigationsView() {
               className="col-span-12 md:col-span-4"
               label="Advice"
               field={store.prescriptions}
-              placeholder="Enter prescriptions"
+              placeholder="Enter advice"
             />
           </div>
         </FormSectionContent>
@@ -974,11 +970,7 @@ export function FollowUpView() {
                           {() => {
                             const followUpDate = store.followUpDate.value;
                             const dateStr = followUpDate
-                              ? followUpDate.toLocaleDateString("en-US", {
-                                year: "numeric",
-                                month: "short",
-                                day: "numeric"
-                              })
+                              ? formatDate(followUpDate)
                               : "-";
                             return (
                               <div className="block w-full rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800 font-medium min-h-[2.5rem] flex items-center">

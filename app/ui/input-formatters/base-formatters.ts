@@ -88,6 +88,13 @@ export function alphanumericFormatter(options?: { replacementString?: string }):
 }
 
 /**
+ * Create a formatter that only allows digits and hyphens (for frequency like 1-1-1)
+ */
+export function frequencyFormatter(options?: { replacementString?: string }): InputFormatter {
+  return filteringFormatter(/^[0-9-]*$/, options)
+}
+
+/**
  * Create a formatter that only allows letters
  */
 export function lettersOnlyFormatter(options?: { replacementString?: string }): InputFormatter {

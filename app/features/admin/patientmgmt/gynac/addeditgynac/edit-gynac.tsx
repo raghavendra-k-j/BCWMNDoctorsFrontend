@@ -15,6 +15,8 @@ import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-di
 import { AddEditHeader } from "../header";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 
+import { PrescriptionSection } from "../presciption/prescription-section";
+
 import {
   HOPiFormView,
   PhysicalExaminationsView,
@@ -195,8 +197,9 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               }
               managementContent={
                 <>
-                  <div><InvestigationsView /></div>
-                  <div><FollowUpView /></div>
+                  <InvestigationsView />
+                  <PrescriptionSection store={store.prescriptionStore} />
+                  <FollowUpView />
                 </>
               }
             />

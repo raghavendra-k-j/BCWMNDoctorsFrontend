@@ -12,6 +12,8 @@ import { useSessionStore } from "@/features/session/context";
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 import { AddEditHeader } from "../header";
 
+import { PrescriptionSection } from "../presciption/prescription-section";
+
 import {
   HOPiFormView,
   PhysicalExaminationsView,
@@ -121,8 +123,9 @@ function PageInner({ onBack }: AncAddPageProps) {
               }
               managementContent={
                 <>
-                  <div><InvestigationsView /></div>
-                  <div><FollowUpView /></div>
+                  <InvestigationsView />
+                  <PrescriptionSection store={store.prescriptionStore} />
+                  <FollowUpView />
                 </>
               }
             />

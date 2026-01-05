@@ -24,6 +24,8 @@ import {
   validateVisitAfterDate,
 } from "@/domain/validation/anc-validations";
 import type { SessionStore } from "@/features/session/store";
+import { PrescriptionStore } from "../presciption/prescription-store";
+import type { PrescriptionData } from "../presciption/prescription-store";
 
 export class AncAddStore {
   form = new FieldsController();
@@ -100,6 +102,7 @@ export class AncAddStore {
   prescriptions!: FieldState<string>;
   followUpDate!: FieldState<Date | null>;
   amountToCollect!: FieldState<string>;
+  prescriptionStore: PrescriptionStore;
 
   // Follow-up & Billing
   nextVisitDate!: FieldState<Date | null>;
@@ -118,6 +121,7 @@ export class AncAddStore {
 
   constructor(sessionStore: SessionStore) {
     this.sessionStore = sessionStore;
+    this.prescriptionStore = new PrescriptionStore();
     makeObservable(this, {
       submitState: observable.ref,
       initDataLoadState: observable.ref,
@@ -214,7 +218,8 @@ export class AncAddStore {
       cervicalScreeningLastDate: this.cervicalScreeningLastDate.value,
       cervicalScreeningResult: this.cervicalScreeningResult.value,
       // followUpDate: this.nextVisitDate.value
-      followUpDate: this.followUpDate.value
+      followUpDate: this.followUpDate.value,
+      prescriptionsList: this.prescriptionStore.getPrescriptionsForAPI()
     };
   }
 
@@ -470,6 +475,12 @@ export class AncAddStore {
       this.prescriptions.value = data.prescriptions || "";
 this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : null;
 
+      if (data.prescriptions_data) {
+        this.prescriptionStore.loadPrescriptions(data.prescriptions_data as PrescriptionData[]);
+      } else {
+        this.prescriptionStore.clearPrescriptions();
+      }
+
       this.saveInitialFormState();
     });
   }
@@ -578,6 +589,8 @@ this.followUpDate.error = undefined;
       this.instructionsForNextVisit.value = "";
       this.instructionsForNextVisit.error = undefined;
 
+      this.prescriptionStore.clearPrescriptions();
+
 
       this.saveInitialFormState();
     });
@@ -626,6 +639,7 @@ this.followUpDate.error = undefined;
           ? this.nextVisitDate.value.toISOString().split('T')[0]
           : undefined,
         prescriptions: this.prescriptions.value || undefined,
+        prescriptions_data: this.prescriptionStore.getPrescriptionsForAPI(),
         scans: this.scans.value || undefined,
         amount_to_collect: parseFloat(this.amountToCollect.value) || undefined,
         
