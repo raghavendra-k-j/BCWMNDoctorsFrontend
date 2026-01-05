@@ -5,7 +5,7 @@ import type { LoginReq } from "@/domain/auth/models/login-models";
 import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { UserType } from "@/domain/common/models/user-type";
 import { buildLoginPasswordValidator, buildPatientIdentifierValidator } from "@/domain/validation/auth-validators";
-import { forgotPasswordRoute } from "@/features/shared/routes/auth-routes";
+import { forgotPassRoute } from "@/features/shared/routes/auth-routes";
 import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
@@ -110,7 +110,7 @@ export class PatientLoginStore {
     }
 
     goToForgotPassword() {
-        this.navigate(forgotPasswordRoute);
+        this.navigate(forgotPassRoute);
     }
     // #endregion
 

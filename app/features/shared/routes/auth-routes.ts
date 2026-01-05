@@ -5,3 +5,4 @@ export const accountSetupRoute = "/account-setup";
 export const onboardingRoute = "/onboarding";
 
 export const forgotPasswordRoute = "/forgot-password";
+export const forgotPassRoute = "/forgot-pass";
