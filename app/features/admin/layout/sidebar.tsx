@@ -12,9 +12,16 @@ import {
     adminFacilitySettings,
     adminFacilityUnavailability,
     adminHomeRoute,
+    adminInventoryListRoute,
     adminMasterMedicalHistoryRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
+    adminNotificationsEmailConfigRoute,
+    adminNotificationsEmailTemplatesRoute,
+    adminNotificationsmsConfigRoute,
+    adminNotificationSmsTemplatesRoute,
+    adminNotificationswhattsappConfigRoute,
+    adminNotificationswhattsappTemplatesRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
     adminStaffsListRoute,
@@ -25,23 +32,28 @@ import { adminNamespace } from "@/i18n/namespaces";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { cn } from "@/ui/utils/cn";
 import {
+    Bell,
     Briefcase,
+    Building,
+    Building2,
     CalendarCheck,
     CalendarDays,
     CalendarPlus,
     CalendarX,
     History,
     Home,
+    Mail,
+    MessageCircle,
+    MessageSquare,
     PanelLeft,
     PanelLeftClose,
     Settings,
+    Settings2,
     ShieldCheck,
     Sliders,
     Stethoscope,
     UserPlus,
     UsersRound,
-    Building,
-    Building2,
 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
@@ -54,7 +66,8 @@ type IconColorKey =
     | "home" | "newAppointment" | "allAppointments" | "calendar" 
     | "newPatient" | "allPatients" | "staff" | "doctor" 
     | "role" | "settings" | "facilityUnavailability" | "config" 
-    | "medicalHistory" | "default";
+    | "medicalHistory" | "notifications" | "email" | "whatsapp" | "sms" 
+    | "default";
 
 const ICON_CSS_KEYS: Record<IconColorKey, string> = {
     home: "home",
@@ -70,6 +83,10 @@ const ICON_CSS_KEYS: Record<IconColorKey, string> = {
     facilityUnavailability: "facility-unavailability",
     config: "config",
     medicalHistory: "medical-history",
+    notifications: "notifications",
+    email: "email",
+    whatsapp: "whatsapp",
+    sms: "sms",
     default: "default",
 };
 
@@ -166,6 +183,7 @@ function useSidebarPermissions(sessionRole: { hasPermission: (p: string) => bool
         showPatientsSection: canCreatePatients || canViewPatients,
         showStaffSection: canViewStaff || canViewRoles,
         showAdministrationSection: canViewFacilitySettings || true,
+        showNotificationsSection: true, // TODO: Add proper permission check
     };
 }
 
@@ -189,7 +207,8 @@ export function AdminSidebar() {
         showAppointmentsSection,
         showPatientsSection,
         showStaffSection,
-        showAdministrationSection
+        showAdministrationSection,
+        showNotificationsSection
     } = useSidebarPermissions(sessionRole);
 
     return (
@@ -420,6 +439,67 @@ export function AdminSidebar() {
                                 label={t("navmenu.app-config")}
                                 icon={Sliders}
                                 iconColor="config"
+                                isCollapsed={isCollapsed}
+                            />
+
+                            {/* Notifications */}
+                            {showNotificationsSection && (
+                                <SectionLabel label={t("navmenu.notifications-section-title")} isCollapsed={isCollapsed} />
+                            )}
+
+                            <MenuItem
+                                to={adminInventoryListRoute}
+                                label={t("navmenu.use-cases")}
+                                icon={Bell}
+                                iconColor="notifications"
+                                isCollapsed={isCollapsed}
+                            />
+
+                            <MenuItem
+                                to={adminNotificationsEmailTemplatesRoute}
+                                label={t("navmenu.email-templates")}
+                                icon={Mail}
+                                iconColor="email"
+                                isCollapsed={isCollapsed}
+                            />
+
+                            <MenuItem
+                                to={adminNotificationsEmailConfigRoute}
+                                label={t("navmenu.email-configuration")}
+                                icon={Settings2}
+                                iconColor="email"
+                                isCollapsed={isCollapsed}
+                            />
+
+                            <MenuItem
+                                to={adminNotificationswhattsappTemplatesRoute}
+                                label={t("navmenu.whatsapp-templates")}
+                                icon={MessageSquare}
+                                iconColor="whatsapp"
+                                isCollapsed={isCollapsed}
+                            />
+
+                            <MenuItem
+                                to={adminNotificationswhattsappConfigRoute}
+                                label={t("navmenu.whatsapp-configuration")}
+                                icon={Settings2}
+                                iconColor="whatsapp"
+                                isCollapsed={isCollapsed}
+                            />
+
+                            <MenuItem
+                                to={adminNotificationSmsTemplatesRoute}
+                                label={t("navmenu.sms-templates")}
+                                icon={MessageCircle}
+                                iconColor="sms"
+                                isCollapsed={isCollapsed}
+                            />
+
+                            <MenuItem
+                                to={adminNotificationsmsConfigRoute}
+                                label={t("navmenu.sms-configuration")}
+                                icon={Settings2}
+                                iconColor="sms"
                                 isCollapsed={isCollapsed}
                             />
                         </nav>
