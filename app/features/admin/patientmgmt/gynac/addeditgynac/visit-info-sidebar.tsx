@@ -32,6 +32,7 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
         { icon: <Activity className="h-5 w-5 text-pink-500" />, title: "Menstrual History" },
         { icon: <User className="h-5 w-5 text-green-500" />, title: "Other Details" },
         { icon: <Stethoscope className="h-5 w-5 text-teal-500" />, title: "Clinical Notes" },
+
     ];
 
     const expandButton = (
@@ -63,10 +64,10 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 {/* Visit Info Section */}
                 <AccordionItem value="visit-info" className="border-b border-gray-200 px-4">
                     <AccordionTrigger className="py-3 hover:no-underline">
-                        <div className="flex items-center gap-2">
+                        <span className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-blue-500" />
-                            <span className="text-sm font-medium">VISIT INFO</span>
-                        </div>
+                            <span className="text-sm font-medium uppercase">Visit Information</span>
+                        </span>
                     </AccordionTrigger>
                     <AccordionContent className="pb-3">
                         <div className="space-y-2 text-sm">
@@ -99,10 +100,10 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 {/* Present Complaint Section */}
                 <AccordionItem value="complaint" className="border-b border-gray-200 px-4">
                     <AccordionTrigger className="py-3 hover:no-underline">
-                        <div className="flex items-center gap-2">
+                        <span className="flex items-center gap-2">
                             <FileText className="h-4 w-4 text-orange-500" />
-                            <span className="text-sm font-medium">PRESENT COMPLAINT</span>
-                        </div>
+                            <span className="text-sm font-medium uppercase">Present Complaint</span>
+                        </span>
                     </AccordionTrigger>
                     <AccordionContent className="pb-3">
                         <Observer>
@@ -118,10 +119,10 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 {/* Menstrual History Section */}
                 <AccordionItem value="menstrual" className="border-b border-gray-200 px-4">
                     <AccordionTrigger className="py-3 hover:no-underline">
-                        <div className="flex items-center gap-2">
+                        <span className="flex items-center gap-2">
                             <Activity className="h-4 w-4 text-pink-500" />
-                            <span className="text-sm font-medium">MENSTRUAL HISTORY</span>
-                        </div>
+                            <span className="text-sm font-medium uppercase">Menstrual History</span>
+                        </span>
                     </AccordionTrigger>
                     <AccordionContent className="pb-3">
                         <div className="space-y-2 text-sm">
@@ -154,11 +155,13 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 {/* Other Details Section */}
                 <AccordionItem value="other" className="border-b border-gray-200 px-4">
                     <AccordionTrigger className="py-3 hover:no-underline">
-                        <div className="flex items-center gap-2">
-                            <User className="h-4 w-4 text-green-500" />
-                            <span className="text-sm font-medium">OTHER DETAILS</span>
-                        </div>
+                        <span className="flex items-center gap-2">
+                            <User className="h-5 w-5 text-green-500" />
+                            <span className="text-sm font-medium uppercase">Other Details</span>
+                        </span>
                     </AccordionTrigger>
+
+
                     <AccordionContent className="pb-3">
                         <div className="space-y-2 text-sm">
                             <div className="flex justify-between">
@@ -180,10 +183,10 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 {/* Clinical Notes Section */}
                 <AccordionItem value="clinical" className="border-b border-gray-200 px-4">
                     <AccordionTrigger className="py-3 hover:no-underline">
-                        <div className="flex items-center gap-2">
+                        <span className="flex items-center gap-2">
                             <Stethoscope className="h-4 w-4 text-teal-500" />
-                            <span className="text-sm font-medium">CLINICAL NOTES</span>
-                        </div>
+                            <span className="text-sm font-medium uppercase">Clinical Notes</span>
+                        </span>
                     </AccordionTrigger>
                     <AccordionContent className="pb-3">
                         <p className="text-sm text-gray-500">No clinical notes available</p>

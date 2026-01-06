@@ -68,6 +68,17 @@
   --sidebar-icon-config-bg: rgba(251, 146, 60, 0.15);
   --sidebar-icon-medical-history-fg: #e879f9;
   --sidebar-icon-medical-history-bg: rgba(232, 121, 249, 0.15);
+  
+  /* Notification Icon Colors */
+  --sidebar-icon-notifications-fg: #f59e0b;
+  --sidebar-icon-notifications-bg: rgba(245, 158, 11, 0.15);
+  --sidebar-icon-email-fg: #3b82f6;
+  --sidebar-icon-email-bg: rgba(59, 130, 246, 0.15);
+  --sidebar-icon-whatsapp-fg: #22c55e;
+  --sidebar-icon-whatsapp-bg: rgba(34, 197, 94, 0.15);
+  --sidebar-icon-sms-fg: #06b6d4;
+  --sidebar-icon-sms-bg: rgba(6, 182, 212, 0.15);
+  
   --sidebar-icon-default-fg: rgba(255, 255, 255, 0.8);
   --sidebar-icon-default-bg: rgba(255, 255, 255, 0.1);
 
