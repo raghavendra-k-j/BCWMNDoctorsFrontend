@@ -240,15 +240,15 @@ export function AddEditHeader({
           </SquareTabList>
 
           <SquareTabContent value="hopi" className="mt-0">
-            <div className="p-6 pb-32 max-h-[calc(100vh-200px)] overflow-y-auto">
-              <form id={formId} onSubmit={onSubmit} className="space-y-8">
+            <div className="h-[calc(100vh-180px)] overflow-hidden">
+              <form id={formId} onSubmit={onSubmit} className="h-full flex flex-col">
                 {hopiContent}
               </form>
             </div>
           </SquareTabContent>
 
           <SquareTabContent value="medical-history" className="mt-0">
-            <div className="p-6 pb-32 max-h-[calc(100vh-200px)] overflow-y-auto">
+            <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
               <form id={formId} onSubmit={onSubmit} className="space-y-8">
                 {medicalHistoryContent || <div className="text-gray-500">Medical History content coming soon...</div>}
               </form>
@@ -256,7 +256,7 @@ export function AddEditHeader({
           </SquareTabContent>
 
           <SquareTabContent value="examination" className="mt-0">
-            <div className="p-6 pb-32 max-h-[calc(100vh-200px)] overflow-y-auto">
+            <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
               <form id={formId} onSubmit={onSubmit} className="space-y-8">
                 {examinationContent || <div className="text-gray-500">Examination content coming soon...</div>}
               </form>
@@ -264,7 +264,7 @@ export function AddEditHeader({
           </SquareTabContent>
 
           <SquareTabContent value="management" className="mt-0">
-            <div className="p-6 pb-32 max-h-[calc(100vh-200px)] overflow-y-auto">
+            <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
               <form id={formId} onSubmit={onSubmit} className="space-y-8">
                 {managementContent || <div className="text-gray-500">Management content coming soon...</div>}
               </form>

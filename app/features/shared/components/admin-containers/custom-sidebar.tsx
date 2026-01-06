@@ -1,0 +1,105 @@
+import type { ReactNode } from "react";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/ui/components/button";
+
+import { ScrollArea } from "@/ui/components/scroll-area/scroll-area";
+import { AdminScrollableContainer } from "./admin-scrollable-container";
+
+interface CustomSidebarProps {
+    title: string;
+    children: ReactNode;
+    collapsedContent?: ReactNode;
+    action?: ReactNode;
+    defaultCollapsed?: boolean;
+    collapsedWidth?: string;
+    expandedWidth?: string;
+    height?: string;
+    className?: string;
+}
+
+export function CustomSidebar({
+    title,
+    children,
+    collapsedContent,
+    action,
+    defaultCollapsed = false,
+    collapsedWidth = "w-12",
+    expandedWidth = "w-80",
+    height = "h-[calc(100vh-200px)]",
+    className = "",
+}: CustomSidebarProps) {
+    const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
+
+    return (
+        <div
+            className={`flex-shrink-0 sticky top-0 ${height} overflow-hidden transition-all duration-300 ${isCollapsed ? collapsedWidth : expandedWidth
+                } ${className}`}
+        >
+            <div className="h-full border border-gray-200 bg-white rounded-lg shadow-sm flex flex-col">
+                {/* Sidebar Header */}
+                <div className={`flex items-center border-b border-gray-200 transition-all duration-300 ${isCollapsed ? "justify-center h-12 py-0 px-0" : "justify-between px-4 py-3 h-auto"
+                    }`}>
+                    {!isCollapsed && (
+                        <>
+                            <h3 className="text-xs font-bold uppercase text-gray-700 flex-1 truncate">{title}</h3>
+                            {action && <div className="mr-2 flex-shrink-0">{action}</div>}
+                        </>
+                    )}
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setIsCollapsed(!isCollapsed)}
+                        className={`p-1 h-auto hover:bg-gray-100 transition-all ${isCollapsed ? "mx-auto" : "ml-auto"
+                            }`}
+                        aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                    >
+                        {isCollapsed ? (
+                            <ChevronLeft className="h-4 w-4 text-gray-600" />
+                        ) : (
+                            <ChevronRight className="h-4 w-4 text-gray-600" />
+                        )}
+                    </Button>
+                </div>
+
+                {/* Sidebar Content - Scrollable */}
+                <AdminScrollableContainer className="flex-1">
+                    {!isCollapsed ? (
+                        children
+                    ) : (
+                        collapsedContent
+                    )}
+                </AdminScrollableContainer>
+            </div>
+        </div>
+    );
+}
+
+interface CustomSidebarCollapsedIconsProps {
+    icons: Array<{
+        icon: ReactNode;
+        title: string;
+        onClick?: () => void;
+    }>;
+}
+
+export function CustomSidebarCollapsedIcons({ icons }: CustomSidebarCollapsedIconsProps) {
+    return (
+        <div className="flex-1 flex flex-col items-center py-4 gap-4">
+            {icons.map((item, index) => (
+                <Button
+                    key={index}
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="p-2 h-auto hover:bg-gray-100"
+                    title={item.title}
+                    onClick={item.onClick}
+                >
+                    {item.icon}
+                </Button>
+            ))}
+        </div>
+    );
+}

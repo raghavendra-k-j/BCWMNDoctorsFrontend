@@ -20,7 +20,10 @@ import { RadioField } from "@/ui/components/radio-field";
 import { Observer } from "mobx-react-lite";
 import { Field, FieldLabel } from "@/ui/components/field/field";
 import { MultiSelectFormField } from "@/ui/components/custom-styling -colors-multi-select/multiselctfield";
-
+import { VisitInfoSidebar } from "./visit-info-sidebar";
+import { ScrollArea } from "@/ui/components/scroll-area/scroll-area";
+import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 
 
 // Dropdown options - as objects for label lookup
@@ -216,7 +219,9 @@ export interface GynacFormFieldValues {
   bowelsComments?: string;
 }
 
-export function HOPiFormView() {
+
+// Inner form component without scroll containers
+export function HOPiFormContent() {
   const store = usegyaneStore();
   const { registerForm } = useGlobalTranscriber();
 
@@ -262,7 +267,6 @@ export function HOPiFormView() {
     return unregister;
   }, [registerForm, store]);
 
-
   return (
     <FormCard>
       {/* Visit Details Section */}
@@ -279,7 +283,6 @@ export function HOPiFormView() {
               className="col-span-12 md:col-span-1"
               field={store.visitNumber}
               disabled
-
             />
 
             <DateFormField
@@ -311,7 +314,6 @@ export function HOPiFormView() {
               options={consultationModeOptions}
               optionValue={(value) => value}
               optionLabel={(value) => getLabel(value, consultationModeOptionsMap)}
-
             />
 
             <TextFormField
@@ -362,7 +364,6 @@ export function HOPiFormView() {
             <Observer>{() => {
               const showLmp = store.menstrualStatus.value === "Reproductive";
               const showMenopauseYear = store.menstrualStatus.value === "post Menarche";
-              const hasConditional = showLmp || showMenopauseYear;
 
               return (
                 <>
@@ -551,8 +552,6 @@ export function HOPiFormView() {
                 )
               }}
             </Observer>
-
-
           </div>
         </FormSectionContent>
       </FormCardSection>
@@ -581,7 +580,6 @@ export function HOPiFormView() {
           </div>
         </FormSectionContent>
       </FormCardSection>
-
 
       <FormSectionSeparator />
 
@@ -637,9 +635,6 @@ export function HOPiFormView() {
               rows={3}
             />
 
-
-
-
             <TextareaFormField
               id="v-wcc"
               className="col-span-12 md:col-span-4"
@@ -648,7 +643,6 @@ export function HOPiFormView() {
               placeholder="Enter details..."
               rows={3}
             />
-
           </div>
         </FormSectionContent>
       </FormCardSection>
@@ -656,9 +650,39 @@ export function HOPiFormView() {
   );
 }
 
-// Legacy exports for backward compatibility - these now return just the section content
+
+
+
+
+// Original component with scroll containers (for backward compatibility)
+export function HOPiFormView() {
+  return (
+    <AdminFixedContainer className="p-6">
+      <div className="flex h-full gap-4">
+
+        <AdminScrollableContainer>
+          <DetailPanelCard>
+            <HOPiFormContent />
+          </DetailPanelCard>
+        </AdminScrollableContainer>
+
+
+
+        {/* Right Sidebar */}
+        <div className="h-full flex-shrink-0 overflow-hidden">
+          <VisitInfoSidebar store={usegyaneStore()} />
+        </div>
+      </div>
+    </AdminFixedContainer>
+  );
+}
 export function VisitDetailsView() {
-  return <HOPiFormView />;
+  return (
+
+    <HOPiFormContent />
+
+
+  );
 }
 
 export function PresentingComplaintsView() {
@@ -717,6 +741,7 @@ export function PhysicalExaminationsView() {
               field={store.bmi}
               readOnly
               placeholder="-"
+              disabled
             />
             <TextFormField
               id="input-pulse"
