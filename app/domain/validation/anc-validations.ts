@@ -42,7 +42,9 @@ import {
   WEIGHT_MAX_VALUE,
   WEIGHT_MIN_VALUE,
   PHYSICAL_EXAM_MIN_LENGTH,
-  PHYSICAL_EXAM_MAX_LENGTH
+  PHYSICAL_EXAM_MAX_LENGTH,
+  INSTRUCTIONS_MIN_LENGTH,
+  INSTRUCTIONS_MAX_LENGTH
 } from "../common/const/addanc-const";
 
 // 📄 src/common/utils/validation-utils.ts
@@ -361,11 +363,21 @@ export const validateDoctorNotes = (value: string) =>
     maxLength: DOCTOR_NOTES_MAX_LENGTH
   });
 
+export const validateImpression = (value: string) =>
+  validateTextField({
+    value,
+    label: "Impression",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
 // Investigations & Prescriptions
 export const validateTests = (value: string) =>
   validateTextField({
     value,
     label: "Tests",
+    required: false,
     minLength: TESTS_MIN_LENGTH,
     maxLength: TESTS_MAX_LENGTH
   });
@@ -374,6 +386,7 @@ export const validateScans = (value: string) =>
   validateTextField({
     value,
     label: "Scans",
+    required: false,
     minLength: SCANS_MIN_LENGTH,
     maxLength: SCANS_MAX_LENGTH
   });
@@ -381,7 +394,8 @@ export const validateScans = (value: string) =>
 export const validatePrescriptions = (value: string) =>
   validateTextField({
     value,
-    label: "Prescriptions",
+    label: "Advice / Prescriptions",
+    required: false,
     minLength: PRESCRIPTIONS_MIN_LENGTH,
     maxLength: PRESCRIPTIONS_MAX_LENGTH
   });
@@ -449,11 +463,30 @@ export function validateVisitAfterDate(
   visitDate: Date | null,
   label: string
 ): string | null {
-  if (!value) return null;
-  if (!visitDate) return null;
-
+  if (!value || !visitDate) return null;
   if (value <= visitDate) {
     return `${label} must be after the visit date`;
   }
   return null;
 }
+
+export const validateNumberOfDays = (value: string, label: string = "Number of Days/Weeks") => {
+  const trimmed = value.trim();
+  if (!trimmed) return `${label} is required`;
+
+  const num = Number(trimmed);
+  if (isNaN(num)) return `${label} must be a valid number`;
+  if (num <= 0) return `${label} must be greater than zero`;
+  if (num > 365) return `${label} is too large`;
+
+  return null;
+};
+
+export const validateInstructions = (value: string) =>
+  validateTextField({
+    value,
+    label: "Instructions",
+    required: false,
+    minLength: INSTRUCTIONS_MIN_LENGTH,
+    maxLength: INSTRUCTIONS_MAX_LENGTH
+  });

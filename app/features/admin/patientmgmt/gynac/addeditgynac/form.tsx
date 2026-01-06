@@ -21,10 +21,9 @@ import { Observer } from "mobx-react-lite";
 import { Field, FieldLabel } from "@/ui/components/field/field";
 import { MultiSelectFormField } from "@/ui/components/custom-styling -colors-multi-select/multiselctfield";
 import { VisitInfoSidebar } from "./visit-info-sidebar";
-import { ScrollArea } from "@/ui/components/scroll-area/scroll-area";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
-import { alphanumericFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
+import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { decimalNumberFormatter } from "@/ui/input-formatters/base-formatters";
 
 
@@ -93,18 +92,7 @@ const recentWeightChangeOptionsMap = [
   { value: "Decreased", label: "Decreased" }
 ];
 
-const papSmearResultOptionsMap = [
-  { value: "normal", label: "Normal" },
-  { value: "abnormal", label: "Abnormal" },
-  { value: "inadequate", label: "Inadequate" },
-  { value: "pending", label: "Pending" }
-];
 
-const hpvResultOptionsMap = [
-  { value: "negative", label: "Negative" },
-  { value: "positive", label: "Positive" },
-  { value: "pending", label: "Pending" }
-];
 
 const cervicalScreeningTypeOptionsMap = [
   { value: "Pap smear", label: "Pap smear" },
@@ -653,9 +641,6 @@ export function HOPiFormContent() {
 }
 
 
-
-
-
 // Original component with scroll containers (for backward compatibility)
 export function HOPiFormView() {
   return (
@@ -667,9 +652,6 @@ export function HOPiFormView() {
             <HOPiFormContent />
           </DetailPanelCard>
         </AdminScrollableContainer>
-
-
-
         {/* Right Sidebar */}
         <div className="h-full flex-shrink-0 overflow-hidden">
           <VisitInfoSidebar store={usegyaneStore()} />
@@ -902,21 +884,21 @@ export function InvestigationsView() {
             <TextareaFormField
               id="input-lab-test"
               className="col-span-12 md:col-span-4"
-              label="Lab Test"
+              label="LAB TEST"
               field={store.labTest}
               placeholder="Enter lab tests ordered"
             />
             <TextareaFormField
               id="input-scans"
               className="col-span-12 md:col-span-4"
-              label="Scans/Imaging"
+              label="SCANS/IMAGING"
               field={store.scans}
               placeholder="Enter scans ordered"
             />
             <TextareaFormField
               id="input-prescriptions"
               className="col-span-12 md:col-span-4"
-              label="Advice"
+              label="ADVICE"
               field={store.prescriptions}
               placeholder="Enter advice"
             />
@@ -948,7 +930,7 @@ export function FollowUpView() {
           <div className="space-y-6">
             {/* Row 1: Follow-up Option Buttons */}
             <div>
-              <div className="text-sm font-semibold text-gray-700 mb-4">FOLLOW-UP OPTION</div>
+              <div className="text-sm font-semibold  mb-4">FOLLOW-UP OPTION</div>
               <Observer>
                 {() => (
                   <div className="flex gap-3 flex-wrap">
@@ -959,27 +941,11 @@ export function FollowUpView() {
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-
-                          const previousOption = store.followUpOption.value;
-
-                          // Only clear if switching away from days/weeks
-                          if ((previousOption === "days" || previousOption === "weeks") &&
-                            option.value !== "days" && option.value !== "weeks") {
-                            store.numberOfDays.set("");
-                            store.followUpDate.set(null);
-                          }
-
-                          // If switching to "none", clear all
-                          if (option.value === "none") {
-                            store.numberOfDays.set("");
-                            store.followUpDate.set(null);
-                          }
-
                           store.followUpOption.set(option.value);
                         }}
                         className={`px-4 py-2 rounded border transition-all ${store.followUpOption.value === option.value
                           ? "bg-green-600 text-white border-green-600 font-semibold"
-                          : "bg-white text-gray-700 border-gray-300 hover:border-gray-400"
+                          : "bg-white  border-gray-300 hover:border-gray-400"
                           }`}
                       >
                         {option.label}

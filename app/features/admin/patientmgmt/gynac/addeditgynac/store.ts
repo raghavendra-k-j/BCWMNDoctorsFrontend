@@ -32,6 +32,15 @@ import {
   validateCervix,
   validateUterus,
   validateAdnexa,
+  validateImpression,
+  validateRisks,
+  validateDoctorNotes,
+  validateTests,
+  validateScans,
+  validatePrescriptions,
+  validateAmountToCollect,
+  validateNumberOfDays,
+  validateInstructions,
   validateVisitAfterDate,
 } from "@/domain/validation/anc-validations";
 import type { SessionStore } from "@/features/session/store";
@@ -276,45 +285,48 @@ export class AncAddStore {
   }
 
   private setupFollowUpDateCalculation() {
+    // Reset fields when the follow-up option changes
+    reaction(
+      () => this.followUpOption.value,
+      () => {
+        runInAction(() => {
+          this.numberOfDays.value = "";
+          this.followUpDate.value = null;
+        });
+      }
+    );
+
+    // Calculate follow-up date for "days" or "weeks" options
     reaction(
       () => ({
-        followUpOption: this.followUpOption.value,
-        numberOfDays: this.numberOfDays.value,
+        option: this.followUpOption.value,
+        num: this.numberOfDays.value,
         visitDate: this.visitDate.value
       }),
-      ({ followUpOption, numberOfDays, visitDate }) => {
-        // Only calculate if option is "days" or "weeks"
-        if (followUpOption === "days" || followUpOption === "weeks") {
-          // If no visit date, cannot calculate
-          if (!visitDate) {
-            this.followUpDate.value = null;
-            return;
+      ({ option, num, visitDate }) => {
+        if (option === "days" || option === "weeks") {
+          const n = parseInt(num);
+          if (visitDate && !isNaN(n) && n > 0) {
+            const date = new Date(visitDate);
+            if (option === "days") {
+              date.setDate(date.getDate() + n);
+            } else {
+              date.setDate(date.getDate() + n * 7);
+            }
+            runInAction(() => {
+              this.followUpDate.value = date;
+            });
+          } else {
+            runInAction(() => {
+              this.followUpDate.value = null;
+            });
           }
-
-          // If no number of days entered, clear the date
-          if (!numberOfDays || numberOfDays.trim() === "") {
-            this.followUpDate.value = null;
-            return;
-          }
-
-          // Calculate the follow-up date
-          const date = new Date(visitDate);
-          const daysOrWeeks = parseInt(numberOfDays) || 0;
-
-          if (followUpOption === "days") {
-            date.setDate(date.getDate() + daysOrWeeks);
-          } else if (followUpOption === "weeks") {
-            date.setDate(date.getDate() + daysOrWeeks * 7);
-          }
-
-          this.followUpDate.value = date;
         }
-        // For "none" or "specificDate", don't modify followUpDate here
-        // "none" is handled by button click handler
-        // "specificDate" is handled by DateFormField
       }
     );
   }
+
+
 
   initFormSchema() {
     // Visit Details
@@ -378,33 +390,67 @@ export class AncAddStore {
     this.adnexa = this.form.field<string>("adnexa", "", { validator: validateAdnexa });
 
     // Clinical Assessment
-    this.impression = this.form.field<string>("impression", "");
-    this.risks = this.form.field<string>("risks", "");
-    this.doctorNotes = this.form.field<string>("doctorNotes", "");
+    this.impression = this.form.field<string>("impression", "", { validator: validateImpression });
+    this.risks = this.form.field<string>("risks", "", { validator: validateRisks });
+    this.doctorNotes = this.form.field<string>("doctorNotes", "", { validator: validateDoctorNotes });
 
     // Investigations
-    this.labTest = this.form.field<string>("labTest", "");
-    this.scans = this.form.field<string>("scans", "");
-    this.prescriptions = this.form.field<string>("prescriptions", "");
- this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
+    this.labTest = this.form.field<string>("labTest", "", { validator: validateTests });
+    this.scans = this.form.field<string>("scans", "", { validator: validateScans });
+    this.prescriptions = this.form.field<string>("prescriptions", "", { validator: validatePrescriptions });
+    this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
       validator: (value) => {
-        // Only validate when:
-        // 1. followUpOption is "specificDate" (user manually selecting a date)
-        // 2. AND there's actually a value to validate
-        // 3. AND visitDate exists
         if (this.followUpOption.value !== "specificDate" || !value || !this.visitDate.value) {
           return null;
         }
         return validateVisitAfterDate(value, this.visitDate.value, "Follow Up Date");
       }
     });
-    this.amountToCollect = this.form.field<string>("amountToCollect", "");
+    this.amountToCollect = this.form.field<string>("amountToCollect", "", { validator: validateAmountToCollect });
 
     // Follow-up & Billing
     this.nextVisitDate = this.form.field<Date | null>("nextVisitDate", null);
     this.followUpOption = this.form.field<string>("followUpOption", "none");
-    this.numberOfDays = this.form.field<string>("numberOfDays", "");
-    this.instructionsForNextVisit = this.form.field<string>("instructionsForNextVisit", "");
+    this.numberOfDays = this.form.field<string>("numberOfDays", "", {
+      validator: (value) => {
+        if (this.followUpOption.value === "days" || this.followUpOption.value === "weeks") {
+          return validateNumberOfDays(value, `Number of ${this.followUpOption.value}`);
+        }
+        return null;
+      }
+    });
+    this.instructionsForNextVisit = this.form.field<string>("instructionsForNextVisit", "", { validator: validateInstructions });
+  }
+
+  calculateBmi() {
+    const h = parseFloat(this.height.value);
+    const w = parseFloat(this.weight.value);
+    if (h > 0 && w > 0) {
+      const heightInMeters = h / 100;
+      const bmiValue = w / (heightInMeters * heightInMeters);
+      this.bmi.value = bmiValue.toFixed(1);
+    } else {
+      this.bmi.value = "";
+    }
+  }
+
+  calculateFollowUpDate() {
+    const option = this.followUpOption.value;
+    const num = parseInt(this.numberOfDays.value);
+    const visitDate = this.visitDate.value;
+
+    if (!visitDate) return;
+
+    if (option === "days" && num > 0) {
+      this.followUpDate.value = dayjs(visitDate).add(num, "day").toDate();
+    } else if (option === "weeks" && num > 0) {
+      this.followUpDate.value = dayjs(visitDate).add(num, "week").toDate();
+    } else if (option === "none") {
+      this.followUpDate.value = null;
+      this.numberOfDays.value = "";
+    } else if (option === "specificDate") {
+      // Do nothing, user sets manually
+    }
   }
 
   get isEdit() {
