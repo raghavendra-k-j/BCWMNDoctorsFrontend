@@ -2,7 +2,7 @@ import { useRef, useEffect } from "react";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { CalendarPlus, Check } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
@@ -13,6 +13,8 @@ import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
 import { CreateApptContext, CreateApptStepId, CreateApptStore } from "./store";
 import { SlotSelectView } from "./slot-select-view";
+import { ConsultationDetailsView } from "./consulation-details/view";
+import { ConfirmCreateApptView } from "./review/view";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 
@@ -71,38 +73,36 @@ export default function PatientNewAppointmentsPage() {
                     </div>
                 </AdminPageHeaderBar>
 
-                <AdminScrollableContainer>
-                    <div className="p-4 sm:p-6 h-full">
-                        <Observer>
-                            {() => {
-                                const state = store.initDataState;
-                                switch (state.state) {
-                                    case DataStatus.INIT:
-                                    case DataStatus.LOADING:
-                                        return <AdminPageLoader />;
-                                    case DataStatus.LOADED:
-                                        switch (store.currentStepId) {
-                                            case CreateApptStepId.SLOT_SELECT:
-                                                return <SlotSelectView />;
-                                            case CreateApptStepId.CONSULTATION_DETAILS:
-                                                return <div className="p-12 text-center text-secondary font-medium bg-surface rounded-2xl border border-dashed border-neutral-300">Consultation Details (Coming Soon)</div>;
-                                            case CreateApptStepId.REVIEW_AND_CONFIRM:
-                                                return <div className="p-12 text-center text-secondary font-medium bg-surface rounded-2xl border border-dashed border-neutral-300">Review and Confirm (Coming Soon)</div>;
-                                            default:
-                                                return null;
-                                        }
-                                    case DataStatus.ERROR:
-                                        return (
-                                            <AdminPageError
-                                                appError={state.error}
-                                                onRetry={() => store.loadInitData()}
-                                            />
-                                        );
-                                }
-                            }}
-                        </Observer>
-                    </div>
-                </AdminScrollableContainer>
+                <AdminFixedContainer>
+                    <Observer>
+                        {() => {
+                            const state = store.initDataState;
+                            switch (state.state) {
+                                case DataStatus.INIT:
+                                case DataStatus.LOADING:
+                                    return <AdminPageLoader />;
+                                case DataStatus.LOADED:
+                                    switch (store.currentStepId) {
+                                        case CreateApptStepId.SLOT_SELECT:
+                                            return <SlotSelectView />;
+                                        case CreateApptStepId.CONSULTATION_DETAILS:
+                                            return <ConsultationDetailsView />;
+                                        case CreateApptStepId.REVIEW_AND_CONFIRM:
+                                            return <ConfirmCreateApptView />;
+                                        default:
+                                            return null;
+                                    }
+                                case DataStatus.ERROR:
+                                    return (
+                                        <AdminPageError
+                                            appError={state.error}
+                                            onRetry={() => store.loadInitData()}
+                                        />
+                                    );
+                            }
+                        }}
+                    </Observer>
+                </AdminFixedContainer>
             </AdminFixedMain>
         </CreateApptContext.Provider>
     );

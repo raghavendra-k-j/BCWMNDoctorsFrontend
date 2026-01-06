@@ -14,6 +14,8 @@ import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import { SlotSelectStore } from "./slot-select-store";
 import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
+import { ConsultationDetailsStore } from "./consulation-details/store";
+import { ConfirmCreateApptStore } from "./review/store";
 
 //region Context and Hooks
 export const CreateApptContext = createContext<CreateApptStore | null>(null);
@@ -64,6 +66,8 @@ export class CreateApptStore {
 
     // Sub-stores
     slotSelectionStore: SlotSelectStore;
+    consultationDetailsStore: ConsultationDetailsStore;
+    confirmationStore: ConfirmCreateApptStore;
 
     // Initialize the steps
     steps: CreateApptStep[];
@@ -82,12 +86,30 @@ export class CreateApptStore {
 
         // Initialize sub-stores
         this.slotSelectionStore = new SlotSelectStore({ parentStore: this });
+        this.consultationDetailsStore = new ConsultationDetailsStore({ parentStore: this });
+        this.confirmationStore = new ConfirmCreateApptStore({ parentStore: this });
 
         makeObservable(this, {
             currentStepId: observable.ref,
             changeStepView: action,
             initDataState: observable.ref,
         });
+    }
+
+    get configurations(): ApptConfigurations {
+        return this._configurations!;
+    }
+
+    get apptTypes(): ApptType[] {
+        return this._apptTypes;
+    }
+
+    get clinicalCategories(): ClinicalCategory[] {
+        return this._clinicalCategories;
+    }
+
+    get fallbackFee(): DoctorConsultationFee {
+        return this._fallbackFee!;
     }
 
     //region Step Management

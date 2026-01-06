@@ -4,13 +4,7 @@ import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { DateInput } from "@/ui/components/date-input";
 import { SearchInput } from "@/ui/components/search-input";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/ui/components/select/select";
+// Select dropdown removed: showing appointment type as static text
 import { cn } from "@/ui/utils/cn";
 import { Calendar, Clock, Search } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -35,61 +29,8 @@ export function SlotSelectView() {
 
     return (
         <SlotSelectContext.Provider value={store}>
-            <div className="flex flex-col h-full overflow-y-hidden pb-20">
+            <div className="flex flex-col h-full overflow-y-hidden pb-15">
                 {/* 1. Selection Controls: Appt Type and Date (Single Line) */}
-                <div className="flex flex-wrap items-center gap-x-8 gap-y-4 mb-6 bg-surface p-4 rounded-xl border border-default shadow-sm">
-                    {/* Appointment Type */}
-                    <div className="flex items-center gap-3">
-                        <label className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
-                            <Clock className="size-3.5" />
-                            Appointment Type
-                        </label>
-                        <div className="w-56">
-                            <Observer>
-                                {() => (
-                                    <Select
-                                        value={store.selectedApptType?.apptTypeId}
-                                        onValueChange={(val) => {
-                                            const type = store.apptTypesState.value?.find(t => t.apptTypeId === val);
-                                            if (type) store.setApptType(type);
-                                        }}
-                                    >
-                                        <SelectTrigger className="bg-surface border-default h-10">
-                                            <SelectValue placeholder="Choose type" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {store.apptTypesState.value?.map((type) => (
-                                                <SelectItem key={type.apptTypeId} value={type.apptTypeId}>
-                                                    {type.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                )}
-                            </Observer>
-                        </div>
-                    </div>
-
-                    {/* Appointment Date */}
-                    <div className="flex items-center gap-3">
-                        <label className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
-                            <Calendar className="size-3.5" />
-                            Appointment Date
-                        </label>
-                        <div className="w-48">
-                            <Observer>
-                                {() => (
-                                    <DateInput
-                                        value={store.apptDate}
-                                        onDateChange={(date) => store.setDate(date)}
-                                        min={formatInputDateString(new Date())}
-                                        className="bg-surface border-default h-10"
-                                    />
-                                )}
-                            </Observer>
-                        </div>
-                    </div>
-                </div>
 
                 <SlotListMain className="flex-1" />
             </div>
@@ -138,12 +79,26 @@ function SlotListMain({ className }: { className?: string }) {
     return (
         <PanelCard className={cn("rounded-xl overflow-y-hidden flex flex-col h-full", className)}>
             {/* Header with Search */}
-            <div className="px-6 py-4 border-b border-default">
+                <div className="px-6 py-4 border-b border-default">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <h2 className="text-lg font-bold flex items-center gap-2">
-                        <Search className="size-5 text-secondary" />
-                        Available Doctors
-                    </h2>
+                    <div className="flex items-center gap-3">
+                        <label className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
+                            <Calendar className="size-3.5" />
+                            Appointment Date
+                        </label>
+                        <div className="w-48">
+                            <Observer>
+                                {() => (
+                                    <DateInput
+                                        value={store.apptDate}
+                                        onDateChange={(date) => store.setDate(date)}
+                                        min={formatInputDateString(new Date())}
+                                        className="bg-surface border-default h-10"
+                                    />
+                                )}
+                            </Observer>
+                        </div>
+                    </div>
                     <div className="flex-1 max-w-sm">
                         <Observer>
                             {() => (
