@@ -1,7 +1,3 @@
-/**
- * Patient AppBar - Top navigation bar for patient portal
- */
-
 import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { Button } from "@/ui/components/button";
@@ -10,6 +6,9 @@ import { Menu } from "lucide-react";
 import { usePatientLayoutStore } from "./context";
 import styles from "./styles.module.css";
 
+/**
+ * Patient AppBar - Top navigation bar for patient portal
+ */
 export function PatientAppBar() {
     const layoutStore = usePatientLayoutStore();
 

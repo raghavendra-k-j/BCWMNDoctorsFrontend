@@ -4,7 +4,7 @@ import { CurrentPatientUser } from "@/domain/common/models/current-patient-user"
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
 import { addAuthInterceptor } from "@/infra/api/api";
-import { action, makeObservable, observable } from "mobx";
+import { action, computed, makeObservable, observable } from "mobx";
 
 export class SessionStore {
     _currentUser: CurrentUser | null = null;
@@ -19,6 +19,9 @@ export class SessionStore {
             _authToken: observable.ref,
             updateSession: action,
             logout: action,
+            isLoggedIn: computed,
+            isAdminLoggedIn: computed,
+            isPatientLoggedIn: computed,
         });
     }
 
