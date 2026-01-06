@@ -14,6 +14,8 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../store";
+import type { ConsultationMode } from "@/domain/common/models/consultation-mode";
+import { CONSULTATION_MODE_OPTIONS } from "@/domain/common/models/consultation-mode";
 
 //region Context and Hooks
 export const ConsulationDetailsContext = createContext<ConsultationDetailsStore | null>(null);
@@ -38,9 +40,11 @@ export class ConsultationDetailsStore {
     isFeeLoading: boolean = false;
     isUsingFallbackFee: boolean = false;
     fallbackFeeModalOpen: boolean = false;
+    
 
     // Form Fields
     form = new FieldsController();
+    consultationMode!: FieldState<ConsultationMode | null>;
     clinicalCategory!: FieldState<ClinicalCategory | null>;
     apptType!: FieldState<ApptType | null>;
     reason!: FieldState<string>;
@@ -60,6 +64,9 @@ export class ConsultationDetailsStore {
         });
 
         // Initialize form fields
+        this.consultationMode = this.form.field<ConsultationMode | null>("consultationMode", null, {
+            validator: buildNotNullValidator(this.t('labels.consultationMode')),
+        });
         this.clinicalCategory = this.form.field<ClinicalCategory | null>("clinicalCategory", null, {
             validator: buildNotNullValidator(this.t('labels.clinicalCategory')),
         });
@@ -96,7 +103,9 @@ export class ConsultationDetailsStore {
     get apptTypes(): ApptType[] {
         return this.parentStore.apptTypes;
     }
-
+    get consultationModes(): ConsultationMode[] {
+        return this.parentStore.consultationModes;
+    }
     get clinicalCategories(): ClinicalCategory[] {
         return this.parentStore.clinicalCategories;
     }

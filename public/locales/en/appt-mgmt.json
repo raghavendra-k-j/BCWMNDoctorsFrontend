@@ -5,6 +5,10 @@
   "myApptsList": {
     "pageTitle": "My Online Appointments"
   },
+  "consultationMode": {
+    "online": "Online Consultation",
+    "offline": "In-Patient (Offline)"
+  },
   "patientSelect": {
     "label": "Patient",
     "select": "Select Patient",
@@ -34,6 +38,7 @@
   },
   "labels": {
     "apptDate": "Appointment Date",
+    "consultationMode": "Consultation Mode",
     "clinicalCategory": "Clinical Category",
     "apptType": "Appointment Type",
     "fee": "Consultation Fee",
@@ -62,6 +67,9 @@
     }
   },
   "fields": {
+    "consultationMode": {
+      "placeholder": "Select consultation mode"
+    },
     "clinicalCategory": {
       "placeholder": "Select clinical category"
     },
