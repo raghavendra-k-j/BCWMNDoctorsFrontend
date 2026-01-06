@@ -24,6 +24,8 @@ import { VisitInfoSidebar } from "./visit-info-sidebar";
 import { ScrollArea } from "@/ui/components/scroll-area/scroll-area";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
+import { alphanumericFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
+import { decimalNumberFormatter } from "@/ui/input-formatters/base-formatters";
 
 
 // Dropdown options - as objects for label lookup
@@ -723,15 +725,15 @@ export function PhysicalExaminationsView() {
               className="col-span-12 md:col-span-2"
               label="HEIGHT (CM)"
               field={store.height}
-              type="number"
               placeholder="165"
+              inputFormatters={[decimalNumberFormatter()]}
             />
             <TextFormField
               id="input-weight"
               className="col-span-12 md:col-span-2"
               label="WEIGHT (KG)"
               field={store.weight}
-              type="number"
+              inputFormatters={[decimalNumberFormatter()]}
               placeholder="e.g. 60"
             />
             <TextFormField
@@ -742,28 +744,32 @@ export function PhysicalExaminationsView() {
               readOnly
               placeholder="-"
               disabled
+
             />
             <TextFormField
               id="input-pulse"
               className="col-span-12 md:col-span-2"
               label="PULSE (/MIN)"
-              type="number"
+
               field={store.pulse}
               placeholder="e.g. 72"
+              inputFormatters={[digitsOnlyFormatter()]}
             />
             <TextFormField
               id="input-bp-systolic"
               className="col-span-12 md:col-span-2"
-              label="BP SYSTOLIC"
+              label="BP SYSTOLIC (MMHg)"
               field={store.bpSystolic}
               placeholder="120"
+              inputFormatters={[digitsOnlyFormatter()]}
             />
             <TextFormField
               id="input-bp-diastolic"
               className="col-span-12 md:col-span-2"
-              label="BP DIASTOLIC"
+              label="BP DIASTOLIC (MMHg)"
               field={store.bpDiastolic}
               placeholder="80"
+              inputFormatters={[digitsOnlyFormatter()]}
             />
           </div>
         </FormSectionContent>
@@ -780,6 +786,7 @@ export function PhysicalExaminationsView() {
               label="PALLOR"
               field={store.pallor}
               placeholder=""
+
             />
             <TextFormField
               id="input-goiter"
@@ -787,6 +794,7 @@ export function PhysicalExaminationsView() {
               label="THYROID"
               field={store.goiter}
               placeholder=""
+
             />
             <TextFormField
               id="input-cvs"

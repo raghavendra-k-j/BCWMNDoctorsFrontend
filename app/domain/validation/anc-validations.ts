@@ -3,12 +3,14 @@ import {
   VISIT_TYPE_MAX_LENGTH,
   SEEN_BY_MIN_LENGTH,
   SEEN_BY_MAX_LENGTH,
-  BP_SYSTOLIC_MIN_LENGTH,
-  BP_SYSTOLIC_MAX_LENGTH,
-  BP_DIASTOLIC_MIN_LENGTH,
-  BP_DIASTOLIC_MAX_LENGTH,
-  PULSE_MIN_LENGTH,
-  PULSE_MAX_LENGTH,
+  BP_SYSTOLIC_MIN_VALUE,
+  BP_SYSTOLIC_MAX_VALUE,
+  BP_DIASTOLIC_MIN_VALUE,
+  BP_DIASTOLIC_MAX_VALUE,
+  PULSE_MIN_VALUE,
+  PULSE_MAX_VALUE,
+  HEIGHT_MIN_VALUE,
+  HEIGHT_MAX_VALUE,
   GEST_AGE_WEEKS_MIN_LENGTH,
   GEST_AGE_WEEKS_MAX_LENGTH,
   GEST_AGE_DAYS_MIN_LENGTH,
@@ -38,7 +40,9 @@ import {
   AMOUNT_TO_COLLECT_MIN_LENGTH,
   AMOUNT_TO_COLLECT_MAX_LENGTH,
   WEIGHT_MAX_VALUE,
-  WEIGHT_MIN_VALUE
+  WEIGHT_MIN_VALUE,
+  PHYSICAL_EXAM_MIN_LENGTH,
+  PHYSICAL_EXAM_MAX_LENGTH
 } from "../common/const/addanc-const";
 
 // 📄 src/common/utils/validation-utils.ts
@@ -123,7 +127,7 @@ export const validateSeenBy = (value: string) =>
 
 export const validateWeight = (value: string) => {
   const trimmed = value.trim();
-  if (!trimmed) return "Weight is required";
+  if (!trimmed) return null;
 
   const num = Number(trimmed);
   if (isNaN(num)) return "Weight must be a valid number";
@@ -133,40 +137,52 @@ export const validateWeight = (value: string) => {
   return null;
 };
 
-export const validateBpSystolic = (value: string) => {
-  const numberError = validateNumberOnly(value, "BP Systolic");
-  if (numberError) return numberError;
+export const validateHeight = (value: string) => {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
 
-  return validateTextField({
-    value,
-    label: "BP Systolic",
-    minLength: BP_SYSTOLIC_MIN_LENGTH,
-    maxLength: BP_SYSTOLIC_MAX_LENGTH
-  });
+  const num = Number(trimmed);
+  if (isNaN(num)) return "Height must be a valid number";
+  if (num < HEIGHT_MIN_VALUE || num > HEIGHT_MAX_VALUE)
+    return `Height must be between ${HEIGHT_MIN_VALUE} and ${HEIGHT_MAX_VALUE} cm`;
+
+  return null;
+};
+
+export const validateBpSystolic = (value: string) => {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  const num = Number(trimmed);
+  if (isNaN(num)) return "BP Systolic must be a valid number";
+  if (num < BP_SYSTOLIC_MIN_VALUE || num > BP_SYSTOLIC_MAX_VALUE)
+    return `BP Systolic must be between ${BP_SYSTOLIC_MIN_VALUE} and ${BP_SYSTOLIC_MAX_VALUE} mmHg`;
+
+  return null;
 };
 
 export const validateBpDiastolic = (value: string) => {
-  const numberError = validateNumberOnly(value, "BP Diastolic");
-  if (numberError) return numberError;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
 
-  return validateTextField({
-    value,
-    label: "BP Diastolic",
-    minLength: BP_DIASTOLIC_MIN_LENGTH,
-    maxLength: BP_DIASTOLIC_MAX_LENGTH
-  });
+  const num = Number(trimmed);
+  if (isNaN(num)) return "BP Diastolic must be a valid number";
+  if (num < BP_DIASTOLIC_MIN_VALUE || num > BP_DIASTOLIC_MAX_VALUE)
+    return `BP Diastolic must be between ${BP_DIASTOLIC_MIN_VALUE} and ${BP_DIASTOLIC_MAX_VALUE} mmHg`;
+
+  return null;
 };
 
 export const validatePulse = (value: string) => {
-  const numberError = validateNumberOnly(value, "Pulse");
-  if (numberError) return numberError;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
 
-  return validateTextField({
-    value,
-    label: "Pulse",
-    minLength: PULSE_MIN_LENGTH,
-    maxLength: PULSE_MAX_LENGTH
-  });
+  const num = Number(trimmed);
+  if (isNaN(num)) return "Pulse must be a valid number";
+  if (num < PULSE_MIN_VALUE || num > PULSE_MAX_VALUE)
+    return `Pulse must be between ${PULSE_MIN_VALUE} and ${PULSE_MAX_VALUE} bpm`;
+
+  return null;
 };
 
 export const validateGestAgeWeeks = (value: string) => {
@@ -207,6 +223,96 @@ export const validateSfh = (value: string) => {
 
 
 // Clinical Findings & Management
+export const validatePallor = (value: string) =>
+  validateTextField({
+    value,
+    label: "Pallor",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
+export const validateGoiter = (value: string) =>
+  validateTextField({
+    value,
+    label: "Thyroid / Goiter",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
+export const validateCvs = (value: string) =>
+  validateTextField({
+    value,
+    label: "CVS",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
+export const validateBreasts = (value: string) =>
+  validateTextField({
+    value,
+    label: "Breasts",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
+export const validateRs = (value: string) =>
+  validateTextField({
+    value,
+    label: "RS",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
+export const validatePa = (value: string) =>
+  validateTextField({
+    value,
+    label: "PA",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
+export const validateVeVv = (value: string) =>
+  validateTextField({
+    value,
+    label: "P/V & P/S",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
+export const validateCervix = (value: string) =>
+  validateTextField({
+    value,
+    label: "Cervix",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
+export const validateUterus = (value: string) =>
+  validateTextField({
+    value,
+    label: "Uterus",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
+export const validateAdnexa = (value: string) =>
+  validateTextField({
+    value,
+    label: "Adnexa",
+    required: false,
+    minLength: PHYSICAL_EXAM_MIN_LENGTH,
+    maxLength: PHYSICAL_EXAM_MAX_LENGTH
+  });
+
 export const validatePresentation = (value: string) =>
   validateTextField({
     value,

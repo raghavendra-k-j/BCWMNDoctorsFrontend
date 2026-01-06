@@ -62,8 +62,8 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 className="w-full"
             >
                 {/* Visit Info Section */}
-                <AccordionItem value="visit-info" className="border-b border-gray-200 px-4">
-                    <AccordionTrigger className="py-3 hover:no-underline">
+                <AccordionItem value="visit-info" className="border-b border-gray-200 px-4 transition-colors hover:bg-blue-50/10">
+                    <AccordionTrigger className="py-3 hover:no-underline [&>div]:bg-transparent [&>div]:p-0 [&>div]:w-auto [&>div]:h-auto [&>div>svg]:text-gray-400 transition-colors group bg-blue-100/50 -mx-4 px-4">
                         <span className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-blue-500" />
                             <span className="text-sm font-medium uppercase">Visit Information</span>
@@ -98,8 +98,8 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 </AccordionItem>
 
                 {/* Present Complaint Section */}
-                <AccordionItem value="complaint" className="border-b border-gray-200 px-4">
-                    <AccordionTrigger className="py-3 hover:no-underline">
+                <AccordionItem value="complaint" className="border-b border-gray-200 px-4 transition-colors hover:bg-orange-50/10">
+                    <AccordionTrigger className="py-3 hover:no-underline [&>div]:bg-transparent [&>div]:p-0 [&>div]:w-auto [&>div]:h-auto [&>div>svg]:text-gray-400 transition-colors group bg-orange-100/50 -mx-4 px-4">
                         <span className="flex items-center gap-2">
                             <FileText className="h-4 w-4 text-orange-500" />
                             <span className="text-sm font-medium uppercase">Present Complaint</span>
@@ -117,8 +117,8 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 </AccordionItem>
 
                 {/* Menstrual History Section */}
-                <AccordionItem value="menstrual" className="border-b border-gray-200 px-4">
-                    <AccordionTrigger className="py-3 hover:no-underline">
+                <AccordionItem value="menstrual" className="border-b border-gray-200 px-4 transition-colors hover:bg-pink-50/10">
+                    <AccordionTrigger className="py-3 hover:no-underline [&>div]:bg-transparent [&>div]:p-0 [&>div]:w-auto [&>div]:h-auto [&>div>svg]:text-gray-400 transition-colors group bg-pink-100/50 -mx-4 px-4">
                         <span className="flex items-center gap-2">
                             <Activity className="h-4 w-4 text-pink-500" />
                             <span className="text-sm font-medium uppercase">Menstrual History</span>
@@ -153,8 +153,8 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 </AccordionItem>
 
                 {/* Other Details Section */}
-                <AccordionItem value="other" className="border-b border-gray-200 px-4">
-                    <AccordionTrigger className="py-3 hover:no-underline">
+                <AccordionItem value="other" className="border-b border-gray-200 px-4 transition-colors hover:bg-green-50/10">
+                    <AccordionTrigger className="py-3 hover:no-underline [&>div]:bg-transparent [&>div]:p-0 [&>div]:w-auto [&>div]:h-auto [&>div>svg]:text-gray-400 transition-colors group bg-green-100/50 -mx-4 px-4">
                         <span className="flex items-center gap-2">
                             <User className="h-5 w-5 text-green-500" />
                             <span className="text-sm font-medium uppercase">Other Details</span>
@@ -181,8 +181,8 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 </AccordionItem>
 
                 {/* Clinical Notes Section */}
-                <AccordionItem value="clinical" className="border-b border-gray-200 px-4">
-                    <AccordionTrigger className="py-3 hover:no-underline">
+                <AccordionItem value="clinical" className="border-b border-gray-200 px-4 transition-colors hover:bg-teal-50/10">
+                    <AccordionTrigger className="py-3 hover:no-underline [&>div]:bg-transparent [&>div]:p-0 [&>div]:w-auto [&>div]:h-auto [&>div>svg]:text-gray-400 transition-colors group bg-teal-100/50 -mx-4 px-4">
                         <span className="flex items-center gap-2">
                             <Stethoscope className="h-4 w-4 text-teal-500" />
                             <span className="text-sm font-medium uppercase">Clinical Notes</span>

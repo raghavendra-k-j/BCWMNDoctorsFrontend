@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from "@/ui/components/button";
 
 import { ScrollArea } from "@/ui/components/scroll-area/scroll-area";
@@ -36,9 +36,9 @@ export function CustomSidebar({
             className={`flex-shrink-0 sticky top-0 ${height} overflow-hidden transition-all duration-300 ${isCollapsed ? collapsedWidth : expandedWidth
                 } ${className}`}
         >
-            <div className="h-full border border-gray-200 bg-white rounded-lg shadow-sm flex flex-col">
+            <div className="h-full border border-gray-200 bg-transparent rounded-lg flex flex-col">
                 {/* Sidebar Header */}
-                <div className={`flex items-center border-b border-gray-200 transition-all duration-300 ${isCollapsed ? "justify-center h-12 py-0 px-0" : "justify-between px-4 py-3 h-auto"
+                <div className={`flex items-center border-b border-gray-200 bg-gray-100/70 transition-all duration-300 ${isCollapsed ? "justify-center h-12 py-0 px-0" : "justify-between px-4 py-3 h-auto"
                     }`}>
                     {!isCollapsed && (
                         <>
@@ -56,9 +56,9 @@ export function CustomSidebar({
                         aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
                     >
                         {isCollapsed ? (
-                            <ChevronLeft className="h-4 w-4 text-gray-600" />
+                            <PanelLeftOpen className="h-4 w-4 text-gray-600" />
                         ) : (
-                            <ChevronRight className="h-4 w-4 text-gray-600" />
+                            <PanelLeftClose className="h-4 w-4 text-gray-600" />
                         )}
                     </Button>
                 </div>

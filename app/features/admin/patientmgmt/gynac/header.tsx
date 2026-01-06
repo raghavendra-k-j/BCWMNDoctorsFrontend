@@ -10,7 +10,7 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { SearchInput } from "@/ui/components/search-input";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
-import { Calendar, Filter, Printer } from "lucide-react";
+import { Calendar, Filter, Printer, FileText, Activity, Stethoscope, ClipboardCheck, ClipboardList } from "lucide-react";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { useNavigate, useParams } from "react-router";
@@ -232,11 +232,26 @@ export function AddEditHeader({
       <div>
         <SquareTab defaultValue="hopi" className="w-full">
           <SquareTabList className="px-6 pt-4 bg-white">
-            <SquareTabTrigger value="hopi">HOPI</SquareTabTrigger>
-            <SquareTabTrigger value="medical-history">Medical History</SquareTabTrigger>
-            <SquareTabTrigger value="examination">Examination</SquareTabTrigger>
-            <SquareTabTrigger value="diagnosis">Diagnosis</SquareTabTrigger>
-            <SquareTabTrigger value="management">Management</SquareTabTrigger>
+            <SquareTabTrigger value="hopi">
+              <FileText className="w-4 h-4 text-blue-500" />
+              HOPI
+            </SquareTabTrigger>
+            <SquareTabTrigger value="medical-history">
+              <Activity className="w-4 h-4 text-rose-500" />
+              Medical History
+            </SquareTabTrigger>
+            <SquareTabTrigger value="examination">
+              <Stethoscope className="w-4 h-4 text-teal-500" />
+              Examination
+            </SquareTabTrigger>
+            <SquareTabTrigger value="diagnosis">
+              <ClipboardCheck className="w-4 h-4 text-amber-500" />
+              Diagnosis
+            </SquareTabTrigger>
+            <SquareTabTrigger value="management">
+              <ClipboardList className="w-4 h-4 text-emerald-500" />
+              Management
+            </SquareTabTrigger>
           </SquareTabList>
 
           <SquareTabContent value="hopi" className="mt-0">

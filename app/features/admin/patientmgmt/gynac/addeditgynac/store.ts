@@ -18,9 +18,20 @@ import { VisitStorage } from "../store";
 import {
   validateSeenBy,
   validateWeight,
+  validateHeight,
   validateBpSystolic,
   validateBpDiastolic,
   validatePulse,
+  validatePallor,
+  validateGoiter,
+  validateCvs,
+  validateBreasts,
+  validateRs,
+  validatePa,
+  validateVeVv,
+  validateCervix,
+  validateUterus,
+  validateAdnexa,
   validateVisitAfterDate,
 } from "@/domain/validation/anc-validations";
 import type { SessionStore } from "@/features/session/store";
@@ -312,7 +323,7 @@ export class AncAddStore {
     this.visitDate = this.form.field<Date | null>("visitDate", new Date());
     this.visitTime = this.form.field<string>("visitTime", dayjs().format("HH:mm"));
     this.seenBy = this.form.field<string>("seenBy", "", { validator: validateSeenBy });
-    this.consultationMode = this.form.field<string | null>("consultationMode", "In-person");
+    this.consultationMode = this.form.field<string | null>("consultationMode", "");
 
     // Obstetric History
     this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
@@ -347,24 +358,24 @@ export class AncAddStore {
     this.recentWeightChangeComments = this.form.field<string>("recentWeightChangeComments", "");
 
     // Physical Examinations
-    this.height = this.form.field<string>("height", "");
-    this.weight = this.form.field<string>("weight", "");
+    this.height = this.form.field<string>("height", "", { validator: validateHeight });
+    this.weight = this.form.field<string>("weight", "", { validator: validateWeight });
     this.bmi = this.form.field<string>("bmi", "");
-    this.pallor = this.form.field<string>("pallor", "");
-    this.goiter = this.form.field<string>("goiter", "");
-    this.pulse = this.form.field<string>("pulse", "");
-    this.bpSystolic = this.form.field<string>("bpSystolic", "");
-    this.bpDiastolic = this.form.field<string>("bpDiastolic", "");
-    this.cvs = this.form.field<string>("cvs", "");
-    this.breasts = this.form.field<string>("breasts", "");
-    this.rs = this.form.field<string>("rs", "");
-    this.pa = this.form.field<string>("pa", "");
+    this.pallor = this.form.field<string>("pallor", "", { validator: validatePallor });
+    this.goiter = this.form.field<string>("goiter", "", { validator: validateGoiter });
+    this.pulse = this.form.field<string>("pulse", "", { validator: validatePulse });
+    this.bpSystolic = this.form.field<string>("bpSystolic", "", { validator: validateBpSystolic });
+    this.bpDiastolic = this.form.field<string>("bpDiastolic", "", { validator: validateBpDiastolic });
+    this.cvs = this.form.field<string>("cvs", "", { validator: validateCvs });
+    this.breasts = this.form.field<string>("breasts", "", { validator: validateBreasts });
+    this.rs = this.form.field<string>("rs", "", { validator: validateRs });
+    this.pa = this.form.field<string>("pa", "", { validator: validatePa });
 
     // VE
-    this.veVV = this.form.field<string>("veVV", "");
-    this.cervix = this.form.field<string>("cervix", "");
-    this.uterus = this.form.field<string>("uterus", "");
-    this.adnexa = this.form.field<string>("adnexa", "");
+    this.veVV = this.form.field<string>("veVV", "", { validator: validateVeVv });
+    this.cervix = this.form.field<string>("cervix", "", { validator: validateCervix });
+    this.uterus = this.form.field<string>("uterus", "", { validator: validateUterus });
+    this.adnexa = this.form.field<string>("adnexa", "", { validator: validateAdnexa });
 
     // Clinical Assessment
     this.impression = this.form.field<string>("impression", "");
