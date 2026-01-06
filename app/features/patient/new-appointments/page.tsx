@@ -1,9 +1,9 @@
 import { useRef, useEffect } from "react";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { CalendarPlus, Check } from "lucide-react";
+import { Calendar, CalendarPlus, Check } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,7 @@ import { ConsultationDetailsView } from "./consulation-details/view";
 import { ConfirmCreateApptView } from "./review/view";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PatientAppointmentsRoute } from "@/features/shared/routes/patient-routes";
 
 export default function PatientNewAppointmentsPage() {
     const { t } = useTranslation([apptMgmtNamespace, baseNamespace]);
@@ -45,6 +46,13 @@ export default function PatientNewAppointmentsPage() {
             <AdminFixedMain>
                 <AdminPageHeaderBar>
                     <AdminTitleGroup>
+                        <AdminPageCrumb
+                            title="My Appointments"
+                            variant="inactive"
+                            to={PatientAppointmentsRoute}
+                            icon={Calendar}
+                        />
+                         <AdminPageCrumbSeparator />
                         <AdminPageCrumb title="New Online Appointment" variant="active" icon={CalendarPlus} />
                     </AdminTitleGroup>
 
