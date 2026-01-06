@@ -73,7 +73,7 @@ export default function PatientNewAppointmentsPage() {
                     </div>
                 </AdminPageHeaderBar>
 
-                <AdminFixedContainer>
+                <AdminFixedContainer >
                     <Observer>
                         {() => {
                             const state = store.initDataState;

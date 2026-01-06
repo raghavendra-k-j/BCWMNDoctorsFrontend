@@ -29,7 +29,7 @@ export function SlotSelectView() {
 
     return (
         <SlotSelectContext.Provider value={store}>
-            <div className="flex flex-col h-full overflow-y-hidden pb-15">
+            <div className="flex flex-col h-full overflow-y-hidden pb-20 p-6">
                 {/* 1. Selection Controls: Appt Type and Date (Single Line) */}
 
                 <SlotListMain className="flex-1" />
