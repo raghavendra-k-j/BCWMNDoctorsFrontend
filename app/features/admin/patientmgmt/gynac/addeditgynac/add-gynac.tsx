@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Observer } from "mobx-react-lite";
 import { useParams, useNavigate } from "react-router";
+import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
@@ -43,26 +44,13 @@ export default function AncAddPage({ onBack }: AncAddPageProps) {
 
 function PageInner({ onBack }: AncAddPageProps) {
   const store = usegyaneStore();
-  const navigate = useNavigate(); // ✅ Call useNavigate here at component level
+  const navigate = useNavigate(); // call useNavigate here at component level
   const { patientId } = useParams();
-  const [showBackModal, setShowBackModal] = useState(false);
 
   // 🔄 INITIALIZATION: Reset form on mount
   useEffect(() => {
     store.resetForm();
   }, [store]);
-
-  const handleBackClick = () => {
-    if (store.hasUnsavedChanges) {
-      setShowBackModal(true);
-    } else {
-      if (onBack) {
-        onBack();
-      } else {
-        navigate(`/admin/patients/${patientId}/gynecology-records`);
-      }
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -72,7 +60,7 @@ function PageInner({ onBack }: AncAddPageProps) {
       if (onBack) {
         onBack();
       } else {
-        navigate(`/admin/patients/${patientId}/gynecology-records`);
+        navigate(buildGynecologyRecordsRoute(patientId!));
       }
     });
   };
@@ -106,7 +94,6 @@ function PageInner({ onBack }: AncAddPageProps) {
             <AddEditHeader
               mode="add"
               patientId={patientId || ""}
-              onBackClick={handleBackClick}
               onSubmit={handleSubmit}
               formId="gynac-form"
               submitButtonText={store.submitState.isLoading ? "Saving..." : "Save"}

@@ -19,7 +19,7 @@ import { RadioGroup } from "@/ui/components/radio/radio-group";
 import { RadioField } from "@/ui/components/radio-field";
 import { Observer } from "mobx-react-lite";
 import { Field, FieldLabel } from "@/ui/components/field/field";
-import { MultiSelection } from "@/ui/components/custom-styling -colors-multi-select";
+import { MultiSelectFormField } from "@/ui/components/custom-styling -colors-multi-select/multiselctfield";
 
 
 
@@ -533,24 +533,26 @@ export function HOPiFormView() {
               optionLabel={(value) => getLabel(value, yesNoOptionsMap)}
               placeholder="Select..."
             />
+            <Observer>
+              {() => {
+                if (store.painWithPeriods.value !== "yes") {
+                  return null
+                }
 
-            <Observer>{() => (
-              <>
-                {store.painWithPeriods.value === "yes" && (
-                  <div className="col-span-12 md:col-span-4">
-                    <Field className="gap-1">
-                      <FieldLabel>DURATION OF PAIN</FieldLabel>
-                      <MultiSelection
-                        options={painDurationOptions}
-                        value={store.durationOfPain.value || []}
-                        onValueChange={(value) => store.durationOfPain.set(value)}
-                        placeholder="Select day..."
-                      />
-                    </Field>
-                  </div>
-                )}
-              </>
-            )}</Observer>
+                return (
+                  <MultiSelectFormField
+                    id="input-duration-of-pain"
+                    className="col-span-12 md:col-span-4"
+                    label="DURATION OF PAIN"
+                    field={store.durationOfPain}
+                    options={painDurationOptions}
+                    placeholder="Select day..."
+                  />
+                )
+              }}
+            </Observer>
+
+
           </div>
         </FormSectionContent>
       </FormCardSection>
@@ -589,7 +591,7 @@ export function HOPiFormView() {
           <div className="grid grid-cols-12 gap-6">
             <SelectFormField
               id="input-micturition"
-              className="col-span-12 md:col-span-6"
+              className="col-span-12 md:col-span-4"
               label="MICTURITION"
               field={store.micturition}
               options={micturitionOptions}
@@ -599,7 +601,7 @@ export function HOPiFormView() {
             />
             <SelectFormField
               id="input-bowels"
-              className="col-span-12 md:col-span-6"
+              className="col-span-12 md:col-span-4"
               label="BOWELS"
               field={store.bowels}
               options={bowelsOptions}
@@ -607,39 +609,44 @@ export function HOPiFormView() {
               optionLabel={(value) => getLabel(value, bowelsOptionsMap)}
               placeholder="Select..."
             />
+            <SelectFormField
+              id="input-recent-weight-change"
+              label="RECENT WEIGHT CHANGE"
+              field={store.recentWeightChange}
+              className="col-span-12 md:col-span-4"
+              options={recentWeightChangeOptions}
+              optionValue={(v) => v}
+              optionLabel={(v) => v}
+              placeholder="Select..."
+            />
             <TextareaFormField
               id="input-micturition-comments"
-              className="col-span-12 md:col-span-6"
+              className="col-span-12 md:col-span-4"
               label="MICTURITION COMMENTS"
               field={store.micturitionComments}
               placeholder="Additional comments..."
+              rows={3}
             />
+
             <TextareaFormField
               id="input-bowels-comments"
-              className="col-span-12 md:col-span-6"
+              className="col-span-12 md:col-span-4"
               label="BOWELS COMMENTS"
               field={store.bowelsComments}
               placeholder="Additional comments..."
+              rows={3}
             />
 
-            <div className="col-span-12 md:col-span-6">
-              <SelectFormField
-                id="input-recent-weight-change"
-                label="RECENT WEIGHT CHANGE"
-                field={store.recentWeightChange}
-                options={recentWeightChangeOptions}
-                optionValue={(v) => v}
-                optionLabel={(v) => v}
-                placeholder="Select..."
-              />
-            </div>
+
+
+
             <TextareaFormField
               id="v-wcc"
-              className="col-span-12 md:col-span-6"
+              className="col-span-12 md:col-span-4"
               label="WEIGHT CHANGE COMMENTS"
               field={store.recentWeightChangeComments as any}
               placeholder="Enter details..."
-            // rows={3}
+              rows={3}
             />
 
           </div>

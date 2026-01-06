@@ -15,6 +15,7 @@ import { Checkbox } from "@/ui/components/checkbox";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { useNavigate, useParams } from "react-router";
 import { SaveButton } from "@/features/shared/components/button/save-button";
+import { buildGynecologyRecordsRoute, buildGynecologyRecordsAddRoute } from "@/features/shared/routes/admin-routes";
 import {
   SquareTab,
   SquareTabList,
@@ -158,7 +159,9 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
 interface AddEditHeaderProps {
   mode: "add" | "edit";
   patientId: string;
-  onBackClick: () => void;
+  // onBackClick: () => void;
+  onBackClick?: () => void;  // Make it optional now
+  to?: string;                // Add the 'to' prop
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
   formId: string;
   submitButtonText?: string;
@@ -174,6 +177,7 @@ interface AddEditHeaderProps {
 export function AddEditHeader({
   mode,
   patientId,
+  to,
   onBackClick,
   onSubmit,
   formId,
@@ -195,7 +199,7 @@ export function AddEditHeader({
           <AdminPageCrumb
             title="Gynecology-Records"
             variant="inactive"
-            to={`/admin/patients/${patientId}/gynecology-records`}
+            to={to || buildGynecologyRecordsRoute(patientId)}
             onClick={onBackClick}
             icon={Calendar}
           />
@@ -308,7 +312,7 @@ export function Header() {
             store.isWomanActive ? (
               <CreateButton
                 // onClick={() => navigate(`/admin/patients/${patientId}/anc/new`)}
-                onClick={() => navigate(`/admin/patients/${patientId}/gynecology-records/add`)}
+                onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
                 text="Add Visit"
                 disabled={store.selectedItems.size > 0}
               />
@@ -330,8 +334,7 @@ export function Header() {
             {() =>
               store.isWomanActive ? (
                 <CreateButton
-                  // onClick={() => navigate(`/admin/patients/${patientId}/anc/new`)}
-                  onClick={() => navigate(`/admin/patients/${patientId}/gynecology-records/add`)}
+                  onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
                   text="Add"
                   disabled={store.selectedItems.size > 0}
                 />

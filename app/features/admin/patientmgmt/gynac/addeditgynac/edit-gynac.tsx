@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Observer } from "mobx-react-lite";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
+import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
@@ -11,7 +12,6 @@ import type { VisitItem } from "../store";
 import { useSessionStore } from "@/features/session/context";
 
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
-import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { AddEditHeader } from "../header";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 
@@ -49,7 +49,7 @@ export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
 function PageInner({ onBack, editData }: AncEditPageProps) {
   const store = usegyaneStore();
   const { patientId } = useParams();
-  const [showBackModal, setShowBackModal] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (editData) {
@@ -59,25 +59,19 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
     }
   }, [editData, store]);
 
-  const handleBackClick = () => {
-    if (store.hasUnsavedChanges) {
-      setShowBackModal(true);
-    } else {
-      onBack();
-    }
-  };
-
-  const handleBackModalConfirm = () => {
-    setShowBackModal(false);
-    store.markAsSaved();
-    onBack();
-  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    await store.submit(onBack);
+    // ✅ Pass navigation callback to submit
+    await store.submit(() => {
+      // Navigate back using the same logic as the back button
+      if (onBack) {
+        onBack();
+      } else {
+        navigate(buildGynecologyRecordsRoute(patientId!));
+      }
+    });
   };
-
   // Voice-to-Form: Handle transcription result
   const handleTranscription = (result: TranscribeResult) => {
     const text = result.data._text?.trim();
@@ -144,21 +138,6 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
         )}
       </Observer>
 
-
-      {/* ✅ Reused ConfirmationDialog (instead of custom unsaved modal) */}
-      <ConfirmationDialog
-        open={showBackModal}
-        onOpenChange={(open) => {
-          if (!open) setShowBackModal(false);
-        }}
-        title="Discard Changesss?"
-        description="Unsaved changes will be lost. Do you want to continue?"
-        confirmLabel="Discard Changes"
-        cancelLabel="Cancel"
-        variant="destructive"
-        onConfirm={handleBackModalConfirm}
-      />
-
       <Observer>
         {() => {
           if (store.initDataLoadState?.isLoading) return <AdminPageLoader />;
@@ -174,7 +153,6 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
             <AddEditHeader
               mode="edit"
               patientId={patientId || ""}
-              onBackClick={handleBackClick}
               onSubmit={handleSubmit}
               formId="gynac-edit-form"
               submitButtonText={store.submitState.isLoading ? "Updating..." : "Update"}
