@@ -18,28 +18,27 @@ const authRoutes = [
 ];
 
 
-// Patient routes
-const patientRoutes = [
-    route("patient", "./features/patient-shell/shell.tsx", [
-        index("./features/patient/home/redirect.tsx"),
-        route("home", "./features/patient/home/page.tsx"),
-        route("appointments", "./features/patient/appointments/page.tsx"),
-        route("create-appointment", "./features/patient/create-appointments/page.tsx"),
-        route("new-appointment", "./features/patient/new-appointments/page.tsx"),
+// Patient home routes
+const patientHomeRoutes = [
+    index("./features/patient/home/redirect.tsx"),
+    route("home", "./features/patient/home/page.tsx"),
+];
 
-        route(
-            "appointments-details",
-            "./features/patient/appointments/details/layout.tsx",
-            [
-                // redirect to overview if needed
-                index("./features/patient/appointments/details/redirect.tsx"),
-
-                route(
-                    "overview/:apptId",
-                    "./features/patient/appointments/overview/page.tsx"
-                ),
-            ]
-        ),
+// Patient appointment routes
+const patientApptRoutes = [
+    route("appointments", "./features/patient/appointments/page.tsx"),
+    route(
+        "appointments-details",
+        "./features/patient/appointments/details/layout.tsx",
+        [
+            index("./features/patient/appointments/details/redirect.tsx"),
+            route(
+                "overview/:apptId",
+                "./features/patient/appointments/overview/page.tsx"
+            ),
+        ]
+    ),
+];
 
 // Patient profile routes
 const patientProfileRoutes = [
@@ -60,6 +59,7 @@ const patientRecordsRoutes = [
     route("consultation-form/:patientId/add", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-add" }),
     route("consultation-form/:patientId/edit/:consultationId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-edit" }),
     route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
+    route("new-appointment", "./features/patient/new-appointments/page.tsx"),
 ];
 
 // Patient misc routes

@@ -17,8 +17,8 @@
     "toggle": "Toggle navigation"
   },
   "header": {
-    "phone.bar": "Book Video Consult: {{phone}}",
-    "book.button": "Book Video Consult: {{phone}}"
+    "phone.bar": "Book An Appointment",
+    "book.button": "Book An Appointment"
   },
   "user": {
     "type.staff": "Staff",
@@ -27,14 +27,15 @@
   "hero": {
     "title": "Talk to Expert Specialist Doctors Online and Get Medical Advice for Your Health Needs",
     "subtitle": "Connect with certified OB-GYNs and women's health specialists via video call. Get instant answers to your health questions, medication advice, and expert guidance.",
-    "book.title": "Book Video Consult",
+    "book.title": "Book an Appointment?",
+    "book.newappointment": "New Appointment",
     "appointments.title": "Booked a Consultation?",
     "appointments.subtitle": "View Appointments",
     "badge.secure": "100% Secure & Private",
     "badge.certified": "Board-Certified Doctors",
     "perfect.label": "Perfect for:",
     "perfect.items": "Health questions • Prescription doubts • Follow-ups • Second opinions",
-    "call.schedule": "Book Video Consult",
+    "call.schedule": "To Book An Appointment",
     "aria.label": "Online Consultation"
   },
   "services": {

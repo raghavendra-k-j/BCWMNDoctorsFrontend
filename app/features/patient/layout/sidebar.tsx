@@ -8,7 +8,7 @@ import { Drawer, DrawerContent } from "@/ui/components/drawer";
 import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import clsx from "clsx";
-import { Calendar, FileText, FlaskConical, HelpCircle, User, X } from "lucide-react";
+import { Calendar, CalendarPlus, FileText, FlaskConical, HelpCircle, User, X } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { useMediaQuery } from "react-responsive";
@@ -21,6 +21,7 @@ function PatientMenuList() {
     return (
         <div className={clsx("flex flex-col", styles.menuList)}>
             <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
+            <NavLinkItem to="/patient/new-appointment" label="New Appointment" icon={CalendarPlus} />
             <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
             <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
             <NavLinkItem to="/patient/consultation-form" label="Visit History" icon={FileText} />

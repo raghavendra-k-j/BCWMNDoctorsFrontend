@@ -1,8 +1,9 @@
-import { Battery, Calendar, Camera, CheckCircle, Lock, MicOff, Phone, Signal, Wifi } from "lucide-react";
+import { Battery, Calendar, CalendarPlus, Camera, CheckCircle, Lock, MicOff, Phone, Signal, Wifi } from "lucide-react";
 import { Link } from "react-router";
 import { useSiteHomeStore } from "../context";
 import { patientLoginRoute } from "@/features/shared/routes/auth-routes";
 import { useTranslation } from "react-i18next";
+import { NEW_APPOINTMENT_PATH } from "@/routes/patient-routes";
 
 function HeroLeftContent() {
   const { contactInfo } = useSiteHomeStore();
@@ -21,16 +22,19 @@ function HeroLeftContent() {
       </p>
 
       <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 mb-6 sm:mb-4">
-        <a
-          href={`tel:${contactInfo.bookingPhone}`}
+        
+          <Link
+                to={NEW_APPOINTMENT_PATH}
+          
+          
           className="flex items-center justify-center gap-3 bg-linear-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg shadow-xl"
         >
-          <Phone size={20} className="sm:w-6 sm:h-6" />
+          <CalendarPlus size={20} className="sm:w-6 sm:h-6" />
           <div className="text-left">
             <div className="text-xs sm:text-sm opacity-90">{t('hero.book.title')}</div>
-            <div className="font-bold text-sm sm:text-base">{contactInfo.bookingDisplayPhone}</div>
+            <div className="font-bold text-sm sm:text-base">{t('hero.book.newappointment')}</div>
           </div>
-        </a>
+        </Link>
 
         <Link
           to={patientLoginRoute}
@@ -105,17 +109,18 @@ function MobileDeviceMockup() {
                 </div>
               </div>
 
-              <a
-                href={`tel:${contactInfo.bookingPhone}`}
-                className="absolute top-14 sm:top-14 left-1/2 transform -translate-x-1/2 z-20"
-              >
-                <div className="bg-black/50 backdrop-blur-sm rounded-lg px-6 py-3 border border-white/20 hover:bg-black/60 min-w-[200px] sm:min-w-[220px]">
-                  <div className="text-center space-y-1">
-                    <div className="text-white text-xs sm:text-sm font-semibold leading-tight">{t('hero.call.schedule')}</div>
-                    <div className="text-white text-base sm:text-lg font-bold leading-tight">{contactInfo.bookingDisplayPhone}</div>
-                  </div>
-                </div>
-              </a>
+              <Link
+  to={NEW_APPOINTMENT_PATH}
+  className="absolute top-14 sm:top-14 left-1/2 transform -translate-x-1/2 z-20"
+>
+  <div className="bg-black/50 backdrop-blur-sm rounded-lg px-6 py-3 border border-white/20 hover:bg-black/60 min-w-[200px] sm:min-w-[220px] cursor-pointer transition-colors">
+    <div className="text-center space-y-1">
+      <div className="text-white text-xs sm:text-sm font-semibold leading-tight">
+        {t('hero.call.schedule')} Click Here / Call {contactInfo.bookingPhone}
+      </div>
+    </div>
+  </div>
+</Link>
             </div>
           </div>
 
