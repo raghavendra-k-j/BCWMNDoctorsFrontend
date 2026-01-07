@@ -334,74 +334,6 @@ export function HOPiFormContent() {
           </div>
         </FormSectionContent>
       </FormCardSection>
-
-      <FormSectionSeparator />
-
-      <FormCardSection>
-        <FormSectionContent className="p-6">
-          <div className="grid grid-cols-12 gap-6">
-            <SelectFormField
-              id="input-menstrual-status"
-              className="col-span-12 md:col-span-4"
-              label="MENSTRUAL STATUS"
-              field={store.menstrualStatus}
-              options={menstrualStatusOptions}
-              optionValue={(v) => v}
-              optionLabel={(v) => getLabel(v, menstrualStatusOptionsMap)}
-              placeholder="Select..."
-            />
-
-            <Observer>{() => {
-              const showLmp = store.menstrualStatus.value === "Reproductive";
-              const showMenopauseYear = store.menstrualStatus.value === "post Menarche";
-
-              return (
-                <>
-                  {showLmp && (
-                    <DateFormField
-                      id="input-lmp"
-                      className="col-span-12 md:col-span-4"
-                      label="LMP"
-                      field={store.lmp}
-                    />
-                  )}
-                  {showMenopauseYear && (
-                    <TextFormField
-                      id="input-menopause-year"
-                      className="col-span-12 md:col-span-4"
-                      label="MENOPAUSE ATTAINED YEAR"
-                      field={store.menopauseAttainedYear}
-                      placeholder="e.g. 2020"
-                    />
-                  )}
-
-                  <TextFormField
-                    id="input-para"
-                    className="col-span-12 md:col-span-4"
-                    label="PARA"
-                    field={store.para}
-                    placeholder="e.g. 2"
-                  />
-
-                  <SelectFormField
-                    id="input-contraception"
-                    className="col-span-12 md:col-span-4"
-                    label="CONTRACEPTION"
-                    field={store.contraception}
-                    options={contraceptionOptions}
-                    optionValue={(value) => value}
-                    optionLabel={(value) => getLabel(value, contraceptionOptionsMap)}
-                    placeholder="Select..."
-                  />
-                </>
-              );
-            }}</Observer>
-          </div>
-        </FormSectionContent>
-      </FormCardSection>
-
-      <FormSectionSeparator />
-
       {/* Cervical Cancer Screening Section */}
       <FormCardSection>
         <FormSectionHeader>
@@ -463,13 +395,72 @@ export function HOPiFormContent() {
           }}</Observer>
         </FormSectionContent>
       </FormCardSection>
-
       <FormSectionSeparator />
 
-      {/* Menstrual Pattern Section */}
       <FormCardSection>
+        <FormSectionHeader>
+          <FormSectionTitle>Menstrual Pattern</FormSectionTitle>
+        </FormSectionHeader>
         <FormSectionContent className="p-6">
           <div className="grid grid-cols-12 gap-6">
+            <SelectFormField
+              id="input-menstrual-status"
+              className="col-span-12 md:col-span-4"
+              label="MENSTRUAL STATUS"
+              field={store.menstrualStatus}
+              options={menstrualStatusOptions}
+              optionValue={(v) => v}
+              optionLabel={(v) => getLabel(v, menstrualStatusOptionsMap)}
+              placeholder="Select..."
+            />
+
+            <Observer>{() => {
+              const showLmp = store.menstrualStatus.value === "Reproductive";
+              const showMenopauseYear = store.menstrualStatus.value === "post Menarche";
+
+              return (
+                <>
+                  {showLmp && (
+                    <DateFormField
+                      id="input-lmp"
+                      className="col-span-12 md:col-span-4"
+                      label="LMP"
+                      field={store.lmp}
+                    />
+                  )}
+                  {showMenopauseYear && (
+                    <TextFormField
+                      id="input-menopause-year"
+                      className="col-span-12 md:col-span-4"
+                      label="MENOPAUSE ATTAINED YEAR"
+                      field={store.menopauseAttainedYear}
+                      placeholder="e.g. 2020"
+                    />
+                  )}
+
+                  <TextFormField
+                    id="input-para"
+                    className="col-span-12 md:col-span-4"
+                    label="PARA"
+                    field={store.para}
+                    placeholder="e.g. 2"
+                  />
+
+                  <SelectFormField
+                    id="input-contraception"
+                    className="col-span-12 md:col-span-4"
+                    label="CONTRACEPTION"
+                    field={store.contraception}
+                    options={contraceptionOptions}
+                    optionValue={(value) => value}
+                    optionLabel={(value) => getLabel(value, contraceptionOptionsMap)}
+                    placeholder="Select..."
+                  />
+                </>
+              );
+            }}</Observer>
+
+
             <SelectFormField
               id="input-menstrual-pattern"
               className="col-span-12 md:col-span-4"
@@ -546,8 +537,6 @@ export function HOPiFormContent() {
         </FormSectionContent>
       </FormCardSection>
 
-      <FormSectionSeparator />
-
       {/* Inter-menstrual Spotting/Bleeding Section */}
       <FormCardSection>
         <FormSectionContent className="p-6">
@@ -573,8 +562,11 @@ export function HOPiFormContent() {
 
       <FormSectionSeparator />
 
-      {/* Micturition and Bowels Section */}
+      {/* Micturition, Bowels & Weight Changes*/}
       <FormCardSection>
+        <FormSectionHeader>
+          <FormSectionTitle>Other Details</FormSectionTitle>
+        </FormSectionHeader>
         <FormSectionContent className="p-6">
           <div className="grid grid-cols-12 gap-6">
             <SelectFormField

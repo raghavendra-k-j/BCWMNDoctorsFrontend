@@ -366,7 +366,7 @@ export class AncAddStore {
     this.bowels = this.form.field<string | null>("bowels", null);
     this.bowelsComments = this.form.field<string>("bowelsComments", "");
     this.complaints = this.form.field<string>("complaints", "");
-    this.recentWeightChange = this.form.field<string | null>("recentWeightChange", "No change");
+    this.recentWeightChange = this.form.field<string | null>("recentWeightChange", "");
     this.recentWeightChangeComments = this.form.field<string>("recentWeightChangeComments", "");
 
     // Physical Examinations
