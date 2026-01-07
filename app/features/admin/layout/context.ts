@@ -1,6 +1,5 @@
 /**
- * Admin Layout Context
- * Provides access to AdminLayoutStore throughout the admin layout tree
+ * Admin Layout Context - Provides store access to child components
  */
 
 import { createContext, useContext } from "react";

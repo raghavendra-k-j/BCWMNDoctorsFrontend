@@ -88,8 +88,13 @@ export const adminInventoryListRoute = "/admin/notifications-settings/usecase-li
 
 
 
+//#region Master Data Routes
+export const adminMasterMedicalHistoryRoute = "/admin/master-data/medical-history";
+//#endregion
+
 //#region Admin Routes
 export const adminFacilitySettings = "/admin/facility-settings";
+
 export const adminFacilityUnavailability = "/admin/facility-unavailability";
 export const adminConfigurations = "/admin/configurations";
 

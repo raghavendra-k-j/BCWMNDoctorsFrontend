@@ -1,6 +1,5 @@
 /**
- * Admin User Profile
- * User profile trigger and popover for the admin app bar
+ * Admin User Profile - Profile trigger and dropdown menu
  */
 
 import { useSessionStore } from "@/features/session/context";
@@ -18,7 +17,7 @@ import { useNavigate } from "react-router";
 import "./styles.css";
 
 
-// User profile trigger button
+/** Trigger button showing avatar and name */
 const ProfileTrigger = forwardRef<HTMLButtonElement, { user: any; ariaLabel: string } & ButtonHTMLAttributes<HTMLButtonElement>>(
     ({ user, ariaLabel, ...props }, ref) => {
         return (
@@ -59,7 +58,7 @@ const ProfileTrigger = forwardRef<HTMLButtonElement, { user: any; ariaLabel: str
 ProfileTrigger.displayName = "ProfileTrigger";
 
 
-// Detail item (email/phone)
+/** Detail row for email/phone */
 function DetailItem({ children, className }: { children: React.ReactNode; className?: string }) {
     return (
         <div className={cn(
@@ -76,7 +75,7 @@ function DetailItem({ children, className }: { children: React.ReactNode; classN
 }
 
 
-// Menu item button
+/** Menu action button */
 function MenuItem({ 
     icon: Icon, 
     label, 
@@ -119,7 +118,7 @@ function MenuItem({
 }
 
 
-// Profile popover content
+/** Popover content with user details and actions */
 function ProfilePopoverContent({ 
     user, 
     roleName, 
@@ -133,7 +132,7 @@ function ProfilePopoverContent({
 }) {
     return (
         <div className="min-w-[var(--profile-popover-min-width)] bg-[var(--sidebar-bg)] text-[color:var(--text-white-primary)]">
-            {/* Header - Avatar, Name, Role */}
+            {/* Header */}
             <div className="flex flex-col items-center p-[var(--profile-popover-header-padding)]">
                 <Avatar
                     id={user.idString}
@@ -160,13 +159,13 @@ function ProfilePopoverContent({
                 )}
             </div>
 
-            {/* Details */}
+            {/* Contact Details */}
             <div className="border-t border-[color:var(--profile-popover-divider)]">
                 {user.email && <DetailItem>{user.email}</DetailItem>}
                 {user.phone && <DetailItem>{user.phone}</DetailItem>}
             </div>
 
-            {/* Menu Items */}
+            {/* Actions */}
             <div className="py-[var(--profile-popover-menu-padding-container)]">
                 <MenuItem icon={LogOut} label={logoutLabel} onClick={onLogout} variant="danger" bold />
             </div>
@@ -175,7 +174,7 @@ function ProfilePopoverContent({
 }
 
 
-// Main profile component
+/** Profile dropdown in the app bar */
 export function AdminUserProfile() {
     const sessionStore = useSessionStore();
     const navigate = useNavigate();

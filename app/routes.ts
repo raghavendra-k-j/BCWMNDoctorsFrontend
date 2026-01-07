@@ -14,6 +14,7 @@ const authRoutes = [
     route("patient-login", "./features/auth/patient-login/page.tsx"),
     route("account-setup", "./features/auth/account-setup/page.tsx"),
     route("forgot-password", "./features/auth/forgot-password/page.tsx"),
+    route("forgot-pass", "./features/auth/forgot-pass/page.tsx"),
 ];
 
 
@@ -40,24 +41,42 @@ const patientRoutes = [
             ]
         ),
 
+// Patient profile routes
+const patientProfileRoutes = [
+    route("profile", "./features/patient/profile/page.tsx", [
+        route("overview", "./features/patient/profile/profilecontent.tsx"),
+        route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx"),
+        route("obstetric-history", "./features/patient/profile/obstrichistory.tsx")
+    ]),
+    route("me", "./features/patient/my-profile/page.tsx"),
+];
 
-        route("profile", "./features/patient/profile/page.tsx", [
+// Patient records routes
+const patientRecordsRoutes = [
+    route("visits", "./features/patient/visits/page.tsx"),
+    route("lab-records", "./features/patient/lab-records/page.tsx"),
+    route("consultation-form", "./features/patient/consultation-form/page.tsx", { id: "patient-consultation-form-redirect" }),
+    route("consultation-form/:patientId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-view" }),
+    route("consultation-form/:patientId/add", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-add" }),
+    route("consultation-form/:patientId/edit/:consultationId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-edit" }),
+    route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
+];
 
-            route("overview", "./features/patient/profile/profilecontent.tsx"),
-            route("medical-history", "./features/patient/profile/medicalhistorycontent.tsx"),
-            route("obstetric-history", "./features/patient/profile/obstrichistory.tsx")
-        ]),
+// Patient misc routes
+const patientMiscRoutes = [
+    route("faqs", "./features/patient/faq/faq.tsx"),
+];
 
-        route("visits", "./features/patient/visits/page.tsx"),
-        route("lab-records", "./features/patient/lab-records/page.tsx"),
-        route("consultation-form", "./features/patient/consultation-form/page.tsx", { id: "patient-consultation-form-redirect" }),
-        route("consultation-form/:patientId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-view" }),
-        route("consultation-form/:patientId/add", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-add" }),
-        route("consultation-form/:patientId/edit/:consultationId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-edit" }),
-        //route("upload-report", "./features/patient/uploadreports/page.tsx")
-        route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
-        route("me", "./features/patient/my-profile/page.tsx"),
-        route("faqs", "./features/patient/faq/faq.tsx")
+// Combined patient routes (matching admin structure)
+const patientRoutes = [
+    route("patient", "./features/patient/root/view.tsx", [
+        layout("./features/patient/layout/view.tsx", { id: "patient-layout" }, [
+            ...patientHomeRoutes,
+            ...patientApptRoutes,
+            ...patientProfileRoutes,
+            ...patientRecordsRoutes,
+            ...patientMiscRoutes,
+        ])
     ])
 ];
 // Admin routes - split into manageable sections
@@ -150,6 +169,10 @@ const adminFacilityRoutes = [
     route("facility-view/:facilityId", "./features/admin/facility-settings/facility-view/page.tsx"),
 ];
 
+const adminMasterDataRoutes = [
+    route("master-data/medical-history", "./features/admin/mastermgmt/medical-history/page.tsx"),
+];
+
 
 // Combined admin routes
 const adminRoutes = [
@@ -162,6 +185,7 @@ const adminRoutes = [
             ...adminPatientRoutes,
             ...adminNotificationRoutes,
             ...adminFacilityRoutes,
+            ...adminMasterDataRoutes,
             ...adminAppConfig,
         ])
     ],)

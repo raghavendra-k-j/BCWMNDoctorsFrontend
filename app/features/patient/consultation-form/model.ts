@@ -160,48 +160,52 @@ export const ConsultationRecordSchema = z.object({
 
 export type ConsultationRecord = z.infer<typeof ConsultationRecordSchema>;
 
-// ============ PARSE FUNCTIONS ============
-
 /**
- * Parse consultation list response - handles both array and single object responses
+ * Parse consultation list response - handles paginated, array, and single object responses
  */
 export function parseConsultationList(apiResponse: any): ConsultationRecord[] {
-    // If it's an array, parse each item
-    if (Array.isArray(apiResponse)) {
-        return apiResponse.map(item => {
-            // Check if item has visitHistoryEntity wrapper (detail endpoint format)
-            if (item.visitHistoryEntity) {
-                const parsed = ConsultationApiResponseSchema.parse(item);
-                return {
-                    ...parsed.visitHistoryEntity,
-                    prescriptions: parsed.prescriptions,
-                    investigations: parsed.investigations,
-                };
-            }
-            // Otherwise it's a flat object (list endpoint format)
-            // Need to handle the flat structure with followupDate
-            const flatItem = {
-                ...item,
-                followUpDate: item.followUpDate || item.followupDate || "",
-            };
-            return ConsultationRecordSchema.parse(flatItem);
-        });
+    // Handle paginated response (e.g., { content: [], page: 0, size: 10, ... })
+    if (apiResponse && typeof apiResponse === 'object' && 'content' in apiResponse) {
+        const content = apiResponse.content;
+        if (!Array.isArray(content) || content.length === 0) {
+            return [];
+        }
+        return content.map((item: any) => parseConsultationItem(item));
     }
     
-    // Single object - check if it has visitHistoryEntity wrapper
-    if (apiResponse.visitHistoryEntity) {
-        const parsed = ConsultationApiResponseSchema.parse(apiResponse);
-        return [{
+    // If it's an array, parse each item
+    if (Array.isArray(apiResponse)) {
+        return apiResponse.map(item => parseConsultationItem(item));
+    }
+    
+    // Single object - parse as single item
+    if (apiResponse && typeof apiResponse === 'object') {
+        return [parseConsultationItem(apiResponse)];
+    }
+    
+    // Fallback - empty array
+    return [];
+}
+
+/**
+ * Parse a single consultation item - handles both nested and flat structures
+ */
+function parseConsultationItem(item: any): ConsultationRecord {
+    // Check if item has visitHistoryEntity wrapper (detail endpoint format)
+    if (item.visitHistoryEntity) {
+        const parsed = ConsultationApiResponseSchema.parse(item);
+        return {
             ...parsed.visitHistoryEntity,
             prescriptions: parsed.prescriptions,
             investigations: parsed.investigations,
-        }];
+        };
     }
     
-    // Single flat object
+    // Otherwise it's a flat object (list endpoint format)
+    // Need to handle the flat structure with followupDate
     const flatItem = {
-        ...apiResponse,
-        followUpDate: apiResponse.followUpDate || apiResponse.followupDate || "",
+        ...item,
+        followUpDate: item.followUpDate || item.followupDate || "",
     };
-    return [ConsultationRecordSchema.parse(flatItem)];
+    return ConsultationRecordSchema.parse(flatItem);
 }

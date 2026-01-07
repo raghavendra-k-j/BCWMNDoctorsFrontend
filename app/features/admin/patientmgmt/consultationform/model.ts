@@ -214,12 +214,27 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
 }
 
 /**
- * Parse consultation list response - handles both array and single object responses
+ * Parse consultation list response - handles array, paginated response, and single object
  */
 export function parseConsultationList(apiResponse: any): ConsultationRecord[] {
+    // Handle paginated response: {"content": [], "page": 0, "size": 10, ...}
+    if (apiResponse && typeof apiResponse === 'object' && 'content' in apiResponse) {
+        const content = apiResponse.content;
+        if (Array.isArray(content)) {
+            // Return empty array if content is empty
+            if (content.length === 0) {
+                return [];
+            }
+            return content.map(item => ConsultationRecordSchema.parse(item));
+        }
+    }
+    
+    // Handle direct array response
     if (Array.isArray(apiResponse)) {
         return apiResponse.map(item => ConsultationRecordSchema.parse(item));
     }
+    
+    // Handle single object response (wrap in array)
     return [ConsultationRecordSchema.parse(apiResponse)];
 }
 

@@ -1,6 +1,7 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { refreshAccountSetupStatus } from "@/domain/auth/services/account-setup-service";
+import { me } from "@/domain/auth/services/auth-service";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
@@ -99,9 +100,11 @@ export class SetupCompletedStore {
 
     //#region Recompute Status
     /**
-     * Recomputes the account setup status on the backend.
+     * Recomputes the account setup status on the backend and updates the session.
      * This ensures that if a user somehow lands on the setup-completed page,
      * their status is properly updated to completed in the backend.
+     * After successful refresh, it also fetches the updated user (me) and
+     * updates the session store so the global state reflects the completed setup.
      */
     async recomputeStatus() {
         try {
@@ -113,7 +116,14 @@ export class SetupCompletedStore {
             const statusRes = await refreshAccountSetupStatus();
             statusRes.getOrThrow();
 
+            // Fetch updated user to reflect the new account setup status globally
+            const sessionStore = this.accountSetupStore.sessionStore;
+            const meRes = await me({ userType: sessionStore.currentUser.userType });
+            const currentUser = meRes.getOrThrow();
+
             runInAction(() => {
+                // Update session with the refreshed user data
+                sessionStore.updateSession({ currentUser });
                 this.initDataState = DataState.data(undefined);
             });
 

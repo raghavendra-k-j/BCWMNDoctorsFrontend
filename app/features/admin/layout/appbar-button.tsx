@@ -1,6 +1,5 @@
 /**
- * App Bar Button
- * Reusable button component for the admin app bar
+ * App Bar Button - Reusable button for app bar actions
  */
 
 import { cn } from "@/ui/utils/cn";

@@ -76,8 +76,8 @@ export function buildOccupationValidator({ label = "Occupation" }: { label?: str
 export function buildAgeValidator({
     label = "Age",
     required: isRequired = () => true,
-    minAge = 0,
-    maxAge = 150
+    minAge = 10,
+    maxAge = 100
 }: {
     label?: string;
     required?: () => boolean;
@@ -103,10 +103,10 @@ export function buildAgeValidator({
 
         // Check range
         if (age < minAge) {
-            return `${label} must be at least ${minAge}`;
+            return `${label}  cannot be less than ${minAge} years ago` ;
         }
         if (age > maxAge) {
-            return `${label} must not exceed ${maxAge}`;
+            return `${label} cannot be more than ${maxAge} years ago`;
         }
 
         return null;

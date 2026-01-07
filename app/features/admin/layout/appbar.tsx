@@ -1,44 +1,44 @@
 /**
- * Admin App Bar
- * Top navigation bar with brand logo, sidebar toggle, global transcriber, and user profile
+ * Admin App Bar - Top navigation with brand, transcriber and profile
  */
 
 import { BrandTextLogo } from "@/features/shared/components/branding/brand-logo";
 import { GlobalRecordButton } from "@/features/transcribe";
-import { PanelLeft, PanelLeftClose } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { AppBarButton } from "./appbar-button";
 import { AdminUserProfile } from "./appbar-profile";
 import { useAdminLayoutStore } from "./context";
+import { useSessionStore } from "@/features/session/context";
+import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
+import { Link } from "react-router";
 import "./styles.css";
-
 
 export function AdminAppBar() {
     const store = useAdminLayoutStore();
+    const sessionStore = useSessionStore();
     
     return (
         <Observer>
-            {() => (
-                <header className="h-(--appbar-height) bg-(--appbar-bg) shadow-md z-50 flex items-center justify-between px-(--appbar-padding-x)">
-                    <div className="flex items-center gap-(--appbar-gap)">
-                        <AppBarButton onClick={() => store.toggleSidebar()}>
-                            {store.isSidebarCollapsed ? (
-                                <PanelLeft className="size-(--icon-size-md)" />
-                            ) : (
-                                <PanelLeftClose className="size-(--icon-size-md)" />
-                            )}
-                        </AppBarButton>
+            {() => {
+                const user = sessionStore.currentUser;
+                const homeRoute = getUserHomeRoute(user.userType);
+
+                return (
+                    <header className="h-(--appbar-height) bg-(--appbar-bg) shadow-md z-50 flex items-center justify-between px-(--appbar-padding-x)">
+                        {/* Left: Brand */}
+                        <div className="flex items-center gap-(--appbar-gap)">
+                            <Link to={homeRoute} className="no-underline hover:opacity-90 transition-opacity">
+                                <BrandTextLogo className="text-(--text-white-primary)" />
+                            </Link>
+                        </div>
                         
-                        <BrandTextLogo className="text-(--text-white-primary)" />
-                    </div>
-                    
-                    <div className="flex items-center gap-(--appbar-gap)">
-                        <GlobalRecordButton />
-                        <AdminUserProfile />
-                    </div>
-                </header>
-            )}
+                        {/* Right: Actions */}
+                        <div className="flex items-center gap-(--appbar-gap)">
+                            <GlobalRecordButton />
+                            <AdminUserProfile />
+                        </div>
+                    </header>
+                );
+            }}
         </Observer>
     );
 }
-

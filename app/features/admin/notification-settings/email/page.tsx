@@ -108,9 +108,9 @@ function EmailConfigurations() {
 
                     <Field>
                         <FieldLabel>Footer (optional)</FieldLabel>
-                        <textarea 
-                            className="w-full p-2 border border-gray-300 rounded resize-none" 
-                            placeholder="You are receiving this email because…" 
+                        <textarea
+                            className="w-full p-2 border border-gray-300 rounded resize-none"
+                            placeholder="You are receiving this email because…"
                             rows={3}
                         />
                         <FieldDescription>Optional footer text added to all emails</FieldDescription>

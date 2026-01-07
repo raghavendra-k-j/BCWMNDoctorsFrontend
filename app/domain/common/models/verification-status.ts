@@ -1,7 +1,7 @@
 import {z} from "zod";
 
 export const PhoneVerificationStatusSchema = z.object({
-    phone: z.string(),
+    phone: z.string().nullable(),
     isVerified: z.boolean(),
     isSkipped: z.boolean(),
 });
@@ -9,7 +9,7 @@ export const PhoneVerificationStatusSchema = z.object({
 export type PhoneVerificationStatus = z.infer<typeof PhoneVerificationStatusSchema>;
 
 export const EmailVerificationStatusSchema = z.object({
-    email: z.string(),
+    email: z.string().nullable(),
     isVerified: z.boolean(),
     isSkipped: z.boolean(),
 });

@@ -1,9 +1,15 @@
+import { facilityConfig } from "@/core/config/facility-config";
 import { AccSetupGuard } from "@/features/session/acc-setup-guard";
+import { useSessionStore } from "@/features/session/context";
+import { patientLoginRoute } from "@/features/shared/routes/auth-routes";
 import { useEffect, useMemo } from "react";
+import { Navigate, Outlet } from "react-router";
 import { PatientRootContext } from "./context";
 import { PatientRootStore } from "./store";
 
-export function PatientRootProvider({ children }: { children: React.ReactNode }) {
+export default function PatientRootProvider() {
+    const session = useSessionStore();
+
     // Initialize Store
     const store = useMemo(() => new PatientRootStore(), []);
 
@@ -13,11 +19,19 @@ export function PatientRootProvider({ children }: { children: React.ReactNode })
         return () => store.unmount();
     }, [store]);
 
+    // If not logged in as patient, redirect to login
+    if (!session.isPatientLoggedIn) {
+        return <Navigate to={patientLoginRoute} replace />;
+    }
+
     return (
-        <PatientRootContext.Provider value={store}>
-            <AccSetupGuard>
-                {children}
-            </AccSetupGuard>
-        </PatientRootContext.Provider>
+        <>
+            <title>{`${facilityConfig.brandName} | Patient Portal`}</title>
+            <PatientRootContext.Provider value={store}>
+                <AccSetupGuard>
+                    <Outlet />
+                </AccSetupGuard>
+            </PatientRootContext.Provider>
+        </>
     );
 }

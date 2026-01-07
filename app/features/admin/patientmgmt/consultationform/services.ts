@@ -155,7 +155,7 @@ export async function fetchAllConsultations(
     try {
         logger.info("Fetching all consultations", { patientId });
         
-        const response = await api.client.get(fetchAllConsultationsEndpoint(patientId), {
+        const response = await api.client.post(fetchAllConsultationsEndpoint(patientId), {
             headers: {
                 'accept': '*/*'
             }
