@@ -7,7 +7,7 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 
 import { GynacAddStore } from "./store";
-import { AncAddContext, usegyaneStore } from "./context";
+import { GynacAddContext, usegyaneStore } from "./context";
 import type { VisitItem } from "../store";
 import { useSessionStore } from "@/features/session/context";
 
@@ -40,9 +40,9 @@ export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
   }
 
   return (
-    <AncAddContext.Provider value={storeRef.current}>
+    <GynacAddContext.Provider value={storeRef.current}>
       <PageInner onBack={onBack} editData={editData} />
-    </AncAddContext.Provider>
+    </GynacAddContext.Provider>
   );
 }
 

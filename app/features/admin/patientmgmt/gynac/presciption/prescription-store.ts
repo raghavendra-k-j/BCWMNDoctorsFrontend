@@ -17,7 +17,8 @@ import {
   buildDurationValueValidator,
   buildRouteValidator, 
   buildInstructionsValidator 
-} from "./validation";
+} from "@/domain/validation/presciption-validation";
+
 
 // ============ INTERFACES ============
 export interface PrescriptionRow {

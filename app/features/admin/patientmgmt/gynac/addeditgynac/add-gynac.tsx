@@ -7,7 +7,7 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 
 import { GynacAddStore } from "./store";
-import { AncAddContext, usegyaneStore } from "./context";
+import { GynacAddContext, usegyaneStore } from "./context";
 import { useSessionStore } from "@/features/session/context";
 
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
@@ -36,9 +36,9 @@ export default function AncAddPage({ onBack }: AncAddPageProps) {
   }
 
   return (
-    <AncAddContext.Provider value={storeRef.current}>
+    <GynacAddContext.Provider value={storeRef.current}>
       <PageInner onBack={onBack} />
-    </AncAddContext.Provider>
+    </GynacAddContext.Provider>
   );
 }
 

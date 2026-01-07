@@ -9,7 +9,7 @@ import {
   ROUTE_MAX_LENGTH, 
   INSTRUCTIONS_MIN_LENGTH,
   INSTRUCTIONS_MAX_LENGTH 
-} from "./const";
+} from "../common/const/presciption-const";
 
 export const buildMedicineNameValidator = () => {
   return (value: string) => {

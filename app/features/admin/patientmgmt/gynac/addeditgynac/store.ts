@@ -781,9 +781,6 @@ this.followUpDate.error = undefined;
     }
   }
 
-  // Assuming `appointmentDetailsStore` is an instance of `AppointmentDetailsStore`
-  // initialized elsewhere in the class (e.g., constructor or as a class property).
-  // The previous `appointmentState` property and its related loading logic are removed.
   async loadAppointmentDetails(patientId: string | number) {
     await this.appointmentDetailsStore.loadAppointmentDetails(patientId);
   }

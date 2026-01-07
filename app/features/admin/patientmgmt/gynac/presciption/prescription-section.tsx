@@ -1,4 +1,3 @@
-// prescription-section.tsx
 import { Button } from "@/ui/components/button";
 import { DataTable } from "@/features/shared/components/datatable";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
@@ -10,7 +9,6 @@ import type { PrescriptionRow, PrescriptionStore } from "./prescription-store";
 import { AddPrescriptionModal } from "./prescription-modal";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { usePrescriptionColumns } from "./prescription-columns";
-import { Plus } from "lucide-react";
 import {
     FormCard,
     FormCardSection,

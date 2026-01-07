@@ -217,7 +217,6 @@ export function AddEditHeader({
           {/* 🎤 Voice Input Button */}
           {headerActions}
 
-          {/* 💾 Save Button */}
           <SaveButton
             text={submitButtonText || (mode === "add" ? "Save" : "Update")}
             type="submit"
@@ -326,7 +325,6 @@ export function Header() {
           {() =>
             store.isWomanActive ? (
               <CreateButton
-                // onClick={() => navigate(`/admin/patients/${patientId}/anc/new`)}
                 onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
                 text="Add Visit"
                 disabled={store.selectedItems.size > 0}
