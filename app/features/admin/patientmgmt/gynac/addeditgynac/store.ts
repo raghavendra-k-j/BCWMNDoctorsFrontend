@@ -46,6 +46,7 @@ import {
 import type { SessionStore } from "@/features/session/store";
 import { PrescriptionStore } from "../presciption/prescription-store";
 import type { PrescriptionData } from "../presciption/prescription-store";
+import { AppointmentDetailsStore } from "../apptdetails/store";
 
 export class GynacAddStore {
   form = new FieldsController();
@@ -123,6 +124,7 @@ export class GynacAddStore {
   followUpDate!: FieldState<Date | null>;
   amountToCollect!: FieldState<string>;
   prescriptionStore: PrescriptionStore;
+  appointmentDetailsStore: AppointmentDetailsStore;
 
   // Follow-up & Billing
   nextVisitDate!: FieldState<Date | null>;
@@ -142,6 +144,7 @@ export class GynacAddStore {
   constructor(sessionStore: SessionStore) {
     this.sessionStore = sessionStore;
     this.prescriptionStore = new PrescriptionStore();
+    this.appointmentDetailsStore = new AppointmentDetailsStore();
     makeObservable(this, {
       submitState: observable.ref,
       initDataLoadState: observable.ref,
@@ -149,7 +152,8 @@ export class GynacAddStore {
       hasFormBeenTouched: observable,
       hasUnsavedChanges: computed,
       markAsSaved: action,
-      markAsTouched: action
+      markAsTouched: action,
+      loadAppointmentDetails: action
     });
     this.initFormSchema();
     this.setupChangeTracking();
@@ -775,5 +779,12 @@ this.followUpDate.error = undefined;
         description: appError.description
       });
     }
+  }
+
+  // Assuming `appointmentDetailsStore` is an instance of `AppointmentDetailsStore`
+  // initialized elsewhere in the class (e.g., constructor or as a class property).
+  // The previous `appointmentState` property and its related loading logic are removed.
+  async loadAppointmentDetails(patientId: string | number) {
+    await this.appointmentDetailsStore.loadAppointmentDetails(patientId);
   }
 }

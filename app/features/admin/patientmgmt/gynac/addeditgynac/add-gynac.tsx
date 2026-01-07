@@ -50,7 +50,10 @@ function PageInner({ onBack }: AncAddPageProps) {
   // 🔄 INITIALIZATION: Reset form on mount
   useEffect(() => {
     store.resetForm();
-  }, [store]);
+    if (patientId) {
+      store.loadAppointmentDetails(patientId);
+    }
+  }, [store, patientId]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

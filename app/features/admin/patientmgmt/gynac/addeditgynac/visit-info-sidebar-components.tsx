@@ -25,7 +25,7 @@ export interface SidebarSectionProps {
 export interface InfoRowProps {
     label: string;
     value: any;
-    variant?: "default" | "pink" | "subtle";
+    variant?: "default" | "pink" | "subtle" | "indigo" | "green";
 }
 
 // --- Utilities ---
@@ -88,6 +88,8 @@ export const InfoRow = ({ label, value, variant = "default" }: InfoRowProps) => 
     const variants = {
         default: "",
         pink: "text-pink-700",
+        indigo: "text-indigo-700",
+        green: "text-green-700",
         subtle: "border-b border-gray-50 pb-1 mb-1"
     };
 

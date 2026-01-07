@@ -1,0 +1,62 @@
+import { Observer } from "mobx-react-lite";
+import { AlertCircle } from "lucide-react";
+import { InfoRow, SectionWrapper } from "../addeditgynac/visit-info-sidebar-components";
+import { LongText } from "@/ui/components/long-text/long-text";
+import { formatDate, formatTime } from "@/core/utils/date-fmt";
+import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
+import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
+import type { AppointmentDetailsStore } from "./store";
+
+interface AppointmentDetailsViewProps {
+    store: AppointmentDetailsStore;
+}
+
+export function AppointmentDetailsView({ store }: AppointmentDetailsViewProps) {
+    return (
+        <Observer>
+            {() => {
+                if (store.appointmentState.isLoading) {
+                    return <div className="p-4 text-xs text-gray-400 italic">Loading details...</div>;
+                }
+                if (store.appointmentState.isError) {
+                    return (
+                        <div className="p-3 bg-red-50 rounded flex items-start gap-2 text-[10px] text-red-600">
+                            <AlertCircle className="h-3 w-3 mt-0.5 shrink-0" />
+                            <span>Failed to load appointment details.</span>
+                        </div>
+                    );
+                }
+                if (!store.appointmentState.isLoaded || !store.appointmentState.value) {
+                    return <div className="p-4 text-xs text-gray-400 italic">No appointment details available.</div>;
+                }
+
+                const appt = store.appointmentState.value;
+
+                return (
+                    <SectionWrapper>
+                        <InfoRow label="Date" value={appt.aptDate ? formatDate(new Date(appt.aptDate)) : "-"} />
+                        <InfoRow label="Time" value={appt.startTime ? formatTime(new Date(appt.startTime)) : "-"} />
+                        <InfoRow label="Type" value={appt.consultationType} />
+
+                        <div className="flex justify-between gap-4 py-0.5">
+                            <span className="text-gray-500 shrink-0 text-sm">Payment:</span>
+                            <AppointmentPaymentStatusBadge
+                                status={ApptPaymentStatus.fromValue(appt.paymentStatus || "")}
+                                variant="outline"
+                            />
+                        </div>
+
+                        <div className="mt-2 space-y-1">
+                            <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">Reason</span>
+                            <div className="text-xs text-gray-700 bg-white/50 p-2 rounded border border-gray-100 italic">
+                                <LongText text={appt.reason || "-"} maxChars={80} />
+                            </div>
+                        </div>
+                    </SectionWrapper>
+                );
+            }}
+        </Observer>
+    );
+}
+
+export default AppointmentDetailsView;

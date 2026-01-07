@@ -6,8 +6,12 @@ import {
     Activity,
     ShieldCheck,
     ClipboardList,
+    Clock,
+    User,
+    AlertCircle
 } from "lucide-react";
 import { Accordion } from "@/ui/components/accordion/accordion";
+import { LongText } from "@/ui/components/long-text/long-text";
 import type { GynacAddStore } from "./store";
 import { CustomSidebar, CustomSidebarCollapsedIcons } from "@/features/shared/components/admin-containers/custom-sidebar";
 import {
@@ -20,12 +24,14 @@ import {
     SectionList,
     ExpandAllButton
 } from "./visit-info-sidebar-components";
+import { AppointmentDetailsView } from "../apptdetails/page";
 
 // --- Configuration ---
 
-const SECTION_KEYS = ["visit-info", "complaint", "screening", "menstrual", "other"];
+const SECTION_KEYS = ["appt-status", "visit-info", "complaint", "screening", "menstrual", "other"];
 
 const COLLAPSED_ICONS = [
+    { icon: <Clock className="h-5 w-5 text-indigo-500" />, title: "Appointment Status" },
     { icon: <Calendar className="h-5 w-5 text-blue-500" />, title: "Visit Details" },
     { icon: <FileText className="h-5 w-5 text-orange-500" />, title: "Present Complaint" },
     { icon: <ShieldCheck className="h-5 w-5 text-purple-500" />, title: "Cervical Cancer Screening" },
@@ -61,6 +67,16 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 onValueChange={setOpenItems}
                 className="w-full"
             >
+                {/* Appointment Status */}
+                <SidebarSection
+                    value="appt-status"
+                    title="Appointment Status"
+                    icon={<Clock className="h-4 w-4" />}
+                    colorClass="text-indigo-500"
+                    bgClass="bg-indigo-100/50"
+                >
+                    <AppointmentDetailsView store={store.appointmentDetailsStore} />
+                </SidebarSection>
                 {/* Visit Details */}
                 <SidebarSection
                     value="visit-info"

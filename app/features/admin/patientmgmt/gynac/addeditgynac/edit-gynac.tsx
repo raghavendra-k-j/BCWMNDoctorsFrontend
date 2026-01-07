@@ -57,7 +57,10 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
     } else {
       store.resetForm();
     }
-  }, [editData, store]);
+    if (patientId) {
+      store.loadAppointmentDetails(patientId);
+    }
+  }, [editData, store, patientId]);
 
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
