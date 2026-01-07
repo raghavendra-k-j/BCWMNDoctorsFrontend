@@ -335,7 +335,7 @@ export class GynacAddStore {
   initFormSchema() {
     // Visit Details
     this.visitType = this.form.field<string>("visitType", "");
-    this.visitNumber = this.form.field<string>("visitNumber", "1");
+    this.visitNumber = this.form.field<string>("visitNumber", "");
     this.visitDate = this.form.field<Date | null>("visitDate", new Date());
     this.visitTime = this.form.field<string>("visitTime", dayjs().format("HH:mm"));
     this.seenBy = this.form.field<string>("seenBy", "", { validator: validateSeenBy });
@@ -464,6 +464,7 @@ export class GynacAddStore {
   loadEditData(data: VisitItem) {
     runInAction(() => {
       this.editData = data;
+      this.visitNumber.value = data.id.toString();
 
       this.visitDate.value = data.visit_date
         ? new Date(data.visit_date)
