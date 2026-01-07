@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from "@/ui/components/button";
-
-import { ScrollArea } from "@/ui/components/scroll-area/scroll-area";
 import { AdminScrollableContainer } from "./admin-scrollable-container";
+import { TooltipView } from "@/ui/components/tooltip/tooltip";
 
 interface CustomSidebarProps {
     title: string;
@@ -46,21 +45,27 @@ export function CustomSidebar({
                             {action && <div className="mr-2 flex-shrink-0">{action}</div>}
                         </>
                     )}
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setIsCollapsed(!isCollapsed)}
-                        className={`p-1 h-auto hover:bg-gray-100 transition-all ${isCollapsed ? "mx-auto" : "ml-auto"
-                            }`}
-                        aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                    >
-                        {isCollapsed ? (
-                            <PanelLeftOpen className="h-4 w-4 text-gray-600" />
-                        ) : (
-                            <PanelLeftClose className="h-4 w-4 text-gray-600" />
-                        )}
-                    </Button>
+                    <TooltipView
+                        content={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        contentProps={{ side: "right" }}
+                        trigger={
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setIsCollapsed(!isCollapsed)}
+                                className={`p-1 h-auto hover:bg-gray-100 transition-all ${isCollapsed ? "mx-auto" : "ml-auto"
+                                    }`}
+                                aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                            >
+                                {isCollapsed ? (
+                                    <PanelLeftOpen className="h-4 w-4 text-gray-600" />
+                                ) : (
+                                    <PanelLeftClose className="h-4 w-4 text-gray-600" />
+                                )}
+                            </Button>
+                        }
+                    />
                 </div>
 
                 {/* Sidebar Content - Scrollable */}
@@ -88,17 +93,22 @@ export function CustomSidebarCollapsedIcons({ icons }: CustomSidebarCollapsedIco
     return (
         <div className="flex-1 flex flex-col items-center py-4 gap-4">
             {icons.map((item, index) => (
-                <Button
+                <TooltipView
                     key={index}
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="p-2 h-auto hover:bg-gray-100"
-                    title={item.title}
-                    onClick={item.onClick}
-                >
-                    {item.icon}
-                </Button>
+                    content={item.title}
+                    contentProps={{ side: "right" }}
+                    trigger={
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="p-2 h-auto hover:bg-gray-100"
+                            onClick={item.onClick}
+                        >
+                            {item.icon}
+                        </Button>
+                    }
+                />
             ))}
         </div>
     );

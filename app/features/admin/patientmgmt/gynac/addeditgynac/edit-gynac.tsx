@@ -6,7 +6,7 @@ import { AdminFixedMain } from "@/features/shared/components/admin-containers/ad
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 
-import { AncAddStore } from "./store";
+import { GynacAddStore } from "./store";
 import { AncAddContext, usegyaneStore } from "./context";
 import type { VisitItem } from "../store";
 import { useSessionStore } from "@/features/session/context";
@@ -32,11 +32,11 @@ interface AncEditPageProps {
 }
 
 export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
-  const storeRef = useRef<AncAddStore | null>(null);
+  const storeRef = useRef<GynacAddStore | null>(null);
   const sessionStore = useSessionStore();
 
   if (!storeRef.current) {
-    storeRef.current = new AncAddStore(sessionStore);
+    storeRef.current = new GynacAddStore(sessionStore);
   }
 
   return (

@@ -47,7 +47,7 @@ import type { SessionStore } from "@/features/session/store";
 import { PrescriptionStore } from "../presciption/prescription-store";
 import type { PrescriptionData } from "../presciption/prescription-store";
 
-export class AncAddStore {
+export class GynacAddStore {
   form = new FieldsController();
   sessionStore: SessionStore;
   
