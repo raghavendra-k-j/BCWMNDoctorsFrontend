@@ -12,6 +12,7 @@ import { SlotSelectContext, useSlotSelectStore } from "./slot-select-store";
 import { DoctorSlotList } from "../../admin/apptmgmt/components/doctor-slot-list";
 import { PanelCard } from "@/features/shared/components/card/panel-card";
 import { CreateApptFooter } from "../../admin/apptmgmt/components/create-appt-components";
+import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 
 export function SlotSelectView() {
     const { t } = useTranslation([apptMgmtNamespace]);
@@ -58,7 +59,7 @@ function SlotListMain({ className }: { className?: string }) {
             <div className="px-6 py-2 border-b border-default">
                 <div className="flex flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <h2 className="text-lg font-semibold">{t('slotSelection.title')}</h2>
+                        <h2 className="text-lg font-semibold hidden sm:block">{t('slotSelection.title')}</h2>
                         <div className="flex items-center gap-2">
                             <Observer>
                                 {() => (
@@ -108,7 +109,21 @@ function SlotListMain({ className }: { className?: string }) {
                 pageSize={() => store.pageSize}
                 onPageSizeChange={(pageSize) => store.changePageSize(pageSize)}
                 onRetry={() => store.loadDoctors()}
+                hideFooterOnMobile={true}
             />
+            <div className="block sm:hidden">
+                <Observer>
+                    {() => (
+                        <DataTableFooterMobile
+                            currentPage={store.currentPage + 1}
+                            pageSize={store.pageSize}
+                            totalItems={store.doctorSlotsListState.isLoaded ? store.slotsQueryRes.totalElements : 0}
+                            onPageChange={(page) => store.changePage(page - 1)}
+                            onPageSizeChange={(size) => store.changePageSize(size)}
+                        />
+                    )}
+                </Observer>
+            </div>
         </PanelCard>
     );
 }

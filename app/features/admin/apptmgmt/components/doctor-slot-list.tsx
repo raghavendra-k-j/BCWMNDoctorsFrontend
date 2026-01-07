@@ -40,6 +40,7 @@ export interface DoctorSlotListProps {
     onPageSizeChange?: (size: number) => void;
 
     onRetry: () => void;
+    hideFooterOnMobile?: boolean;
 }
 //#endregion
 
@@ -118,6 +119,7 @@ export function DoctorSlotList(props: DoctorSlotListProps) {
                             pageSize={props.pageSize()}
                             onPageSizeChange={props.onPageSizeChange}
                             showButtonLabels={false}
+                            containerClassName={props.hideFooterOnMobile ? "hidden sm:grid" : undefined}
                         />
                     );
                 }}

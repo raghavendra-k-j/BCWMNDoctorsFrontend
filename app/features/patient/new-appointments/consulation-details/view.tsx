@@ -86,7 +86,7 @@ function MainForm() {
           options={store.consultationModes}
           optionValue={(o) => o}
           optionLabel={(o) =>
-            o === "ONLINE"
+            o === "Online"
               ? t("consultationMode.online")
               : t("consultationMode.offline")
           }
