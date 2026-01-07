@@ -399,7 +399,7 @@ export function HOPiFormContent() {
 
       <FormCardSection>
         <FormSectionHeader>
-          <FormSectionTitle>Menstrual Pattern</FormSectionTitle>
+          <FormSectionTitle>Menstrual Details</FormSectionTitle>
         </FormSectionHeader>
         <FormSectionContent className="p-6">
           <div className="grid grid-cols-12 gap-6">
