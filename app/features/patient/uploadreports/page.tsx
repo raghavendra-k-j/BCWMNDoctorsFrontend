@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { observer } from "mobx-react-lite";
+import { observer, Observer } from "mobx-react-lite";
 import { useParams } from "react-router-dom";
 
 import { UploadFileStore } from "./store";
@@ -11,15 +11,19 @@ import {
   AdminPageCrumbSeparator,
 } from "@/features/shared/components/patient-containers/patient-page-title";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 
 import { Button } from "@/ui/components/button/button";
-import { Card } from "@/ui/components/card";
+import { Card } from "@/ui/components/card-new/card-new";
 import { Plus, FileText, Loader2, Edit, Trash2 } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 
-import { formatDate } from "@/core/utils/date-fmt";
+import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { UploadFileModal } from "./uploadfilemodal";
 import { fetchPatientReportsByAppointment } from "@/domain/patients/reports_upload/services/services";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
@@ -72,14 +76,14 @@ function MobileReportCard({
   onOpenFile: () => void;
 }) {
   const fileName =
-    row.fileName || (row.files?.length > 0 ? row.files[0].name : null);
+    row.reportOriginalName || row.fileName || (row.files?.length > 0 ? row.files[0].name : null);
 
   return (
     <div className="bg-white rounded-xl border shadow-sm p-4 space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="font-semibold text-base">
-          #{index + 1} 
+          #{index + 1}
         </div>
 
         <ActionCell
@@ -216,25 +220,149 @@ const UploadFilePageInner: React.FC = observer(() => {
     }
   };
 
+  const columns = React.useMemo<ColumnDef<typeof store.rows[0]>[]>(
+    () => [
+      {
+        id: "reportType",
+        headerRenderFn: () => "Report Type",
+        cellRenderFn: (r) => <TwoColCell primaryText={r.reportTypeLabel} />,
+        width: { kind: "flex", weight: 1, min: 150 },
+      },
+      {
+        id: "reportName",
+        headerRenderFn: () => "Report",
+        cellRenderFn: (r) =>
+          r.id ? (
+            <button
+              onClick={() => openReport(r.id)}
+              className="flex items-center gap-1 text-blue-600 hover:underline"
+            >
+              <FileText className="h-3 w-3" />
+              {r.reportOriginalName || r.fileName || "Report"}
+            </button>
+          ) : (
+            <span className="text-gray-500">Not uploaded</span>
+          ),
+        width: { kind: "flex", weight: 1, min: 180 },
+      },
+      {
+        id: "dateOfTest",
+        headerRenderFn: () => "Test Date",
+        cellRenderFn: (r) => (r.dateOfTest ? formatDate(r.dateOfTest) : "-"),
+        width: { kind: "flex", weight: 1, min: 120 },
+      },
+      {
+        id: "facility",
+        headerRenderFn: () => "Facility",
+        cellRenderFn: (r) => r.facilityName || "-",
+        width: { kind: "flex", weight: 1, min: 160 },
+      },
+      {
+        id: "actions",
+        headerRenderFn: () => "Actions",
+        cellRenderFn: (r) => (
+          <ActionCell
+            actions={[
+              { label: "Edit", icon: Edit, onClick: () => handleEditReport(r) },
+              { label: "Delete", icon: Trash2, variant: "destructive", onClick: () => handleDeleteReport(r.id) },
+            ]}
+          />
+        ),
+        width: { kind: "flex", weight: 0, min: 120 },
+      },
+    ],
+    [openReport, handleEditReport, handleDeleteReport]
+  );
+
   return (
     <div className="flex flex-col w-full h-full bg-gray-50">
-      {/* Breadcrumb */}
-      <div className="bg-surface border-b border-default">
+      {/* Breadcrumb / Header */}
+      <div className="bg-surface border-b border-default flex flex-col">
+        {/* Desktop view */}
         <div className="hidden sm:flex items-center px-6 py-3 gap-2">
           <AdminPageCrumb
             title="Appointments"
             variant="inactive"
             to={PatientAppointmentsRoute}
           />
+
           <AdminPageCrumbSeparator />
-          <AdminPageCrumb title="Upload Report" variant="active" />
+
+          <AdminPageCrumb
+            title="Upload Report"
+            variant="active"
+          />
+
+          {/* Show Appointment Info */}
+          {store.appointment && (
+            <>
+              <AdminPageCrumbSeparator />
+
+              <div className="flex items-center gap-3">
+                <PageTitleItem
+                  label="Doctor Name"
+                  value={`${store.appointment.doctorFirstName} ${store.appointment.doctorLastName || ""}`}
+                />
+
+                <span className="text-secondary">|</span>
+
+                <PageTitleItem
+                  label="Appt Date"
+                  value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(store.appointment.slotStartsAt)})`}
+                />
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Mobile view */}
+        <div className="sm:hidden">
+          <div className="flex items-center px-4 py-3 gap-2 flex-wrap">
+            <AdminPageCrumb
+              title="Appointments"
+              variant="inactive"
+              to="/patient/appointments"
+            />
+
+            <AdminPageCrumbSeparator />
+
+            <AdminPageCrumb
+              title="Upload Report"
+              variant="active"
+            />
+          </div>
+
+          {/* Appointment Details */}
+          {store.appointment && (
+            <div className="px-4 pb-3 pt-0">
+              <div className="flex flex-col gap-2 pt-2 border-t border-default">
+                <PageTitleItem
+                  className="text-sm"
+                  label="Doctor"
+                  value={`${store.appointment.doctorFirstName} ${store.appointment.doctorLastName || ""}`}
+                  labelClassName="text-xs"
+                  valueClassName="text-xs font-medium"
+                />
+
+                <div className="flex items-center gap-4">
+                  <PageTitleItem
+                    className="text-sm"
+                    label="Appt Date"
+                    value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(store.appointment.slotStartsAt)})`}
+                    labelClassName="text-xs"
+                    valueClassName="text-xs font-medium"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto p-3 md:p-6">
-        <Card className="p-3 md:p-4">
-          <div className="flex justify-between mb-4">
+      <div className="flex-1 overflow-auto p-3 ">
+        <Card className=" md:p-4">
+          <div className="flex justify-between">
             <h3 className="text-lg font-semibold">Uploaded Reports</h3>
             <Button onClick={handleOpenModal}>
               <Plus className="h-4 w-4 mr-2" />
@@ -259,50 +387,33 @@ const UploadFilePageInner: React.FC = observer(() => {
                 <Plus className="h-4 w-4" /> Add Your First Report
               </Button>
             </div>
-          ) :(
+          ) : (
             <>
               {/* ================= DESKTOP TABLE ================= */}
-              <div className="hidden sm:block">
-                <table className="w-full border border-gray-200">
-                  <tbody className="divide-y divide-gray-200">
-                    {store.rows.map((row, i) => (
-                      <tr key={row.id}>
-                        <td className="p-2">{i + 1}</td>
-                        <td className="p-2">{row.reportTypeLabel}</td>
-                        <td className="p-2">
-                          {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
-                        </td>
-                        <td className="p-2">{row.facilityName || "-"}</td>
-                        <td className="p-2">
-                          <button
-                            onClick={() => openReport(row.id)}
-                            className="flex items-center gap-2 text-blue-600 hover:underline"
-                          >
-                            <FileText className="h-4 w-4" />
-                            {row.reportOriginalName}
-                          </button>
-                        </td>
-                        <td className="p-2">
-                          <ActionCell
-                            actions={[
-                              {
-                                label: "Edit",
-                                icon: Edit,
-                                onClick: () => handleEditReport(row),
-                              },
-                              {
-                                label: "Delete",
-                                icon: Trash2,
-                                variant: "destructive",
-                                onClick: () => handleDeleteReport(row.id),
-                              },
-                            ]}
+              <div className="hidden sm:flex flex-col min-h-0 flex-1">
+                <Observer>
+                  {() => (
+                    <AdminDataTableContainer wrapperClassName="p-0" cardClassName="bg-transparent shadow-none border-none">
+                      <DataTable
+                        columns={columns}
+                        isInit={() => false}
+                        isLoading={() => store.isLoading}
+                        isError={() => !!store.globalError}
+                        isLoaded={() => !store.isLoading && !store.globalError}
+                        getError={() => new Error(store.globalError || "Failed to load")}
+                        getData={() => store.rows}
+                        errorRenderFn={() => (
+                          <DataTableError
+                            message={store.globalError || "Error"}
+                            retryOptions={{ onRetry: () => handleReportSaved() }}
                           />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        )}
+                        loadingRenderFn={() => <div className="p-4">Loading...</div>}
+                        emptyRenderFn={() => <DataTableEmpty description={"No reports uploaded"} />}
+                      />
+                    </AdminDataTableContainer>
+                  )}
+                </Observer>
               </div>
 
               {/* ================= MOBILE VIEW ================= */}
@@ -353,7 +464,7 @@ const UploadFilePage: React.FC = () => {
 
   useEffect(() => {
     if (!id) return;
-    getApptDetails(id).catch(() => {});
+    getApptDetails(id).catch(() => { });
   }, [id]);
 
   return (
