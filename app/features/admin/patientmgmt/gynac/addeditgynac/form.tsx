@@ -25,112 +25,21 @@ import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { decimalNumberFormatter } from "@/ui/input-formatters/base-formatters";
-import { Input } from "@/ui/components/input";
+import {
+  YesNo,
+  ConsultationMode,
+  Contraception,
+  MenstrualStatus,
+  MenstrualPattern,
+  MenstrualFlow,
+  MicturitionStatus,
+  BowelsStatus,
+  RecentWeightChange,
+  CervicalScreeningType,
+  CervicalScreeningResult,
+  PainDuration
+} from "@/domain/common/models/gyanerecord";
 
-
-// Dropdown options - as objects for label lookup
-const yesNoOptionsMap = [
-  { value: "yes", label: "Yes" },
-  { value: "no", label: "No" }
-];
-
-const consultationModeOptionsMap = [
-  { value: "In-person", label: "In-person" },
-  { value: "Online", label: "Online" }
-];
-
-const contraceptionOptionsMap = [
-  { value: "none", label: "None" },
-  { value: "pill", label: "Oral Contraceptive Pill" },
-  { value: "iud", label: "IUD" },
-  { value: "implant", label: "Implant" },
-  { value: "injection", label: "Injection" },
-  { value: "other", label: "Other" }
-];
-
-const menstrualStatusOptionsMap = [
-  { value: "Pre-Menarche", label: "Pre-Menarche" },
-  { value: "Reproductive", label: "Reproductive" },
-  { value: "post Menarche", label: "post Menarche" }
-];
-
-const menstrualPatternOptionsMap = [
-  { value: "regular", label: "Regular" },
-  { value: "irregular", label: "Irregular" }
-];
-
-const flowOptionsMap = [
-  { value: "light", label: "Light" },
-  { value: "moderate", label: "Moderate" },
-  { value: "heavy", label: "Heavy" }
-];
-
-const painOptionsMap = [
-  { value: "none", label: "None" },
-  { value: "mild", label: "Mild" },
-  { value: "moderate", label: "Moderate" },
-  { value: "severe", label: "Severe" }
-];
-
-const micturitionOptionsMap = [
-  { value: "normal", label: "Normal" },
-  { value: "frequency", label: "Frequency" },
-  { value: "urgency", label: "Urgency" },
-  { value: "dysuria", label: "Dysuria" },
-  { value: "incontinence", label: "Incontinence" }
-];
-
-const bowelsOptionsMap = [
-  { value: "normal", label: "Normal" },
-  { value: "constipation", label: "Constipation" },
-  { value: "diarrhea", label: "Diarrhea" },
-  { value: "irregular", label: "Irregular" }
-];
-
-const recentWeightChangeOptionsMap = [
-  { value: "No change", label: "No change" },
-  { value: "Increased", label: "Increased" },
-  { value: "Decreased", label: "Decreased" }
-];
-
-
-
-const cervicalScreeningTypeOptionsMap = [
-  { value: "Pap smear", label: "Pap smear" },
-  { value: "HPV", label: "HPV" }
-];
-
-const cervicalScreeningResultOptionsMap = [
-  { value: "Normal", label: "Normal" },
-  { value: "Abnormal", label: "Abnormal" }
-];
-
-const painDurationOptions = [
-  "Day 1",
-  "Day 2",
-  "Day 3",
-  "Day 4",
-  "Day 5"
-];
-
-// Helper function to get label from value
-const getLabel = (value: string, optionsMap: Array<{ value: string; label: string }>) => {
-  return optionsMap.find(opt => opt.value === value)?.label || value;
-};
-
-// Extract values for SelectFormField options
-const yesNoOptions = yesNoOptionsMap.map(opt => opt.value);
-const contraceptionOptions = contraceptionOptionsMap.map(opt => opt.value);
-const menstrualPatternOptions = menstrualPatternOptionsMap.map(opt => opt.value);
-const flowOptions = flowOptionsMap.map(opt => opt.value);
-const painOptions = painOptionsMap.map(opt => opt.value);
-const micturitionOptions = micturitionOptionsMap.map(opt => opt.value);
-const bowelsOptions = bowelsOptionsMap.map(opt => opt.value);
-const consultationModeOptions = consultationModeOptionsMap.map(opt => opt.value);
-const recentWeightChangeOptions = recentWeightChangeOptionsMap.map(opt => opt.value);
-const menstrualStatusOptions = menstrualStatusOptionsMap.map(opt => opt.value);
-const cervicalScreeningTypeOptions = cervicalScreeningTypeOptionsMap.map(opt => opt.value);
-const cervicalScreeningResultOptions = cervicalScreeningResultOptionsMap.map(opt => opt.value);
 
 // Voice-to-Form: Generate prompt with form schema for AI transcription
 export function generateFormFillingPrompt(): string {
@@ -152,7 +61,7 @@ Available form fields and their valid values:
 **Obstetric History:**
 - lmp: date string in YYYY-MM-DD format (Last Menstrual Period)
 - para: string (e.g., "2", "G2P1")
-- contraception: one of [${contraceptionOptionsMap.map(o => `"${o.value}"`).join(', ')}]
+- contraception: one of [${Contraception.values.map(o => `"${o.value}"`).join(', ')}]
 
 **Cervical Screening:**
 - cervicalScreeningDone: one of ["yes", "no"]
@@ -161,9 +70,9 @@ Available form fields and their valid values:
 - cervicalScreeningResult: one of ["Normal", "Abnormal"]
 
 **Menstrual Pattern:**
-- menstrualPattern: one of [${menstrualPatternOptionsMap.map(o => `"${o.value}"`).join(', ')}]
+- menstrualPattern: one of [${MenstrualPattern.values.map(o => `"${o.value}"`).join(', ')}]
 - menarcheAge: string (age number)
-- flow: one of [${flowOptionsMap.map(o => `"${o.value}"`).join(', ')}]
+- flow: one of [${MenstrualFlow.values.map(o => `"${o.value}"`).join(', ')}]
 - cycleLength: string (days number)
 - bleedingDuration: string (days number)
 - painWithPeriods: one of ["yes", "no"]
@@ -171,9 +80,9 @@ Available form fields and their valid values:
 - interMenstrualBleeding: one of ["yes", "no"]
 
 **Other Symptoms:**
-- micturition: one of [${micturitionOptionsMap.map(o => `"${o.value}"`).join(', ')}]
+- micturition: one of [${MicturitionStatus.values.map(o => `"${o.value}"`).join(', ')}]
 - micturitionComments: string
-- bowels: one of [${bowelsOptionsMap.map(o => `"${o.value}"`).join(', ')}]
+- bowels: one of [${BowelsStatus.values.map(o => `"${o.value}"`).join(', ')}]
 - bowelsComments: string
 
 Example response:
@@ -302,9 +211,9 @@ export function HOPiFormContent() {
               required
               className="flex-1 min-w-[200px]"
               field={store.consultationMode}
-              options={consultationModeOptions}
-              optionValue={(value) => value}
-              optionLabel={(value) => getLabel(value, consultationModeOptionsMap)}
+              options={ConsultationMode.getValues()}
+              optionValue={(value: string) => value}
+              optionLabel={(value: string) => ConsultationMode.getLabel(value)}
             />
 
             <TextFormField
@@ -352,9 +261,9 @@ export function HOPiFormContent() {
                   className="col-span-12 md:col-span-6 xl:col-span-3"
                   label="SCREENING DONE"
                   field={store.cervicalScreeningDone}
-                  options={yesNoOptions}
-                  optionValue={(value) => value}
-                  optionLabel={(value) => getLabel(value, yesNoOptionsMap)}
+                  options={YesNo.getValues()}
+                  optionValue={(value: string) => value}
+                  optionLabel={(value: string) => YesNo.getLabel(value)}
                   placeholder="Select..."
                 />
 
@@ -364,9 +273,9 @@ export function HOPiFormContent() {
                     className="col-span-12 md:col-span-6 xl:col-span-3"
                     label="TYPE"
                     field={store.cervicalScreeningType}
-                    options={cervicalScreeningTypeOptions}
-                    optionValue={(value) => value}
-                    optionLabel={(value) => getLabel(value, cervicalScreeningTypeOptionsMap)}
+                    options={CervicalScreeningType.getValues()}
+                    optionValue={(value: string) => value}
+                    optionLabel={(value: string) => CervicalScreeningType.getLabel(value)}
                     placeholder="Select type..."
                   />
                 )}
@@ -384,9 +293,9 @@ export function HOPiFormContent() {
                       className="col-span-12 md:col-span-6 xl:col-span-3"
                       label="RESULT"
                       field={store.cervicalScreeningResult}
-                      options={cervicalScreeningResultOptions}
-                      optionValue={(value) => value}
-                      optionLabel={(value) => getLabel(value, cervicalScreeningResultOptionsMap)}
+                      options={CervicalScreeningResult.getValues()}
+                      optionValue={(value: string) => value}
+                      optionLabel={(value: string) => CervicalScreeningResult.getLabel(value)}
                       placeholder="Select result..."
                     />
                   </>
@@ -409,9 +318,9 @@ export function HOPiFormContent() {
               className="col-span-12 md:col-span-6 xl:col-span-4"
               label="MENSTRUAL STATUS"
               field={store.menstrualStatus}
-              options={menstrualStatusOptions}
-              optionValue={(v) => v}
-              optionLabel={(v) => getLabel(v, menstrualStatusOptionsMap)}
+              options={MenstrualStatus.getValues()}
+              optionValue={(value: string) => value}
+              optionLabel={(value: string) => MenstrualStatus.getLabel(value)}
               placeholder="Select..."
             />
 
@@ -452,9 +361,9 @@ export function HOPiFormContent() {
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="CONTRACEPTION"
                     field={store.contraception}
-                    options={contraceptionOptions}
-                    optionValue={(value) => value}
-                    optionLabel={(value) => getLabel(value, contraceptionOptionsMap)}
+                    options={Contraception.getValues()}
+                    optionValue={(value: string) => value}
+                    optionLabel={(value: string) => Contraception.getLabel(value)}
                     placeholder="Select..."
                   />
                 </>
@@ -467,9 +376,9 @@ export function HOPiFormContent() {
               className="col-span-12 md:col-span-6 xl:col-span-4"
               label="MENSTRUAL PATTERN"
               field={store.menstrualPattern}
-              options={menstrualPatternOptions}
-              optionValue={(value) => value}
-              optionLabel={(value) => getLabel(value, menstrualPatternOptionsMap)}
+              options={MenstrualPattern.getValues()}
+              optionValue={(value: string) => value}
+              optionLabel={(value: string) => MenstrualPattern.getLabel(value)}
               placeholder="Select pattern..."
             />
             <TextFormField
@@ -485,9 +394,9 @@ export function HOPiFormContent() {
               className="col-span-12 md:col-span-6 xl:col-span-4"
               label="FLOW"
               field={store.flow}
-              options={flowOptions}
-              optionValue={(value) => value}
-              optionLabel={(value) => getLabel(value, flowOptionsMap)}
+              options={MenstrualFlow.getValues()}
+              optionValue={(value: string) => value}
+              optionLabel={(value: string) => MenstrualFlow.getLabel(value)}
               placeholder="Select..."
             />
             <TextFormField
@@ -511,9 +420,9 @@ export function HOPiFormContent() {
               className="col-span-12 md:col-span-6 xl:col-span-4"
               label="PAIN WITH PERIODS"
               field={store.painWithPeriods}
-              options={yesNoOptions}
-              optionValue={(value) => value}
-              optionLabel={(value) => getLabel(value, yesNoOptionsMap)}
+              options={YesNo.getValues()}
+              optionValue={(value: string) => value}
+              optionLabel={(value: string) => YesNo.getLabel(value)}
               placeholder="Select..."
             />
             <Observer>
@@ -528,7 +437,7 @@ export function HOPiFormContent() {
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="DURATION OF PAIN"
                     field={store.durationOfPain}
-                    options={painDurationOptions}
+                    options={PainDuration.getValues()}
                     placeholder="Select day..."
                   />
                 )
@@ -575,9 +484,9 @@ export function HOPiFormContent() {
               className="col-span-12 md:col-span-6 xl:col-span-4"
               label="MICTURITION"
               field={store.micturition}
-              options={micturitionOptions}
-              optionValue={(value) => value}
-              optionLabel={(value) => getLabel(value, micturitionOptionsMap)}
+              options={MicturitionStatus.getValues()}
+              optionValue={(value: string) => value}
+              optionLabel={(value: string) => MicturitionStatus.getLabel(value)}
               placeholder="Select..."
             />
             <SelectFormField
@@ -585,9 +494,9 @@ export function HOPiFormContent() {
               className="col-span-12 md:col-span-6 xl:col-span-4"
               label="BOWELS"
               field={store.bowels}
-              options={bowelsOptions}
-              optionValue={(value) => value}
-              optionLabel={(value) => getLabel(value, bowelsOptionsMap)}
+              options={BowelsStatus.getValues()}
+              optionValue={(value: string) => value}
+              optionLabel={(value: string) => BowelsStatus.getLabel(value)}
               placeholder="Select..."
             />
             <SelectFormField
@@ -595,9 +504,9 @@ export function HOPiFormContent() {
               label="RECENT WEIGHT CHANGE"
               field={store.recentWeightChange}
               className="col-span-12 md:col-span-6 xl:col-span-4"
-              options={recentWeightChangeOptions}
-              optionValue={(v) => v}
-              optionLabel={(v) => v}
+              options={RecentWeightChange.getValues()}
+              optionValue={(value: string) => value}
+              optionLabel={(value: string) => RecentWeightChange.getLabel(value)}
               placeholder="Select..."
             />
             <TextareaFormField

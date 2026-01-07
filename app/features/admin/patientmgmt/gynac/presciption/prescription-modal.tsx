@@ -18,15 +18,8 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import type { PrescriptionStore } from "./prescription-store";
 import { alphanumericFormatter, frequencyFormatter } from "@/ui/input-formatters";
+import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 
-// Medicine Timing Options
-const MEDICINE_TIMING_OPTIONS = [
-    { value: "before_meal", label: "Before Meal" },
-    { value: "after_meal", label: "After Meal" },
-    { value: "with_meal", label: "With Meal" },
-    { value: "empty_stomach", label: "Empty Stomach" },
-    { value: "anytime", label: "Anytime" }
-];
 
 interface AddPrescriptionModalProps {
     store: PrescriptionStore;
@@ -139,11 +132,9 @@ export function AddPrescriptionModal({
                                                 label="Medicine Timing"
                                                 placeholder="Select timing"
                                                 field={store.prescriptionModalFields.medIntakeTiming as any}
-                                                options={MEDICINE_TIMING_OPTIONS.map(opt => opt.value)}
-                                                optionValue={(value) => value}
-                                                optionLabel={(value) =>
-                                                    MEDICINE_TIMING_OPTIONS.find(opt => opt.value === value)?.label || value
-                                                }
+                                                options={MedicineTiming.getValues()}
+                                                optionValue={(value: string) => value}
+                                                optionLabel={(value: string) => MedicineTiming.getLabel(value)}
                                                 disabled={store.prescriptionModalSaveState.isLoading}
                                             />
                                         </div>
