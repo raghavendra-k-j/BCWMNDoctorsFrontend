@@ -1,0 +1,57 @@
+{
+  "tabs": {
+    "add": "ADD",
+    "list": "LIST"
+  },
+  "table": {
+    "header": "Personal History",
+    "save": "Save",
+    "saving": "Saving..."
+  },
+  "columns": {
+    "habit": "HABIT / FACTOR",
+    "status": "STATUS",
+    "duration": "DURATION",
+    "notes": "NOTES"
+  },
+  "placeholders": {
+    "duration": "e.g. 5 years",
+    "notes": "Notes...",
+    "addHabit": "Search and add habit..."
+  },
+  "buttons": {
+    "add": "Add",
+    "close": "Close",
+    "view": "View"
+  },
+  "list": {
+    "timeline": "PERSONAL HISTORY TIMELINE",
+    "record": "record",
+    "records": "records",
+    "date": "Date",
+    "habits": "Personal History Habits",
+    "actions": "Actions",
+    "noRecords": "No personal history records to display",
+    "addRecordsPrompt": "Add records using the ADD tab",
+    "noHabits": "No habits recorded",
+    "clearAll": "Clear All Data",
+    "confirmDelete": {
+      "title": "Delete All Records?",
+      "message": "This will permanently delete all personal history records. This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete All"
+    }
+  },
+  "modal": {
+    "title": "Personal History Record",
+    "noActiveHabits": "No active habits recorded"
+  },
+  "toast": {
+    "success": "Personal History Saved!"
+  },
+  "errors": {
+    "duplicate": "is already in the list",
+    "loadFailed": "Failed to load personal history",
+    "saveFailed": "Failed to save personal history"
+  }
+}

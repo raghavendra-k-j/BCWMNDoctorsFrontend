@@ -3,10 +3,11 @@ import diseasesData from "./diseases.json";
 
 export interface DiseaseEntry {
     disease: string;
-    status: "Yes" | "No" | null;
+    type: "options" | "yesno";
+    selectedOption: string;
     since: string;
     notes: string;
-    isRisk: "Yes" | "No" | null;
+    isRisk: "Yes" | "No";
     planOfManagement: string;
 }
 
@@ -18,10 +19,9 @@ export interface SavedPastHistory {
 }
 
 export class PastHistoryStore {
-    hasPastHistory: boolean | null = null;
+    hasPastHistory: boolean | null = null;  // ✅ ADD THIS
     diseases: DiseaseEntry[] = [];
     activeTab: "ADD" | "LIST" = "ADD";
-    visitMode: "first" | "subsequent" = "first";
     savedRecords: SavedPastHistory[] = [];
     isSaving: boolean = false;
     newDiseaseName: string = "";
@@ -29,26 +29,25 @@ export class PastHistoryStore {
 
     constructor() {
         makeObservable(this, {
-            hasPastHistory: observable,
+            hasPastHistory: observable,  // ✅ ADD THIS
             diseases: observable,
             activeTab: observable,
-            visitMode: observable,
             savedRecords: observable,
             isSaving: observable,
             newDiseaseName: observable,
             duplicateError: observable,
-            setHasPastHistory: action,
-            updateDiseaseStatus: action,
+            setHasPastHistory: action,  // ✅ ADD THIS
+            updateDiseaseOption: action,
             updateDiseaseSince: action,
             updateDiseaseNotes: action,
             updateDiseaseIsRisk: action,
             updateDiseasePlanOfManagement: action,
             setActiveTab: action,
-            setVisitMode: action,
             savePastHistory: action,
             loadSavedRecords: action,
             setNewDiseaseName: action,
             addCustomDisease: action,
+             clearAllRecords: action,
         });
         this.initializeDiseases();
     }
@@ -56,26 +55,28 @@ export class PastHistoryStore {
     initializeDiseases() {
         const diseaseList = diseasesData.diseases;
         
-        this.diseases = diseaseList.map(disease => ({
-            disease,
-            status: null,
+        this.diseases = diseaseList.map(item => ({
+            disease: item.name,
+            type: item.type as "options" | "yesno",
+           selectedOption: item.type === "options" ? "" : "No",
             since: "",
             notes: "",
-            isRisk: null,
+            isRisk: "No",
             planOfManagement: "",
         }));
     }
 
-    setHasPastHistory(value: boolean) {
+    setHasPastHistory(value: boolean) {  // ✅ ADD THIS METHOD
         this.hasPastHistory = value;
     }
 
-    updateDiseaseStatus(index: number, status: "Yes" | "No") {
-        this.diseases[index].status = status;
-        // If status is No, clear dependent fields
-        if (status === "No") {
+    updateDiseaseOption(index: number, option: string) {
+        this.diseases[index].selectedOption = option;
+        
+       if (option === "" || option === "No")  {
             this.diseases[index].since = "";
-            this.diseases[index].isRisk = null;
+            this.diseases[index].notes = "";
+            this.diseases[index].isRisk = "No";
             this.diseases[index].planOfManagement = "";
         }
     }
@@ -88,8 +89,8 @@ export class PastHistoryStore {
         this.diseases[index].notes = value;
     }
 
-    updateDiseaseIsRisk(index: number, isRisk: "Yes" | "No" | null) {
-        this.diseases[index].isRisk = isRisk;
+    updateDiseaseIsRisk(index: number, risk: "Yes" | "No") {
+        this.diseases[index].isRisk = risk;
     }
 
     updateDiseasePlanOfManagement(index: number, value: string) {
@@ -100,18 +101,12 @@ export class PastHistoryStore {
         this.activeTab = tab;
     }
 
-    setVisitMode(mode: "first" | "subsequent") {
-        this.visitMode = mode;
-    }
-
     savePastHistory() {
         this.isSaving = true;
 
         try {
-            // Filter only diseases with status selected
-            const activeDiseases = this.diseases.filter(d => d.status !== null);
+            const activeDiseases = this.diseases.filter(d => d.selectedOption !== "" && d.selectedOption !== "No");
 
-            // Create new saved record with timestamp
             const newRecord: SavedPastHistory = {
                 id: Date.now().toString(),
                 date: new Date(),
@@ -123,10 +118,7 @@ export class PastHistoryStore {
 
             console.log("Successfully saved past history:", newRecord);
 
-            // Reset form after successful save
             this.resetForm();
-
-            // DON'T switch to LIST tab - stay on ADD tab
 
             return true;
         } catch (error) {
@@ -164,7 +156,6 @@ export class PastHistoryStore {
 
     setNewDiseaseName(name: string) {
         this.newDiseaseName = name;
-        // Clear error when user starts typing again
         if (this.duplicateError) {
             this.duplicateError = "";
         }
@@ -172,7 +163,6 @@ export class PastHistoryStore {
 
     addCustomDisease() {
         if (this.newDiseaseName.trim()) {
-            // Check if disease already exists (case-insensitive)
             const existingDisease = this.diseases.find(
                 d => d.disease.toLowerCase() === this.newDiseaseName.trim().toLowerCase()
             );
@@ -187,10 +177,11 @@ export class PastHistoryStore {
 
             const newDisease: DiseaseEntry = {
                 disease: this.newDiseaseName.trim(),
-                status: null,
+                type: "yesno",
+                selectedOption: "No",
                 since: "",
                 notes: "",
-                isRisk: null,
+                isRisk: "No",
                 planOfManagement: "",
             };
             this.diseases.push(newDisease);
@@ -200,19 +191,20 @@ export class PastHistoryStore {
         }
         return false;
     }
+    clearAllRecords() {
+    this.savedRecords = [];
+    localStorage.removeItem('pastHistoryRecords');
+}
 
     mount() {
-        // Initialize data loading here
         this.loadSavedRecords();
     }
 
     unmount() {
-        // Save to localStorage before unmounting
         try {
             localStorage.setItem('pastHistoryRecords', JSON.stringify(this.savedRecords));
         } catch (error) {
             console.error("Failed to save to localStorage:", error);
         }
     }
-    //#endregion
 }

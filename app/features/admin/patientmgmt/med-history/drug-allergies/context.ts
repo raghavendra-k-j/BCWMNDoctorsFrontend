@@ -3,10 +3,10 @@ import type { DrugAllergiesStore } from "./store";
 
 export const DrugAllergiesContext = createContext<DrugAllergiesStore | null>(null);
 
-export function useDrugAllergiesStore() {
-    const store = useContext(DrugAllergiesContext);
-    if (!store) {
-        throw new Error("DrugAllergiesStore not provided");
+export const useDrugAllergiesStore = () => {
+    const context = useContext(DrugAllergiesContext);
+    if (!context) {
+        throw new Error("useDrugAllergiesStore must be used within DrugAllergiesContext.Provider");
     }
-    return store;
-}
+    return context;
+};

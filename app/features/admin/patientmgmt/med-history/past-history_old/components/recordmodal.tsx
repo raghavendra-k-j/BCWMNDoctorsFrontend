@@ -1,5 +1,6 @@
-// src/components/past-history/components/recordmodal.tsx
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { pastHistoryNamespace } from "../../../../../../i18n/namespaces";
 import type { SavedPastHistory, DiseaseEntry } from "../store";
 
 interface RecordModalProps {
@@ -8,7 +9,8 @@ interface RecordModalProps {
 }
 
 export const RecordModal = ({ record, onClose }: RecordModalProps) => {
-    // Escape key handler
+    const { t } = useTranslation(pastHistoryNamespace);
+
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
@@ -28,9 +30,8 @@ export const RecordModal = ({ record, onClose }: RecordModalProps) => {
     }, [record, onClose]);
 
     if (!record) return null;
+const activeDiseases: DiseaseEntry[] = record.diseases.filter(d => d.selectedOption !== "" && d.selectedOption !== "No");
 
-    const activeDiseases: DiseaseEntry[] = record.diseases.filter(d => d.status === "Yes");
-    const diseaseNames = activeDiseases.map(d => d.disease).join(", ");
 
     return (
         <div 
@@ -40,7 +41,7 @@ export const RecordModal = ({ record, onClose }: RecordModalProps) => {
             role="presentation"
         >
             <div 
-                className="bg-white rounded-lg shadow-xl max-w-6xl w-full overflow-hidden"
+                className="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[80vh] overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"
@@ -48,11 +49,11 @@ export const RecordModal = ({ record, onClose }: RecordModalProps) => {
             >
                 {/* Modal Header */}
                 <div className="bg-white px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                    <h3 id="modal-title" className="text-gray-800 font-semibold text-base">
-                        Past History - {record.date.toLocaleDateString('en-GB', {
+                    <h3 id="modal-title" className="text-gray-800 font-semibold text-lg">
+                        {t('modal.title')} - {record.date.toLocaleDateString('en-GB', {
                             day: '2-digit',
                             month: 'short',
-                            year: '2-digit'
+                            year: 'numeric'
                         })}
                     </h3>
                     <button
@@ -66,89 +67,57 @@ export const RecordModal = ({ record, onClose }: RecordModalProps) => {
                     </button>
                 </div>
 
-                {/* Modal Content */}
-                <div className="p-6">
+                {/* Modal Content - Scrollable Table */}
+                <div className="flex-1 overflow-y-auto">
                     {activeDiseases.length === 0 ? (
                         <div className="text-center py-8 text-gray-500">
-                            No active diseases recorded
+                            {t('modal.noActiveDiseases')}
                         </div>
                     ) : (
-                        <div>
-                            {/* Table - Now with ALL columns */}
-                            <div className="overflow-x-auto">
-                                <table className="w-full">
-                                    <thead>
-                                        <tr className="border-b border-gray-200">
-                                            <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600 uppercase">Disease</th>
-                                            <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600 uppercase">Status</th>
-                                            <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600 uppercase">Since</th>
-                                            <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600 uppercase">Notes</th>
-                                            <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600 uppercase">Is Risk</th>
-                                            <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600 uppercase">Plan of Management</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {activeDiseases.map((disease, index) => (
-                                            <tr key={index} className="border-b border-gray-100">
-                                                {/* Disease */}
-                                                <td className="py-3 px-4 text-sm text-gray-800 font-medium">
-                                                    {disease.disease}
-                                                </td>
-
-                                                {/* Status */}
-                                                <td className="py-3 px-4">
-                                                    <span className="inline-block px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">
-                                                        Yes
-                                                    </span>
-                                                </td>
-
-                                                {/* Since */}
-                                                <td className="py-3 px-4 text-sm text-gray-600">
-                                                    {disease.since || '-'}
-                                                </td>
-
-                                                {/* Notes */}
-                                                <td className="py-3 px-4 text-sm text-gray-600">
-                                                    {disease.notes || '-'}
-                                                </td>
-
-                                                {/* Is Risk */}
-                                                <td className="py-3 px-4">
-                                                    {disease.isRisk ? (
-                                                        <span className={`inline-block px-3 py-1 text-xs font-medium rounded ${
-                                                            disease.isRisk === "Yes" 
-                                                                ? "bg-red-100 text-red-700" 
-                                                                : "bg-gray-100 text-gray-700"
-                                                        }`}>
-                                                            {disease.isRisk}
-                                                        </span>
-                                                    ) : (
-                                                        <span className="text-gray-400">-</span>
-                                                    )}
-                                                </td>
-
-                                                {/* Plan of Management */}
-                                                <td className="py-3 px-4 text-sm text-gray-600">
-                                                    {disease.planOfManagement || '-'}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            {/* Active Conditions Summary */}
-                            <div className="mt-6 bg-green-50 border border-green-200 rounded p-4">
-                                <div className="flex items-start gap-2">
-                                    <span className="text-sm font-semibold text-green-800">
-                                        ACTIVE CONDITIONS:
-                                    </span>
-                                    <span className="text-sm text-green-700">
-                                        {diseaseNames}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
+                        <table className="w-full">
+                            <thead className="bg-gray-50 sticky top-0">
+                                <tr className="border-b border-gray-200">
+                                    <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Past History</th>
+                                    <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Options</th>
+                                    <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Since</th>
+                                    <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Notes</th>
+                                    <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">Risk</th>
+                                    <th className="text-left py-3 px-6 text-sm font-semibold text-gray-600">POM</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-200">
+                                {activeDiseases.map((disease, index) => (
+                                    <tr key={index} className="hover:bg-gray-50">
+                                        <td className="py-4 px-6 text-sm text-gray-900 font-medium">
+                                            {disease.disease}
+                                        </td>
+                                        <td className="py-4 px-6 text-sm text-gray-700">
+                                            {disease.selectedOption}
+                                        </td>
+                                        <td className="py-4 px-6 text-sm text-gray-600">
+                                            {disease.since || '-'}
+                                        </td>
+                                        <td className="py-4 px-6 text-sm text-gray-600">
+                                            {disease.notes || '-'}
+                                        </td>
+                                        <td className="py-4 px-6">
+                                            {disease.isRisk === "Yes" ? (
+                                                <span className="inline-block px-3 py-1 text-xs font-medium rounded bg-red-100 text-red-700">
+                                                    Yes
+                                                </span>
+                                            ) : (
+                                                <span className="inline-block px-3 py-1 text-xs font-medium rounded bg-green-100 text-green-700">
+                                                    No
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td className="py-4 px-6 text-sm text-gray-600">
+                                            {disease.planOfManagement || '-'}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     )}
                 </div>
             </div>
