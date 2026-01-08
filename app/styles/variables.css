@@ -100,11 +100,12 @@
   --color-neutral-950: var(--color-gray-950);
   --color-neutral: var(--color-gray-500);
 
-  --color-background: #f3f4f6;
+  --color-background: var(--color-slate-100);
   --color-surface: #ffffff;
   --color-foreground: var(--color-gray-900);
 
   /* Font Sizes */
+  --text-xs-m: 11px;
   --text-sm-m: 13px;
   --text-base-m: 15px;
   --text-base-p: 17px;
@@ -180,6 +181,11 @@
   --button-shadow: var(--shadow-xs);
   --button-radius: 8px;
   --button-ring-width: 3px;
+
+  --avatar-radius: 8px;
+  --card-radius: 12px;
+  --detail-icon-radius: 8px;
+  --badge-radius: 9999px;
 
 
 

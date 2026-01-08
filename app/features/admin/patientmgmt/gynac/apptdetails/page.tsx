@@ -3,7 +3,7 @@ import { AlertCircle } from "lucide-react";
 import { InfoRow, SectionWrapper } from "../addeditgynac/visit-info-sidebar-components";
 import { LongText } from "@/ui/components/long-text/long-text";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
-import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
+import { ApptPaymentStatusBadge } from "@/features/shared/components/badges/appt-payment-status-badge";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import type { AppointmentDetailsStore } from "./store";
 import { PatientUploadedReportStore } from "../reportview/store";
@@ -54,7 +54,7 @@ export function AppointmentDetailsView({ store }: AppointmentDetailsViewProps) {
 
                         <div className="flex justify-between gap-4 py-0.5">
                             <span className="text-gray-500 shrink-0 text-sm">Payment:</span>
-                            <AppointmentPaymentStatusBadge
+                            <ApptPaymentStatusBadge
                                 status={ApptPaymentStatus.fromValue(appt.paymentStatus || "")}
                                 variant="outline"
                             />

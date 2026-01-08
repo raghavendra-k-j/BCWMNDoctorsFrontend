@@ -7,6 +7,7 @@ Which includes API URLs and Facility IDs needed for API calls.
 export type AppEnvProps = {
     apiUrl: string;
     facilityId: number;
+    branchId: number;
     isDevelopmentMode: boolean;
 };
 
@@ -28,6 +29,7 @@ function ensureEnv(): AppEnvProps {
 export const appEnv = {
     get apiUrl() { return ensureEnv().apiUrl; },
     get facilityId() { return ensureEnv().facilityId; },
+    get branchId() { return ensureEnv().branchId; },
     get isDevelopmentMode() { return ensureEnv().isDevelopmentMode; },
     get toProps() { return { ...ensureEnv() }; },
 };

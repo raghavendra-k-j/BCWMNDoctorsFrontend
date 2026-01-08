@@ -2,6 +2,7 @@ import type { JsonObject } from "@/core/types/json";
 import { parseApptType, type ApptType } from "@/domain/common/models/appt-type";
 import { parseClinicalCategory, type ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import { ApptCancellationInfo } from "./appt-cancellation-info";
 import { ApptDoctorInfo } from "./appt-doctor-info";
 import { ApptMeetingDetails } from "./appt-meeting-details";
 import { ApptPatientInfo } from "./appt-patient-info";
@@ -22,6 +23,7 @@ export type ApptDetailsProps = {
     isFreeAppointment: boolean;
     meetingDetails: ApptMeetingDetails | null;
     lastRescheduleInfo: LastRescheduleInfo | null;
+    cancellationInfo: ApptCancellationInfo | null;
     consultationMode: ConsultationMode;
     clinicalCategory: ClinicalCategory;
     apptType: ApptType;
@@ -41,6 +43,7 @@ export class ApptDetails {
     public readonly isFreeAppointment: boolean;
     public readonly meetingDetails: ApptMeetingDetails | null;
     public readonly lastRescheduleInfo: LastRescheduleInfo | null;
+    public readonly cancellationInfo: ApptCancellationInfo | null;
     public readonly consultationMode: ConsultationMode;
     public readonly clinicalCategory: ClinicalCategory;
     public readonly apptType: ApptType;
@@ -59,6 +62,7 @@ export class ApptDetails {
         this.isFreeAppointment = props.isFreeAppointment;
         this.meetingDetails = props.meetingDetails;
         this.lastRescheduleInfo = props.lastRescheduleInfo;
+        this.cancellationInfo = props.cancellationInfo;
         this.consultationMode = props.consultationMode;
         this.clinicalCategory = props.clinicalCategory;
         this.apptType = props.apptType;
@@ -79,6 +83,7 @@ export class ApptDetails {
             isFreeAppointment: json.isFreeAppointment === true,
             meetingDetails: json.meetingDetails ? ApptMeetingDetails.fromJson(json.meetingDetails) : null,
             lastRescheduleInfo: json.lastRescheduleInfo ? parseLastRescheduleInfo(json.lastRescheduleInfo) : null,
+            cancellationInfo: json.cancellationInfo ? ApptCancellationInfo.fromJson(json.cancellationInfo) : null,
             consultationMode: ConsultationMode.requireFromValue(json.consultationMode),
             clinicalCategory: parseClinicalCategory(json.clinicalCategory),
             apptType: parseApptType(json.apptType),
