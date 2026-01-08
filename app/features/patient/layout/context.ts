@@ -1,7 +1,3 @@
-/**
- * Patient Layout Context - Provides store access to child components
- */
-
 import { createContext, useContext } from "react";
 import type { PatientLayoutStore } from "./store";
 

@@ -1,5 +1,5 @@
 :root {
-    --patient-appbar-bg: var(--color-primary-600);
+    --patient-appbar-bg: var(--color-primary-500);
     --patient-sidebar-bg: #fcfcfc;
     --patient-sidebar-border-color: #e9ebf0;
     --patient-appbar-height: 44px;

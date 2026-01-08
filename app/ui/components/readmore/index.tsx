@@ -1,7 +1,7 @@
 import { useState, useRef, useLayoutEffect } from 'react';
 
 interface ReadMoreProps {
-  children: string;
+  children?: string | null;
   lines?: number;
   showMoreText?: string;
   showLessText?: string;

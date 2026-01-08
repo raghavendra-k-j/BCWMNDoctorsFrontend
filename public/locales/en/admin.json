@@ -24,7 +24,15 @@
         "expand": "Expand",
         "facility-management-section-title":"Facility Management",
         "new-facility": "New Facility",
-        "all-facilities": "All Facilities"
+        "all-facilities": "All Facilities",
+        "notifications-section-title": "Notifications",
+        "use-cases": "Use Cases",
+        "email-templates": "Email Templates",
+        "email-configuration": "Email Configuration",
+        "whatsapp-templates": "WhatsApp Templates",
+        "whatsapp-configuration": "WhatsApp Configuration",
+        "sms-templates": "SMS Templates",
+        "sms-configuration": "SMS Configuration"
     },
     "rolefilter": {
         "header": "Select Role",

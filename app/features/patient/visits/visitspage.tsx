@@ -19,8 +19,8 @@ import { useTranslation } from "react-i18next";
 import { patientNamespace } from "@/i18n/namespaces";
 
 import { Avatar } from "@/ui/components/avatar";
-import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
-import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
+import { AppointmentStatusBadge } from "@/features/shared/components/badges/appt-status-badge";
+import { ApptPaymentStatusBadge } from "@/features/shared/components/badges/appt-payment-status-badge";
 
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
@@ -34,7 +34,7 @@ function mapApptStatus(value: string) {
 function mapPaymentStatus(value: string) {
   return (
     Object.values(ApptPaymentStatus).find((s) => s.value === value) ??
-    ApptPaymentStatus.INITIATED
+    ApptPaymentStatus.PENDING
   );
 }
 
@@ -92,7 +92,7 @@ function VisitsTableInner() {
       id: "payment",
       headerRenderFn: () => t("payment_label"),
       cellRenderFn: (v) => (
-        <AppointmentPaymentStatusBadge
+        <ApptPaymentStatusBadge
           status={mapPaymentStatus(v.paymentStatus)}
           variant="outline"
           showIcon
@@ -158,7 +158,7 @@ function VisitsTableInner() {
 
                         <div className="flex gap-2 mt-3">
                           <AppointmentStatusBadge status={mapApptStatus(v.status)} />
-                          <AppointmentPaymentStatusBadge
+                          <ApptPaymentStatusBadge
                             status={mapPaymentStatus(v.paymentStatus)}
                             variant="outline"
                             showIcon
@@ -226,7 +226,7 @@ function VisitsTableInner() {
             </p>
 
             <p><strong>{t("payment_label")}:</strong>
-              <AppointmentPaymentStatusBadge
+              <ApptPaymentStatusBadge
                 status={mapPaymentStatus(preview.paymentStatus)}
                 variant="outline"
                 showIcon
