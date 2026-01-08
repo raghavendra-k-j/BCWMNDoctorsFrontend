@@ -343,6 +343,7 @@ export function HOPiFormContent() {
                     id="input-cervical-screening-type"
                     className="col-span-12 md:col-span-6 xl:col-span-3"
                     label="TYPE"
+                    required
                     field={store.cervicalScreeningType}
                     options={CervicalScreeningType.getValues()}
                     optionValue={(value: string) => value}
@@ -357,12 +358,14 @@ export function HOPiFormContent() {
                       id="input-cervical-screening-date"
                       className="col-span-12 md:col-span-6 xl:col-span-3"
                       label="LAST TEST DATE"
+                      required
                       field={store.cervicalScreeningLastDate}
                     />
                     <SelectFormField
                       id="input-cervical-screening-result"
                       className="col-span-12 md:col-span-6 xl:col-span-3"
                       label="RESULT"
+                      required
                       field={store.cervicalScreeningResult}
                       options={CervicalScreeningResult.getValues()}
                       optionValue={(value: string) => value}
@@ -413,6 +416,7 @@ export function HOPiFormContent() {
                       id="input-lmp"
                       className="col-span-12 md:col-span-6 xl:col-span-4"
                       label="LMP"
+                      required
                       field={store.lmp}
                     />
                   )}
@@ -421,6 +425,7 @@ export function HOPiFormContent() {
                       id="input-menopause-year"
                       className="col-span-12 md:col-span-6 xl:col-span-4"
                       label="MENOPAUSE ATTAINED YEAR"
+                      required
                       field={store.menopauseAttainedYear}
                       placeholder="e.g. 2020"
                     />
@@ -431,6 +436,7 @@ export function HOPiFormContent() {
                     inputFormatters={[alphanumericFormatter()]}
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="PARA"
+                    required
                     field={store.para}
                     placeholder="e.g. 2"
                   />
@@ -439,6 +445,7 @@ export function HOPiFormContent() {
                     id="input-contraception"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="CONTRACEPTION"
+                    required
                     field={store.contraception}
                     options={Contraception.getValues()}
                     optionValue={(value: string) => value}
@@ -465,6 +472,7 @@ export function HOPiFormContent() {
                     id="input-menstrual-pattern"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="MENSTRUAL PATTERN"
+                    required
                     field={store.menstrualPattern}
                     options={MenstrualPattern.getValues()}
                     optionValue={(value: string) => value}
@@ -475,6 +483,7 @@ export function HOPiFormContent() {
                     id="input-menarche-age"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="MENARCHE (AGE)"
+                    required
                     field={store.menarcheAge}
                     placeholder="e.g. 13"
                     inputFormatters={[digitsOnlyFormatter()]}
@@ -483,6 +492,7 @@ export function HOPiFormContent() {
                     id="input-flow"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="FLOW"
+                    required
                     field={store.flow}
                     options={MenstrualFlow.getValues()}
                     optionValue={(value: string) => value}
@@ -493,6 +503,7 @@ export function HOPiFormContent() {
                     id="input-cycle-length"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="CYCLE LENGTH (DAYS)"
+                    required
                     inputFormatters={[digitsOnlyFormatter()]}
                     field={store.cycleLength}
                     placeholder="Days between cycles"
@@ -501,6 +512,7 @@ export function HOPiFormContent() {
                     id="input-bleeding-duration"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="BLEEDING DURATION (DAYS)"
+                    required
                     inputFormatters={[digitsOnlyFormatter()]}
                     field={store.bleedingDuration}
                     placeholder="Days of bleeding"
@@ -509,6 +521,7 @@ export function HOPiFormContent() {
                     id="input-pain-with-periods"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="PAIN WITH PERIODS"
+                    required
                     field={store.painWithPeriods}
                     options={YesNo.getValues()}
                     optionValue={(value: string) => value}
