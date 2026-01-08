@@ -17,8 +17,9 @@ import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-di
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import type { PrescriptionStore } from "./prescription-store";
-import { alphanumericFormatter, frequencyFormatter } from "@/ui/input-formatters";
+import { alphanumericFormatter } from "@/ui/input-formatters";
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
+import { frequencyFormatter } from "@/ui/input-formatters/base-formatters";
 
 
 interface AddPrescriptionModalProps {
