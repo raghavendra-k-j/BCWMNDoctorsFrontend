@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { useParams } from "react-router";
 import { CurrentMedicationsContext } from "./context";
 import { CurrentMedicationsStore } from "./store";
 import { PrescriptionSection } from "../../gynac/presciption/prescription-section";
@@ -9,11 +10,14 @@ import { Pill } from "lucide-react";
 
 export default function CurrentMedicationsView() {
     const store = useMemo(() => new CurrentMedicationsStore(), []);
+    const { patientId } = useParams();
 
     useEffect(() => {
-        store.mount();
+        if (patientId) {
+            store.mount(patientId);
+        }
         return () => store.unmount();
-    }, [store]);
+    }, [store, patientId]);
 
     return (
         <CurrentMedicationsContext.Provider value={store}>
