@@ -16,7 +16,7 @@ import { ApptConfigurationsSchema, type ApptConfigurations } from '../models/app
 import { ApptPaymentInfo } from '../models/appt-payment-info';
 import { CancellationContextSchema, type CancellationContext } from '../models/cancellation-context';
 
-const STATIC_AUTH_TOKEN = "Bearer eyJhbGciOiJIUzM4NCJ9.eyJpc3MiOiJ3bW5oZWFsdGhjYXJlIiwic3ViIjoiNiIsImlhdCI6MTc2Nzc2MTI4NywiZXhwIjoxNzY3ODA0NDg3LCJ1c2VyVHlwZSI6IlNUQUZGIiwiZmFjaWxpdHlJZCI6MSwidXNlcklkIjo2LCJzZXNzaW9uSWQiOjk1LCJzZXNzaW9uU2VjcmV0S2V5IjoiNGQxZWExMDQwZmUzNDNhMjllNDcxNWQ2OWQxNTQxNTgifQ.T6hxqvTUOk1izZzfhTd31XPF3_4q-rkVOYGLkFDiSpt9LkB4UCiIwtievbeSdFQi";
+const STATIC_AUTH_TOKEN = "Bearer eyJhbGciOiJIUzM4NCJ9.eyJpc3MiOiJ3bW5oZWFsdGhjYXJlIiwic3ViIjoiNiIsImlhdCI6MTc2Nzg0Nzk0MSwiZXhwIjoxNzY3ODkxMTQxLCJ1c2VyVHlwZSI6IlNUQUZGIiwiZmFjaWxpdHlJZCI6MSwidXNlcklkIjo2LCJzZXNzaW9uSWQiOjEyNSwic2Vzc2lvblNlY3JldEtleSI6IjdiMmRhMmFjOWUwYjQ3YWM5ZjU5MzAyN2I0N2ZhMGM1In0.VMNA3_zobp5yGEGpMYyWqjQfcZ8iHASDUMtSIrnWICZHsSWwyT-7S2cQKDn2y98c";
 
 export async function getApptConfigurations(): Promise<ResEither<AppError, ApptConfigurations>> {
     try {
