@@ -1,6 +1,6 @@
 // src/pages/upload-file/constants/reportConstants.ts
 
-export const MAX_REPORT_FILE_SIZE = 500 * 1024 * 1024; // 500 MB
+export const MAX_REPORT_FILE_SIZE = 100 * 1024 * 1024; // 100 MB
 
 export const ALLOWED_REPORT_FILE_TYPES = [
   "application/pdf",

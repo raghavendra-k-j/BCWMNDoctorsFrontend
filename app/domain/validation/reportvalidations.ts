@@ -36,7 +36,7 @@ export function validateReportFile(file: File | null): string | null {
 
   if (file.size <= 0) return "File is empty.";
 
-  if (file.size > MAX_REPORT_FILE_SIZE) return "File exceeds 500 MB.";
+  if (file.size > MAX_REPORT_FILE_SIZE) return "File exceeds 100 MB.";
 
   return null;
 }
