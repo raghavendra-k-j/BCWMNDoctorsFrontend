@@ -23,6 +23,7 @@ interface PrescriptionSectionProps {
     title?: string;
     addButtonText?: string;
     emptyMessage?: string;
+    entityName?: string;
 }
 
 export function PrescriptionSection({
@@ -31,7 +32,8 @@ export function PrescriptionSection({
     showCard = true,
     title = "Prescriptions",
     addButtonText = "Add Prescription",
-    emptyMessage = "No prescriptions added yet"
+    emptyMessage = "No prescriptions added yet",
+    entityName = "Prescription"
 }: PrescriptionSectionProps) {
     const [showAddModal, setShowAddModal] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
@@ -98,6 +100,7 @@ export function PrescriptionSection({
                 onClose={handleModalClose}
                 isEditing={isEditing}
                 editingIndex={editingIndex}
+                entityName={entityName}
             />
         </>
     );

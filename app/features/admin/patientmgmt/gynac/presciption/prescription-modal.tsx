@@ -28,6 +28,7 @@ interface AddPrescriptionModalProps {
     onClose: () => void;
     isEditing?: boolean;
     editingIndex?: number | null;
+    entityName?: string;
 }
 
 export function AddPrescriptionModal({
@@ -35,7 +36,8 @@ export function AddPrescriptionModal({
     open,
     onClose,
     isEditing,
-    editingIndex
+    editingIndex,
+    entityName = "Prescription"
 }: AddPrescriptionModalProps) {
     const [showCancelWarning, setShowCancelWarning] = useState(false);
     const prevOpenRef = useRef(open);
@@ -91,7 +93,7 @@ export function AddPrescriptionModal({
                 <ActionDialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                     <ActionDialogHeader>
                         <ActionDialogTitle>
-                            {isEditing ? "Edit Prescription" : "Add Prescription"}
+                            {isEditing ? `Edit ${entityName}` : `Add ${entityName}`}
                         </ActionDialogTitle>
                         <ActionDialogCloseButton onClose={handleCancelClick} />
                     </ActionDialogHeader>
@@ -220,7 +222,7 @@ export function AddPrescriptionModal({
                                                 : "Save Changes"
                                             : store.prescriptionModalSaveState.isLoading
                                                 ? "Adding..."
-                                                : "Add Prescription"
+                                                : `Add ${entityName}`
                                     }
                                     onClick={handleSave}
                                     type="button"

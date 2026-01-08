@@ -33,6 +33,7 @@ export default function CurrentMedicationsView() {
                         store={store.prescriptionStore}
                         title="Medications"
                         addButtonText="Add Medication"
+                        entityName="Medication"
                     />
                 </div>
             </AdminScrollableContainer>
