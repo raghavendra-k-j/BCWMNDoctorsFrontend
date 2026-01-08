@@ -7,7 +7,6 @@ import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import type { PrescriptionRow, PrescriptionStore } from "./prescription-store";
 import { AddPrescriptionModal } from "./prescription-modal";
-import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { usePrescriptionColumns } from "./prescription-columns";
 import {
     FormCard,
@@ -37,27 +36,12 @@ export function PrescriptionSection({
     const [showAddModal, setShowAddModal] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
-    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-    const [deletingIndex, setDeletingIndex] = useState<number | null>(null);
 
     const handleEdit = (index: number, row: PrescriptionRow) => {
         setEditingIndex(index);
         setIsEditing(true);
         store.populatePrescriptionModalFields(row);
         setShowAddModal(true);
-    };
-
-    const handleDelete = (index: number) => {
-        setDeletingIndex(index);
-        setShowDeleteDialog(true);
-    };
-
-    const confirmDelete = () => {
-        if (deletingIndex !== null) {
-            store.removePrescription(deletingIndex);
-        }
-        setShowDeleteDialog(false);
-        setDeletingIndex(null);
     };
 
     const handleAddNew = () => {
@@ -74,7 +58,6 @@ export function PrescriptionSection({
 
     const columns = usePrescriptionColumns({
         onEdit: handleEdit,
-        onDelete: handleDelete,
         data: store.prescriptionsList,
         disabled
     });
@@ -115,21 +98,6 @@ export function PrescriptionSection({
                 onClose={handleModalClose}
                 isEditing={isEditing}
                 editingIndex={editingIndex}
-            />
-
-            <ConfirmationDialog
-                open={showDeleteDialog}
-                onOpenChange={setShowDeleteDialog}
-                title="Delete Prescription"
-                description="Are you sure you want to delete this prescription? This action cannot be undone."
-                confirmLabel="Delete"
-                cancelLabel="Cancel"
-                onConfirm={confirmDelete}
-                onCancel={() => {
-                    setShowDeleteDialog(false);
-                    setDeletingIndex(null);
-                }}
-                variant="destructive"
             />
         </>
     );

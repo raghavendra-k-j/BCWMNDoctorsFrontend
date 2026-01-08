@@ -1,20 +1,18 @@
 // prescription-columns.tsx
 import { useMemo } from "react";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit } from "lucide-react";
 import { type ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import type { PrescriptionRow } from "./prescription-store";
 
 interface UsePrescriptionColumnsProps {
     onEdit: (index: number, row: PrescriptionRow) => void;
-    onDelete: (index: number) => void;
     data: PrescriptionRow[];
     disabled?: boolean;
 }
 
 export function usePrescriptionColumns({
     onEdit,
-    onDelete,
     data,
     disabled = false
 }: UsePrescriptionColumnsProps) {
@@ -89,20 +87,13 @@ export function usePrescriptionColumns({
                                     onClick: () => onEdit(actualIndex, row),
                                     disabled
                                 },
-                                {
-                                    label: "Delete",
-                                    icon: Trash2,
-                                    onClick: () => onDelete(actualIndex),
-                                    variant: "destructive",
-                                    disabled
-                                }
                             ]}
                         />
                     );
                 }
             }
         ],
-        [onEdit, onDelete, data, disabled]
+        [onEdit, data, disabled]
     );
 
     return columns;
