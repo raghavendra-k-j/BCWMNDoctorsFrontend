@@ -16,12 +16,13 @@ import { PrescriptionSection } from "../presciption/prescription-section";
 
 import {
   HOPiFormView,
-  PhysicalExaminationsView,
   InvestigationsView,
   FollowUpView,
   generateFormFillingPrompt,
-  type GynacFormFieldValues
+  type GynacFormFieldValues,
+  useGynacTranscription
 } from "./form";
+import { ExaminationPage } from "./examniation/page";
 
 interface AncEditPageProps {
   onBack: () => void;
@@ -47,6 +48,8 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
   const store = usegyaneStore();
   const { patientId } = useParams();
   const navigate = useNavigate();
+
+  useGynacTranscription(store);
 
   useEffect(() => {
     if (editData) {
@@ -117,6 +120,23 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
       if (data.bowels) store.bowels.set(data.bowels);
       if (data.bowelsComments) store.bowelsComments.set(data.bowelsComments);
 
+      // Physical Examination
+      if (data.height) store.height.set(data.height);
+      if (data.weight) store.weight.set(data.weight);
+      if (data.pulse) store.pulse.set(data.pulse);
+      if (data.bpSystolic) store.bpSystolic.set(data.bpSystolic);
+      if (data.bpDiastolic) store.bpDiastolic.set(data.bpDiastolic);
+      if (data.pallor) store.pallor.set(data.pallor);
+      if (data.goiter) store.goiter.set(data.goiter);
+      if (data.cvs) store.cvs.set(data.cvs);
+      if (data.breasts) store.breasts.set(data.breasts);
+      if (data.rs) store.rs.set(data.rs);
+      if (data.pa) store.pa.set(data.pa);
+      if (data.veVV) store.veVV.set(data.veVV);
+      if (data.cervix) store.cervix.set(data.cervix);
+      if (data.uterus) store.uterus.set(data.uterus);
+      if (data.adnexa) store.adnexa.set(data.adnexa);
+
       console.log("✅ Form filled from voice:", data);
     } catch (e) {
       // If JSON parsing fails, treat as free-text complaint
@@ -170,7 +190,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               }
               examinationContent={
                 <>
-                  <div><PhysicalExaminationsView /></div>
+                  <div><ExaminationPage /></div>
                 </>
               }
               managementContent={

@@ -17,10 +17,11 @@ import { PrescriptionSection } from "../presciption/prescription-section";
 
 import {
   HOPiFormView,
-  PhysicalExaminationsView,
   InvestigationsView,
-  FollowUpView
+  FollowUpView,
+  useGynacTranscription
 } from "./form";
+import { ExaminationPage } from "./examniation/page";
 
 interface AncAddPageProps {
   onBack?: () => void;
@@ -46,6 +47,8 @@ function PageInner({ onBack }: AncAddPageProps) {
   const store = usegyaneStore();
   const navigate = useNavigate(); // call useNavigate here at component level
   const { patientId } = useParams();
+
+  useGynacTranscription(store);
 
   // 🔄 INITIALIZATION: Reset form on mount
   useEffect(() => {
@@ -108,7 +111,7 @@ function PageInner({ onBack }: AncAddPageProps) {
               }
               examinationContent={
                 <>
-                  <div><PhysicalExaminationsView /></div>
+                  <div><ExaminationPage /></div>
                 </>
               }
               managementContent={

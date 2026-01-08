@@ -24,7 +24,7 @@ import { VisitInfoSidebar } from "./visit-info-sidebar";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
-import { decimalNumberFormatter } from "@/ui/input-formatters/base-formatters";
+import { decimalNumberFormatter, alphanumericFormatter } from "@/ui/input-formatters/base-formatters";
 import {
   YesNo,
   ConsultationMode,
@@ -57,6 +57,23 @@ Available form fields and their valid values:
 
 **Present Complaint:**
 - complaints: string (free text description)
+
+**Physical Examination:**
+- height: string (in cm)
+- weight: string (in kg)
+- pulse: string (/min)
+- bpSystolic: string
+- bpDiastolic: string
+- pallor: string
+- goiter: string (Thyroid)
+- cvs: string
+- breasts: string
+- rs: string (Respiratory System)
+- pa: string (Per Abdomen)
+- veVV: string (Vagina & Vulva)
+- cervix: string
+- uterus: string
+- adnexa: string
 
 **Menstrual Status:**
 - menstrualStatus: one of [${MenstrualStatus.values.map(o => `"${o.value}"`).join(', ')}]
@@ -129,15 +146,28 @@ export interface GynacFormFieldValues {
   bowelsComments?: string;
   recentWeightChange?: string;
   recentWeightChangeComments?: string;
+  height?: string;
+  weight?: string;
+  pulse?: string;
+  bpSystolic?: string;
+  bpDiastolic?: string;
+  pallor?: string;
+  goiter?: string;
+  cvs?: string;
+  breasts?: string;
+  rs?: string;
+  pa?: string;
+  veVV?: string;
+  cervix?: string;
+  uterus?: string;
+  adnexa?: string;
 }
 
 
-// Inner form component without scroll containers
-export function HOPiFormContent() {
-  const store = usegyaneStore();
+// Custom hook to handle voice transcription registration
+export function useGynacTranscription(store: any) {
   const { registerForm } = useGlobalTranscriber();
 
-  // Register with global transcriber for voice input
   useEffect(() => {
     const unregister = registerForm({
       id: "gynac-hopi-form",
@@ -178,11 +208,35 @@ export function HOPiFormContent() {
         if (values.bowelsComments) store.bowelsComments.set(values.bowelsComments);
         if (values.recentWeightChange) store.recentWeightChange.set(values.recentWeightChange);
         if (values.recentWeightChangeComments) store.recentWeightChangeComments.set(values.recentWeightChangeComments);
+
+        // Physical Examination
+        if (values.height) store.height.set(values.height);
+        if (values.weight) store.weight.set(values.weight);
+        if (values.pulse) store.pulse.set(values.pulse);
+        if (values.bpSystolic) store.bpSystolic.set(values.bpSystolic);
+        if (values.bpDiastolic) store.bpDiastolic.set(values.bpDiastolic);
+        if (values.pallor) store.pallor.set(values.pallor);
+        if (values.goiter) store.goiter.set(values.goiter);
+        if (values.cvs) store.cvs.set(values.cvs);
+        if (values.breasts) store.breasts.set(values.breasts);
+        if (values.rs) store.rs.set(values.rs);
+        if (values.pa) store.pa.set(values.pa);
+        if (values.veVV) store.veVV.set(values.veVV);
+        if (values.cervix) store.cervix.set(values.cervix);
+        if (values.uterus) store.uterus.set(values.uterus);
+        if (values.adnexa) store.adnexa.set(values.adnexa);
       }
     });
 
     return unregister;
   }, [registerForm, store]);
+}
+
+// Inner form component without scroll containers
+export function HOPiFormContent() {
+  const store = usegyaneStore();
+  // Transcription logic moved to useGynacTranscription hook logic
+
 
   return (
     <FormCard>
@@ -374,6 +428,7 @@ export function HOPiFormContent() {
 
                   <TextFormField
                     id="input-para"
+                    inputFormatters={[alphanumericFormatter()]}
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="PARA"
                     field={store.para}
@@ -420,9 +475,9 @@ export function HOPiFormContent() {
                     id="input-menarche-age"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="MENARCHE (AGE)"
-                    type="number"
                     field={store.menarcheAge}
                     placeholder="e.g. 13"
+                    inputFormatters={[digitsOnlyFormatter()]}
                   />
                   <SelectFormField
                     id="input-flow"
@@ -438,7 +493,7 @@ export function HOPiFormContent() {
                     id="input-cycle-length"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="CYCLE LENGTH (DAYS)"
-                    type="number"
+                    inputFormatters={[digitsOnlyFormatter()]}
                     field={store.cycleLength}
                     placeholder="Days between cycles"
                   />
@@ -446,7 +501,7 @@ export function HOPiFormContent() {
                     id="input-bleeding-duration"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
                     label="BLEEDING DURATION (DAYS)"
-                    type="number"
+                    inputFormatters={[digitsOnlyFormatter()]}
                     field={store.bleedingDuration}
                     placeholder="Days of bleeding"
                   />
@@ -666,182 +721,7 @@ export function ClinicalAssessmentView() {
 
 
 // Section: Physical Examinations (kept for Examination tab)
-export function PhysicalExaminationsView() {
-  const store = usegyaneStore();
 
-  return (
-    <FormCard>
-      <FormCardSection>
-        <FormSectionHeader>
-          <FormSectionTitle>Physical Examinations</FormSectionTitle>
-        </FormSectionHeader>
-        <FormSectionContent className="p-6">
-          <div className="grid grid-cols-12 gap-6">
-            <TextFormField
-              id="input-height"
-              className="col-span-12 md:col-span-2"
-              label="HEIGHT (CM)"
-              field={store.height}
-              placeholder="165"
-              inputFormatters={[decimalNumberFormatter()]}
-            />
-            <TextFormField
-              id="input-weight"
-              className="col-span-12 md:col-span-2"
-              label="WEIGHT (KG)"
-              field={store.weight}
-              inputFormatters={[decimalNumberFormatter()]}
-              placeholder="e.g. 60"
-            />
-            <TextFormField
-              id="input-bmi"
-              className="col-span-12 md:col-span-2"
-              label="BMI"
-              field={store.bmi}
-              readOnly
-              placeholder="-"
-              disabled
-
-            />
-            <TextFormField
-              id="input-pulse"
-              className="col-span-12 md:col-span-2"
-              label="PULSE (/MIN)"
-
-              field={store.pulse}
-              placeholder="e.g. 72"
-              inputFormatters={[digitsOnlyFormatter()]}
-            />
-            <TextFormField
-              id="input-bp-systolic"
-              className="col-span-12 md:col-span-2"
-              label="BP SYSTOLIC (MMHg)"
-              field={store.bpSystolic}
-              placeholder="120"
-              inputFormatters={[digitsOnlyFormatter()]}
-            />
-            <TextFormField
-              id="input-bp-diastolic"
-              className="col-span-12 md:col-span-2"
-              label="BP DIASTOLIC (MMHg)"
-              field={store.bpDiastolic}
-              placeholder="80"
-              inputFormatters={[digitsOnlyFormatter()]}
-            />
-          </div>
-        </FormSectionContent>
-      </FormCardSection>
-
-      <FormSectionSeparator />
-
-      <FormCardSection>
-        <FormSectionContent className="p-6">
-          <div className="grid grid-cols-12 gap-6">
-            <TextFormField
-              id="input-pallor"
-              className="col-span-12 md:col-span-3"
-              label="PALLOR"
-              field={store.pallor}
-              placeholder=""
-
-            />
-            <TextFormField
-              id="input-goiter"
-              className="col-span-12 md:col-span-3"
-              label="THYROID"
-              field={store.goiter}
-              placeholder=""
-
-            />
-            <TextFormField
-              id="input-cvs"
-              className="col-span-12 md:col-span-3"
-              label="CVS"
-              field={store.cvs}
-              placeholder=""
-            />
-            <TextFormField
-              id="input-breasts"
-              className="col-span-12 md:col-span-3"
-              label="BREASTS"
-              field={store.breasts}
-              placeholder=""
-            />
-          </div>
-        </FormSectionContent>
-      </FormCardSection>
-
-      <FormSectionSeparator />
-
-      <FormCardSection>
-        <FormSectionContent className="p-6">
-          <div className="grid grid-cols-12 gap-6">
-            <TextFormField
-              id="input-rs"
-              className="col-span-12 md:col-span-6"
-              label="RS (RESPIRATORY SYSTEM)"
-              field={store.rs}
-              placeholder=""
-            />
-            <TextFormField
-              id="input-pa"
-              className="col-span-12 md:col-span-6"
-              label="P/A (PER ABDOMEN)"
-              field={store.pa}
-              placeholder="Abdominal findings..."
-            />
-          </div>
-        </FormSectionContent>
-      </FormCardSection>
-
-      <FormSectionSeparator />
-
-      <FormCardSection>
-        <FormSectionContent className="p-6">
-          <div className="grid grid-cols-12 gap-6">
-            <TextFormField
-              id="input-ve-vv"
-              className="col-span-12 md:col-span-6"
-              label="VE: V&V (VAGINA & VULVA)"
-              field={store.veVV}
-              placeholder=""
-            />
-            <TextFormField
-              id="input-cervix"
-              className="col-span-12 md:col-span-6"
-              label="CERVIX"
-              field={store.cervix}
-              placeholder=""
-            />
-          </div>
-        </FormSectionContent>
-      </FormCardSection>
-
-      {/* <FormSectionSeparator /> */}
-
-      <FormCardSection>
-        <FormSectionContent className="p-6">
-          <div className="grid grid-cols-12 gap-6">
-            <TextFormField
-              id="input-uterus"
-              className="col-span-12 md:col-span-6"
-              label="UTERUS"
-              field={store.uterus}
-              placeholder=""
-            />
-            <TextFormField
-              id="input-adnexa"
-              className="col-span-12 md:col-span-6"
-              label="ADNEXA"
-              field={store.adnexa}
-              placeholder=""
-            />
-          </div>
-        </FormSectionContent>
-      </FormCardSection>
-    </FormCard>
-  );
-}
 
 
 // Section: Investigations and Prescription

@@ -43,6 +43,7 @@ import {
   validateInstructions,
   validateVisitAfterDate,
 } from "@/domain/validation/anc-validations";
+import { buildDateNotInFutureValidator, buildNumberRangeValidator } from "@/domain/validation/common-validations";
 import type { SessionStore } from "@/features/session/store";
 import { PrescriptionStore } from "../presciption/prescription-store";
 import type { PrescriptionData } from "../presciption/prescription-store";
@@ -345,22 +346,22 @@ export class GynacAddStore {
     // Obstetric History
     this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
     this.menopauseAttainedYear = this.form.field<string>("menopauseAttainedYear", "");
-    this.lmp = this.form.field<Date | null>("lmp", null);
-    this.para = this.form.field<string>("para", "");
+    this.lmp = this.form.field<Date | null>("lmp", null, { validator: buildDateNotInFutureValidator({ label: "LMP" }) });
+    this.para = this.form.field<string>("para", "", { validator: buildNumberRangeValidator({ label: "Para", min: 0, max: 25 }) });
     this.contraception = this.form.field<string | null>("contraception", null);
     this.cervicalScreeningDone = this.form.field<string | null>("cervicalScreeningDone", null);
     this.cervicalScreeningType = this.form.field<string | null>("cervicalScreeningType", null);
-    this.cervicalScreeningLastDate = this.form.field<Date | null>("cervicalScreeningLastDate", null);
+    this.cervicalScreeningLastDate = this.form.field<Date | null>("cervicalScreeningLastDate", null, { validator: buildDateNotInFutureValidator({ label: "Last Test Date" }) });
     this.cervicalScreeningResult = this.form.field<string | null>("cervicalScreeningResult", null);
     this.previousSmear = this.form.field<string>("previousSmear", "");
     this.menstrualCycles = this.form.field<string>("menstrualCycles", "");
 
     // Menstrual Pattern
     this.menstrualPattern = this.form.field<string | null>("menstrualPattern", null);
-    this.menarcheAge = this.form.field<string>("menarcheAge", "");
+    this.menarcheAge = this.form.field<string>("menarcheAge", "", { validator: buildNumberRangeValidator({ label: "Menarche Age", min: 8, max: 20 }) });
     this.flow = this.form.field<string | null>("flow", null);
-    this.cycleLength = this.form.field<string>("cycleLength", "");
-    this.bleedingDuration = this.form.field<string>("bleedingDuration", "");
+    this.cycleLength = this.form.field<string>("cycleLength", "", { validator: buildNumberRangeValidator({ label: "Cycle Length", min: 15, max: 90 }) });
+    this.bleedingDuration = this.form.field<string>("bleedingDuration", "", { validator: buildNumberRangeValidator({ label: "Bleeding Duration", min: 1, max: 15 }) });
     this.painWithPeriods = this.form.field<string | null>("painWithPeriods", null);
     this.durationOfPain = this.form.field<string[]>("durationOfPain", []);
     this.interMenstrualBleeding = this.form.field<string | null>("interMenstrualBleeding", "no");
