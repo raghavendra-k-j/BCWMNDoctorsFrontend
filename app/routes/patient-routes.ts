@@ -39,7 +39,7 @@ export const adminPatientRoutes = [
       route("personal-history", "./features/admin/patientmgmt/med-history/personal-history/view.tsx", { id: "patient-med-history-personal" }),
       route("current-medications", "./features/admin/patientmgmt/med-history/current-medications/view.tsx", { id: "patient-med-history-medications" }),
       route("drug-allergies", "./features/admin/patientmgmt/med-history/drug-allergies/view.tsx", { id: "patient-med-history-allergies" }),
-      route("new-appointment", "./features/patient/new-appointments/page.tsx")
+      //route("new-appointment", "./features/patient/new-appointments/page.tsx")
     ]),
 
     // Consultation Form

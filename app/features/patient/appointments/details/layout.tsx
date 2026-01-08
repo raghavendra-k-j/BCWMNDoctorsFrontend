@@ -7,7 +7,7 @@ import { AppointmentStatusBadge } from "@/features/shared/components/badges/appo
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { adminAppointmentDetailsOverviewRoute } from "@/features/shared/routes/admin-routes";
-import { PatientAppointmentsRoute } from "@/features/shared/routes/patient-routes";
+import { PatientAppointmentsRoute, PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { Button } from "@/ui/components/button/button";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action-popover";
@@ -16,7 +16,7 @@ import { Calendar, ChevronDown } from "lucide-react";
 import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
-import { Outlet } from "react-router";
+import { Outlet, useNavigate } from "react-router";
 import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
 import { copyPatientApptLink } from "../utils/copy-patient-link";
 import { ApptDetailsStore } from "./store";
@@ -158,6 +158,7 @@ export function AppointmentDetailsHeader() {
     const store = useApptDetailsStore();
     const apptDetails = store.apptDetails;
     const apptId = store.apptId!;
+    const navigate = useNavigate();
 
     return (
         <div className="bg-surface border-b border-default flex flex-col">
@@ -195,6 +196,12 @@ export function AppointmentDetailsHeader() {
                     >
                         <ActionPopoverItem label="Reschedule appointment" onClick={() => store.setRescheduleDialogOpen(true)} />
                         <ActionPopoverItem variant="destructive" label="Cancel appointment" onClick={() => store.setCancelDialogOpen(true)} />
+                        {apptDetails.status?.isConfirmed && (
+                            <ActionPopoverItem
+                                label="Upload report"
+                                onClick={() => navigate(replaceRouteParams(PatientUploadReportsRoute, { id: apptId }))}
+                            />
+                        )}
                     </ActionPopover>
                 </div>
             </div>

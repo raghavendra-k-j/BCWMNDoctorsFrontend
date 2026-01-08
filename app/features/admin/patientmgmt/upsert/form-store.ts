@@ -27,6 +27,7 @@ export class PatientFormStore {
 
     // Basic Info
     hospitalNo!: FieldState<string>;
+    patientId!: FieldState<string>;
     name!: FieldState<string>;
     dob!: FieldState<Date | null>;
     age!: FieldState<string>;
@@ -85,6 +86,7 @@ export class PatientFormStore {
         this.hospitalNo = this.form.field<string>("hospitalNo", "", {
             validator: buildHospitalNoValidator({}),
         });
+        this.patientId = this.form.field<string>("patientId", "");
         this.name = this.form.field<string>("name", "", {
             validator: buildFullNameValidator({
                 label: this.t('field_patient_name_label', { ns: patientManagementNamespace })
@@ -382,6 +384,13 @@ export class PatientFormStore {
 
         // Basic Info
         this.hospitalNo.set(patientDetails.hospitalNo || "");
+        // patientId is readonly when updating; keep value empty so placeholder shows
+        if (patientDetails.patientId) {
+            this.patientId.set("");
+            this.patientId.setDisabled(true);
+        } else {
+            this.patientId.setDisabled(false);
+        }
         this.name.set(patientDetails.name);
         
         // Set DOB and Age

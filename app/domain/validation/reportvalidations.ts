@@ -31,12 +31,12 @@ export function validateReportFile(file: File | null): string | null {
     !ALLOWED_REPORT_FILE_TYPES.includes(file.type) &&
     !ALLOWED_REPORT_FILE_EXTENSIONS_REGEX.test(file.name)
   ) {
-    return "Allowed file types: PDF, JPG, PNG, DOC, DOCX.";
+    return "Allowed file types: PDF, JPG, PNG";
   }
 
   if (file.size <= 0) return "File is empty.";
 
-  if (file.size > MAX_REPORT_FILE_SIZE) return "File exceeds 10 MB.";
+  if (file.size > MAX_REPORT_FILE_SIZE) return "File exceeds 500 MB.";
 
   return null;
 }

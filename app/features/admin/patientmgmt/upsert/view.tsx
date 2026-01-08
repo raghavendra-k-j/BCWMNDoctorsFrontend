@@ -86,17 +86,23 @@ function BasicInformation() {
                     <div className="flex-1 min-w-0">
 
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-                            <div className="lg:col-span-12 xl:col-span-4">
+                            <TextFormField
+                                id="input-hospital-no"
+                                label={t('field_hospital_number_label', { ns: patientManagementNamespace })}
+                                placeholder={t('field_hospital_number_placeholder', { ns: patientManagementNamespace })}
+                                field={store.formStore.hospitalNo}
+                                inputFormatters={[hospitalNumberFormatter()]}
+                                className="lg:col-span-6 xl:col-span-4"
+                            />
+                            {store.isUpdate && (
                                 <TextFormField
-                                    id="input-hospital-no"
-                                    label={t('field_hospital_number_label', { ns: patientManagementNamespace })}
-                                    placeholder={t('field_hospital_number_placeholder', { ns: patientManagementNamespace })}
-                                    field={store.formStore.hospitalNo}
-                                    inputFormatters={[hospitalNumberFormatter()]}
+                                    id="input-patient-id"
+                                    label={t('field_patient_id_label', { ns: patientManagementNamespace })}
+                                    placeholder={store.patientId ?? store.patientDetails?.patientId}
+                                    field={store.formStore.patientId}
                                     className="lg:col-span-6 xl:col-span-4"
                                 />
-
-                            </div>
+                            )}
                             <TextFormField
                                 id="input-name"
                                 label={t('field_patient_name_label', { ns: patientManagementNamespace })}
@@ -365,7 +371,7 @@ function MedicalInformation() {
                     ]}
                 />
 
-                <TextareaFormField
+                {/* <TextareaFormField
                     rows={2}
                     id="input-plan-of-management"
                     label={t('field_plan_of_management_label', { ns: patientManagementNamespace })}
@@ -375,7 +381,7 @@ function MedicalInformation() {
                     inputFormatters={[
                         sentenceTextFormatter()
                     ]}
-                />
+                /> */}
                 <TextareaFormField
                     rows={2}
                     id="input-basic-comments"
@@ -387,7 +393,7 @@ function MedicalInformation() {
                         sentenceTextFormatter()
                     ]}
                 />
-                <TextFormField
+                {/* <TextFormField
                     id="input-consultant-incharge"
                     label={t('field_consultant_incharge_label', { ns: patientManagementNamespace })}
                     placeholder={t('field_consultant_incharge_placeholder', { ns: patientManagementNamespace })}
@@ -396,7 +402,7 @@ function MedicalInformation() {
                     inputFormatters={[
                         personNameFormatter()
                     ]}
-                />
+                /> */}
             </FormSectionContent>
         </FormCardSection>
     );

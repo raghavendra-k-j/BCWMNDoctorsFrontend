@@ -11,7 +11,7 @@ export const ALLOWED_REPORT_FILE_TYPES = [
 ];
 
 export const ALLOWED_REPORT_FILE_EXTENSIONS_REGEX =
-  /\.(pdf|jpe?g|png|docx?)$/i;
+  /\.(pdf|jpe?g|png)$/i;
 
 export const REPORT_TYPE_OPTIONS = [
   { value: "test", label: "Test Report" },

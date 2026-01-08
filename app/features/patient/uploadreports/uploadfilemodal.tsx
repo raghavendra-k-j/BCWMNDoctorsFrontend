@@ -451,7 +451,7 @@ function formatDateForInput(date: Date | string): string {
                           Click to select a file
                         </p>
                         <p className="text-xs text-gray-500">
-                          PDF, JPG, PNG, DOC, DOCX (max 10 MB)
+                          PDF, JPG, PNG (max 500 MB)
                         </p>
                       </div>
                     )}

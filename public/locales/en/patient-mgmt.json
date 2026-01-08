@@ -21,6 +21,8 @@
   "field_primary_phone_placeholder": "Primary Phone Number",
   "field_secondary_phone_label": "Alternative Phone Number",
   "field_secondary_phone_placeholder": "Alternative Phone number",
+  "field_patient_id_label": "Patient ID",
+  "field_patient_id_placeholder": "Patient ID",
   "field_secondary_phone_errror_same_as_primary": "Alternative phone must be different from primary phone",
   "field_whatsapp_label": "WhatsApp Number",
   "field_whatsapp_placeholder": "WhatsApp number",
