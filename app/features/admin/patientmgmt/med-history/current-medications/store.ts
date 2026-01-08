@@ -1,8 +1,11 @@
-import { makeObservable } from "mobx";
+import { makeAutoObservable } from "mobx";
+import { PrescriptionStore } from "../../gynac/presciption/prescription-store";
 
 export class CurrentMedicationsStore {
+    prescriptionStore = new PrescriptionStore();
+
     constructor() {
-        makeObservable(this, {});
+        makeAutoObservable(this, {});
     }
 
     //#region Lifecycle
@@ -15,3 +18,4 @@ export class CurrentMedicationsStore {
     }
     //#endregion
 }
+
