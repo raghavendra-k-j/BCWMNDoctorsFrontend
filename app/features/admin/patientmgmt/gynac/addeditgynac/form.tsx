@@ -18,7 +18,7 @@ import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { RadioGroup } from "@/ui/components/radio/radio-group";
 import { RadioField } from "@/ui/components/radio-field";
 import { Observer } from "mobx-react-lite";
-import { Field, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
+import { Field, FieldLabel } from "@/ui/components/field/field";
 import { MultiSelectFormField } from "@/ui/components/custom-styling -colors-multi-select/multiselctfield";
 import { VisitInfoSidebar } from "./visit-info-sidebar";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
@@ -58,6 +58,10 @@ Available form fields and their valid values:
 **Present Complaint:**
 - complaints: string (free text description)
 
+**Menstrual Status:**
+- menstrualStatus: one of [${MenstrualStatus.values.map(o => `"${o.value}"`).join(', ')}]
+- menopauseAttainedYear: string (year when menopause was attained, e.g., "2020")
+
 **Obstetric History:**
 - lmp: date string in YYYY-MM-DD format (Last Menstrual Period)
 - para: string (e.g., "2", "G2P1")
@@ -80,11 +84,13 @@ Available form fields and their valid values:
 - interMenstrualBleeding: one of ["yes", "no"]
 - postCoitalBleeding: one of ["yes", "no"]
 
-**Other Symptoms:**
+**Other Details:**
 - micturition: one of [${MicturitionStatus.values.map(o => `"${o.value}"`).join(', ')}]
 - micturitionComments: string
 - bowels: one of [${BowelsStatus.values.map(o => `"${o.value}"`).join(', ')}]
 - bowelsComments: string
+- recentWeightChange: one of [${RecentWeightChange.values.map(o => `"${o.value}"`).join(', ')}]
+- recentWeightChangeComments: string
 
 Example response:
 {"complaints": "Patient presents with irregular periods for 3 months", "menstrualPattern": "irregular", "flow": "heavy", "painWithPeriods": "moderate"}
@@ -99,6 +105,8 @@ export interface GynacFormFieldValues {
   consultationMode?: string;
   seenBy?: string;
   complaints?: string;
+  menstrualStatus?: string;
+  menopauseAttainedYear?: string;
   lmp?: string;
   para?: string;
   contraception?: string;
@@ -119,6 +127,8 @@ export interface GynacFormFieldValues {
   micturitionComments?: string;
   bowels?: string;
   bowelsComments?: string;
+  recentWeightChange?: string;
+  recentWeightChangeComments?: string;
 }
 
 
@@ -144,6 +154,8 @@ export function HOPiFormContent() {
         if (values.consultationMode) store.consultationMode.set(values.consultationMode);
         if (values.seenBy) store.seenBy.set(values.seenBy);
         if (values.complaints) store.complaints.set(values.complaints);
+        if (values.menstrualStatus) store.menstrualStatus.set(values.menstrualStatus);
+        if (values.menopauseAttainedYear) store.menopauseAttainedYear.set(values.menopauseAttainedYear);
         if (values.lmp) store.lmp.set(new Date(values.lmp));
         if (values.para) store.para.set(values.para);
         if (values.contraception) store.contraception.set(values.contraception);
@@ -164,6 +176,8 @@ export function HOPiFormContent() {
         if (values.micturitionComments) store.micturitionComments.set(values.micturitionComments);
         if (values.bowels) store.bowels.set(values.bowels);
         if (values.bowelsComments) store.bowelsComments.set(values.bowelsComments);
+        if (values.recentWeightChange) store.recentWeightChange.set(values.recentWeightChange);
+        if (values.recentWeightChangeComments) store.recentWeightChangeComments.set(values.recentWeightChangeComments);
       }
     });
 
@@ -328,8 +342,15 @@ export function HOPiFormContent() {
             />
 
             <Observer>{() => {
-              const showLmp = store.menstrualStatus.value === "Reproductive";
-              const showMenopauseYear = store.menstrualStatus.value === "post Menarche";
+              const menstrualStatus = store.menstrualStatus.value;
+              const showLmp = menstrualStatus === "Reproductive";
+              const showMenopauseYear = menstrualStatus === "post Menarche";
+              const showParaAndContraception = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
+
+              // For Pre-Menarche or no selection, show nothing
+              if (!showParaAndContraception) {
+                return null;
+              }
 
               return (
                 <>
@@ -373,127 +394,154 @@ export function HOPiFormContent() {
               );
             }}</Observer>
 
+            <Observer>{() => {
+              // Show menstrual pattern fields only for Reproductive and post Menarche
+              // Hide when Pre-Menarche or nothing is selected
+              const menstrualStatus = store.menstrualStatus.value;
+              const showMenstrualDetails = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
 
-            <SelectFormField
-              id="input-menstrual-pattern"
-              className="col-span-12 md:col-span-6 xl:col-span-4"
-              label="MENSTRUAL PATTERN"
-              field={store.menstrualPattern}
-              options={MenstrualPattern.getValues()}
-              optionValue={(value: string) => value}
-              optionLabel={(value: string) => MenstrualPattern.getLabel(value)}
-              placeholder="Select pattern..."
-            />
-            <TextFormField
-              id="input-menarche-age"
-              className="col-span-12 md:col-span-6 xl:col-span-4"
-              label="MENARCHE (AGE)"
-              type="number"
-              field={store.menarcheAge}
-              placeholder="e.g. 13"
-            />
-            <SelectFormField
-              id="input-flow"
-              className="col-span-12 md:col-span-6 xl:col-span-4"
-              label="FLOW"
-              field={store.flow}
-              options={MenstrualFlow.getValues()}
-              optionValue={(value: string) => value}
-              optionLabel={(value: string) => MenstrualFlow.getLabel(value)}
-              placeholder="Select..."
-            />
-            <TextFormField
-              id="input-cycle-length"
-              className="col-span-12 md:col-span-6 xl:col-span-4"
-              label="CYCLE LENGTH (DAYS)"
-              type="number"
-              field={store.cycleLength}
-              placeholder="Days between cycles"
-            />
-            <TextFormField
-              id="input-bleeding-duration"
-              className="col-span-12 md:col-span-6 xl:col-span-4"
-              label="BLEEDING DURATION (DAYS)"
-              type="number"
-              field={store.bleedingDuration}
-              placeholder="Days of bleeding"
-            />
-            <SelectFormField
-              id="input-pain-with-periods"
-              className="col-span-12 md:col-span-6 xl:col-span-4"
-              label="PAIN WITH PERIODS"
-              field={store.painWithPeriods}
-              options={YesNo.getValues()}
-              optionValue={(value: string) => value}
-              optionLabel={(value: string) => YesNo.getLabel(value)}
-              placeholder="Select..."
-            />
-            <Observer>
-              {() => {
-                if (store.painWithPeriods.value !== "yes") {
-                  return null
-                }
+              if (!showMenstrualDetails) {
+                return null;
+              }
 
-                return (
-                  <MultiSelectFormField
-                    id="input-duration-of-pain"
+              return (
+                <>
+                  <SelectFormField
+                    id="input-menstrual-pattern"
                     className="col-span-12 md:col-span-6 xl:col-span-4"
-                    label="DURATION OF PAIN"
-                    field={store.durationOfPain}
-                    options={PainDuration.getValues()}
-                    placeholder="Select day..."
+                    label="MENSTRUAL PATTERN"
+                    field={store.menstrualPattern}
+                    options={MenstrualPattern.getValues()}
+                    optionValue={(value: string) => value}
+                    optionLabel={(value: string) => MenstrualPattern.getLabel(value)}
+                    placeholder="Select pattern..."
                   />
-                )
-              }}
-            </Observer>
+                  <TextFormField
+                    id="input-menarche-age"
+                    className="col-span-12 md:col-span-6 xl:col-span-4"
+                    label="MENARCHE (AGE)"
+                    type="number"
+                    field={store.menarcheAge}
+                    placeholder="e.g. 13"
+                  />
+                  <SelectFormField
+                    id="input-flow"
+                    className="col-span-12 md:col-span-6 xl:col-span-4"
+                    label="FLOW"
+                    field={store.flow}
+                    options={MenstrualFlow.getValues()}
+                    optionValue={(value: string) => value}
+                    optionLabel={(value: string) => MenstrualFlow.getLabel(value)}
+                    placeholder="Select..."
+                  />
+                  <TextFormField
+                    id="input-cycle-length"
+                    className="col-span-12 md:col-span-6 xl:col-span-4"
+                    label="CYCLE LENGTH (DAYS)"
+                    type="number"
+                    field={store.cycleLength}
+                    placeholder="Days between cycles"
+                  />
+                  <TextFormField
+                    id="input-bleeding-duration"
+                    className="col-span-12 md:col-span-6 xl:col-span-4"
+                    label="BLEEDING DURATION (DAYS)"
+                    type="number"
+                    field={store.bleedingDuration}
+                    placeholder="Days of bleeding"
+                  />
+                  <SelectFormField
+                    id="input-pain-with-periods"
+                    className="col-span-12 md:col-span-6 xl:col-span-4"
+                    label="PAIN WITH PERIODS"
+                    field={store.painWithPeriods}
+                    options={YesNo.getValues()}
+                    optionValue={(value: string) => value}
+                    optionLabel={(value: string) => YesNo.getLabel(value)}
+                    placeholder="Select..."
+                  />
+                  <Observer>
+                    {() => {
+                      if (store.painWithPeriods.value !== "yes") {
+                        return null
+                      }
+
+                      return (
+                        <MultiSelectFormField
+                          id="input-duration-of-pain"
+                          className="col-span-12 md:col-span-6 xl:col-span-4"
+                          label="DURATION OF PAIN"
+                          field={store.durationOfPain}
+                          options={PainDuration.getValues()}
+                          placeholder="Select day..."
+                        />
+                      )
+                    }}
+                  </Observer>
+                </>
+              );
+            }}</Observer>
           </div>
         </FormSectionContent>
       </FormCardSection>
 
       {/* Inter-menstrual Spotting/Bleeding & Post Coital Bleeding Section */}
-      <FormCardSection>
-        <FormSectionContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:divide-x divide-gray-200">
-            {/* Inter-menstrual Spotting/Bleeding */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-              <div className="text-sm font-medium">INTER-MENSTRUAL SPOTTING/BLEEDING</div>
-              <Observer>
-                {() => (
-                  <RadioGroup
-                    value={store.interMenstrualBleeding.value || ""}
-                    onValueChange={(value) => {
-                      store.interMenstrualBleeding.set(value);
-                    }}
-                    className="flex flex-row gap-3"
-                  >
-                    <RadioField value="yes" label="Yes" id="inter-bleeding-yes" />
-                    <RadioField value="no" label="No" id="inter-bleeding-no" />
-                  </RadioGroup>
-                )}
-              </Observer>
-            </div>
+      <Observer>{() => {
+        // Show bleeding section only for Reproductive and post Menarche
+        // Hide when Pre-Menarche or nothing is selected
+        const menstrualStatus = store.menstrualStatus.value;
+        const showBleedingSection = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
 
-            {/* Post Coital Bleeding */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 md:pl-4">
-              <div className="text-sm font-medium">POST COITAL BLEEDING (PCB)</div>
-              <Observer>
-                {() => (
-                  <RadioGroup
-                    value={store.postCoitalBleeding.value || ""}
-                    onValueChange={(value) => {
-                      store.postCoitalBleeding.set(value);
-                    }}
-                    className="flex flex-row gap-3"
-                  >
-                    <RadioField value="yes" label="Yes" id="post-coital-bleeding-yes" />
-                    <RadioField value="no" label="No" id="post-coital-bleeding-no" />
-                  </RadioGroup>
-                )}
-              </Observer>
-            </div>
-          </div>
-        </FormSectionContent>
-      </FormCardSection>
+        if (!showBleedingSection) {
+          return null;
+        }
+
+        return (
+          <FormCardSection>
+            <FormSectionContent className="p-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:divide-x divide-gray-200">
+                {/* Inter-menstrual Spotting/Bleeding */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                  <div className="text-sm font-medium">INTER-MENSTRUAL SPOTTING/BLEEDING</div>
+                  <Observer>
+                    {() => (
+                      <RadioGroup
+                        value={store.interMenstrualBleeding.value || ""}
+                        onValueChange={(value) => {
+                          store.interMenstrualBleeding.set(value);
+                        }}
+                        className="flex flex-row gap-3"
+                      >
+                        <RadioField value="yes" label="Yes" id="inter-bleeding-yes" />
+                        <RadioField value="no" label="No" id="inter-bleeding-no" />
+                      </RadioGroup>
+                    )}
+                  </Observer>
+                </div>
+
+                {/* Post Coital Bleeding */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 md:pl-4">
+                  <div className="text-sm font-medium">POST COITAL BLEEDING (PCB)</div>
+                  <Observer>
+                    {() => (
+                      <RadioGroup
+                        value={store.postCoitalBleeding.value || ""}
+                        onValueChange={(value) => {
+                          store.postCoitalBleeding.set(value);
+                        }}
+                        className="flex flex-row gap-3"
+                      >
+                        <RadioField value="yes" label="Yes" id="post-coital-bleeding-yes" />
+                        <RadioField value="no" label="No" id="post-coital-bleeding-no" />
+                      </RadioGroup>
+                    )}
+                  </Observer>
+                </div>
+              </div>
+            </FormSectionContent>
+          </FormCardSection>
+        );
+      }}</Observer>
 
       <FormSectionSeparator />
 
