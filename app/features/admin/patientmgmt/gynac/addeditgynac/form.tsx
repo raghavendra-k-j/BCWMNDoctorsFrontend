@@ -78,6 +78,7 @@ Available form fields and their valid values:
 - painWithPeriods: one of ["yes", "no"]
 - durationOfPain: array of strings from ["Before periods", "During periods", "After periods", "Throughout the cycle"]
 - interMenstrualBleeding: one of ["yes", "no"]
+- postCoitalBleeding: one of ["yes", "no"]
 
 **Other Symptoms:**
 - micturition: one of [${MicturitionStatus.values.map(o => `"${o.value}"`).join(', ')}]
@@ -113,6 +114,7 @@ export interface GynacFormFieldValues {
   painWithPeriods?: string;
   durationOfPain?: string[];
   interMenstrualBleeding?: string;
+  postCoitalBleeding?: string;
   micturition?: string;
   micturitionComments?: string;
   bowels?: string;
@@ -157,6 +159,7 @@ export function HOPiFormContent() {
         if (values.painWithPeriods) store.painWithPeriods.set(values.painWithPeriods);
         if (values.durationOfPain) store.durationOfPain.set(values.durationOfPain);
         if (values.interMenstrualBleeding) store.interMenstrualBleeding.set(values.interMenstrualBleeding);
+        if (values.postCoitalBleeding) store.postCoitalBleeding.set(values.postCoitalBleeding);
         if (values.micturition) store.micturition.set(values.micturition);
         if (values.micturitionComments) store.micturitionComments.set(values.micturitionComments);
         if (values.bowels) store.bowels.set(values.bowels);
@@ -447,25 +450,47 @@ export function HOPiFormContent() {
         </FormSectionContent>
       </FormCardSection>
 
-      {/* Inter-menstrual Spotting/Bleeding Section */}
+      {/* Inter-menstrual Spotting/Bleeding & Post Coital Bleeding Section */}
       <FormCardSection>
-        <FormSectionContent className="p-6">
-          <div className="flex-col items-center gap-6">
-            <div className="text-sm font-medium whitespace-nowrap">INTER-MENSTRUAL SPOTTING/BLEEDING</div>
-            <Observer>
-              {() => (
-                <RadioGroup
-                  value={store.interMenstrualBleeding.value || ""}
-                  onValueChange={(value) => {
-                    store.interMenstrualBleeding.set(value);
-                  }}
-                  className="  gap-2"
-                >
-                  <RadioField value="yes" label="Yes" id="inter-bleeding-yes" />
-                  <RadioField value="no" label="No" id="inter-bleeding-no" />
-                </RadioGroup>
-              )}
-            </Observer>
+        <FormSectionContent className="p-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:divide-x divide-gray-200">
+            {/* Inter-menstrual Spotting/Bleeding */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+              <div className="text-sm font-medium">INTER-MENSTRUAL SPOTTING/BLEEDING</div>
+              <Observer>
+                {() => (
+                  <RadioGroup
+                    value={store.interMenstrualBleeding.value || ""}
+                    onValueChange={(value) => {
+                      store.interMenstrualBleeding.set(value);
+                    }}
+                    className="flex flex-row gap-3"
+                  >
+                    <RadioField value="yes" label="Yes" id="inter-bleeding-yes" />
+                    <RadioField value="no" label="No" id="inter-bleeding-no" />
+                  </RadioGroup>
+                )}
+              </Observer>
+            </div>
+
+            {/* Post Coital Bleeding */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 md:pl-4">
+              <div className="text-sm font-medium">POST COITAL BLEEDING (PCB)</div>
+              <Observer>
+                {() => (
+                  <RadioGroup
+                    value={store.postCoitalBleeding.value || ""}
+                    onValueChange={(value) => {
+                      store.postCoitalBleeding.set(value);
+                    }}
+                    className="flex flex-row gap-3"
+                  >
+                    <RadioField value="yes" label="Yes" id="post-coital-bleeding-yes" />
+                    <RadioField value="no" label="No" id="post-coital-bleeding-no" />
+                  </RadioGroup>
+                )}
+              </Observer>
+            </div>
           </div>
         </FormSectionContent>
       </FormCardSection>

@@ -82,6 +82,7 @@ export class GynacAddStore {
   painWithPeriods!: FieldState<string | null>;
   durationOfPain!: FieldState<string[]>;
   interMenstrualBleeding!: FieldState<string | null>;
+  postCoitalBleeding!: FieldState<string | null>;
 
   // Presenting Complaints Additional
   micturition!: FieldState<string | null>;
@@ -363,6 +364,7 @@ export class GynacAddStore {
     this.painWithPeriods = this.form.field<string | null>("painWithPeriods", null);
     this.durationOfPain = this.form.field<string[]>("durationOfPain", []);
     this.interMenstrualBleeding = this.form.field<string | null>("interMenstrualBleeding", "no");
+    this.postCoitalBleeding = this.form.field<string | null>("postCoitalBleeding", "no");
 
     // Presenting Complaints Additional
     this.micturition = this.form.field<string | null>("micturition", null);
@@ -511,6 +513,7 @@ export class GynacAddStore {
       this.painWithPeriods.value = data.pain_with_periods || null;
       this.durationOfPain.value = data.duration_of_pain || [];
       this.interMenstrualBleeding.value = data.inter_menstrual_bleeding || "no";
+      this.postCoitalBleeding.value = data.post_coital_bleeding || "no";
 
       this.micturition.value = data.micturition || "";
       this.bowels.value = data.bowels || "";
@@ -603,6 +606,7 @@ this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : 
       this.painWithPeriods.value = null;
       this.durationOfPain.value = [];
       this.interMenstrualBleeding.value = "no";
+      this.postCoitalBleeding.value = "no";
 
       this.micturition.value = "";
       this.micturition.error = undefined;
@@ -721,6 +725,7 @@ this.followUpDate.error = undefined;
         pain_with_periods: this.painWithPeriods.value || undefined,
         duration_of_pain: this.durationOfPain.value,
         inter_menstrual_bleeding: this.interMenstrualBleeding.value || "no",
+        post_coital_bleeding: this.postCoitalBleeding.value || "no",
 
         micturition: this.micturition.value || undefined,
         bowels: this.bowels.value || undefined,

@@ -65,6 +65,7 @@ export interface VisitItem {
   pain_with_periods?: string;
   duration_of_pain?: string[];
   inter_menstrual_bleeding?: string;
+  post_coital_bleeding?: string;
 
   // ✅ Physical Examination
   height?: number;
@@ -127,6 +128,7 @@ export class VisitStorage {
       pain_with_periods: "yes",
       duration_of_pain: ["Day 1", "Day 2"],
       inter_menstrual_bleeding: "no",
+      post_coital_bleeding: "no",
       micturition: "normal",
       bowels: "constipation",
       height: 165,
@@ -174,6 +176,7 @@ export class VisitStorage {
       pain_with_periods: "yes",
       duration_of_pain: ["Day 1"],
       inter_menstrual_bleeding: "no",
+      post_coital_bleeding: "no",
       micturition: "normal",
       bowels: "normal",
       height: 165,
