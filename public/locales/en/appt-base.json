@@ -61,5 +61,23 @@
         "refunded": "Refund Complete",
         "refundFailed": "Refund Unsuccessful",
         "unknown": "Status Unavailable"
+    },
+    "pay": {
+        "loadingTitle": "Loading payment details...",
+        "syncingTitle": "Verifying payment status...",
+        "readyTitle": "Complete Payment",
+        "processingTitle": "Processing...",
+        "successTitle": "Payment Successful",
+        "successDescription": "Your payment has been received successfully.",
+        "alreadyPaidTitle": "Already Paid",
+        "alreadyPaidDescription": "This appointment has already been paid for.",
+        "freeTitle": "No Payment Required",
+        "freeDescription": "This is a complimentary consultation.",
+        "failureTitle": "Payment Failed",
+        "failureDescription": "Something went wrong with your payment. Please try again.",
+        "loadFailed": "Failed to load payment details. Please try again.",
+        "actions": {
+            "pay": "Pay Now"
+        }
     }
 }

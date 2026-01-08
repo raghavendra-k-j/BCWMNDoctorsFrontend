@@ -9,10 +9,11 @@ import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { QueryApptsReqSchema, type QueryApptsReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, capturePaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getCancellationContextEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, apptPaymentConfigEndpoint, cancelAppointmentEndpoint, capturePaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getCancellationContextEndpoint, paymentCompletedEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint, syncPaymentStatusEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptConfigurationsSchema, type ApptConfigurations } from '../models/appt-configurations';
+import { ApptPaymentConfigSchema, type ApptPaymentConfig } from '../models/appt-payment-config';
 import { ApptPaymentInfo } from '../models/appt-payment-info';
 import { CancellationContextSchema, type CancellationContext } from '../models/cancellation-context';
 
@@ -164,6 +165,63 @@ export async function capturePayment(apptId: string): Promise<ResEither<AppError
     }
     catch (error) {
         logger.error('Error capturing payment:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+/**
+ * Sync payment status from the payment gateway.
+ * Fetches and updates the latest payment status for the appointment.
+ */
+export async function syncPaymentStatus(apptId: string): Promise<ResEither<AppError, ApptPaymentInfo>> {
+    try {
+        const res = await api.client.post(syncPaymentStatusEndpoint(apptId));
+        return ResEither.data(ApptPaymentInfo.fromJson(res.data));
+    }
+    catch (error) {
+        logger.error('Error syncing payment status:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+/**
+ * Fetches payment gateway configuration (key, base URL, theme color).
+ */
+export async function getApptPaymentConfig(): Promise<ResEither<AppError, ApptPaymentConfig>> {
+    try {
+        const response = await api.client.get(apptPaymentConfigEndpoint);
+        const config = ApptPaymentConfigSchema.parse(response.data);
+        return ResEither.data(config);
+    }
+    catch (error) {
+        logger.error('Error fetching payment config:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+/** Payload for Razorpay payment success response */
+export type PaymentCompletedPayload = {
+    razorpay_payment_id: string;
+    razorpay_order_id: string;
+    razorpay_signature: string;
+};
+
+/**
+ * Sends the Razorpay payment success response to backend for verification.
+ */
+export async function paymentCompleted(
+    apptId: string,
+    payload: PaymentCompletedPayload
+): Promise<ResEither<AppError, ApptPaymentInfo>> {
+    try {
+        const res = await api.client.post(paymentCompletedEndpoint(apptId), payload);
+        return ResEither.data(ApptPaymentInfo.fromJson(res.data));
+    }
+    catch (error) {
+        logger.error('Error completing payment:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
