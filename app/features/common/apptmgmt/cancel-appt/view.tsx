@@ -22,20 +22,30 @@ import { CancelApptContext, CancelApptStore, useCancelApptStore } from "./store"
 
 
 //#region Types
+/**
+ * Props for the CancelAppointmentDialog component.
+ */
 export type CancelDialogProps = {
-    isOpen: () => boolean;
+    /** ID of the appointment to cancel */
     appointmentId: string | number;
+    /** Callback triggered when the appointment is successfully cancelled */
     onAppointmentCancelled: () => void;
+    /** Callback triggered when the dialog is closed */
     onClose: () => void;
 }
 //#endregion
 
 
 //#region Main Component
+/**
+ * Main dialog component for cancelling an appointment.
+ * It initializes the store, handles the modal state, and renders the content.
+ */
 export function CancelAppointmentDialog(props: CancelDialogProps) {
     const { t } = useTranslation([apptMgmtNamespace, baseNamespace]);
     const sessionStore = useSessionStore();
 
+    // Initialize the store once per appointmentId
     const store = useMemo(() => new CancelApptStore({
         t,
         apptId: props.appointmentId.toString(),
@@ -44,6 +54,7 @@ export function CancelAppointmentDialog(props: CancelDialogProps) {
         onClose: props.onClose,
     }), [props.appointmentId]);
 
+    // Lifecycle management: mount on open, unmount on close
     useEffect(() => {
         store.mount();
         return () => {
@@ -53,7 +64,7 @@ export function CancelAppointmentDialog(props: CancelDialogProps) {
 
     return (
         <CancelApptContext.Provider value={store}>
-            <ActionDialog open={props.isOpen()} onOpenChange={(open) => !open && props.onClose()}>
+            <ActionDialog open={true} onOpenChange={(open) => !open && props.onClose()}>
                 <ActionDialogContent className="max-w-lg">
                     <CancelDialogHeader />
                     <ActionDialogBody className="p-0 max-h-[70vh] overflow-y-auto">
@@ -69,6 +80,9 @@ export function CancelAppointmentDialog(props: CancelDialogProps) {
 
 
 //#region Header
+/**
+ * Renders the dialog header with title and close button.
+ */
 function CancelDialogHeader() {
     const store = useCancelApptStore();
     const t = store.t;
@@ -84,6 +98,13 @@ function CancelDialogHeader() {
 
 
 //#region Main Content
+/**
+ * Main content switcher that renders different views based on the store state:
+ * - Loading: While fetching context
+ * - Error: If context fetch fails
+ * - Blocked: If cancellation is not allowed
+ * - Form: The main cancellation form
+ */
 function CancelDialogMainContent() {
     const store = useCancelApptStore();
 
@@ -117,6 +138,9 @@ function CancelDialogMainContent() {
 
 
 //#region Loading View
+/**
+ * Renders a spinner while the cancellation context is being loaded.
+ */
 function LoadingView() {
     const store = useCancelApptStore();
     const t = store.t;
@@ -133,6 +157,10 @@ function LoadingView() {
 
 
 //#region Error View
+/**
+ * Renders an error message if the cancellation context fails to load,
+ * with a retry button.
+ */
 function ErrorView() {
     const store = useCancelApptStore();
     const t = store.t;
@@ -156,6 +184,10 @@ function ErrorView() {
 
 
 //#region Blocked View
+/**
+ * Renders a view when cancellation is blocked based on business rules.
+ * Displays the reason and helper text to the user.
+ */
 function BlockedView() {
     const store = useCancelApptStore();
     const t = store.t;
@@ -180,6 +212,10 @@ function BlockedView() {
 
 
 //#region Cancel Form View
+/**
+ * Renders the form for cancellation inputs.
+ * Includes refund info (if applicable), reason field, and staff override options.
+ */
 function CancelFormView() {
     const store = useCancelApptStore();
     const t = store.t;
@@ -220,6 +256,10 @@ function CancelFormView() {
 
 
 //#region Refund Info Section
+/**
+ * Displays refund details based on the cancellation policy.
+ * Shows whether a full or partial refund applies, and the calculated amount.
+ */
 function RefundInfoSection() {
     const store = useCancelApptStore();
     const t = store.t;
@@ -311,6 +351,9 @@ function RefundInfoSection() {
 
 
 //#region Staff Refund Section - Clean, no unnecessary icons
+/**
+ * Renders an optional field for staff users to override the refund amount.
+ */
 function StaffRefundSection() {
     const store = useCancelApptStore();
     const t = store.t;
@@ -339,6 +382,11 @@ function StaffRefundSection() {
 
 
 //#region Footer
+/**
+ * Renders the dialog footer actions.
+ * - Close/Keep Appointment button
+ * - Confirm Cancellation button (red, loading state)
+ */
 function CancelDialogFooterView() {
     const store = useCancelApptStore();
     const t = store.t;
@@ -374,8 +422,3 @@ function CancelDialogFooterView() {
     );
 }
 //#endregion
-
-
-// Re-export for backward compatibility
-export { CancelAppointmentDialog as CancelDialog };
-export default CancelAppointmentDialog;

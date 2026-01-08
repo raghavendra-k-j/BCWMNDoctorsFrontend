@@ -1,6 +1,4 @@
-import { Building2 } from "lucide-react";
 import {
-  isRouteErrorResponse,
   Links,
   Meta,
   Outlet,
@@ -13,12 +11,12 @@ import type { Route } from "./+types/root";
 import { appEnv, setAppEnv, type AppEnvProps } from "./core/config/app-env";
 import { setFacilityConfig } from "./core/config/facility-config";
 import { facilityConfigSchema, type FacilityConfig } from "./domain/common/models/facility-config";
-import { AppErrorBoundary } from "./features/shared/components/error-boundary";
+import { AppErrorBoundary } from "./features/shared/components/errors/error-boundary";
 import { startupEndpoint } from "./features/shared/endpoints/common";
 import { createApi } from "./infra/api/api";
+import { createClientApi } from "./infra/api/client-api";
 import { serverApi } from "./infra/api/server-api";
 import "./styles/globals.css";
-import { createClientApi } from "./infra/api/client-api";
 
 export type RootLoaderData = {
   appEnv: AppEnvProps;
@@ -62,28 +60,6 @@ export const links: Route.LinksFunction = () => [
     href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap"
   }
 ];
-
-/**
- * Facility Not Configured View - shown when startup endpoint returns 404
- * Styled to match the error boundary component
- */
-function FacilityNotConfiguredView() {
-  return (
-    <div className="flex flex-col h-screen bg-background overflow-hidden">
-      <div className="flex-1 overflow-y-auto">
-        <div className="flex flex-col items-center justify-center min-h-full px-4 text-center py-8">
-          <div className="mb-8 w-full max-w-lg">
-            <Building2 className="h-16 w-16 text-secondary mx-auto mb-6" strokeWidth={1.5} />
-            <h1 className="text-2xl font-bold text-strong mb-4">Facility Not Configured</h1>
-            <p className="text-base text-secondary max-w-md mx-auto leading-relaxed">
-              This facility has not been set up yet. Please contact your system administrator to configure the facility settings.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   // Try to get loader data - might be undefined if there's an error
@@ -162,9 +138,5 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  // Check if this is a 404 Response error (facility not configured)
-  if (isRouteErrorResponse(error) && error.status === 404) {
-    return <FacilityNotConfiguredView />;
-  }
   return <AppErrorBoundary error={error} />;
 }

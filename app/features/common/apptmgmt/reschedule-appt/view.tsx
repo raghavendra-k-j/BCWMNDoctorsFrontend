@@ -13,11 +13,11 @@ import { AlertTriangle, X } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ApptDateInfo } from "../components/appt-date-info";
-import { ApptPersonInfoItem } from "../components/appt-person-info-item";
-import { DoctorSlotList } from "../components/doctor-slot-list";
 import { RescheduleApptContext, RescheduleApptStore, RescheduleStep, useRescheduleApptStore } from "./store";
 import { Badge } from "@/ui/components/badge";
+import { DoctorSlotList } from "@/features/patient/components/doctor-slot-list";
+import { ApptPersonInfoItem } from "@/features/admin/apptmgmt/components/appt-person-info-item";
+import { ApptDateInfo } from "@/features/admin/apptmgmt/components/appt-date-info";
 
 
 //#region Main Component

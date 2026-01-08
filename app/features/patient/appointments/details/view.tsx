@@ -1,3 +1,5 @@
+import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
+import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import {
     PatientAppBarButton,
     PatientAppBarLeading,
@@ -88,6 +90,37 @@ function LoadedView() {
                     </div>
                 </div>
             </PatientPageMain>
+
+            <Observer>
+                {() => {
+                    if (!store.isCancelDialogOpen) {
+                        return null;
+                    }
+                    return (
+                        <CancelAppointmentDialog
+                            appointmentId={store.appointmentId}
+                            onAppointmentCancelled={() => store.onApptCancelled()}
+                            onClose={() => store.setCancelDialogOpen(false)}
+                        />
+                    );
+                }}
+            </Observer>
+
+            <Observer>
+                {() => {
+                    if (!store.isRescheduleDialogOpen) {
+                        return null;
+                    }
+                    return (
+                        <RescheduleAppointmentModel
+                            apptId={store.appointmentId}
+                            onApptRescheduled={() => store.onApptRescheduled()}
+                            onClose={() => store.setRescheduleDialogOpen(false)}
+                        />
+                    );
+                }}
+            </Observer>
+
         </PatientPageContainer>
     );
 }

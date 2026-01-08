@@ -1,8 +1,9 @@
-import { isRouteErrorResponse } from "react-router";
-import { AlertCircle, Copy, ChevronDown } from "lucide-react";
-import { Link } from "react-router";
-import { useState } from "react";
+import { baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
+import { AlertCircle, ChevronDown, Copy } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { isRouteErrorResponse, Link } from "react-router";
 
 interface ErrorBoundaryProps {
     error: unknown;
@@ -23,6 +24,10 @@ interface ErrorDisplayProps {
     showDetails?: boolean;
 }
 
+/**
+ * Renders the visual layout for error states, including title, message, and optional technical details.
+ * It provides functionality to copy error details and toggle the visibility of technical information.
+ */
 function ErrorDisplay({
     title,
     userMessage,
@@ -137,6 +142,10 @@ function ErrorDisplay({
     );
 }
 
+/**
+ * Acts as the presentational container that normalizes error props and renders the ErrorDisplay.
+ * It handles logic for default messages if specific error details are missing.
+ */
 export function ErrorBoundary({
     error,
     title = "Something went wrong",
@@ -193,10 +202,16 @@ export function ErrorBoundary({
     );
 }
 
+/**
+ * The main entry point for catching route errors, integrating translation logic with the ErrorBoundary.
+ * It interprets the error type (404, 403, 500) and supplies the appropriate localized strings.
+ */
 export function AppErrorBoundary({ error }: { error: unknown }) {
+    const { t } = useTranslation(baseNamespace);
+
     // Parse or interpret error here
-    let title = "Something went wrong";
-    let userMessage = "Please refresh this page or go back to home page.";
+    let title = t("errors.unknown.title");
+    let userMessage = t("errors.unknown.description");
     let technicalMessage = "";
     let statusCode: number | null = null;
     let stack: string | undefined;
@@ -205,18 +220,25 @@ export function AppErrorBoundary({ error }: { error: unknown }) {
         statusCode = error.status;
         switch (error.status) {
             case 404:
-                title = "Page not found";
-                userMessage = "This page does not exist. Please check the link or go to home page.";
-                technicalMessage = "404 - Page Not Found";
+                // Check for facility not configured based on the response data text
+                if (typeof error.data === "string" && error.data.includes("Facility not configured")) {
+                    title = t("errors.facilityNotFound.title");
+                    userMessage = t("errors.facilityNotFound.description");
+                    technicalMessage = "404 - Facility Not Configured";
+                } else {
+                    title = t("errors.pageNotFound.title");
+                    userMessage = t("errors.pageNotFound.description");
+                    technicalMessage = "404 - Page Not Found";
+                }
                 break;
             case 403:
-                title = "Cannot open this page";
-                userMessage = "You do not have permission to view this page. Contact support if needed.";
+                title = t("errors.forbidden.title");
+                userMessage = t("errors.forbidden.description");
                 technicalMessage = "403 - Forbidden";
                 break;
             case 500:
-                title = "Server problem";
-                userMessage = "Something is not working. Please wait 5 minutes and try again.";
+                title = t("errors.serverError.title");
+                userMessage = t("errors.serverError.description");
                 technicalMessage = "500 - Internal Server Error";
                 break;
             default:

@@ -17,7 +17,10 @@
         "rescheduleReason": "Reason",
         "autoCancelIn": "Auto Cancelled In",
         "startsIn": "Starts In",
-        "inProgress": "In Progress"
+        "inProgress": "In Progress",
+        "previousSlot": "Previous Slot",
+        "previousDoctor": "Previous Doctor",
+        "rescheduledAt": "Rescheduled At"
     },
     "apptStatus": {
         "tentative": "Payment Pending",
@@ -38,7 +41,8 @@
         "startsInDays_other": "Starts in {{count}} days"
     },
     "reschedule": {
-        "historyLabel": "Rescheduled"
+        "historyLabel": "Rescheduled",
+        "summaryMessage": "Previously scheduled for {{previousDate}} at {{previousTime}}."
     },
     "actions": {
         "joinMeeting": "Join Meeting",

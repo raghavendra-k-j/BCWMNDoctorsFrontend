@@ -5,7 +5,7 @@ import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { makeObservable, observable, runInAction } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 
 export const AppointmentDetailsContext = createContext<AppointmentDetailsStore | null>(null);
@@ -31,6 +31,8 @@ export class AppointmentDetailsStore {
 
     apptDetailsLastUpdated: Date | null = null;
     paymentLastUpdated: Date | null = null;
+    isCancelDialogOpen = false;
+    isRescheduleDialogOpen = false;
 
     constructor({ appointmentId, t }: { appointmentId: string, t: TFunction }) {
         this.appointmentId = appointmentId;
@@ -41,6 +43,10 @@ export class AppointmentDetailsStore {
             initDataState: observable.ref,
             apptDetailsLastUpdated: observable.ref,
             paymentLastUpdated: observable.ref,
+            isCancelDialogOpen: observable,
+            setCancelDialogOpen: action,
+            isRescheduleDialogOpen: observable,
+            setRescheduleDialogOpen: action,
         });
     }
 
@@ -51,6 +57,24 @@ export class AppointmentDetailsStore {
     }
 
     unmount() {}
+
+    setCancelDialogOpen(open: boolean) {
+        this.isCancelDialogOpen = open;
+    }
+
+    setRescheduleDialogOpen(open: boolean) {
+        this.isRescheduleDialogOpen = open;
+    }
+
+    onApptCancelled() {
+        this.setCancelDialogOpen(false);
+        this.loadInitData();
+    }
+
+    onApptRescheduled() {
+        this.setRescheduleDialogOpen(false);
+        this.loadInitData();
+    }
 
     get apptDetails(): ApptDetails {
         return this._apptDetails!;

@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { formatDate, formatTime } from "@/core/utils/date-fmt";
+import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
+import { getPaymentPath } from "@/features/appt/pg/utils";
+import { joinMeetingFullURL } from "@/features/meeting/utils";
+import { apptBaseNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar/avatar";
 import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
-import { Video, X, CalendarClock, CircleCheck, CircleX, IndianRupee, Info, ChevronDown, ChevronUp, Clock } from "lucide-react";
+import { CalendarClock, ChevronDown, ChevronUp, CircleCheck, CircleX, Clock, IndianRupee, Info, Video, X } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router";
 import { useAppointmentDetailsStore } from "../store";
-import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
-import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { CountdownBadge } from "./countdown-badge";
-import { apptBaseNamespace } from "@/i18n/namespaces";
-import { joinMeetingFullURL } from "@/features/meeting/utils";
 
 /**
  * Main overview card showing appointment status, doctor info, time, and actions.
@@ -126,11 +128,17 @@ function ExpiredHoldSection() {
 function TentativePaymentSection() {
     const store = useAppointmentDetailsStore();
     const { t } = store;
+    const navigate = useNavigate();
     const paymentInfo = store.apptDetails.paymentInfo;
     const slotInfo = store.apptDetails.slotInfo;
+    const apptId = store.appointmentId;
 
     const paymentDeadline = slotInfo.holdExpiresAt ?? new Date(Date.now() + 15 * 60 * 1000);
     const formattedDeadline = `${formatDate(paymentDeadline)} at ${formatTime(paymentDeadline)}`;
+
+    const handlePayNow = () => {
+        navigate(getPaymentPath(apptId));
+    };
 
     return (
         <div className="flex flex-col divide-y divide-secondary border-b border-default">
@@ -159,7 +167,7 @@ function TentativePaymentSection() {
                         {formatAmtWithSymbol(paymentInfo?.totalAmount ?? 0)}
                     </div>
                 </div>
-                <Button variant="default" size="lg" className="font-semibold">
+                <Button variant="default" size="lg" className="font-semibold" onClick={handlePayNow}>
                     <IndianRupee className="size-4" />
                     {t("actions.payNow", { ns: apptBaseNamespace })}
                 </Button>
@@ -264,39 +272,59 @@ function RescheduleInfo() {
 
     if (!info) return null;
 
-    const hasReason = !!info.rescheduleReason;
     const prevDate = formatDate(info.previousSlot.startsAt);
     const prevTime = formatTime(info.previousSlot.startsAt);
+    
+    const doctor = info.previousSlot.doctorInfo;
+    const doctorFullName = doctor.lastName ? `${doctor.firstName} ${doctor.lastName}` : doctor.firstName;
 
     return (
-        <div className="mt-2">
+        <div className="mt-2 text-xs text-secondary">
+            {/* Inline summary with view details */}
+            <Info className="size-3.5 inline-block align-middle mr-1" />
+            <span>
+                {t("reschedule.summaryMessage", { 
+                    ns: apptBaseNamespace,
+                    previousDate: prevDate,
+                    previousTime: prevTime
+                })}
+            </span>
+            {" "}
             <button
-                onClick={() => hasReason && setIsOpen(!isOpen)}
-                disabled={!hasReason}
-                className={cn(
-                    "flex items-center gap-1.5 text-xs text-secondary transition-colors text-left",
-                    hasReason ? "hover:text-default cursor-pointer" : "cursor-default"
-                )}
+                onClick={() => setIsOpen(!isOpen)}
+                className="text-primary font-medium hover:underline cursor-pointer align-middle"
             >
-                <Info className="size-3.5 shrink-0" />
-                <span>
-                    {t("reschedule.historyLabel", { ns: apptBaseNamespace })} from {prevDate} at {prevTime}
-                </span>
-                {hasReason && (
-                    isOpen
-                        ? <ChevronUp className="size-3.5 shrink-0" />
-                        : <ChevronDown className="size-3.5 shrink-0" />
-                )}
+                {t("actions.viewDetails", { ns: baseNamespace })}
+                {isOpen
+                    ? <ChevronUp className="size-3 inline-block ml-0.5" />
+                    : <ChevronDown className="size-3 inline-block ml-0.5" />
+                }
             </button>
 
-            {hasReason && isOpen && (
-                <div className="mt-2 ml-1 pl-3 border-l-2 border-default">
-                    <p className="text-xs text-secondary">
-                        <span className="font-medium text-default">
-                            {t("labels.rescheduleReason", { ns: apptBaseNamespace })}:
-                        </span>{" "}
-                        {info.rescheduleReason}
-                    </p>
+            {/* Expanded Details */}
+            {isOpen && (
+                <div className="mt-2 ml-5 pl-3 border-l-2 border-default space-y-1.5">
+                    {/* Previous Doctor */}
+                    <div>
+                        <span className="text-secondary font-medium">
+                            {t("labels.previousDoctor", { ns: apptBaseNamespace })}:
+                        </span>
+                        <span className="text-default ml-1">
+                            {doctorFullName}
+                        </span>
+                    </div>
+
+                    {/* Reason */}
+                    {info.rescheduleReason && (
+                        <div>
+                            <span className="text-secondary font-medium">
+                                {t("labels.rescheduleReason", { ns: apptBaseNamespace })}:
+                            </span>
+                            <span className="text-default ml-1">
+                                {info.rescheduleReason}
+                            </span>
+                        </div>
+                    )}
                 </div>
             )}
         </div>
@@ -322,12 +350,12 @@ function ActionsSection() {
     };
 
     return (
-        <div className="p-4 flex flex-col lg:flex-row gap-2">
+        <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-row gap-2">
             {status.isConfirmed && meetingDetails && (
-                <Button 
-                    variant="default" 
-                    size="lg" 
-                    className="w-full lg:flex-1 font-bold"
+                <Button
+                    variant="default"
+                    size="lg"
+                    className="w-full md:col-span-2 lg:w-auto font-bold"
                     onClick={handleJoinMeeting}
                 >
                     <Video className="size-4" />
@@ -335,12 +363,22 @@ function ActionsSection() {
                 </Button>
             )}
 
-            <Button variant="secondary" size="lg" className="w-full lg:flex-1">
+            <Button
+                variant="secondary"
+                size="lg"
+                className="w-full lg:w-auto"
+                onClick={() => store.setRescheduleDialogOpen(true)}
+            >
                 <CalendarClock className="size-4" />
                 {t("actions.rescheduleAppt", { ns: apptBaseNamespace })}
             </Button>
 
-            <Button variant="secondary" size="lg" className="w-full lg:flex-1">
+            <Button
+                variant="secondary"
+                size="lg"
+                className="w-full lg:w-auto"
+                onClick={() => store.setCancelDialogOpen(true)}
+            >
                 <X className="size-4" />
                 {t("actions.cancelAppt", { ns: apptBaseNamespace })}
             </Button>

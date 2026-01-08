@@ -18,8 +18,8 @@ import { addDays, startOfDay } from "date-fns";
 import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { SelectedSlot } from "../models/selected-slot";
 import { buildStringValidator } from "@/domain/validation/common-validations";
+import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
 
 
 //#region Types and Enums
