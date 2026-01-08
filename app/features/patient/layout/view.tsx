@@ -27,7 +27,7 @@ export default function PatientLayoutView() {
         <PatientLayoutContext.Provider value={store}>
             <div className="flex flex-col h-full overflow-hidden">
                 <PatientAppBar />
-                <div className="flex flex-1 overflow-hidden">
+                <div className="flex flex-1 h-full w-full overflow-hidden">
                     <PatientSidebar />
                     <Outlet />
                 </div>

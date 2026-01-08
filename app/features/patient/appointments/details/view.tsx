@@ -4,12 +4,12 @@ import {
     PatientAppBarTitle,
     PatientPageAppBar
 } from "@/features/shared/components/patient-containers/page-appbar";
-import { PatientCenteredMain, PatientPageMain } from "@/features/shared/components/patient-containers/page-container";
+import { PatientCenteredMain, PatientPageContainer, PatientPageMain } from "@/features/shared/components/patient-containers/page-container";
 import { PatientPageError } from "@/features/shared/components/states/patient-page-error";
 import { PatientPageLoader } from "@/features/shared/components/states/patient-page-loader";
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
-import { baseNamespace, patientApptNamespace } from "@/i18n/namespaces";
+import { apptBaseNamespace, baseNamespace, patientApptNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -20,12 +20,12 @@ import { ApptOverviewCard, ConsulationDetailsView, PaymentDetailsCard } from "./
 import { AppointmentDetailsContext, AppointmentDetailsStore, useAppointmentDetailsStore } from "./store";
 
 export default function AppointmentDetailsView() {
-    const { t } = useTranslation([patientApptNamespace, baseNamespace]);
     const { appointmentId } = useParams<{ appointmentId: string }>();
     if (!appointmentId) {
         throw new Error("AppointmentDetailsView must be used with an appointmentId param");
     }
 
+    const { t } = useTranslation([patientApptNamespace, baseNamespace, apptBaseNamespace]);
     const store = useMemo(() => new AppointmentDetailsStore({
         appointmentId: appointmentId,
         t: t
@@ -67,25 +67,31 @@ export default function AppointmentDetailsView() {
     );
 }
 
-
-//region Loaded View
 function LoadedView() {
+    const store = useAppointmentDetailsStore();
     return (
-        <PatientPageMain>
+        <PatientPageContainer scrollable={false}>
             <ApptDetailsAppBar />
-            <div className="flex-1 overflow-y-auto p-4 lg:p-6">
-                <div className="max-w-2xl mx-auto space-y-4">
-                    <ApptOverviewCard />
-                    <PaymentDetailsCard />
-                    <ConsulationDetailsView />
+            <PatientPageMain scrollable={true}>
+                <div className="w-full max-w-7xl mx-auto">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        {/* Left column: Overview + Consultation Details */}
+                        <div className="lg:col-span-2 space-y-4">
+                            <ApptOverviewCard />
+                            <ConsulationDetailsView />
+                        </div>
+
+                        {/* Right column: Payment Details */}
+                        <div className="lg:col-span-1">
+                            <PaymentDetailsCard />
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </PatientPageMain>
+            </PatientPageMain>
+        </PatientPageContainer>
     );
 }
-//endregion
 
-//region ApptDetailsAppBar
 export function ApptDetailsAppBar() {
     const store = useAppointmentDetailsStore();
     const t = store.t;
@@ -105,4 +111,3 @@ export function ApptDetailsAppBar() {
         />
     );
 }
-//endregion

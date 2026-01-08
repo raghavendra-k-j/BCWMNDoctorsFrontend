@@ -3,7 +3,7 @@ import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { AdminActionsGroup, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
+import { AppointmentStatusBadge } from "@/features/shared/components/badges/appt-status-badge";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import {adminAppointmentDetailsOverviewRoute,adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";

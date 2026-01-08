@@ -1,11 +1,4 @@
 {
-    "labels": {
-        "time": "Appointment Time",
-        "category": "Clinical Category",
-        "type": "Appointment Type",
-        "reason": "Reason",
-        "symptoms": "Symptoms"
-    },
     "apptDetails": {
         "pageTitle": "Appoinment Details",
         "consultation": {

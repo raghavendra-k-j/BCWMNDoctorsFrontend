@@ -3,13 +3,9 @@ import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/ui/utils/cn";
 
 type CountdownBadgeProps = {
-    /** Target date/time when the countdown ends */
     targetTime: Date;
-    /** Called when countdown reaches zero */
     onExpire?: () => void;
-    /** Color variant */
     variant?: "warning" | "primary" | "destructive";
-    /** Additional class names */
     className?: string;
 };
 
@@ -31,7 +27,6 @@ const variantStyles = {
     },
 };
 
-/** Single animated digit component */
 function AnimatedDigit({ value, textClass }: { value: string; textClass: string }) {
     return (
         <div className="relative h-5 w-[0.6em] overflow-hidden">
@@ -51,11 +46,11 @@ function AnimatedDigit({ value, textClass }: { value: string; textClass: string 
     );
 }
 
-/** Static separator (no animation) */
 function Separator({ textClass }: { textClass: string }) {
     return <span className={cn("mx-0.5", textClass)}>:</span>;
 }
 
+/** Animated countdown timer badge with pulsing dot when urgent. */
 export function CountdownBadge({
     targetTime,
     onExpire,
@@ -94,7 +89,6 @@ export function CountdownBadge({
         return () => clearInterval(interval);
     }, [targetTime, onExpire]);
 
-    // Split time into individual digits
     const digits = useMemo(() => {
         const pad = (n: number) => n.toString().padStart(2, "0");
         const m = pad(timeLeft.minutes);
@@ -121,7 +115,6 @@ export function CountdownBadge({
                 className
             )}
         >
-            {/* Pulsing dot */}
             <span className="relative flex size-1.5">
                 {isUrgent && (
                     <motion.span
@@ -133,7 +126,6 @@ export function CountdownBadge({
                 <span className={cn("relative inline-flex size-1.5 rounded-full", styles.dot)} />
             </span>
             
-            {/* Timer digits */}
             <div className={cn("flex items-center", styles.text)}>
                 {digits.showHours && (
                     <>

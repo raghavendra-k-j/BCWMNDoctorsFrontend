@@ -8,8 +8,8 @@ import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 
-//#region Context and Hook
 export const AppointmentDetailsContext = createContext<AppointmentDetailsStore | null>(null);
+
 export const useAppointmentDetailsStore = () => {
     const context = useContext(AppointmentDetailsContext);
     if (!context) {
@@ -17,77 +17,63 @@ export const useAppointmentDetailsStore = () => {
     }
     return context;
 }
-//#endregion
 
-//#region Store
+/** Store managing appointment details page state and data loading. */
 export class AppointmentDetailsStore {
 
     appointmentId: string;
     t: TFunction;
 
-    // Appointment Details
     private _apptDetails: ApptDetails | null = null;
-    private _paymentDetails: ApptPaymentInfo | null = null;
+    private _paymentInfo: ApptPaymentInfo | null = null;
 
-    // Data States
     initDataState: DataState<void> = DataState.init();
 
-    // Last updated timestamps
     apptDetailsLastUpdated: Date | null = null;
     paymentLastUpdated: Date | null = null;
 
     constructor({ appointmentId, t }: { appointmentId: string, t: TFunction }) {
         this.appointmentId = appointmentId;
         this.t = t;
-        makeObservable<AppointmentDetailsStore, "_apptDetails" | "_paymentDetails">(this, {
+        makeObservable<AppointmentDetailsStore, "_apptDetails" | "_paymentInfo">(this, {
             _apptDetails: observable.ref,
-            _paymentDetails: observable.ref,
-
+            _paymentInfo: observable.ref,
             initDataState: observable.ref,
-
             apptDetailsLastUpdated: observable.ref,
             paymentLastUpdated: observable.ref,
         });
     }
 
-    //#region Lifecycle
     mount() {
         if (this.initDataState.isInit) {
             this.loadInitData();
         }
     }
 
-    unmount() {
-        // Cleanup if needed
-    }
-    //#endregion
+    unmount() {}
 
-    //#region Data Getters
     get apptDetails(): ApptDetails {
         return this._apptDetails!;
     }
 
-    get paymentDetails(): ApptPaymentInfo | null {
-        return this._paymentDetails;
+    get paymentInfo(): ApptPaymentInfo | null {
+        return this._paymentInfo;
     }
-    //#endregion
 
-    //#region Load Initial Data
     async loadInitData() {
         try {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            // Load appointment details
+
             const apptDetails = (await getApptDetails(this.appointmentId)).getOrThrow();
 
             runInAction(() => {
                 this._apptDetails = apptDetails;
                 this.apptDetailsLastUpdated = new Date();
 
-                // Extract payment details from appointment details (if present)
                 if (apptDetails.paymentInfo) {
-                    this._paymentDetails = apptDetails.paymentInfo;
+                    this._paymentInfo = apptDetails.paymentInfo;
                     this.paymentLastUpdated = new Date();
                 }
 
@@ -102,6 +88,4 @@ export class AppointmentDetailsStore {
             });
         }
     }
-    //#endregion
 }
-//#endregion

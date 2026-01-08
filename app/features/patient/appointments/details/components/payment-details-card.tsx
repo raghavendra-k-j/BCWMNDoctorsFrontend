@@ -1,106 +1,165 @@
-import { CreditCard, IndianRupee, Banknote } from "lucide-react";
-import { useAppointmentDetailsStore } from "../store";
-import { ApptCard, ApptCardHeader, ApptDetailItem } from "./appt-card";
+import { formatDateTime } from "@/core/utils/date-fmt";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
+import { ApptPaymentStatusBadge, ApptRefundStatusBadge } from "@/features/shared/components/badges/appt-payment-status-badge";
+import { apptBaseNamespace, baseNamespace } from "@/i18n/namespaces";
+import { BadgeCheck, Banknote } from "lucide-react";
+import { useAppointmentDetailsStore } from "../store";
+import { ApptCard, ApptCardHeader } from "./appt-card";
 
+/** Displays payment information including amount, status, and refund details. */
 export function PaymentDetailsCard() {
     const store = useAppointmentDetailsStore();
     const apptDetails = store.apptDetails;
-    const { t } = store;
-    
-    // Only show if it's NOT tentative (payment flow is handled in overview for tentative)
-    // AND if it's either free or has payment info
-    if (apptDetails.status.isTentative) {
-        return null;
-    }
-
-    // Safety check - if neither free nor paid, nothing to show
-    if (!apptDetails.isFreeAppointment && !apptDetails.paymentInfo) {
-        return null;
-    }
+    const t = store.t;
 
     return (
         <ApptCard>
             <ApptCardHeader
-                title={t("apptDetails.paymentInfo.title")}
+                title={t("labels.paymentInfo", { ns: apptBaseNamespace })}
                 icon={Banknote}
                 iconBgClass="bg-blue-50"
                 iconColorClass="text-blue-600"
             />
 
-            <div className="flex flex-col divide-y divide-secondary">
-                {/* Free Appointment Case */}
-                {apptDetails.isFreeAppointment ? (
-                    <div className="p-4 flex items-center gap-3">
-                        <div className="px-3 py-1 bg-success-50 text-success-700 rounded-full text-sm font-medium border border-success-200">
-                            {t("apptDetails.paymentInfo.free")}
-                        </div>
-                        <span className="text-secondary text-sm">
-                            {t("apptDetails.paymentInfo.noFee")}
-                        </span>
-                    </div>
+            <div className="flex flex-col">
+                {apptDetails.paymentInfo ? (
+                    <PaidAppointmentInfo />
                 ) : (
-                    // Paid Appointment Details
-                    apptDetails.paymentInfo && (
-                        <>
-                            {/* Total Amount */}
-                            <div className="px-4 py-3">
-                                <span className="text-xs text-secondary uppercase tracking-wide block mb-0.5">
-                                    {t("apptDetails.paymentInfo.amount")}
-                                </span>
-                                <div className="text-xl font-bold text-default">
-                                    {formatAmtWithSymbol(apptDetails.paymentInfo.totalAmount)}
-                                </div>
-                            </div>
-
-                            {/* Payment Date */}
-                            <ApptDetailItem
-                                label={t("apptDetails.paymentInfo.date")}
-                                value={apptDetails.paymentInfo.updatedAt.toLocaleDateString('en-US', {
-                                    day: '2-digit',
-                                    month: 'short',
-                                    year: 'numeric',
-                                    hour: '2-digit',
-                                    minute: '2-digit'
-                                })}
-                            />
-
-                            {/* Transaction ID */}
-                            {apptDetails.paymentInfo.pgRefId && (
-                                <ApptDetailItem
-                                    label={t("apptDetails.paymentInfo.txnId")}
-                                    value={
-                                        <span className="font-mono text-sm">
-                                            {apptDetails.paymentInfo.pgRefId}
-                                        </span>
-                                    }
-                                />
-                            )}
-
-                            {/* Refund Information */}
-                            {apptDetails.paymentInfo.refundInfo && (
-                                <div className="px-4 py-3 bg-red-50/50">
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <span className="text-xs text-secondary uppercase tracking-wide block mb-0.5">
-                                                {t("apptDetails.cancelled.refundLabel")}
-                                            </span>
-                                            <div className="text-lg font-semibold text-destructive">
-                                                {formatAmtWithSymbol(apptDetails.paymentInfo.refundInfo.refundAmount)}
-                                            </div>
-                                        </div>
-                                        <div className="px-3 py-1 bg-surface border border-default rounded-full shadow-sm">
-                                            <span className="text-sm font-medium text-secondary">
-                                                {apptDetails.paymentInfo.refundInfo.status.label}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </>
-                    )
+                    <FreeAppointmentInfo />
                 )}
             </div>
         </ApptCard>
+    );
+}
+
+function FreeAppointmentInfo() {
+    const store = useAppointmentDetailsStore();
+    const t = store.t;
+
+    return (
+        <div className="p-4 flex items-center gap-3">
+            <div className="flex items-center justify-center size-10 rounded-full bg-success-50 shrink-0">
+                <BadgeCheck className="size-5 text-success-600" />
+            </div>
+            <div className="flex flex-col">
+                <span className="text-base font-semibold text-success-700">
+                    {t("labels.freeAppt", { ns: apptBaseNamespace })}
+                </span>
+                <span className="text-sm text-secondary">
+                    {t("messages.noFeeCollected", { ns: apptBaseNamespace })}
+                </span>
+            </div>
+        </div>
+    );
+}
+
+function PaidAppointmentInfo() {
+    const store = useAppointmentDetailsStore();
+    const paymentInfo = store.apptDetails.paymentInfo!;
+
+    return (
+        <div className="divide-y divide-secondary">
+            <PaymentSection />
+            {paymentInfo.refundInfo && <RefundSection />}
+        </div>
+    );
+}
+
+function PaymentSection() {
+    const store = useAppointmentDetailsStore();
+    const paymentInfo = store.apptDetails.paymentInfo!;
+    const t = store.t;
+
+    return (
+        <div className="p-4 space-y-3">
+            <div className="flex items-start justify-between">
+                <div>
+                    <span className="text-xs text-secondary tracking-wide block mb-1">
+                        {t("labels.totalAmount", { ns: apptBaseNamespace })}
+                    </span>
+                    <div className="text-xl font-bold text-default">
+                        {formatAmtWithSymbol(paymentInfo.totalAmount)}
+                    </div>
+                </div>
+                <ApptPaymentStatusBadge 
+                    status={paymentInfo.status} 
+                    variant="filled"
+                    showIcon 
+                    className="font-semibold"
+                />
+            </div>
+
+            <div className="flex flex-col gap-2 text-sm">
+                <div>
+                    <span className="text-secondary">
+                        {paymentInfo.status?.value === "SUCCESS" 
+                            ? t("labels.paymentDate", { ns: apptBaseNamespace })
+                            : t("labels.lastUpdatedAt", { ns: baseNamespace })
+                        }:
+                    </span>{" "}
+                    <span className="text-default font-medium">
+                        {formatDateTime(paymentInfo.updatedAt)}
+                    </span>
+                </div>
+
+                <div>
+                     <span className="text-secondary">
+                        {t("labels.txnRef", { ns: baseNamespace })}:
+                    </span>{" "}
+                    <span className="text-default font-mono text-xs">
+                        {paymentInfo.apptPaymentId}
+                    </span>
+                </div>
+
+                {paymentInfo.pgRefId && (
+                    <div>
+                        <span className="text-secondary">
+                            {t("labels.pgRef", { ns: baseNamespace })}:
+                        </span>{" "}
+                        <span className="text-default font-mono text-xs break-all">
+                            {paymentInfo.pgRefId}
+                        </span>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function RefundSection() {
+    const store = useAppointmentDetailsStore();
+    const refundInfo = store.apptDetails.paymentInfo!.refundInfo!;
+    const t = store.t;
+
+    return (
+        <div className="p-4 space-y-3">
+            <div className="flex items-start justify-between">
+                <div>
+                    <span className="text-xs text-secondary tracking-wide block mb-1">
+                        {t("labels.refundAmount", { ns: apptBaseNamespace })}
+                    </span>
+                    <div className="text-xl font-bold text-default">
+                        {formatAmtWithSymbol(refundInfo.refundAmount)}
+                    </div>
+                </div>
+                <ApptRefundStatusBadge 
+                    status={refundInfo.status}
+                    variant="filled"
+                    showIcon 
+                    className="font-semibold"
+                />
+            </div>
+
+            {refundInfo.status && refundInfo.status.value !== "SUCCESS" && (
+                <div className="text-sm">
+                    <span className="text-secondary">
+                        {t("labels.lastUpdatedAt", { ns: baseNamespace })}:
+                    </span>{" "}
+                    <span className="text-default font-medium">
+                        {formatDateTime(refundInfo.updatedAt)}
+                    </span>
+                </div>
+            )}
+        </div>
     );
 }

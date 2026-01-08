@@ -1,0 +1,61 @@
+{
+    "labels": {
+        "apptTime": "Appointment Time",
+        "apptClinicalCategory": "Clinical Category",
+        "apptType": "Appointment Type",
+        "reason": "Reason",
+        "symptoms": "Symptoms",
+        "cancellationReason": "Cancellation Reason",
+        "refundAmount": "Refund Amount",
+        "consulationDetails": "Consulation Details",
+        "paymentInfo": "Payment Information",
+        "totalAmount": "Total Amount",
+        "paymentDate": "Payment Date",
+        "freeAppt": "Free Consultation",
+        "refundStatus": "Refund Status",
+        "doctorInfo": "Doctor Details",
+        "rescheduleReason": "Reason",
+        "autoCancelIn": "Auto Cancelled In",
+        "startsIn": "Starts In",
+        "inProgress": "In Progress"
+    },
+    "apptStatus": {
+        "tentative": "Payment Pending",
+        "confirmed": "Appointment Confirmed",
+        "completed": "Appointment Completed",
+        "cancelled": "Appointment Cancelled",
+        "slotExpired": "Reservation Expired"
+    },
+    "messages": {
+        "noFeeCollected": "No payment was collected for this appointment.",
+        "paymentPendingWarning": "Payment is pending. Your appointment will be automatically cancelled if payment is not completed by {{deadline}}.",
+        "slotHoldExpired": "Your reservation has expired as payment was not completed in time. This appointment will be automatically cancelled. If you made a payment just before expiration, you will receive a confirmation shortly or a refund will be processed."
+    },
+    "countdown": {
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "startsInDays_one": "Starts in {{count}} day",
+        "startsInDays_other": "Starts in {{count}} days"
+    },
+    "reschedule": {
+        "historyLabel": "Rescheduled"
+    },
+    "actions": {
+        "joinMeeting": "Join Meeting",
+        "cancelAppt": "Cancel Appointment",
+        "rescheduleAppt": "Reschedule Appointment",
+        "payNow": "Make Payment"
+    },
+    "paymentStatus": {
+        "paid": "Paid",
+        "pending": "Awaiting Payment",
+        "success": "Payment Successful",
+        "failed": "Payment Unsuccessful",
+        "cancelled": "Cancelled",
+        "refundPending": "Refund Pending",
+        "refundProcessing": "Refund in Progress",
+        "refunded": "Refund Complete",
+        "refundFailed": "Refund Unsuccessful",
+        "unknown": "Status Unavailable"
+    }
+}

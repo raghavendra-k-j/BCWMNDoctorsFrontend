@@ -77,7 +77,10 @@
         "staffId": "Staff ID",
         "patientId": "Patient ID",
         "email": "Email Address",
-        "phone": "Phone Number"
+        "phone": "Phone Number",
+        "lastUpdatedAt": "Last Updated At",
+        "txnRef": "Transaction ID",
+        "pgRef": "PG Reference ID"
     },
     "units": {
         "year_one": "{{count}} year",
