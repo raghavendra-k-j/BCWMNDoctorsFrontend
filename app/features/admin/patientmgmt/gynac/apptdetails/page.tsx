@@ -6,19 +6,33 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import type { AppointmentDetailsStore } from "./store";
+import { PatientUploadedReportStore } from "../reportview/store";
+import { PatientReportsView } from "../reportview/page";
+import { useEffect, useState } from "react";
 
 interface AppointmentDetailsViewProps {
     store: AppointmentDetailsStore;
 }
 
 export function AppointmentDetailsView({ store }: AppointmentDetailsViewProps) {
+    const [reportStore] = useState(() => new PatientUploadedReportStore());
+
     return (
         <Observer>
             {() => {
-                if (store.appointmentState.isLoading) {
+                const { appointmentState } = store;
+
+                // Load reports when appointment is loaded
+                useEffect(() => {
+                    if (appointmentState.isLoaded && appointmentState.value?.appointmentId) {
+                        reportStore.loadReports(appointmentState.value.appointmentId);
+                    }
+                }, [appointmentState.isLoaded, appointmentState.value?.appointmentId]);
+
+                if (appointmentState.isLoading) {
                     return <div className="p-4 text-xs text-gray-400 italic">Loading details...</div>;
                 }
-                if (store.appointmentState.isError) {
+                if (appointmentState.isError) {
                     return (
                         <div className="p-3 bg-red-50 rounded flex items-start gap-2 text-[10px] text-red-600">
                             <AlertCircle className="h-3 w-3 mt-0.5 shrink-0" />
@@ -26,11 +40,11 @@ export function AppointmentDetailsView({ store }: AppointmentDetailsViewProps) {
                         </div>
                     );
                 }
-                if (!store.appointmentState.isLoaded || !store.appointmentState.value) {
+                if (!appointmentState.isLoaded || !appointmentState.value) {
                     return <div className="p-4 text-xs text-gray-400 italic">No appointment details available.</div>;
                 }
 
-                const appt = store.appointmentState.value;
+                const appt = appointmentState.value;
 
                 return (
                     <SectionWrapper>
@@ -51,6 +65,10 @@ export function AppointmentDetailsView({ store }: AppointmentDetailsViewProps) {
                             <div className="text-xs text-gray-700 bg-white/50 p-2 rounded border border-gray-100 italic">
                                 <LongText text={appt.reason || "-"} maxChars={80} />
                             </div>
+                        </div>
+
+                        <div className="border-t border-gray-100 pt-2 mt-2">
+                            <PatientReportsView store={reportStore} compact />
                         </div>
                     </SectionWrapper>
                 );
