@@ -5,7 +5,7 @@ import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
-import { PatientAppointmentDetailsRoute, PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
+import { PatientAppointmentDetailsRoute, PatientUploadReportsRoute,patientAppointmentDetailsRoute,patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { debounce } from "@/features/shared/utils/debounce";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { DataState } from "@/ui/utils/data-state";
@@ -235,7 +235,7 @@ export class AppointmentStore {
 
   //region Navigation
   navigateToAppointmentDetails(apptId: string) {
-    this.navigate(replaceRouteParams(PatientAppointmentDetailsRoute, { apptId }));
+    this.navigate(replaceRouteParams(patientAppointmentDetailsRoute, { appointmentId: apptId }));
   }
 
   navigateToPatientUploadReportsRoute(apptId: string) {

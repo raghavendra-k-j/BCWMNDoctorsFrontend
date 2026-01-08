@@ -54,7 +54,7 @@ function ConsulationDetails({ className }: { className?: string }) {
     const details = store.details;
     return (<ConsultationDetailsPanel
         className={cn(className)}
-        specialty={details.consultationType}
+        specialty={details.clinicalCategory.name}
         reason={details.reason}
         symptoms={details.symptoms}
     />);

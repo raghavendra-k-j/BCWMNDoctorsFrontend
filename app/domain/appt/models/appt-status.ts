@@ -33,13 +33,7 @@ export class ApptStatus {
         return status;
     }
 
-    toJson(): string {
-        return this.value;
-    }
 
-    static fromJson(value: string): ApptStatus | null {
-        return ApptStatus.fromValue(value);
-    }
 
     get isDraft(): boolean {
         return this.value === ApptStatus.DRAFT.value;

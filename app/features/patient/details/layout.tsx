@@ -6,7 +6,7 @@ import { AdminFixedContainer } from "@/features/shared/components/admin-containe
 import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { adminAppointmentDetailsNotificationsRoute, adminAppointmentDetailsOverviewRoute, adminAppointmentDetailsPaymentsRoute, adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
+import {adminAppointmentDetailsOverviewRoute,adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { Button } from "@/ui/components/button/button";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action-popover";
@@ -17,9 +17,9 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { Outlet } from "react-router";
 import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
-import { copyPatientApptLink } from "../utils/copy-patient-link";
 import { ApptDetailsStore } from "./store";
 import { useApptId } from "./utils";
+import { copyPatientApptLink } from "../utils/copy-patient-link";
 
 
 /* 

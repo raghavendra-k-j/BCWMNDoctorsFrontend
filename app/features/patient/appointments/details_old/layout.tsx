@@ -18,8 +18,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { Outlet } from "react-router";
 import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
-import { copyPatientApptLink } from "../utils/copy-patient-link";
-import { ApptDetailsStore } from "./store";
+import { ApptDetailsStore } from "../details/store";
 import { useApptId } from "./utils";
 
 export default function ApptDetailsLayout() {

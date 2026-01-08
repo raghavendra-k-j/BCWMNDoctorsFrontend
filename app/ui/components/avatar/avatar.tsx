@@ -33,12 +33,15 @@ export function Avatar({
         return (
             <div
                 className={cn(
-                    "flex items-center justify-center rounded-full font-semibold select-none",
+                    "flex items-center justify-center font-semibold select-none rounded-(--avatar-radius)",
                     sizeClass,
                     textSizeClass,
                     className
                 )}
-                style={{ backgroundColor: bg, color: text }}
+                style={{ 
+                    backgroundColor: bg, 
+                    color: text
+                }}
                 aria-hidden="true"
             >
                 {initials}
@@ -50,7 +53,7 @@ export function Avatar({
         <img
             src={imageUrl as string}
             alt={name ? `${name} avatar` : `${id} avatar`}
-            className={cn("rounded-full object-cover", sizeClass, className)}
+            className={cn("object-cover rounded-(--avatar-radius)", sizeClass, className)}
             onError={() => setImgFailed(true)}
             onLoad={() => setImgFailed(false)}
         />

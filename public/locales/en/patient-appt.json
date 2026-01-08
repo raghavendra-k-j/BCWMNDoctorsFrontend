@@ -1,0 +1,52 @@
+{
+    "labels": {
+        "time": "Appointment Time",
+        "category": "Clinical Category",
+        "type": "Appointment Type",
+        "reason": "Reason",
+        "symptoms": "Symptoms"
+    },
+    "apptDetails": {
+        "pageTitle": "Appoinment Details",
+        "consultation": {
+            "title": "Consultation Details"
+        },
+        "doctorInfo": {
+            "title": "Doctor"
+        },
+        "status": {
+            "tentative": "Payment Pending",
+            "confirmed": "Appointment Confirmed",
+            "completed": "Appointment Completed",
+            "cancelled": "Appointment Cancelled"
+        },
+        "payment": {
+            "pendingMessage": "Payment for this appointment is not completed yet.",
+            "warningMessage": "Payment is pending. Your appointment will be automatically cancelled if payment is not completed within 15 minutes.",
+            "payNow": "Make Payment"
+        },
+        "actions": {
+            "cancel": "Cancel Appointment",
+            "reschedule": "Reschedule Appointment",
+            "joinMeeting": "Join Meeting"
+        },
+        "cancelled": {
+            "reasonLabel": "Cancellation Reason",
+            "refundLabel": "Refund Amount"
+        },
+        "reschedule": {
+            "historyLabel": "Rescheduled"
+        },
+        "paymentInfo": {
+            "title": "Payment Information",
+            "amount": "Total Amount",
+            "date": "Payment Date",
+            "txnId": "Transaction Ref",
+            "noFee": "No Fee Collected",
+            "free": "Free Consultation"
+        }
+    },
+    "apptList": {
+        
+    }
+}

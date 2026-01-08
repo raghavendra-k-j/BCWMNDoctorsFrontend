@@ -18,7 +18,8 @@
         "saving": "Saving...",
         "skipForNow": "Skip For Now",
         "login": "Login",
-        "logout": "Log Out"
+        "logout": "Log Out",
+        "more": "More Options"
     },
     "pagination": {
         "btnFirst": "First",
