@@ -30,6 +30,10 @@ import {
   INSTRUCTIONS_MIN_LENGTH,
   INSTRUCTIONS_MAX_LENGTH
 } from "../common/const/addanc-const";
+import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+dayjs.extend(customParseFormat);
+
 import { required } from "@/core/validation/common";
 import { max, min } from "@/core/validation/string";
 import { composeRules } from "@/core/validation/validator";
@@ -203,9 +207,26 @@ export function buildImpressionValidator({ label = "Impression" } = {}) {
 }
 
 export function buildLmpValidator({ label = "LMP", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
-  return composeRules<Date | null>([
-    (value) => isRequired() && value === null ? `${label} is required` : null,
-    (value) => buildDateNotInFutureValidator({ label })(value)
+  return composeRules<string>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+    (value) => {
+      if (!value) return null;
+      
+      // Try parsing as DD-MM-YYYY first (our new format)
+      const djsDate = dayjs(value, "DD-MM-YYYY", true);
+      if (djsDate.isValid()) {
+        return buildDateNotInFutureValidator({ label })(djsDate.toDate());
+      }
+
+      // Try parsing as standard date (YYYY-MM-DD or other)
+      const date = new Date(value);
+      if (!isNaN(date.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return buildDateNotInFutureValidator({ label })(date);
+      }
+      
+      // Allow free text otherwise
+      return null;
+    }
   ]);
 }
 

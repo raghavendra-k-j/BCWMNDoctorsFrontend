@@ -17,10 +17,9 @@ import { PrescriptionSection } from "../presciption/prescription-section";
 
 import {
   HOPiFormView,
-  InvestigationsView,
-  FollowUpView,
   useGynacTranscription
 } from "./form";
+import { ManagementPage } from "./management/page";
 import { ExaminationPage } from "./examniation/page";
 
 interface AncAddPageProps {
@@ -115,11 +114,7 @@ function PageInner({ onBack }: AncAddPageProps) {
                 </>
               }
               managementContent={
-                <>
-                  <InvestigationsView />
-                  <PrescriptionSection store={store.prescriptionStore} />
-                  <FollowUpView />
-                </>
+                <ManagementPage />
               }
             />
           );

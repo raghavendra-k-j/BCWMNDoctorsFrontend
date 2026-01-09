@@ -11,6 +11,9 @@ interface CustomSidebarProps {
     collapsedContent?: ReactNode;
     action?: ReactNode;
     defaultCollapsed?: boolean;
+    showToggle?: boolean;
+    isCollapsed?: boolean; // Controlled state
+    onToggle?: (collapsed: boolean) => void; // Controlled toggle
     collapsedWidth?: string;
     expandedWidth?: string;
     height?: string;
@@ -23,12 +26,24 @@ export function CustomSidebar({
     collapsedContent,
     action,
     defaultCollapsed = false,
+    showToggle = true,
+    isCollapsed: controlledIsCollapsed,
+    onToggle,
     collapsedWidth = "w-12",
     expandedWidth = "w-80",
     height = "h-[calc(100vh-200px)]",
     className = "",
 }: CustomSidebarProps) {
-    const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
+    const [internalIsCollapsed, setInternalIsCollapsed] = useState(defaultCollapsed);
+    const isCollapsed = controlledIsCollapsed !== undefined ? controlledIsCollapsed : internalIsCollapsed;
+
+    const handleToggle = () => {
+        if (onToggle) {
+            onToggle(!isCollapsed);
+        } else {
+            setInternalIsCollapsed(!isCollapsed);
+        }
+    };
 
     return (
         <div
@@ -45,27 +60,29 @@ export function CustomSidebar({
                             {action && <div className="mr-2 flex-shrink-0">{action}</div>}
                         </>
                     )}
-                    <TooltipView
-                        content={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                        contentProps={{ side: "right" }}
-                        trigger={
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setIsCollapsed(!isCollapsed)}
-                                className={`p-1 h-auto hover:bg-gray-100 transition-all ${isCollapsed ? "mx-auto" : "ml-auto"
-                                    }`}
-                                aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                            >
-                                {isCollapsed ? (
-                                    <PanelLeftOpen className="h-4 w-4 text-gray-600" />
-                                ) : (
-                                    <PanelLeftClose className="h-4 w-4 text-gray-600" />
-                                )}
-                            </Button>
-                        }
-                    />
+                    {showToggle && (
+                        <TooltipView
+                            content={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                            contentProps={{ side: "right" }}
+                            trigger={
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={handleToggle}
+                                    className={`p-1 h-auto hover:bg-gray-100 transition-all ${isCollapsed ? "mx-auto" : "ml-auto"
+                                        }`}
+                                    aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                                >
+                                    {isCollapsed ? (
+                                        <PanelLeftOpen className="h-4 w-4 text-gray-600" />
+                                    ) : (
+                                        <PanelLeftClose className="h-4 w-4 text-gray-600" />
+                                    )}
+                                </Button>
+                            }
+                        />
+                    )}
                 </div>
 
                 {/* Sidebar Content - Scrollable */}

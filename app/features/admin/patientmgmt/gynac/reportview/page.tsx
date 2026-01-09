@@ -37,7 +37,7 @@ export function PatientReportsView({ store, compact }: PatientReportsViewProps) 
                 const reports = reportsState.value || [];
 
                 if (reports.length === 0) {
-                    return <div className="p-4 text-xs text-gray-400 italic">No reports attached.</div>;
+                    return null;
                 }
 
                 return (

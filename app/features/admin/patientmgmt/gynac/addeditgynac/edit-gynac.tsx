@@ -16,13 +16,13 @@ import { PrescriptionSection } from "../presciption/prescription-section";
 
 import {
   HOPiFormView,
-  InvestigationsView,
-  FollowUpView,
   generateFormFillingPrompt,
   type GynacFormFieldValues,
   useGynacTranscription
 } from "./form";
+import { ManagementPage } from "./management/page";
 import { ExaminationPage } from "./examniation/page";
+import dayjs from "dayjs";
 
 interface AncEditPageProps {
   onBack: () => void;
@@ -100,7 +100,14 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
         const current = store.complaints.value || "";
         store.complaints.set(current + (current ? "\n\n" : "") + data.complaints);
       }
-      if (data.lmp) store.lmp.set(new Date(data.lmp));
+      if (data.lmp) {
+        const lmpDate = dayjs(data.lmp);
+        if (lmpDate.isValid()) {
+          store.lmp.set(lmpDate.format("DD-MM-YYYY"));
+        } else {
+          store.lmp.set(data.lmp);
+        }
+      }
       if (data.para) store.para.set(data.para);
       if (data.contraception) store.contraception.set(data.contraception);
       if (data.cervicalScreeningDone) store.cervicalScreeningDone.set(data.cervicalScreeningDone);
@@ -194,11 +201,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
                 </>
               }
               managementContent={
-                <>
-                  <InvestigationsView />
-                  <PrescriptionSection store={store.prescriptionStore} />
-                  <FollowUpView />
-                </>
+                <ManagementPage />
               }
             />
           );

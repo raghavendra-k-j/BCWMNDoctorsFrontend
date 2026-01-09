@@ -71,7 +71,7 @@ export class GynacAddStore {
   // Obstetric History
   menstrualStatus!: FieldState<string | null>;
   menopauseAttainedYear!: FieldState<string>;
-  lmp!: FieldState<Date | null>;
+  lmp!: FieldState<string>;
   para!: FieldState<string>;
   contraception!: FieldState<string | null>;
   cervicalScreeningDone!: FieldState<string | null>;
@@ -178,7 +178,7 @@ export class GynacAddStore {
       (status) => {
         runInAction(() => {
           if (status !== "Reproductive") {
-            this.lmp.set(null);
+            this.lmp.set("");
           }
           if (status !== "post Menarche") {
             this.menopauseAttainedYear.set("");
@@ -305,7 +305,6 @@ export class GynacAddStore {
       ...state,
       visitDate: state.visitDate ? new Date(state.visitDate) : null,
       nextVisitDate: state.nextVisitDate ? new Date(state.nextVisitDate) : null,
-      lmp: state.lmp ? new Date(state.lmp) : null,
       followUpDate: state.followUpDate ? new Date(state.followUpDate) : null
     };
     this.hasFormBeenTouched = false;
@@ -398,7 +397,7 @@ export class GynacAddStore {
     this.menopauseAttainedYear = this.form.field<string>("menopauseAttainedYear", "", {
       validator: buildMenopauseYearValidator({ isRequired: () => this.menstrualStatus.value === "post Menarche" })
     });
-    this.lmp = this.form.field<Date | null>("lmp", null, {
+    this.lmp = this.form.field<string>("lmp", "", {
       validator: buildLmpValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" })
     });
     this.para = this.form.field<string>("para", "", {
@@ -564,7 +563,7 @@ export class GynacAddStore {
         : null;
       this.amountToCollect.value = data.amount_to_collect?.toString() || "";
 
-      this.lmp.value = data.lmp ? new Date(data.lmp) : null;
+      this.lmp.value = data.lmp || "";
       this.para.value = data.para || "";
       this.contraception.value = data.contraception || "";
       
@@ -658,8 +657,7 @@ this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : 
 
       this.amountToCollect.value = "";
       this.amountToCollect.error = undefined;
-
-      this.lmp.value = null;
+      this.lmp.value = "";
       this.lmp.error = undefined;
       this.para.value = "";
       this.para.error = undefined;
@@ -782,7 +780,7 @@ this.followUpDate.error = undefined;
         amount_to_collect: parseFloat(this.amountToCollect.value) || undefined,
         
         // Gynac specific fields
-        lmp: this.lmp.value ? this.lmp.value.toISOString().split('T')[0] : undefined,
+        lmp: this.lmp.value || undefined,
         para: this.para.value || undefined,
         contraception: this.contraception.value || undefined,
         previous_smear: this.previousSmear.value || undefined,

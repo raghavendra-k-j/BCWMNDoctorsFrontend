@@ -251,3 +251,20 @@ export class MedicineTiming extends GynacOption {
         MedicineTiming.values.map(o => [o.value, o])
     );
 }
+
+export class FollowUpOption extends GynacOption {
+    static NONE = new FollowUpOption({ value: "none", label: "No Follow up required" });
+    static DAYS = new FollowUpOption({ value: "days", label: "Days" });
+    static WEEKS = new FollowUpOption({ value: "weeks", label: "Weeks" });
+    static SPECIFIC_DATE = new FollowUpOption({ value: "specificDate", label: "Specific Date" });
+
+    static readonly values = [
+        FollowUpOption.NONE,
+        FollowUpOption.DAYS,
+        FollowUpOption.WEEKS,
+        FollowUpOption.SPECIFIC_DATE
+    ];
+    private static readonly _optionsMap = new Map<string, FollowUpOption>(
+        FollowUpOption.values.map(o => [o.value, o])
+    );
+}

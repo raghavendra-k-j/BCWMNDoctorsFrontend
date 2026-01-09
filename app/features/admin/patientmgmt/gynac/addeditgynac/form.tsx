@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import React, { useEffect } from "react";
+import dayjs from "dayjs";
 import { usegyaneStore } from "./context";
 import { useGlobalTranscriber } from "@/features/transcribe";
 import type { JsonObject } from "@/core/types/json";
@@ -18,13 +19,16 @@ import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { RadioGroup } from "@/ui/components/radio/radio-group";
 import { RadioField } from "@/ui/components/radio-field";
 import { Observer } from "mobx-react-lite";
-import { Field, FieldLabel } from "@/ui/components/field/field";
+import { Field, FieldLabel, FieldReqMark, FieldError } from "@/ui/components/field/field";
+import type { FieldState } from "@/ui/forms/field-state";
 import { MultiSelectFormField } from "@/ui/components/custom-styling -colors-multi-select/multiselctfield";
 import { VisitInfoSidebar } from "./visit-info-sidebar";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { decimalNumberFormatter, alphanumericFormatter } from "@/ui/input-formatters/base-formatters";
+import { Calendar, X } from "lucide-react";
+import { InputGroup, InputGroupButton, InputGroupInput } from "@/ui/components/input-group";
 import {
   YesNo,
   ConsultationMode,
@@ -186,12 +190,24 @@ export function useGynacTranscription(store: any) {
         if (values.complaints) store.complaints.set(values.complaints);
         if (values.menstrualStatus) store.menstrualStatus.set(values.menstrualStatus);
         if (values.menopauseAttainedYear) store.menopauseAttainedYear.set(values.menopauseAttainedYear);
-        if (values.lmp) store.lmp.set(new Date(values.lmp));
+        if (values.lmp) {
+          const lmpDate = dayjs(values.lmp);
+          if (lmpDate.isValid()) {
+            store.lmp.set(lmpDate.format("DD-MM-YYYY"));
+          } else {
+            store.lmp.set(values.lmp); // Fallback to raw string if not a valid date
+          }
+        }
         if (values.para) store.para.set(values.para);
         if (values.contraception) store.contraception.set(values.contraception);
         if (values.cervicalScreeningDone) store.cervicalScreeningDone.set(values.cervicalScreeningDone);
         if (values.cervicalScreeningType) store.cervicalScreeningType.set(values.cervicalScreeningType);
-        if (values.cervicalScreeningLastDate) store.cervicalScreeningLastDate.set(new Date(values.cervicalScreeningLastDate));
+        if (values.cervicalScreeningLastDate) {
+          const screeningDate = dayjs(values.cervicalScreeningLastDate);
+          if (screeningDate.isValid()) {
+            store.cervicalScreeningLastDate.set(screeningDate.toDate());
+          }
+        }
         if (values.cervicalScreeningResult) store.cervicalScreeningResult.set(values.cervicalScreeningResult);
         if (values.menstrualPattern) store.menstrualPattern.set(values.menstrualPattern);
         if (values.menarcheAge) store.menarcheAge.set(values.menarcheAge);
@@ -230,6 +246,67 @@ export function useGynacTranscription(store: any) {
 
     return unregister;
   }, [registerForm, store]);
+}
+
+// Special field for LMP that allows both date picking and free text
+function LMPFormField({ field, label, required }: { field: FieldState<string>, label: string, required?: boolean }) {
+  const dateInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.value) {
+      field.set(dayjs(e.target.value).format("DD-MM-YYYY"));
+    } else {
+      field.set("");
+    }
+  };
+
+  return (
+    <Field className="gap-1 col-span-12 md:col-span-6 xl:col-span-4" >
+      <FieldLabel>
+        {label}
+        {required && <FieldReqMark />}
+      </FieldLabel>
+      <Observer>
+        {() => (
+          <div className="relative">
+            <InputGroup>
+              <InputGroupInput
+                placeholder="DD-MM-YYYY or NOV 2026"
+                value={field.value}
+                onChange={(e) => field.set(e.target.value)}
+                onBlur={() => field.touch()}
+              />
+              {field.value && (
+                <InputGroupButton
+                  type="button"
+                  onClick={() => field.set("")}
+                  className="text-tertiary hover:text-destructive"
+                >
+                  <X className="h-4 w-4" />
+                </InputGroupButton>
+              )}
+              <InputGroupButton
+                type="button"
+                onClick={() => dateInputRef.current?.showPicker?.()}
+              >
+                <Calendar className="h-4 w-4" />
+              </InputGroupButton>
+            </InputGroup>
+            {/* Hidden date picker */}
+            <input
+              ref={dateInputRef}
+              type="date"
+              className="invisible absolute bottom-0 left-0 h-0 w-0"
+              onChange={handleDateChange}
+            />
+          </div>
+        )}
+      </Observer>
+      <Observer>
+        {() => field.errorMessage ? <FieldError errors={[{ message: field.errorMessage }]} /> : null}
+      </Observer>
+    </Field >
+  );
 }
 
 // Inner form component without scroll containers
@@ -412,9 +489,7 @@ export function HOPiFormContent() {
               return (
                 <>
                   {showLmp && (
-                    <DateFormField
-                      id="input-lmp"
-                      className="col-span-12 md:col-span-6 xl:col-span-4"
+                    <LMPFormField
                       label="LMP"
                       required
                       field={store.lmp}
@@ -735,166 +810,3 @@ export function ClinicalAssessmentView() {
 
 // Section: Physical Examinations (kept for Examination tab)
 
-
-
-// Section: Investigations and Prescription
-export function InvestigationsView() {
-  const store = usegyaneStore();
-
-  return (
-    <FormCard>
-      <FormCardSection>
-        <FormSectionHeader>
-          <FormSectionTitle>Investigations</FormSectionTitle>
-        </FormSectionHeader>
-        <FormSectionContent className="p-4">
-          <div className="grid grid-cols-12 gap-6">
-            <TextareaFormField
-              id="input-lab-test"
-              className="col-span-12 md:col-span-4"
-              label="LAB TEST"
-              field={store.labTest}
-              placeholder="Enter lab tests ordered"
-            />
-            <TextareaFormField
-              id="input-scans"
-              className="col-span-12 md:col-span-4"
-              label="SCANS/IMAGING"
-              field={store.scans}
-              placeholder="Enter scans ordered"
-            />
-            <TextareaFormField
-              id="input-prescriptions"
-              className="col-span-12 md:col-span-4"
-              label="ADVICE"
-              field={store.prescriptions}
-              placeholder="Enter advice"
-            />
-          </div>
-        </FormSectionContent>
-      </FormCardSection>
-    </FormCard>
-  );
-}
-
-// Section: Follow-up Details
-export function FollowUpView() {
-  const store = usegyaneStore();
-
-  const followUpOptions = [
-    { value: "none", label: "No Follow up required" },
-    { value: "days", label: "Days" },
-    { value: "weeks", label: "Weeks" },
-    { value: "specificDate", label: "Specific Date" }
-  ];
-
-  return (
-    <FormCard>
-      <FormCardSection>
-        <FormSectionHeader>
-          <FormSectionTitle>Follow-up Details</FormSectionTitle>
-        </FormSectionHeader>
-        <FormSectionContent className="p-6">
-          <div className="space-y-6">
-            {/* Row 1: Follow-up Option Buttons */}
-            <div>
-              <div className="text-sm font-semibold  mb-4">FOLLOW-UP OPTION</div>
-              <Observer>
-                {() => (
-                  <div className="flex gap-3 flex-wrap">
-                    {followUpOptions.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          store.followUpOption.set(option.value);
-                        }}
-                        className={`px-4 py-2 rounded border transition-all ${store.followUpOption.value === option.value
-                          ? "bg-green-600 text-white border-green-600 font-semibold"
-                          : "bg-white  border-gray-300 hover:border-gray-400"
-                          }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </Observer>
-            </div>
-
-            {/* Row 2: Days/Weeks Input + Follow-up Date Display OR Specific Date */}
-            <Observer>
-              {() => {
-                if (store.followUpOption.value === "days" || store.followUpOption.value === "weeks") {
-                  return (
-                    <div className="grid grid-cols-12 gap-6">
-                      <TextFormField
-                        id="input-number-of-days"
-                        className="col-span-12 md:col-span-6"
-                        label={`NUMBER OF ${store.followUpOption.value === "days" ? "DAYS" : "WEEKS"}`}
-                        type="number"
-                        field={store.numberOfDays}
-                        placeholder={`Enter ${store.followUpOption.value === "days" ? "days" : "weeks"}`}
-                      />
-                      <Field className="col-span-12 md:col-span-6 gap-1">
-                        <FieldLabel htmlFor="follow-up-date-display">FOLLOW-UP DATE</FieldLabel>
-                        <Observer>
-                          {() => {
-                            const followUpDate = store.followUpDate.value;
-                            const dateStr = followUpDate
-                              ? formatDate(followUpDate)
-                              : "-";
-                            return (
-                              <div className="block w-full rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800 font-medium min-h-[2.5rem] flex items-center">
-                                {dateStr}
-                              </div>
-                            );
-                          }}
-                        </Observer>
-                      </Field>
-                    </div>
-                  );
-                } else if (store.followUpOption.value === "specificDate") {
-                  return (
-                    <div className="grid grid-cols-12 gap-6">
-                      <DateFormField
-                        id="input-follow-up-date"
-                        className="col-span-12 md:col-span-6"
-                        label="FOLLOW-UP DATE"
-                        field={store.followUpDate}
-                        placeholder="Select date"
-                      />
-                    </div>
-                  );
-                }
-                return null;
-              }}
-            </Observer>
-
-            {/* Row 3: Instructions for Next Visit */}
-            <Observer>
-              {() => {
-                if (store.followUpOption.value !== "none") {
-                  return (
-                    <TextareaFormField
-                      id="input-instructions-next-visit"
-                      className="col-span-12"
-                      label="INSTRUCTIONS FOR NEXT VISIT"
-                      field={store.instructionsForNextVisit}
-                      placeholder="Any special instructions for the next visit..."
-                    />
-                  );
-                }
-                return null;
-              }}
-            </Observer>
-
-
-          </div>
-        </FormSectionContent>
-      </FormCardSection>
-    </FormCard>
-  );
-}

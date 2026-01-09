@@ -9,6 +9,7 @@ import {
     Clock,
 } from "lucide-react";
 import { Accordion } from "@/ui/components/accordion/accordion";
+import { cn } from "@/ui/utils/cn";
 import type { GynacAddStore } from "./store";
 import { CustomSidebar, CustomSidebarCollapsedIcons } from "@/features/shared/components/admin-containers/custom-sidebar";
 import {
@@ -22,7 +23,7 @@ import {
     ExpandAllButton
 } from "./visit-info-sidebar-components";
 import { AppointmentDetailsView } from "../apptdetails/page";
-import { Card, CardDescription, CardHeader } from "@/ui/components/card";
+
 
 // --- Configuration ---
 
@@ -44,47 +45,79 @@ interface VisitInfoSidebarProps {
 // --- Main Component ---
 
 export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
-    const [openItems, setOpenItems] = useState<string[]>(SECTION_KEYS);
+    // Master state for the entire sidebar's width
+    const [isSidebarsCollapsed, setIsSidebarsCollapsed] = useState(false);
+
+    // Independent states for each block's accordion items (internal expansion)
+    const [apptOpenItems, setApptOpenItems] = useState<string[]>(["appt-status"]);
+    const [summaryOpenItems, setSummaryOpenItems] = useState<string[]>(SECTION_KEYS.slice(1));
 
     return (
         <Observer>
             {() => {
                 const isFirstVisit = store.visitNumber.value === "1";
-                const visibleSections = isFirstVisit ? ["appt-status"] : SECTION_KEYS;
+
+                // Logic for Appointment Status block expansion
+                const isApptAllExpanded = apptOpenItems.length > 0;
+                const toggleAppt = () => setApptOpenItems(isApptAllExpanded ? [] : ["appt-status"]);
+
+                // Logic for Last Visit Summary block expansion
+                const summarySections = SECTION_KEYS.slice(1);
+                const isSummaryAllExpanded = summaryOpenItems.length > 0;
+                const toggleSummary = () => setSummaryOpenItems(isSummaryAllExpanded ? [] : summarySections);
+
                 const filteredIcons = isFirstVisit ? [COLLAPSED_ICONS[0]] : COLLAPSED_ICONS;
 
-                const isAllExpanded = openItems.length > 0;
-
-                const toggleAll = () => {
-                    setOpenItems(isAllExpanded ? [] : visibleSections);
-                };
-
                 return (
-                    <CustomSidebar
-                        title="Last Visit Summary"
-                        collapsedContent={<CustomSidebarCollapsedIcons icons={filteredIcons} />}
-                        action={<ExpandAllButton onClick={toggleAll} isExpanded={isAllExpanded} />}
-                        height="h-full"
-                    >
-                        <Accordion
-                            type="multiple"
-                            value={openItems}
-                            onValueChange={setOpenItems}
-                            className="w-full"
+                    <div className="flex flex-col gap-3 h-full">
+                        {/* Block 1: Appointment Status */}
+                        <CustomSidebar
+                            title="Appointment Status"
+                            height="h-auto"
+                            isCollapsed={isSidebarsCollapsed}
+                            onToggle={setIsSidebarsCollapsed}
+                            action={!isSidebarsCollapsed && <ExpandAllButton onClick={toggleAppt} isExpanded={isApptAllExpanded} />}
+                            collapsedContent={<CustomSidebarCollapsedIcons icons={[filteredIcons[0]]} />}
+                            className="flex-shrink-0"
                         >
-                            {/* Appointment Status - Always Shown */}
-                            <SidebarSection
-                                value="appt-status"
-                                title="Appointment Status"
-                                icon={<Clock className="h-4 w-4" />}
-                                colorClass="text-indigo-500"
-                                bgClass="bg-indigo-100/50"
+                            <Accordion
+                                type="multiple"
+                                value={apptOpenItems}
+                                onValueChange={setApptOpenItems}
+                                className="w-full"
                             >
-                                <AppointmentDetailsView store={store.appointmentDetailsStore} />
-                            </SidebarSection>
+                                <SidebarSection
+                                    value="appt-status"
+                                    title="Appointment Status"
+                                    icon={<Clock className="h-4 w-4" />}
+                                    colorClass="text-indigo-500"
+                                    bgClass="bg-indigo-100/50"
+                                >
+                                    <div className="px-1 py-1">
+                                        <AppointmentDetailsView store={store.appointmentDetailsStore} />
+                                    </div>
+                                </SidebarSection>
+                            </Accordion>
+                        </CustomSidebar>
 
-                            {!isFirstVisit ? (
-                                <>
+                        {/* Block 2: Last Visit Summary (Only if NOT first visit) */}
+                        {isFirstVisit ? (
+                            <CustomSidebar
+                                title="Last Visit Summary"
+                                height="flex-1"
+                                showToggle={false} // Removed collapse icon from this section as requested
+                                isCollapsed={isSidebarsCollapsed}
+                                onToggle={setIsSidebarsCollapsed}
+                                action={!isSidebarsCollapsed && <ExpandAllButton onClick={toggleSummary} isExpanded={isSummaryAllExpanded} />}
+                                collapsedContent={<CustomSidebarCollapsedIcons icons={filteredIcons.slice(1)} />}
+                                className="min-h-0"
+                            >
+                                <Accordion
+                                    type="multiple"
+                                    value={summaryOpenItems}
+                                    onValueChange={setSummaryOpenItems}
+                                    className="w-full"
+                                >
                                     {/* Visit Details */}
                                     <SidebarSection
                                         value="visit-info"
@@ -105,7 +138,7 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                                     {/* Present Complaint */}
                                     <SidebarSection
                                         value="complaint"
-                                        title="Present Complaint"
+                                        title=" Complaint"
                                         icon={<FileText className="h-4 w-4" />}
                                         colorClass="text-orange-500"
                                         bgClass="bg-orange-100/50"
@@ -193,23 +226,23 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                                             ]}
                                         />
                                     </SidebarSection>
-                                </>
-                            ) : (
-                                <Card>
-                                    <CardHeader className="text-xs text-gray-400 ">
-                                        This is the patient&apos;s first gynecology visit.
-                                        <CardDescription >
-                                            Last Visit data will automatically appear from the second visit onwards.
-                                        </CardDescription>
-                                    </CardHeader>
-                                </Card>
-
-
-
-
-                            )}
-                        </Accordion>
-                    </CustomSidebar>
+                                </Accordion>
+                            </CustomSidebar>
+                        ) : (
+                            <div className={cn(
+                                "bg-gray-50/50 border border-dashed border-gray-200 rounded-lg flex flex-col items-center justify-center text-center transition-all duration-300",
+                                isSidebarsCollapsed ? "p-2 h-12" : "p-6 flex-1"
+                            )}>
+                                <Activity className={cn("text-gray-300 transition-all", isSidebarsCollapsed ? "h-4 w-4" : "h-8 w-8 mb-2")} />
+                                {!isSidebarsCollapsed && (
+                                    <>
+                                        <p className="text-sm font-medium text-gray-400">First Visit</p>
+                                        <p className="text-[11px] text-gray-400 mt-1 uppercase tracking-wider">No history available</p>
+                                    </>
+                                )}
+                            </div>
+                        )}
+                    </div>
                 );
             }}
         </Observer>
