@@ -213,9 +213,9 @@ export function AddEditHeader({
           />
         </AdminTitleGroup>
 
-        {/* 🎤💾 Action Buttons: Voice Input + Save */}
+        {/* Action Buttons: Voice Input + Save */}
         <div className="flex gap-2">
-          {/* 🎤 Voice Input Button */}
+          {/* Voice Input Button */}
           {headerActions}
 
           <SaveButton
