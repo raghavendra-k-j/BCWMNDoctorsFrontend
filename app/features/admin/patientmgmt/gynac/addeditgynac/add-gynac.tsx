@@ -18,8 +18,8 @@ import {
   type GynacFormFieldValues,
   useGynacTranscription
 } from "./form";
-import { ManagementPage } from "./management/page";
-import { ExaminationPage } from "./examniation/page";
+import { ManagementPage } from "./managementform/page";
+import { ExaminationPage } from "./examniationform/page";
 import dayjs from "dayjs";
 
 interface AncAddPageProps {
