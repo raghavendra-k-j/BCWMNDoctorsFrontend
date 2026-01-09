@@ -33,6 +33,7 @@ export class AppointmentDetailsStore {
     paymentLastUpdated: Date | null = null;
     isCancelDialogOpen = false;
     isRescheduleDialogOpen = false;
+    isPaymentDialogOpen = false;
 
     constructor({ appointmentId, t }: { appointmentId: string, t: TFunction }) {
         this.appointmentId = appointmentId;
@@ -47,6 +48,8 @@ export class AppointmentDetailsStore {
             setCancelDialogOpen: action,
             isRescheduleDialogOpen: observable,
             setRescheduleDialogOpen: action,
+            isPaymentDialogOpen: observable,
+            setPaymentDialogOpen: action,
         });
     }
 
@@ -66,6 +69,10 @@ export class AppointmentDetailsStore {
         this.isRescheduleDialogOpen = open;
     }
 
+    setPaymentDialogOpen(open: boolean) {
+        this.isPaymentDialogOpen = open;
+    }
+
     onApptCancelled() {
         this.setCancelDialogOpen(false);
         this.loadInitData();
@@ -74,6 +81,15 @@ export class AppointmentDetailsStore {
     onApptRescheduled() {
         this.setRescheduleDialogOpen(false);
         this.loadInitData();
+    }
+
+    onPaymentSuccess() {
+        this.setPaymentDialogOpen(false);
+        this.loadInitData();
+    }
+
+    onPaymentFailure() {
+        // Keep dialog open so user can retry
     }
 
     get apptDetails(): ApptDetails {
