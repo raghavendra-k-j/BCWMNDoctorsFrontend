@@ -16,7 +16,7 @@
  * ```
  */
 
-import { useEffect } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Observer } from "mobx-react-lite";
 import { useGlobalTranscriber } from "../global/context";
 import { DemoFormContext, DemoFormStore, useDemoFormStore } from "./store";
@@ -27,6 +27,13 @@ import { Button } from "@/ui/components/button";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { emailFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
+import { getCookieValue, parseCookies } from "@/core/utils/cookies";
+import { Input } from "@/ui/components/input/input";
+import { KeyRound, Check, X } from "lucide-react";
+
+//region Cookie Name
+const API_KEY_COOKIE = "gemini_api_key";
+//endregion
 
 //region Main View
 export default function DemoFormView({ store }: { store: DemoFormStore }) {
@@ -51,6 +58,7 @@ export default function DemoFormView({ store }: { store: DemoFormStore }) {
                 <div className="max-w-2xl mx-auto">
                     <FormCard className="divide-y divide-default">
                         <FormHeader />
+                        <ApiKeySettingsSection />
                         <ContactFormSection />
                         <LastTranscriptionSection />
                     </FormCard>
@@ -73,6 +81,117 @@ function FormHeader() {
                     This form demonstrates the integration with the global transcriber using FieldsController and FieldState.
                     Click the mic button in the app bar to fill it with voice.
                 </p>
+            </FormSectionContent>
+        </FormCardSection>
+    );
+}
+//endregion
+
+//region API Key Settings Section
+function ApiKeySettingsSection() {
+    const [apiKey, setApiKey] = useState("");
+    const [savedKey, setSavedKey] = useState<string | undefined>(undefined);
+    const [showKey, setShowKey] = useState(false);
+
+    // Load saved key on mount
+    useEffect(() => {
+        if (typeof document !== 'undefined') {
+            const cookies = parseCookies(document.cookie);
+            const existingKey = getCookieValue(cookies, API_KEY_COOKIE);
+            setSavedKey(existingKey || undefined);
+        }
+    }, []);
+
+    const saveApiKey = useCallback(() => {
+        if (!apiKey.trim()) return;
+        
+        // Set cookie with 7-day expiry
+        const expires = new Date();
+        expires.setDate(expires.getDate() + 7);
+        document.cookie = `${API_KEY_COOKIE}=${encodeURIComponent(apiKey.trim())}; expires=${expires.toUTCString()}; path=/`;
+        
+        setSavedKey(apiKey.trim());
+        setApiKey("");
+    }, [apiKey]);
+
+    const clearApiKey = useCallback(() => {
+        // Delete the cookie
+        document.cookie = `${API_KEY_COOKIE}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+        setSavedKey(undefined);
+    }, []);
+
+    const maskKey = (key: string) => {
+        if (key.length <= 8) return "****";
+        return key.slice(0, 4) + "..." + key.slice(-4);
+    };
+
+    return (
+        <FormCardSection>
+            <FormSectionHeader>
+                <FormSectionTitle className="flex items-center gap-2">
+                    <KeyRound className="w-4 h-4" />
+                    API Key Settings
+                </FormSectionTitle>
+            </FormSectionHeader>
+            <FormSectionContent className="p-4 lg:p-6">
+                <p className="text-sm text-tertiary mb-4">
+                    For testing, you can provide your own Google Gemini API key. 
+                    This key will be stored in a cookie and used for transcription requests.
+                </p>
+
+                {/* Current Key Status */}
+                <div className="flex items-center gap-2 mb-4 p-3 rounded-md bg-secondary">
+                    <span className="text-sm font-medium">Status:</span>
+                    {savedKey ? (
+                        <span className="flex items-center gap-2 text-sm text-success">
+                            <Check className="w-4 h-4" />
+                            API Key configured 
+                            <span className="text-tertiary">
+                                ({showKey ? savedKey : maskKey(savedKey)})
+                            </span>
+                            <button 
+                                type="button"
+                                onClick={() => setShowKey(!showKey)}
+                                className="text-xs underline text-tertiary hover:text-default"
+                            >
+                                {showKey ? "Hide" : "Show"}
+                            </button>
+                        </span>
+                    ) : (
+                        <span className="flex items-center gap-2 text-sm text-warning">
+                            <X className="w-4 h-4" />
+                            No API Key (using server default)
+                        </span>
+                    )}
+                </div>
+
+                {/* Input and Actions */}
+                <div className="flex gap-3">
+                    <Input
+                        type="password"
+                        placeholder="Enter your Gemini API Key"
+                        value={apiKey}
+                        onChange={(e) => setApiKey(e.target.value)}
+                        className="flex-1"
+                    />
+                    <Button
+                        type="button"
+                        variant="default"
+                        onClick={saveApiKey}
+                        disabled={!apiKey.trim()}
+                    >
+                        Save
+                    </Button>
+                    {savedKey && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={clearApiKey}
+                        >
+                            Clear
+                        </Button>
+                    )}
+                </div>
             </FormSectionContent>
         </FormCardSection>
     );
@@ -186,3 +305,4 @@ function LastTranscriptionSection() {
     );
 }
 //endregion
+

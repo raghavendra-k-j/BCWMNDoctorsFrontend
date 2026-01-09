@@ -62,10 +62,12 @@ export class TranscriptionService {
      * 
      * @param params.audioBlob The audio file/blob to transcribe.
      * @param params.prompt Prompt or context for the transcription.
+     * @param params.apiKey Optional Google Gemini API key. If provided, bypasses server's default key.
      */
     static async transcribe(params: {
         audioBlob: Blob; 
         prompt: string;
+        apiKey?: string;
     }): Promise<ResEither<AppError, TranscriptionResponse>> {
         try {
             const formData = new FormData();
@@ -76,6 +78,11 @@ export class TranscriptionService {
             // Append audio file. 'audioFile' key matches API spec.
             formData.append("audioFile", params.audioBlob, filename);
             formData.append("prompt", params.prompt);
+
+            // Include client-provided API key if available
+            if (params.apiKey) {
+                formData.append("apiKey", params.apiKey);
+            }
 
             const response = await api.client.post(transcribeEndpoint, formData, {
                 headers: {

@@ -1,6 +1,5 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
-import { getPaymentPath } from "@/features/appt/pg/utils";
 import { joinMeetingFullURL } from "@/features/meeting/utils";
 import { apptBaseNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar/avatar";
@@ -8,7 +7,6 @@ import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
 import { CalendarClock, ChevronDown, ChevronUp, CircleCheck, CircleX, Clock, IndianRupee, Info, Video, X } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
 import { useAppointmentDetailsStore } from "../store";
 import { CountdownBadge } from "./countdown-badge";
 
@@ -128,16 +126,14 @@ function ExpiredHoldSection() {
 function TentativePaymentSection() {
     const store = useAppointmentDetailsStore();
     const { t } = store;
-    const navigate = useNavigate();
     const paymentInfo = store.apptDetails.paymentInfo;
     const slotInfo = store.apptDetails.slotInfo;
-    const apptId = store.appointmentId;
 
     const paymentDeadline = slotInfo.holdExpiresAt ?? new Date(Date.now() + 15 * 60 * 1000);
     const formattedDeadline = `${formatDate(paymentDeadline)} at ${formatTime(paymentDeadline)}`;
 
     const handlePayNow = () => {
-        navigate(getPaymentPath(apptId));
+        store.setPaymentDialogOpen(true);
     };
 
     return (
