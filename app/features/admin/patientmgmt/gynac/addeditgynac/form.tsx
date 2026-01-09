@@ -45,6 +45,7 @@ import {
   PainDuration,
   FollowUpOption
 } from "@/domain/common/models/gyanerecord";
+import { Input } from "@/ui/components/input";
 
 
 // Voice-to-Form: Generate prompt with form schema for AI transcription
@@ -367,7 +368,7 @@ function LMPFormField({ field, label, required }: { field: FieldState<string>, l
               </InputGroupButton>
             </InputGroup>
             {/* Hidden date picker */}
-            <input
+            <Input
               ref={dateInputRef}
               type="date"
               className="invisible absolute bottom-0 left-0 h-0 w-0"
@@ -881,6 +882,4 @@ export function ClinicalAssessmentView() {
   return null; // Now part of HOPiFormView
 }
 
-
-// Section: Physical Examinations (kept for Examination tab)
 

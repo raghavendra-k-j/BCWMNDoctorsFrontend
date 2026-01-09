@@ -68,7 +68,7 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
               const hasSeenBy = store.filterSeenBy;
               const hasDates = store.filterDateFrom || store.filterDateTo;
               const parts = [];
-              if (hasVisitType) parts.push("visit type");
+              if (hasVisitType) parts.push("consultation mode");
               if (hasSeenBy) parts.push("seen by");
               if (hasDates) parts.push("date");
               return <span>{parts.length ? parts.join(" · ") : "Filters"}</span>;
@@ -109,15 +109,18 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
         </div>
 
         <div>
-          <h4 className="font-medium text-sm mb-2">Visit Type</h4>
+          <h4 className="font-medium text-sm mb-2">Consultation Mode</h4>
           <div className="space-y-2">
-            {["first_trimester", "second_trimester", "third_trimester", "follow_up"].map((t) => (
-              <label key={t} className="flex items-center space-x-2">
+            {[
+              { id: "online", label: "Online" },
+              { id: "in_person", label: "Inperson" },
+            ].map((mode) => (
+              <label key={mode.id} className="flex items-center space-x-2">
                 <Checkbox
-                  checked={selectedVisitType === t}
-                  onCheckedChange={(checked) => setSelectedVisitType(checked ? t : "")}
+                  checked={selectedVisitType === mode.id}
+                  onCheckedChange={(checked) => setSelectedVisitType(checked ? mode.id : "")}
                 />
-                <span className="text-sm capitalize">{t.replace("_", " ")}</span>
+                <span className="text-sm">{mode.label}</span>
               </label>
             ))}
           </div>
