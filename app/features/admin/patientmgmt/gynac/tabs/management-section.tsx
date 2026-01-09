@@ -1,7 +1,6 @@
-
 import React from "react";
 import { Observer } from "mobx-react-lite";
-import { usegyaneStore } from "../context";
+import { usegyaneStore } from "../addeditgynac/context";
 import {
     FormCard,
     FormCardSection,
@@ -14,7 +13,7 @@ import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { Field, FieldLabel } from "@/ui/components/field/field";
 import { formatDate } from "@/core/utils/date-fmt";
-import { PrescriptionSection } from "../../presciption/prescription-section";
+import { PrescriptionSection } from "../presciption/prescription-section";
 import { FollowUpOption } from "@/domain/common/models/gyanerecord";
 
 // Section: Investigations and Prescription
@@ -60,7 +59,6 @@ export function InvestigationsView() {
 // Section: Follow-up Details
 export function FollowUpView() {
     const store = usegyaneStore();
-
 
     return (
         <FormCard>
@@ -171,7 +169,7 @@ export function FollowUpView() {
     );
 }
 
-export function ManagementPage() {
+export function ManagementSection() {
     const store = usegyaneStore();
     return (
         <div className="space-y-6">

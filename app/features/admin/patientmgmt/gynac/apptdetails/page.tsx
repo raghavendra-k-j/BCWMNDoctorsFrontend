@@ -1,6 +1,6 @@
 import { Observer } from "mobx-react-lite";
 import { AlertCircle } from "lucide-react";
-import { InfoRow, SectionWrapper } from "../addeditgynac/visit-info-sidebar-components";
+import { InfoRow, SectionWrapper } from "@/features/shared/components/admin-containers/visit-info-sidebar-components";
 import { LongText } from "@/ui/components/long-text/long-text";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { ApptPaymentStatusBadge } from "@/features/shared/components/badges/appt-payment-status-badge";

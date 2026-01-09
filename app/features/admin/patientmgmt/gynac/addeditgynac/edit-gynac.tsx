@@ -1,80 +1,81 @@
-import { useEffect, useRef, useState } from "react";
-import { Observer } from "mobx-react-lite";
-import { useNavigate, useParams } from "react-router";
-import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { GynacAddStore } from "./store";
-import { GynacAddContext, usegyaneStore } from "./context";
-import type { VisitItem } from "../store";
-import { useSessionStore } from "@/features/session/context";
-import { GlobalNavigationBlocker } from "./globalNavigationblocker";
-import { AddEditHeader } from "../header";
-import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+import { useEffect, useRef, useState } from 'react'
+import { Observer } from 'mobx-react-lite'
+import { useNavigate, useParams } from 'react-router'
+import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-routes'
+import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main'
+import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
+import { AdminPageError } from '@/features/shared/components/states/admin-page-error'
+import { GynacAddStore } from './store'
+import { GynacAddContext, usegyaneStore } from './context'
+import type { VisitItem } from '../store'
+import { useSessionStore } from '@/features/session/context'
+import { GlobalNavigationBlocker } from './globalNavigationblocker'
+import { AddEditHeader } from '../header'
+import { RecordButton, type TranscribeResult } from '@/features/transcribe'
+
+// Restructured Imports
 import {
-  HOPiFormView,
   generateFormFillingPrompt,
   handleGynacTranscriptionResult,
   useGynacTranscription
-} from "./form";
-import { ManagementPage } from "./managementform/page";
-import { ExaminationPage } from "./examniationform/page";
+} from '../tabs/form-logic/transcription'
+import { HOPiFormView } from '../tabs/hopi/hopi-view'
+import { ManagementSection } from '../tabs/management-section'
+import { ExaminationSection } from '../tabs/examination-section'
 interface AncEditPageProps {
-  onBack: () => void;
-  editData: VisitItem;
+  onBack: () => void
+  editData: VisitItem
 }
 
-export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
-  const storeRef = useRef<GynacAddStore | null>(null);
-  const sessionStore = useSessionStore();
+export default function AncEditPage ({ onBack, editData }: AncEditPageProps) {
+  const storeRef = useRef<GynacAddStore | null>(null)
+  const sessionStore = useSessionStore()
 
   if (!storeRef.current) {
-    storeRef.current = new GynacAddStore(sessionStore);
+    storeRef.current = new GynacAddStore(sessionStore)
   }
 
   return (
     <GynacAddContext.Provider value={storeRef.current}>
       <PageInner onBack={onBack} editData={editData} />
     </GynacAddContext.Provider>
-  );
+  )
 }
 
-function PageInner({ onBack, editData }: AncEditPageProps) {
-  const store = usegyaneStore();
-  const { patientId } = useParams();
-  const navigate = useNavigate();
+function PageInner ({ onBack, editData }: AncEditPageProps) {
+  const store = usegyaneStore()
+  const { patientId } = useParams()
+  const navigate = useNavigate()
 
-  useGynacTranscription(store);
+  useGynacTranscription(store)
 
   useEffect(() => {
     if (editData) {
-      store.loadEditData(editData);
+      store.loadEditData(editData)
     } else {
-      store.resetForm();
+      store.resetForm()
     }
     if (patientId) {
-      store.loadAppointmentDetails(patientId);
+      store.loadAppointmentDetails(patientId)
     }
-  }, [editData, store, patientId]);
-
+  }, [editData, store, patientId])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+    e.preventDefault()
     //  Pass navigation callback to submit
     await store.submit(() => {
       // Navigate back using the same logic as the back button
       if (onBack) {
-        onBack();
+        onBack()
       } else {
-        navigate(buildGynecologyRecordsRoute(patientId!));
+        navigate(buildGynecologyRecordsRoute(patientId!))
       }
-    });
-  };
+    })
+  }
   // Voice-to-Form: Handle transcription result
   const handleTranscription = (result: TranscribeResult) => {
-    handleGynacTranscriptionResult(result, store);
-  };
+    handleGynacTranscriptionResult(result, store)
+  }
 
   return (
     <AdminFixedMain>
@@ -83,29 +84,31 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
           <GlobalNavigationBlocker
             when={store.hasUnsavedChanges}
             onProceed={() => store.markAsSaved()}
-            onCancel={() => { }}
+            onCancel={() => {}}
           />
         )}
       </Observer>
 
       <Observer>
         {() => {
-          if (store.initDataLoadState?.isLoading) return <AdminPageLoader />;
+          if (store.initDataLoadState?.isLoading) return <AdminPageLoader />
           if (store.initDataLoadState?.isError)
             return (
               <AdminPageError
                 appError={store.initDataLoadState.error}
                 onRetry={() => store.loadEditData(editData)}
               />
-            );
+            )
 
           return (
             <AddEditHeader
-              mode="edit"
-              patientId={patientId || ""}
+              mode='edit'
+              patientId={patientId || ''}
               onSubmit={handleSubmit}
-              formId="gynac-edit-form"
-              submitButtonText={store.submitState.isLoading ? "Updating..." : "Update"}
+              formId='gynac-edit-form'
+              submitButtonText={
+                store.submitState.isLoading ? 'Updating...' : 'Update'
+              }
               isLoading={store.submitState.isLoading}
               headerActions={
                 <RecordButton
@@ -120,16 +123,16 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               }
               examinationContent={
                 <>
-                  <div><ExaminationPage /></div>
+                  <div>
+                    <ExaminationSection />
+                  </div>
                 </>
               }
-              managementContent={
-                <ManagementPage />
-              }
+              managementContent={<ManagementSection />}
             />
-          );
+          )
         }}
       </Observer>
     </AdminFixedMain>
-  );
+  )
 }

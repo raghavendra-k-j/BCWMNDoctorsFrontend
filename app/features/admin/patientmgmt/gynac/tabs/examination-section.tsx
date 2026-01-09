@@ -1,5 +1,4 @@
-
-import { usegyaneStore } from "../context";
+import { usegyaneStore } from "../addeditgynac/context";
 import {
     FormCard,
     FormCardSection,
@@ -12,7 +11,7 @@ import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { decimalNumberFormatter } from "@/ui/input-formatters/base-formatters";
 
-export function ExaminationPage() {
+export function ExaminationSection() {
     const store = usegyaneStore();
 
     return (
@@ -162,8 +161,6 @@ export function ExaminationPage() {
                     </div>
                 </FormSectionContent>
             </FormCardSection>
-
-            {/* <FormSectionSeparator /> */}
 
             <FormCardSection>
                 <FormSectionContent className="p-6">

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Accordion } from "@/ui/components/accordion/accordion";
 import { cn } from "@/ui/utils/cn";
-import type { GynacAddStore } from "./store";
+import type { GynacAddStore } from "../addeditgynac/store";
 import { CustomSidebar, CustomSidebarCollapsedIcons } from "@/features/shared/components/admin-containers/custom-sidebar";
 import {
     InfoRow,
@@ -21,8 +21,9 @@ import {
     PainDurationBadge,
     SectionList,
     ExpandAllButton
-} from "./visit-info-sidebar-components";
+} from "@/features/shared/components/admin-containers/visit-info-sidebar-components";
 import { AppointmentDetailsView } from "../apptdetails/page";
+
 
 
 // --- Configuration ---
@@ -233,13 +234,7 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                                 "bg-gray-50/50 border border-dashed border-gray-200 rounded-lg flex flex-col items-center justify-center text-center transition-all duration-300",
                                 isSidebarsCollapsed ? "p-2 h-12" : "p-6 flex-1"
                             )}>
-                                <Activity className={cn("text-gray-300 transition-all", isSidebarsCollapsed ? "h-4 w-4" : "h-8 w-8 mb-2")} />
-                                {!isSidebarsCollapsed && (
-                                    <>
-                                        <p className="text-sm font-medium text-gray-400">First Visit</p>
-                                        <p className="text-[11px] text-gray-400 mt-1 uppercase tracking-wider">No history available</p>
-                                    </>
-                                )}
+
                             </div>
                         )}
                     </div>

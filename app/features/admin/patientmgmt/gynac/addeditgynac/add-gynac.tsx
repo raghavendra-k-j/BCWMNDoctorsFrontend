@@ -11,16 +11,16 @@ import { useSessionStore } from "@/features/session/context";
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 import { AddEditHeader } from "../header";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+
+// Restructured Imports
 import {
-  HOPiFormView,
   generateFormFillingPrompt,
   handleGynacTranscriptionResult,
-  type GynacFormFieldValues,
   useGynacTranscription
-} from "./form";
-import { ManagementPage } from "./managementform/page";
-import { ExaminationPage } from "./examniationform/page";
-import dayjs from "dayjs";
+} from "../tabs/form-logic/transcription";
+import { HOPiFormView } from "../tabs/hopi/hopi-view";
+import { ManagementSection } from "../tabs/management-section";
+import { ExaminationSection } from "../tabs/examination-section";
 
 interface AncAddPageProps {
   onBack?: () => void;
@@ -106,7 +106,9 @@ function PageInner({ onBack }: AncAddPageProps) {
               patientId={patientId || ""}
               onSubmit={handleSubmit}
               formId="gynac-form"
-              submitButtonText={store.submitState.isLoading ? "Saving..." : "Save"}
+              submitButtonText={
+                store.submitState.isLoading ? "Saving..." : "Save"
+              }
               isLoading={store.submitState.isLoading}
               headerActions={
                 <RecordButton
@@ -121,12 +123,12 @@ function PageInner({ onBack }: AncAddPageProps) {
               }
               examinationContent={
                 <>
-                  <div><ExaminationPage /></div>
+                  <div>
+                    <ExaminationSection />
+                  </div>
                 </>
               }
-              managementContent={
-                <ManagementPage />
-              }
+              managementContent={<ManagementSection />}
             />
           );
         }}

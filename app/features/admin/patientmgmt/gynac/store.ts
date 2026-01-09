@@ -3,9 +3,8 @@ import { DataState } from "@/ui/utils/data-state";
 import { debounce } from "@/features/shared/utils/debounce";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
-
-import { PrintTemplate } from "./printtemplate";
-import { generateVisitPrintHTML } from "../gynac/multipleprint";
+import { generateVisitPrintHTML } from "./print/multipleprint";
+import { PrintTemplate } from "./print/printtemplate";
 
 
 
