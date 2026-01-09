@@ -30,7 +30,7 @@ export default function AncAddPage({ onBack }: AncAddPageProps) {
   const storeRef = useRef<GynacAddStore | null>(null);
   const sessionStore = useSessionStore();
 
-  // 🔒 Initialize store only once - prevents store recreation on re-renders
+  //  Initialize store only once - prevents store recreation on re-renders
   if (!storeRef.current) {
     storeRef.current = new GynacAddStore(sessionStore);
   }
@@ -49,7 +49,7 @@ function PageInner({ onBack }: AncAddPageProps) {
 
   useGynacTranscription(store);
 
-  // 🔄 INITIALIZATION: Reset form on mount
+  // INITIALIZATION: Reset form on mount
   useEffect(() => {
     store.resetForm();
     if (patientId) {
