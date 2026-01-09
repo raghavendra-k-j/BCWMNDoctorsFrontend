@@ -19,6 +19,27 @@ import { useEffect, useRef, useState } from "react";
 import type { PrescriptionStore } from "./prescription-store";
 import { alphanumericFormatter, frequencyFormatter } from "@/ui/input-formatters";
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
+import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+import { Mic } from "lucide-react";
+
+
+export function generatePrescriptionPrompt(): string {
+    return `You are a medical transcription assistant. Extract structured medicine prescription data from the doctor's dictation.
+
+Return ONLY a valid JSON object with the following fields:
+- medicineName: string
+- dose: string (e.g., "500mg", "1 tab")
+- medIntakeTiming: one of ["before_meal", "after_meal", "with_meal", "empty_stomach", "anytime"]
+- frequency: string in format "0-1-1-0" or similar
+- durationValue: string (number)
+- durationUnit: one of ["days", "weeks", "months", "years"]
+- instructions: string (any special instructions)
+
+Example: "Paracetamol 500mg twice daily for 5 days after meal"
+Response: {"medicineName": "Paracetamol", "dose": "500mg", "medIntakeTiming": "after_meal", "frequency": "1-0-1", "durationValue": "5", "durationUnit": "days"}
+
+IMPORTANT: Return ONLY the JSON object.`;
+}
 
 
 interface AddPrescriptionModalProps {
@@ -79,6 +100,45 @@ export function AddPrescriptionModal({
         setShowCancelWarning(false);
     };
 
+    const handleTranscriptionResult = (result: TranscribeResult) => {
+        const text = result.data._text?.trim();
+        if (!text) return;
+
+        try {
+            let jsonStr = text;
+            const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+            if (jsonMatch) {
+                jsonStr = jsonMatch[1].trim();
+            }
+
+            const data = JSON.parse(jsonStr);
+
+            if (data.medicineName && store.prescriptionModalFields.medicineName) {
+                store.prescriptionModalFields.medicineName.set(data.medicineName);
+            }
+            if (data.dose && store.prescriptionModalFields.dose) {
+                store.prescriptionModalFields.dose.set(data.dose);
+            }
+            if (data.medIntakeTiming && store.prescriptionModalFields.medIntakeTiming) {
+                store.prescriptionModalFields.medIntakeTiming.set(data.medIntakeTiming);
+            }
+            if (data.frequency && store.prescriptionModalFields.frequency) {
+                store.prescriptionModalFields.frequency.set(data.frequency);
+            }
+            if (data.durationValue && store.prescriptionModalFields.durationValue) {
+                store.prescriptionModalFields.durationValue.set(data.durationValue);
+            }
+            if (data.durationUnit && store.prescriptionModalFields.durationUnit) {
+                store.prescriptionModalFields.durationUnit.set(data.durationUnit);
+            }
+            if (data.instructions && store.prescriptionModalFields.instructions) {
+                store.prescriptionModalFields.instructions.set(data.instructions);
+            }
+        } catch (e) {
+            console.error("Failed to parse prescription transcription:", e);
+        }
+    };
+
     return (
         <>
             <ActionDialog
@@ -91,10 +151,18 @@ export function AddPrescriptionModal({
             >
                 <ActionDialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                     <ActionDialogHeader>
+
                         <ActionDialogTitle>
                             {isEditing ? `Edit ${entityName}` : `Add ${entityName}`}
                         </ActionDialogTitle>
-                        <ActionDialogCloseButton onClose={handleCancelClick} />
+                        <div className="h-9 w-9 flex items-center justify-end">
+                            <RecordButton
+                                prompt={generatePrescriptionPrompt()}
+                                onResult={handleTranscriptionResult}
+                            />
+                            <ActionDialogCloseButton onClose={handleCancelClick} />
+                        </div>
+
                     </ActionDialogHeader>
 
                     <Observer>
@@ -205,29 +273,35 @@ export function AddPrescriptionModal({
 
                     <Observer>
                         {() => (
-                            <ActionDialogFooter>
-                                <Button
-                                    variant="outline"
-                                    onClick={handleCancelClick}
-                                    disabled={store.prescriptionModalSaveState.isLoading}
-                                >
-                                    Cancel
-                                </Button>
-                                <SaveButton
-                                    text={
-                                        isEditing
-                                            ? store.prescriptionModalSaveState.isLoading
-                                                ? "Saving..."
-                                                : "Save Changes"
-                                            : store.prescriptionModalSaveState.isLoading
-                                                ? "Adding..."
-                                                : `Add ${entityName}`
-                                    }
-                                    onClick={handleSave}
-                                    type="button"
-                                    loading={store.prescriptionModalSaveState.isLoading}
-                                    disabled={store.prescriptionModalSaveState.isLoading}
-                                />
+                            <ActionDialogFooter className="flex  items-center gap-2">
+                                {/* <div className="flex items-center gap-2">
+
+                                </div> */}
+
+                                <div className="flex gap-3">
+                                    <Button
+                                        variant="outline"
+                                        onClick={handleCancelClick}
+                                        disabled={store.prescriptionModalSaveState.isLoading}
+                                    >
+                                        Cancel
+                                    </Button>
+                                    <SaveButton
+                                        text={
+                                            isEditing
+                                                ? store.prescriptionModalSaveState.isLoading
+                                                    ? "Saving..."
+                                                    : "Save Changes"
+                                                : store.prescriptionModalSaveState.isLoading
+                                                    ? "Adding..."
+                                                    : `Add ${entityName}`
+                                        }
+                                        onClick={handleSave}
+                                        type="button"
+                                        loading={store.prescriptionModalSaveState.isLoading}
+                                        disabled={store.prescriptionModalSaveState.isLoading}
+                                    />
+                                </div>
                             </ActionDialogFooter>
                         )}
                     </Observer>

@@ -44,10 +44,10 @@ export function InvestigationsView() {
                             placeholder="Enter scans ordered"
                         />
                         <TextareaFormField
-                            id="input-prescriptions"
+                            id="input-advice"
                             className="col-span-12 md:col-span-4"
                             label="ADVICE"
-                            field={store.prescriptions}
+                            field={store.advice}
                             placeholder="Enter advice"
                         />
                     </div>

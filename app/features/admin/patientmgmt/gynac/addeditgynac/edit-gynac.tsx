@@ -12,8 +12,6 @@ import { useSessionStore } from "@/features/session/context";
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 import { AddEditHeader } from "../header";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
-import { PrescriptionSection } from "../presciption/prescription-section";
-
 import {
   HOPiFormView,
   generateFormFillingPrompt,
@@ -65,7 +63,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // ✅ Pass navigation callback to submit
+    //  Pass navigation callback to submit
     await store.submit(() => {
       // Navigate back using the same logic as the back button
       if (onBack) {
@@ -143,6 +141,22 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
       if (data.cervix) store.cervix.set(data.cervix);
       if (data.uterus) store.uterus.set(data.uterus);
       if (data.adnexa) store.adnexa.set(data.adnexa);
+
+      // Investigations
+      if (data.labTest) store.labTest.set(data.labTest);
+      if (data.scans) store.scans.set(data.scans);
+      if (data.advice) store.advice.set(data.advice);
+
+      // Follow-up Details
+      if (data.followUpOption) store.followUpOption.set(data.followUpOption);
+      if (data.numberOfDays) store.numberOfDays.set(data.numberOfDays);
+      if (data.followUpDate) {
+        const fuDate = dayjs(data.followUpDate);
+        if (fuDate.isValid()) {
+          store.followUpDate.set(fuDate.toDate());
+        }
+      }
+      if (data.instructionsForNextVisit) store.instructionsForNextVisit.set(data.instructionsForNextVisit);
 
       console.log("✅ Form filled from voice:", data);
     } catch (e) {

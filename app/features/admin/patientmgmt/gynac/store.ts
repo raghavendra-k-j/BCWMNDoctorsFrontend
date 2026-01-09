@@ -33,7 +33,7 @@ export interface VisitItem {
   risks: string;
   doctor_notes?: string;
   next_visit?: string;
-  prescriptions?: string;
+  advice?: string;
   scans?: string;
 
   // Billing
@@ -211,8 +211,8 @@ export class VisitStorage {
       id: this.nextId++,
     };
     this.visits.unshift(newVisit); // Add to beginning
-    console.log('✅ VisitStorage.add() called, new gynac visit:', newVisit);
-    console.log('✅ Total gynac visits now:', this.visits.length);
+    console.log(' VisitStorage.add() called, new gynac visit:', newVisit);
+    console.log('Total gynac visits now:', this.visits.length);
     return newVisit;
   }
 
@@ -221,7 +221,7 @@ export class VisitStorage {
     if (index === -1) return null;
 
     this.visits[index] = { ...this.visits[index], ...visit };
-    console.log('✅ VisitStorage.update() called, updated gynac visit:', this.visits[index]);
+    console.log(' VisitStorage.update() called, updated gynac visit:', this.visits[index]);
     return this.visits[index];
   }
 
@@ -399,8 +399,6 @@ export class VisitListStore {
   closeAncAdd() {
     this.editData = null;
     this.showAncAdd = false;
-    // ✅ Reload data when closing the form
-    console.log('✅ closeAncAdd() - reloading gynac appointments...');
     this.loadAppointments();
   }
 
@@ -525,7 +523,7 @@ export class VisitListStore {
     }, 500);
   }
 
-  // ✅ Load from storage instead of hardcoded data
+  //  Load from storage instead of hardcoded data
   async loadAppointments() {
     try {
       runInAction(() => {
@@ -536,7 +534,7 @@ export class VisitListStore {
       await new Promise((resolve) => setTimeout(resolve, 300));
 
       const data = VisitStorage.getAll();
-      console.log('✅ loadAppointments() loaded:', data.length, 'gynac visits');
+      console.log(' loadAppointments() loaded:', data.length, 'gynac visits');
 
       runInAction(() => {
         this.appointmentsState = DataState.data(data);

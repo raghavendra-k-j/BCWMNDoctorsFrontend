@@ -26,7 +26,7 @@ import { VisitInfoSidebar } from "./visit-info-sidebar";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
-import { decimalNumberFormatter, alphanumericFormatter } from "@/ui/input-formatters/base-formatters";
+import { alphanumericFormatter } from "@/ui/input-formatters/base-formatters";
 import { Calendar, X } from "lucide-react";
 import { InputGroup, InputGroupButton, InputGroupInput } from "@/ui/components/input-group";
 import {
@@ -41,7 +41,8 @@ import {
   RecentWeightChange,
   CervicalScreeningType,
   CervicalScreeningResult,
-  PainDuration
+  PainDuration,
+  FollowUpOption
 } from "@/domain/common/models/gyanerecord";
 
 
@@ -113,6 +114,17 @@ Available form fields and their valid values:
 - recentWeightChange: one of [${RecentWeightChange.values.map(o => `"${o.value}"`).join(', ')}]
 - recentWeightChangeComments: string
 
+**Investigations:**
+- labTest: string (lab tests ordered)
+- scans: string (scans or imaging ordered)
+- advice: string (advice or summary)
+
+**Follow-up Details:**
+- followUpOption: one of [${FollowUpOption.values.map(o => `"${o.value}"`).join(', ')}]
+- numberOfDays: string (number of days/weeks)
+- followUpDate: date string in YYYY-MM-DD format
+- instructionsForNextVisit: string
+
 Example response:
 {"complaints": "Patient presents with irregular periods for 3 months", "menstrualPattern": "irregular", "flow": "heavy", "painWithPeriods": "moderate"}
 
@@ -165,6 +177,13 @@ export interface GynacFormFieldValues {
   cervix?: string;
   uterus?: string;
   adnexa?: string;
+  labTest?: string;
+  scans?: string;
+  advice?: string;
+  followUpOption?: string;
+  numberOfDays?: string;
+  followUpDate?: string;
+  instructionsForNextVisit?: string;
 }
 
 
@@ -241,6 +260,22 @@ export function useGynacTranscription(store: any) {
         if (values.cervix) store.cervix.set(values.cervix);
         if (values.uterus) store.uterus.set(values.uterus);
         if (values.adnexa) store.adnexa.set(values.adnexa);
+
+        // Investigations
+        if (values.labTest) store.labTest.set(values.labTest);
+        if (values.scans) store.scans.set(values.scans);
+        if (values.advice) store.advice.set(values.advice);
+
+        // Follow-up Details
+        if (values.followUpOption) store.followUpOption.set(values.followUpOption);
+        if (values.numberOfDays) store.numberOfDays.set(values.numberOfDays);
+        if (values.followUpDate) {
+          const fuDate = dayjs(values.followUpDate);
+          if (fuDate.isValid()) {
+            store.followUpDate.set(fuDate.toDate());
+          }
+        }
+        if (values.instructionsForNextVisit) store.instructionsForNextVisit.set(values.instructionsForNextVisit);
       }
     });
 

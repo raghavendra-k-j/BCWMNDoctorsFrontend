@@ -82,7 +82,7 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
         <div>
           <h3 className="text-sm font-semibold text-gray-800 mb-3">Date Range</h3>
 
-          {/* ✅ Only change here — now stacks on mobile */}
+          {/* Only change here — now stacks on mobile */}
           {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
            */}
           <div className="grid grid-cols-2 gap-3">
@@ -159,7 +159,6 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
 interface AddEditHeaderProps {
   mode: "add" | "edit";
   patientId: string;
-  // onBackClick: () => void;
   onBackClick?: () => void;  // Make it optional now
   to?: string;                // Add the 'to' prop
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
@@ -173,7 +172,6 @@ interface AddEditHeaderProps {
   diagnosisContent?: ReactNode;
   managementContent?: ReactNode;
 }
-
 export function AddEditHeader({
   mode,
   patientId,
@@ -227,7 +225,7 @@ export function AddEditHeader({
         </div>
       </AdminPageHeaderBar>
 
-      {/* 📋 Tabs Section with White Background */}
+      {/*  Tabs Section with White Background */}
       <div>
         <SquareTab defaultValue="hopi" className="w-full">
           <SquareTabList className="px-6 pt-4 bg-white">
@@ -272,7 +270,7 @@ export function AddEditHeader({
           <SquareTabContent value="examination" className="mt-0">
             <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
               <form id={formId} onSubmit={onSubmit} className="space-y-8">
-                {examinationContent || <div className="text-gray-500">Examination content coming soon...</div>}
+                {examinationContent}
               </form>
             </div>
           </SquareTabContent>
@@ -280,7 +278,7 @@ export function AddEditHeader({
           <SquareTabContent value="management" className="mt-0">
             <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
               <form id={formId} onSubmit={onSubmit} className="space-y-8">
-                {managementContent || <div className="text-gray-500">Management content coming soon...</div>}
+                {managementContent}
               </form>
             </div>
           </SquareTabContent>

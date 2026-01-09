@@ -1,8 +1,6 @@
 import { Observer } from "mobx-react-lite";
 import { Eye, Paperclip } from "lucide-react";
 import { PatientUploadedReportStore } from "./store";
-
-
 interface PatientReportsViewProps {
     store: PatientUploadedReportStore;
     compact?: boolean;

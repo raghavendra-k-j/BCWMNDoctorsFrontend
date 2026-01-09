@@ -129,7 +129,7 @@ export class GynacAddStore {
   // Investigations
   labTest!: FieldState<string>;
   scans!: FieldState<string>;
-  prescriptions!: FieldState<string>;
+  advice!: FieldState<string>;
   followUpDate!: FieldState<Date | null>;
   amountToCollect!: FieldState<string>;
   prescriptionStore: PrescriptionStore;
@@ -259,7 +259,7 @@ export class GynacAddStore {
       risks: this.risks.value,
       doctorNotes: this.doctorNotes.value,
       scans: this.scans.value,
-      prescriptions: this.prescriptions.value,
+      advice: this.advice.value,
       nextVisitDate: this.nextVisitDate.value,
       amountToCollect: this.amountToCollect.value,
       lmp: this.lmp.value,
@@ -479,7 +479,7 @@ export class GynacAddStore {
     // Investigations
     this.labTest = this.form.field<string>("labTest", "", { validator: buildTestsValidator() });
     this.scans = this.form.field<string>("scans", "", { validator: buildScansValidator() });
-    this.prescriptions = this.form.field<string>("prescriptions", "", { validator: buildPrescriptionsValidator() });
+    this.advice = this.form.field<string>("advice", "", { validator: buildPrescriptionsValidator() });
     this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
       validator: buildFollowUpDateValidator({
         isRequired: () => this.followUpOption.value === "specificDate",
@@ -608,7 +608,7 @@ export class GynacAddStore {
 
       this.doctorNotes.value = data.doctor_notes || "";
       this.scans.value = data.scans || "";
-      this.prescriptions.value = data.prescriptions || "";
+      this.advice.value = data.advice || "";
 this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : null;
 
       if (data.prescriptions_data) {
@@ -649,8 +649,8 @@ this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : 
       this.doctorNotes.error = undefined;
       this.scans.value = "";
       this.scans.error = undefined;
-      this.prescriptions.value = "";
-      this.prescriptions.error = undefined;
+      this.advice.value = "";
+      this.advice.error = undefined;
 
       this.nextVisitDate.value = null;
       this.nextVisitDate.error = undefined;
@@ -774,7 +774,7 @@ this.followUpDate.error = undefined;
         next_visit: this.nextVisitDate.value
           ? this.nextVisitDate.value.toISOString().split('T')[0]
           : undefined,
-        prescriptions: this.prescriptions.value || undefined,
+        advice: this.advice.value || undefined,
         prescriptions_data: this.prescriptionStore.getPrescriptionsForAPI(),
         scans: this.scans.value || undefined,
         amount_to_collect: parseFloat(this.amountToCollect.value) || undefined,

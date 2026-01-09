@@ -3,8 +3,6 @@ import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
 import { PatientUploadedReportService } from "@/domain/common/reportview-service/services";
 import type { PatientUploadedReport } from "@/domain/common/models/reportview-model";
-
-
 export class PatientUploadedReportStore {
   reportsState: DataState<PatientUploadedReport[]> = DataState.init();
 
