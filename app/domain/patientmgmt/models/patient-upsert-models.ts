@@ -35,11 +35,14 @@ export const PatientUpsertReqSchema = z.object({
   emergencyContactName: optionalString,
   emergencyContactRelationship: optionalString,
   emergencyContactPhone: optionalString,
+
+  branch: z.string(),
+  registrationDate: z.date(),
 });
 
 export type PatientUpsertReq = z.infer<typeof PatientUpsertReqSchema>;
 
 export type UploadPatientPictureReq = {
-    patientId: string;
-    file: File | null;
+  patientId: string;
+  file: File | null;
 };

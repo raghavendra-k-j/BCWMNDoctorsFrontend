@@ -2,7 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/patient-const";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
-import { getEmergencyContactRelationships, getPatientDetailsById, uploadPatientProfilePicture, upsertPatient } from "@/domain/patientmgmt/services/patients-service";
+import { getEmergencyContactRelationships, getPatientDetailsById, uploadPatientProfilePicture, upsertPatient, getAccountCreatedByOptions, getSalutationOptions, getBranchOptions, getMaritalStatusOptions } from "@/domain/patientmgmt/services/patients-service";
 import type { SessionStore } from "@/features/session/store";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -29,6 +29,7 @@ export type PatientUpsertStoreProps = {
     onSave?: (patientDetails: PatientDetails) => void;
     sessionStore: SessionStore;
     t: TFunction;
+    formAction?: "create" | "update" | "self-registration";
 }
 
 //region Store
@@ -38,7 +39,7 @@ export class PatientUpsertStore {
     patientId: string | null;
     onLoadPatientDetails?: (patientDetails: PatientDetails) => void;
     onSave?: (patientDetails: PatientDetails) => void
-    isUpdate: boolean;
+    formAction: "create" | "update" | "self-registration" = "create";
     sessionStore: SessionStore;
     t: TFunction;
 
@@ -49,6 +50,10 @@ export class PatientUpsertStore {
     // Initial Data
     initDataState: DataState<void> = DataState.init();
     emergencyContactRelationships: string[] = [];
+    accountCreatedByOptions: string[] = [];
+    salutationOptions: string[] = [];
+    maritalStatusOptions: string[] = [];
+    branchOptions: string[] = [];
     patientDetails: PatientDetails | null = null;
 
     // Save State
@@ -57,14 +62,28 @@ export class PatientUpsertStore {
     // Emergency Contact Validation
     emergencyContactGroupError?: string;
 
+    // OTP State
+    mobileOtpInput: string = "";
+    isMobileOtpSent: boolean = false;
+    isMobileVerified: boolean = false;
+    otpTimer: number = 0;
+    timerInterval: NodeJS.Timeout | null = null;
+
+    emailOtpInput: string = "";
+    isEmailOtpSent: boolean = false;
+    isEmailVerified: boolean = false;
+    emailOtpTimer: number = 0;
+    emailTimerInterval: NodeJS.Timeout | null = null;
+
     constructor(props?: PatientUpsertStoreProps) {
         // Input Props
         this.patientId = props?.patientId ?? null;
         this.onLoadPatientDetails = props?.onLoadPatientDetails;
         this.onSave = props?.onSave;
-        this.isUpdate = !!this.patientId;
+        this.formAction = props?.formAction ?? (this.patientId ? "update" : "create");
         this.sessionStore = props!.sessionStore;
         this.t = props!.t;
+
 
         // Form Store
         this.formStore = new PatientFormStore({ parentStore: this });
@@ -76,6 +95,16 @@ export class PatientUpsertStore {
             emergencyContactGroupError: observable,
             hasUnsavedChanges: computed,
             isFormValid: computed,
+
+            // OTP Observables
+            mobileOtpInput: observable,
+            isMobileOtpSent: observable,
+            isMobileVerified: observable,
+            otpTimer: observable,
+            emailOtpInput: observable,
+            isEmailOtpSent: observable,
+            isEmailVerified: observable,
+            emailOtpTimer: observable,
         });
     }
 
@@ -87,6 +116,14 @@ export class PatientUpsertStore {
             });
             // Load Emergency Contact Relationships
             this.emergencyContactRelationships = (await getEmergencyContactRelationships()).getOrThrow();
+            // Load Account Created By Options
+            this.accountCreatedByOptions = (await getAccountCreatedByOptions()).getOrThrow();
+            // Load Salutation Options
+            this.salutationOptions = (await getSalutationOptions()).getOrThrow();
+            // Load Marital Status Options
+            this.maritalStatusOptions = (await getMaritalStatusOptions()).getOrThrow();
+            // Load Branch Options
+            this.branchOptions = (await getBranchOptions()).getOrThrow();
 
             // If update, load patient details and populate form
             if (this.isUpdate) {
@@ -175,6 +212,107 @@ export class PatientUpsertStore {
     get profilePictureAllowedExtensions(): string[] {
         return PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS;
     }
+
+    get isUpdate(): boolean {
+        return !!this.patientId;
+    }
+    get isSelfRegistration(): boolean {
+        return this.formAction === "self-registration";
+    }
+
+    //region OTP Methods
+    startOtpTimer() {
+        this.isMobileOtpSent = true;
+        this.otpTimer = 30;
+        this.clearOtpTimer();
+
+        this.timerInterval = setInterval(() => {
+            runInAction(() => {
+                if (this.otpTimer > 0) {
+                    this.otpTimer--;
+                } else {
+                    this.clearOtpTimer();
+                }
+            });
+        }, 1000);
+    }
+
+    clearOtpTimer() {
+        if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+        }
+    }
+
+    setMobileOtpInput(value: string) {
+        runInAction(() => {
+            this.mobileOtpInput = value;
+        });
+    }
+
+    verifyMobileOtp() {
+        if (this.mobileOtpInput === '123456') {
+            runInAction(() => {
+                this.isMobileVerified = true;
+                this.clearOtpTimer();
+            });
+            toast.success("Mobile number verified successfully!");
+        } else {
+            toast.error("Invalid OTP. Please try again.");
+        }
+    }
+
+    resendOtp() {
+        if (!this.formStore.phone.value) return;
+        this.startOtpTimer();
+    }
+
+    startEmailOtpTimer() {
+        this.isEmailOtpSent = true;
+        this.emailOtpTimer = 30;
+        this.clearEmailOtpTimer();
+
+        this.emailTimerInterval = setInterval(() => {
+            runInAction(() => {
+                if (this.emailOtpTimer > 0) {
+                    this.emailOtpTimer--;
+                } else {
+                    this.clearEmailOtpTimer();
+                }
+            });
+        }, 1000);
+    }
+
+    clearEmailOtpTimer() {
+        if (this.emailTimerInterval) {
+            clearInterval(this.emailTimerInterval);
+            this.emailTimerInterval = null;
+        }
+    }
+
+    setEmailOtpInput(value: string) {
+        runInAction(() => {
+            this.emailOtpInput = value;
+        });
+    }
+
+    verifyEmailOtp() {
+        if (this.emailOtpInput === '123456') {
+            runInAction(() => {
+                this.isEmailVerified = true;
+                this.clearEmailOtpTimer();
+            });
+            toast.success("Email verified successfully!");
+        } else {
+            toast.error("Invalid OTP. Please try again.");
+        }
+    }
+
+    resendEmailOtp() {
+        if (!this.formStore.email.value) return;
+        this.startEmailOtpTimer();
+    }
+    //endregion
     //endregion
 
     //region Save Action
@@ -194,8 +332,13 @@ export class PatientUpsertStore {
             successMessage = this.t("patient_updated_success_message", { ns: patientManagementNamespace });
         }
         else {
-            loadingMessage = this.t("patient_create_loading_message", { ns: patientManagementNamespace });
-            successMessage = this.t("patient_create_success_message", { ns: patientManagementNamespace });
+            if (this.isSelfRegistration) {
+                loadingMessage = "Registering...";
+                successMessage = "Registration successful";
+            } else {
+                loadingMessage = this.t("patient_create_loading_message", { ns: patientManagementNamespace });
+                successMessage = this.t("patient_create_success_message", { ns: patientManagementNamespace });
+            }
         }
         try {
             toastId = toast.loading(loadingMessage);

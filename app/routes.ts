@@ -15,6 +15,7 @@ const authRoutes = [
     route("account-setup", "./features/auth/account-setup/page.tsx"),
     route("forgot-password", "./features/auth/forgot-password/page.tsx"),
     route("forgot-pass", "./features/auth/forgot-pass/page.tsx"),
+    route("patient-signup", "./features/patient/self-registration/page.tsx"),
 ];
 
 

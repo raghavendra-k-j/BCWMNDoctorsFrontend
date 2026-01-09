@@ -3,7 +3,7 @@ import { BloodType } from "@/domain/common/models/blood-type";
 import type { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import { PatientUpsertReqSchema, type PatientUpsertReq } from "@/domain/patientmgmt/models/patient-upsert-models";
 import { buildAddressLine1Validator, buildAddressLine2Validator, buildCityValidator, buildCountryValidator, buildEmailValidator, buildFullNameValidator, buildPhoneValidator, buildPincodeValidator, buildStateValidator, buildStringValidator } from "@/domain/validation/common-validations";
-import {  buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator ,buildAgeValidator} from "@/domain/validation/patient-validators";
+import { buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator, buildAgeValidator } from "@/domain/validation/patient-validators";
 import { calculateAge } from "@/domain/common/utils/calender-util";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
@@ -17,7 +17,7 @@ export type PatientFormStoreProps = {
     parentStore: PatientUpsertStore;
 }
 //endregion
- 
+
 //region Store
 export class PatientFormStore {
 
@@ -27,6 +27,9 @@ export class PatientFormStore {
 
     // Basic Info
     hospitalNo!: FieldState<string>;
+    branch!: FieldState<string | null>;
+    registrationDate!: FieldState<Date | null>;
+    registrationTime!: FieldState<string>;
     patientId!: FieldState<string>;
     name!: FieldState<string>;
     dob!: FieldState<Date | null>;
@@ -41,6 +44,7 @@ export class PatientFormStore {
     phoneSecondary!: FieldState<string>;
     email!: FieldState<string>;
     occupation!: FieldState<string>;
+    maritalStatus!: FieldState<string | null>;
 
     // Address
     addressLine1!: FieldState<string>;
@@ -68,6 +72,15 @@ export class PatientFormStore {
     emergencyContactRelationship!: FieldState<string | null>
     emergencyContactPhone!: FieldState<string>
 
+    // Account and Salutation
+    accountCreatedBy!: FieldState<string | null>
+    salutation!: FieldState<string | null>
+
+    // Consent
+    consentDataProcessing!: FieldState<boolean>
+    consentCommunication!: FieldState<boolean>
+    consentTimestamp!: FieldState<Date | null>
+
 
     constructor(props: PatientFormStoreProps) {
         this.parentStore = props.parentStore;
@@ -84,8 +97,24 @@ export class PatientFormStore {
     private initFormFields(): void {
         // Basic Info
         this.hospitalNo = this.form.field<string>("hospitalNo", "", {
-            validator: buildHospitalNoValidator({}),
+            validator: (val) => {
+                if (this.parentStore.isSelfRegistration) return null;
+                return buildHospitalNoValidator({})(val);
+            },
         });
+        this.branch = this.form.field<string | null>("branch", null, {
+            validator: (val) => !val ? this.t('field_branch_validation_required', { ns: patientManagementNamespace, defaultValue: "Branch is required" }) : null
+        });
+        this.registrationDate = this.form.field<Date | null>("registrationDate", new Date(), {
+            validator: (val) => !val ? this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is required" }) : null
+        });
+        
+        const now = new Date();
+        const timeString = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        this.registrationTime = this.form.field<string>("registrationTime", timeString, {
+            validator: (val) => !val ? this.t('field_registration_time_validation_required', { ns: patientManagementNamespace, defaultValue: "Time is required" }) : null
+        });
+
         this.patientId = this.form.field<string>("patientId", "");
         this.name = this.form.field<string>("name", "", {
             validator: buildFullNameValidator({
@@ -150,15 +179,16 @@ export class PatientFormStore {
                 label: this.t('field_occupation_label', { ns: patientManagementNamespace }),
             }),
         });
+        this.maritalStatus = this.form.field<string | null>("maritalStatus", null);
 
         // Address
         this.addressLine1 = this.form.field<string>("addressLine1", "", {
-    validator: buildAddressLine1Validator({
-        label: this.t('field_address_line1_label', { ns: patientManagementNamespace }),
-    }),
-    // REMOVE: validateOn: 'blur'
-});
-   this.addressLine2 = this.form.field<string>("addressLine2", "", {
+            validator: buildAddressLine1Validator({
+                label: this.t('field_address_line1_label', { ns: patientManagementNamespace }),
+            }),
+            // REMOVE: validateOn: 'blur'
+        });
+        this.addressLine2 = this.form.field<string>("addressLine2", "", {
             validator: buildAddressLine2Validator({
                 label: this.t('field_address_line2_label', { ns: patientManagementNamespace }),
             }),
@@ -234,6 +264,13 @@ export class PatientFormStore {
                 required: () => false
             }),
         });
+
+        this.accountCreatedBy = this.form.field<string | null>("accountCreatedBy", null);
+        this.salutation = this.form.field<string | null>("salutation", null);
+
+        this.consentDataProcessing = this.form.field<boolean>("consentDataProcessing", false);
+        this.consentCommunication = this.form.field<boolean>("consentCommunication", false);
+        this.consentTimestamp = this.form.field<Date | null>("consentTimestamp", null);
     }
     //endregion
 
@@ -300,7 +337,7 @@ export class PatientFormStore {
         // Determine DOB - use actual DOB if provided, otherwise compute from Age
         let dobValue = this.dob.value;
         const ageValue = this.age.value ? parseInt(this.age.value) : null;
-        
+
         if (!dobValue && ageValue !== null) {
             // DOB not provided - compute from Age
             dobValue = computeDobFromAge(ageValue);
@@ -309,6 +346,8 @@ export class PatientFormStore {
         const rawData = {
             // Basic Info
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
+            branch: this.branch.value || "",
+            registrationDate: this.registrationDate.value!, // Validated as required
             name: this.name.value,
             dob: dobValue,
             age: ageValue,
@@ -384,6 +423,11 @@ export class PatientFormStore {
 
         // Basic Info
         this.hospitalNo.set(patientDetails.hospitalNo || "");
+        this.branch.set(patientDetails.branch || null);
+        if (patientDetails.registrationDate) {
+            this.registrationDate.set(patientDetails.registrationDate);
+        }
+
         // patientId is readonly when updating; keep value empty so placeholder shows
         if (patientDetails.patientId) {
             this.patientId.set("");
@@ -392,7 +436,7 @@ export class PatientFormStore {
             this.patientId.setDisabled(false);
         }
         this.name.set(patientDetails.name);
-        
+
         // Set DOB and Age
         if (patientDetails.dob) {
             this.dob.set(patientDetails.dob);
@@ -405,12 +449,12 @@ export class PatientFormStore {
         }
 
         this.phone.set(patientDetails.phone);
-        
+
         // Check if WhatsApp is same as phone
         const isSameAsPhone = patientDetails.whatsappNo === patientDetails.phone;
         this.sameAsPhone.set(isSameAsPhone);
         this.whatsappNo.set(patientDetails.whatsappNo || "");
-        
+
         this.phoneSecondary.set(patientDetails.phoneSecondary || "");
         this.email.set(patientDetails.email || "");
         this.occupation.set(patientDetails.occupation || "");

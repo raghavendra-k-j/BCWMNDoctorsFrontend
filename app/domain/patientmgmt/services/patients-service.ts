@@ -99,6 +99,51 @@ export async function getEmergencyContactRelationships(): Promise<ResEither<AppE
     }
 }
 
+export async function getAccountCreatedByOptions(): Promise<ResEither<AppError, string[]>> {
+    try {
+        const options = ["Self", "Parent", "Spouse", "Guardian", "Others"];
+        return ResEither.data(options);
+    } catch (error) {
+        logger.error("Error fetching account created by options:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function getSalutationOptions(): Promise<ResEither<AppError, string[]>> {
+    try {
+        const options = ["Ms", "Mrs"];
+        return ResEither.data(options);
+    } catch (error) {
+        logger.error("Error fetching salutation options:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function getMaritalStatusOptions(): Promise<ResEither<AppError, string[]>> {
+    try {
+        const options = ["Single", "Married", "Divorced", "Widowed"];
+        return ResEither.data(options);
+    } catch (error) {
+        logger.error("Error fetching marital status options:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function getBranchOptions(): Promise<ResEither<AppError, string[]>> {
+    try {
+        const options = ["Branch 1", "Branch 2", "Branch 3", "Branch 4", "Branch 5"];
+        return ResEither.data(options);
+    } catch (error) {
+        logger.error("Error fetching branch options:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+
 export async function uploadPatientProfilePicture(req: UploadPatientPictureReq): Promise<ResEither<AppError, PatientDetails>> {
     try {
         const formData = new FormData();

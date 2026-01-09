@@ -7,11 +7,14 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved/unsaved-changes-guard";
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
-import { ActionableFieldLabel, FieldError } from "@/ui/components/field/field";
+import { ActionableFieldLabel, Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/input-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
+import { Input } from "@/ui/components/input/input";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
@@ -21,6 +24,8 @@ import { useEffect } from "react";
 import { ProfilePictureUpload } from "./profile-picture";
 import { PatientUpsertContext, PatientUpsertStore, usePatientUpsertStore } from "./store";
 import { Checkbox } from "@/ui/components/checkbox";
+import { Button } from "@/ui/components/button";
+import { CheckCircle } from "lucide-react";
 
 //region Main Form
 export default function PatientUpsertView({ store }: { store: PatientUpsertStore }) {
@@ -47,13 +52,24 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
                 else if (store.initDataState.isLoaded) {
                     return (<PatientUpsertContext.Provider value={store}>
                         <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
-                            <AdminScrollableContainer className="p-6">
+                            <AdminScrollableContainer className={`p-6 ${store.isSelfRegistration ? "pb-24" : ""}`}>
                                 <FormCard className="divide-y divide-default">
                                     <BasicInformation />
                                     <AddressInformation />
-                                    {store.isUpdate && <HusbandInformation />}
-                                    {store.isUpdate && <MedicalInformation />}
+                                    {(store.isUpdate || !store.isUpdate) && store.formStore.maritalStatus.value === "Married" && <HusbandInformation />}
+                                    {(store.isUpdate || store.isSelfRegistration) && <MedicalInformation />}
                                     <EmergencyContactInformation />
+                                    {store.isSelfRegistration && <ConsentInformation />}
+                                    {store.isSelfRegistration && (
+                                        <div className="p-4 lg:p-6 flex justify-end gap-3 bg-gray-50 ">
+                                            <Button
+                                                onClick={() => store.savePatient()}
+                                                disabled={!store.isMobileVerified || (!!store.formStore.email.value && !store.isEmailVerified)}
+                                            >
+                                                Complete Registration
+                                            </Button>
+                                        </div>
+                                    )}
                                 </FormCard>
                             </AdminScrollableContainer>
                         </UnsavedChangesGuard>
@@ -75,9 +91,9 @@ function BasicInformation() {
                 <FormSectionTitle>{t('upsert_section_basic_info', { ns: patientManagementNamespace })}</FormSectionTitle>
             </FormSectionHeader>
             <FormSectionContent className="p-4 lg:p-6">
-                <div className={`flex flex-col ${store.isUpdate ? 'lg:flex-row' : ''} gap-6`}>
+                <div className={`flex flex-col ${store.isUpdate || store.isSelfRegistration ? 'lg:flex-row' : ''} gap-6`}>
 
-                    {store.isUpdate && (
+                    {(store.isUpdate || store.isSelfRegistration) && (
                         <div className="flex justify-center lg:justify-start lg:shrink-0">
                             <ProfilePictureUpload />
                         </div>
@@ -86,62 +102,191 @@ function BasicInformation() {
                     <div className="flex-1 min-w-0">
 
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+                            <SelectFormField
+                                id="input-branch"
+                                label="Branch"
+                                placeholder="Select Branch"
+                                field={store.formStore.branch}
+                                options={store.branchOptions}
+                                optionValue={(option: string) => option}
+                                optionLabel={(option: string) => option}
+                                className="lg:col-span-3"
+                                required
+                            />
+
                             <TextFormField
                                 id="input-hospital-no"
                                 label={t('field_hospital_number_label', { ns: patientManagementNamespace })}
                                 placeholder={t('field_hospital_number_placeholder', { ns: patientManagementNamespace })}
                                 field={store.formStore.hospitalNo}
                                 inputFormatters={[hospitalNumberFormatter()]}
-                                className="lg:col-span-6 xl:col-span-4"
+                                className="lg:col-span-3"
                             />
-                            {store.isUpdate && (
-                                <TextFormField
-                                    id="input-patient-id"
-                                    label={t('field_patient_id_label', { ns: patientManagementNamespace })}
-                                    placeholder={store.patientId ?? store.patientDetails?.patientId}
-                                    field={store.formStore.patientId}
-                                    className="lg:col-span-6 xl:col-span-4"
-                                />
+
+                            {!store.isUpdate && (
+                                <>
+                                    <DateFormField
+                                        id="input-registration-date"
+                                        label="Registration Date"
+                                        placeholder="Select registration date"
+                                        field={store.formStore.registrationDate}
+                                        className="lg:col-span-3"
+                                        required
+                                    />
+                                    <TextFormField
+                                        id="input-registration-time"
+                                        label="Registration Time"
+                                        placeholder="HH:MM"
+                                        field={store.formStore.registrationTime}
+                                        className="lg:col-span-3"
+                                        required
+                                    />
+                                </>
                             )}
-                            <TextFormField
-                                id="input-name"
-                                label={t('field_patient_name_label', { ns: patientManagementNamespace })}
-                                placeholder={t('field_patient_name_placeholder', { ns: patientManagementNamespace })}
-                                field={store.formStore.name}
-                                required
-                                inputFormatters={[personNameFormatter()]}
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
-
-                            <DateFormField
-                                id="input-dob"
-                                label={t('field_dob_label', { ns: patientManagementNamespace })}
-                                placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
-                                field={store.formStore.dob}
-                                className="lg:col-span-6 xl:col-span-2"
-                            />
-
-                            <TextFormField
-                                id="input-age"
-                                label={t('field_age_label', { ns: patientManagementNamespace })}
-                                placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
-                                field={store.formStore.age}
-                                inputFormatters={[digitsOnlyFormatter()]}
-                                // className="lg:col-span-2 xl:col-span-1"
-                                className="lg:col-span-6 xl:col-span-2"
-                                required
-                            />
 
 
-                            <PhoneFormField
-                                id="input-phone"
-                                label={t('field_primary_phone_label', { ns: patientManagementNamespace })}
-                                placeholder={t('field_primary_phone_placeholder', { ns: patientManagementNamespace })}
-                                field={store.formStore.phone}
-                                required
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
-                            <div className="lg:col-span-6 xl:col-span-4">
+                            <div className="lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+                                {store.isSelfRegistration && (
+                                    <SelectFormField
+                                        id="input-account-created-by"
+                                        label={t('field_account_created_by_label', { ns: patientManagementNamespace })}
+                                        placeholder={t('field_account_created_by_placeholder', { ns: patientManagementNamespace })}
+                                        field={store.formStore.accountCreatedBy}
+                                        options={store.accountCreatedByOptions}
+                                        optionValue={(option: string) => option}
+                                        optionLabel={(option: string) => option}
+                                        className="lg:col-span-3"
+                                        clearable={true}
+                                    />
+                                )}
+
+                                <Field className={store.isSelfRegistration ? "lg:col-span-3" : "lg:col-span-4"}>
+                                    <FieldLabel htmlFor="input-name">
+                                        {t('field_patient_name_label', { ns: patientManagementNamespace })}
+                                        <FieldReqMark />
+                                    </FieldLabel>
+                                    <InputGroup className="h-10">
+                                        <InputGroupAddon className="p-0 overflow-hidden w-[100px] border-r border-default">
+                                            <Observer>
+                                                {() => (
+                                                    <Select
+                                                        value={store.formStore.salutation.value || undefined}
+                                                        onValueChange={(val) => store.formStore.salutation.set(val)}
+                                                        disabled={store.formStore.salutation.isDisabled}
+                                                    >
+                                                        <SelectTrigger className="border-0 shadow-none focus:ring-0 rounded-none h-full bg-transparent px-3">
+                                                            <SelectValue placeholder={t('field_salutation_placeholder', { ns: patientManagementNamespace })} />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {store.salutationOptions.map(opt => (
+                                                                <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                )}
+                                            </Observer>
+                                        </InputGroupAddon>
+                                        <Observer>
+                                            {() => (
+                                                <InputGroupInput
+                                                    id="input-name"
+                                                    placeholder={t('field_patient_name_placeholder', { ns: patientManagementNamespace })}
+                                                    value={store.formStore.name.value}
+                                                    onChange={(e) => store.formStore.name.set(e.target.value)}
+                                                    onBlur={() => store.formStore.name.touch()}
+                                                    disabled={store.formStore.name.isDisabled}
+                                                    className="h-full"
+                                                   // inputFormatters={[personNameFormatter()]}
+                                                />
+                                            )}
+                                        </Observer>
+                                    </InputGroup>
+                                    <Observer>
+                                        {() => (
+                                            <div className="flex flex-col gap-1">
+                                                {store.formStore.salutation.errorMessage && <FieldError errors={[{ message: store.formStore.salutation.errorMessage }]} />}
+                                                {store.formStore.name.errorMessage && <FieldError errors={[{ message: store.formStore.name.errorMessage }]} />}
+                                            </div>
+                                        )}
+                                    </Observer>
+                                </Field>
+
+                                <DateFormField
+                                    id="input-dob"
+                                    label={t('field_dob_label', { ns: patientManagementNamespace })}
+                                    placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
+                                    field={store.formStore.dob}
+                                    className={store.isSelfRegistration ? "lg:col-span-3" : "lg:col-span-4"}
+                                />
+
+                                <TextFormField
+                                    id="input-age"
+                                    label={t('field_age_label', { ns: patientManagementNamespace })}
+                                    placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
+                                    field={store.formStore.age}
+                                    inputFormatters={[digitsOnlyFormatter()]}
+                                    className={store.isSelfRegistration ? "lg:col-span-3" : "lg:col-span-4"}
+                                    required
+                                />
+                            </div>
+
+
+                            <div className="lg:col-span-6">
+                                <Observer>
+                                    {() => (
+                                        <div className="space-y-2">
+                                            <div className="flex gap-2 items-start">
+                                                <div className="flex-1">
+                                                    <PhoneFormField
+                                                        id="input-phone"
+                                                        label={t('field_primary_phone_label', { ns: patientManagementNamespace })}
+                                                        placeholder={t('field_primary_phone_placeholder', { ns: patientManagementNamespace })}
+                                                        field={store.formStore.phone}
+                                                        required
+                                                    />
+                                                </div>
+                                                {store.isSelfRegistration && !store.isMobileVerified && (
+                                                    <Button
+                                                        onClick={() => store.startOtpTimer()}
+                                                        disabled={!store.formStore.phone.value || store.otpTimer > 0}
+                                                        type="button"
+                                                        variant="outline"
+                                                        className="mt-6 shrink-0"
+                                                    >
+                                                        {store.isMobileOtpSent ? (store.otpTimer > 0 ? `Resend ${store.otpTimer}s` : 'Resend') : 'Send OTP'}
+                                                    </Button>
+                                                )}
+                                                {store.isSelfRegistration && store.isMobileVerified && (
+                                                    <div className="mt-8">
+                                                        <CheckCircle className="size-6 text-green-600" />
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {store.isSelfRegistration && store.isMobileOtpSent && !store.isMobileVerified && (
+                                                <div className="flex gap-2 animate-in fade-in slide-in-from-top-2">
+                                                    <input
+                                                        type="text"
+                                                        value={store.mobileOtpInput}
+                                                        onChange={(e) => store.setMobileOtpInput(e.target.value)}
+                                                        placeholder="Enter 6-digit OTP"
+                                                        maxLength={6}
+                                                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm h-10"
+                                                    />
+                                                    <Button
+                                                        onClick={() => store.verifyMobileOtp()}
+                                                        disabled={!store.mobileOtpInput}
+                                                        className="bg-green-600 hover:bg-green-700 text-white shrink-0"
+                                                    >
+                                                        Verify
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </Observer>
+                            </div>
+                            <div className="lg:col-span-6">
                                 <div className="flex items-start justify-between mb-1.5">
                                     <label htmlFor="input-whatsapp-number" className="text-sm font-medium text-gray-700">
                                         {t('field_whatsapp_label', { ns: patientManagementNamespace })}
@@ -171,7 +316,6 @@ function BasicInformation() {
                                     label="" // Empty label since we're handling it above
                                     placeholder={t('field_whatsapp_placeholder', { ns: patientManagementNamespace })}
                                     field={store.formStore.whatsappNo}
-                                // disabled={store.formStore.sameAsPhone.value}
                                 />
                             </div>
 
@@ -180,27 +324,88 @@ function BasicInformation() {
                                 label={t('field_secondary_phone_label', { ns: patientManagementNamespace })}
                                 placeholder={t('field_secondary_phone_placeholder', { ns: patientManagementNamespace })}
                                 field={store.formStore.phoneSecondary}
-                                className="lg:col-span-6 xl:col-span-4"
+                                className="lg:col-span-6"
                             />
 
-                            <TextFormField
-                                id="input-email"
-                                label={t('field_email_label', { ns: patientManagementNamespace })}
-                                placeholder={t('field_email_placeholder', { ns: patientManagementNamespace })}
-                                field={store.formStore.email}
-                                inputFormatters={[emailFormatter()]}
-                                className="lg:col-span-6 xl:col-span-4"
-                            />
-                            <TextFormField
-                                id="input-occupation"
-                                label={t('field_occupation_label', { ns: patientManagementNamespace })}
-                                placeholder={t('field_occupation_placeholder', { ns: patientManagementNamespace })}
-                                field={store.formStore.occupation}
-                                className="lg:col-span-6 xl:col-span-4"
-                                inputFormatters={[
-                                    sentenceTextFormatter()
-                                ]}
-                            />
+                            <div className="lg:col-span-6">
+                                <Observer>
+                                    {() => (
+                                        <div className="space-y-2">
+                                            <div className="flex gap-2 items-start">
+                                                <div className="flex-1">
+                                                    <TextFormField
+                                                        id="input-email"
+                                                        label={t('field_email_label', { ns: patientManagementNamespace })}
+                                                        placeholder={t('field_email_placeholder', { ns: patientManagementNamespace })}
+                                                        field={store.formStore.email}
+                                                        inputFormatters={[emailFormatter()]}
+                                                        disabled={store.isSelfRegistration && store.isEmailVerified}
+                                                    />
+                                                </div>
+                                                {store.isSelfRegistration && store.formStore.email.value && !store.isEmailVerified && (
+                                                    <Button
+                                                        onClick={() => store.startEmailOtpTimer()}
+                                                        disabled={!!store.formStore.email.error || store.emailOtpTimer > 0}
+                                                        type="button"
+                                                        variant="outline"
+                                                        className="mt-6 shrink-0"
+                                                    >
+                                                        {store.isEmailOtpSent ? (store.emailOtpTimer > 0 ? `Resend ${store.emailOtpTimer}s` : 'Resend') : 'Send OTP'}
+                                                    </Button>
+                                                )}
+                                                {store.isSelfRegistration && store.isEmailVerified && (
+                                                    <div className="mt-8">
+                                                        <CheckCircle className="size-6 text-green-600" />
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {store.isSelfRegistration && store.isEmailOtpSent && !store.isEmailVerified && (
+                                                <div className="flex gap-2 animate-in fade-in slide-in-from-top-2">
+                                                    <input
+                                                        type="text"
+                                                        value={store.emailOtpInput}
+                                                        onChange={(e) => store.setEmailOtpInput(e.target.value)}
+                                                        placeholder="Enter Email OTP"
+                                                        maxLength={6}
+                                                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm h-10"
+                                                    />
+                                                    <Button
+                                                        onClick={() => store.verifyEmailOtp()}
+                                                        disabled={!store.emailOtpInput}
+                                                        className="bg-green-600 hover:bg-green-700 text-white shrink-0"
+                                                    >
+                                                        Verify
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </Observer>
+                            </div>
+                            <div className="lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+                                <TextFormField
+                                    id="input-occupation"
+                                    label={t('field_occupation_label', { ns: patientManagementNamespace })}
+                                    placeholder={t('field_occupation_placeholder', { ns: patientManagementNamespace })}
+                                    field={store.formStore.occupation}
+                                    className="lg:col-span-6"
+                                    inputFormatters={[
+                                        sentenceTextFormatter()
+                                    ]}
+                                />
+                                <SelectFormField
+                                    id="input-marital-status"
+                                    label="Marital Status"
+                                    placeholder="Select Marital Status"
+                                    field={store.formStore.maritalStatus}
+                                    options={store.maritalStatusOptions}
+                                    optionValue={(option: string) => option}
+                                    optionLabel={(option: string) => option}
+                                    className="lg:col-span-6"
+                                    clearable={true}
+                                />
+                            </div>
                         </div>
 
                     </div>
@@ -283,6 +488,7 @@ function AddressInformation() {
 //endregion
 
 
+
 //region Husband Information
 function HusbandInformation() {
     const store = usePatientUpsertStore();
@@ -290,33 +496,33 @@ function HusbandInformation() {
     return (
         <FormCardSection>
             <FormSectionHeader>
-                <FormSectionTitle>{t('upsert_section_husband_info', { ns: patientManagementNamespace })}</FormSectionTitle>
+                <FormSectionTitle>Husband/Partner Information</FormSectionTitle>
             </FormSectionHeader>
             <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
                 <TextFormField
                     id="input-husband-name"
-                    label={t('field_husband_name_label', { ns: patientManagementNamespace })}
+                    label="Enter Husband/Partner Name"
                     placeholder={t('field_husband_name_placeholder', { ns: patientManagementNamespace })}
                     field={store.formStore.husbandName}
                     inputFormatters={[personNameFormatter()]}
-                    className="lg:col-span-4"
+                    className="lg:col-span-6"
                 />
                 <TextFormField
                     id="input-husband-occupation"
-                    label={t('field_husband_occupation_label', { ns: patientManagementNamespace })}
+                    label="Enter Husband/Partner Occupation"
                     placeholder={t('field_husband_occupation_placeholder', { ns: patientManagementNamespace })}
                     field={store.formStore.husbandOccupation}
-                    className="lg:col-span-4"
+                    className="lg:col-span-6"
                     inputFormatters={[
                         sentenceTextFormatter()
                     ]}
                 />
                 <SelectFormField
                     id="input-husband-blood-group"
-                    label={t('field_husband_blood_group_label', { ns: patientManagementNamespace })}
+                    label="Select Husband/Partner Blood Group"
                     placeholder={t('field_husband_blood_group_placeholder', { ns: patientManagementNamespace })}
                     field={store.formStore.husbandBloodType}
-                    className="lg:col-span-4"
+                    className="lg:col-span-6"
                     options={BloodType.values}
                     optionValue={(option: BloodType) => option.value}
                     optionLabel={(option: BloodType) => option.label}
@@ -359,7 +565,7 @@ function MedicalInformation() {
                     optionLabel={(option: MenstrualCycle) => option.label}
                 />
 
-                <TextareaFormField
+                {/* <TextareaFormField
                     rows={2}
                     id="input-risk-factors"
                     label={t('field_risk_factors_label', { ns: patientManagementNamespace })}
@@ -369,7 +575,7 @@ function MedicalInformation() {
                     inputFormatters={[
                         sentenceTextFormatter()
                     ]}
-                />
+                /> */}
 
                 {/* <TextareaFormField
                     rows={2}
@@ -455,6 +661,101 @@ function EmergencyContactInformation() {
                         className="lg:col-span-4"
                     />
                 </div>
+            </FormSectionContent>
+        </FormCardSection>
+    );
+}
+//endregion
+
+//region Consent Information
+function ConsentInformation() {
+    const store = usePatientUpsertStore();
+    const t = store.t;
+    return (
+        <FormCardSection>
+            <FormSectionHeader>
+                <FormSectionTitle>{t('upsert_section_consent', { ns: patientManagementNamespace })}</FormSectionTitle>
+            </FormSectionHeader>
+            <FormSectionContent className="p-4 lg:p-6">
+                <div className="space-y-4">
+                    <Observer>
+                        {() => (
+                            <div className="flex items-start gap-3">
+                                <Checkbox
+                                    id="consent-data-processing"
+                                    checked={store.formStore.consentDataProcessing.value}
+                                    onCheckedChange={(checked) => {
+                                        store.formStore.consentDataProcessing.set(!!checked);
+                                        if (checked && !store.formStore.consentTimestamp.value) {
+                                            store.formStore.consentTimestamp.set(new Date());
+                                        }
+                                    }}
+                                />
+                                <label
+                                    htmlFor="consent-data-processing"
+                                    className="text-sm font-medium text-gray-700 cursor-pointer leading-relaxed"
+                                >
+                                    {t('field_consent_data_processing_label', { ns: patientManagementNamespace })}
+                                </label>
+                            </div>
+                        )}
+                    </Observer>
+
+                    <Observer>
+                        {() => (
+                            <div className="flex items-start gap-3">
+                                <Checkbox
+                                    id="consent-communication"
+                                    checked={store.formStore.consentCommunication.value}
+                                    onCheckedChange={(checked) => {
+                                        store.formStore.consentCommunication.set(!!checked);
+                                        if (checked && !store.formStore.consentTimestamp.value) {
+                                            store.formStore.consentTimestamp.set(new Date());
+                                        }
+                                    }}
+                                />
+                                <label
+                                    htmlFor="consent-communication"
+                                    className="text-sm font-medium text-gray-700 cursor-pointer leading-relaxed"
+                                >
+                                    {t('field_consent_communication_label', { ns: patientManagementNamespace })}
+                                </label>
+                            </div>
+                        )}
+                    </Observer>
+                </div>
+            </FormSectionContent>
+        </FormCardSection>
+    );
+}
+//endregion
+
+//region Collection Registration Information
+function CollectionRegistrationInformation() {
+    const store = usePatientUpsertStore();
+    const t = store.t;
+    return (
+        <FormCardSection>
+            <FormSectionHeader>
+                <FormSectionTitle>Registration Date and Time</FormSectionTitle>
+            </FormSectionHeader>
+            <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
+                <DateFormField
+                    id="input-registration-date"
+                    label="Registration Date"
+                    placeholder="Select registration date"
+                    field={store.formStore.registrationDate}
+                    className="lg:col-span-6 xl:col-span-4"
+                    required
+                />
+                <TextFormField
+                    id="input-registration-time"
+                    label="Registration Time"
+                    placeholder="HH:MM"
+                    field={store.formStore.registrationTime}
+                    className="lg:col-span-6 xl:col-span-4"
+                    required
+                />
             </FormSectionContent>
         </FormCardSection>
     );
