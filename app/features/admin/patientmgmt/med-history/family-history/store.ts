@@ -1,5 +1,7 @@
-import { makeObservable, observable, action } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import familiesData from "./families.json";
+import type { JsonObject } from '@/core/types/json';
+import { logger } from '@/core/utils/logger';
 
 export interface FamilyConditionEntry {
     condition: string;
@@ -56,7 +58,7 @@ export class FamilyHistoryStore {
         this.conditions = conditionList.map(item => ({
             condition: item.name,
             type: item.type as "options" | "yesno",
-            selectedOption: item.type === "options" ? "" : "No",  // ✅ Empty string for options
+            selectedOption: item.type === "options" ? "" : "No",
             notes: "",
             isRisk: "No",
             planOfManagement: "",
@@ -70,7 +72,7 @@ export class FamilyHistoryStore {
     updateConditionOption(index: number, option: string) {
         this.conditions[index].selectedOption = option;
         
-        if (option === "" || option === "No") {  // ✅ Check for empty string
+        if (option === "" || option === "No") {
             this.conditions[index].notes = "";
             this.conditions[index].isRisk = "No";
             this.conditions[index].planOfManagement = "";
@@ -98,7 +100,7 @@ export class FamilyHistoryStore {
 
         try {
             const activeConditions = this.conditions.filter(
-                c => c.selectedOption !== "" && c.selectedOption !== "No"  // ✅ Filter empty string
+                c => c.selectedOption !== "" && c.selectedOption !== "No"
             );
 
             const newRecord: SavedFamilyHistory = {
@@ -189,6 +191,127 @@ export class FamilyHistoryStore {
         this.savedRecords = [];
         localStorage.removeItem('familyHistoryRecords');
     }
+
+    //region Transcription Integration
+    /**
+     * Returns the AI prompt for voice transcription.
+     * This describes the form's structure and expected data format.
+     */
+    getTranscriptionPrompt(): string {
+        // Build conditions description from data
+        const conditionsDescription = this.conditions
+            .map(item => {
+                if (item.type === "options") {
+                    // For conditions with options, parse from families.json
+                    const conditionData = familiesData.conditions.find(c => c.name === item.condition);
+                    if (conditionData && conditionData.options) {
+                        const optionsStr = conditionData.options.join(', ');
+                        return `- ${item.condition}: Options are [${optionsStr}]`;
+                    }
+                }
+                return `- ${item.condition}: "Yes" or "No"`;
+            })
+            .join('\n');
+
+        return `You are a medical form-filling assistant. The user will describe their family medical history. Extract the relevant conditions from their speech.
+
+Available family conditions:
+${conditionsDescription}
+
+For each condition mentioned, extract:
+- condition: The condition name (must match one from the list above)
+- selectedOption: The specific option (e.g., family member affected like "Father", "Mother", "Sibling") or "Yes"/"No"
+- notes: Any additional notes mentioned
+- isRisk: "Yes" or "No" if mentioned as a risk factor
+- planOfManagement: Any treatment or management plan mentioned
+
+Return ONLY a valid JSON object with this structure:
+{
+    "conditions": {
+        "<condition_name>": {
+            "selectedOption": "<option or Yes/No>",
+            "notes": "<any notes>",
+            "isRisk": "Yes" | "No",
+            "planOfManagement": "<treatment plan>"
+        }
+    }
+}
+
+Example: If user says "My father had heart disease and my mother has diabetes":
+{
+    "conditions": {
+        "Heart Disease": {
+            "selectedOption": "Father",
+            "notes": "",
+            "isRisk": "Yes",
+            "planOfManagement": ""
+        },
+        "Diabetes": {
+            "selectedOption": "Mother",
+            "notes": "",
+            "isRisk": "Yes",
+            "planOfManagement": ""
+        }
+    }
+}
+
+Only include conditions that are mentioned. Use empty strings for missing optional fields.`;
+    }
+
+    /**
+     * Handles transcribed data from the global transcriber.
+     * @param data The JSON object containing transcribed data
+     */
+    handleTranscriptionData(data: JsonObject): void {
+        logger.debug("[FamilyHistoryStore] Received transcription data:", data);
+        
+        const conditions = data.conditions as JsonObject | undefined;
+        if (!conditions || typeof conditions !== 'object') {
+            logger.warn("[FamilyHistoryStore] No conditions found in transcription data");
+            return;
+        }
+
+        runInAction(() => {
+            // Auto-set hasFamilyHistory to true if we got any data
+            this.hasFamilyHistory = true;
+
+            // Process each condition from the transcription
+            for (const [conditionName, conditionData] of Object.entries(conditions)) {
+                if (!conditionData || typeof conditionData !== 'object') continue;
+
+                const conditionIndex = this.conditions.findIndex(
+                    c => c.condition.toLowerCase() === conditionName.toLowerCase()
+                );
+                
+                if (conditionIndex === -1) {
+                    logger.warn(`[FamilyHistoryStore] Unknown condition: ${conditionName}`);
+                    continue;
+                }
+
+                const cond = conditionData as JsonObject;
+                const condition = this.conditions[conditionIndex];
+
+                // Set the selected option
+                if (cond.selectedOption && typeof cond.selectedOption === 'string') {
+                    condition.selectedOption = cond.selectedOption;
+                }
+
+                // Set other fields only if condition has a selection
+                if (condition.selectedOption && condition.selectedOption !== "" && condition.selectedOption !== "No") {
+                    if (cond.notes && typeof cond.notes === 'string') {
+                        condition.notes = cond.notes;
+                    }
+                    if (cond.isRisk === 'Yes' || cond.isRisk === 'No') {
+                        condition.isRisk = cond.isRisk;
+                    }
+                    if (cond.planOfManagement && typeof cond.planOfManagement === 'string') {
+                        condition.planOfManagement = cond.planOfManagement;
+                    }
+                }
+            }
+        });
+    }
+    //endregion
 
     mount() {
         this.loadSavedRecords();

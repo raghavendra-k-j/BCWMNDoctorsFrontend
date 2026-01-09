@@ -7,6 +7,8 @@ import { DiseaseTable } from "./components/diseasetable";
 import { RecordsList } from "./components/recordlist";
 import { RecordModal } from "./components/recordmodal";
 import { pastHistoryNamespace } from "../../../../../i18n/namespaces";
+import { useGlobalTranscriber } from '@/features/transcribe/global/context';
+import { logger } from '@/core/utils/logger';
 import type { SavedPastHistory } from "./store";
 
 const PastHistoryContent = observer(() => {
@@ -116,11 +118,24 @@ const PastHistoryContent = observer(() => {
 
 export default function PastHistoryView() {
     const store = useMemo(() => new PastHistoryStore(), []);
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         store.mount();
         return () => store.unmount();
     }, [store]);
+
+    // Register form with global transcriber for voice input
+    useEffect(() => {
+        logger.debug("[PastHistory] Registering form with transcriber");
+        const unregister = registerForm({
+            id: 'past-history-form',
+            name: 'Past History Form',
+            getPrompt: () => store.getTranscriptionPrompt(),
+            handleData: (data) => store.handleTranscriptionData(data)
+        });
+        return unregister;
+    }, [registerForm, store]);
 
     return (
         <PastHistoryContext.Provider value={store}>

@@ -7,6 +7,8 @@ import { HabitTable } from "./components/habittable";
 import { RecordsList } from "./components/recordslist";
 import { RecordModal } from "./components/recordmodal";
 import { personalHistoryNamespace } from "../../../../../i18n/namespaces";
+import { useGlobalTranscriber } from '@/features/transcribe/global/context';
+import { logger } from '@/core/utils/logger';
 import type { SavedPersonalHistory } from "./store";
 
 const PersonalHistoryContent = observer(() => {
@@ -85,11 +87,24 @@ const PersonalHistoryContent = observer(() => {
 
 export default function PersonalHistoryView() {
     const store = useMemo(() => new PersonalHistoryStore(), []);
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         store.mount();
         return () => store.unmount();
     }, [store]);
+
+    // Register form with global transcriber for voice input
+    useEffect(() => {
+        logger.debug("[PersonalHistory] Registering form with transcriber");
+        const unregister = registerForm({
+            id: 'personal-history-form',
+            name: 'Personal History Form',
+            getPrompt: () => store.getTranscriptionPrompt(),
+            handleData: (data) => store.handleTranscriptionData(data)
+        });
+        return unregister;
+    }, [registerForm, store]);
 
     return (
         <PersonalHistoryContext.Provider value={store}>

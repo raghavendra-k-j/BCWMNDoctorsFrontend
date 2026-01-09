@@ -7,6 +7,8 @@ import { ConditionTable } from "./components/conditiontable";
 import { RecordsList } from "./components/recordslist";
 import { RecordModal } from "./components/recordmodal";
 import { familyHistoryNamespace } from "../../../../../i18n/namespaces";
+import { useGlobalTranscriber } from '@/features/transcribe/global/context';
+import { logger } from '@/core/utils/logger';
 import type { SavedFamilyHistory } from "./store";
 
 const FamilyHistoryContent = observer(() => {
@@ -116,11 +118,24 @@ const FamilyHistoryContent = observer(() => {
 
 export default function FamilyHistoryView() {
     const store = useMemo(() => new FamilyHistoryStore(), []);
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         store.mount();
         return () => store.unmount();
     }, [store]);
+
+    // Register form with global transcriber for voice input
+    useEffect(() => {
+        logger.debug("[FamilyHistory] Registering form with transcriber");
+        const unregister = registerForm({
+            id: 'family-history-form',
+            name: 'Family History Form',
+            getPrompt: () => store.getTranscriptionPrompt(),
+            handleData: (data) => store.handleTranscriptionData(data)
+        });
+        return unregister;
+    }, [registerForm, store]);
 
     return (
         <FamilyHistoryContext.Provider value={store}>

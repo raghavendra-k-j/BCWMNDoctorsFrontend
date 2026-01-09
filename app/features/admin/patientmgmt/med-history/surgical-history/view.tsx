@@ -7,6 +7,8 @@ import { SurgeryTable } from "./components/surgerytable";
 import { RecordsList } from "./components/recordslist";
 import { RecordModal } from "./components/recordmodal";
 import { surgicalHistoryNamespace } from "../../../../../i18n/namespaces";
+import { useGlobalTranscriber } from '@/features/transcribe/global/context';
+import { logger } from '@/core/utils/logger';
 import type { SavedSurgicalHistory } from "./store";
 
 const SurgicalHistoryContent = observer(() => {
@@ -116,11 +118,24 @@ const SurgicalHistoryContent = observer(() => {
 
 export default function SurgicalHistoryView() {
     const store = useMemo(() => new SurgicalHistoryStore(), []);
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         store.mount();
         return () => store.unmount();
     }, [store]);
+
+    // Register form with global transcriber for voice input
+    useEffect(() => {
+        logger.debug("[SurgicalHistory] Registering form with transcriber");
+        const unregister = registerForm({
+            id: 'surgical-history-form',
+            name: 'Surgical History Form',
+            getPrompt: () => store.getTranscriptionPrompt(),
+            handleData: (data) => store.handleTranscriptionData(data)
+        });
+        return unregister;
+    }, [registerForm, store]);
 
     return (
         <SurgicalHistoryContext.Provider value={store}>

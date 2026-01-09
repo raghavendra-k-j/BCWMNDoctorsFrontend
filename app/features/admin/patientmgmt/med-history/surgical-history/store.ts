@@ -1,5 +1,7 @@
-import { makeObservable, observable, action } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import surgeriesData from "./surgeries.json";
+import type { JsonObject } from '@/core/types/json';
+import { logger } from '@/core/utils/logger';
 
 export interface SurgeryEntry {
     surgery: string;
@@ -45,7 +47,7 @@ export class SurgicalHistoryStore {
             loadSavedRecords: action,
             setNewSurgeryName: action,
             addCustomSurgery: action,
-             clearAllRecords: action,
+            clearAllRecords: action,
         });
         this.initializeSurgeries();
     }
@@ -182,10 +184,119 @@ export class SurgicalHistoryStore {
         }
         return false;
     }
+
     clearAllRecords() {
-    this.savedRecords = [];
-    localStorage.removeItem('surgicalHistoryRecords');
+        this.savedRecords = [];
+        localStorage.removeItem('surgicalHistoryRecords');
+    }
+
+    //region Transcription Integration
+    /**
+     * Returns the AI prompt for voice transcription.
+     * This describes the form's structure and expected data format.
+     */
+    getTranscriptionPrompt(): string {
+        // Build surgeries description from data
+        const surgeriesDescription = this.surgeries
+            .map(item => `- ${item.surgery}: "Yes" or "No"`)
+            .join('\n');
+
+        return `You are a medical form-filling assistant. The user will describe their surgical history. Extract the relevant surgeries from their speech.
+
+Available surgeries:
+${surgeriesDescription}
+
+For each surgery mentioned, extract:
+- surgery: The surgery name (must match one from the list above)
+- hadSurgery: "Yes" or "No" 
+- notes: Any additional notes mentioned
+- risk: "Yes" or "No" if mentioned as a risk factor
+- planOfManagement: Any treatment or management plan mentioned
+
+Return ONLY a valid JSON object with this structure:
+{
+    "surgeries": {
+        "<surgery_name>": {
+            "hadSurgery": "Yes" | "No",
+            "notes": "<any notes>",
+            "risk": "Yes" | "No",
+            "planOfManagement": "<treatment plan>"
+        }
+    }
 }
+
+Example: If user says "I had an appendectomy in 2019 and it was a risk factor":
+{
+    "surgeries": {
+        "Appendectomy": {
+            "hadSurgery": "Yes",
+            "notes": "2019",
+            "risk": "Yes",
+            "planOfManagement": ""
+        }
+    }
+}
+
+Only include surgeries that are mentioned. Use empty strings for missing optional fields.`;
+    }
+
+    /**
+     * Handles transcribed data from the global transcriber.
+     * @param data The JSON object containing transcribed data
+     */
+    handleTranscriptionData(data: JsonObject): void {
+        logger.debug("[SurgicalHistoryStore] Received transcription data:", data);
+        
+        const surgeries = data.surgeries as JsonObject | undefined;
+        if (!surgeries || typeof surgeries !== 'object') {
+            logger.warn("[SurgicalHistoryStore] No surgeries found in transcription data");
+            return;
+        }
+
+        runInAction(() => {
+            // Auto-set hasSurgicalHistory to true if we got any data
+            this.hasSurgicalHistory = true;
+
+            // Process each surgery from the transcription
+            for (const [surgeryName, surgeryData] of Object.entries(surgeries)) {
+                if (!surgeryData || typeof surgeryData !== 'object') continue;
+
+                const surgeryIndex = this.surgeries.findIndex(
+                    s => s.surgery.toLowerCase() === surgeryName.toLowerCase()
+                );
+                
+                if (surgeryIndex === -1) {
+                    logger.warn(`[SurgicalHistoryStore] Unknown surgery: ${surgeryName}`);
+                    continue;
+                }
+
+                const surg = surgeryData as JsonObject;
+                const surgery = this.surgeries[surgeryIndex];
+
+                // Set the selected option
+                if (surg.hadSurgery === 'Yes') {
+                    surgery.selectedOption = 'Yes';
+                } else if (surg.hadSurgery === 'No') {
+                    surgery.selectedOption = 'No';
+                }
+
+                // Set other fields only if surgery is Yes
+                if (surgery.selectedOption === 'Yes') {
+                    if (surg.notes && typeof surg.notes === 'string') {
+                        surgery.notes = surg.notes;
+                    }
+                    if (surg.risk === 'Yes' || surg.risk === 'No') {
+                        surgery.risk = surg.risk;
+                    }
+                    if (surg.planOfManagement && typeof surg.planOfManagement === 'string') {
+                        surgery.planOfManagement = surg.planOfManagement;
+                    }
+                }
+            }
+        });
+    }
+    //endregion
+
     mount() {
         this.loadSavedRecords();
     }

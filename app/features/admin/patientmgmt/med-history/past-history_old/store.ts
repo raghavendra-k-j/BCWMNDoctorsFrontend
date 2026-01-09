@@ -1,5 +1,7 @@
-import { makeObservable, observable, action } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import diseasesData from "./diseases.json";
+import type { JsonObject } from '@/core/types/json';
+import { logger } from '@/core/utils/logger';
 
 export interface DiseaseEntry {
     disease: string;
@@ -19,7 +21,7 @@ export interface SavedPastHistory {
 }
 
 export class PastHistoryStore {
-    hasPastHistory: boolean | null = null;  // ✅ ADD THIS
+    hasPastHistory: boolean | null = null;
     diseases: DiseaseEntry[] = [];
     activeTab: "ADD" | "LIST" = "ADD";
     savedRecords: SavedPastHistory[] = [];
@@ -29,14 +31,14 @@ export class PastHistoryStore {
 
     constructor() {
         makeObservable(this, {
-            hasPastHistory: observable,  // ✅ ADD THIS
+            hasPastHistory: observable,
             diseases: observable,
             activeTab: observable,
             savedRecords: observable,
             isSaving: observable,
             newDiseaseName: observable,
             duplicateError: observable,
-            setHasPastHistory: action,  // ✅ ADD THIS
+            setHasPastHistory: action,
             updateDiseaseOption: action,
             updateDiseaseSince: action,
             updateDiseaseNotes: action,
@@ -47,7 +49,7 @@ export class PastHistoryStore {
             loadSavedRecords: action,
             setNewDiseaseName: action,
             addCustomDisease: action,
-             clearAllRecords: action,
+            clearAllRecords: action,
         });
         this.initializeDiseases();
     }
@@ -58,7 +60,7 @@ export class PastHistoryStore {
         this.diseases = diseaseList.map(item => ({
             disease: item.name,
             type: item.type as "options" | "yesno",
-           selectedOption: item.type === "options" ? "" : "No",
+            selectedOption: item.type === "options" ? "" : "No",
             since: "",
             notes: "",
             isRisk: "No",
@@ -66,14 +68,14 @@ export class PastHistoryStore {
         }));
     }
 
-    setHasPastHistory(value: boolean) {  // ✅ ADD THIS METHOD
+    setHasPastHistory(value: boolean) {
         this.hasPastHistory = value;
     }
 
     updateDiseaseOption(index: number, option: string) {
         this.diseases[index].selectedOption = option;
         
-       if (option === "" || option === "No")  {
+        if (option === "" || option === "No") {
             this.diseases[index].since = "";
             this.diseases[index].notes = "";
             this.diseases[index].isRisk = "No";
@@ -191,10 +193,132 @@ export class PastHistoryStore {
         }
         return false;
     }
+
     clearAllRecords() {
-    this.savedRecords = [];
-    localStorage.removeItem('pastHistoryRecords');
+        this.savedRecords = [];
+        localStorage.removeItem('pastHistoryRecords');
+    }
+
+    //region Transcription Integration
+    /**
+     * Returns the AI prompt for voice transcription.
+     * This describes the form's structure and expected data format.
+     */
+    getTranscriptionPrompt(): string {
+        // Build diseases description from data
+        const diseasesDescription = this.diseases
+            .map(item => {
+                if (item.type === "options") {
+                    // For diseases with options (like Diabetes), we need to parse from diseases.json
+                    const diseaseData = diseasesData.diseases.find(d => d.name === item.disease);
+                    if (diseaseData && diseaseData.options) {
+                        const optionsStr = diseaseData.options.join(', ');
+                        return `- ${item.disease}: Options are [${optionsStr}]`;
+                    }
+                }
+                return `- ${item.disease}: "Yes" or "No"`;
+            })
+            .join('\n');
+
+        return `You are a medical form-filling assistant. The user will describe their past medical history. Extract the relevant conditions from their speech.
+
+Available diseases:
+${diseasesDescription}
+
+For each disease mentioned, extract:
+- disease: The disease name (must match one from the list above)
+- selectedOption: The specific option/condition (e.g., "Type 2" for Diabetes, or "Yes"/"No" for simple diseases)
+- since: Year or duration (e.g., "2020", "5 years")
+- notes: Any additional notes mentioned
+- isRisk: "Yes" or "No" if mentioned as a risk factor
+- planOfManagement: Any treatment or management plan mentioned
+
+Return ONLY a valid JSON object with this structure:
+{
+    "diseases": {
+        "<disease_name>": {
+            "selectedOption": "<option or Yes/No>",
+            "since": "<year or duration>",
+            "notes": "<any notes>",
+            "isRisk": "Yes" | "No",
+            "planOfManagement": "<treatment plan>"
+        }
+    }
 }
+
+Example: If user says "I have Type 2 diabetes since 2018 and it's a risk factor, I'm on Metformin":
+{
+    "diseases": {
+        "Diabetes": {
+            "selectedOption": "Type 2",
+            "since": "2018",
+            "notes": "",
+            "isRisk": "Yes",
+            "planOfManagement": "Metformin"
+        }
+    }
+}
+
+Only include diseases that are mentioned. Use empty strings for missing optional fields.`;
+    }
+
+    /**
+     * Handles transcribed data from the global transcriber.
+     * @param data The JSON object containing transcribed data
+     */
+    handleTranscriptionData(data: JsonObject): void {
+        logger.debug("[PastHistoryStore] Received transcription data:", data);
+        
+        const diseases = data.diseases as JsonObject | undefined;
+        if (!diseases || typeof diseases !== 'object') {
+            logger.warn("[PastHistoryStore] No diseases found in transcription data");
+            return;
+        }
+
+        runInAction(() => {
+            // Auto-set hasPastHistory to true if we got any data
+            this.hasPastHistory = true;
+
+            // Process each disease from the transcription
+            for (const [diseaseName, diseaseData] of Object.entries(diseases)) {
+                if (!diseaseData || typeof diseaseData !== 'object') continue;
+
+                const diseaseIndex = this.diseases.findIndex(
+                    d => d.disease.toLowerCase() === diseaseName.toLowerCase()
+                );
+                
+                if (diseaseIndex === -1) {
+                    logger.warn(`[PastHistoryStore] Unknown disease: ${diseaseName}`);
+                    continue;
+                }
+
+                const dis = diseaseData as JsonObject;
+                const disease = this.diseases[diseaseIndex];
+
+                // Set the selected option
+                if (dis.selectedOption && typeof dis.selectedOption === 'string') {
+                    disease.selectedOption = dis.selectedOption;
+                }
+
+                // Set other fields only if disease has a selection
+                if (disease.selectedOption && disease.selectedOption !== "" && disease.selectedOption !== "No") {
+                    if (dis.since && typeof dis.since === 'string') {
+                        disease.since = dis.since;
+                    }
+                    if (dis.notes && typeof dis.notes === 'string') {
+                        disease.notes = dis.notes;
+                    }
+                    if (dis.isRisk === 'Yes' || dis.isRisk === 'No') {
+                        disease.isRisk = dis.isRisk;
+                    }
+                    if (dis.planOfManagement && typeof dis.planOfManagement === 'string') {
+                        disease.planOfManagement = dis.planOfManagement;
+                    }
+                }
+            }
+        });
+    }
+    //endregion
 
     mount() {
         this.loadSavedRecords();
