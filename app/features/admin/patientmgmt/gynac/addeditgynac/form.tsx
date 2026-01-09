@@ -12,6 +12,7 @@ import {
   FormSectionContent,
   FormSectionSeparator
 } from "@/features/shared/components/card/form-card";
+import { type TranscribeResult } from "@/features/transcribe";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
@@ -187,6 +188,121 @@ export interface GynacFormFieldValues {
 }
 
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Shared Logic: Apply Transcribed Data to Store
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Applies structured transcription data to the Gynac store.
+ * Use this in both useGynacTranscription (global) and local handlers.
+ */
+export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues) {
+  if (data.visitNumber) store.visitNumber.set(data.visitNumber);
+  if (data.visitTime) store.visitTime.set(data.visitTime);
+  if (data.consultationMode) store.consultationMode.set(data.consultationMode);
+  if (data.seenBy) store.seenBy.set(data.seenBy);
+  if (data.complaints) {
+    const current = store.complaints.value || "";
+    store.complaints.set(current + (current ? "\n\n" : "") + data.complaints);
+  }
+  if (data.menstrualStatus) store.menstrualStatus.set(data.menstrualStatus);
+  if (data.menopauseAttainedYear) store.menopauseAttainedYear.set(data.menopauseAttainedYear);
+  if (data.lmp) {
+    const lmpDate = dayjs(data.lmp);
+    if (lmpDate.isValid()) {
+      store.lmp.set(lmpDate.format("DD-MM-YYYY"));
+    } else {
+      store.lmp.set(data.lmp);
+    }
+  }
+  if (data.para) store.para.set(data.para);
+  if (data.contraception) store.contraception.set(data.contraception);
+  if (data.cervicalScreeningDone) store.cervicalScreeningDone.set(data.cervicalScreeningDone);
+  if (data.cervicalScreeningType) store.cervicalScreeningType.set(data.cervicalScreeningType);
+  if (data.cervicalScreeningLastDate) {
+    const screeningDate = dayjs(data.cervicalScreeningLastDate);
+    if (screeningDate.isValid()) {
+      store.cervicalScreeningLastDate.set(screeningDate.toDate());
+    } else {
+      store.cervicalScreeningLastDate.set(new Date(data.cervicalScreeningLastDate));
+    }
+  }
+  if (data.cervicalScreeningResult) store.cervicalScreeningResult.set(data.cervicalScreeningResult);
+  if (data.menstrualPattern) store.menstrualPattern.set(data.menstrualPattern);
+  if (data.menarcheAge) store.menarcheAge.set(data.menarcheAge);
+  if (data.flow) store.flow.set(data.flow);
+  if (data.cycleLength) store.cycleLength.set(data.cycleLength);
+  if (data.bleedingDuration) store.bleedingDuration.set(data.bleedingDuration);
+  if (data.painWithPeriods) store.painWithPeriods.set(data.painWithPeriods);
+  if (data.durationOfPain) store.durationOfPain.set(data.durationOfPain);
+  if (data.interMenstrualBleeding) store.interMenstrualBleeding.set(data.interMenstrualBleeding);
+  if (data.postCoitalBleeding) store.postCoitalBleeding.set(data.postCoitalBleeding);
+  if (data.micturition) store.micturition.set(data.micturition);
+  if (data.micturitionComments) store.micturitionComments.set(data.micturitionComments);
+  if (data.bowels) store.bowels.set(data.bowels);
+  if (data.bowelsComments) store.bowelsComments.set(data.bowelsComments);
+  if (data.recentWeightChange) store.recentWeightChange.set(data.recentWeightChange);
+  if (data.recentWeightChangeComments) store.recentWeightChangeComments.set(data.recentWeightChangeComments);
+
+  // Physical Examination
+  if (data.height) store.height.set(data.height);
+  if (data.weight) store.weight.set(data.weight);
+  if (data.pulse) store.pulse.set(data.pulse);
+  if (data.bpSystolic) store.bpSystolic.set(data.bpSystolic);
+  if (data.bpDiastolic) store.bpDiastolic.set(data.bpDiastolic);
+  if (data.pallor) store.pallor.set(data.pallor);
+  if (data.goiter) store.goiter.set(data.goiter);
+  if (data.cvs) store.cvs.set(data.cvs);
+  if (data.breasts) store.breasts.set(data.breasts);
+  if (data.rs) store.rs.set(data.rs);
+  if (data.pa) store.pa.set(data.pa);
+  if (data.veVV) store.veVV.set(data.veVV);
+  if (data.cervix) store.cervix.set(data.cervix);
+  if (data.uterus) store.uterus.set(data.uterus);
+  if (data.adnexa) store.adnexa.set(data.adnexa);
+
+  // Investigations
+  if (data.labTest) store.labTest.set(data.labTest);
+  if (data.scans) store.scans.set(data.scans);
+  if (data.advice) store.advice.set(data.advice);
+
+  // Follow-up Details
+  if (data.followUpOption) store.followUpOption.set(data.followUpOption);
+  if (data.numberOfDays) store.numberOfDays.set(data.numberOfDays);
+  if (data.followUpDate) {
+    const fuDate = dayjs(data.followUpDate);
+    if (fuDate.isValid()) {
+      store.followUpDate.set(fuDate.toDate());
+    }
+  }
+  if (data.instructionsForNextVisit) store.instructionsForNextVisit.set(data.instructionsForNextVisit);
+}
+
+/**
+ * Common handler for RecordButton results in Gynac forms.
+ * Handles text cleaning, JSON extraction, and updates the store.
+ */
+export function handleGynacTranscriptionResult(result: TranscribeResult, store: any) {
+  const text = result.data._text?.trim();
+  if (!text) return;
+
+  try {
+    let jsonStr = text;
+    const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (jsonMatch) {
+      jsonStr = jsonMatch[1].trim();
+    }
+
+    const data: GynacFormFieldValues = JSON.parse(jsonStr);
+    applyGynacTranscribedData(store, data);
+    console.log("Form filled from voice:", data);
+  } catch (e) {
+    console.warn("Could not parse as JSON, adding as complaint:", e);
+    const current = store.complaints.value || "";
+    store.complaints.set(current + (current ? "\n\n" : "") + text);
+  }
+}
+
 // Custom hook to handle voice transcription registration
 export function useGynacTranscription(store: any) {
   const { registerForm } = useGlobalTranscriber();
@@ -198,84 +314,7 @@ export function useGynacTranscription(store: any) {
       getPrompt: generateFormFillingPrompt,
       handleData: (data: JsonObject) => {
         console.log("[GynacForm] Received transcription data:", data);
-
-        // Fill store fields from transcribed data
-        const values = data as unknown as GynacFormFieldValues;
-
-        if (values.visitNumber) store.visitNumber.set(values.visitNumber);
-        if (values.visitTime) store.visitTime.set(values.visitTime);
-        if (values.consultationMode) store.consultationMode.set(values.consultationMode);
-        if (values.seenBy) store.seenBy.set(values.seenBy);
-        if (values.complaints) store.complaints.set(values.complaints);
-        if (values.menstrualStatus) store.menstrualStatus.set(values.menstrualStatus);
-        if (values.menopauseAttainedYear) store.menopauseAttainedYear.set(values.menopauseAttainedYear);
-        if (values.lmp) {
-          const lmpDate = dayjs(values.lmp);
-          if (lmpDate.isValid()) {
-            store.lmp.set(lmpDate.format("DD-MM-YYYY"));
-          } else {
-            store.lmp.set(values.lmp); // Fallback to raw string if not a valid date
-          }
-        }
-        if (values.para) store.para.set(values.para);
-        if (values.contraception) store.contraception.set(values.contraception);
-        if (values.cervicalScreeningDone) store.cervicalScreeningDone.set(values.cervicalScreeningDone);
-        if (values.cervicalScreeningType) store.cervicalScreeningType.set(values.cervicalScreeningType);
-        if (values.cervicalScreeningLastDate) {
-          const screeningDate = dayjs(values.cervicalScreeningLastDate);
-          if (screeningDate.isValid()) {
-            store.cervicalScreeningLastDate.set(screeningDate.toDate());
-          }
-        }
-        if (values.cervicalScreeningResult) store.cervicalScreeningResult.set(values.cervicalScreeningResult);
-        if (values.menstrualPattern) store.menstrualPattern.set(values.menstrualPattern);
-        if (values.menarcheAge) store.menarcheAge.set(values.menarcheAge);
-        if (values.flow) store.flow.set(values.flow);
-        if (values.cycleLength) store.cycleLength.set(values.cycleLength);
-        if (values.bleedingDuration) store.bleedingDuration.set(values.bleedingDuration);
-        if (values.painWithPeriods) store.painWithPeriods.set(values.painWithPeriods);
-        if (values.durationOfPain) store.durationOfPain.set(values.durationOfPain);
-        if (values.interMenstrualBleeding) store.interMenstrualBleeding.set(values.interMenstrualBleeding);
-        if (values.postCoitalBleeding) store.postCoitalBleeding.set(values.postCoitalBleeding);
-        if (values.micturition) store.micturition.set(values.micturition);
-        if (values.micturitionComments) store.micturitionComments.set(values.micturitionComments);
-        if (values.bowels) store.bowels.set(values.bowels);
-        if (values.bowelsComments) store.bowelsComments.set(values.bowelsComments);
-        if (values.recentWeightChange) store.recentWeightChange.set(values.recentWeightChange);
-        if (values.recentWeightChangeComments) store.recentWeightChangeComments.set(values.recentWeightChangeComments);
-
-        // Physical Examination
-        if (values.height) store.height.set(values.height);
-        if (values.weight) store.weight.set(values.weight);
-        if (values.pulse) store.pulse.set(values.pulse);
-        if (values.bpSystolic) store.bpSystolic.set(values.bpSystolic);
-        if (values.bpDiastolic) store.bpDiastolic.set(values.bpDiastolic);
-        if (values.pallor) store.pallor.set(values.pallor);
-        if (values.goiter) store.goiter.set(values.goiter);
-        if (values.cvs) store.cvs.set(values.cvs);
-        if (values.breasts) store.breasts.set(values.breasts);
-        if (values.rs) store.rs.set(values.rs);
-        if (values.pa) store.pa.set(values.pa);
-        if (values.veVV) store.veVV.set(values.veVV);
-        if (values.cervix) store.cervix.set(values.cervix);
-        if (values.uterus) store.uterus.set(values.uterus);
-        if (values.adnexa) store.adnexa.set(values.adnexa);
-
-        // Investigations
-        if (values.labTest) store.labTest.set(values.labTest);
-        if (values.scans) store.scans.set(values.scans);
-        if (values.advice) store.advice.set(values.advice);
-
-        // Follow-up Details
-        if (values.followUpOption) store.followUpOption.set(values.followUpOption);
-        if (values.numberOfDays) store.numberOfDays.set(values.numberOfDays);
-        if (values.followUpDate) {
-          const fuDate = dayjs(values.followUpDate);
-          if (fuDate.isValid()) {
-            store.followUpDate.set(fuDate.toDate());
-          }
-        }
-        if (values.instructionsForNextVisit) store.instructionsForNextVisit.set(values.instructionsForNextVisit);
+        applyGynacTranscribedData(store, data as unknown as GynacFormFieldValues);
       }
     });
 

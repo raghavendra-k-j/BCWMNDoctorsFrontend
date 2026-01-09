@@ -10,12 +10,17 @@ import { GynacAddContext, usegyaneStore } from "./context";
 import { useSessionStore } from "@/features/session/context";
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 import { AddEditHeader } from "../header";
+import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import {
   HOPiFormView,
+  generateFormFillingPrompt,
+  handleGynacTranscriptionResult,
+  type GynacFormFieldValues,
   useGynacTranscription
 } from "./form";
 import { ManagementPage } from "./management/page";
 import { ExaminationPage } from "./examniation/page";
+import dayjs from "dayjs";
 
 interface AncAddPageProps {
   onBack?: () => void;
@@ -65,6 +70,11 @@ function PageInner({ onBack }: AncAddPageProps) {
     });
   };
 
+  // Voice-to-Form: Handle transcription result
+  const handleTranscription = (result: TranscribeResult) => {
+    handleGynacTranscriptionResult(result, store);
+  };
+
   return (
     <AdminFixedMain>
       {/* Global Navigation Blocker - Prevents accidental navigation with unsaved changes */}
@@ -98,6 +108,12 @@ function PageInner({ onBack }: AncAddPageProps) {
               formId="gynac-form"
               submitButtonText={store.submitState.isLoading ? "Saving..." : "Save"}
               isLoading={store.submitState.isLoading}
+              headerActions={
+                <RecordButton
+                  prompt={generateFormFillingPrompt()}
+                  onResult={handleTranscription}
+                />
+              }
               hopiContent={
                 <>
                   <HOPiFormView />
