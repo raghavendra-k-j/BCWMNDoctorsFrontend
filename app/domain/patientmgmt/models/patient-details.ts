@@ -58,6 +58,9 @@ export const PatientDetailsSchema = z.object({
     emergencyContactName: z.string().nullable(),
     emergencyContactRelationship: z.string().nullable(),
     emergencyContactPhone: z.string().nullable(),
+    // maritalStatus: z.string().nullable(),
+    // accountCreatedBy: z.string().nullable(),
+    // salutation: z.string().nullable(),
 
     // Status
     isActive: z.boolean(),

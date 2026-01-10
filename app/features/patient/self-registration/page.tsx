@@ -7,6 +7,7 @@ import { PatientUpsertStore } from "../../admin/patientmgmt/upsert/store";
 import PatientUpsertView from "../../admin/patientmgmt/upsert/view";
 import { AuthHeader } from "@/features/auth/components/auth-page-container";
 import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
+import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 
 export default function PatientSelfRegistrationPage() {
     const { t } = useTranslation([patientManagementNamespace, commonNamespace]);
@@ -37,9 +38,9 @@ export default function PatientSelfRegistrationPage() {
                     Patient Self Registration
                 </h1>
             </div>
-            <div className="flex-1 overflow-hidden flex flex-col min-h-0">
+            <AdminScrollableContainer className="p-6 pb-24">
                 <PatientUpsertView store={store} />
-            </div>
+            </AdminScrollableContainer>
         </div>
     );
 }

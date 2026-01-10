@@ -108,7 +108,7 @@ export class PatientFormStore {
         this.registrationDate = this.form.field<Date | null>("registrationDate", new Date(), {
             validator: (val) => !val ? this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is required" }) : null
         });
-        
+
         const now = new Date();
         const timeString = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         this.registrationTime = this.form.field<string>("registrationTime", timeString, {
@@ -271,6 +271,21 @@ export class PatientFormStore {
         this.consentDataProcessing = this.form.field<boolean>("consentDataProcessing", false);
         this.consentCommunication = this.form.field<boolean>("consentCommunication", false);
         this.consentTimestamp = this.form.field<Date | null>("consentTimestamp", null);
+
+        // Form-level validator: require consents for self-registration
+        this.form.addFormValidator(() => {
+            if (this.parentStore.isSelfRegistration) {
+                const errors: Record<string, string> = {};
+                if (!this.consentDataProcessing.value) {
+                    errors.consentDataProcessing = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent' });
+                }
+                if (!this.consentCommunication.value) {
+                    errors.consentCommunication = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent for notification' });
+                }
+                return Object.keys(errors).length ? errors : null;
+            }
+            return null;
+        });
     }
     //endregion
 
@@ -347,7 +362,13 @@ export class PatientFormStore {
             // Basic Info
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
             branch: this.branch.value || "",
-            registrationDate: this.registrationDate.value!, // Validated as required
+            createdAt: (() => {
+                const date = this.registrationDate.value || new Date();
+                const [hours, minutes] = (this.registrationTime.value || "00:00").split(':').map(Number);
+                const createdAt = new Date(date);
+                createdAt.setHours(hours, minutes, 0, 0);
+                return createdAt;
+            })(),
             name: this.name.value,
             dob: dobValue,
             age: ageValue,
@@ -358,6 +379,7 @@ export class PatientFormStore {
             phoneSecondary: toOptionalString(this.phoneSecondary.value),
             email: toOptionalString(this.email.value),
             occupation: toOptionalString(this.occupation.value),
+            maritalStatus: this.maritalStatus.value,
 
             // Address
             addressLine1: this.addressLine1.value,
@@ -386,6 +408,10 @@ export class PatientFormStore {
             emergencyContactName: toOptionalString(this.emergencyContactName.value),
             emergencyContactRelationship: this.emergencyContactRelationship.value,
             emergencyContactPhone: toOptionalString(this.emergencyContactPhone.value),
+
+            // Account and Salutation
+            accountCreatedBy: this.accountCreatedBy.value,
+            salutation: this.salutation.value,
         };
         return PatientUpsertReqSchema.parse(rawData);
     }
@@ -424,8 +450,11 @@ export class PatientFormStore {
         // Basic Info
         this.hospitalNo.set(patientDetails.hospitalNo || "");
         this.branch.set(patientDetails.branch || null);
-        if (patientDetails.registrationDate) {
-            this.registrationDate.set(patientDetails.registrationDate);
+        if (patientDetails.createdAt) {
+            this.registrationDate.set(patientDetails.createdAt);
+            const hours = String(patientDetails.createdAt.getHours()).padStart(2, '0');
+            const minutes = String(patientDetails.createdAt.getMinutes()).padStart(2, '0');
+            this.registrationTime.set(`${hours}:${minutes}`);
         }
 
         // patientId is readonly when updating; keep value empty so placeholder shows
@@ -496,6 +525,10 @@ export class PatientFormStore {
         this.emergencyContactName.set(patientDetails.emergencyContactName || "");
         this.emergencyContactRelationship.set(patientDetails.emergencyContactRelationship);
         this.emergencyContactPhone.set(patientDetails.emergencyContactPhone || "");
+
+        // this.maritalStatus.set(patientDetails.maritalStatus || null);
+        // this.accountCreatedBy.set(patientDetails.accountCreatedBy || null);
+        // this.salutation.set(patientDetails.salutation || null);
 
         this.form.captureInitialState();
     }

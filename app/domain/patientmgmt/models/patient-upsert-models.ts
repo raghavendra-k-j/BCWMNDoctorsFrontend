@@ -37,7 +37,10 @@ export const PatientUpsertReqSchema = z.object({
   emergencyContactPhone: optionalString,
 
   branch: z.string(),
-  registrationDate: z.date(),
+  createdAt: z.date(),
+  accountCreatedBy: optionalString,
+  salutation: optionalString,
+  maritalStatus: optionalString,
 });
 
 export type PatientUpsertReq = z.infer<typeof PatientUpsertReqSchema>;
