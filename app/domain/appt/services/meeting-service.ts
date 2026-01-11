@@ -55,3 +55,4 @@ export async function getMeetingConfig(link: string): Promise<ResEither<AppError
         return ResEither.error(appError);
     }
 }
+

@@ -19,7 +19,9 @@ export type PostCallReason =
     | "ended_by_host"          // Host ended the meeting
     | "kicked_by_host"         // Host kicked the user
     | "connection_failed"      // Connection failed with error
-    | "meeting_completed";     // Meeting is marked as completed in backend
+    | "meeting_completed"      // Meeting is marked as completed in backend
+    | "joined_another_session" // User joined from another device/tab
+    | "no_participants";       // No other participants joined for too long
 
 /* 
 A representation of the participant from the link type

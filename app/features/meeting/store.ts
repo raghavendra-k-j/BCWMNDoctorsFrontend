@@ -7,6 +7,7 @@ import { getMeetingConfig, getMeetingDetails } from "@/domain/appt/services/meet
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
+import { v4 as uuidv4 } from "uuid";
 import { MeetingViewMode, type LocalParticipant } from "./models";
 
 //#region Types
@@ -51,6 +52,12 @@ export class MeetingStore {
      * Used to display actual profile pictures in video tiles and avatars.
      */
     profilePictureMap: Map<string, string | null> = new Map();
+
+    /**
+     * Unique session identifier for this browser tab (format: meetingId:uuid).
+     * Used to detect when the same meeting is joined from another tab.
+     */
+    private _browserMeetingSessionId: string | null = null;
     //#endregion
 
     //#region Initialization
@@ -106,6 +113,20 @@ export class MeetingStore {
      */
     getProfilePictureUrl(userIdentity: string): string | null | undefined {
         return this.profilePictureMap.get(userIdentity);
+    }
+
+    /** Gets the current browser session ID. Must call generateBrowserMeetingSessionId first. */
+    get browserMeetingSessionId(): string {
+        return this._browserMeetingSessionId!;
+    }
+
+    /**
+     * Generates a unique session ID for this browser tab.
+     * Format: meetingId:uuid
+     */
+    generateBrowserMeetingSessionId(): string {
+        this._browserMeetingSessionId = `${this.meetingDetails.apptId}:${uuidv4()}`;
+        return this._browserMeetingSessionId;
     }
     //#endregion
 
