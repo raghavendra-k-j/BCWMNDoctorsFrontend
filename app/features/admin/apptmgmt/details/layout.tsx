@@ -262,32 +262,8 @@ export function AppointmentDetailsHeader() {
                                         icon={Copy}
                                         label={t('actions.copyPatientLink')}
                                         onClick={() => copyMeetingLink(
-                                            meetingDetails.patientLink,
-                                            t('messages.patientLinkCopied')
-                                        )}
-                                    />
-                                    <ActionPopoverItem
-                                        icon={Copy}
-                                        label={t('actions.copyDoctorLink')}
-                                        onClick={() => copyMeetingLink(
-                                            meetingDetails.doctorLink,
-                                            t('messages.doctorLinkCopied')
-                                        )}
-                                    />
-                                    <ActionPopoverItem
-                                        icon={Copy}
-                                        label={t('actions.copyCoHostLink')}
-                                        onClick={() => copyMeetingLink(
-                                            meetingDetails.coHostLink,
-                                            t('messages.coHostLinkCopied')
-                                        )}
-                                    />
-                                    <ActionPopoverItem
-                                        icon={Copy}
-                                        label={t('actions.copyCoParticipantLink')}
-                                        onClick={() => copyMeetingLink(
-                                            meetingDetails.coParticipantLink,
-                                            t('messages.coParticipantLinkCopied')
+                                            meetingDetails.meetingUid,
+                                            t('messages.copyLink')
                                         )}
                                     />
                                 </>

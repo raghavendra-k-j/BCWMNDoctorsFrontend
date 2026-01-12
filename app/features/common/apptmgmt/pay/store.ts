@@ -1,15 +1,16 @@
+import { appEnv } from "@/core/config/app-env";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
-import type { ApptPaymentConfig } from "@/domain/appt/models/appt-payment-config";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import {
     getApptDetails,
-    getApptPaymentConfig,
-    paymentCompleted,
+    captureApptPayment,
     syncPaymentStatus
 } from "@/domain/appt/services/apptmgmt-service";
+import type { PGUIConfig } from "@/domain/common/models/pg-ui-config";
+import { getPGUIConfig } from "@/domain/common/services/app-config-service";
 import { RAZORPAY_SCRIPT_URL, RAZORPAY_ALERT_PATTERNS } from "@/features/appt/pg/constants";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import type { TFunction } from "i18next";
@@ -21,6 +22,7 @@ import {
     type RZPPaymentSuccessPayload,
     type PaymentPrefill
 } from "./models";
+import type { CaptureApptPaymentReq } from "@/domain/appt/models/capture-appt-payment";
 
 /** Razorpay SDK options */
 interface RazorpayOptions {
@@ -63,7 +65,7 @@ export class ApptPayStore {
 
     // Data
     private _apptDetails: ApptDetails | null = null;
-    private _paymentConfig: ApptPaymentConfig | null = null;
+    private _paymentConfig: PGUIConfig | null = null;
     private _paymentInfo: ApptPaymentInfo | null = null;
 
     // Payment Results
@@ -136,7 +138,7 @@ export class ApptPayStore {
             // Load appointment details and payment config in parallel
             const [detailsRes, configRes] = await Promise.all([
                 getApptDetails(this.appointmentId),
-                getApptPaymentConfig(),
+                getPGUIConfig(appEnv.facilityId),
             ]);
 
             const details = detailsRes.getOrThrow();
@@ -282,26 +284,32 @@ export class ApptPayStore {
         };
     }
 
-    // ─── Payment Handlers ─────────────────────────────────────────────
+    //#region Payment Success
     private async handlePaymentSuccess(response: RZPPaymentSuccessPayload) {
-        this.isProcessing = false;
-        this.restoreAlerts();
-
-        runInAction(() => {
-            this.successPayload = response;
-            this.pageState = ApptPayPageState.SUCCESS;
-        });
-
-        // Notify backend about successful payment
         try {
-            await paymentCompleted(this.appointmentId, response);
+            const captureReq: CaptureApptPaymentReq = {
+                pgPaymentId: response.razorpay_payment_id,
+                pgOrderId: response.razorpay_order_id,
+                pgSignature: response.razorpay_signature,
+            };
+            const apptDetails = (await captureApptPayment(this.appointmentId, captureReq)).getOrThrow();
+            runInAction(() => {
+                this._apptDetails = apptDetails;
+                this.pageState = ApptPayPageState.SUCCESS;
+            });
+            this.onPaymentSuccess();
         }
-        catch (error) {
-            logger.error("Error notifying backend of payment:", error);
+        catch(error) {
+            logger.error("Error handling payment success:", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.pageState = ApptPayPageState.FAILURE;
+            });
+            this.onPaymentFailure();
         }
-
-        // Invoke success callback
-        this.onPaymentSuccess?.();
+        finally {
+            this.isProcessing = false;
+        }
     }
 
     private handlePaymentFailure(response: unknown) {

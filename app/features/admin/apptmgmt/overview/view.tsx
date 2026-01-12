@@ -307,7 +307,7 @@ function DoctorInfoTrailing() {
         return null;
     }
 
-    const meetingUrl = joinMeetingURL(meetingDetails.doctorLink);
+    const meetingUrl = joinMeetingURL(meetingDetails.meetingUid);
 
     const handleJoinInNewTab = () => {
         window.open(meetingUrl, "_blank");
@@ -315,7 +315,7 @@ function DoctorInfoTrailing() {
 
     const handleJoinInApp = () => {
         inAppMeetingStore.joinMeeting({
-            meetingLink: meetingDetails.doctorLink
+            meetingLink: meetingDetails.meetingUid
         });
     };
 

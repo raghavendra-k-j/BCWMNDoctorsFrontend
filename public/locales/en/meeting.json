@@ -256,6 +256,12 @@
             "scheduledTimeLabel": "Scheduled Time",
             "continueBtn": "Continue",
             "endCallBtn": "End Call"
+        },
+        "noParticipants": {
+            "title": "No One Has Joined Yet",
+            "description": "You've been waiting for {{minutes}} minutes. Would you like to leave the meeting?",
+            "leaveBtn": "Leave Meeting",
+            "keepWaitingBtn": "Keep Waiting"
         }
     },
 
@@ -322,6 +328,14 @@
         "connectionFailed": {
             "title": "Connection Failed",
             "description": "Lost connection to the meeting. Please check your internet and try again."
+        },
+        "joinedAnotherSession": {
+            "title": "Joined from Another Session",
+            "description": "You joined this meeting from another device or browser tab. This session has been ended."
+        },
+        "noParticipants": {
+            "title": "Meeting Ended",
+            "description": "The meeting was ended because no other participants joined."
         },
         "actions": {
             "rejoin": "Rejoin Meeting",
