@@ -158,7 +158,7 @@ function VisitTable() {
 
       {
         id: "complaints",
-        headerRenderFn: () => "Complaints",
+        headerRenderFn: () => "PresentComplaints",
         cellRenderFn: (a) => {
           const result = truncateText(a.complaints);
           if (typeof result === "string") return result || "No complaints";

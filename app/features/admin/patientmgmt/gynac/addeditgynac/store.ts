@@ -587,7 +587,10 @@ export class GynacAddStore {
       this.postCoitalBleeding.value = data.post_coital_bleeding || "no";
 
       this.micturition.value = data.micturition || "";
+      this.micturitionComments.value = data.micturition_comments || "";
+
       this.bowels.value = data.bowels || "";
+      this.bowelsComments.value = data.bowels_comments || "";
 
       this.height.value = data.height?.toString() || "";
       this.bmi.value = data.bmi?.toString() || "";
@@ -609,7 +612,10 @@ export class GynacAddStore {
       this.doctorNotes.value = data.doctor_notes || "";
       this.scans.value = data.scans || "";
       this.advice.value = data.advice || "";
-this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : null;
+      this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : null;
+      this.followUpOption.value = data.follow_up_option || (data.follow_up_date ? "specificDate" : "none");
+      this.numberOfDays.value = data.number_of_days?.toString() || "";
+      this.instructionsForNextVisit.value = data.instructions_for_next_visit || "";
 
       if (data.prescriptions_data) {
         this.prescriptionStore.loadPrescriptions(data.prescriptions_data as PrescriptionData[]);
@@ -677,11 +683,14 @@ this.followUpDate.value = data.follow_up_date ? new Date(data.follow_up_date) : 
       this.durationOfPain.value = [];
       this.interMenstrualBleeding.value = "no";
       this.postCoitalBleeding.value = "no";
+      this.recentWeightChangeComments.value = "";
 
       this.micturition.value = "";
       this.micturition.error = undefined;
+      this.micturitionComments.value = "";
       this.bowels.value = "";
       this.bowels.error = undefined;
+      this.bowelsComments.value = "";
 
       this.height.value = "";
       this.height.error = undefined;
@@ -741,8 +750,50 @@ this.followUpDate.error = undefined;
     return true;
   }
 
+  get hasAnyData(): boolean {
+    return !!(
+      this.menstrualStatus.value ||
+      this.menopauseAttainedYear.value ||
+      this.lmp.value ||
+      this.para.value ||
+      this.contraception.value ||
+      this.cervicalScreeningDone.value ||
+      this.menstrualPattern.value ||
+      this.complaints.value ||
+      this.recentWeightChange.value ||
+      this.weight.value ||
+      this.height.value ||
+      this.bpSystolic.value ||
+      this.bpDiastolic.value ||
+      this.pulse.value ||
+      this.pallor.value ||
+      this.goiter.value ||
+      this.cvs.value ||
+      this.breasts.value ||
+      this.rs.value ||
+      this.pa.value ||
+      this.veVV.value ||
+      this.cervix.value ||
+      this.uterus.value ||
+      this.adnexa.value ||
+      this.impression.value ||
+      this.risks.value ||
+      this.doctorNotes.value ||
+      this.labTest.value ||
+      this.scans.value ||
+      this.advice.value ||
+      this.prescriptionStore.prescriptionsList.length > 0 ||
+      this.instructionsForNextVisit.value
+    );
+  }
+
   // ✅ UPDATED SUBMIT METHOD - Saves to VisitStorage
   async submit(onSuccess: () => void) {
+    if (!this.hasAnyData) {
+      toast.error("Please fill at least one field to save");
+      return;
+    }
+
     if (!this.validateForm()) return;
 
     try {

@@ -27,7 +27,7 @@ interface AncEditPageProps {
   editData: VisitItem
 }
 
-export default function AncEditPage ({ onBack, editData }: AncEditPageProps) {
+export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
   const storeRef = useRef<GynacAddStore | null>(null)
   const sessionStore = useSessionStore()
 
@@ -42,23 +42,40 @@ export default function AncEditPage ({ onBack, editData }: AncEditPageProps) {
   )
 }
 
-function PageInner ({ onBack, editData }: AncEditPageProps) {
+import { VisitStorage } from '../visit-storage'
+
+// ... existing imports
+
+function PageInner({ onBack, editData }: AncEditPageProps) {
   const store = usegyaneStore()
-  const { patientId } = useParams()
+  const { patientId, visitId } = useParams() // ✅ Capture visitId
   const navigate = useNavigate()
 
   useGynacTranscription(store)
 
   useEffect(() => {
+    // Priority: 1. editData prop, 2. visitId from URL, 3. Reset (Add Mode)
     if (editData) {
       store.loadEditData(editData)
+    } else if (visitId) {
+      // ✅ Fallback: Parse ID from URL and fetch from Storage
+      const id = parseInt(visitId, 10)
+      const visit = VisitStorage.getById(id)
+      if (visit) {
+        store.loadEditData(visit)
+      } else {
+        // Handle case where ID not found (optional: redirect or show error)
+        console.warn(`Visit ID ${id} not found`)
+        store.resetForm()
+      }
     } else {
       store.resetForm()
     }
+
     if (patientId) {
       store.loadAppointmentDetails(patientId)
     }
-  }, [editData, store, patientId])
+  }, [editData, visitId, store, patientId])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -84,7 +101,7 @@ function PageInner ({ onBack, editData }: AncEditPageProps) {
           <GlobalNavigationBlocker
             when={store.hasUnsavedChanges}
             onProceed={() => store.markAsSaved()}
-            onCancel={() => {}}
+            onCancel={() => { }}
           />
         )}
       </Observer>
