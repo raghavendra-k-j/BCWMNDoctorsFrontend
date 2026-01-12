@@ -96,7 +96,7 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
                                 onClick={() => !disabled && !field.isDisabled && setIsOpen(!isOpen)}
                                 className="w-full justify-start font-normal"
                             >
-                                {currentYear ? currentYear.toString() : <span className="text-muted">{placeholder}</span>}
+                                {currentYear ? <span className="text-muted">{currentYear.toString()}</span> : <span className="text-tertiary">{placeholder}</span>}
                             </Button>
                         )}
                     </Observer>

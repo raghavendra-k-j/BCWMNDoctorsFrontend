@@ -27,8 +27,10 @@ import { useObstetricHistoryStore } from "./context";
 import { ShieldAlert, X, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import { lengthLimitingFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
 import { decimalNumberFormatter } from "@/ui/input-formatters/base-formatters";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/ui/components/accordion/accordion";
 import { YearFormField } from "@/ui/components/date-field/year-picker";
 import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, PREGNANCY_COMPLICATIONS } from "./config";
+import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
 
 
 interface AddObstetricHistoryModalProps {
@@ -155,7 +157,7 @@ export function AddObstetricHistoryModal({
                       <TextFormField
                         id="input-number-of-fetus"
                         label="# of Fetus"
-                        placeholder="1"
+                        placeholder="Enter number of fetus"
                         field={store.modalFields.numberOfFetusField}
                         disabled={store.modalSaveState.isLoading}
                         inputFormatters={[
@@ -201,9 +203,107 @@ export function AddObstetricHistoryModal({
                   {/* Fetus Details Section - Dynamic based on # of Fetus */}
                   <Observer>
                     {() => {
-                      const numberOfFetuses = parseInt(store.modalFields.numberOfFetusField?.value || "0");
+                      const numberOfFetusField = store.modalFields.numberOfFetusField;
+                      const numberOfFetuses = parseInt(numberOfFetusField?.value || "0");
+                      const hasValidationError = numberOfFetusField?.errorMessage;
 
-                      if (numberOfFetuses > 0) {
+                      // Only show table if there's a valid number and no validation errors
+                      if (numberOfFetuses > 0 && !hasValidationError) {
+                        // Helper function to check if a fetus row is complete
+                        const isFetusRowComplete = (index: number): boolean => {
+                          const fetus = store.fetusDetails[index];
+                          if (!fetus) return false;
+                          return (
+                            (fetus.outcome.value !== null && fetus.outcome.value !== "") &&
+                            (fetus.gender.value !== null) &&
+                            (fetus.weight.value !== null && fetus.weight.value !== "")
+                          );
+                        };
+
+                        // Helper function to check if user can fill a specific row
+                        const canFillRow = (index: number): boolean => {
+                          if (index === 0) return true; // First row is always fillable
+                          return isFetusRowComplete(index - 1); // Can only fill if previous row is complete
+                        };
+
+                        // Define columns for the table
+                        const fetusColumns: TableWithFormColumn<any>[] = [
+                          {
+                            id: "index",
+                            header: "#",
+                            width: "48px",
+                            cellRender: (_row, index) => (
+                              <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
+                                {index + 1}
+                              </div>
+                            ),
+                          },
+                          {
+                            id: "outcome",
+                            header: "Outcome",
+                            headerRenderFn: () => (
+                              <span>
+                                Outcome <span className="text-destructive">*</span>
+                              </span>
+                            ),
+                            cellRender: (fetus, index) => (
+                              <SelectFormField
+                                id={`input-fetus-outcome-${index}`}
+                                placeholder="Select outcome..."
+                                field={fetus.outcome}
+                                options={Array.from(PREGNANCY_OUTCOME_OPTIONS)}
+                                optionValue={(option: string) => option}
+                                optionLabel={(option: string) => option}
+                                disabled={store.modalSaveState.isLoading || !canFillRow(index)}
+                                label=""
+                              />
+                            ),
+                          },
+                          {
+                            id: "gender",
+                            header: "Gender",
+                            headerRenderFn: () => (
+                              <span>
+                                Gender <span className="text-destructive">*</span>
+                              </span>
+                            ),
+                            cellRender: (fetus, index) => (
+                              <SelectFormField
+                                id={`input-fetus-gender-${index}`}
+                                placeholder="Select..."
+                                field={fetus.gender}
+                                options={Gender.values}
+                                optionValue={(g: Gender) => g.value}
+                                optionLabel={(g: Gender) => g.label}
+                                disabled={store.modalSaveState.isLoading || !canFillRow(index)}
+                                label=""
+                              />
+                            ),
+                          },
+                          {
+                            id: "weight",
+                            header: "Birth Weight (grams)",
+                            headerRenderFn: () => (
+                              <span>
+                                Birth Weight (grams) <span className="text-destructive">*</span>
+                              </span>
+                            ),
+                            cellRender: (fetus, index) => (
+                              <TextFormField
+                                id={`input-fetus-weight-${index}`}
+                                placeholder="Enter weight in grams"
+                                field={fetus.weight}
+                                disabled={store.modalSaveState.isLoading || !canFillRow(index)}
+                                inputFormatters={[
+                                  digitsOnlyFormatter(),
+                                  lengthLimitingFormatter(5)
+                                ]}
+                                label=""
+                              />
+                            ),
+                          },
+                        ];
+
                         return (
                           <div className="col-span-12">
                             <div className="space-y-3">
@@ -214,64 +314,10 @@ export function AddObstetricHistoryModal({
 
                               {/* Fetus Details Table */}
                               <div className="border border-strong rounded-(--input-radius) overflow-hidden">
-                                <table className="w-full">
-                                  <thead className="bg-surface-container">
-                                    <tr className="border-b border-strong">
-                                      <th className="px-3 py-2 text-left text-xs font-semibold text-on-surface w-12">#</th>
-                                      <th className="px-3 py-2 text-left text-xs font-semibold text-on-surface">Outcome</th>
-                                      <th className="px-3 py-2 text-left text-xs font-semibold text-on-surface">Gender</th>
-                                      <th className="px-3 py-2 text-left text-xs font-semibold text-on-surface">Birth Weight (grams)</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {store.fetusDetails.map((fetus, index) => (
-                                      <tr key={index} className="border-b border-default last:border-b-0">
-                                        <td className="px-3 py-2">
-                                          <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
-                                            {index + 1}
-                                          </div>
-                                        </td>
-                                        <td className="px-3 py-2">
-                                          <SelectFormField
-                                            id={`input-fetus-outcome-${index}`}
-                                            placeholder="Select outcome..."
-                                            field={fetus.outcome}
-                                            options={Array.from(PREGNANCY_OUTCOME_OPTIONS)}
-                                            optionValue={(option: string) => option}
-                                            optionLabel={(option: string) => option}
-                                            disabled={store.modalSaveState.isLoading}
-                                            label=""
-                                          />
-                                        </td>
-                                        <td className="px-3 py-2">
-                                          <SelectFormField
-                                            id={`input-fetus-gender-${index}`}
-                                            placeholder="Select..."
-                                            field={fetus.gender}
-                                            options={Gender.values}
-                                            optionValue={(g: Gender) => g.value}
-                                            optionLabel={(g: Gender) => g.label}
-                                            disabled={store.modalSaveState.isLoading}
-                                            label=""
-                                          />
-                                        </td>
-                                        <td className="px-3 py-2">
-                                          <TextFormField
-                                            id={`input-fetus-weight-${index}`}
-                                            placeholder="Enter weight in grams"
-                                            field={fetus.weight}
-                                            disabled={store.modalSaveState.isLoading}
-                                            inputFormatters={[
-                                              digitsOnlyFormatter(),
-                                              lengthLimitingFormatter(5)
-                                            ]}
-                                            label=""
-                                          />
-                                        </td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
+                                <TableWithForm
+                                  columns={fetusColumns}
+                                  data={store.fetusDetails}
+                                />
                               </div>
                             </div>
                           </div>
@@ -281,50 +327,6 @@ export function AddObstetricHistoryModal({
                     }}
                   </Observer>
 
-                  {store.modalFields.outcomeField && false && (
-                    <div className="col-span-4">
-                      <SelectFormField
-                        id="input-outcome"
-                        label={t("fields.outcome.label")}
-                        placeholder={t("fields.outcome.placeholder")}
-                        field={store.modalFields.outcomeField!}
-                        options={[]}
-                        optionValue={(o: string) => o}
-                        optionLabel={(o: string) => o}
-                        disabled={store.modalSaveState.isLoading}
-                      />
-                    </div>
-                  )}
-                  {store.modalFields.babyGenderField && false && (
-                    <div className="col-span-4">
-                      <SelectFormField
-                        id="input-baby-gender"
-                        label={t("fields.baby_gender.label")}
-                        placeholder={t("fields.baby_gender.placeholder")}
-                        field={store.modalFields.babyGenderField!}
-                        options={Gender.values}
-                        optionValue={(g: Gender) => g.value}
-                        optionLabel={(g: Gender) => g.label}
-                        disabled={store.modalSaveState.isLoading}
-                      />
-                    </div>
-                  )}
-
-                  {store.modalFields.babyWeightField && false && (
-                    <div className="col-span-4">
-                      <TextFormField
-                        id="input-baby-weight"
-                        label={t("fields.baby_weight.label")}
-                        placeholder={t("fields.baby_weight.placeholder")}
-                        field={store.modalFields.babyWeightField!}
-                        inputFormatters={[
-                          decimalNumberFormatter(),
-                          lengthLimitingFormatter(9)
-                        ]}
-                        disabled={store.modalSaveState.isLoading}
-                      />
-                    </div>
-                  )}
 
                   {/* Previous Pregnancy Complications Section */}
                   {store.modalFields.risksField && (
@@ -336,49 +338,57 @@ export function AddObstetricHistoryModal({
 
                         {/* Risk Summary Accordion */}
                         {store.selectedRisks.length > 0 && (
-                          <div className="border border-destructive/20 bg-destructive/5 rounded-(--input-radius) overflow-hidden transition-all duration-200">
-                            <div
-                              className="flex items-center justify-between px-3 py-2 cursor-pointer hover:bg-destructive/10 transition-colors"
-                              onClick={() => setIsRiskSummaryOpen(!isRiskSummaryOpen)}
+                          <Accordion
+                            type="single"
+                            collapsible
+                            value={isRiskSummaryOpen ? "risk-summary" : ""}
+                            onValueChange={(value) => setIsRiskSummaryOpen(value === "risk-summary")}
+                          >
+                            <AccordionItem
+                              value="risk-summary"
+                              className="border border-destructive/20 bg-destructive/5 rounded-(--input-radius) overflow-hidden"
                             >
-                              <h4 className="text-sm font-semibold text-destructive flex items-center gap-2">
-                                <AlertTriangle className="w-4 h-4" />
-                                Risk Summary
-                              </h4>
-                              <div className="flex items-center gap-3">
-                                <span className="bg-destructive text-destructive-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-                                  {store.selectedRisks.length} Risk{store.selectedRisks.length !== 1 ? 's' : ''}
-                                </span>
-                                {isRiskSummaryOpen ? (
-                                  <ChevronUp className="w-4 h-4 text-destructive" />
-                                ) : (
-                                  <ChevronDown className="w-4 h-4 text-destructive" />
-                                )}
-                              </div>
-                            </div>
-
-                            {isRiskSummaryOpen && (
-                              <div className="px-3 pb-2 space-y-1 animate-in slide-in-from-top-1 duration-200">
-                                {store.selectedRisks.map((risk, index) => (
-                                  <div key={index} className="flex items-center justify-between text-xs text-on-surface bg-surface border border-default px-2 py-1 rounded-(--input-radius)">
-                                    <div className="flex items-center gap-2">
-                                      <span className="w-1.5 h-1.5 rounded-full bg-destructive" />
-                                      <span>{risk}</span>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        store.removeRisk(risk);
-                                      }}
-                                      className="text-tertiary hover:text-destructive transition-colors p-0.5 hover:bg-destructive/10 rounded-full"
+                              <AccordionTrigger className="px-3 py-2 hover:no-underline">
+                                <div className="flex items-center justify-between w-full">
+                                  <h4 className="text-sm font-medium text-destructive flex items-center gap-2">
+                                    <AlertTriangle className="w-4 h-4" />
+                                    Risk Summary
+                                  </h4>
+                                  <span className="bg-destructive text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full mr-2">
+                                    {store.selectedRisks.length} Risk{store.selectedRisks.length !== 1 ? 's' : ''}
+                                  </span>
+                                </div>
+                              </AccordionTrigger>
+                              <AccordionContent className="px-3 pb-3 pt-0">
+                                <div className="flex flex-wrap gap-2">
+                                  {store.selectedRisks.map((risk, index) => (
+                                    <div
+                                      key={index}
+                                      className="inline-flex items-center gap-1.5 bg-destructive/10 text-destructive px-3 py-1 rounded-full text-sm"
                                     >
-                                      <X size={12} />
-                                    </button>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
+                                      <span>{risk}</span>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          store.removeRisk(risk);
+                                        }}
+                                        className="hover:text-destructive/70 transition-colors font-bold"
+                                      >
+                                        (x)
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              </AccordionContent>
+                            </AccordionItem>
+                          </Accordion>
+                        )}
+
+                        {/* Show Risk Text */}
+                        {store.selectedRisks.length > 0 && (
+                          <div className="text-sm text-black font-medium">
+                            Show Risk
                           </div>
                         )}
 
@@ -407,7 +417,7 @@ export function AddObstetricHistoryModal({
                                     >
                                       <span className="text-sm text-on-surface">{complication}</span>
                                       <div className="flex items-center gap-2">
-                                        <label htmlFor={`complication-${index}`} className="text-xs font-medium text-primary cursor-pointer select-none">
+                                        <label htmlFor={`complication-${index}`} className="text-xs font-medium text-destructive cursor-pointer select-none">
                                           Mark as Risk
                                         </label>
                                         <Checkbox
@@ -443,7 +453,7 @@ export function AddObstetricHistoryModal({
                             <div className="flex items-end">
                               <Button
                                 type="button"
-                                variant="default"
+                                variant="destructive"
                                 className="whitespace-nowrap"
                                 disabled={store.modalSaveState.isLoading}
                                 onClick={() => {

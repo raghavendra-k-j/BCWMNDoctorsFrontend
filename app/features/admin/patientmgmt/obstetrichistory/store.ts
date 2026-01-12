@@ -35,6 +35,7 @@ import {
   buildRisksValidator,
   validateGTPALConsistency,
   buildRemarksValidator,
+  buildNumberOfFetusValidator,
 } from "@/domain/validation/obshistory-validation";
 
 export interface ObstetricHistoryRow {
@@ -437,6 +438,55 @@ export class ObstetricHistoryStore {
       }
     }
 
+
+    // Validate fetus details if numberOfFetus is specified
+    if (this.modalFields.numberOfFetusField) {
+      const numberOfFetuses = parseInt(this.modalFields.numberOfFetusField.value || "0");
+      
+      if (numberOfFetuses > 0) {
+        let hasMissingFields = false;
+        
+        // Validate that we have the correct number of fetus details
+        for (let i = 0; i < numberOfFetuses; i++) {
+          const fetus = this.fetusDetails[i];
+          
+          if (!fetus) {
+            hasMissingFields = true;
+            isValid = false;
+            continue;
+          }
+
+          // Validate outcome
+          if (!fetus.outcome.value || fetus.outcome.value === "") {
+            fetus.outcome.error = `Outcome is required`;
+            hasMissingFields = true;
+            isValid = false;
+          }
+
+          // Validate gender
+          if (!fetus.gender.value) {
+            fetus.gender.error = `Gender is required`;
+            hasMissingFields = true;
+            isValid = false;
+          }
+
+          // Validate weight
+          if (!fetus.weight.value || fetus.weight.value === "") {
+            fetus.weight.error = `Birth weight is required`;
+            hasMissingFields = true;
+            isValid = false;
+          }
+        }
+
+        // Show simple toast message if validation failed
+        if (hasMissingFields) {
+          toast.error("Validation Failed", {
+            description: "Please complete all required fetus details fields",
+          });
+        }
+      }
+    }
+
     return isValid;
   }
 
@@ -449,7 +499,9 @@ export class ObstetricHistoryStore {
       validator: buildPregnancyYearValidator(false),
     });
     this.modalFields.conceptionMethodField = this.form.field<string | null>("conceptionMethodField", null);
-    this.modalFields.numberOfFetusField = this.form.field<string>("numberOfFetusField", "");
+    this.modalFields.numberOfFetusField = this.form.field<string>("numberOfFetusField", "", {
+      validator: buildNumberOfFetusValidator(false),
+    });
     this.modalFields.outcomeField = this.form.field<string | null>("outcomeField", null);
     this.modalFields.gestationalAgeField = this.form.field<string>("gestationalAgeField", "", {
       validator: buildGestationalAgeTextValidator(false),
@@ -615,9 +667,7 @@ export class ObstetricHistoryStore {
     }
 
     if (!this.validateModalFields()) {
-      // Only show generic toast if specific field errors (like chronological ones) haven't already triggered a toast
-      // We check if yearField has an error but it's not the ONLY error, or just rely on the fact that validateModalFields now toasts specifically
-      return;
+      throw new Error("Validation failed");
     }
 
     runInAction(() => {
