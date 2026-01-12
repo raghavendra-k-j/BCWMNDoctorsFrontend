@@ -11,6 +11,8 @@ import { useSessionStore } from "@/features/session/context";
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 import { AddEditHeader } from "../header";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace } from "@/i18n/namespaces";
 
 // Restructured Imports
 import {
@@ -44,6 +46,7 @@ export default function AncAddPage({ onBack }: AncAddPageProps) {
 
 function PageInner({ onBack }: AncAddPageProps) {
   const store = usegyaneStore();
+  const { t } = useTranslation(gynecologyNamespace);
   const navigate = useNavigate(); // call useNavigate here at component level
   const { patientId } = useParams();
 
@@ -107,7 +110,7 @@ function PageInner({ onBack }: AncAddPageProps) {
               onSubmit={handleSubmit}
               formId="gynac-form"
               submitButtonText={
-                store.submitState.isLoading ? "Saving..." : "Save"
+                store.submitState.isLoading ? t("actions.saving") : t("actions.save")
               }
               isLoading={store.submitState.isLoading}
               headerActions={

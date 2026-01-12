@@ -10,8 +10,10 @@ import { GynacAddContext, usegyaneStore } from './context'
 import type { VisitItem } from '../store'
 import { useSessionStore } from '@/features/session/context'
 import { GlobalNavigationBlocker } from './globalNavigationblocker'
-import { AddEditHeader } from '../header'
-import { RecordButton, type TranscribeResult } from '@/features/transcribe'
+import { AddEditHeader } from "../header";
+import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace } from "@/i18n/namespaces";
 
 // Restructured Imports
 import {
@@ -48,6 +50,7 @@ import { VisitStorage } from '../visit-storage'
 
 function PageInner({ onBack, editData }: AncEditPageProps) {
   const store = usegyaneStore()
+  const { t } = useTranslation(gynecologyNamespace)
   const { patientId, visitId } = useParams() // ✅ Capture visitId
   const navigate = useNavigate()
 
@@ -124,7 +127,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               onSubmit={handleSubmit}
               formId='gynac-edit-form'
               submitButtonText={
-                store.submitState.isLoading ? 'Updating...' : 'Update'
+                store.submitState.isLoading ? t("actions.updating") : t("actions.update")
               }
               isLoading={store.submitState.isLoading}
               headerActions={

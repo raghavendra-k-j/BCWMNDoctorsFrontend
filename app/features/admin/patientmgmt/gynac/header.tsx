@@ -170,6 +170,11 @@ interface AddEditHeaderProps {
   diagnosisContent?: ReactNode;
   managementContent?: ReactNode;
 }
+// ... imports
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace } from "@/i18n/namespaces";
+
+// ... inside AddEditHeader ...
 export function AddEditHeader({
   mode,
   patientId,
@@ -186,6 +191,8 @@ export function AddEditHeader({
   diagnosisContent,
   managementContent
 }: AddEditHeaderProps) {
+  const { t } = useTranslation(gynecologyNamespace);
+
   return (
     <>
       {/* 🔝 Page Header with Breadcrumbs and Actions */}
@@ -193,7 +200,7 @@ export function AddEditHeader({
         <AdminTitleGroup>
           {/* Breadcrumb: Gynecology Records List */}
           <AdminPageCrumb
-            title="Gynecology-Records"
+            title={t("header.title")}
             variant="inactive"
             to={to || buildGynecologyRecordsRoute(patientId)}
             onClick={onBackClick}
@@ -202,7 +209,7 @@ export function AddEditHeader({
           <AdminPageCrumbSeparator />
           {/* Static Title: Add or Edit */}
           <AdminPageCrumb
-            title={mode === "add" ? "Add Gynecology-Record" : "Edit Gynecology-Record"}
+            title={mode === "add" ? t("header.add_visit") : t("actions.update")}
             variant="active"
             icon={Calendar}
           />
@@ -214,7 +221,7 @@ export function AddEditHeader({
           {headerActions}
 
           <SaveButton
-            text={submitButtonText || (mode === "add" ? "Save" : "Update")}
+            text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
             type="submit"
             form={formId}
             loading={isLoading}
@@ -229,23 +236,23 @@ export function AddEditHeader({
           <SquareTabList className="px-6 pt-4 bg-white">
             <SquareTabTrigger value="hopi">
               <FileText className="w-4 h-4 text-blue-500" />
-              HOPI
+              {t("tabs.hopi")}
             </SquareTabTrigger>
             <SquareTabTrigger value="medical-history">
               <Activity className="w-4 h-4 text-rose-500" />
-              Medical History
+              {t("tabs.medical_history")}
             </SquareTabTrigger>
             <SquareTabTrigger value="examination">
               <Stethoscope className="w-4 h-4 text-teal-500" />
-              Examination
+              {t("tabs.examination")}
             </SquareTabTrigger>
             <SquareTabTrigger value="diagnosis">
               <ClipboardCheck className="w-4 h-4 text-amber-500" />
-              Diagnosis
+              {t("tabs.diagnosis")}
             </SquareTabTrigger>
             <SquareTabTrigger value="management">
               <ClipboardList className="w-4 h-4 text-emerald-500" />
-              Management
+              {t("tabs.management")}
             </SquareTabTrigger>
           </SquareTabList>
 

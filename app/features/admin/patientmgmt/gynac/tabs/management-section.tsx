@@ -15,37 +15,40 @@ import { Field, FieldLabel } from "@/ui/components/field/field";
 import { formatDate } from "@/core/utils/date-fmt";
 import { PrescriptionSection } from "../presciption/prescription-section";
 import { FollowUpOption } from "@/domain/common/models/gyanerecord";
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace } from "@/i18n/namespaces";
 
 // Section: Investigations and Prescription
 export function InvestigationsView() {
     const store = usegyaneStore();
+    const { t } = useTranslation(gynecologyNamespace);
 
     return (
         <FormCard>
             <FormCardSection>
                 <FormSectionHeader>
-                    <FormSectionTitle>Investigations</FormSectionTitle>
+                    <FormSectionTitle>{t("management.investigations_title")}</FormSectionTitle>
                 </FormSectionHeader>
                 <FormSectionContent className="p-4">
                     <div className="grid grid-cols-12 gap-6">
                         <TextareaFormField
                             id="input-lab-test"
                             className="col-span-12 md:col-span-4"
-                            label="LAB TEST"
+                            label={t("management.lab_test")}
                             field={store.labTest}
                             placeholder="Enter lab tests ordered"
                         />
                         <TextareaFormField
                             id="input-scans"
                             className="col-span-12 md:col-span-4"
-                            label="SCANS/IMAGING"
+                            label={t("management.scans")}
                             field={store.scans}
                             placeholder="Enter scans ordered"
                         />
                         <TextareaFormField
                             id="input-advice"
                             className="col-span-12 md:col-span-4"
-                            label="ADVICE"
+                            label={t("management.advice")}
                             field={store.advice}
                             placeholder="Enter advice"
                         />
@@ -59,18 +62,19 @@ export function InvestigationsView() {
 // Section: Follow-up Details
 export function FollowUpView() {
     const store = usegyaneStore();
+    const { t } = useTranslation(gynecologyNamespace);
 
     return (
         <FormCard>
             <FormCardSection>
                 <FormSectionHeader>
-                    <FormSectionTitle>Follow-up Details</FormSectionTitle>
+                    <FormSectionTitle>{t("management.follow_up_title")}</FormSectionTitle>
                 </FormSectionHeader>
                 <FormSectionContent className="p-6">
                     <div className="space-y-6">
                         {/* Row 1: Follow-up Option Buttons */}
                         <div>
-                            <div className="text-sm font-semibold  mb-4">FOLLOW-UP OPTION</div>
+                            <div className="text-sm font-semibold  mb-4">{t("management.follow_up_option")}</div>
                             <Observer>
                                 {() => (
                                     <div className="flex gap-3 flex-wrap">
@@ -105,13 +109,13 @@ export function FollowUpView() {
                                             <TextFormField
                                                 id="input-number-of-days"
                                                 className="col-span-12 md:col-span-6"
-                                                label={`NUMBER OF ${store.followUpOption.value === "days" ? "DAYS" : "WEEKS"}`}
+                                                label={t("management.number_of_days")}
                                                 type="number"
                                                 field={store.numberOfDays}
                                                 placeholder={`Enter ${store.followUpOption.value === "days" ? "days" : "weeks"}`}
                                             />
                                             <Field className="col-span-12 md:col-span-6 gap-1">
-                                                <FieldLabel htmlFor="follow-up-date-display">FOLLOW-UP DATE</FieldLabel>
+                                                <FieldLabel htmlFor="follow-up-date-display">{t("management.follow_up_date")}</FieldLabel>
                                                 <Observer>
                                                     {() => {
                                                         const followUpDate = store.followUpDate.value;
@@ -134,7 +138,7 @@ export function FollowUpView() {
                                             <DateFormField
                                                 id="input-follow-up-date"
                                                 className="col-span-12 md:col-span-6"
-                                                label="FOLLOW-UP DATE"
+                                                label={t("management.follow_up_date")}
                                                 field={store.followUpDate}
                                                 placeholder="Select date"
                                             />
@@ -153,7 +157,7 @@ export function FollowUpView() {
                                         <TextareaFormField
                                             id="input-instructions-next-visit"
                                             className="col-span-12"
-                                            label="INSTRUCTIONS FOR NEXT VISIT"
+                                            label={t("management.instructions")}
                                             field={store.instructionsForNextVisit}
                                             placeholder="Any special instructions for the next visit..."
                                         />

@@ -24,8 +24,10 @@ import {
 import { MedicineTiming } from '@/domain/common/models/gyanerecord'
 import { RecordButton, type TranscribeResult } from '@/features/transcribe'
 import { Mic } from 'lucide-react'
+import { useTranslation } from "react-i18next";
+import { prescriptionNamespace } from "@/i18n/namespaces";
 
-export function generatePrescriptionPrompt (): string {
+export function generatePrescriptionPrompt(): string {
   return `You are a medical transcription assistant. Extract structured medicine prescription data from the doctor's dictation.
 
 Return ONLY a valid JSON object with the following fields:
@@ -52,7 +54,7 @@ interface AddPrescriptionModalProps {
   entityName?: string
 }
 
-export function AddPrescriptionModal ({
+export function AddPrescriptionModal({
   store,
   open,
   onClose,
@@ -60,6 +62,7 @@ export function AddPrescriptionModal ({
   editingIndex,
   entityName = 'Prescription'
 }: AddPrescriptionModalProps) {
+  const { t } = useTranslation(prescriptionNamespace);
   const [showCancelWarning, setShowCancelWarning] = useState(false)
   const prevOpenRef = useRef(open)
 
@@ -156,7 +159,7 @@ export function AddPrescriptionModal ({
         <ActionDialogContent className='max-w-3xl max-h-[90vh] overflow-y-auto'>
           <ActionDialogHeader>
             <ActionDialogTitle>
-              {isEditing ? `Edit ${entityName}` : `Add ${entityName}`}
+              {isEditing ? t("modal.edit_title", { entityName }) : t("modal.add_title", { entityName })}
             </ActionDialogTitle>
             <div className='h-9 w-9 flex items-center justify-end'>
               <RecordButton
@@ -175,8 +178,8 @@ export function AddPrescriptionModal ({
                     <div className='col-span-12'>
                       <TextFormField
                         id='input-medicine-name'
-                        label='Medicine Name'
-                        placeholder='Enter medicine name'
+                        label={t("modal.fields.medicine_name")}
+                        placeholder={t("modal.placeholders.medicine_name")}
                         field={store.prescriptionModalFields.medicineName}
                         disabled={store.prescriptionModalSaveState.isLoading}
                       />
@@ -187,8 +190,8 @@ export function AddPrescriptionModal ({
                     <div className='col-span-6'>
                       <TextFormField
                         id='input-dose'
-                        label='Dose'
-                        placeholder='500mg'
+                        label={t("modal.fields.dose")}
+                        placeholder={t("modal.placeholders.dose")}
                         field={store.prescriptionModalFields.dose}
                         disabled={store.prescriptionModalSaveState.isLoading}
                         inputFormatters={[alphanumericFormatter()]}
@@ -200,15 +203,15 @@ export function AddPrescriptionModal ({
                     <div className='col-span-6'>
                       <SelectFormField
                         id='input-medicine-timing'
-                        label='Medicine Timing'
-                        placeholder='Select timing'
+                        label={t("modal.fields.timing")}
+                        placeholder={t("modal.placeholders.timing")}
                         field={
                           store.prescriptionModalFields.medIntakeTiming as any
                         }
                         options={MedicineTiming.getValues()}
                         optionValue={(value: string) => value}
                         optionLabel={(value: string) =>
-                          MedicineTiming.getLabel(value)
+                          t(`labels.${value}`)
                         }
                         disabled={store.prescriptionModalSaveState.isLoading}
                       />
@@ -219,8 +222,8 @@ export function AddPrescriptionModal ({
                     <div className='col-span-6'>
                       <TextFormField
                         id='input-frequency'
-                        label='Frequency'
-                        placeholder='0-1-1-0'
+                        label={t("modal.fields.frequency")}
+                        placeholder={t("modal.placeholders.frequency")}
                         field={store.prescriptionModalFields.frequency}
                         disabled={store.prescriptionModalSaveState.isLoading}
                         inputFormatters={[frequencyFormatter()]}
@@ -235,8 +238,8 @@ export function AddPrescriptionModal ({
                           <div className='col-span-8'>
                             <TextFormField
                               id='input-duration-value'
-                              label='Duration'
-                              placeholder='30'
+                              label={t("modal.fields.duration")}
+                              placeholder={t("modal.placeholders.duration")}
                               field={
                                 store.prescriptionModalFields.durationValue
                               }
@@ -248,15 +251,15 @@ export function AddPrescriptionModal ({
                           <div className='col-span-4'>
                             <SelectFormField
                               id='input-duration-unit'
-                              label='Unit'
-                              placeholder='Unit'
+                              label={t("modal.fields.unit")}
+                              placeholder={t("modal.placeholders.unit")}
                               field={
                                 store.prescriptionModalFields
                                   .durationUnit as any
                               }
                               options={['days', 'weeks', 'months', 'years']}
                               optionValue={value => value}
-                              optionLabel={value => value}
+                              optionLabel={value => t(`units.${value}`)}
                               disabled={
                                 store.prescriptionModalSaveState.isLoading
                               }
@@ -273,8 +276,8 @@ export function AddPrescriptionModal ({
                     <div className='col-span-12'>
                       <TextareaFormField
                         id='input-instructions'
-                        label='Instructions'
-                        placeholder='Enter special instructions'
+                        label={t("modal.fields.instructions")}
+                        placeholder={t("modal.placeholders.instructions")}
                         field={store.prescriptionModalFields.instructions}
                         rows={3}
                         disabled={store.prescriptionModalSaveState.isLoading}
@@ -299,17 +302,17 @@ export function AddPrescriptionModal ({
                     onClick={handleCancelClick}
                     disabled={store.prescriptionModalSaveState.isLoading}
                   >
-                    Cancel
+                    {t("modal.actions.cancel")}
                   </Button>
                   <SaveButton
                     text={
                       isEditing
                         ? store.prescriptionModalSaveState.isLoading
-                          ? 'Saving...'
-                          : 'Save Changes'
+                          ? t("modal.actions.saving")
+                          : t("modal.actions.save")
                         : store.prescriptionModalSaveState.isLoading
-                        ? 'Adding...'
-                        : `Add ${entityName}`
+                          ? t("modal.actions.adding")
+                          : t("modal.actions.add", { entityName })
                     }
                     onClick={handleSave}
                     type='button'
@@ -327,10 +330,10 @@ export function AddPrescriptionModal ({
       <ConfirmationDialog
         open={showCancelWarning}
         onOpenChange={setShowCancelWarning}
-        title='Unsaved Changes'
-        description='You have unsaved changes. Are you sure you want to discard them?'
-        confirmLabel='Discard Changes'
-        cancelLabel='Stay'
+        title={t("modal.unsaved.title")}
+        description={t("modal.unsaved.description")}
+        confirmLabel={t("modal.unsaved.confirm")}
+        cancelLabel={t("modal.unsaved.cancel")}
         onConfirm={handleDiscardModalChanges}
         onCancel={handleStayInModal}
         variant='destructive'

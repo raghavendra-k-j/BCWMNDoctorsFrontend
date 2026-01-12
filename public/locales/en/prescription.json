@@ -1,0 +1,83 @@
+{
+    "columns": {
+        "medicine": {
+            "name": "Medicine Name"
+        },
+        "dose": "Dose",
+        "timing": "Timing",
+        "frequency": "Frequency",
+        "duration": "Duration",
+        "instructions": "Instructions",
+        "actions": "Actions",
+        "edit": "Edit"
+    },
+    "modal": {
+        "add": {
+            "title": "Add {{entityName}}"
+        },
+        "edit": {
+            "title": "Edit {{entityName}}"
+        },
+        "fields": {
+            "medicine": {
+                "name": "Medicine Name"
+            },
+            "dose": "Dose",
+            "timing": "Medicine Timing",
+            "frequency": "Frequency",
+            "duration": "Duration",
+            "unit": "Unit",
+            "instructions": "Instructions"
+        },
+        "placeholders": {
+            "medicine": {
+                "name": "Enter medicine name"
+            },
+            "dose": "500mg",
+            "timing": "Select timing",
+            "frequency": "0-1-1-0",
+            "duration": "30",
+            "unit": "Unit",
+            "instructions": "Enter special instructions"
+        },
+        "actions": {
+            "save": "Save Changes",
+            "add": "Add {{entityName}}",
+            "saving": "Saving...",
+            "adding": "Adding...",
+            "cancel": "Cancel"
+        },
+        "unsaved": {
+            "title": "Unsaved Changes",
+            "description": "You have unsaved changes. Are you sure you want to discard them?",
+            "confirm": "Discard Changes",
+            "cancel": "Stay"
+        }
+    },
+    "labels": {
+        "meal": {
+            "before": "Before Meal",
+            "after": "After Meal",
+            "with": "With Meal"
+        },
+        "stomach": {
+            "empty": "Empty Stomach"
+        },
+        "anytime": "Anytime"
+    },
+    "units": {
+        "days": "days",
+        "weeks": "weeks",
+        "months": "months",
+        "years": "years"
+    },
+    "section": {
+        "title": "Prescriptions",
+        "add": {
+            "button": "Add Prescription"
+        },
+        "empty": {
+            "message": "No prescriptions added yet"
+        }
+    }
+}
