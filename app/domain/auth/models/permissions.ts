@@ -10,6 +10,8 @@ export class PermissionGroups {
 }
 
 export class Permissions {
+    static FACILITY_VIEW='facility_view';
+    static BRANCH_CREATE='branch_create';
     // Patient Management Permissions
     static readonly PATIENT_VIEW = 'patient_view';
     static readonly PATIENT_CREATE = 'patient_create';

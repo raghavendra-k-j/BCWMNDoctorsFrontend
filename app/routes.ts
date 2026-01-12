@@ -169,7 +169,10 @@ const adminFacilityRoutes = [
     route("facility-update/:facilityId", "./features/admin/facility-settings/facility-update/page.tsx"),
     route("facility-view/:facilityId", "./features/admin/facility-settings/facility-view/page.tsx"),
 ];
-
+const adminBranchRoutes = [
+    route("create-branch", "./features/admin/branch-settings/create/page.tsx"),
+    route("branch-list", "./features/admin/branch-settings/branch-list/page.tsx"),
+]
 const adminMasterDataRoutes = [
     route("master-data/medical-history", "./features/admin/mastermgmt/medical-history/page.tsx"),
 ];
@@ -188,6 +191,7 @@ const adminRoutes = [
             ...adminFacilityRoutes,
             ...adminMasterDataRoutes,
             ...adminAppConfig,
+            ...adminBranchRoutes
         ])
     ],)
 ];

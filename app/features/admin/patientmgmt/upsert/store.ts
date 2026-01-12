@@ -63,13 +63,11 @@ export class PatientUpsertStore {
     emergencyContactGroupError?: string;
 
     // OTP State
-    mobileOtpInput: string = "";
     isMobileOtpSent: boolean = false;
     isMobileVerified: boolean = false;
     otpTimer: number = 0;
     timerInterval: NodeJS.Timeout | null = null;
 
-    emailOtpInput: string = "";
     isEmailOtpSent: boolean = false;
     isEmailVerified: boolean = false;
     emailOtpTimer: number = 0;
@@ -97,15 +95,23 @@ export class PatientUpsertStore {
             isFormValid: computed,
 
             // OTP Observables
-            mobileOtpInput: observable,
             isMobileOtpSent: observable,
             isMobileVerified: observable,
             otpTimer: observable,
-            emailOtpInput: observable,
             isEmailOtpSent: observable,
             isEmailVerified: observable,
             emailOtpTimer: observable,
+            canResendMobile: computed,
+            canResendEmail: computed,
         });
+    }
+
+    get canResendMobile(): boolean {
+        return this.otpTimer === 0;
+    }
+
+    get canResendEmail(): boolean {
+        return this.emailOtpTimer === 0;
     }
 
     //region Init Data Loading
@@ -244,14 +250,8 @@ export class PatientUpsertStore {
         }
     }
 
-    setMobileOtpInput(value: string) {
-        runInAction(() => {
-            this.mobileOtpInput = value;
-        });
-    }
-
     verifyMobileOtp() {
-        if (this.mobileOtpInput === '123456') {
+        if (this.formStore.mobileOtp.value === '123456') {
             runInAction(() => {
                 this.isMobileVerified = true;
                 this.clearOtpTimer();
@@ -290,14 +290,8 @@ export class PatientUpsertStore {
         }
     }
 
-    setEmailOtpInput(value: string) {
-        runInAction(() => {
-            this.emailOtpInput = value;
-        });
-    }
-
     verifyEmailOtp() {
-        if (this.emailOtpInput === '123456') {
+        if (this.formStore.emailOtp.value === '123456') {
             runInAction(() => {
                 this.isEmailVerified = true;
                 this.clearEmailOtpTimer();

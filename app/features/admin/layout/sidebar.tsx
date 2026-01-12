@@ -26,6 +26,8 @@ import {
     adminRolesListRoute,
     adminStaffsListRoute,
     allFacilities,
+    branchList,
+    createBranch,
     facilitySettings
 } from "@/features/shared/routes/admin-routes";
 import { adminNamespace } from "@/i18n/namespaces";
@@ -169,7 +171,8 @@ function useSidebarPermissions(sessionRole: { hasPermission: (p: string) => bool
     const canViewRoles = hasPermission(Permissions.ROLE_VIEW);
     const canViewMasterData = true; // TODO: Add proper permission check
     const canViewFacilitySettings = hasPermission(Permissions.FACILITY_SETTINGS_VIEW);
-
+    const canCreateBranch = hasPermission(Permissions.PATIENT_CREATE);
+    const canViewBranch = hasPermission(Permissions.PATIENT_CREATE);
     return {
         canViewAppointments,
         canCreateAppointments,
@@ -178,6 +181,8 @@ function useSidebarPermissions(sessionRole: { hasPermission: (p: string) => bool
         canViewStaff,
         canViewRoles,
         canViewMasterData,
+        canCreateBranch,
+        canViewBranch,
         canViewFacilitySettings,
         showAppointmentsSection: canCreateAppointments || canViewAppointments,
         showPatientsSection: canCreatePatients || canViewPatients,
@@ -208,7 +213,9 @@ export function AdminSidebar() {
         showPatientsSection,
         showStaffSection,
         showAdministrationSection,
-        showNotificationsSection
+        showNotificationsSection,
+        canViewBranch,
+        canCreateBranch
     } = useSidebarPermissions(sessionRole);
 
     return (
@@ -390,6 +397,28 @@ export function AdminSidebar() {
                                 <MenuItem
                                     to={allFacilities}
                                     label={t("navmenu.all-facilities")}
+                                    icon={Building2}
+                                    iconColor="settings"
+                                    isCollapsed={isCollapsed}
+                                />
+                            )}
+                            {/* Branch Management */}
+                            <SectionLabel label={t("navmenu.branch-management-section-title")} isCollapsed={isCollapsed} />
+                            
+                            {canCreateBranch && (
+                                <MenuItem
+                                    to={createBranch}
+                                    label={t("navmenu.new-branch")}
+                                    icon={Building}
+                                    iconColor="settings"
+                                    isCollapsed={isCollapsed}
+                                />
+                            )}
+
+                            {canViewBranch && (
+                                <MenuItem
+                                    to={branchList}
+                                    label={t("navmenu.all-branches")}
                                     icon={Building2}
                                     iconColor="settings"
                                     isCollapsed={isCollapsed}

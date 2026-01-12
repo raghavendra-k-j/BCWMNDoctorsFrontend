@@ -4,4 +4,6 @@ export const updateFacilityLogoEndpoint = (facilityId: string) => `dev/api/v2/fa
 export const getFacilitiesEndpoint = `/dev/api/v2/facilities/search`;
 export const createFacilityEndpoint = () => `dev/api/v2/facilities`;
 export const deleteFacilityEndpoint = (facilityId: string) => `dev/api/v2/facilities/${facilityId}/delete`;
+export const createBranchEndpoint =() =>'/dev/api/facilitybranch';
+export const getbranchDetailsEndpoint = `/dev/api/facilitybranch/search`;
                                                             

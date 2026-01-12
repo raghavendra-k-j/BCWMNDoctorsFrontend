@@ -81,6 +81,10 @@ export class PatientFormStore {
     consentCommunication!: FieldState<boolean>
     consentTimestamp!: FieldState<Date | null>
 
+    // OTP
+    mobileOtp!: FieldState<string>;
+    emailOtp!: FieldState<string>;
+
 
     constructor(props: PatientFormStoreProps) {
         this.parentStore = props.parentStore;
@@ -271,6 +275,10 @@ export class PatientFormStore {
         this.consentDataProcessing = this.form.field<boolean>("consentDataProcessing", false);
         this.consentCommunication = this.form.field<boolean>("consentCommunication", false);
         this.consentTimestamp = this.form.field<Date | null>("consentTimestamp", null);
+
+        // OTP
+        this.mobileOtp = this.form.field<string>("mobileOtp", "");
+        this.emailOtp = this.form.field<string>("emailOtp", "");
 
         // Form-level validator: require consents for self-registration
         this.form.addFormValidator(() => {

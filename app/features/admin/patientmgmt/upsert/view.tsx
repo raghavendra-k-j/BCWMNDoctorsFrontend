@@ -1,4 +1,5 @@
 import { BloodType } from "@/domain/common/models/blood-type";
+import { formatCountdown } from "@/features/shared/utils/time-format";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
@@ -11,6 +12,7 @@ import { ActionableFieldLabel, Field, FieldError, FieldLabel, FieldReqMark } fro
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { OtpFormField } from "@/ui/components/otp-field/otp-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
@@ -244,15 +246,35 @@ function BasicInformation() {
                                                     />
                                                 </div>
                                                 {store.isSelfRegistration && !store.isMobileVerified && (
-                                                    <Button
-                                                        onClick={() => store.startOtpTimer()}
-                                                        disabled={!store.formStore.phone.value || store.otpTimer > 0}
-                                                        type="button"
-                                                        variant="outline"
-                                                        className="mt-6 shrink-0"
-                                                    >
-                                                        {store.isMobileOtpSent ? (store.otpTimer > 0 ? `Resend ${store.otpTimer}s` : 'Resend') : 'Send OTP'}
-                                                    </Button>
+                                                    <div className="mt-8">
+                                                        {!store.isMobileOtpSent ? (
+                                                            <Button
+                                                                onClick={() => store.startOtpTimer()}
+                                                                disabled={!store.formStore.phone.value}
+                                                                type="button"
+                                                                variant="outline"
+                                                                className="shrink-0"
+                                                            >
+                                                                Send OTP
+                                                            </Button>
+                                                        ) : (
+                                                            !store.canResendMobile ? (
+                                                                <span className="text-xs font-medium text-secondary-500 whitespace-nowrap">
+                                                                    Resend in {formatCountdown(store.otpTimer, { isShort: true })}
+                                                                </span>
+                                                            ) : (
+                                                                <Button
+                                                                    onClick={() => store.resendOtp()}
+                                                                    type="button"
+                                                                    variant="link"
+                                                                    size="sm"
+                                                                    className="h-auto p-0 text-primary-600 hover:text-primary-700 font-medium"
+                                                                >
+                                                                    Resend Code
+                                                                </Button>
+                                                            )
+                                                        )}
+                                                    </div>
                                                 )}
                                                 {store.isSelfRegistration && store.isMobileVerified && (
                                                     <div className="mt-8">
@@ -262,22 +284,24 @@ function BasicInformation() {
                                             </div>
 
                                             {store.isSelfRegistration && store.isMobileOtpSent && !store.isMobileVerified && (
-                                                <div className="flex gap-2 animate-in fade-in slide-in-from-top-2">
-                                                    <input
-                                                        type="text"
-                                                        value={store.mobileOtpInput}
-                                                        onChange={(e) => store.setMobileOtpInput(e.target.value)}
-                                                        placeholder="Enter 6-digit OTP"
-                                                        maxLength={6}
-                                                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm h-10"
+                                                <div className="animate-in fade-in slide-in-from-top-2 flex flex-col gap-2">
+                                                    <OtpFormField
+                                                        id="input-mobile-otp"
+                                                        label="Mobile OTP"
+                                                        field={store.formStore.mobileOtp}
+                                                        onComplete={() => store.verifyMobileOtp()}
+                                                        required
                                                     />
-                                                    <Button
-                                                        onClick={() => store.verifyMobileOtp()}
-                                                        disabled={!store.mobileOtpInput}
-                                                        className="bg-green-600 hover:bg-green-700 text-white shrink-0"
-                                                    >
-                                                        Verify
-                                                    </Button>
+                                                    <div className="flex justify-end mt-1">
+                                                        <Button
+                                                            onClick={(e) => { e.preventDefault(); store.verifyMobileOtp(); }}
+                                                            disabled={store.formStore.mobileOtp.value.length !== 6}
+                                                            size="sm"
+                                                            className="bg-green-600 hover:bg-green-700 text-white"
+                                                        >
+                                                            Verify
+                                                        </Button>
+                                                    </div>
                                                 </div>
                                             )}
                                         </div>
@@ -341,15 +365,35 @@ function BasicInformation() {
                                                     />
                                                 </div>
                                                 {store.isSelfRegistration && store.formStore.email.value && !store.isEmailVerified && (
-                                                    <Button
-                                                        onClick={() => store.startEmailOtpTimer()}
-                                                        disabled={!!store.formStore.email.error || store.emailOtpTimer > 0}
-                                                        type="button"
-                                                        variant="outline"
-                                                        className="mt-6 shrink-0"
-                                                    >
-                                                        {store.isEmailOtpSent ? (store.emailOtpTimer > 0 ? `Resend ${store.emailOtpTimer}s` : 'Resend') : 'Send OTP'}
-                                                    </Button>
+                                                    <div className="mt-8">
+                                                        {!store.isEmailOtpSent ? (
+                                                            <Button
+                                                                onClick={() => store.startEmailOtpTimer()}
+                                                                disabled={!!store.formStore.email.error}
+                                                                type="button"
+                                                                variant="outline"
+                                                                className="shrink-0"
+                                                            >
+                                                                Send OTP
+                                                            </Button>
+                                                        ) : (
+                                                            !store.canResendEmail ? (
+                                                                <span className="text-xs font-medium text-secondary-500 whitespace-nowrap">
+                                                                    Resend in {formatCountdown(store.emailOtpTimer, { isShort: true })}
+                                                                </span>
+                                                            ) : (
+                                                                <Button
+                                                                    onClick={() => store.resendEmailOtp()}
+                                                                    type="button"
+                                                                    variant="link"
+                                                                    size="sm"
+                                                                    className="h-auto p-0 text-primary-600 hover:text-primary-700 font-medium"
+                                                                >
+                                                                    Resend Code
+                                                                </Button>
+                                                            )
+                                                        )}
+                                                    </div>
                                                 )}
                                                 {store.isSelfRegistration && store.isEmailVerified && (
                                                     <div className="mt-8">
@@ -359,22 +403,24 @@ function BasicInformation() {
                                             </div>
 
                                             {store.isSelfRegistration && store.isEmailOtpSent && !store.isEmailVerified && (
-                                                <div className="flex gap-2 animate-in fade-in slide-in-from-top-2">
-                                                    <input
-                                                        type="text"
-                                                        value={store.emailOtpInput}
-                                                        onChange={(e) => store.setEmailOtpInput(e.target.value)}
-                                                        placeholder="Enter Email OTP"
-                                                        maxLength={6}
-                                                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm h-10"
+                                                <div className="animate-in fade-in slide-in-from-top-2 flex flex-col gap-2">
+                                                    <OtpFormField
+                                                        id="input-email-otp"
+                                                        label="Email OTP"
+                                                        field={store.formStore.emailOtp}
+                                                        onComplete={() => store.verifyEmailOtp()}
+                                                        required
                                                     />
-                                                    <Button
-                                                        onClick={() => store.verifyEmailOtp()}
-                                                        disabled={!store.emailOtpInput}
-                                                        className="bg-green-600 hover:bg-green-700 text-white shrink-0"
-                                                    >
-                                                        Verify
-                                                    </Button>
+                                                    <div className="flex justify-end mt-1">
+                                                        <Button
+                                                            onClick={(e) => { e.preventDefault(); store.verifyEmailOtp(); }}
+                                                            disabled={store.formStore.emailOtp.value.length !== 6}
+                                                            size="sm"
+                                                            className="bg-green-600 hover:bg-green-700 text-white"
+                                                        >
+                                                            Verify
+                                                        </Button>
+                                                    </div>
                                                 </div>
                                             )}
                                         </div>
