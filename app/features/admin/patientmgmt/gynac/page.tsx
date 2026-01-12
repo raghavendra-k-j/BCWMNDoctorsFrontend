@@ -155,11 +155,7 @@ function VisitTable() {
         headerRenderFn: () => "BP (MMHG)",
         cellRenderFn: (a) => a.bp,
       },
-      {
-        id: "menstrual_cycles",
-        headerRenderFn: () => "Menstrual Cycles",
-        cellRenderFn: (a) => a.menstrual_cycles,
-      },
+
       {
         id: "complaints",
         headerRenderFn: () => "Complaints",
