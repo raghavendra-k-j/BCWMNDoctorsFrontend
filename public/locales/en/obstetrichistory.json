@@ -73,6 +73,10 @@
     "remarks": {
       "label": "Remarks",
       "placeholder": "Remarks"
+    },
+    "planofmangement": {
+      "label": "Plan of Management",
+      "placeholder": "Enter plan of management..."
     }
   },
   "actions": {

@@ -34,6 +34,31 @@ export const MODE_OF_DELIVERY_OPTIONS = [
 ] as const;
 
 /**
+ * Pregnancy Outcome options (per fetus)
+ */
+export const PREGNANCY_OUTCOME_OPTIONS = [
+  "Live Birth",
+  "Still birth",
+  "IUD",
+  "Neonatal Death",
+  "Miscarriage",
+  "Termination",
+  "Others"
+] as const;
+
+/**
+ * Common Pregnancy Complications
+ */
+export const PREGNANCY_COMPLICATIONS = [
+  "Preeclampsia",
+  "Gestational Diabetes",
+  "Placenta Previa",
+  "Preterm Labor",
+  "Postpartum Hemorrhage",
+  "Eclampsia"
+] as const;
+
+/**
  * Type for Conception Method
  */
 export type ConceptionMethod = typeof CONCEPTION_METHOD_OPTIONS[number];
@@ -42,3 +67,8 @@ export type ConceptionMethod = typeof CONCEPTION_METHOD_OPTIONS[number];
  * Type for Mode of Delivery
  */
 export type ModeOfDelivery = typeof MODE_OF_DELIVERY_OPTIONS[number];
+
+/**
+ * Type for Pregnancy Outcome
+ */
+export type PregnancyOutcome = typeof PREGNANCY_OUTCOME_OPTIONS[number];
