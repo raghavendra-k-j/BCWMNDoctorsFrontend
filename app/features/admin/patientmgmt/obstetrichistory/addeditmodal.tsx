@@ -92,7 +92,7 @@ export function AddObstetricHistoryModal({
           }
         }}
       >
-        <ActionDialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <ActionDialogContent className="max-w-2xl min-h-60 h-full max-h-[700px]">
           <ActionDialogHeader>
             <ActionDialogTitle>
               {isEditing ? t("modals.edit.title") : t("modals.add.title")}
