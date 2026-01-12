@@ -1,4 +1,3 @@
-// obstetric-history-columns.tsx
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Edit, Trash2 } from "lucide-react";
@@ -109,17 +108,6 @@ export function useObstetricHistoryColumns({
         }
       },
       {
-        id: "outcome",
-        headerRenderFn: () => t("table.columns.outcome"),
-        cellRenderFn: (row: ObstetricHistoryRow) =>
-          renderTruncatedCell(
-            row.pregnancyOutcome.value || "",
-            t("table.columns.outcome"),
-            Number(row.pregnancyNo.value) || 0,
-            19
-          )
-      },
-      {
         id: "gestationalAge",
         headerRenderFn: () => t("table.columns.gestational_age"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
@@ -142,26 +130,46 @@ export function useObstetricHistoryColumns({
           )
       },
       {
-        id: "babyGender",
-        headerRenderFn: () => t("table.columns.baby_gender"),
-        cellRenderFn: (row: ObstetricHistoryRow) =>
-          renderTruncatedCell(
-            row.babyGender.value || "",
-            t("table.columns.baby_gender"),
-            Number(row.pregnancyNo.value) || 0,
-            19
-          )
-      },
-      {
-        id: "babyWeight",
-        headerRenderFn: () => t("table.columns.baby_weight"),
-        cellRenderFn: (row: ObstetricHistoryRow) =>
-          renderTruncatedCell(
-            row.babyWeight.value || "",
-            t("table.columns.baby_weight"),
-            Number(row.pregnancyNo.value) || 0,
-            19
-          )
+        id: "babyDetails",
+        headerRenderFn: () => "Baby Details",
+        cellRenderFn: (row: ObstetricHistoryRow) => {
+          const outcomes = (row.pregnancyOutcome.value || "").split(",").map(s => s.trim());
+          const genders = (row.babyGender.value || "").split(",").map(s => s.trim());
+          const weights = (row.babyWeight.value || "").split(",").map(s => s.trim());
+
+          // Filter out empty entries if any (though usually indices match)
+          const count = Math.max(outcomes.length, genders.length, weights.length);
+
+          if (count === 0 || (count === 1 && !outcomes[0] && !genders[0] && !weights[0])) {
+            return "-";
+          }
+
+          return (
+            <div className="flex flex-col gap-1 py-1">
+              {Array.from({ length: count }).map((_, i) => {
+                // If all three for this index are empty, skip (unless it's the only one and we want to show it exists but empty)
+                if (!outcomes[i] && !genders[i] && !weights[i]) return null;
+
+                return (
+                  <div key={i} className="text-xs whitespace-nowrap">
+                    <span className="font-semibold text-primary/70 mr-1">{i + 1}.</span>
+                    <span className="font-medium text-on-surface">
+                      {outcomes[i] || "-"}
+                    </span>
+                    <span className="mx-1 text-tertiary">|</span>
+                    <span className="text-on-surface/80">
+                      {genders[i] || "-"}
+                    </span>
+                    <span className="mx-1 text-tertiary">|</span>
+                    <span className="text-on-surface/80">
+                      {weights[i] ? `${weights[i]}g` : "-"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        }
       },
       {
         id: "risks",
@@ -205,19 +213,6 @@ export function useObstetricHistoryColumns({
                   onEdit(idx >= 0 ? idx : -1, row);
                 }
               },
-              // {
-              //   label: t("table_action_delete"),
-              //   icon: Trash2,
-              //   onClick: () => {
-              //     const idx = store.ObstetricHistory.findIndex(
-              //       (r) =>
-              //         (r.pregnancyNo?.value ?? "") ===
-              //         (row.pregnancyNo?.value ?? "")
-              //     );
-              //     if (idx >= 0) onDelete(idx);
-              //   },
-              //   variant: "destructive"
-              // }
             ]}
           />
         )

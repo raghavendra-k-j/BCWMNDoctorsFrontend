@@ -5,6 +5,7 @@ import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
+import { SearchInput } from "@/ui/components/search-input/search-input";
 import { Gender } from "@/domain/common/models/gender";
 import {
   ActionDialog,
@@ -46,6 +47,7 @@ export function AddObstetricHistoryModal({
   const store = useObstetricHistoryStore();
   const [showCancelWarning, setShowCancelWarning] = useState(false);
   const [isRiskSummaryOpen, setIsRiskSummaryOpen] = useState(true);
+  const [complicationSearchQuery, setComplicationSearchQuery] = useState("");
   const prevOpenRef = useRef(open);
 
   useEffect(() => {
@@ -380,32 +382,51 @@ export function AddObstetricHistoryModal({
                           </div>
                         )}
 
-                        {/* Complications List with Scrollbar */}
-                        <div className="border border-strong rounded-(--input-radius) max-h-60 overflow-y-auto">
-                          <div className="divide-y divide-default">
-                            {PREGNANCY_COMPLICATIONS.map((complication, index) => {
-                              const isChecked = store.selectedRisks.includes(complication);
-                              return (
-                                <div
-                                  key={index}
-                                  className="flex items-center justify-between px-4 py-3 hover:bg-surface-container transition-colors"
-                                >
-                                  <span className="text-sm text-on-surface">{complication}</span>
-                                  <div className="flex items-center gap-2">
-                                    <label htmlFor={`complication-${index}`} className="text-xs font-medium text-primary cursor-pointer select-none">
-                                      Mark as Risk
-                                    </label>
-                                    <Checkbox
-                                      id={`complication-${index}`}
-                                      checked={isChecked}
-                                      onCheckedChange={() => store.toggleRisk(complication)}
-                                    />
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
+                        {/* Search Input for Complications */}
+                        <div>
+                          <SearchInput
+                            placeholder="Search complications to add..."
+                            value={complicationSearchQuery}
+                            onTextChanged={setComplicationSearchQuery}
+                            className="bg-surface"
+                          />
                         </div>
+
+                        {/* Complications List - Visible only when searching */}
+                        {complicationSearchQuery.trim().length > 0 && (
+                          <div className="border border-strong rounded-(--input-radius) max-h-60 overflow-y-auto animate-in slide-in-from-top-2">
+                            <div className="divide-y divide-default">
+                              {PREGNANCY_COMPLICATIONS
+                                .filter(c => c.toLowerCase().includes(complicationSearchQuery.toLowerCase()))
+                                .map((complication, index) => {
+                                  const isChecked = store.selectedRisks.includes(complication);
+                                  return (
+                                    <div
+                                      key={index}
+                                      className="flex items-center justify-between px-4 py-3 hover:bg-surface-container transition-colors"
+                                    >
+                                      <span className="text-sm text-on-surface">{complication}</span>
+                                      <div className="flex items-center gap-2">
+                                        <label htmlFor={`complication-${index}`} className="text-xs font-medium text-primary cursor-pointer select-none">
+                                          Mark as Risk
+                                        </label>
+                                        <Checkbox
+                                          id={`complication-${index}`}
+                                          checked={isChecked}
+                                          onCheckedChange={() => store.toggleRisk(complication)}
+                                        />
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              {PREGNANCY_COMPLICATIONS.filter(c => c.toLowerCase().includes(complicationSearchQuery.toLowerCase())).length === 0 && (
+                                <div className="p-4 text-center text-sm text-tertiary">
+                                  No matching complications found.
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
 
                         {/* Free Text Input */}
                         {store.modalFields.riskInputField && (
