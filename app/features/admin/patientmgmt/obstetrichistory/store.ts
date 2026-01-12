@@ -72,9 +72,11 @@ export class ObstetricHistoryStore {
   modalFields = {
     pregnancyNo: null as FieldState<string> | null,
     yearField: null as FieldState<Date | null> | null,
+    conceptionMethodField: null as FieldState<string | null> | null,
+    numberOfFetusField: null as FieldState<string> | null,
     outcomeField: null as FieldState<string> | null,
     gestationalAgeField: null as FieldState<string> | null,
-    deliveryModeField: null as FieldState<string> | null,
+    deliveryModeField: null as FieldState<string | null> | null,
     babyGenderField: null as FieldState<Gender | null> | null,
     babyWeightField: null as FieldState<string> | null,
     risksField: null as FieldState<string> | null,
@@ -187,9 +189,11 @@ export class ObstetricHistoryStore {
     if (!this.modalFields.yearField) return false;
     return (
       this.modalFields.yearField.value !== null ||
+      this.modalFields.conceptionMethodField?.value !== null ||
+      (this.modalFields.numberOfFetusField?.value ?? "") !== "" ||
       (this.modalFields.outcomeField?.value ?? "") !== "" ||
       (this.modalFields.gestationalAgeField?.value ?? "") !== "" ||
-      (this.modalFields.deliveryModeField?.value ?? "") !== "" ||
+      this.modalFields.deliveryModeField?.value !== null ||
       this.modalFields.babyGenderField?.value !== null ||
       (this.modalFields.babyWeightField?.value ?? "") !== "" ||
       (this.modalFields.risksField?.value ?? "") !== "" ||
@@ -215,6 +219,8 @@ export class ObstetricHistoryStore {
   hasAnyModalData(): boolean {
     return !!(
       this.modalFields.yearField?.value ||
+      this.modalFields.conceptionMethodField?.value ||
+      this.modalFields.numberOfFetusField?.value ||
       this.modalFields.outcomeField?.value ||
       this.modalFields.gestationalAgeField?.value ||
       this.modalFields.deliveryModeField?.value ||
@@ -368,15 +374,15 @@ export class ObstetricHistoryStore {
     this.modalFields.yearField = this.form.field<Date | null>("yearField", null, {
       validator: buildPregnancyYearValidator(false),
     });
+    this.modalFields.conceptionMethodField = this.form.field<string | null>("conceptionMethodField", null);
+    this.modalFields.numberOfFetusField = this.form.field<string>("numberOfFetusField", "");
     this.modalFields.outcomeField = this.form.field<string>("outcomeField", "", {
       validator: buildPregnancyOutcomeValidator(false),
     });
     this.modalFields.gestationalAgeField = this.form.field<string>("gestationalAgeField", "", {
       validator: buildGestationalAgeTextValidator(false),
     });
-    this.modalFields.deliveryModeField = this.form.field<string>("deliveryModeField", "", {
-      validator: buildDeliveryModeValidator(false),
-    });
+    this.modalFields.deliveryModeField = this.form.field<string | null>("deliveryModeField", null);
     this.modalFields.babyGenderField = this.form.field<Gender | null>("babyGenderField", null);
     this.modalFields.babyWeightField = this.form.field<string>("babyWeightField", "", {
       validator: buildBabyWeightValidator(false),
@@ -464,6 +470,8 @@ export class ObstetricHistoryStore {
   resetModalFields() {
     this.modalFields.pregnancyNo = null;
     this.modalFields.yearField = null;
+    this.modalFields.conceptionMethodField = null;
+    this.modalFields.numberOfFetusField = null;
     this.modalFields.outcomeField = null;
     this.modalFields.gestationalAgeField = null;
     this.modalFields.deliveryModeField = null;

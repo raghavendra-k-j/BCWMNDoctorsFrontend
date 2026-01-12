@@ -22,9 +22,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { useObstetricHistoryStore } from "./context";
-import { lengthLimitingFormatter } from "@/ui/input-formatters";
+import { lengthLimitingFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
 import { decimalNumberFormatter } from "@/ui/input-formatters/base-formatters";
 import { YearFormField } from "@/ui/components/date-field/year-picker";
+import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS } from "./config";
 
 
 interface AddObstetricHistoryModalProps {
@@ -129,6 +130,69 @@ export function AddObstetricHistoryModal({
                     </div>
                   )}
 
+                  {store.modalFields.conceptionMethodField && (
+                    <div className="col-span-4">
+                      <SelectFormField
+                        id="input-conception-method"
+                        label="Conception"
+                        placeholder="Select method..."
+                        field={store.modalFields.conceptionMethodField}
+                        options={Array.from(CONCEPTION_METHOD_OPTIONS)}
+                        optionValue={(option: string) => option}
+                        optionLabel={(option: string) => option}
+                        disabled={store.modalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
+
+                  {store.modalFields.numberOfFetusField && (
+                    <div className="col-span-4">
+                      <TextFormField
+                        id="input-number-of-fetus"
+                        label="# of Fetus"
+                        placeholder="1"
+                        field={store.modalFields.numberOfFetusField}
+                        disabled={store.modalSaveState.isLoading}
+                        inputFormatters={[
+                          digitsOnlyFormatter(),
+                          lengthLimitingFormatter(2)
+                        ]}
+                      />
+                    </div>
+                  )}
+
+
+                  {store.modalFields.gestationalAgeField && (
+                    <div className="col-span-4">
+                      <TextFormField
+                        id="input-gestational-age"
+                        label={t("fields.gestational_age.label")}
+                        placeholder={t("fields.gestational_age.placeholder")}
+                        field={store.modalFields.gestationalAgeField}
+                        disabled={store.modalSaveState.isLoading}
+                        inputFormatters={[
+                          digitsOnlyFormatter(),
+                          lengthLimitingFormatter(2)
+                        ]}
+                      />
+                    </div>
+                  )}
+
+                  {store.modalFields.deliveryModeField && (
+                    <div className="col-span-4">
+                      <SelectFormField
+                        id="input-delivery-mode"
+                        label={t("fields.delivery_mode.label")}
+                        placeholder={t("fields.delivery_mode.placeholder")}
+                        field={store.modalFields.deliveryModeField}
+                        options={Array.from(MODE_OF_DELIVERY_OPTIONS)}
+                        optionValue={(option: string) => option}
+                        optionLabel={(option: string) => option}
+                        disabled={store.modalSaveState.isLoading}
+                      />
+                    </div>
+                  )}
+
                   {store.modalFields.outcomeField && (
                     <div className="col-span-4">
                       <TextFormField
@@ -141,37 +205,8 @@ export function AddObstetricHistoryModal({
                       />
                     </div>
                   )}
-
-                  {store.modalFields.gestationalAgeField && (
-                    <div className="col-span-3">
-                      <TextFormField
-                        id="input-gestational-age"
-                        label={t("fields.gestational_age.label")}
-                        placeholder={t("fields.gestational_age.placeholder")}
-                        field={store.modalFields.gestationalAgeField}
-                        disabled={store.modalSaveState.isLoading}
-                        inputFormatters={[
-                          decimalNumberFormatter(),
-                          lengthLimitingFormatter(9)
-                        ]}
-                      />
-                    </div>
-                  )}
-
-                  {store.modalFields.deliveryModeField && (
-                    <div className="col-span-3">
-                      <TextFormField
-                        id="input-delivery-mode"
-                        label={t("fields.delivery_mode.label")}
-                        placeholder={t("fields.delivery_mode.placeholder")}
-                        field={store.modalFields.deliveryModeField}
-                        disabled={store.modalSaveState.isLoading}
-                      />
-                    </div>
-                  )}
-
                   {store.modalFields.babyGenderField && (
-                    <div className="col-span-3">
+                    <div className="col-span-4">
                       <SelectFormField
                         id="input-baby-gender"
                         label={t("fields.baby_gender.label")}
@@ -186,7 +221,7 @@ export function AddObstetricHistoryModal({
                   )}
 
                   {store.modalFields.babyWeightField && (
-                    <div className="col-span-3">
+                    <div className="col-span-4">
                       <TextFormField
                         id="input-baby-weight"
                         label={t("fields.baby_weight.label")}
