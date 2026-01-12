@@ -159,7 +159,7 @@ export function AddPrescriptionModal({
         <ActionDialogContent className='max-w-3xl max-h-[90vh] overflow-y-auto'>
           <ActionDialogHeader>
             <ActionDialogTitle>
-              {isEditing ? t("modal.edit_title", { entityName }) : t("modal.add_title", { entityName })}
+              {isEditing ? t("modal.edit.title", { entityName }) : t("modal.add.title", { entityName })}
             </ActionDialogTitle>
             <div className='h-9 w-9 flex items-center justify-end'>
               <RecordButton
@@ -178,8 +178,8 @@ export function AddPrescriptionModal({
                     <div className='col-span-12'>
                       <TextFormField
                         id='input-medicine-name'
-                        label={t("modal.fields.medicine_name")}
-                        placeholder={t("modal.placeholders.medicine_name")}
+                        label={t("modal.fields.medicine.name")}
+                        placeholder={t("modal.placeholders.medicine.name")}
                         field={store.prescriptionModalFields.medicineName}
                         disabled={store.prescriptionModalSaveState.isLoading}
                       />
@@ -211,7 +211,7 @@ export function AddPrescriptionModal({
                         options={MedicineTiming.getValues()}
                         optionValue={(value: string) => value}
                         optionLabel={(value: string) =>
-                          t(`labels.${value}`)
+                          t(`labels.${value.replace('_', '.')}`)
                         }
                         disabled={store.prescriptionModalSaveState.isLoading}
                       />

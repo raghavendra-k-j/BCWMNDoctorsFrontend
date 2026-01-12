@@ -23,11 +23,14 @@ import {
   SquareTabTrigger,
   SquareTabContent
 } from "@/ui/components/tabs";
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace } from "@/i18n/namespaces";
 
 // ================= REUSABLE COMPONENTS =================
 
 function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
   const store = useVisitListStore();
+  const { t } = useTranslation(gynecologyNamespace);
   const [open, setOpen] = useState(false);
   const [selectedVisitType, setSelectedVisitType] = useState<string>("");
   const [selectedSeenBy, setSelectedSeenBy] = useState<string>("");
@@ -69,9 +72,9 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
               const hasSeenBy = store.filterSeenBy;
               const hasDates = store.filterDateFrom || store.filterDateTo;
               const parts = [];
-              if (hasVisitType) parts.push("consultation mode");
-              if (hasSeenBy) parts.push("seen by");
-              if (hasDates) parts.push("date");
+              if (hasVisitType) parts.push(t("filter.consultation.mode").toLowerCase());
+              if (hasSeenBy) parts.push(t("filter.seen.by").toLowerCase());
+              if (hasDates) parts.push(t("filter.date.range").toLowerCase());
               return <span>{parts.length ? parts.join(" · ") : "Filters"}</span>;
             }}
           </Observer>
@@ -81,7 +84,7 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
       <PopoverContent className="w-80 p-4 space-y-5">
 
         <div>
-          <h3 className="text-sm font-semibold text-gray-800 mb-3">Date Range</h3>
+          <h3 className="text-sm font-semibold text-gray-800 mb-3">{t("filter.date.range")}</h3>
 
           {/* Only change here — now stacks on mobile */}
           {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -110,7 +113,7 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
         </div>
 
         <div>
-          <h4 className="font-medium text-sm mb-2">Consultation Mode</h4>
+          <h4 className="font-medium text-sm mb-2">{t("filter.consultation.mode")}</h4>
           <div className="space-y-2">
             {FilterConsultationMode.values.map((mode) => (
               <label key={mode.value} className="flex items-center space-x-2">
@@ -125,7 +128,7 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
         </div>
 
         <div>
-          <h4 className="font-medium text-sm mb-2">Seen By</h4>
+          <h4 className="font-medium text-sm mb-2">{t("filter.seen.by")}</h4>
           <div className="space-y-2">
             {FilterSeenBy.values.map((item) => (
               <label key={item.value} className="flex items-center space-x-2">
@@ -141,10 +144,10 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
 
         <div className="flex justify-between pt-3 border-t mt-3">
           <Button variant="ghost" size="sm" onClick={clearAll}>
-            Clear All
+            {t("filter.clear.all")}
           </Button>
           <Button size="sm" onClick={applyFilter}>
-            Apply
+            {t("filter.apply")}
           </Button>
         </div>
       </PopoverContent>
@@ -170,9 +173,7 @@ interface AddEditHeaderProps {
   diagnosisContent?: ReactNode;
   managementContent?: ReactNode;
 }
-// ... imports
-import { useTranslation } from "react-i18next";
-import { gynecologyNamespace } from "@/i18n/namespaces";
+
 
 // ... inside AddEditHeader ...
 export function AddEditHeader({
@@ -209,7 +210,7 @@ export function AddEditHeader({
           <AdminPageCrumbSeparator />
           {/* Static Title: Add or Edit */}
           <AdminPageCrumb
-            title={mode === "add" ? t("header.add_visit") : t("actions.update")}
+            title={mode === "add" ? t("header.add.visit") : t("actions.update")}
             variant="active"
             icon={Calendar}
           />
@@ -240,7 +241,7 @@ export function AddEditHeader({
             </SquareTabTrigger>
             <SquareTabTrigger value="medical-history">
               <Activity className="w-4 h-4 text-rose-500" />
-              {t("tabs.medical_history")}
+              {t("tabs.medical.history")}
             </SquareTabTrigger>
             <SquareTabTrigger value="examination">
               <Stethoscope className="w-4 h-4 text-teal-500" />
@@ -297,17 +298,18 @@ export function AddEditHeader({
 
 export function Header() {
   const store = useVisitListStore();
+  const { t } = useTranslation(gynecologyNamespace);
   const navigate = useNavigate();
   const { patientId } = useParams();
 
   return (
     <AdminHeaderContainer>
-      <AdminPageTitle title="Gynecology Records" icon={Calendar} />
+      <AdminPageTitle title={t("header.title")} icon={Calendar} />
 
       <div className="hidden sm:flex items-center gap-3">
         <SearchInput
           className="flex-1 min-w-80"
-          placeholder="Search by Doctor or Visit date"
+          placeholder={t("header.search.placeholder")}
           onTextChanged={(text: string) => store.changeSearchQuery(text)}
         />
 
@@ -329,7 +331,7 @@ export function Header() {
             store.isWomanActive ? (
               <CreateButton
                 onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
-                text="Add Visit"
+                text={t("header.add.visit")}
                 disabled={store.selectedItems.size > 0}
               />
             ) : null
@@ -340,7 +342,7 @@ export function Header() {
       <div className="flex sm:hidden flex-col gap-3 w-full mt-3">
         <SearchInput
           className="w-full"
-          placeholder="Search by Doctor or Visit date"
+          placeholder={t("header.search.placeholder")}
           onTextChanged={(text: string) => store.changeSearchQuery(text)}
         />
 

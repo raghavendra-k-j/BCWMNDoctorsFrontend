@@ -27,14 +27,14 @@ export function InvestigationsView() {
         <FormCard>
             <FormCardSection>
                 <FormSectionHeader>
-                    <FormSectionTitle>{t("management.investigations_title")}</FormSectionTitle>
+                    <FormSectionTitle>{t("management.investigations.title")}</FormSectionTitle>
                 </FormSectionHeader>
                 <FormSectionContent className="p-4">
                     <div className="grid grid-cols-12 gap-6">
                         <TextareaFormField
                             id="input-lab-test"
                             className="col-span-12 md:col-span-4"
-                            label={t("management.lab_test")}
+                            label={t("management.lab.test")}
                             field={store.labTest}
                             placeholder="Enter lab tests ordered"
                         />
@@ -68,13 +68,13 @@ export function FollowUpView() {
         <FormCard>
             <FormCardSection>
                 <FormSectionHeader>
-                    <FormSectionTitle>{t("management.follow_up_title")}</FormSectionTitle>
+                    <FormSectionTitle>{t("management.followup.title")}</FormSectionTitle>
                 </FormSectionHeader>
                 <FormSectionContent className="p-6">
                     <div className="space-y-6">
                         {/* Row 1: Follow-up Option Buttons */}
                         <div>
-                            <div className="text-sm font-semibold  mb-4">{t("management.follow_up_option")}</div>
+                            <div className="text-sm font-semibold  mb-4">{t("management.followup.option")}</div>
                             <Observer>
                                 {() => (
                                     <div className="flex gap-3 flex-wrap">
@@ -109,13 +109,13 @@ export function FollowUpView() {
                                             <TextFormField
                                                 id="input-number-of-days"
                                                 className="col-span-12 md:col-span-6"
-                                                label={t("management.number_of_days")}
+                                                label={t("management.followup.days.number")}
                                                 type="number"
                                                 field={store.numberOfDays}
                                                 placeholder={`Enter ${store.followUpOption.value === "days" ? "days" : "weeks"}`}
                                             />
                                             <Field className="col-span-12 md:col-span-6 gap-1">
-                                                <FieldLabel htmlFor="follow-up-date-display">{t("management.follow_up_date")}</FieldLabel>
+                                                <FieldLabel htmlFor="follow-up-date-display">{t("management.followup.date")}</FieldLabel>
                                                 <Observer>
                                                     {() => {
                                                         const followUpDate = store.followUpDate.value;
@@ -138,7 +138,7 @@ export function FollowUpView() {
                                             <DateFormField
                                                 id="input-follow-up-date"
                                                 className="col-span-12 md:col-span-6"
-                                                label={t("management.follow_up_date")}
+                                                label={t("management.followup.date")}
                                                 field={store.followUpDate}
                                                 placeholder="Select date"
                                             />

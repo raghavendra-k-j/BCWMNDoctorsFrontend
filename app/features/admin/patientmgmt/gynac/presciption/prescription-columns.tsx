@@ -30,7 +30,7 @@ export function usePrescriptionColumns({
         () => [
             {
                 id: "medicineName",
-                headerRenderFn: () => t("columns.medicine_name"),
+                headerRenderFn: () => t("columns.medicine.name"),
                 cellRenderFn: (row: PrescriptionRow) =>
                     truncateText(row.medicineName.value || "", 25) || "-"
             },
@@ -47,10 +47,10 @@ export function usePrescriptionColumns({
                     const value = row.medIntakeTiming.value || "";
                     // Convert value to readable label
                     const labels: Record<string, string> = {
-                        before_meal: t("labels.before_meal"),
-                        after_meal: t("labels.after_meal"),
-                        with_meal: t("labels.with_meal"),
-                        empty_stomach: t("labels.empty_stomach"),
+                        before_meal: t("labels.before.meal"),
+                        after_meal: t("labels.after.meal"),
+                        with_meal: t("labels.with.meal"),
+                        empty_stomach: t("labels.empty.stomach"),
                         anytime: t("labels.anytime")
                     };
                     return labels[value] || truncateText(value, 15) || "-";

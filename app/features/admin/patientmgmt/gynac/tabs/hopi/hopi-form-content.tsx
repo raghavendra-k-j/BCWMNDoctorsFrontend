@@ -46,14 +46,13 @@ export function HOPiFormContent() {
             {/* Visit Details Section */}
             <FormCardSection>
                 <FormSectionHeader>
-                    <FormSectionTitle>{t("visit_details.title")}</FormSectionTitle>
+                    <FormSectionTitle>{t("visit.details.title")}</FormSectionTitle>
                 </FormSectionHeader>
                 <FormSectionContent className="p-6">
                     <div className="flex flex-wrap gap-x-6 gap-y-4 items-start">
-
                         <TextFormField
                             id="input-visit-number"
-                            label={t("visit_details.visit_no")}
+                            label={t("visit.details.number")}
                             required
                             className="flex-1 min-w-[200px] gap-1"
                             field={store.visitNumber}
@@ -61,7 +60,7 @@ export function HOPiFormContent() {
                         />
                         <DateFormField
                             id="input-visit-date"
-                            label={t("visit_details.visit_date")}
+                            label={t("visit.details.date")}
                             required
                             className="flex-1 min-w-[200px] gap-1"
                             field={store.visitDate}
@@ -70,7 +69,7 @@ export function HOPiFormContent() {
 
                         <TextFormField
                             id="input-visit-time"
-                            label={t("visit_details.visit_time")}
+                            label={t("visit.details.time")}
                             type="time"
                             required
                             className="flex-1 min-w-[200px] gap-1"
@@ -81,7 +80,7 @@ export function HOPiFormContent() {
 
                         <SelectFormField
                             id="input-consultation-mode"
-                            label={t("visit_details.consultation_mode")}
+                            label={t("visit.details.consultation.mode")}
                             required
                             className="flex-1 min-w-[200px]"
                             field={store.consultationMode}
@@ -95,7 +94,7 @@ export function HOPiFormContent() {
                             placeholder="Enter provider name"
                             className="flex-1 min-w-[200px]"
                             required
-                            label={t("visit_details.seen_by")}
+                            label={t("visit.details.seen.by")}
                             field={store.seenBy}
                         />
                     </div>
@@ -111,7 +110,7 @@ export function HOPiFormContent() {
                         <TextareaFormField
                             id="input-complaints"
                             className="col-span-12"
-                            label={t("present_complaint.complaint")}
+                            label={t("present.complaint.label")}
                             field={store.complaints}
                             placeholder="Enter complaints..."
                         />
@@ -121,7 +120,7 @@ export function HOPiFormContent() {
             {/* Cervical Cancer Screening Section */}
             <FormCardSection>
                 <FormSectionHeader>
-                    <FormSectionTitle>{t("cervical_screening.title")}</FormSectionTitle>
+                    <FormSectionTitle>{t("cervical.screening.title")}</FormSectionTitle>
                 </FormSectionHeader>
                 <FormSectionContent className="p-6">
                     <Observer>{() => {
@@ -133,7 +132,7 @@ export function HOPiFormContent() {
                                 <SelectFormField
                                     id="input-cervical-screening-done"
                                     className="col-span-12 md:col-span-6 xl:col-span-3"
-                                    label={t("cervical_screening.screening_done")}
+                                    label={t("cervical.screening.done")}
                                     field={store.cervicalScreeningDone}
                                     options={YesNo.getValues()}
                                     optionValue={(value: string) => value}
@@ -145,7 +144,7 @@ export function HOPiFormContent() {
                                     <SelectFormField
                                         id="input-cervical-screening-type"
                                         className="col-span-12 md:col-span-6 xl:col-span-3"
-                                        label={t("cervical_screening.type")}
+                                        label={t("cervical.screening.type")}
                                         required
                                         field={store.cervicalScreeningType}
                                         options={CervicalScreeningType.getValues()}
@@ -160,14 +159,14 @@ export function HOPiFormContent() {
                                         <DateFormField
                                             id="input-cervical-screening-date"
                                             className="col-span-12 md:col-span-6 xl:col-span-3"
-                                            label={t("cervical_screening.last_test_date")}
+                                            label={t("cervical.screening.date.last")}
                                             required
                                             field={store.cervicalScreeningLastDate}
                                         />
                                         <SelectFormField
                                             id="input-cervical-screening-result"
                                             className="col-span-12 md:col-span-6 xl:col-span-3"
-                                            label={t("cervical_screening.result")}
+                                            label={t("cervical.screening.result")}
                                             required
                                             field={store.cervicalScreeningResult}
                                             options={CervicalScreeningResult.getValues()}
@@ -186,14 +185,14 @@ export function HOPiFormContent() {
 
             <FormCardSection>
                 <FormSectionHeader>
-                    <FormSectionTitle>{t("menstrual_details.title")}</FormSectionTitle>
+                    <FormSectionTitle>{t("menstrual.details.title")}</FormSectionTitle>
                 </FormSectionHeader>
                 <FormSectionContent className="p-6">
                     <div className="grid grid-cols-12 gap-6">
                         <SelectFormField
                             id="input-menstrual-status"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("menstrual_details.menstrual_status")}
+                            label={t("menstrual.details.status")}
                             field={store.menstrualStatus}
                             options={MenstrualStatus.getValues()}
                             optionValue={(value: string) => value}
@@ -216,7 +215,7 @@ export function HOPiFormContent() {
                                 <>
                                     {showLmp && (
                                         <LMPFormField
-                                            label={t("menstrual_details.lmp")}
+                                            label={t("menstrual.details.lmp")}
                                             required
                                             field={store.lmp}
                                         />
@@ -225,7 +224,7 @@ export function HOPiFormContent() {
                                         <TextFormField
                                             id="input-menopause-year"
                                             className="col-span-12 md:col-span-6 xl:col-span-4"
-                                            label={t("menstrual_details.menopause_year")}
+                                            label={t("menstrual.details.menopause.year")}
                                             required
                                             field={store.menopauseAttainedYear}
                                             placeholder="e.g. 2020"
@@ -236,7 +235,7 @@ export function HOPiFormContent() {
                                         id="input-para"
                                         inputFormatters={[alphanumericFormatter()]}
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
-                                        label={t("menstrual_details.para")}
+                                        label={t("menstrual.details.para")}
                                         required
                                         field={store.para}
                                         placeholder="e.g. 2"
@@ -245,7 +244,7 @@ export function HOPiFormContent() {
                                     <SelectFormField
                                         id="input-contraception"
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
-                                        label={t("menstrual_details.contraception")}
+                                        label={t("menstrual.details.contraception")}
                                         required
                                         field={store.contraception}
                                         options={Contraception.getValues()}
@@ -272,7 +271,7 @@ export function HOPiFormContent() {
                                     <SelectFormField
                                         id="input-menstrual-pattern"
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
-                                        label={t("menstrual_details.menstrual_pattern")}
+                                        label={t("menstrual.details.pattern")}
                                         required
                                         field={store.menstrualPattern}
                                         options={MenstrualPattern.getValues()}
@@ -283,7 +282,7 @@ export function HOPiFormContent() {
                                     <TextFormField
                                         id="input-menarche-age"
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
-                                        label={t("menstrual_details.menarche_age")}
+                                        label={t("menstrual.details.menarche.age")}
                                         required
                                         field={store.menarcheAge}
                                         placeholder="e.g. 13"
@@ -292,7 +291,7 @@ export function HOPiFormContent() {
                                     <SelectFormField
                                         id="input-flow"
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
-                                        label={t("menstrual_details.flow")}
+                                        label={t("menstrual.details.flow")}
                                         required
                                         field={store.flow}
                                         options={MenstrualFlow.getValues()}
@@ -303,7 +302,7 @@ export function HOPiFormContent() {
                                     <TextFormField
                                         id="input-cycle-length"
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
-                                        label={t("menstrual_details.cycle_length")}
+                                        label={t("menstrual.details.cycle.length")}
                                         required
                                         inputFormatters={[digitsOnlyFormatter()]}
                                         field={store.cycleLength}
@@ -312,7 +311,7 @@ export function HOPiFormContent() {
                                     <TextFormField
                                         id="input-bleeding-duration"
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
-                                        label={t("menstrual_details.bleeding_duration")}
+                                        label={t("menstrual.details.bleeding.duration")}
                                         required
                                         inputFormatters={[digitsOnlyFormatter()]}
                                         field={store.bleedingDuration}
@@ -321,7 +320,7 @@ export function HOPiFormContent() {
                                     <SelectFormField
                                         id="input-pain-with-periods"
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
-                                        label={t("menstrual_details.pain_with_periods")}
+                                        label={t("menstrual.details.pain.present")}
                                         required
                                         field={store.painWithPeriods}
                                         options={YesNo.getValues()}
@@ -339,7 +338,7 @@ export function HOPiFormContent() {
                                                 <MultiSelectFormField
                                                     id="input-duration-of-pain"
                                                     className="col-span-12 md:col-span-6 xl:col-span-4"
-                                                    label={t("menstrual_details.duration_of_pain")}
+                                                    label={t("menstrual.details.pain.duration")}
                                                     field={store.durationOfPain}
                                                     options={PainDuration.getValues()}
                                                     placeholder="Select day..."
@@ -370,8 +369,11 @@ export function HOPiFormContent() {
                         <FormSectionContent className="p-4">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:divide-x divide-gray-200">
                                 {/* Inter-menstrual Spotting/Bleeding */}
+                                {
+                                    /* Inter-menstrual Spotting/Bleeding */
+                                }
                                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                                    <div className="text-sm font-medium">{t("menstrual_details.inter_menstrual_bleeding")}</div>
+                                    <div className="text-sm font-medium">{t("menstrual.details.inter.menstrual.bleeding")}</div>
                                     <Observer>
                                         {() => (
                                             <RadioGroup
@@ -390,7 +392,7 @@ export function HOPiFormContent() {
 
                                 {/* Post Coital Bleeding */}
                                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 md:pl-4">
-                                    <div className="text-sm font-medium">{t("menstrual_details.post_coital_bleeding")}</div>
+                                    <div className="text-sm font-medium">{t("menstrual.details.post.coital.bleeding")}</div>
                                     <Observer>
                                         {() => (
                                             <RadioGroup
@@ -417,14 +419,14 @@ export function HOPiFormContent() {
             {/* Micturition, Bowels & Weight Changes*/}
             <FormCardSection>
                 <FormSectionHeader>
-                    <FormSectionTitle>{t("other_details.title")}</FormSectionTitle>
+                    <FormSectionTitle>{t("other.details.title")}</FormSectionTitle>
                 </FormSectionHeader>
                 <FormSectionContent className="p-6">
                     <div className="grid grid-cols-12 gap-6">
                         <SelectFormField
                             id="input-micturition"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("other_details.micturition")}
+                            label={t("other.details.micturition.label")}
                             field={store.micturition}
                             options={MicturitionStatus.getValues()}
                             optionValue={(value: string) => value}
@@ -434,7 +436,7 @@ export function HOPiFormContent() {
                         <SelectFormField
                             id="input-bowels"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("other_details.bowels")}
+                            label={t("other.details.bowels.label")}
                             field={store.bowels}
                             options={BowelsStatus.getValues()}
                             optionValue={(value: string) => value}
@@ -443,7 +445,7 @@ export function HOPiFormContent() {
                         />
                         <SelectFormField
                             id="input-recent-weight-change"
-                            label={t("other_details.recent_weight_change")}
+                            label={t("other.details.weight.change.recent")}
                             field={store.recentWeightChange}
                             className="col-span-12 md:col-span-6 xl:col-span-4"
                             options={RecentWeightChange.getValues()}
@@ -454,7 +456,7 @@ export function HOPiFormContent() {
                         <TextareaFormField
                             id="input-micturition-comments"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("other_details.micturition_comments")}
+                            label={t("other.details.micturition.comments")}
                             field={store.micturitionComments}
                             placeholder="Additional comments..."
                             rows={3}
@@ -463,7 +465,7 @@ export function HOPiFormContent() {
                         <TextareaFormField
                             id="input-bowels-comments"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("other_details.bowels_comments")}
+                            label={t("other.details.bowels.comments")}
                             field={store.bowelsComments}
                             placeholder="Additional comments..."
                             rows={3}
@@ -472,7 +474,7 @@ export function HOPiFormContent() {
                         <TextareaFormField
                             id="v-wcc"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("other_details.weight_change_comments")}
+                            label={t("other.details.weight.change.comments")}
                             field={store.recentWeightChangeComments as any}
                             placeholder="Enter details..."
                             rows={3}

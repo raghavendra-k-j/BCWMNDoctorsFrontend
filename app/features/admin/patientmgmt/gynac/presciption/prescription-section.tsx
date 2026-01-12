@@ -40,8 +40,8 @@ export function PrescriptionSection({
     const { t } = useTranslation(prescriptionNamespace);
 
     const displayTitle = title || t("section.title");
-    const displayAddButtonText = addButtonText || t("section.add_button");
-    const displayEmptyMessage = emptyMessage || t("section.empty_message");
+    const displayAddButtonText = addButtonText || t("section.add.button");
+    const displayEmptyMessage = emptyMessage || t("section.empty.message");
 
     const [showAddModal, setShowAddModal] = useState(false);
     const [isEditing, setIsEditing] = useState(false);

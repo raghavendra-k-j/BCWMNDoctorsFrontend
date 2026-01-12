@@ -6,7 +6,7 @@
         "dose": "Dose",
         "timing": "Timing",
         "frequency": "Frequency",
-        "duration": "Duration",
+        "duration": "Duration (Days)",
         "instructions": "Instructions",
         "actions": "Actions",
         "edit": "Edit"
@@ -24,52 +24,35 @@
             },
             "dose": "Dose",
             "timing": "Medicine Timing",
-            "frequency": "Frequency",
+            "frequency": "Frequency ",
             "duration": "Duration",
             "unit": "Unit",
-            "instructions": "Instructions"
+            "instructions": " Instructions"
         },
         "placeholders": {
             "medicine": {
-                "name": "Enter medicine name"
+                "name": "e.g. Paracetamol"
             },
-            "dose": "500mg",
+            "dose": "e.g. 500mg or 2 tbsp",
             "timing": "Select timing",
-            "frequency": "0-1-1-0",
-            "duration": "30",
-            "unit": "Unit",
-            "instructions": "Enter special instructions"
+            "frequency": "e.g. 1-0-1-0",
+            "duration": "e.g. 5",
+            "unit": "Select unit",
+            "instructions": "e.g. Take with warm water..."
         },
         "actions": {
+            "cancel": "Cancel",
             "save": "Save Changes",
             "add": "Add {{entityName}}",
             "saving": "Saving...",
-            "adding": "Adding...",
-            "cancel": "Cancel"
+            "adding": "Adding..."
         },
         "unsaved": {
             "title": "Unsaved Changes",
-            "description": "You have unsaved changes. Are you sure you want to discard them?",
+            "description": "You have unsaved changes in the modal. Are you sure you want to discard them?",
             "confirm": "Discard Changes",
-            "cancel": "Stay"
+            "cancel": "Keep Editing"
         }
-    },
-    "labels": {
-        "meal": {
-            "before": "Before Meal",
-            "after": "After Meal",
-            "with": "With Meal"
-        },
-        "stomach": {
-            "empty": "Empty Stomach"
-        },
-        "anytime": "Anytime"
-    },
-    "units": {
-        "days": "days",
-        "weeks": "weeks",
-        "months": "months",
-        "years": "years"
     },
     "section": {
         "title": "Prescriptions",
@@ -77,7 +60,28 @@
             "button": "Add Prescription"
         },
         "empty": {
-            "message": "No prescriptions added yet"
+            "message": "No prescriptions added yet."
         }
+    },
+    "labels": {
+        "before": {
+            "meal": "Before Meal"
+        },
+        "after": {
+            "meal": "After Meal"
+        },
+        "with": {
+            "meal": "With Meal"
+        },
+        "empty": {
+            "stomach": "Empty Stomach"
+        },
+        "anytime": "Anytime"
+    },
+    "units": {
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months",
+        "years": "Years"
     }
 }
