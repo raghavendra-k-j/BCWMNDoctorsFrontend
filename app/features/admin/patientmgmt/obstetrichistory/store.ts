@@ -65,6 +65,7 @@ export class ObstetricHistoryStore {
   totalAbortions!: FieldState<string>;
   totalLivingChildren!: FieldState<string>;
   totalMiscarriages!: FieldState<string>;
+  totalEctopic!: FieldState<string>;
   ObstetricHistory: ObstetricHistoryRow[] = [];
 
   // Modal fields
@@ -104,6 +105,7 @@ export class ObstetricHistoryStore {
     totalMiscarriages: string;
     totalAbortions: string;
     totalLivingChildren: string;
+    totalEctopic: string;
   } | null = null;
   private initialExistingValues: any[] | null = null;
   hasSummaryData = false;
@@ -145,6 +147,9 @@ export class ObstetricHistoryStore {
     this.totalMiscarriages = this.form.field<string>("totalMiscarriages", "", {
       validator: buildMiscarriagesValidator(false),
     });
+    this.totalEctopic = this.form.field<string>("totalEctopic", "", {
+      validator: buildMiscarriagesValidator(false), // Reuse miscarriages validator for now
+    });
   }
 
   private formatPregnancyYear(date: Date | null): string | null {
@@ -168,7 +173,8 @@ export class ObstetricHistoryStore {
       this.totalPretermBirths.value !== this.initialPregnancySummary.totalPretermBirths ||
       this.totalMiscarriages.value !== this.initialPregnancySummary.totalMiscarriages ||
       this.totalAbortions.value !== this.initialPregnancySummary.totalAbortions ||
-      this.totalLivingChildren.value !== this.initialPregnancySummary.totalLivingChildren;
+      this.totalLivingChildren.value !== this.initialPregnancySummary.totalLivingChildren ||
+      this.totalEctopic.value !== this.initialPregnancySummary.totalEctopic;
 
     const existingChanged =
       JSON.stringify(this.getExistingObstetricValues()) !==
@@ -200,7 +206,8 @@ export class ObstetricHistoryStore {
       this.totalPretermBirths.value ||
       this.totalAbortions.value ||
       this.totalLivingChildren.value ||
-      this.totalMiscarriages.value
+      this.totalMiscarriages.value ||
+      this.totalEctopic.value
     );
   }
 
@@ -242,6 +249,7 @@ export class ObstetricHistoryStore {
       this.totalAbortions,
       this.totalLivingChildren,
       this.totalMiscarriages,
+      this.totalEctopic,
     ];
     for (const field of fields) {
       field.validate();
@@ -612,6 +620,7 @@ export class ObstetricHistoryStore {
       totalMiscarriages: this.totalMiscarriages.value,
       totalAbortions: this.totalAbortions.value,
       totalLivingChildren: this.totalLivingChildren.value,
+      totalEctopic: this.totalEctopic.value,
     };
     this.initialExistingValues = JSON.parse(JSON.stringify(this.getExistingObstetricValues()));
   }
@@ -624,11 +633,12 @@ export class ObstetricHistoryStore {
     this.totalAbortions.value = summary.totalAbortions != null ? String(summary.totalAbortions) : "";
     this.totalLivingChildren.value = summary.totalLivingChildren != null ? String(summary.totalLivingChildren) : "";
     this.totalMiscarriages.value = summary.totalMiscarriages != null ? String(summary.totalMiscarriages) : "";
+    this.totalEctopic.value = summary.totalEctopic != null ? String(summary.totalEctopic) : "";
 
     this.hasSummaryData = !!(
       summary.gravida || summary.para || summary.totalTermBirths || 
       summary.totalPretermBirths || summary.totalAbortions || 
-      summary.totalLivingChildren || summary.totalMiscarriages
+      summary.totalLivingChildren || summary.totalMiscarriages || summary.totalEctopic
     );
     
     // Set initial edit state based on whether summary has data
@@ -660,6 +670,7 @@ export class ObstetricHistoryStore {
             totalAbortions: null,
             totalLivingChildren: null,
             totalMiscarriages: null,
+            totalEctopic: null,
           });
         });
       }
@@ -735,6 +746,7 @@ export class ObstetricHistoryStore {
         totalAbortions: this.totalAbortions.value ? Number(this.totalAbortions.value) : null,
         totalLivingChildren: this.totalLivingChildren.value ? Number(this.totalLivingChildren.value) : null,
         totalMiscarriages: this.totalMiscarriages.value ? Number(this.totalMiscarriages.value) : null,
+        totalEctopic: this.totalEctopic.value ? Number(this.totalEctopic.value) : null,
       };
 
       let summaryResult;
@@ -794,6 +806,7 @@ export class ObstetricHistoryStore {
         this.totalAbortions.value = this.initialPregnancySummary.totalAbortions;
         this.totalLivingChildren.value = this.initialPregnancySummary.totalLivingChildren;
         this.totalMiscarriages.value = this.initialPregnancySummary.totalMiscarriages;
+        this.totalEctopic.value = this.initialPregnancySummary.totalEctopic;
       } else {
         this.gravida.value = "";
         this.para.value = "";
@@ -802,6 +815,7 @@ export class ObstetricHistoryStore {
         this.totalAbortions.value = "";
         this.totalLivingChildren.value = "";
         this.totalMiscarriages.value = "";
+        this.totalEctopic.value = "";
       }
 
       if (this.initialExistingValues) {

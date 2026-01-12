@@ -161,24 +161,9 @@ export function ObstetricSummarySection() {
                 />
 
                 <TextFormField
-                  label={t("fields.full_term.label")}
-                  field={store.totalTermBirths}
-                  placeholder={t("fields.full_term.placeholder")}
-                  className="col-span-1"
-                  inputFormatters={[
-                    digitsOnlyFormatter(),
-                    lengthLimitingFormatter(3)
-                  ]}
-                  disabled={
-                    (store.hasSummaryData && !store.isEditingSummary) ||
-                    store.submitState.isLoading
-                  }
-                />
-
-                <TextFormField
-                  label={t("fields.preterm_birth.label")}
-                  field={store.totalPretermBirths}
-                  placeholder={t("fields.preterm_birth.placeholder")}
+                  label="Ectopic"
+                  field={store.totalEctopic}
+                  placeholder="0"
                   className="col-span-1"
                   inputFormatters={[
                     digitsOnlyFormatter(),

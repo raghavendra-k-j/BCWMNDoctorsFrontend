@@ -57,6 +57,7 @@ export async function createObstetricSummary(
             totalAbortions: req.totalAbortions ?? null,
             totalLivingChildren: req.totalLivingChildren ?? null,
             totalMiscarriages: req.totalMiscarriages ?? null,
+            totalEctopic: req.totalEctopic ?? null,
         };
         logger.info("Creating obstetric summary:", payload);
         const response = await api.client.post(
@@ -91,6 +92,7 @@ export async function updateObstetricSummary(
             totalAbortions: req.totalAbortions ?? null,
             totalLivingChildren: req.totalLivingChildren ?? null,
             totalMiscarriages: req.totalMiscarriages ?? null,
+            totalEctopic: req.totalEctopic ?? null,
         };
         logger.info("💾 Updating obstetric summary:", payload);
         const response = await api.client.post(

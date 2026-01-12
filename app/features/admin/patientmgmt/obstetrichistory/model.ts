@@ -13,6 +13,7 @@ export type ObstetricSummaryResponseProps = {
   totalAbortions: number | null;
   totalLivingChildren: number | null;
   totalMiscarriages: number | null;
+  totalEctopic?: number | null;
 };
 
 export class ObstetricSummaryResponse {
@@ -26,6 +27,7 @@ export class ObstetricSummaryResponse {
   public readonly totalAbortions: number | null;
   public readonly totalLivingChildren: number | null;
   public readonly totalMiscarriages: number | null;
+  public readonly totalEctopic?: number | null;
 
   constructor(props: ObstetricSummaryResponseProps) {
     this.obsSummaryId = props.obsSummaryId;
@@ -38,6 +40,7 @@ export class ObstetricSummaryResponse {
     this.totalAbortions = props.totalAbortions;
     this.totalLivingChildren = props.totalLivingChildren;
     this.totalMiscarriages = props.totalMiscarriages;
+    this.totalEctopic = props.totalEctopic;
   }
 
   static fromJson(json: JsonObject): ObstetricSummaryResponse {
@@ -51,7 +54,8 @@ export class ObstetricSummaryResponse {
       totalPretermBirths: json.totalPretermBirths as number | null,
       totalAbortions: json.totalAbortions as number | null,
       totalLivingChildren: json.totalLivingChildren as number | null,
-      totalMiscarriages: json.totalMiscarriages as number | null
+      totalMiscarriages: json.totalMiscarriages as number | null,
+      totalEctopic: json.totalEctopic as number | null | undefined
     });
   }
 }
@@ -67,7 +71,8 @@ export const ObstetricSummaryCreateReqSchema = z.object({
   totalPretermBirths: z.number().nullable().optional(),
   totalAbortions: z.number().nullable().optional(),
   totalLivingChildren: z.number().nullable().optional(),
-  totalMiscarriages: z.number().nullable().optional()
+  totalMiscarriages: z.number().nullable().optional(),
+  totalEctopic: z.number().nullable().optional()
 });
 
 export type ObstetricSummaryCreateReq = z.infer <
