@@ -20,6 +20,7 @@ export type PregnancyDetailsDto = {
     scanEDD?: string | null;
     endDate?: string | null;
     outCome?: string | null;
+    modeOfConception?: string | null;
 };
 
 // ============================================================================
@@ -71,6 +72,7 @@ export async function createPregnancy(
             scanEDD: payload.scanEDD?.trim() || null,
             endDate: payload.endDate?.trim() || null,
             outCome: payload.outCome?.trim() || null,
+            modeOfConception: payload.modeOfConception?.trim() || null,
         };
         
         logger.info("💾 Creating pregnancy for patient:", payload.patientId);
@@ -104,6 +106,7 @@ export async function updatePregnancy(
             scanEDD: payload.scanEDD?.trim() || null,
             endDate: payload.endDate?.trim() || null,
             outCome: payload.outCome?.trim() || null,
+            modeOfConception: payload.modeOfConception?.trim() || null,
         };
 
         const endpoint = updatePregnancyEndpoint(patientId, patientPregId);

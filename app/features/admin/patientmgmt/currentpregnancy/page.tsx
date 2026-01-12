@@ -13,6 +13,7 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { Button } from "@/ui/components/button";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
+import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
@@ -22,6 +23,7 @@ import { pregnancyNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
 import { CurrentPregnancyContext, useCurrentPregnancyStore } from "./context";
 import { CurrentPregnancyStore } from "./store";
+import { MODE_OF_CONCEPTION_OPTIONS } from "./config";
 
 
 // ============================================================================
@@ -63,7 +65,7 @@ function CreatePregnancyForm() {
                     field={store.lmpDate}
                     disabled={store.submitState.isLoading}
                   />
-                  
+
                   <DateFormField
                     id="input-edd-date"
                     label={t("field_edd_date_label")}
@@ -71,7 +73,7 @@ function CreatePregnancyForm() {
                     field={store.eddDate}
                     disabled={store.submitState.isLoading}
                   />
-                  
+
                   <DateFormField
                     id="input-scan-edd-date"
                     label={t("field_scan_edd_date_label")}
@@ -79,24 +81,21 @@ function CreatePregnancyForm() {
                     field={store.scanEddDate}
                     disabled={store.submitState.isLoading}
                   />
-                  
-                  <DateFormField
-                    id="input-pregnancy-end-date"
-                    label={t("field_pregnancy_end_date_label")}
-                    placeholder={t("field_pregnancy_end_date_placeholder")}
-                    field={store.pregnancyEndDate}
+
+                  <SelectFormField
+                    id="input-mode-of-conception"
+                    label="Mode of Conception"
+                    placeholder="Select mode of conception..."
+                    field={store.modeOfConception}
+                    options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
+                    optionValue={(option: string) => option}
+                    optionLabel={(option: string) => option}
                     disabled={store.submitState.isLoading}
                   />
+
                 </div>
 
-                <TextareaFormField
-                  rows={2}
-                  id="input-pregnancy-outcome"
-                  label={t("field_pregnancy_outcome_label")}
-                  placeholder={t("field_pregnancy_outcome_placeholder")}
-                  field={store.pregnancyOutcome}
-                  disabled={store.submitState.isLoading}
-                />
+
               </div>
             )}
           </Observer>
@@ -136,7 +135,7 @@ function ViewPregnancyScreen() {
                   field={store.lmpDate}
                   disabled={true}
                 />
-                
+
                 <DateFormField
                   id="view-edd-date"
                   label={t("field_edd_date_label")}
@@ -144,7 +143,7 @@ function ViewPregnancyScreen() {
                   field={store.eddDate}
                   disabled={true}
                 />
-                
+
                 <DateFormField
                   id="view-scan-edd-date"
                   label={t("field_scan_edd_date_label")}
@@ -152,24 +151,21 @@ function ViewPregnancyScreen() {
                   field={store.scanEddDate}
                   disabled={true}
                 />
-                
-                <DateFormField
-                  id="view-pregnancy-end-date"
-                  label={t("field_pregnancy_end_date_label")}
-                  placeholder={t("field_pregnancy_end_date_placeholder")}
-                  field={store.pregnancyEndDate}
+
+
+                <SelectFormField
+                  id="view-mode-of-conception"
+                  label="Mode of Conception"
+                  placeholder="Select mode of conception..."
+                  field={store.modeOfConception}
+                  options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
+                  optionValue={(option: string) => option}
+                  optionLabel={(option: string) => option}
                   disabled={true}
                 />
               </div>
 
-              <TextareaFormField
-                rows={5}
-                id="view-pregnancy-outcome"
-                label={t("field_pregnancy_outcome_label")}
-                placeholder={t("field_pregnancy_outcome_placeholder")}
-                field={store.pregnancyOutcome}
-                disabled={true}
-              />
+
             </div>
           )}
         </Observer>
@@ -251,7 +247,7 @@ function EditPregnancyScreen() {
                       field={store.lmpDate}
                       disabled={store.submitState.isLoading}
                     />
-                    
+
                     <DateFormField
                       id="edit-edd-date"
                       label={t("field_edd_date_label")}
@@ -259,7 +255,7 @@ function EditPregnancyScreen() {
                       field={store.eddDate}
                       disabled={store.submitState.isLoading}
                     />
-                    
+
                     <DateFormField
                       id="edit-scan-edd-date"
                       label={t("field_scan_edd_date_label")}
@@ -267,24 +263,19 @@ function EditPregnancyScreen() {
                       field={store.scanEddDate}
                       disabled={store.submitState.isLoading}
                     />
-                    
-                    <DateFormField
-                      id="edit-pregnancy-end-date"
-                      label={t("field_pregnancy_end_date_label")}
-                      placeholder={t("field_pregnancy_end_date_placeholder")}
-                      field={store.pregnancyEndDate}
+
+                    <SelectFormField
+                      id="edit-mode-of-conception"
+                      label="Mode of Conception"
+                      placeholder="Select mode of conception..."
+                      field={store.modeOfConception}
+                      options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
+                      optionValue={(option: string) => option}
+                      optionLabel={(option: string) => option}
                       disabled={store.submitState.isLoading}
                     />
                   </div>
 
-                  <TextareaFormField
-                    rows={2}
-                    id="edit-pregnancy-outcome"
-                    label={t("field_pregnancy_outcome_label")}
-                    placeholder={t("field_pregnancy_outcome_placeholder")}
-                    field={store.pregnancyOutcome}
-                    disabled={store.submitState.isLoading}
-                  />
                 </div>
               )}
             </Observer>
@@ -360,7 +351,7 @@ function PageInner() {
         <Observer>
           {() => {
             console.log("🎯 Render - Mode:", store.mode, "Load State:", store.loadState);
-            
+
             // Loading state
             if (store.loadState.isLoading) {
               return (
@@ -427,7 +418,7 @@ function PageInner() {
 export default function CurrentPregnancyPage() {
   const { t } = useTranslation([pregnancyNamespace]);
   const storeRef = useRef<CurrentPregnancyStore | null>(null);
-  if(!storeRef.current) {
+  if (!storeRef.current) {
     storeRef.current = new CurrentPregnancyStore({
       t: t
     });

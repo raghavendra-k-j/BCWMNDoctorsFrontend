@@ -17,6 +17,7 @@ import {
     // buildPregnancyOutcomeValidator 
 } from "@/domain/validation/currentpregrancy-validation";
 import { buildPregnancyOutcomeValidator } from "@/domain/validation/currentpregrancy-validation";
+import { MODE_OF_CONCEPTION_OPTIONS } from "./config";
 
 export interface CurrentPregnancyStoreProps {
     t: TFunction;
@@ -32,6 +33,7 @@ export class CurrentPregnancyStore {
     scanEddDate!: FieldState<Date | null>;
     pregnancyEndDate!: FieldState<Date | null>;
     pregnancyOutcome!: FieldState<string>;
+    modeOfConception!: FieldState<string | null>;
 
     // Data
     patientId: number | null = null;
@@ -52,6 +54,7 @@ export class CurrentPregnancyStore {
         scanEddDate: Date | null;
         pregnancyEndDate: Date | null;
         pregnancyOutcome: string;
+        modeOfConception: string | null;
     } | null = null;
 
     constructor({ t }: CurrentPregnancyStoreProps) {
@@ -67,6 +70,7 @@ export class CurrentPregnancyStore {
             scanEddDate: true,
             pregnancyEndDate: true,
             pregnancyOutcome: true,
+            modeOfConception: true,
             patientId: true,
             patientPregId: true,
             pregnancyData: true,
@@ -99,6 +103,10 @@ export class CurrentPregnancyStore {
 
         this.pregnancyOutcome = this.form.field<string>("pregnancyOutcome", "", {
             validator: buildPregnancyOutcomeValidator(false),
+        });
+
+        this.modeOfConception = this.form.field<string | null>("modeOfConception", null, {
+            // Optional field, no validation required
         });
     }
 
@@ -145,6 +153,7 @@ export class CurrentPregnancyStore {
             scanEddDate: this.scanEddDate.value,
             pregnancyEndDate: this.pregnancyEndDate.value,
             pregnancyOutcome: this.pregnancyOutcome.value,
+            modeOfConception: this.modeOfConception.value,
         };
     }
 
@@ -162,8 +171,9 @@ export class CurrentPregnancyStore {
         const scanEddChanged = this.initialValues.scanEddDate?.getTime() !== this.scanEddDate.value?.getTime();
         const endDateChanged = this.initialValues.pregnancyEndDate?.getTime() !== this.pregnancyEndDate.value?.getTime();
         const outcomeChanged = this.initialValues.pregnancyOutcome !== this.pregnancyOutcome.value;
+        const modeChanged = this.initialValues.modeOfConception !== this.modeOfConception.value;
 
-        return lmpChanged || eddChanged || scanEddChanged || endDateChanged || outcomeChanged;
+        return lmpChanged || eddChanged || scanEddChanged || endDateChanged || outcomeChanged || modeChanged;
     }
 
     // Format date for API
@@ -205,13 +215,15 @@ export class CurrentPregnancyStore {
                     this.scanEddDate.value = this.parseDate(data.scanEDD);
                     this.pregnancyEndDate.value = this.parseDate(data.endDate);
                     this.pregnancyOutcome.set(data.outCome || "");
+                    this.modeOfConception.set(data.modeOfConception || null);
                     
                     logger.info("✅ Field values set:", {
                         lmpDate: this.lmpDate.value,
                         eddDate: this.eddDate.value,
                         scanEddDate: this.scanEddDate.value,
                         pregnancyEndDate: this.pregnancyEndDate.value,
-                        outcome: this.pregnancyOutcome.value
+                        outcome: this.pregnancyOutcome.value,
+                        modeOfConception: this.modeOfConception.value
                     });
                     
                     this.mode = "view";
@@ -256,6 +268,7 @@ export class CurrentPregnancyStore {
             this.scanEddDate.value = this.parseDate(this.pregnancyData!.scanEDD);
             this.pregnancyEndDate.value = this.parseDate(this.pregnancyData!.endDate);
             this.pregnancyOutcome.value = this.pregnancyData!.outCome || "";
+            this.modeOfConception.value = this.pregnancyData!.modeOfConception || null;
             
             // Clear validation errors
             this.lmpDate.clearError();
@@ -263,6 +276,7 @@ export class CurrentPregnancyStore {
             this.scanEddDate.clearError();
             this.pregnancyEndDate.clearError();
             this.pregnancyOutcome.clearError();
+            this.modeOfConception.clearError();
             
             this.mode = "view";
             this.captureInitialValues(); // Update initial values after revert
@@ -302,6 +316,7 @@ export class CurrentPregnancyStore {
                 scanEDD: this.formatDateForAPI(this.scanEddDate.value),
                 endDate: this.formatDateForAPI(this.pregnancyEndDate.value),
                 outCome: this.pregnancyOutcome.value || null,
+                modeOfConception: this.modeOfConception.value || null,
             };
 
             const result = await createPregnancy(payload);
@@ -326,6 +341,7 @@ export class CurrentPregnancyStore {
                 this.scanEddDate.value = this.parseDate(savedData.scanEDD);
                 this.pregnancyEndDate.value = this.parseDate(savedData.endDate);
                 this.pregnancyOutcome.value = savedData.outCome || "";
+                this.modeOfConception.value = savedData.modeOfConception || null;
                 
                 this.mode = "view";
                 this.captureInitialValues(); // Capture after successful save
@@ -370,6 +386,7 @@ export class CurrentPregnancyStore {
                 scanEDD: this.formatDateForAPI(this.scanEddDate.value),
                 endDate: this.formatDateForAPI(this.pregnancyEndDate.value),
                 outCome: this.pregnancyOutcome.value || null,
+                modeOfConception: this.modeOfConception.value || null,
             };
 
             const result = await updatePregnancy(
@@ -397,6 +414,7 @@ export class CurrentPregnancyStore {
                 this.scanEddDate.value = this.parseDate(savedData.scanEDD);
                 this.pregnancyEndDate.value = this.parseDate(savedData.endDate);
                 this.pregnancyOutcome.value = savedData.outCome || "";
+                this.modeOfConception.value = savedData.modeOfConception || null;
                 
                 this.mode = "view";
                 this.captureInitialValues(); // Capture after successful save
