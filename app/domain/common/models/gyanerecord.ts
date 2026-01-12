@@ -268,3 +268,23 @@ export class FollowUpOption extends GynacOption {
         FollowUpOption.values.map(o => [o.value, o])
     );
 }
+
+export class FilterConsultationMode extends GynacOption {
+    static ONLINE = new FilterConsultationMode({ value: "online", label: "Online" });
+    static IN_PERSON = new FilterConsultationMode({ value: "in_person", label: "Inperson" });
+
+    static readonly values = [FilterConsultationMode.ONLINE, FilterConsultationMode.IN_PERSON];
+    private static readonly _optionsMap = new Map<string, FilterConsultationMode>(
+        FilterConsultationMode.values.map(o => [o.value, o])
+    );
+}
+
+export class FilterSeenBy extends GynacOption {
+    static DR_SARAH = new FilterSeenBy({ value: "dr_sarah_johnson", label: "Dr. Sarah Johnson" });
+    static DR_MICHAEL = new FilterSeenBy({ value: "dr_michael_chen", label: "Dr. Michael Chen" });
+
+    static readonly values = [FilterSeenBy.DR_SARAH, FilterSeenBy.DR_MICHAEL];
+    private static readonly _optionsMap = new Map<string, FilterSeenBy>(
+        FilterSeenBy.values.map(o => [o.value, o])
+    );
+}

@@ -102,7 +102,7 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                         </CustomSidebar>
 
                         {/* Block 2: Last Visit Summary (Only if NOT first visit) */}
-                        {isFirstVisit ? (
+                        {!isFirstVisit ? (
                             <CustomSidebar
                                 title="Last Visit Summary"
                                 height="flex-1"

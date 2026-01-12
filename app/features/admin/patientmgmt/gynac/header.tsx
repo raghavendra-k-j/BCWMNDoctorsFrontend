@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
+import { FilterConsultationMode, FilterSeenBy } from "@/domain/common/models/gyanerecord";
 import { Observer } from "mobx-react-lite";
 import { useVisitListStore } from "./context";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
@@ -111,14 +112,11 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
         <div>
           <h4 className="font-medium text-sm mb-2">Consultation Mode</h4>
           <div className="space-y-2">
-            {[
-              { id: "online", label: "Online" },
-              { id: "in_person", label: "Inperson" },
-            ].map((mode) => (
-              <label key={mode.id} className="flex items-center space-x-2">
+            {FilterConsultationMode.values.map((mode) => (
+              <label key={mode.value} className="flex items-center space-x-2">
                 <Checkbox
-                  checked={selectedVisitType === mode.id}
-                  onCheckedChange={(checked) => setSelectedVisitType(checked ? mode.id : "")}
+                  checked={selectedVisitType === mode.value}
+                  onCheckedChange={(checked) => setSelectedVisitType(checked ? mode.value : "")}
                 />
                 <span className="text-sm">{mode.label}</span>
               </label>
@@ -129,16 +127,13 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
         <div>
           <h4 className="font-medium text-sm mb-2">Seen By</h4>
           <div className="space-y-2">
-            {[
-              ["dr_sarah_johnson", "Dr. Sarah Johnson"],
-              ["dr_michael_chen", "Dr. Michael Chen"]
-            ].map(([id, label]) => (
-              <label key={id} className="flex items-center space-x-2">
+            {FilterSeenBy.values.map((item) => (
+              <label key={item.value} className="flex items-center space-x-2">
                 <Checkbox
-                  checked={selectedSeenBy === id}
-                  onCheckedChange={(checked) => setSelectedSeenBy(checked ? id : "")}
+                  checked={selectedSeenBy === item.value}
+                  onCheckedChange={(checked) => setSelectedSeenBy(checked ? item.value : "")}
                 />
-                <span className="text-sm">{label}</span>
+                <span className="text-sm">{item.label}</span>
               </label>
             ))}
           </div>
