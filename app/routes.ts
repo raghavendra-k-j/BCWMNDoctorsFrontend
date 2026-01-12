@@ -170,7 +170,7 @@ const adminFacilityRoutes = [
     route("facility-view/:facilityId", "./features/admin/facility-settings/facility-view/page.tsx"),
 ];
 const adminBranchRoutes = [
-    route("create-branch", "./features/admin/branch-settings/create/page.tsx"),
+    route("create-branch/:facilityId", "./features/admin/branch-settings/create/page.tsx"),
     route("branch-list", "./features/admin/branch-settings/branch-list/page.tsx"),
 ]
 const adminMasterDataRoutes = [

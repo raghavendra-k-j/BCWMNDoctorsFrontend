@@ -195,7 +195,7 @@ export async function deleteFacility(
   facilityId: string
 ): Promise<ResEither<AppError, void>> {
   try {
-    await api.client.post(
+    await api.client.put(
       deleteFacilityEndpoint(facilityId)
     );
 

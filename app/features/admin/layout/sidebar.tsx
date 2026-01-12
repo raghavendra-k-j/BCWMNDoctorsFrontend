@@ -402,8 +402,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            {/* Branch Management */}
-                            <SectionLabel label={t("navmenu.branch-management-section-title")} isCollapsed={isCollapsed} />
+{/*                             
                             
                             {canCreateBranch && (
                                 <MenuItem
@@ -423,7 +422,7 @@ export function AdminSidebar() {
                                     iconColor="settings"
                                     isCollapsed={isCollapsed}
                                 />
-                            )}
+                            )} */}
                             {/* Master Data */}
                             {canViewMasterData && (
                                 <>

@@ -246,7 +246,7 @@ function BasicInformation() {
                                                     />
                                                 </div>
                                                 {store.isSelfRegistration && !store.isMobileVerified && (
-                                                    <div className="mt-8">
+                                                    <div className="mt-6">
                                                         {!store.isMobileOtpSent ? (
                                                             <Button
                                                                 onClick={() => store.startOtpTimer()}
@@ -697,7 +697,7 @@ function ConsentInformation() {
                     <Observer>
                         {() => (
                             <>
-                                <div className="flex items-start gap-3">
+                                <div className="flex items-center gap-3">
                                     <Checkbox
                                         id="consent-data-processing"
                                         checked={store.formStore.consentDataProcessing.value}
@@ -725,7 +725,7 @@ function ConsentInformation() {
                     <Observer>
                         {() => (
                             <>
-                                <div className="flex items-start gap-3">
+                                <div className="flex items-center gap-3">
                                     <Checkbox
                                         id="consent-communication"
                                         checked={store.formStore.consentCommunication.value}
