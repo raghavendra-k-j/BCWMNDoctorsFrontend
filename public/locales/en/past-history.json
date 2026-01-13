@@ -1,0 +1,70 @@
+{
+  "tabs": {
+    "add": "ADD",
+    "list": "LIST"
+  },
+  "question": {
+    "label": "Does the patient have past history?",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "table": {
+    "header": "Past History",
+    "save": "Save",
+    "saving": "Saving..."
+  },
+  "columns": {
+    "condition": "CONDITION",
+    "options": "OPTIONS",
+    "since": "SINCE",
+    "notes": "NOTES",
+    "risk": "RISK",
+    "planOfManagement": "PLAN OF MANAGEMENT"
+  },
+  "placeholders": {
+    "since": "e.g. 2020",
+    "notes": "Notes...",
+    "plan": "Plan...",
+    "addDisease": "Search and add condition..."
+  },
+  "buttons": {
+    "add": "Add",
+    "close": "Close",
+    "view": "View"
+  },
+  "list": {
+    "timeline": "PAST HISTORY TIMELINE",
+    "record": "record",
+    "records": "records",
+    "date": "Date",
+    "complications": "Past History Complications",
+    "actions": "Actions",
+    "noRecords": "No past history records to display",
+    "addRecordsPrompt": "Add records using the ADD tab",
+    "noComplications": "No complications recorded",
+     "clearAll": "Clear All Data",
+    "confirmDelete": {
+      "title": "Delete All Records?",
+      "message": "This will permanently delete all past history records. This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete All"
+    }
+  },
+  "modal": {
+    "title": "Past History Record",
+    "risk": "RISK",
+    "selected": "Selected",
+    "notes": "Notes",
+    "planOfManagement": "Plan of Management",
+    "activeConditions": "ACTIVE CONDITIONS:",
+    "noActiveDiseases": "No active diseases recorded"
+  },
+  "toast": {
+    "success": "Past History Saved!"
+  },
+  "errors": {
+    "duplicate": "is already in the list",
+    "loadFailed": "Failed to load past history",
+    "saveFailed": "Failed to save past history"
+  }
+}

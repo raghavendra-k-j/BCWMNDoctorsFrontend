@@ -1,0 +1,49 @@
+{
+  "habits": [
+    {
+      "name": "Smoking",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Alcohol",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Substance Abuse",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Consanguinity",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Single Mother",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Psychological stress",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Micturition Normal",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Bowels Normal",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Others",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    }
+  ]
+}

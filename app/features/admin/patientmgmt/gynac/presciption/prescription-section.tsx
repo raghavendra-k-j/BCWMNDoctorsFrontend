@@ -15,8 +15,11 @@ import {
     FormSectionTitle,
     FormSectionContent
 } from "@/features/shared/components/card/form-card";
+<<<<<<< HEAD
 import { useTranslation } from "react-i18next";
 import { prescriptionNamespace } from "@/i18n/namespaces";
+=======
+>>>>>>> origin/feature/medical-history
 
 interface PrescriptionSectionProps {
     store: PrescriptionStore;
@@ -32,6 +35,7 @@ export function PrescriptionSection({
     store,
     disabled = false,
     showCard = true,
+<<<<<<< HEAD
     title,
     addButtonText,
     emptyMessage,
@@ -43,6 +47,13 @@ export function PrescriptionSection({
     const displayAddButtonText = addButtonText || t("section.add.button");
     const displayEmptyMessage = emptyMessage || t("section.empty.message");
 
+=======
+    title = "Prescriptions",
+    addButtonText = "Add Prescription",
+    emptyMessage = "No prescriptions added yet",
+    entityName = "Prescription"
+}: PrescriptionSectionProps) {
+>>>>>>> origin/feature/medical-history
     const [showAddModal, setShowAddModal] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -95,7 +106,11 @@ export function PrescriptionSection({
                                 );
                             }}
                             emptyRenderFn={() => (
+<<<<<<< HEAD
                                 <DataTableEmpty description={displayEmptyMessage} />
+=======
+                                <DataTableEmpty description={emptyMessage} />
+>>>>>>> origin/feature/medical-history
                             )}
                         />
                     )}
@@ -121,7 +136,11 @@ export function PrescriptionSection({
         <FormCard>
             <FormCardSection>
                 <FormSectionHeader className="flex justify-between items-center pr-6">
+<<<<<<< HEAD
                     <FormSectionTitle>{displayTitle}</FormSectionTitle>
+=======
+                    <FormSectionTitle>{title}</FormSectionTitle>
+>>>>>>> origin/feature/medical-history
                     <Observer>
                         {() => (
                             <Button
@@ -130,7 +149,11 @@ export function PrescriptionSection({
                                 onClick={handleAddNew}
                                 disabled={disabled}
                             >
+<<<<<<< HEAD
                                 {displayAddButtonText}
+=======
+                                {addButtonText}
+>>>>>>> origin/feature/medical-history
                             </Button>
                         )}
                     </Observer>

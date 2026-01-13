@@ -251,6 +251,7 @@ export class MedicineTiming extends GynacOption {
         MedicineTiming.values.map(o => [o.value, o])
     );
 }
+<<<<<<< HEAD
 
 export class FollowUpOption extends GynacOption {
     static NONE = new FollowUpOption({ value: "none", label: "No Follow up required" });
@@ -288,3 +289,5 @@ export class FilterSeenBy extends GynacOption {
         FilterSeenBy.values.map(o => [o.value, o])
     );
 }
+=======
+>>>>>>> origin/feature/medical-history
