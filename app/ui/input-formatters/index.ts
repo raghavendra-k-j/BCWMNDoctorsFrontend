@@ -10,6 +10,7 @@ export {
   filteringFormatter,
   digitsOnlyFormatter,
   alphanumericFormatter,
+  frequencyFormatter,
   lettersOnlyFormatter,
   upperCaseFormatter,
   lowerCaseFormatter,

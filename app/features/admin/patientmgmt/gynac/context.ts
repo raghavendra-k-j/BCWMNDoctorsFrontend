@@ -1,6 +1,5 @@
 import { createContext, useContext } from "react";
 import { VisitListStore } from "./store";
-
 export const VisitListContext = createContext<VisitListStore | null>(null);
 
 export const useVisitListStore = () => {

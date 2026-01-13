@@ -1,135 +1,101 @@
-import { useEffect, useRef, useState } from "react";
-import { Observer } from "mobx-react-lite";
-import { useParams } from "react-router";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-
-import { AncAddStore } from "./store";
-import { AncAddContext, usegyaneStore } from "./context";
-import type { VisitItem } from "../store";
-import { useSessionStore } from "@/features/session/context";
-
-import { GlobalNavigationBlocker } from "./globalNavigationblocker";
-import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
+import { useEffect, useRef, useState } from 'react'
+import { Observer } from 'mobx-react-lite'
+import { useNavigate, useParams } from 'react-router'
+import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-routes'
+import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main'
+import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
+import { AdminPageError } from '@/features/shared/components/states/admin-page-error'
+import { GynacAddStore } from './store'
+import { GynacAddContext, usegyaneStore } from './context'
+import type { VisitItem } from '../store'
+import { useSessionStore } from '@/features/session/context'
+import { GlobalNavigationBlocker } from './globalNavigationblocker'
 import { AddEditHeader } from "../header";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace } from "@/i18n/namespaces";
 
+// Restructured Imports
 import {
-  HOPiFormView,
-  PhysicalExaminationsView,
-  InvestigationsView,
-  FollowUpView,
   generateFormFillingPrompt,
-  type GynacFormFieldValues
-} from "./form";
-
+  handleGynacTranscriptionResult,
+  useGynacTranscription
+} from '../tabs/form-logic/transcription'
+import { HOPiFormView } from '../tabs/hopi/hopi-view'
+import { ManagementSection } from '../tabs/management-section'
+import { ExaminationSection } from '../tabs/examination-section'
 interface AncEditPageProps {
-  onBack: () => void;
-  editData: VisitItem;
+  onBack: () => void
+  editData: VisitItem
 }
 
 export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
-  const storeRef = useRef<AncAddStore | null>(null);
-  const sessionStore = useSessionStore();
+  const storeRef = useRef<GynacAddStore | null>(null)
+  const sessionStore = useSessionStore()
 
   if (!storeRef.current) {
-    storeRef.current = new AncAddStore(sessionStore);
+    storeRef.current = new GynacAddStore(sessionStore)
   }
 
   return (
-    <AncAddContext.Provider value={storeRef.current}>
+    <GynacAddContext.Provider value={storeRef.current}>
       <PageInner onBack={onBack} editData={editData} />
-    </AncAddContext.Provider>
-  );
+    </GynacAddContext.Provider>
+  )
 }
 
+import { VisitStorage } from '../visit-storage'
+
+// ... existing imports
+
 function PageInner({ onBack, editData }: AncEditPageProps) {
-  const store = usegyaneStore();
-  const { patientId } = useParams();
-  const [showBackModal, setShowBackModal] = useState(false);
+  const store = usegyaneStore()
+  const { t } = useTranslation(gynecologyNamespace)
+  const { patientId, visitId } = useParams() // ✅ Capture visitId
+  const navigate = useNavigate()
+
+  useGynacTranscription(store)
 
   useEffect(() => {
+    // Priority: 1. editData prop, 2. visitId from URL, 3. Reset (Add Mode)
     if (editData) {
-      store.loadEditData(editData);
+      store.loadEditData(editData)
+    } else if (visitId) {
+      // ✅ Fallback: Parse ID from URL and fetch from Storage
+      const id = parseInt(visitId, 10)
+      const visit = VisitStorage.getById(id)
+      if (visit) {
+        store.loadEditData(visit)
+      } else {
+        // Handle case where ID not found (optional: redirect or show error)
+        console.warn(`Visit ID ${id} not found`)
+        store.resetForm()
+      }
     } else {
-      store.resetForm();
+      store.resetForm()
     }
-  }, [editData, store]);
 
-  const handleBackClick = () => {
-    if (store.hasUnsavedChanges) {
-      setShowBackModal(true);
-    } else {
-      onBack();
+    if (patientId) {
+      store.loadAppointmentDetails(patientId)
     }
-  };
-
-  const handleBackModalConfirm = () => {
-    setShowBackModal(false);
-    store.markAsSaved();
-    onBack();
-  };
+  }, [editData, visitId, store, patientId])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    await store.submit(onBack);
-  };
-
+    e.preventDefault()
+    //  Pass navigation callback to submit
+    await store.submit(() => {
+      // Navigate back using the same logic as the back button
+      if (onBack) {
+        onBack()
+      } else {
+        navigate(buildGynecologyRecordsRoute(patientId!))
+      }
+    })
+  }
   // Voice-to-Form: Handle transcription result
   const handleTranscription = (result: TranscribeResult) => {
-    const text = result.data._text?.trim();
-    if (!text) return;
-
-    try {
-      // Try to extract JSON from the response
-      let jsonStr = text;
-      
-      // Handle markdown code blocks
-      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-      if (jsonMatch) {
-        jsonStr = jsonMatch[1].trim();
-      }
-      
-      const data: GynacFormFieldValues = JSON.parse(jsonStr);
-      
-      // Apply parsed values to form fields
-      if (data.visitNumber) store.visitNumber.set(data.visitNumber);
-      if (data.visitTime) store.visitTime.set(data.visitTime);
-      if (data.seenBy) store.seenBy.set(data.seenBy);
-      if (data.complaints) {
-        const current = store.complaints.value || "";
-        store.complaints.set(current + (current ? "\n\n" : "") + data.complaints);
-      }
-      if (data.lmp) store.lmp.set(new Date(data.lmp));
-      if (data.para) store.para.set(data.para);
-      if (data.contraception) store.contraception.set(data.contraception);
-      if (data.papSmearDone) store.papSmearDone.set(data.papSmearDone);
-      if (data.lastPapSmearDate) store.lastPapSmearDate.set(new Date(data.lastPapSmearDate));
-      if (data.papSmearResult) store.papSmearResult.set(data.papSmearResult);
-      if (data.hpvTestDone) store.hpvTestDone.set(data.hpvTestDone);
-      if (data.lastHpvTestDate) store.lastHpvTestDate.set(new Date(data.lastHpvTestDate));
-      if (data.hpvResult) store.hpvResult.set(data.hpvResult);
-      if (data.menstrualPattern) store.menstrualPattern.set(data.menstrualPattern);
-      if (data.menarcheAge) store.menarcheAge.set(data.menarcheAge);
-      if (data.flow) store.flow.set(data.flow);
-      if (data.cycleLength) store.cycleLength.set(data.cycleLength);
-      if (data.bleedingDuration) store.bleedingDuration.set(data.bleedingDuration);
-      if (data.painWithPeriods) store.painWithPeriods.set(data.painWithPeriods);
-      if (data.interMenstrualBleeding) store.interMenstrualBleeding.set(data.interMenstrualBleeding);
-      if (data.micturition) store.micturition.set(data.micturition);
-      if (data.micturitionComments) store.micturitionComments.set(data.micturitionComments);
-      if (data.bowels) store.bowels.set(data.bowels);
-      if (data.bowelsComments) store.bowelsComments.set(data.bowelsComments);
-      
-      console.log("✅ Form filled from voice:", data);
-    } catch (e) {
-      // If JSON parsing fails, treat as free-text complaint
-      console.warn("Could not parse as JSON, adding as complaint:", e);
-      const current = store.complaints.value || "";
-      store.complaints.set(current + (current ? "\n\n" : "") + text);
-    }
-  };
+    handleGynacTranscriptionResult(result, store)
+  }
 
   return (
     <AdminFixedMain>
@@ -143,43 +109,29 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
         )}
       </Observer>
 
-
-      {/* ✅ Reused ConfirmationDialog (instead of custom unsaved modal) */}
-      <ConfirmationDialog
-        open={showBackModal}
-        onOpenChange={(open) => {
-          if (!open) setShowBackModal(false);
-        }}
-        title="Discard Changesss?"
-        description="Unsaved changes will be lost. Do you want to continue?"
-        confirmLabel="Discard Changes"
-        cancelLabel="Cancel"
-        variant="destructive"
-        onConfirm={handleBackModalConfirm}
-      />
-
       <Observer>
         {() => {
-          if (store.initDataLoadState?.isLoading) return <AdminPageLoader />;
+          if (store.initDataLoadState?.isLoading) return <AdminPageLoader />
           if (store.initDataLoadState?.isError)
             return (
               <AdminPageError
                 appError={store.initDataLoadState.error}
                 onRetry={() => store.loadEditData(editData)}
               />
-            );
+            )
 
           return (
             <AddEditHeader
-              mode="edit"
-              patientId={patientId || ""}
-              onBackClick={handleBackClick}
+              mode='edit'
+              patientId={patientId || ''}
               onSubmit={handleSubmit}
-              formId="gynac-edit-form"
-              submitButtonText={store.submitState.isLoading ? "Updating..." : "Update"}
+              formId='gynac-edit-form'
+              submitButtonText={
+                store.submitState.isLoading ? t("actions.updating") : t("actions.update")
+              }
               isLoading={store.submitState.isLoading}
               headerActions={
-                <RecordButton 
+                <RecordButton
                   prompt={generateFormFillingPrompt()}
                   onResult={handleTranscription}
                 />
@@ -191,19 +143,16 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               }
               examinationContent={
                 <>
-                  <div><PhysicalExaminationsView /></div>
+                  <div>
+                    <ExaminationSection />
+                  </div>
                 </>
               }
-              managementContent={
-                <>
-                  <div><InvestigationsView /></div>
-                  <div><FollowUpView /></div>
-                </>
-              }
+              managementContent={<ManagementSection />}
             />
-          );
+          )
         }}
       </Observer>
     </AdminFixedMain>
-  );
+  )
 }

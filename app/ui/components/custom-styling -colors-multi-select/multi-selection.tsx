@@ -1,0 +1,192 @@
+"use client"
+import * as React from "react"
+import { X, ChevronDown, Check } from "lucide-react"
+import { cn } from "@/ui/utils/cn"
+import { Badge } from "@/ui/components/badge/badge"
+import { Button } from "@/ui/components/button/button"
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/ui/components/popover"
+import { Checkbox } from "@/ui/components/checkbox/checkbox"
+import { ScrollArea } from "@/ui/components/scroll-area/scroll-area"
+import { Separator } from "@/ui/components/separator/separator"
+
+export interface MultiSelectProps {
+    options: string[]
+    value: string[]
+    onValueChange: (value: string[]) => void
+    placeholder?: string
+    className?: string
+    maxDisplay?: number
+}
+
+export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
+    (
+        {
+            options,
+            value = [],
+            onValueChange,
+            placeholder = "Select options...",
+            className,
+            maxDisplay = 2,
+        },
+        ref
+    ) => {
+        const [open, setOpen] = React.useState(false)
+
+        const handleUnselect = (item: string) => {
+            onValueChange(value.filter((i) => i !== item))
+        }
+
+        const handleSelectAll = (checked: boolean) => {
+            if (checked) {
+                onValueChange([...options])
+            } else {
+                onValueChange([])
+            }
+        }
+
+        const toggleOption = (option: string) => {
+            const newValue = value.includes(option)
+                ? value.filter((v) => v !== option)
+                : [...value, option]
+            onValueChange(newValue)
+        }
+
+        const isAllSelected = options.length > 0 && value.length === options.length
+
+        return (
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                    <Button
+                        ref={ref}
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={open}
+                        className={cn(
+                            "w-full justify-between h-auto min-h-10",
+                            className
+                        )}
+                    >
+                        <div className="flex flex-wrap gap-1 flex-1">
+                            {value.length > 0 ? (
+                                <>
+                                    {value.slice(0, maxDisplay).map((item) => (
+                                        <Badge key={item} variant="secondary" className="mr-1">
+                                            {item}
+                                            <button
+                                                className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                                                onKeyDown={(e) => {
+                                                    if (e.key === "Enter") {
+                                                        handleUnselect(item)
+                                                    }
+                                                }}
+                                                onMouseDown={(e) => {
+                                                    e.preventDefault()
+                                                    e.stopPropagation()
+                                                }}
+                                                onClick={(e) => {
+                                                    e.preventDefault()
+                                                    e.stopPropagation()
+                                                    handleUnselect(item)
+                                                }}
+                                            >
+                                                <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                                            </button>
+                                        </Badge>
+                                    ))}
+                                    {value.length > maxDisplay && (
+                                        <Badge variant="secondary" className="mr-1">
+                                            +{value.length - maxDisplay} more
+                                        </Badge>
+                                    )}
+                                </>
+                            ) : (
+                                <span className="text-(--input-placeholder-color)">{placeholder}</span>
+                            )}
+                        </div>
+                        {value.length > 0 && (
+                            <button
+                                className="ml-2"
+                                onMouseDown={(e) => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                }}
+                                onClick={(e) => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    onValueChange([])
+                                }}
+                            >
+                                <X className="h-4 w-4 shrink-0 opacity-50" />
+                            </button>
+                        )}
+                        <ChevronDown className="h-4 w-4 shrink-0 opacity-50 ml-2" />
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[200px] p-0" align="start" side="bottom">
+                    <div className="p-2">
+                        <div
+                            className="flex items-center gap-2 px-2 py-1.5 cursor-pointer rounded-sm hover:bg-accent"
+                            onClick={() => handleSelectAll(!isAllSelected)}
+                        >
+                            <Checkbox
+                                checked={isAllSelected}
+                                onCheckedChange={(checked) => handleSelectAll(!!checked)}
+                                className="pointer-events-none"
+                            />
+                            <span className="text-sm">(Select All)</span>
+                        </div>
+                    </div>
+                    <Separator />
+                    <ScrollArea className="h-[200px]">
+                        <div className="p-2">
+                            {options.map((option) => (
+                                <div
+                                    key={option}
+                                    className="flex items-center gap-2 px-2 py-1.5 cursor-pointer rounded-sm hover:bg-accent"
+                                    onClick={() => toggleOption(option)}
+                                    tabIndex={0}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault()
+                                            toggleOption(option)
+                                        }
+                                    }}
+                                >
+                                    <Checkbox
+                                        checked={value.includes(option)}
+                                        onCheckedChange={() => toggleOption(option)}
+                                        className="pointer-events-none data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                                    />
+                                    <span className="text-sm">{option}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </ScrollArea>
+                    <Separator />
+                    <div className="p-2 flex gap-2">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="flex-1"
+                            onClick={() => onValueChange([])}
+                        >
+                            Clear
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="flex-1"
+                            onClick={() => setOpen(false)}
+                        >
+                            Close
+                        </Button>
+                    </div>
+                </PopoverContent>
+            </Popover>
+        )
+    }
+)

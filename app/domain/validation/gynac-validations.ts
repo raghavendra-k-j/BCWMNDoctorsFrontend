@@ -1,0 +1,323 @@
+import {
+  SEEN_BY_MIN_LENGTH,
+  SEEN_BY_MAX_LENGTH,
+  HEIGHT_MIN_VALUE,
+  HEIGHT_MAX_VALUE,
+  WEIGHT_MIN_VALUE,
+  WEIGHT_MAX_VALUE,
+  PULSE_MIN_VALUE,
+  PULSE_MAX_VALUE,
+  BP_SYSTOLIC_MIN_VALUE,
+  BP_SYSTOLIC_MAX_VALUE,
+  BP_DIASTOLIC_MIN_VALUE,
+  BP_DIASTOLIC_MAX_VALUE,
+  COMPLAINTS_MIN_LENGTH,
+  COMPLAINTS_MAX_LENGTH,
+  PHYSICAL_EXAM_MIN_LENGTH,
+  PHYSICAL_EXAM_MAX_LENGTH,
+  RISKS_MIN_LENGTH,
+  RISKS_MAX_LENGTH,
+  DOCTOR_NOTES_MIN_LENGTH,
+  DOCTOR_NOTES_MAX_LENGTH,
+  TESTS_MIN_LENGTH,
+  TESTS_MAX_LENGTH,
+  SCANS_MIN_LENGTH,
+  SCANS_MAX_LENGTH,
+  PRESCRIPTIONS_MIN_LENGTH,
+  PRESCRIPTIONS_MAX_LENGTH,
+  AMOUNT_TO_COLLECT_MIN_LENGTH,
+  AMOUNT_TO_COLLECT_MAX_LENGTH,
+  INSTRUCTIONS_MIN_LENGTH,
+  INSTRUCTIONS_MAX_LENGTH
+} from "../common/const/addanc-const";
+import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+dayjs.extend(customParseFormat);
+
+import { required } from "@/core/validation/common";
+import { max, min } from "@/core/validation/string";
+import { composeRules } from "@/core/validation/validator";
+import { buildDateNotInFutureValidator, buildNumberRangeValidator } from "./common-validations";
+import { validateVisitAfterDate } from "./anc-validations";
+
+export function buildSeenByValidator({ label = "Seen By" } = {}) {
+  return composeRules<string>([
+    required(`${label} is required`),
+    min(SEEN_BY_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+    max(SEEN_BY_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+  ]);
+}
+
+export function buildHeightValidator({ label = "Height" } = {}) {
+  return composeRules<string>([
+    (value) => {
+      const trimmed = value?.trim();
+      if (!trimmed) return null;
+      const num = Number(trimmed);
+      if (isNaN(num)) return `${label} must be a valid number`;
+      if (num < HEIGHT_MIN_VALUE || num > HEIGHT_MAX_VALUE)
+        return `${label} must be between ${HEIGHT_MIN_VALUE} and ${HEIGHT_MAX_VALUE} cm`;
+      return null;
+    }
+  ]);
+}
+
+export function buildWeightValidator({ label = "Weight" } = {}) {
+  return composeRules<string>([
+    (value) => {
+      const trimmed = value?.trim();
+      if (!trimmed) return null;
+      const num = Number(trimmed);
+      if (isNaN(num)) return `${label} must be a valid number`;
+      if (num < WEIGHT_MIN_VALUE || num > WEIGHT_MAX_VALUE)
+        return `${label} must be between ${WEIGHT_MIN_VALUE} and ${WEIGHT_MAX_VALUE} kg`;
+      return null;
+    }
+  ]);
+}
+
+export function buildPulseValidator({ label = "Pulse" } = {}) {
+  return composeRules<string>([
+    (value) => {
+      const trimmed = value?.trim();
+      if (!trimmed) return null;
+      const num = Number(trimmed);
+      if (isNaN(num)) return `${label} must be a valid number`;
+      if (num < PULSE_MIN_VALUE || num > PULSE_MAX_VALUE)
+        return `${label} must be between ${PULSE_MIN_VALUE} and ${PULSE_MAX_VALUE} bpm`;
+      return null;
+    }
+  ]);
+}
+
+export function buildBpSystolicValidator({ label = "BP Systolic" } = {}) {
+  return composeRules<string>([
+    (value) => {
+      const trimmed = value?.trim();
+      if (!trimmed) return null;
+      const num = Number(trimmed);
+      if (isNaN(num)) return `${label} must be a valid number`;
+      if (num < BP_SYSTOLIC_MIN_VALUE || num > BP_SYSTOLIC_MAX_VALUE)
+        return `${label} must be between ${BP_SYSTOLIC_MIN_VALUE} and ${BP_SYSTOLIC_MAX_VALUE} mmHg`;
+      return null;
+    }
+  ]);
+}
+
+export function buildBpDiastolicValidator({ label = "BP Diastolic" } = {}) {
+  return composeRules<string>([
+    (value) => {
+      const trimmed = value?.trim();
+      if (!trimmed) return null;
+      const num = Number(trimmed);
+      if (isNaN(num)) return `${label} must be a valid number`;
+      if (num < BP_DIASTOLIC_MIN_VALUE || num > BP_DIASTOLIC_MAX_VALUE)
+        return `${label} must be between ${BP_DIASTOLIC_MIN_VALUE} and ${BP_DIASTOLIC_MAX_VALUE} mmHg`;
+      return null;
+    }
+  ]);
+}
+
+export function buildComplaintsValidator({ label = "Complaints" } = {}) {
+  return composeRules<string>([
+    min(COMPLAINTS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+    max(COMPLAINTS_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+  ]);
+}
+
+export function buildPhysicalExamFieldValidator(label: string, { required: isRequired = false } = {}) {
+  const rules = [];
+  if (isRequired) {
+    rules.push(required(`${label} is required`));
+  }
+  rules.push(
+    min(PHYSICAL_EXAM_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+    max(PHYSICAL_EXAM_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+  );
+  return composeRules<string>(rules);
+}
+
+export function buildRisksValidator({ label = "Risks" } = {}) {
+  return composeRules<string>([
+    min(RISKS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+    max(RISKS_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+  ]);
+}
+
+export function buildDoctorNotesValidator({ label = "Doctor Notes" } = {}) {
+  return composeRules<string>([
+    min(DOCTOR_NOTES_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+    max(DOCTOR_NOTES_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+  ]);
+}
+
+export function buildTestsValidator({ label = "Tests" } = {}) {
+  return composeRules<string>([
+    min(TESTS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+    max(TESTS_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+  ]);
+}
+
+export function buildScansValidator({ label = "Scans" } = {}) {
+  return composeRules<string>([
+    min(SCANS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+    max(SCANS_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+  ]);
+}
+
+export function buildPrescriptionsValidator({ label = "Prescriptions" } = {}) {
+  return composeRules<string>([
+    min(PRESCRIPTIONS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+    max(PRESCRIPTIONS_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+  ]);
+}
+
+export function buildInstructionsValidator({ label = "Instructions" } = {}) {
+  return composeRules<string>([
+    min(INSTRUCTIONS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+    max(INSTRUCTIONS_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+  ]);
+}
+
+export function buildAmountToCollectValidator({ label = "Amount to Collect" } = {}) {
+  return composeRules<string>([
+    min(AMOUNT_TO_COLLECT_MIN_LENGTH, `${label} must be at least {{min}} characters`),
+    max(AMOUNT_TO_COLLECT_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+  ]);
+}
+
+export function buildVevvValidator({ label = "P/V & P/S" } = {}) {
+  return buildPhysicalExamFieldValidator(label);
+}
+
+export function buildCervixValidator({ label = "Cervix" } = {}) {
+  return buildPhysicalExamFieldValidator(label);
+}
+
+export function buildUterusValidator({ label = "Uterus" } = {}) {
+  return buildPhysicalExamFieldValidator(label);
+}
+
+export function buildAdnexaValidator({ label = "Adnexa" } = {}) {
+  return buildPhysicalExamFieldValidator(label);
+}
+
+export function buildImpressionValidator({ label = "Impression" } = {}) {
+  return buildPhysicalExamFieldValidator(label);
+}
+
+export function buildLmpValidator({ label = "LMP", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<string>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+    (value) => {
+      if (!value) return null;
+      
+      // Try parsing as DD-MM-YYYY first (our new format)
+      const djsDate = dayjs(value, "DD-MM-YYYY", true);
+      if (djsDate.isValid()) {
+        return buildDateNotInFutureValidator({ label })(djsDate.toDate());
+      }
+
+      // Try parsing as standard date (YYYY-MM-DD or other)
+      const date = new Date(value);
+      if (!isNaN(date.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return buildDateNotInFutureValidator({ label })(date);
+      }
+      
+      // Allow free text otherwise
+      return null;
+    }
+  ]);
+}
+
+export function buildMenopauseYearValidator({ label = "Menopause Attained Year", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<string>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+  ]);
+}
+
+export function buildParaValidator({ label = "Para", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return buildNumberRangeValidator({ label, min: 0, max: 25, required: isRequired });
+}
+
+export function buildContraceptionValidator({ label = "Contraception", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<string | null>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+  ]);
+}
+
+export function buildMenstrualPatternValidator({ label = "Menstrual Pattern", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<string | null>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+  ]);
+}
+
+export function buildMenarcheAgeValidator({ label = "Menarche Age", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return buildNumberRangeValidator({ label, min: 8, max: 20, required: isRequired });
+}
+
+export function buildFlowValidator({ label = "Flow", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<string | null>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+  ]);
+}
+
+export function buildCycleLengthValidator({ label = "Cycle Length", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return buildNumberRangeValidator({ label, min: 15, max: 90, required: isRequired });
+}
+
+export function buildBleedingDurationValidator({ label = "Bleeding Duration", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return buildNumberRangeValidator({ label, min: 1, max: 15, required: isRequired });
+}
+
+export function buildPainWithPeriodsValidator({ label = "Pain selection", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<string | null>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+  ]);
+}
+
+export function buildCervicalScreeningTypeValidator({ label = "Screening type", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<string | null>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+  ]);
+}
+
+export function buildCervicalScreeningLastDateValidator({ label = "Last Test Date", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<Date | null>([
+    (value) => isRequired() && value === null ? `${label} is required` : null,
+    (value) => buildDateNotInFutureValidator({ label })(value)
+  ]);
+}
+
+export function buildCervicalScreeningResultValidator({ label = "Screening result", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<string | null>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+  ]);
+}
+
+export function buildFollowUpDateValidator({ label = "Follow Up Date", getVisitDate = () => null, isRequired = () => false }: { label?: string; getVisitDate?: () => Date | null; isRequired?: () => boolean } = {}) {
+  return composeRules<Date | null>([
+    (value) => isRequired() && value === null ? `${label} is required` : null,
+    (value) => {
+      const visitDate = getVisitDate();
+      if (!value || !visitDate) return null;
+      return validateVisitAfterDate(value, visitDate, label);
+    }
+  ]);
+}
+
+export function buildNumberOfDaysValidator({ label = "Number of Days/Weeks", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+  return composeRules<string>([
+    (value) => {
+      const status = isRequired();
+      if (!status) return null;
+      const trimmed = value?.trim();
+      if (!trimmed) return `${label} is required`;
+      const num = Number(trimmed);
+      if (isNaN(num)) return `${label} must be a valid number`;
+      if (num <= 0) return `${label} must be greater than zero`;
+      if (num > 365) return `${label} is too large`;
+      return null;
+    }
+  ]);
+}

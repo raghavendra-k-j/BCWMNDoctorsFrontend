@@ -1,21 +1,44 @@
 import { useEffect, useMemo } from "react";
+import { useParams } from "react-router";
 import { CurrentMedicationsContext } from "./context";
 import { CurrentMedicationsStore } from "./store";
+import { PrescriptionSection } from "../../gynac/presciption/prescription-section";
+import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { Pill } from "lucide-react";
 
 export default function CurrentMedicationsView() {
     const store = useMemo(() => new CurrentMedicationsStore(), []);
+    const { patientId } = useParams();
 
     useEffect(() => {
-        store.mount();
+        if (patientId) {
+            store.mount(patientId);
+        }
         return () => store.unmount();
-    }, [store]);
+    }, [store, patientId]);
 
     return (
         <CurrentMedicationsContext.Provider value={store}>
-            <div className="p-4">
-                <h1 className="text-xl font-bold">Current Medications</h1>
-                <p className="text-gray-500 mt-2">Current medications content will be displayed here.</p>
-            </div>
-        </CurrentMedicationsContext.Provider>
+
+            <AdminHeaderContainer className="">
+                <AdminPageTitle title="Current Medications" icon={Pill} />
+            </AdminHeaderContainer>
+
+
+            <AdminScrollableContainer>
+                <div className="p-6">
+                    <PrescriptionSection
+                        store={store.prescriptionStore}
+                        title="Medications"
+                        addButtonText="Add Medication"
+                        entityName="Medication"
+                    />
+                </div>
+            </AdminScrollableContainer>
+
+        </CurrentMedicationsContext.Provider >
     );
 }
+
