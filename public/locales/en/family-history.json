@@ -1,0 +1,67 @@
+{
+  "tabs": {
+    "add": "ADD",
+    "list": "LIST"
+  },
+  "question": {
+    "label": "Does the patient have family history?",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "table": {
+    "header": "Family History",
+    "save": "Save",
+    "saving": "Saving..."
+  },
+  "columns": {
+    "condition": "CONDITION",
+    "options": "OPTIONS",
+    "notes": "NOTES",
+    "risk": "RISK",
+    "planOfManagement": "PLAN OF MANAGEMENT"
+  },
+  "placeholders": {
+    "notes": "Add notes...",
+    "plan": "Plan...",
+    "addCondition": "Search and add condition..."
+  },
+  "buttons": {
+    "add": "Add",
+    "close": "Close",
+    "view": "View"
+  },
+  "list": {
+    "timeline": "FAMILY HISTORY TIMELINE",
+    "record": "record",
+    "records": "records",
+    "date": "Date",
+    "conditions": "Family History Conditions",
+    "actions": "Actions",
+    "noRecords": "No family history records to display",
+    "addRecordsPrompt": "Add records using the ADD tab",
+    "noConditions": "No conditions recorded",
+    "clearAll": "Clear All Data",
+    "confirmDelete": {
+      "title": "Delete All Records?",
+      "message": "This will permanently delete all family history records. This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete All"
+    }
+  },
+  "modal": {
+    "title": "Family History Record",
+    "risk": "RISK",
+    "selected": "Selected",
+    "notes": "Notes",
+    "planOfManagement": "Plan of Management",
+    "noActiveConditions": "No active conditions recorded"
+  },
+  "toast": {
+    "success": "Family History Saved!"
+  },
+  "errors": {
+    "duplicate": "is already in the list",
+    "loadFailed": "Failed to load family history",
+    "saveFailed": "Failed to save family history"
+  }
+}

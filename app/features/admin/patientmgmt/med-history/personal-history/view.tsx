@@ -1,21 +1,157 @@
-import { useEffect, useMemo } from "react";
-import { PersonalHistoryContext } from "./context";
+import { useEffect, useMemo, useState } from "react";
+import { observer } from "mobx-react-lite";
+import { useTranslation } from "react-i18next";
+import { PersonalHistoryContext, usePersonalHistoryStore } from "./context";
 import { PersonalHistoryStore } from "./store";
+import { HabitTable } from "./components/habittable";
+import { RecordsList } from "./components/recordslist";
+import { RecordModal } from "./components/recordmodal";
+import { personalHistoryNamespace } from "../../../../../i18n/namespaces";
+import { useGlobalTranscriber } from '@/features/transcribe/global/context';
+import { logger } from '@/core/utils/logger';
+import type { SavedPersonalHistory } from "./store";
+
+const PersonalHistoryContent = observer(() => {
+    const store = usePersonalHistoryStore();
+    const { t } = useTranslation(personalHistoryNamespace);
+    
+    const [selectedRecordForView, setSelectedRecordForView] = useState<SavedPersonalHistory | null>(null);
+    const [showSuccessToast, setShowSuccessToast] = useState(false);
+
+    const handleSave = () => {
+        const success = store.savePersonalHistory();
+        if (success) {
+            setShowSuccessToast(true);
+            setTimeout(() => setShowSuccessToast(false), 3000);
+        }
+    };
+
+    // ✅ Loading State
+    if (store.isLoading) {
+        return (
+            <div className="flex flex-col items-center justify-center h-full bg-white">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-12 h-12 border-4 border-pink-200 border-t-pink-600 rounded-full animate-spin"></div>
+                    <div className="text-gray-600 font-medium">Loading Personal History...</div>
+                    <div className="text-gray-400 text-sm">Fetching personal habits data from server</div>
+                </div>
+            </div>
+        );
+    }
+
+    // ✅ Error State
+    if (store.loadError) {
+        return (
+            <div className="flex flex-col items-center justify-center h-full bg-white">
+                <div className="flex flex-col items-center gap-4 max-w-md text-center">
+                    <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
+                        <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    
+                    <div>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">Failed to Load Personal History</h3>
+                        <p className="text-gray-600 text-sm mb-1">We couldn't fetch the personal history data.</p>
+                        <p className="text-red-600 text-sm font-mono bg-red-50 px-3 py-2 rounded">{store.loadError}</p>
+                    </div>
+
+                    <button
+                        onClick={() => store.loadMasterData()}
+                        className="px-6 py-2.5 bg-pink-600 hover:bg-pink-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Retry Loading
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col h-full bg-white">
+            {/* Tab Navigation */}
+            <div className="flex border-b border-gray-200 bg-white">
+                <button
+                    onClick={() => store.setActiveTab("ADD")}
+                    className={`px-6 py-3 font-medium transition-colors ${
+                        store.activeTab === "ADD"
+                            ? "text-pink-600 border-b-2 border-pink-600"
+                            : "text-gray-500 hover:text-gray-700"
+                    }`}
+                >
+                    {t('tabs.add')}
+                </button>
+                <button
+                    onClick={() => store.setActiveTab("LIST")}
+                    className={`px-6 py-3 font-medium transition-colors ${
+                        store.activeTab === "LIST"
+                            ? "text-pink-600 border-b-2 border-pink-600"
+                            : "text-gray-500 hover:text-gray-700"
+                    }`}
+                >
+                    {t('tabs.list')}
+                </button>
+            </div>
+
+            {/* Content Area */}
+            <div className="flex-1 overflow-auto">
+                {store.activeTab === "ADD" && (
+                    <HabitTable onSave={handleSave} />
+                )}
+
+                {store.activeTab === "LIST" && (
+                    <div className="p-6">
+                        <RecordsList onViewRecord={setSelectedRecordForView} />
+                    </div>
+                )}
+            </div>
+
+            {/* Success Toast */}
+            {showSuccessToast && (
+                <div className="fixed top-4 right-4 z-50">
+                    <div className="bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 text-sm">
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
+                        </svg>
+                        <span className="font-medium">{t('toast.success')}</span>
+                    </div>
+                </div>
+            )}
+
+            <RecordModal 
+                record={selectedRecordForView} 
+                onClose={() => setSelectedRecordForView(null)} 
+            />
+        </div>
+    );
+});
 
 export default function PersonalHistoryView() {
     const store = useMemo(() => new PersonalHistoryStore(), []);
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         store.mount();
         return () => store.unmount();
     }, [store]);
 
+    useEffect(() => {
+        logger.debug("[PersonalHistory] Registering form with transcriber");
+        const unregister = registerForm({
+            id: 'personal-history-form',
+            name: 'Personal History Form',
+            getPrompt: () => store.getTranscriptionPrompt(),
+            handleData: (data) => store.handleTranscriptionData(data)
+        });
+        return unregister;
+    }, [registerForm, store]);
+
     return (
         <PersonalHistoryContext.Provider value={store}>
-            <div className="p-4">
-                <h1 className="text-xl font-bold">Personal History</h1>
-                <p className="text-gray-500 mt-2">Personal history content will be displayed here.</p>
-            </div>
+            <PersonalHistoryContent />
         </PersonalHistoryContext.Provider>
     );
 }

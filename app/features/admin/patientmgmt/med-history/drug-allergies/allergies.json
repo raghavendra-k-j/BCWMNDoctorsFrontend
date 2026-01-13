@@ -1,0 +1,54 @@
+{
+  "allergies": [
+    {
+      "name": "Penicillin",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Cephalosporins",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Sulfa Drugs",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "NSAIDS",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Lidocaine",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Iron preparations",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Morphine",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Latex",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Iodine",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Others",
+      "type": "yesno",
+      "options": ["No", "Yes"]
+    }
+  ]
+}

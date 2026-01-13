@@ -1,0 +1,63 @@
+{
+  "tabs": {
+    "add": "ADD",
+    "list": "LIST"
+  },
+  "question": {
+    "label": "Does the patient have drug allergies?",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "table": {
+    "header": "Drug Allergies",
+    "save": "Save",
+    "saving": "Saving..."
+  },
+  "columns": {
+    "allergen": "ALLERGEN",
+    "status": "STATUS",
+    "notes": "NOTES",
+    "risk": "RISK",
+    "planOfManagement": "PLAN OF MANAGEMENT"
+  },
+  "placeholders": {
+    "notes": "Add notes...",
+    "plan": "Plan...",
+    "addAllergen": "Search and add allergen..."
+  },
+  "buttons": {
+    "add": "Add",
+    "close": "Close",
+    "view": "View"
+  },
+  "list": {
+    "timeline": "DRUG ALLERGIES TIMELINE",
+    "record": "record",
+    "records": "records",
+    "date": "Date",
+    "allergies": "Drug Allergies",
+    "actions": "Actions",
+    "noRecords": "No drug allergy records to display",
+    "addRecordsPrompt": "Add records using the ADD tab",
+    "noAllergies": "No allergies recorded",
+    "clearAll": "Clear All Data",
+    "confirmDelete": {
+      "title": "Delete All Records?",
+      "message": "This will permanently delete all drug allergy records. This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete All"
+    }
+  },
+  "modal": {
+    "title": "Drug Allergies Record",
+    "noActiveAllergies": "No active allergies recorded"
+  },
+  "toast": {
+    "success": "Drug Allergies Saved!"
+  },
+  "errors": {
+    "duplicate": "is already in the list",
+    "loadFailed": "Failed to load drug allergies",
+    "saveFailed": "Failed to save drug allergies"
+  }
+}
