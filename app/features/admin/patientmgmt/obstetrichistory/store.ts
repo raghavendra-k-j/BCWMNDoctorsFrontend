@@ -54,6 +54,7 @@ export interface ObstetricHistoryStoreProps {
 
 interface FetusDetail {
   outcome: FieldState<string | null>;
+  deliveryMode: FieldState<string | null>;
   gender: FieldState<Gender | null>;
   weight: FieldState<string>;
 }
@@ -220,6 +221,7 @@ export class ObstetricHistoryStore {
         for (let i = this.fetusDetails.length; i < targetCount; i++) {
           this.fetusDetails.push({
             outcome: this.form.field<string | null>(`fetus_${i}_outcome`, null),
+            deliveryMode: this.form.field<string | null>(`fetus_${i}_deliveryMode`, null),
             gender: this.form.field<Gender | null>(`fetus_${i}_gender`, null),
             weight: this.form.field<string>(`fetus_${i}_weight`, "", {
               validator: buildBabyWeightValidator(false)
@@ -267,6 +269,7 @@ export class ObstetricHistoryStore {
       // Check fetus details
       this.fetusDetails.some(f => 
         f.outcome.value !== null || 
+        f.deliveryMode.value !== null ||
         f.gender.value !== null || 
         f.weight.value !== ""
       )
@@ -461,6 +464,13 @@ export class ObstetricHistoryStore {
             isValid = false;
           }
 
+          // Validate delivery mode
+          if (!fetus.deliveryMode.value || fetus.deliveryMode.value === "") {
+            fetus.deliveryMode.error = `Delivery mode is required`;
+            hasMissingFields = true;
+            isValid = false;
+          }
+
           // Validate gender
           if (!fetus.gender.value) {
             fetus.gender.error = `Gender is required`;
@@ -602,12 +612,14 @@ export class ObstetricHistoryStore {
 
       // Populate fetus details logic
       const outcomes = (row.pregnancyOutcome.value || "").split(",").map(s => s.trim());
+      const deliveryModes = (row.modeOfDelivery.value || "").split(",").map(s => s.trim());
       const weights = (row.babyWeight.value || "").split(",").map(s => s.trim());
       // Handle genders
       const genderStrs = (row.babyGender.value || "").split(",").map(s => s.trim());
       
       this.fetusDetails.forEach((f, i) => {
         if (i < outcomes.length) f.outcome.value = outcomes[i];
+        if (i < deliveryModes.length) f.deliveryMode.value = deliveryModes[i];
         if (i < weights.length) f.weight.value = weights[i];
         if (i < genderStrs.length) {
              const gVal = genderStrs[i];
@@ -678,7 +690,7 @@ export class ObstetricHistoryStore {
         pregnancyYear: this.formatPregnancyYear(this.modalFields.yearField?.value ?? null),
         pregnancyOutcome: this.fetusDetails.map(f => f.outcome.value || "").join(", "),
         gestationalAge: this.modalFields.gestationalAgeField?.value ?? "",
-        modeOfDelivery: this.modalFields.deliveryModeField?.value ?? "",
+        modeOfDelivery: this.fetusDetails.map(f => f.deliveryMode.value || "").join(", "),
         babyGender: this.fetusDetails.map(f => f.gender.value?.value || "").join(", "),
         babyWeight: this.fetusDetails.map(f => f.weight.value || "").join(", "),
         risks: this.modalFields.risksField?.value ?? "",

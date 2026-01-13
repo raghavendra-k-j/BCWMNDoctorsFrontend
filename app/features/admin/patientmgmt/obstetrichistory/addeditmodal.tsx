@@ -311,20 +311,6 @@ export function AddObstetricHistoryModal({
                     </div>
                   )}
 
-                  {store.modalFields.deliveryModeField && (
-                    <div className="col-span-4">
-                      <SelectFormField
-                        id="input-delivery-mode"
-                        label={t("fields.delivery_mode.label")}
-                        placeholder={t("fields.delivery_mode.placeholder")}
-                        field={store.modalFields.deliveryModeField}
-                        options={Array.from(MODE_OF_DELIVERY_OPTIONS)}
-                        optionValue={(option: string) => option}
-                        optionLabel={(option: string) => option}
-                        disabled={store.modalSaveState.isLoading}
-                      />
-                    </div>
-                  )}
 
                   {/* Fetus Details Section - Dynamic based on # of Fetus */}
                   <Observer>
@@ -341,6 +327,7 @@ export function AddObstetricHistoryModal({
                           if (!fetus) return false;
                           return (
                             (fetus.outcome.value !== null && fetus.outcome.value !== "") &&
+                            (fetus.deliveryMode.value !== null && fetus.deliveryMode.value !== "") &&
                             (fetus.gender.value !== null) &&
                             (fetus.weight.value !== null && fetus.weight.value !== "")
                           );
@@ -378,6 +365,28 @@ export function AddObstetricHistoryModal({
                                 placeholder="Select outcome..."
                                 field={fetus.outcome}
                                 options={Array.from(PREGNANCY_OUTCOME_OPTIONS)}
+                                optionValue={(option: string) => option}
+                                optionLabel={(option: string) => option}
+                                disabled={store.modalSaveState.isLoading || !canFillRow(index)}
+                                label=""
+                              />
+                            ),
+                          },
+                          {
+                            id: "deliveryMode",
+                            header: "Delivery Mode",
+                            headerRenderFn: () => (
+                              <span>
+                                Delivery Mode <span className="text-destructive">*</span>
+                              </span>
+                            ),
+                            cellRender: (fetus, index) => (
+                              <SelectFormField
+                                id={`input-fetus-delivery-mode-${index}`}
+                                placeholder={t("fields.delivery_mode.placeholder")}
+                                field={fetus.deliveryMode}
+                                // field={store.modalFields.deliveryModeField}
+                                options={Array.from(MODE_OF_DELIVERY_OPTIONS)}
                                 optionValue={(option: string) => option}
                                 optionLabel={(option: string) => option}
                                 disabled={store.modalSaveState.isLoading || !canFillRow(index)}
@@ -490,7 +499,9 @@ export function AddObstetricHistoryModal({
                                   {store.selectedRisks.map((risk, index) => (
                                     <div
                                       key={index}
-                                      className="inline-flex items-center gap-1.5 bg-destructive/10 text-destructive px-3 py-1 rounded-full text-sm"
+                                      className="inline-content items-center gap-1.5 bg-destructive/10 text-destructive px-3 py-1 rounded-full text-sm
+                                                   whitespace-normal break-words max-w-full"
+
                                     >
                                       <span>{risk}</span>
                                       <button
