@@ -7,6 +7,7 @@ import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { SearchInput } from "@/ui/components/search-input/search-input";
 import { Gender } from "@/domain/common/models/gender";
+import BabyImg from "/illustrations/baby.svg";
 import {
   ActionDialog,
   ActionDialogBody,
@@ -29,7 +30,6 @@ import { lengthLimitingFormatter, digitsOnlyFormatter } from "@/ui/input-formatt
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/ui/components/accordion/accordion";
 import { YearFormField } from "@/ui/components/date-field/year-picker";
 import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, PREGNANCY_COMPLICATIONS } from "./config";
-import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 
 
@@ -249,7 +249,7 @@ export function AddObstetricHistoryModal({
           }
         }}
       >
-        <ActionDialogContent className="max-w-2xl min-h-60 h-full max-h-[700px]" aria-describedby={undefined}>
+        <ActionDialogContent className="max-w-4xl min-h-60 h-full max-h-[700px]" aria-describedby={undefined}>
           <ActionDialogHeader>
             <ActionDialogTitle>
               {isEditing ? t("modals.edit.title") : t("modals.add.title")}
@@ -381,122 +381,117 @@ export function AddObstetricHistoryModal({
                           return isFetusRowComplete(index - 1);
                         };
 
-                        // Define columns for the table
-                        const fetusColumns: TableWithFormColumn<any>[] = [
-                          {
-                            id: "index",
-                            header: "#",
-
-                            cellRender: (_row, index) => (
-                              <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
-                                {index + 1}
-                              </div>
-                            ),
-                          },
-                          {
-                            id: "outcome",
-                            header: "Outcome",
-                            headerRenderFn: () => (
-                              <span>
-                                Outcome <span className="text-destructive">*</span>
-                              </span>
-                            ),
-                            cellRender: (fetus, index) => (
-                              <SelectFormField
-                                id={`input-fetus-outcome-${index}`}
-                                placeholder="Select outcome..."
-                                field={fetus.outcome}
-                                options={Array.from(PREGNANCY_OUTCOME_OPTIONS)}
-                                optionValue={(option: string) => option}
-                                optionLabel={(option: string) => option}
-                                disabled={store.modalSaveState.isLoading || !canFillRow(index)}
-                                label=""
-                              />
-                            ),
-                          },
-                          {
-                            id: "deliveryMode",
-                            header: "Delivery Mode",
-                            headerRenderFn: () => (
-                              <span>
-                                Delivery Mode <span className="text-destructive">*</span>
-                              </span>
-                            ),
-                            cellRender: (fetus, index) => (
-                              <SelectFormField
-                                id={`input-fetus-delivery-mode-${index}`}
-                                placeholder={t("fields.delivery_mode.placeholder")}
-                                field={fetus.deliveryMode}
-                                // field={store.modalFields.deliveryModeField}
-                                options={Array.from(MODE_OF_DELIVERY_OPTIONS)}
-                                optionValue={(option: string) => option}
-                                optionLabel={(option: string) => option}
-                                disabled={store.modalSaveState.isLoading || !canFillRow(index)}
-                                label=""
-                              />
-                            ),
-                          },
-                          {
-                            id: "gender",
-                            header: "Gender",
-                            headerRenderFn: () => (
-                              <span>
-                                Gender <span className="text-destructive">*</span>
-                              </span>
-                            ),
-                            cellRender: (fetus, index) => (
-                              <SelectFormField
-                                id={`input-fetus-gender-${index}`}
-                                placeholder="Select..."
-                                field={fetus.gender}
-                                options={Gender.values}
-                                optionValue={(g: Gender) => g.value}
-                                optionLabel={(g: Gender) => g.label}
-                                disabled={store.modalSaveState.isLoading || !canFillRow(index)}
-                                label=""
-                              />
-                            ),
-                          },
-                          {
-                            id: "weight",
-                            header: "Birth Weight (grams)",
-                            headerRenderFn: () => (
-                              <span>
-                                Birth Weight (grams) <span className="text-destructive">*</span>
-                              </span>
-                            ),
-                            cellRender: (fetus, index) => (
-                              <TextFormField
-                                id={`input-fetus-weight-${index}`}
-                                placeholder="Enter weight in grams"
-                                field={fetus.weight}
-                                disabled={store.modalSaveState.isLoading || !canFillRow(index)}
-                                inputFormatters={[
-                                  digitsOnlyFormatter(),
-                                  lengthLimitingFormatter(5)
-                                ]}
-                                label=""
-                              />
-                            ),
-                          },
-                        ];
 
                         return (
-                          <div className="col-span-12">
-                            <div className="space-y-3">
-                              <h3 className="text-sm font-semibold text-primary flex items-center gap-2">
-                                <span className="text-lg">👶</span>
-                                Fetus Details
-                              </h3>
+                          <div className="col-span-12">.
+                            <Accordion type="single" collapsible defaultValue="fetus-details" className="w-full">
+                              <AccordionItem value="fetus-details" className="border-0 rounded-(--input-radius) overflow-hidden shadow-sm">
+                                <AccordionTrigger className="px-4 py-3 hover:no-underline bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-lg">
+                                      <div style={{ width: "30px", height: "30px" }}>
+                                        <img src={BabyImg} alt="BabyImg" />
+                                      </div>
+                                    </span>
+                                    {/* <img src={BabyImg} alt="BabyImg" /> */}
 
-                              {/* Fetus Details Table */}
-                              <div className="border border-strong rounded-(--input-radius) overflow-hidden">
-                                <TableWithForm
-                                  columns={fetusColumns}
-                                  data={store.fetusDetails}
-                                />
-                              </div>
-                            </div>
+                                    <span className="text-sm font-semibold text-white">Fetus Details</span>
+                                  </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="px-0 pb-0  border border-strong border-t-0">
+                                  {/* Table Header */}
+                                  <div className="grid grid-cols-12 gap-3 px-3 py-2 border-b bg-background border-strong">
+                                    <div className="col-span-1 text-xs font-semibold">#</div>
+                                    <div className="col-span-3 text-xs font-semibold">
+                                      Outcome<span className="text-destructive">*</span>
+                                    </div>
+                                    <div className="col-span-3 text-xs font-semibold">
+                                      Delivery Mode<span className="text-destructive">*</span>
+                                    </div>
+                                    <div className="col-span-2 text-xs font-semibold">
+                                      Gender<span className="text-destructive">*</span>
+                                    </div>
+                                    <div className="col-span-3 text-xs font-semibold">
+                                      Birth Weight (grams)<span className="text-destructive">*</span>
+                                    </div>
+                                  </div>
+
+                                  {/* Table Rows */}
+                                  <div className="divide-y divide-strong ">
+                                    {store.fetusDetails.map((fetus, index) => (
+                                      <div
+                                        key={index}
+                                        className="grid grid-cols-12 gap-3 px-3 py-2 items-center"
+                                      >
+                                        {/* Row Number */}
+                                        <div className="col-span-1">
+                                          <div className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
+                                            {index + 1}
+                                          </div>
+                                        </div>
+
+                                        {/* Outcome */}
+                                        <div className="col-span-3">
+                                          <SelectFormField
+                                            id={`input-fetus-outcome-${index}`}
+                                            placeholder="Select..."
+                                            field={fetus.outcome}
+                                            options={Array.from(PREGNANCY_OUTCOME_OPTIONS)}
+                                            optionValue={(option: string) => option}
+                                            optionLabel={(option: string) => option}
+                                            disabled={store.modalSaveState.isLoading || !canFillRow(index)}
+                                            label=""
+                                          />
+                                        </div>
+
+                                        {/* Delivery Mode */}
+                                        <div className="col-span-3">
+                                          <SelectFormField
+                                            id={`input-fetus-delivery-mode-${index}`}
+                                            placeholder="Delivery..."
+                                            field={fetus.deliveryMode}
+                                            options={Array.from(MODE_OF_DELIVERY_OPTIONS)}
+                                            optionValue={(option: string) => option}
+                                            optionLabel={(option: string) => option}
+                                            disabled={store.modalSaveState.isLoading || !canFillRow(index)}
+                                            label=""
+                                          />
+                                        </div>
+
+                                        {/* Gender */}
+                                        <div className="col-span-2">
+                                          <SelectFormField
+                                            id={`input-fetus-gender-${index}`}
+                                            placeholder="Select..."
+                                            field={fetus.gender}
+                                            options={Gender.values}
+                                            optionValue={(g: Gender) => g.value}
+                                            optionLabel={(g: Gender) => g.label}
+                                            disabled={store.modalSaveState.isLoading || !canFillRow(index)}
+                                            label=""
+                                          />
+                                        </div>
+
+                                        {/* Birth Weight */}
+                                        <div className="col-span-3">
+                                          <TextFormField
+                                            id={`input-fetus-weight-${index}`}
+                                            placeholder="Enter weight"
+                                            field={fetus.weight}
+                                            disabled={store.modalSaveState.isLoading || !canFillRow(index)}
+                                            inputFormatters={[
+                                              digitsOnlyFormatter(),
+                                              lengthLimitingFormatter(5)
+                                            ]}
+                                            label=""
+                                          />
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </AccordionContent>
+                              </AccordionItem>
+                            </Accordion>
                           </div>
                         );
                       }
