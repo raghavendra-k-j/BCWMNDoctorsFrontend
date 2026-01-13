@@ -1,6 +1,4 @@
-// File: features/anc/components/print-template.ts or print-template.tsx
-
-import type { VisitItem } from './store';
+import type { VisitItem } from '../store';
 
 interface PrintTemplateProps {
     visit: VisitItem;

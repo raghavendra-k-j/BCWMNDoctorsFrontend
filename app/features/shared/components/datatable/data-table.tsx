@@ -129,7 +129,7 @@ function MainTableBody<T = any>() {
         <TableBody>
             {store.getData().map((row, rowIndex) => {
                 const isEvenRow = rowIndex % 2 === 0;
-                
+
                 return (
                     <TableRow
                         key={rowIndex}
@@ -142,18 +142,18 @@ function MainTableBody<T = any>() {
                         {store.visibleColumns.map((col, colIndex) => {
                             const widthStyles = getColumnWidthStyles(col.width);
                             const stickyStyles = getStickyColumnStyles(col, store.visibleColumns, colIndex);
-                            
+
                             // Build combined styles with background for sticky cells
                             const combinedStyles: React.CSSProperties = {
                                 ...widthStyles,
                                 ...stickyStyles,
                             };
-                            
+
                             // Add alignment if specified
                             if (col.align) {
                                 combinedStyles.textAlign = col.align;
                             }
-                            
+
                             // Add SOLID background for sticky cells to prevent text overlap
                             if (col.sticky) {
                                 if (store.striped && !isEvenRow) {
@@ -166,7 +166,7 @@ function MainTableBody<T = any>() {
                                 // Ensure background is not transparent
                                 combinedStyles.backgroundClip = 'padding-box';
                             }
-                            
+
                             return (
                                 <TableCell
                                     key={col.id}

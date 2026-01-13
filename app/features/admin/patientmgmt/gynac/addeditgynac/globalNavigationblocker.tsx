@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useBlocker } from "react-router-dom";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace } from "@/i18n/namespaces";
 
 interface GlobalNavigationBlockerProps {
   when: boolean;
@@ -18,6 +20,7 @@ export function GlobalNavigationBlocker({
   onCancel,
 }: GlobalNavigationBlockerProps) {
   const [showModal, setShowModal] = useState(false);
+  const { t } = useTranslation(gynecologyNamespace);
 
   // Block all route changes when condition is met
   const blocker = useBlocker(
@@ -59,20 +62,18 @@ export function GlobalNavigationBlocker({
     blocker.reset?.();
   };
 
- return (
-  <ConfirmationDialog
-    open={showModal}
-    onOpenChange={(open) => {
-      if (!open) handleCancel();
-    }}
-    title="Discard Changesss?"
-        description="Unsaved changes will be lost. Do you want to continue?"
-        confirmLabel="Discard Changes"
-        cancelLabel="Cancel"
-        variant="destructive"
-    onConfirm={handleConfirm}
-  />
-);
+  return (
+    <ConfirmationDialog
+      open={showModal}
+      onOpenChange={(open) => {
+        if (!open) handleCancel();
+      }}
+      title={t("dialogs.unsaved.title")}
+      description={t("dialogs.unsaved.description")}
+      confirmLabel={t("dialogs.unsaved.confirm")}
+      cancelLabel={t("dialogs.unsaved.cancel")}
+      variant="destructive"
+      onConfirm={handleConfirm}
+    />
+  );
 }
-
-

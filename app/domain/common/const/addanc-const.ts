@@ -12,14 +12,17 @@ export const SEEN_BY_MAX_LENGTH = 100;
 export const WEIGHT_MIN_VALUE = 0;
 export const WEIGHT_MAX_VALUE = 500;
 
-export const BP_SYSTOLIC_MIN_LENGTH = 1;
-export const BP_SYSTOLIC_MAX_LENGTH = 3;
+export const HEIGHT_MIN_VALUE = 50;
+export const HEIGHT_MAX_VALUE = 250;
 
-export const BP_DIASTOLIC_MIN_LENGTH = 1;
-export const BP_DIASTOLIC_MAX_LENGTH = 3;
+export const BP_SYSTOLIC_MIN_VALUE = 50;
+export const BP_SYSTOLIC_MAX_VALUE = 300;
 
-export const PULSE_MIN_LENGTH = 1;
-export const PULSE_MAX_LENGTH = 3;
+export const BP_DIASTOLIC_MIN_VALUE = 30;
+export const BP_DIASTOLIC_MAX_VALUE = 200;
+
+export const PULSE_MIN_VALUE = 30;
+export const PULSE_MAX_VALUE = 300;
 
 export const GEST_AGE_WEEKS_MIN_LENGTH = 1;
 export const GEST_AGE_WEEKS_MAX_LENGTH = 2;
@@ -59,9 +62,16 @@ export const SCANS_MAX_LENGTH = 500;
 export const PRESCRIPTIONS_MIN_LENGTH = 2;
 export const PRESCRIPTIONS_MAX_LENGTH = 500;
 
+// Physical Examination Fields
+export const PHYSICAL_EXAM_MIN_LENGTH = 2;
+export const PHYSICAL_EXAM_MAX_LENGTH = 500;
+
 // Follow-up & Billing
 export const NEXT_VISIT_DATE_MIN_LENGTH = 10; // YYYY-MM-DD
 export const NEXT_VISIT_DATE_MAX_LENGTH = 10;
 
 export const AMOUNT_TO_COLLECT_MIN_LENGTH = 1;
 export const AMOUNT_TO_COLLECT_MAX_LENGTH = 10;
+
+export const INSTRUCTIONS_MIN_LENGTH = 2;
+export const INSTRUCTIONS_MAX_LENGTH = 500;

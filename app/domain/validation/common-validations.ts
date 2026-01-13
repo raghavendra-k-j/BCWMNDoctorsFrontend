@@ -425,4 +425,55 @@ export function buildPincodeValidator({
     return composeRules<string>(rules);
 }
 
+export function buildDateNotInFutureValidator({
+    label = "Date"
+}: {
+    label?: string;
+} = {}) {
+    return composeRules<Date | null>([
+        (value: Date | null) => {
+            if (!value) return null;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const checkDate = new Date(value);
+            checkDate.setHours(0, 0, 0, 0);
+            
+            if (checkDate > today) {
+                return `${label} cannot be in the future`;
+            }
+            return null;
+        }
+    ]);
+}
+
+export function buildNumberRangeValidator({
+    label = "Value",
+    min,
+    max,
+    required: isRequired = () => false
+}: {
+    label?: string;
+    min?: number;
+    max?: number;
+    required?: () => boolean;
+} = {}) {
+    return composeRules<string>([
+        isRequired() ? required(`${label} is required`) : () => null,
+        (value: string) => {
+            if (!value) return null;
+            const num = Number(value);
+            if (isNaN(num)) return `${label} must be a valid number`;
+            
+            if (min !== undefined && num < min) {
+                return `${label} must be at least ${min}`;
+            }
+            if (max !== undefined && num > max) {
+                return `${label} must be at most ${max}`;
+            }
+            return null;
+        }
+    ]);
+}
+
 

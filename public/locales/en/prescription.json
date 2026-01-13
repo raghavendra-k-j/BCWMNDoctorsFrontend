@@ -1,0 +1,87 @@
+{
+    "columns": {
+        "medicine": {
+            "name": "Medicine Name"
+        },
+        "dose": "Dose",
+        "timing": "Timing",
+        "frequency": "Frequency",
+        "duration": "Duration (Days)",
+        "instructions": "Instructions",
+        "actions": "Actions",
+        "edit": "Edit"
+    },
+    "modal": {
+        "add": {
+            "title": "Add {{entityName}}"
+        },
+        "edit": {
+            "title": "Edit {{entityName}}"
+        },
+        "fields": {
+            "medicine": {
+                "name": "Medicine Name"
+            },
+            "dose": "Dose",
+            "timing": "Medicine Timing",
+            "frequency": "Frequency ",
+            "duration": "Duration",
+            "unit": "Unit",
+            "instructions": " Instructions"
+        },
+        "placeholders": {
+            "medicine": {
+                "name": "e.g. Paracetamol"
+            },
+            "dose": "e.g. 500mg or 2 tbsp",
+            "timing": "Select timing",
+            "frequency": "e.g. 1-0-1-0",
+            "duration": "e.g. 5",
+            "unit": "Select unit",
+            "instructions": "e.g. Take with warm water..."
+        },
+        "actions": {
+            "cancel": "Cancel",
+            "save": "Save Changes",
+            "add": "Add {{entityName}}",
+            "saving": "Saving...",
+            "adding": "Adding..."
+        },
+        "unsaved": {
+            "title": "Unsaved Changes",
+            "description": "You have unsaved changes in the modal. Are you sure you want to discard them?",
+            "confirm": "Discard Changes",
+            "cancel": "Keep Editing"
+        }
+    },
+    "section": {
+        "title": "Prescriptions",
+        "add": {
+            "button": "Add Prescription"
+        },
+        "empty": {
+            "message": "No prescriptions added yet."
+        }
+    },
+    "labels": {
+        "before": {
+            "meal": "Before Meal"
+        },
+        "after": {
+            "meal": "After Meal"
+        },
+        "with": {
+            "meal": "With Meal"
+        },
+        "empty": {
+            "stomach": "Empty Stomach"
+        },
+        "anytime": "Anytime"
+    },
+    "units": {
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months",
+        "years": "Years"
+    }
+}

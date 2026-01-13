@@ -1,0 +1,203 @@
+{
+    "visit": {
+        "details": {
+            "title": "Visit Details",
+            "number": "Visit No",
+            "date": "Visit Date",
+            "time": "Visit Time",
+            "consultation": {
+                "mode": "Consultation Mode"
+            },
+            "seen": {
+                "by": "Seen By"
+            }
+        }
+    },
+    "present": {
+        "complaint": {
+            "title": "Present Complaint",
+            "label": "Present Complaint"
+        }
+    },
+    "cervical": {
+        "screening": {
+            "title": "Cervical Cancer Screening",
+            "done": "Screening Done",
+            "type": "Type",
+            "date": {
+                "last": "Last Test Date"
+            },
+            "result": "Result"
+        }
+    },
+    "menstrual": {
+        "details": {
+            "title": "Menstrual Details",
+            "status": "Menstrual Status",
+            "lmp": "LMP",
+            "menopause": {
+                "year": "Menopause Attained Year"
+            },
+            "para": "Para",
+            "contraception": "Contraception",
+            "pattern": "Menstrual Pattern",
+            "menarche": {
+                "age": "Menarche (Age)"
+            },
+            "flow": "Flow",
+            "cycle": {
+                "length": "Cycle Length (Days)"
+            },
+            "bleeding": {
+                "duration": "Bleeding Duration (Days)"
+            },
+            "pain": {
+                "present": "Pain With Periods",
+                "duration": "Duration of Pain"
+            },
+            "inter": {
+                "menstrual": {
+                    "bleeding": "Inter-Menstrual Spotting/Bleeding"
+                }
+            },
+            "post": {
+                "coital": {
+                    "bleeding": "Post Coital Bleeding (PCB)"
+                }
+            }
+        }
+    },
+    "other": {
+        "details": {
+            "title": "Other Details",
+            "micturition": "Micturition",
+            "bowels": "Bowels",
+            "weight": {
+                "change": {
+                    "recent": "Recent Weight Change",
+                    "comments": "Weight Change Comments"
+                }
+            },
+            "micturition": {
+                "comments": "Micturition Comments",
+                "label": "Micturition"
+            },
+            "bowels": {
+                "comments": "Bowels Comments",
+                "label": "Bowels"
+            }
+        }
+    },
+    "physical": {
+        "examination": {
+            "title": "Physical Examinations",
+            "height": "Height (CM)",
+            "weight": "Weight (KG)",
+            "bmi": "BMI",
+            "pulse": "Pulse (/min)",
+            "bp": {
+                "systolic": "BP Systolic (mmHg)",
+                "diastolic": "BP Diastolic (mmHg)"
+            },
+            "pallor": "Pallor",
+            "thyroid": "Thyroid",
+            "cvs": "CVS",
+            "breasts": "Breasts",
+            "rs": "RS (Respiratory System)",
+            "pa": "P/A (Per Abdomen)",
+            "ve": {
+                "vv": "VE: V&V (Vagina & Vulva)"
+            },
+            "cervix": "Cervix",
+            "uterus": "Uterus",
+            "adnexa": "Adnexa"
+        }
+    },
+    "management": {
+        "investigations": {
+            "title": "Investigations"
+        },
+        "lab": {
+            "test": "Lab Test"
+        },
+        "scans": "Scans/Imaging",
+        "advice": "Advice",
+        "followup": {
+            "title": "Follow-up Details",
+            "option": "Follow-up Option",
+            "days": {
+                "number": "Number of Days/Weeks"
+            },
+            "date": "Follow-up Date"
+        },
+        "instructions": "Instructions for Next Visit"
+    },
+    "dialogs": {
+        "unsaved": {
+            "title": "Discard Changes?",
+            "description": "Unsaved changes will be lost. Do you want to continue?",
+            "confirm": "Discard Changes",
+            "cancel": "Cancel"
+        }
+    },
+    "filter": {
+        "consultation": {
+            "mode": "Consultation Mode"
+        },
+        "seen": {
+            "by": "Seen By"
+        },
+        "date": {
+            "range": "Date Range"
+        },
+        "apply": "Apply",
+        "clear": {
+            "all": "Clear All"
+        }
+    },
+    "table": {
+        "visit": {
+            "date": "Visit Date",
+            "time": "Visit Time"
+        },
+        "seen": {
+            "by": "Seen By"
+        },
+        "complaints": "Complaints",
+        "next": {
+            "visit": "Next Visit"
+        },
+        "actions": "Actions",
+        "no": {
+            "records": "No gynecology records found."
+        }
+    },
+    "header": {
+        "title": "Gynecology Records",
+        "add": {
+            "visit": "Add Visit"
+        },
+        "print": {
+            "selected": "Print Selected"
+        },
+        "search": {
+            "placeholder": "Search by Doctor or Visit date"
+        }
+    },
+    "tabs": {
+        "hopi": "HOPI",
+        "medical": {
+            "history": "Medical History"
+        },
+        "examination": "Examination",
+        "diagnosis": "Diagnosis",
+        "management": "Management"
+    },
+    "actions": {
+        "save": "Save",
+        "update": "Update",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "updating": "Updating..."
+    }
+}
