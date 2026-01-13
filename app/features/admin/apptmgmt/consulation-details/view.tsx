@@ -14,6 +14,7 @@ import { CreateApptFooter } from "../components/create-appt-components";
 import { useCreateApptStore } from "../create/store";
 import { ConsulationDetailsContext, useConsultationDetailsStore } from "./store";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
+import type { ConsultationMode } from "@/domain/common/models/consulation-mode";
 
 export function ConsultationDetailsView() {
     const parentStore = useCreateApptStore();
@@ -57,7 +58,17 @@ function MainForm() {
     return (<div className="space-y-6">
 
         {/* Clinical Category, Appt Type and Fee */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+                    <SelectFormField<ConsultationMode>
+                      label={t("labels.consultationMode")}
+                      placeholder={t("fields.consultationMode.placeholder")}
+                      field={store.consultationMode}
+                      options={store.consultationModes}
+                      optionValue={(o) => o.value}
+                      optionLabel={(o) => o.label}
+                      required
+                    />
 
             {/* Clinical Category */}
             <SelectFormField<ClinicalCategory>
@@ -83,6 +94,15 @@ function MainForm() {
             />
 
             <FeeInputField />
+            <SelectFormField<boolean>
+          label={t("labels.hasMedicalReports")}
+          placeholder={t("fields.hasMedicalReports.placeholder")}
+          field={store.hasMedicalReports}
+          options={[true, false]}
+          optionValue={(o) => o ? "YES" : "NO"}
+          optionLabel={(o) => o ? t("common.yes", { ns: baseNamespace }) : t("common.no", { ns: baseNamespace })}
+          required
+        />
 
         </div>
 

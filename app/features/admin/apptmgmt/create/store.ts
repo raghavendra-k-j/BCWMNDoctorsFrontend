@@ -14,6 +14,7 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import { ConsultationDetailsStore } from "../consulation-details/store";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { SelectedSlot } from "../models/selected-slot";
 import { ConfirmCreateApptStore } from "../review/store";
 import { SlotSelectStore } from "../slot-select/store";
@@ -68,6 +69,7 @@ export class CreateApptStore {
     slotSelectionStore: SlotSelectStore;
     consultationDetailsStore: ConsultationDetailsStore;
     confirmationStore: ConfirmCreateApptStore;
+    consultationModes: ConsultationMode[] = ConsultationMode.list;
 
     // Initialize the steps
     steps: CreateApptStep[];
@@ -90,6 +92,7 @@ export class CreateApptStore {
 
         makeObservable(this, {
             currentStepId: observable.ref,
+            consultationModes: observable,
             changeStepView: action,
             initDataState: observable.ref,
         });

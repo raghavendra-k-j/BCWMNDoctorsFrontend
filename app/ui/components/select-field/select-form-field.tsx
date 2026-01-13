@@ -65,8 +65,8 @@ function SelectFormFieldInner<T>(
       option => String(optionValue(option)) === value
     );
 
-    field.set(selected || null);
-    onValueChange?.(selected || null);
+    field.set(selected !== undefined ? selected : null);
+    onValueChange?.(selected !== undefined ? selected : null);
   };
 
   const handleBlur = () => {
