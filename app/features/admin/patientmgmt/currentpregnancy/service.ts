@@ -75,7 +75,7 @@ export async function createPregnancy(
             modeOfConception: payload.modeOfConception?.trim() || null,
         };
         
-        logger.info("💾 Creating pregnancy for patient:", payload.patientId);
+        logger.info(" Creating pregnancy for patient:", payload.patientId);
         logger.info("Request:", req);
 
         const response = await api.client.post(createPregnancyEndpoint(), req);
@@ -111,7 +111,7 @@ export async function updatePregnancy(
 
         const endpoint = updatePregnancyEndpoint(patientId, patientPregId);
         
-        logger.info("💾 Updating pregnancy:", { patientId, patientPregId });
+        logger.info(" Updating pregnancy:", { patientId, patientPregId });
         logger.info("Request:", req);
         logger.info("Endpoint:", endpoint);
 

@@ -1,4 +1,4 @@
-// Updated page.tsx with unsaved changes warning
+// page.tsx - Main page with view/edit/create logic
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import {
   DetailPanelCard,
@@ -11,9 +11,6 @@ import { AdminScrollableContainer } from "@/features/shared/components/admin-con
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Button } from "@/ui/components/button";
-import { DateFormField } from "@/ui/components/date-field/date-form-field";
-import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
@@ -23,246 +20,28 @@ import { pregnancyNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
 import { CurrentPregnancyContext, useCurrentPregnancyStore } from "./context";
 import { CurrentPregnancyStore } from "./store";
-import { MODE_OF_CONCEPTION_OPTIONS } from "./config";
-import { RecordButton, type TranscribeResult } from "@/features/transcribe";
-
-export function generateCurrentPregnancyPrompt(): string {
-  return `You are a medical transcription assistant. Extract structured current pregnancy data from the doctor's dictation.
-
-Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
-- lmpDate: string (Last Menstrual Period date in ISO format, e.g., "2024-01-15")
-- eddDate: string (Expected Date of Delivery in ISO format, e.g., "2024-10-22")
-- scanEddDate: string (Scan-based EDD in ISO format, e.g., "2024-10-25")
-- modeOfConception: string (one of ["Nil", "Natural", "Barrier", "Cu-T", "IUD(Mirena)", "Implant", "Injectables", "OCP", "Sterilization"])
-
-Example: "Last menstrual period was January 15th 2024, expected delivery date October 22nd 2024, scan shows EDD October 25th, natural conception"
-Response: {"lmpDate": "2024-01-15", "eddDate": "2024-10-22", "scanEddDate": "2024-10-25", "modeOfConception": "Natural"}
-
-IMPORTANT: Return ONLY the JSON object. Dates should be in YYYY-MM-DD format.`;
-}
-
+import { RecordButton } from "@/features/transcribe";
+import {
+  PregnancyFormFields,
+  generateCurrentPregnancyPrompt,
+  useTranscriptionHandler
+} from "./form";
 
 // ============================================================================
-// CREATE FORM - For new pregnancy entry
+// UNIFIED PREGNANCY FORM COMPONENT
 // ============================================================================
-function CreatePregnancyForm() {
-  const { t } = useTranslation([pregnancyNamespace]);
-  const store = useCurrentPregnancyStore();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await store.createNewPregnancy();
-  };
-
-  const handleTranscriptionResult = (result: TranscribeResult) => {
-    const text = result.data._text?.trim();
-    if (!text) return;
-
-    try {
-      let jsonStr = text;
-      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-      if (jsonMatch) {
-        jsonStr = jsonMatch[1].trim();
-      }
-
-      const data = JSON.parse(jsonStr);
-      console.log("Current Pregnancy Transcription Data:", data);
-
-      // Parse and set LMP date
-      if (data.lmpDate && store.lmpDate) {
-        const lmpDate = new Date(data.lmpDate);
-        if (!isNaN(lmpDate.getTime())) {
-          store.lmpDate.set(lmpDate);
-        }
-      }
-
-      // Parse and set EDD date
-      if (data.eddDate && store.eddDate) {
-        const eddDate = new Date(data.eddDate);
-        if (!isNaN(eddDate.getTime())) {
-          store.eddDate.set(eddDate);
-        }
-      }
-
-      // Parse and set Scan EDD date
-      if (data.scanEddDate && store.scanEddDate) {
-        const scanEddDate = new Date(data.scanEddDate);
-        if (!isNaN(scanEddDate.getTime())) {
-          store.scanEddDate.set(scanEddDate);
-        }
-      }
-
-      // Set mode of conception (case-insensitive match)
-      if (data.modeOfConception && store.modeOfConception) {
-        const modeMatch = Array.from(MODE_OF_CONCEPTION_OPTIONS).find(
-          (option) => option.toLowerCase() === data.modeOfConception.toLowerCase()
-        );
-        if (modeMatch) {
-          store.modeOfConception.set(modeMatch);
-        }
-      }
-    } catch (e) {
-      console.error('Failed to parse current pregnancy transcription:', e);
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} autoComplete="off">
-      <DetailPanelCard>
-        <DetailPanelHeader>
-          <div className="flex justify-between items-center">
-            <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
-            <div className="flex items-center gap-2">
-              <RecordButton
-                prompt={generateCurrentPregnancyPrompt()}
-                onResult={handleTranscriptionResult}
-              />
-              <SaveButton
-                text={store.submitState.isLoading ? t("button_saving") : t("button_save")}
-                type="submit"
-                loading={store.submitState.isLoading}
-                disabled={store.submitState.isLoading}
-              />
-            </div>
-          </div>
-        </DetailPanelHeader>
-
-        <DetailPanelContent className="p-6">
-          <Observer>
-            {() => (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <DateFormField
-                    id="input-lmp-date"
-                    label={t("field_lmp_date_label")}
-                    placeholder={t("field_lmp_date_placeholder")}
-                    field={store.lmpDate}
-                    disabled={store.submitState.isLoading}
-                  />
-
-                  <DateFormField
-                    id="input-edd-date"
-                    label={t("field_edd_date_label")}
-                    placeholder={t("field_edd_date_placeholder")}
-                    field={store.eddDate}
-                    disabled={store.submitState.isLoading}
-                  />
-
-                  <DateFormField
-                    id="input-scan-edd-date"
-                    label={t("field_scan_edd_date_label")}
-                    placeholder={t("field_scan_edd_date_placeholder")}
-                    field={store.scanEddDate}
-                    disabled={store.submitState.isLoading}
-                  />
-
-                  <SelectFormField
-                    id="input-mode-of-conception"
-                    label="Mode of Conception"
-                    placeholder="Select mode of conception..."
-                    field={store.modeOfConception}
-                    options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
-                    optionValue={(option: string) => option}
-                    optionLabel={(option: string) => option}
-                    disabled={store.submitState.isLoading}
-                  />
-
-                </div>
-
-
-              </div>
-            )}
-          </Observer>
-        </DetailPanelContent>
-      </DetailPanelCard>
-    </form>
-  );
-}
-
-// ============================================================================
-// VIEW SCREEN - Display saved pregnancy data (read-only)
-// ============================================================================
-function ViewPregnancyScreen() {
-  const { t } = useTranslation([pregnancyNamespace]);
-  const store = useCurrentPregnancyStore();
-
-  return (
-    <DetailPanelCard>
-      <DetailPanelHeader>
-        <div className="flex justify-between items-center">
-          <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
-          <Button variant="outline" onClick={() => store.enterEditMode()}>
-            {t("button_edit")}
-          </Button>
-        </div>
-      </DetailPanelHeader>
-
-      <DetailPanelContent className="p-6">
-        <Observer>
-          {() => (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <DateFormField
-                  id="view-lmp-date"
-                  label={t("field_lmp_date_label")}
-                  placeholder={t("field_lmp_date_placeholder")}
-                  field={store.lmpDate}
-                  disabled={true}
-                />
-
-                <DateFormField
-                  id="view-edd-date"
-                  label={t("field_edd_date_label")}
-                  placeholder={t("field_edd_date_placeholder")}
-                  field={store.eddDate}
-                  disabled={true}
-                />
-
-                <DateFormField
-                  id="view-scan-edd-date"
-                  label={t("field_scan_edd_date_label")}
-                  placeholder={t("field_scan_edd_date_placeholder")}
-                  field={store.scanEddDate}
-                  disabled={true}
-                />
-
-
-                <SelectFormField
-                  id="view-mode-of-conception"
-                  label="Mode of Conception"
-                  placeholder="Select mode of conception..."
-                  field={store.modeOfConception}
-                  options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
-                  optionValue={(option: string) => option}
-                  optionLabel={(option: string) => option}
-                  disabled={true}
-                />
-              </div>
-
-
-            </div>
-          )}
-        </Observer>
-      </DetailPanelContent>
-    </DetailPanelCard>
-  );
-}
-
-// ============================================================================
-// EDIT SCREEN - Modify existing pregnancy data
-// ============================================================================
-function EditPregnancyScreen() {
+function PregnancyForm() {
   const { t } = useTranslation([pregnancyNamespace]);
   const store = useCurrentPregnancyStore();
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
+  const handleTranscriptionResult = useTranscriptionHandler();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await store.updateExistingPregnancy();
+    await store.submit();
   };
 
   const handleCancel = () => {
-    // Check for unsaved changes
     if (store.hasUnsavedChanges) {
       setShowUnsavedChangesDialog(true);
     } else {
@@ -279,152 +58,95 @@ function EditPregnancyScreen() {
     setShowUnsavedChangesDialog(false);
   };
 
-  const handleTranscriptionResult = (result: TranscribeResult) => {
-    const text = result.data._text?.trim();
-    if (!text) return;
-
-    try {
-      let jsonStr = text;
-      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-      if (jsonMatch) {
-        jsonStr = jsonMatch[1].trim();
-      }
-
-      const data = JSON.parse(jsonStr);
-      console.log("Current Pregnancy Transcription Data (Edit Mode):", data);
-
-      // Parse and set LMP date
-      if (data.lmpDate && store.lmpDate) {
-        const lmpDate = new Date(data.lmpDate);
-        if (!isNaN(lmpDate.getTime())) {
-          store.lmpDate.set(lmpDate);
-        }
-      }
-
-      // Parse and set EDD date
-      if (data.eddDate && store.eddDate) {
-        const eddDate = new Date(data.eddDate);
-        if (!isNaN(eddDate.getTime())) {
-          store.eddDate.set(eddDate);
-        }
-      }
-
-      // Parse and set Scan EDD date
-      if (data.scanEddDate && store.scanEddDate) {
-        const scanEddDate = new Date(data.scanEddDate);
-        if (!isNaN(scanEddDate.getTime())) {
-          store.scanEddDate.set(scanEddDate);
-        }
-      }
-
-      // Set mode of conception (case-insensitive match)
-      if (data.modeOfConception && store.modeOfConception) {
-        const modeMatch = Array.from(MODE_OF_CONCEPTION_OPTIONS).find(
-          (option) => option.toLowerCase() === data.modeOfConception.toLowerCase()
-        );
-        if (modeMatch) {
-          store.modeOfConception.set(modeMatch);
-        }
-      }
-    } catch (e) {
-      console.error('Failed to parse current pregnancy transcription:', e);
-    }
-  };
-
   return (
-    <>
-      <form onSubmit={handleSubmit} autoComplete="off">
-        <DetailPanelCard>
-          <DetailPanelHeader>
-            <div className="flex justify-between items-center">
-              <DetailPanelTitle>{t("section_current_pregnancy_title")} - Edit</DetailPanelTitle>
-              <div className="flex items-center gap-2">
-                <RecordButton
-                  prompt={generateCurrentPregnancyPrompt()}
-                  onResult={handleTranscriptionResult}
-                />
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={handleCancel}
-                  disabled={store.submitState.isLoading}
-                >
-                  {t("button_cancel")}
-                </Button>
-                <SaveButton
-                  text={
-                    store.submitState.isLoading
-                      ? t("button_saving")
-                      : t("button_save_changes")
-                  }
-                  type="submit"
-                  loading={store.submitState.isLoading}
-                  disabled={store.submitState.isLoading}
-                />
-              </div>
-            </div>
-          </DetailPanelHeader>
-
-          <DetailPanelContent className="p-6">
-            <Observer>
-              {() => (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <DateFormField
-                      id="edit-lmp-date"
-                      label={t("field_lmp_date_label")}
-                      placeholder={t("field_lmp_date_placeholder")}
-                      field={store.lmpDate}
-                      disabled={store.submitState.isLoading}
-                    />
-
-                    <DateFormField
-                      id="edit-edd-date"
-                      label={t("field_edd_date_label")}
-                      placeholder={t("field_edd_date_placeholder")}
-                      field={store.eddDate}
-                      disabled={store.submitState.isLoading}
-                    />
-
-                    <DateFormField
-                      id="edit-scan-edd-date"
-                      label={t("field_scan_edd_date_label")}
-                      placeholder={t("field_scan_edd_date_placeholder")}
-                      field={store.scanEddDate}
-                      disabled={store.submitState.isLoading}
-                    />
-
-                    <SelectFormField
-                      id="edit-mode-of-conception"
-                      label="Mode of Conception"
-                      placeholder="Select mode of conception..."
-                      field={store.modeOfConception}
-                      options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
-                      optionValue={(option: string) => option}
-                      optionLabel={(option: string) => option}
-                      disabled={store.submitState.isLoading}
-                    />
-                  </div>
-
+    <Observer>
+      {() => {
+        // Read-only view
+        if (store.isReadOnly) {
+          return (
+            <DetailPanelCard>
+              <DetailPanelHeader>
+                <div className="flex justify-between items-center">
+                  <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
+                  <Button variant="outline" onClick={() => store.enterEditMode()}>
+                    {t("button_edit")}
+                  </Button>
                 </div>
-              )}
-            </Observer>
-          </DetailPanelContent>
-        </DetailPanelCard>
-      </form>
+              </DetailPanelHeader>
+              <DetailPanelContent className="p-6">
+                <PregnancyFormFields idPrefix="view" disabled={true} />
+              </DetailPanelContent>
+            </DetailPanelCard>
+          );
+        }
 
-      <ConfirmationDialog
-        open={showUnsavedChangesDialog}
-        onOpenChange={setShowUnsavedChangesDialog}
-        title="Unsaved Changes"
-        description="You have unsaved changes. Are you sure you want to cancel? Your changes will be lost."
-        confirmLabel="Discard Changes"
-        cancelLabel="Stay on Page"
-        onConfirm={handleCancelWithRevert}
-        onCancel={handleStayOnPage}
-        variant="destructive"
-      />
-    </>
+        // Create or Edit form
+        return (
+          <>
+            <form onSubmit={handleSubmit} autoComplete="off">
+              <DetailPanelCard>
+                <DetailPanelHeader>
+                  <div className="flex justify-between items-center">
+                    <DetailPanelTitle>
+                      {t("section_current_pregnancy_title")}
+                      {store.isEditing && " - Edit"}
+                    </DetailPanelTitle>
+                    <div className="flex items-center gap-2">
+                      <RecordButton
+                        prompt={generateCurrentPregnancyPrompt()}
+                        onResult={handleTranscriptionResult}
+                      />
+                      {store.isEditing && (
+                        <Button
+                          variant="outline"
+                          type="button"
+                          onClick={handleCancel}
+                          disabled={store.isLoading}
+                        >
+                          {t("button_cancel")}
+                        </Button>
+                      )}
+                      <SaveButton
+                        text={
+                          store.isLoading
+                            ? t("button_saving")
+                            : store.isEditing
+                              ? t("button_save_changes")
+                              : t("button_save")
+                        }
+                        type="submit"
+                        loading={store.isLoading}
+                        disabled={store.isLoading}
+                      />
+                    </div>
+                  </div>
+                </DetailPanelHeader>
+                <DetailPanelContent className="p-6">
+                  <PregnancyFormFields
+                    idPrefix={store.isEditing ? "edit" : "input"}
+                    disabled={store.isLoading}
+                  />
+                </DetailPanelContent>
+              </DetailPanelCard>
+            </form>
+
+            {store.isEditing && (
+              <ConfirmationDialog
+                open={showUnsavedChangesDialog}
+                onOpenChange={setShowUnsavedChangesDialog}
+                title="Unsaved Changes"
+                description="You have unsaved changes. Are you sure you want to cancel? Your changes will be lost."
+                confirmLabel="Discard Changes"
+                cancelLabel="Stay on Page"
+                onConfirm={handleCancelWithRevert}
+                onCancel={handleStayOnPage}
+                variant="destructive"
+              />
+            )}
+          </>
+        );
+      }}
+    </Observer>
   );
 }
 
@@ -448,11 +170,11 @@ function PageInner() {
 
   useEffect(() => {
     if (patientId && !hasLoadedRef.current) {
-      console.log("🔄 Loading pregnancy data for patient:", patientId);
+      console.log("Loading pregnancy data for patient:", patientId);
       store.loadPregnancyData(Number(patientId));
       hasLoadedRef.current = true;
     }
-  }, [patientId]);
+  }, [patientId, store]);
 
   useEffect(() => {
     hasLoadedRef.current = false;
@@ -480,7 +202,7 @@ function PageInner() {
       <AdminScrollableContainer>
         <Observer>
           {() => {
-            console.log("🎯 Render - Mode:", store.mode, "Load State:", store.loadState);
+            console.log("Render - Mode:", store.mode, "Load State:", store.loadState);
 
             // Loading state
             if (store.loadState.isLoading) {
@@ -509,14 +231,12 @@ function PageInner() {
               );
             }
 
-            // Loaded - show appropriate screen based on mode
+            // Loaded - show form
             if (store.loadState.isLoaded) {
               return (
                 <>
                   <div className={cn("space-y-5 p-5")}>
-                    {store.mode === "create" && <CreatePregnancyForm />}
-                    {store.mode === "view" && <ViewPregnancyScreen />}
-                    {store.mode === "edit" && <EditPregnancyScreen />}
+                    <PregnancyForm />
                   </div>
 
                   <ConfirmationDialog

@@ -77,6 +77,10 @@ export class CurrentPregnancyStore {
             mode: true,
             
             hasUnsavedChanges: computed,
+            isReadOnly: computed,
+            isEditing: computed,
+            isCreating: computed,
+            isLoading: computed,
         });
 
         this.initFields();
@@ -176,6 +180,25 @@ export class CurrentPregnancyStore {
         return lmpChanged || eddChanged || scanEddChanged || endDateChanged || outcomeChanged || modeChanged;
     }
 
+    /**
+     * Computed properties for simplified component logic
+     */
+    get isReadOnly(): boolean {
+        return this.mode === "view";
+    }
+
+    get isEditing(): boolean {
+        return this.mode === "edit";
+    }
+
+    get isCreating(): boolean {
+        return this.mode === "create";
+    }
+
+    get isLoading(): boolean {
+        return this.submitState.isLoading;
+    }
+
     // Format date for API
     private formatDateForAPI(date: Date | null): string | null {
         if (!date) return null;
@@ -193,7 +216,7 @@ export class CurrentPregnancyStore {
 
     async loadPregnancyData(patientId: number) {
         this.patientId = patientId;
-        logger.info("🔍 Loading pregnancy for patient:", patientId);
+        logger.info(" Loading pregnancy for patient:", patientId);
 
         runInAction(() => {
             this.loadState = DataState.loading();
@@ -202,7 +225,7 @@ export class CurrentPregnancyStore {
         try {
             const data = (await getPregnancyByPatientId(patientId)).getOrThrow();
             
-            logger.info("📦 Received data from API:", data);
+            logger.info(" Received data from API:", data);
             
             runInAction(() => {
                 if (data) {
@@ -291,6 +314,18 @@ export class CurrentPregnancyStore {
             toast.error("Please fix the errors before saving");
         }
         return isValid;
+    }
+
+    /**
+     * Unified submit method - automatically calls create or update based on mode
+     */
+    async submit(): Promise<boolean> {
+        if (this.mode === "create") {
+            return await this.createNewPregnancy();
+        } else if (this.mode === "edit") {
+            return await this.updateExistingPregnancy();
+        }
+        return false;
     }
 
     // Create new pregnancy
