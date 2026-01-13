@@ -34,13 +34,13 @@ export async function getPregnancyByPatientId(
     patientId: number
 ): Promise<ResEither<AppError, PregnancyDetailsDto | null>> {
     try {
-        logger.info("📡 Fetching pregnancy for patient:", patientId);
+        logger.info(" Fetching pregnancy for patient:", patientId);
 
         const response = await api.client.get(
             getPregnancyByPatientIdEndpoint(patientId)
         );
 
-        logger.info("✅ Pregnancy fetch success:", response.data);
+        logger.info(" Pregnancy fetch success:", response.data);
         
         if (!response.data || Object.keys(response.data).length === 0) {
             return ResEither.data(null);
@@ -49,11 +49,11 @@ export async function getPregnancyByPatientId(
         return ResEither.data(response.data[0] as PregnancyDetailsDto);
     } catch (error: any) {
         if (error?.response?.status === 404) {
-            logger.info("ℹ️ No pregnancy found (404)");
+            logger.info(" No pregnancy found (404)");
             return ResEither.data(null);
         }
         
-        logger.error("❌ Error fetching pregnancy:", error);
+        logger.error(" Error fetching pregnancy:", error);
         return ResEither.error(AppError.fromAny(error));
     }
 }
@@ -80,11 +80,11 @@ export async function createPregnancy(
 
         const response = await api.client.post(createPregnancyEndpoint(), req);
 
-        logger.info("✅ Pregnancy created:", response.data);
+        logger.info(" Pregnancy created:", response.data);
         
         return ResEither.data(response.data as PregnancyDetailsDto);
     } catch (error: any) {
-        logger.error("❌ Error creating pregnancy:", error);
+        logger.error(" Error creating pregnancy:", error);
         return ResEither.error(AppError.fromAny(error));
     }
 }
@@ -117,11 +117,11 @@ export async function updatePregnancy(
 
         const response = await api.client.post(endpoint, req);
 
-        logger.info("✅ Pregnancy updated:", response.data);
+        logger.info(" Pregnancy updated:", response.data);
         
         return ResEither.data(response.data as PregnancyDetailsDto);
     } catch (error: any) {
-        logger.error("❌ Error updating pregnancy:", error);
+        logger.error(" Error updating pregnancy:", error);
         return ResEither.error(AppError.fromAny(error));
     }
 }

@@ -17,7 +17,7 @@ import {
     // buildPregnancyOutcomeValidator 
 } from "@/domain/validation/currentpregrancy-validation";
 import { buildPregnancyOutcomeValidator } from "@/domain/validation/currentpregrancy-validation";
-import { MODE_OF_CONCEPTION_OPTIONS } from "./config";
+
 
 export interface CurrentPregnancyStoreProps {
     t: TFunction;
@@ -217,7 +217,7 @@ export class CurrentPregnancyStore {
                     this.pregnancyOutcome.set(data.outCome || "");
                     this.modeOfConception.set(data.modeOfConception || null);
                     
-                    logger.info("✅ Field values set:", {
+                    logger.info(" Field values set:", {
                         lmpDate: this.lmpDate.value,
                         eddDate: this.eddDate.value,
                         scanEddDate: this.scanEddDate.value,
@@ -228,19 +228,19 @@ export class CurrentPregnancyStore {
                     
                     this.mode = "view";
                     this.captureInitialValues(); // Capture after loading
-                    logger.info("✅ Loaded existing data, mode: view");
+                    logger.info(" Loaded existing data, mode: view");
                 } else {
                     this.pregnancyData = null;
                     this.patientPregId = 0;
                     this.mode = "create";
                     this.captureInitialValues(); // Capture empty state
-                    logger.info("ℹ️ No data found, mode: create");
+                    logger.info(" No data found, mode: create");
                 }
                 
                 this.loadState = DataState.data(undefined);
             });
         } catch (error: any) {
-            logger.error("❌ Load failed:", error);
+            logger.error(" Load failed:", error);
             runInAction(() => {
                 this.loadState = DataState.error(toAppError(error));
             });
@@ -253,7 +253,7 @@ export class CurrentPregnancyStore {
         runInAction(() => {
             this.mode = "edit";
             this.captureInitialValues(); // Capture state when entering edit mode
-            logger.info("✏️ Entered edit mode");
+            logger.info(" Entered edit mode");
         });
     }
 
@@ -280,7 +280,7 @@ export class CurrentPregnancyStore {
             
             this.mode = "view";
             this.captureInitialValues(); // Update initial values after revert
-            logger.info("🚫 Cancelled edit, reverted to view mode");
+            logger.info(" Cancelled edit, reverted to view mode");
         });
     }
 
@@ -302,7 +302,7 @@ export class CurrentPregnancyStore {
 
         if (!this.validateForm()) return false;
 
-        logger.info("🆕 Creating new pregnancy");
+        logger.info(" Creating new pregnancy");
 
         runInAction(() => {
             this.submitState = DataState.loading();
@@ -349,11 +349,11 @@ export class CurrentPregnancyStore {
             });
 
             toast.success("Pregnancy data created successfully");
-            logger.info("✅ Created successfully, patientPregId:", this.patientPregId);
+            logger.info(" Created successfully, patientPregId:", this.patientPregId);
             
             return true;
         } catch (error: any) {
-            logger.error("❌ Create failed:", error);
+            logger.error(" Create failed:", error);
             runInAction(() => {
                 this.submitState = DataState.error(toAppError(error));
             });
@@ -371,7 +371,7 @@ export class CurrentPregnancyStore {
 
         if (!this.validateForm()) return false;
 
-        logger.info("🔄 Updating pregnancy, ID:", this.patientPregId);
+        logger.info(" Updating pregnancy, ID:", this.patientPregId);
 
         runInAction(() => {
             this.submitState = DataState.loading();
@@ -422,11 +422,11 @@ export class CurrentPregnancyStore {
             });
 
             toast.success("Pregnancy data updated successfully");
-            logger.info("✅ Updated successfully");
+            logger.info(" Updated successfully");
             
             return true;
         } catch (error: any) {
-            logger.error("❌ Update failed:", error);
+            logger.error(" Update failed:", error);
             runInAction(() => {
                 this.submitState = DataState.error(toAppError(error));
             });
