@@ -18,6 +18,24 @@ import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { useObstetricHistoryStore } from "./context";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog";
+import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+
+export function generateObstetricSummaryPrompt(): string {
+  return `You are a medical transcription assistant. Extract structured obstetric summary data from the doctor's dictation.
+
+Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
+- gravida: string (total number of pregnancies, e.g., "3")
+- para: string (number of deliveries after 20 weeks, e.g., "2")
+- ectopic: string (number of ectopic pregnancies, e.g., "0")
+- miscarriages: string (number of miscarriages, e.g., "1")
+- abortions: string (number of abortions, e.g., "0")
+- livingChildren: string (number of living children, e.g., "2")
+
+Example: "Patient is gravida 3 para 2, had one miscarriage, no ectopic pregnancies, no abortions, two living children"
+Response: {"gravida": "3", "para": "2", "ectopic": "0", "miscarriages": "1", "abortions": "0", "livingChildren": "2"}
+
+IMPORTANT: Return ONLY the JSON object.`;
+}
 
 export function ObstetricSummarySection() {
   const { t } = useTranslation([obstetricHistoryNamespace]);
@@ -58,72 +76,126 @@ export function ObstetricSummarySection() {
     }
   };
 
+  const handleTranscriptionResult = (result: TranscribeResult) => {
+    const text = result.data._text?.trim();
+    if (!text) return;
+
+    try {
+      let jsonStr = text;
+      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+      if (jsonMatch) {
+        jsonStr = jsonMatch[1].trim();
+      }
+
+      const data = JSON.parse(jsonStr);
+      console.log("Obstetric Summary Transcription Data:", data);
+
+      // Set gravida
+      if (data.gravida && store.gravida) {
+        store.gravida.set(data.gravida);
+      }
+
+      // Set para
+      if (data.para && store.para) {
+        store.para.set(data.para);
+      }
+
+      // Set ectopic
+      if (data.ectopic !== undefined && store.totalEctopic) {
+        store.totalEctopic.set(data.ectopic);
+      }
+
+      // Set miscarriages
+      if (data.miscarriages !== undefined && store.totalMiscarriages) {
+        store.totalMiscarriages.set(data.miscarriages);
+      }
+
+      // Set abortions
+      if (data.abortions !== undefined && store.totalAbortions) {
+        store.totalAbortions.set(data.abortions);
+      }
+
+      // Set living children
+      if (data.livingChildren !== undefined && store.totalLivingChildren) {
+        store.totalLivingChildren.set(data.livingChildren);
+      }
+    } catch (e) {
+      console.error('Failed to parse obstetric summary transcription:', e);
+    }
+  };
+
   return (
     <>
       <DetailPanelCard>
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
             <DetailPanelTitle>{t("sections.summary.title")}</DetailPanelTitle>
-            <Observer>
-              {() => {
-                if (store.hasSummaryData && !store.isEditingSummary) {
-                  return (
-                    <Button
-                      variant="outline"
-                      type="button"
-                      onClick={() => (store.isEditingSummary = true)}
-                      disabled={store.submitState.isLoading}
-                    >
-                      {t("actions.edit")}
-                    </Button>
-                  );
-                }
-
-                if (store.isEditingSummary && store.hasSummaryData) {
-                  return (
-                    <div className="flex gap-2">
+            <div className="flex items-center gap-2">
+              <RecordButton
+                prompt={generateObstetricSummaryPrompt()}
+                onResult={handleTranscriptionResult}
+              />
+              <Observer>
+                {() => {
+                  if (store.hasSummaryData && !store.isEditingSummary) {
+                    return (
                       <Button
                         variant="outline"
                         type="button"
-                        onClick={handleCancelEdit}
+                        onClick={() => (store.isEditingSummary = true)}
                         disabled={store.submitState.isLoading}
                       >
-                        {t("actions.cancel")}
+                        {t("actions.edit")}
                       </Button>
+                    );
+                  }
+
+                  if (store.isEditingSummary && store.hasSummaryData) {
+                    return (
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          type="button"
+                          onClick={handleCancelEdit}
+                          disabled={store.submitState.isLoading}
+                        >
+                          {t("actions.cancel")}
+                        </Button>
+                        <SaveButton
+                          text={
+                            store.submitState.isLoading
+                              ? t("actions.saving")
+                              : t("actions.save_changes")
+                          }
+                          type="button"
+                          onClick={handleSaveChanges}
+                          loading={store.submitState.isLoading}
+                          disabled={store.submitState.isLoading}
+                        />
+                      </div>
+                    );
+                  }
+
+                  if (!store.hasSummaryData) {
+                    return (
                       <SaveButton
                         text={
                           store.submitState.isLoading
                             ? t("actions.saving")
-                            : t("actions.save_changes")
+                            : t("actions.save")
                         }
                         type="button"
-                        onClick={handleSaveChanges}
+                        onClick={handleSaveSummary}
                         loading={store.submitState.isLoading}
                         disabled={store.submitState.isLoading}
                       />
-                    </div>
-                  );
-                }
+                    );
+                  }
 
-                if (!store.hasSummaryData) {
-                  return (
-                    <SaveButton
-                      text={
-                        store.submitState.isLoading
-                          ? t("actions.saving")
-                          : t("actions.save")
-                      }
-                      type="button"
-                      onClick={handleSaveSummary}
-                      loading={store.submitState.isLoading}
-                      disabled={store.submitState.isLoading}
-                    />
-                  );
-                }
-
-                return null;
-              }}
-            </Observer>
+                  return null;
+                }}
+              </Observer>
+            </div>
           </div>
         </DetailPanelHeader>
         <DetailPanelContent className="p-4">

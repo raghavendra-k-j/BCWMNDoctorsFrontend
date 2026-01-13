@@ -41,11 +41,11 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
         const [isOpen, setIsOpen] = useState(false);
         const [displayYear, setDisplayYear] = useState(new Date().getFullYear());
 
-        const currentYear = field.value ? field.value.getFullYear() : null;
         const startYear = Math.floor(displayYear / 10) * 10;
         const years = Array.from({ length: 10 }, (_, i) => startYear + i);
 
         const handleYearSelect = (year: number) => {
+            const currentYear = field.value ? field.value.getFullYear() : null;
             // If clicking the same year and allowClear is true, deselect it
             if (allowClear && currentYear === year) {
                 field.set(null);
@@ -86,24 +86,28 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
 
                 <div className="relative">
                     <Observer>
-                        {() => (
-                            <Button
-                                ref={ref}
-                                type="button"
-                                variant="outline"
-                                id={id}
-                                disabled={disabled || field.isDisabled}
-                                onClick={() => !disabled && !field.isDisabled && setIsOpen(!isOpen)}
-                                className="w-full justify-start font-normal"
-                            >
-                                {currentYear ? <span className="text-muted">{currentYear.toString()}</span> : <span className="text-tertiary">{placeholder}</span>}
-                            </Button>
-                        )}
+                        {() => {
+                            const currentYear = field.value ? field.value.getFullYear() : null;
+                            return (
+                                <Button
+                                    ref={ref}
+                                    type="button"
+                                    variant="outline"
+                                    id={id}
+                                    disabled={disabled || field.isDisabled}
+                                    onClick={() => !disabled && !field.isDisabled && setIsOpen(!isOpen)}
+                                    className="w-full justify-start font-normal"
+                                >
+                                    {currentYear ? <span className="text-muted">{currentYear.toString()}</span> : <span className="text-tertiary">{placeholder}</span>}
+                                </Button>
+                            );
+                        }}
                     </Observer>
 
                     <Observer>
                         {() => {
                             if (!isOpen || disabled || field.isDisabled) return null;
+                            const currentYear = field.value ? field.value.getFullYear() : null;
 
                             return (
                                 <div className="absolute top-full left-0 mt-2 bg-surface border border-neutral-300/70 rounded-lg shadow-lg p-4 z-50 w-72">

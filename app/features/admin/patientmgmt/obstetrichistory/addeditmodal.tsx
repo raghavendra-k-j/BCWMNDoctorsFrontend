@@ -31,7 +31,30 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import { YearFormField } from "@/ui/components/date-field/year-picker";
 import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, PREGNANCY_COMPLICATIONS } from "./config";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
+import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 
+
+export function generateObstetricPrompt(): string {
+  return `You are a medical transcription assistant. Extract structured obstetric history data from the doctor's dictation.
+
+Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
+- pregnancyYear: string (year, e.g., "2020"). ONLY include if explicitly mentioned.
+- conceptionMethod: CONTRACEPTION method used (one of ["Natural", "Barrier", "Cu-T", "IUD(Mirena)", "Implant", "Injectables", "OCP", "Sterilization", "Nil"]). ONLY include if explicitly mentioned. DO NOT default to "Nil" or "Natural".
+- numberOfFetus: string (number, e.g., "1", "2")
+- gestationalAge: string (e.g., "38 weeks", "40")
+- deliveryMode: HOW the baby was delivered (one of ["Normal", "Forceps", "Vacuum", "Sequential Instrumental Del", "Pre-term CS", "Pre-term Vaginal Del", "LSCS"])
+- risks: string (comma-separated complications)
+- remarks: string (any additional notes)
+- fetusDetails: array of objects with:
+  - outcome: one of ["Live Birth", "Still birth", "IUD", "Neonatal Death", "Miscarriage", "Termination", "Others"]
+  - gender: one of ["male", "female", "other"]
+  - weight: string (in grams, e.g., "3200")
+
+Example: "Second pregnancy in 2020, twin pregnancy delivered at 38 weeks via LSCS, both live births, first baby boy 3200 grams, second baby girl 2900 grams, had gestational diabetes"
+Response: {"pregnancyYear": "2020", "numberOfFetus": "2", "gestationalAge": "38 weeks", "deliveryMode": "LSCS", "risks": "Gestational Diabetes", "fetusDetails": [{"outcome": "Live Birth", "gender": "male", "weight": "3200"}, {"outcome": "Live Birth", "gender": "female", "weight": "2900"}]}
+
+IMPORTANT: Return ONLY the JSON object.`;
+}
 
 interface AddObstetricHistoryModalProps {
   open: boolean;
@@ -90,6 +113,104 @@ export function AddObstetricHistoryModal({
     setShowCancelWarning(false);
   };
 
+  const handleTranscriptionResult = (result: TranscribeResult) => {
+    const text = result.data._text?.trim();
+    if (!text) return;
+
+    try {
+      let jsonStr = text;
+      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+      if (jsonMatch) {
+        jsonStr = jsonMatch[1].trim();
+      }
+
+      const data = JSON.parse(jsonStr);
+      console.log("Transcription Data:", data);
+
+      // Set pregnancy year
+      if (data.pregnancyYear && store.modalFields.yearField) {
+        // Robust extraction: find 4 digits (e.g. "2020", "Year 2020", "2020.")
+        const yearMatch = String(data.pregnancyYear).match(/\d{4}/);
+        if (yearMatch) {
+          const year = parseInt(yearMatch[0]);
+          if (!isNaN(year)) {
+            store.modalFields.yearField.set(new Date(year, 0, 1));
+          }
+        }
+      }
+
+      // Set conception method (case-insensitive match)
+      if (data.conceptionMethod && store.modalFields.conceptionMethodField) {
+        const methodMatch = Array.from(CONCEPTION_METHOD_OPTIONS).find(
+          (option) => option.toLowerCase() === data.conceptionMethod.toLowerCase()
+        );
+        if (methodMatch) {
+          store.modalFields.conceptionMethodField.set(methodMatch);
+        }
+      }
+
+      // Set number of fetus
+      if (data.numberOfFetus && store.modalFields.numberOfFetusField) {
+        store.modalFields.numberOfFetusField.set(data.numberOfFetus);
+      }
+
+      // Set gestational age
+      if (data.gestationalAge && store.modalFields.gestationalAgeField) {
+        store.modalFields.gestationalAgeField.set(data.gestationalAge);
+      }
+
+      // Set delivery mode (case-insensitive match)
+      if (data.deliveryMode && store.modalFields.deliveryModeField) {
+        const deliveryMatch = Array.from(MODE_OF_DELIVERY_OPTIONS).find(
+          (option) => option.toLowerCase() === data.deliveryMode.toLowerCase()
+        );
+        if (deliveryMatch) {
+          store.modalFields.deliveryModeField.set(deliveryMatch);
+        }
+      }
+
+      // Set risks
+      if (data.risks && store.modalFields.risksField) {
+        store.modalFields.risksField.set(data.risks);
+        // Parse risks into selectedRisks array
+        store.selectedRisks = data.risks.split(',').map((s: string) => s.trim()).filter((s: string) => s.length > 0);
+      }
+
+      // Set remarks
+      if (data.remarks && store.modalFields.remarksField) {
+        store.modalFields.remarksField.set(data.remarks);
+      }
+
+      // Set fetus details
+      if (data.fetusDetails && Array.isArray(data.fetusDetails)) {
+        data.fetusDetails.forEach((fetusData: any, index: number) => {
+          const fetus = store.fetusDetails[index];
+          if (fetus) {
+            if (fetusData.outcome) {
+              fetus.outcome.set(fetusData.outcome);
+            }
+            if (fetusData.gender) {
+              const genderMatch = Gender.values.find((g: Gender) =>
+                g.value?.toLowerCase() === fetusData.gender?.toLowerCase() ||
+                g.label?.toLowerCase() === fetusData.gender?.toLowerCase()
+              );
+              fetus.gender.set(genderMatch || null);
+            }
+            if (fetusData.weight) {
+              fetus.weight.set(fetusData.weight);
+            }
+          }
+        });
+      }
+    } catch (e) {
+      console.error('Failed to parse obstetric transcription:', e);
+      // Fallback: set as remarks if JSON parsing fails
+      if (store.modalFields.remarksField) {
+        store.modalFields.remarksField.set(text);
+      }
+    }
+  };
+
   return (
     <>
       <ActionDialog
@@ -100,12 +221,18 @@ export function AddObstetricHistoryModal({
           }
         }}
       >
-        <ActionDialogContent className="max-w-2xl min-h-60 h-full max-h-[700px]">
+        <ActionDialogContent className="max-w-2xl min-h-60 h-full max-h-[700px]" aria-describedby={undefined}>
           <ActionDialogHeader>
             <ActionDialogTitle>
               {isEditing ? t("modals.edit.title") : t("modals.add.title")}
             </ActionDialogTitle>
-            <ActionDialogCloseButton onClose={handleCancelClick} />
+            <div className="flex items-center gap-2">
+              <RecordButton
+                prompt={generateObstetricPrompt()}
+                onResult={handleTranscriptionResult}
+              />
+              <ActionDialogCloseButton onClose={handleCancelClick} />
+            </div>
           </ActionDialogHeader>
 
           <Observer>
