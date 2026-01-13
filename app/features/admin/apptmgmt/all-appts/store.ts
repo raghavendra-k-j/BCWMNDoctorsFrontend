@@ -241,7 +241,7 @@ export class AllApptsListStore {
     }
 
     navigateToUploadReport(apptId: string) {
-        this.navigate(replaceRouteParams("/patient/upload-report/:id", { id: apptId }));
+        this.navigate(replaceRouteParams("/admin/patient-report-upload/:id", { id: apptId }));
     }
     //endregion
 }
