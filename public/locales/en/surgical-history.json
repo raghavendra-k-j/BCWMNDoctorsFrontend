@@ -1,0 +1,67 @@
+{
+  "tabs": {
+    "add": "ADD",
+    "list": "LIST"
+  },
+  "question": {
+    "label": "Does the patient have surgical history?",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "table": {
+    "header": "Surgical History",
+    "save": "Save",
+    "saving": "Saving..."
+  },
+  "columns": {
+    "procedure": "PROCEDURE",
+    "options": "OPTIONS",
+    "notes": "NOTES",
+    "risk": "RISK",
+    "planOfManagement": "PLAN OF MANAGEMENT"
+  },
+  "placeholders": {
+    "notes": "Add notes...",
+    "plan": "Plan...",
+    "addSurgery": "Search and add surgery..."
+  },
+  "buttons": {
+    "add": "Add",
+    "close": "Close",
+    "view": "View"
+  },
+  "list": {
+    "timeline": "SURGICAL HISTORY TIMELINE",
+    "record": "record",
+    "records": "records",
+    "date": "Date",
+    "surgeries": "Surgeries",
+    "actions": "Actions",
+    "noRecords": "No surgical history records to display",
+    "addRecordsPrompt": "Add records using the ADD tab",
+    "noSurgeries": "No surgeries recorded",
+     "clearAll": "Clear All Data ",
+    "confirmDelete": {
+      "title": "Delete All Records?",
+      "message": "This will permanently delete all surgical history records. This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete All"
+    }
+  },
+  "modal": {
+    "title": "Surgical History Record",
+    "risk": "RISK",
+    "selected": "Selected",
+    "notes": "Notes",
+    "planOfManagement": "Plan of Management",
+    "noActiveSurgeries": "No surgeries recorded"
+  },
+  "toast": {
+    "success": "Surgical History Saved!"
+  },
+  "errors": {
+    "duplicate": "is already in the list",
+    "loadFailed": "Failed to load surgical history",
+    "saveFailed": "Failed to save surgical history"
+  }
+}

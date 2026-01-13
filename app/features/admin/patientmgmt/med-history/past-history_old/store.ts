@@ -1,13 +1,20 @@
-import { makeObservable, observable, action } from "mobx";
-import diseasesData from "./diseases.json";
+import { makeObservable, observable, action, runInAction } from "mobx";
+import type { JsonObject } from '@/core/types/json';
+import { logger } from '@/core/utils/logger';
+import { PastHistoryService, type MedicalHistoryMasterItem } from './services/past-history-service';
 
 export interface DiseaseEntry {
+    medicalHistoryMasterId: number;
     disease: string;
-    status: "Yes" | "No" | null;
+    type: "single" | "multi" | "text";
+    inputType: "Single Select" | "Multi Select" | "Text";
+    options: string[];
+    selectedOption: string | string[];
     since: string;
     notes: string;
-    isRisk: "Yes" | "No" | null;
+    isRisk: "Yes" | "No";
     planOfManagement: string;
+    displayOrder: number;
 }
 
 export interface SavedPastHistory {
@@ -21,62 +28,122 @@ export class PastHistoryStore {
     hasPastHistory: boolean | null = null;
     diseases: DiseaseEntry[] = [];
     activeTab: "ADD" | "LIST" = "ADD";
-    visitMode: "first" | "subsequent" = "first";
     savedRecords: SavedPastHistory[] = [];
     isSaving: boolean = false;
     newDiseaseName: string = "";
     duplicateError: string = "";
+    isLoading: boolean = false;
+    loadError: string | null = null;
+    
+    // ✅ NEW: Store the "No Past History" meta entry separately
+    private noPastHistoryEntry: MedicalHistoryMasterItem | null = null;
 
     constructor() {
         makeObservable(this, {
             hasPastHistory: observable,
             diseases: observable,
             activeTab: observable,
-            visitMode: observable,
             savedRecords: observable,
             isSaving: observable,
             newDiseaseName: observable,
             duplicateError: observable,
+            isLoading: observable,
+            loadError: observable,
             setHasPastHistory: action,
-            updateDiseaseStatus: action,
+            updateDiseaseOption: action,
             updateDiseaseSince: action,
             updateDiseaseNotes: action,
             updateDiseaseIsRisk: action,
             updateDiseasePlanOfManagement: action,
             setActiveTab: action,
-            setVisitMode: action,
             savePastHistory: action,
             loadSavedRecords: action,
             setNewDiseaseName: action,
             addCustomDisease: action,
+            clearAllRecords: action,
+            clearForm: action,
         });
-        this.initializeDiseases();
     }
 
-    initializeDiseases() {
-        const diseaseList = diseasesData.diseases;
-        
-        this.diseases = diseaseList.map(disease => ({
-            disease,
-            status: null,
-            since: "",
-            notes: "",
-            isRisk: null,
-            planOfManagement: "",
-        }));
+    async loadMasterData() {
+        this.isLoading = true;
+        this.loadError = null;
+
+        const result = await PastHistoryService.getMasterData();
+
+        runInAction(() => {
+            if (result.isData()) {
+                const masterData = result.getData();
+                this.initializeDiseasesFromAPI(masterData);
+            } else {
+                this.loadError = result.getError().message;
+                logger.error("[PastHistoryStore] Failed to load master data:", this.loadError);
+            }
+            this.isLoading = false;
+        });
+    }
+
+    private initializeDiseasesFromAPI(masterData: MedicalHistoryMasterItem[]) {
+        // ✅ STEP 1: Extract "No Past History" meta entry
+        this.noPastHistoryEntry = masterData.find(
+            item => item.name.toLowerCase() === "no past history"
+        ) || null;
+
+        // ✅ STEP 2: Filter out "No Past History" from diseases list
+        const actualDiseases = masterData.filter(
+            item => item.name.toLowerCase() !== "no past history"
+        );
+
+        // ✅ STEP 3: Sort by displayOrder
+        const sortedData = [...actualDiseases].sort((a, b) => a.displayOrder - b.displayOrder);
+
+        this.diseases = sortedData.map(item => {
+            const options = item.options.split(',').map(opt => opt.trim());
+            const isMultiSelect = item.inputType === "Multi Select";
+            const isSingleSelect = item.inputType === "Single Select";
+
+            const defaultOption = options.includes("No") ? "No" : options[0];
+
+            return {
+                medicalHistoryMasterId: item.medicalHistoryMasterId,
+                disease: item.name,
+                type: isMultiSelect ? "multi" : isSingleSelect ? "single" : "text",
+                inputType: item.inputType,
+                options: options,
+                selectedOption: isMultiSelect ? [] : defaultOption,
+                since: "",
+                notes: "",
+                isRisk: "No",
+                planOfManagement: "",
+                displayOrder: item.displayOrder
+            };
+        });
+
+        logger.debug("[PastHistoryStore] Initialized diseases from API (No Past History excluded):", this.diseases);
+        logger.debug("[PastHistoryStore] No Past History entry stored separately:", this.noPastHistoryEntry);
     }
 
     setHasPastHistory(value: boolean) {
         this.hasPastHistory = value;
     }
 
-    updateDiseaseStatus(index: number, status: "Yes" | "No") {
-        this.diseases[index].status = status;
-        // If status is No, clear dependent fields
-        if (status === "No") {
-            this.diseases[index].since = "";
-            this.diseases[index].isRisk = null;
-            this.diseases[index].planOfManagement = "";
+    updateDiseaseOption(index: number, option: string | string[]) {
+        const disease = this.diseases[index];
+        disease.selectedOption = option;
+        
+        const isEmpty = (() => {
+            if (Array.isArray(option)) {
+                return option.length === 0;
+            }
+            const value = option.toLowerCase();
+            return value === "" || value === "no";
+        })();
+        
+        if (isEmpty) {
+            disease.since = "";
+            disease.notes = "";
+            disease.isRisk = "No";
+            disease.planOfManagement = "";
         }
     }
 
@@ -88,8 +155,8 @@ export class PastHistoryStore {
         this.diseases[index].notes = value;
     }
 
-    updateDiseaseIsRisk(index: number, isRisk: "Yes" | "No" | null) {
-        this.diseases[index].isRisk = isRisk;
+    updateDiseaseIsRisk(index: number, risk: "Yes" | "No") {
+        this.diseases[index].isRisk = risk;
     }
 
     updateDiseasePlanOfManagement(index: number, value: string) {
@@ -100,18 +167,38 @@ export class PastHistoryStore {
         this.activeTab = tab;
     }
 
-    setVisitMode(mode: "first" | "subsequent") {
-        this.visitMode = mode;
-    }
-
     savePastHistory() {
         this.isSaving = true;
 
         try {
-            // Filter only diseases with status selected
-            const activeDiseases = this.diseases.filter(d => d.status !== null);
+            // ✅ STEP 1: Get active diseases (actual medical conditions)
+            const activeDiseases = this.diseases.filter(d => {
+                if (Array.isArray(d.selectedOption)) {
+                    return d.selectedOption.length > 0;
+                }
+                const value = (d.selectedOption as string).toLowerCase();
+                return value !== "" && value !== "no";
+            });
 
-            // Create new saved record with timestamp
+            // ✅ STEP 2: Prepare data to save
+            const dataToSave = {
+                hasPastHistory: this.hasPastHistory!,
+                diseases: activeDiseases.map(d => ({ ...d })),
+                // ✅ STEP 3: Include "No Past History" meta entry for backend
+                noPastHistory: this.noPastHistoryEntry ? {
+                    medicalHistoryMasterId: this.noPastHistoryEntry.medicalHistoryMasterId,
+                    // If user selected "No" at top, we set "No Past History" = "Yes"
+                    // If user selected "Yes" at top, we set "No Past History" = "No"
+                    selectedOption: this.hasPastHistory ? "No" : "Yes"
+                } : null
+            };
+
+            logger.debug("[PastHistoryStore] Saving past history:", dataToSave);
+
+            // ✅ STEP 4: TODO - Send to backend API
+            // await PastHistoryService.save(patientId, dataToSave);
+
+            // ✅ STEP 5: Save to localStorage for LIST tab (without meta entry)
             const newRecord: SavedPastHistory = {
                 id: Date.now().toString(),
                 date: new Date(),
@@ -123,10 +210,7 @@ export class PastHistoryStore {
 
             console.log("Successfully saved past history:", newRecord);
 
-            // Reset form after successful save
             this.resetForm();
-
-            // DON'T switch to LIST tab - stay on ADD tab
 
             return true;
         } catch (error) {
@@ -137,8 +221,14 @@ export class PastHistoryStore {
         }
     }
 
-    resetForm() {
-        this.initializeDiseases();
+    async resetForm() {
+        await this.loadMasterData();
+        this.newDiseaseName = "";
+        this.duplicateError = "";
+    }
+
+    async clearForm() {
+        await this.loadMasterData();
         this.newDiseaseName = "";
         this.duplicateError = "";
     }
@@ -148,10 +238,12 @@ export class PastHistoryStore {
             const stored = localStorage.getItem('pastHistoryRecords');
             if (stored) {
                 const records = JSON.parse(stored);
-                this.savedRecords = records.map((r: any) => ({
-                    ...r,
-                    date: new Date(r.date),
-                }));
+                runInAction(() => {
+                    this.savedRecords = records.map((r: any) => ({
+                        ...r,
+                        date: new Date(r.date)
+                    }));
+                });
             }
         } catch (error) {
             console.error("Failed to load saved records:", error);
@@ -164,7 +256,6 @@ export class PastHistoryStore {
 
     setNewDiseaseName(name: string) {
         this.newDiseaseName = name;
-        // Clear error when user starts typing again
         if (this.duplicateError) {
             this.duplicateError = "";
         }
@@ -172,7 +263,6 @@ export class PastHistoryStore {
 
     addCustomDisease() {
         if (this.newDiseaseName.trim()) {
-            // Check if disease already exists (case-insensitive)
             const existingDisease = this.diseases.find(
                 d => d.disease.toLowerCase() === this.newDiseaseName.trim().toLowerCase()
             );
@@ -186,12 +276,17 @@ export class PastHistoryStore {
             }
 
             const newDisease: DiseaseEntry = {
+                medicalHistoryMasterId: 0,
                 disease: this.newDiseaseName.trim(),
-                status: null,
+                type: "single",
+                inputType: "Single Select",
+                options: ["No", "Yes"],
+                selectedOption: "No",
                 since: "",
                 notes: "",
-                isRisk: null,
+                isRisk: "No",
                 planOfManagement: "",
+                displayOrder: 999
             };
             this.diseases.push(newDisease);
             this.newDiseaseName = "";
@@ -201,18 +296,114 @@ export class PastHistoryStore {
         return false;
     }
 
-    mount() {
-        // Initialize data loading here
+    clearAllRecords() {
+        this.savedRecords = [];
+        localStorage.removeItem('pastHistoryRecords');
+    }
+
+    getTranscriptionPrompt(): string {
+        const diseasesDescription = this.diseases
+            .map(item => {
+                if (item.options.length > 2) {
+                    const optionsStr = item.options.join(', ');
+                    return `- ${item.disease}: Options are [${optionsStr}]`;
+                }
+                return `- ${item.disease}: "Yes" or "No"`;
+            })
+            .join('\n');
+
+        return `You are a medical form-filling assistant. The user will describe their past medical history. Extract the relevant conditions from their speech.
+
+Available diseases:
+${diseasesDescription}
+
+For each disease mentioned, extract:
+- disease: The disease name (must match one from the list above)
+- selectedOption: The specific option/condition or "Yes"/"No"
+- since: Year or duration (e.g., "2020", "5 years")
+- notes: Any additional notes mentioned
+- isRisk: "Yes" or "No" if mentioned as a risk factor
+- planOfManagement: Any treatment or management plan mentioned
+
+Return ONLY a valid JSON object with this structure:
+{
+    "diseases": {
+        "<disease_name>": {
+            "selectedOption": "<option or Yes/No>",
+            "since": "<year or duration>",
+            "notes": "<any notes>",
+            "isRisk": "Yes" | "No",
+            "planOfManagement": "<treatment plan>"
+        }
+    }
+}
+
+Only include diseases that are mentioned. Use empty strings for missing optional fields.`;
+    }
+
+    handleTranscriptionData(data: JsonObject): void {
+        logger.debug("[PastHistoryStore] Received transcription data:", data);
+        
+        const diseases = data.diseases as JsonObject | undefined;
+        if (!diseases || typeof diseases !== 'object') {
+            logger.warn("[PastHistoryStore] No diseases found in transcription data");
+            return;
+        }
+
+        runInAction(() => {
+            this.hasPastHistory = true;
+
+            for (const [diseaseName, diseaseData] of Object.entries(diseases)) {
+                if (!diseaseData || typeof diseaseData !== 'object') continue;
+
+                const diseaseIndex = this.diseases.findIndex(
+                    d => d.disease.toLowerCase() === diseaseName.toLowerCase()
+                );
+                
+                if (diseaseIndex === -1) {
+                    logger.warn(`[PastHistoryStore] Unknown disease: ${diseaseName}`);
+                    continue;
+                }
+
+                const dis = diseaseData as JsonObject;
+                const disease = this.diseases[diseaseIndex];
+
+                if (dis.selectedOption && typeof dis.selectedOption === 'string') {
+                    disease.selectedOption = dis.selectedOption;
+                }
+
+                const hasSelection = Array.isArray(disease.selectedOption)
+                    ? disease.selectedOption.length > 0
+                    : disease.selectedOption.toLowerCase() !== "no" && disease.selectedOption !== "";
+
+                if (hasSelection) {
+                    if (dis.since && typeof dis.since === 'string') {
+                        disease.since = dis.since;
+                    }
+                    if (dis.notes && typeof dis.notes === 'string') {
+                        disease.notes = dis.notes;
+                    }
+                    if (dis.isRisk === 'Yes' || dis.isRisk === 'No') {
+                        disease.isRisk = dis.isRisk;
+                    }
+                    if (dis.planOfManagement && typeof dis.planOfManagement === 'string') {
+                        disease.planOfManagement = dis.planOfManagement;
+                    }
+                }
+            }
+        });
+    }
+
+    async mount() {
         this.loadSavedRecords();
+        await this.loadMasterData();
     }
 
     unmount() {
-        // Save to localStorage before unmounting
         try {
             localStorage.setItem('pastHistoryRecords', JSON.stringify(this.savedRecords));
         } catch (error) {
             console.error("Failed to save to localStorage:", error);
         }
     }
-    //#endregion
 }

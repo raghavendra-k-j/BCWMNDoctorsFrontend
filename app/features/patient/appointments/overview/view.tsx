@@ -13,8 +13,6 @@ import { DoctorInfoItemView } from "../components/doctor-info-item-view";
 import { PatientInfoItemView } from "../components/patient-info-item-view";
 import { PaymentsInformation } from "../components/payment-info-card";
 import { useApptDetailsStore } from "../details/context";
-import { copyPatientApptLink } from "../utils/copy-patient-link";
-import { joinMeeting } from "../utils/join-meeting";
 import { AppointmentOverviewContext, useAppointmentOverviewStore } from "./context";
 import { AppointmentOverviewStore } from "./store";
 
@@ -93,10 +91,6 @@ function AppointmentDetails({ className }: { className?: string }) {
     const doctor = store.details.doctorInfo;
     const patient = store.details.patientInfo;
 
-    const handleCopyPatientLink = () => {
-        copyPatientApptLink(detailsStore);
-    };
-
     return (
         <DetailPanelCard className={cn(className)}>
             <DetailPanelHeader>
@@ -133,7 +127,7 @@ function DoctorInfoTrailing() {
     return (
         <Button
             size={"sm"}
-            onClick={joinMeeting}
+            onClick={() => {}}
         >
             <Video className="size-4" />
             Join Meeting

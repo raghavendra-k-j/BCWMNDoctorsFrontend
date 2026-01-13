@@ -1,5 +1,5 @@
 import { facilityConfig } from "@/core/config/facility-config";
-import { AccSetupGuard } from "@/features/session/acc-setup-guard";
+import { AccountSetupGuard } from "@/features/session/account-setup-guard";
 import { useSessionStore } from "@/features/session/context";
 import { adminLoginRoute } from "@/features/shared/routes/auth-routes";
 import { useEffect, useMemo } from "react";
@@ -28,9 +28,9 @@ export default function AdminRootProvider() {
         <>
             <title>{`${facilityConfig.brandName} | Admin Portal`}</title>
             <AdminRootContext.Provider value={store}>
-                <AccSetupGuard>
+                <AccountSetupGuard>
                     <Outlet />
-                </AccSetupGuard>
+                </AccountSetupGuard>
             </AdminRootContext.Provider>
         </>
     );

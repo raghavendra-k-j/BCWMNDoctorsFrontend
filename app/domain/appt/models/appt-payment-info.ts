@@ -1,5 +1,6 @@
 import type { JsonObject } from "@/core/types/json";
 import { ApptPaymentStatus } from "./appt-payment-status";
+import { ApptRefundInfo } from "./appt-refund-info";
 
 export type ApptPaymentInfoProps = {
     apptPaymentId: string;
@@ -8,6 +9,8 @@ export type ApptPaymentInfoProps = {
     status: ApptPaymentStatus;
     totalAmount: number;
     pgRefId: string | null;
+    updatedAt: Date;
+    refundInfo: ApptRefundInfo | null;
 };
 
 export class ApptPaymentInfo {
@@ -17,6 +20,8 @@ export class ApptPaymentInfo {
     public readonly status: ApptPaymentStatus;
     public readonly totalAmount: number;
     public readonly pgRefId: string | null;
+    public readonly updatedAt: Date;
+    public readonly refundInfo: ApptRefundInfo | null;
 
     constructor(props: ApptPaymentInfoProps) {
         this.apptPaymentId = props.apptPaymentId;
@@ -25,6 +30,8 @@ export class ApptPaymentInfo {
         this.status = props.status;
         this.totalAmount = props.totalAmount;
         this.pgRefId = props.pgRefId;
+        this.updatedAt = props.updatedAt;
+        this.refundInfo = props.refundInfo;
     }
 
     static fromJson(json: JsonObject): ApptPaymentInfo {
@@ -35,17 +42,8 @@ export class ApptPaymentInfo {
             status: ApptPaymentStatus.requireFromValue(json.status),
             totalAmount: json.totalAmount,
             pgRefId: json.pgRefId,
+            updatedAt: new Date(json.updatedAt as string),
+            refundInfo: json.refundInfo ? ApptRefundInfo.fromJson(json.refundInfo) : null,
         });
-    }
-
-    toJson(): JsonObject {
-        return {
-            apptPaymentId: this.apptPaymentId,
-            apptPaymentUid: this.apptPaymentUid,
-            apptId: this.apptId,
-            status: this.status.toJson(),
-            totalAmount: this.totalAmount,
-            pgRefId: this.pgRefId,
-        };
     }
 }

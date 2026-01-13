@@ -1,7 +1,6 @@
-/**
- * Patient Sidebar - Side navigation for patient portal
- */
 
+
+import { patientNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { DialogHeader } from "@/ui/components/dialog";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
@@ -11,6 +10,7 @@ import clsx from "clsx";
 import { Calendar, CalendarPlus, FileText, FlaskConical, HelpCircle, User, X } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "react-responsive";
 import { NavLink, useLocation } from "react-router";
 import { usePatientLayoutStore } from "./context";
@@ -18,6 +18,8 @@ import styles from "./styles.module.css";
 
 /** Patient menu items */
 function PatientMenuList() {
+    const { t } = useTranslation(patientNamespace);
+
     return (
         <div className={clsx("flex flex-col", styles.menuList)}>
             <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
@@ -69,6 +71,7 @@ function PersistentSidebar() {
 /** Mobile drawer sidebar */
 function DrawerSidebar() {
     const layoutStore = usePatientLayoutStore();
+    const { t } = useTranslation(patientNamespace);
 
     return (
         <Observer>
@@ -81,9 +84,9 @@ function DrawerSidebar() {
                     <DrawerContent>
                         <DialogHeader className="px-4 py-2 border-b border-default flex flex-row items-center justify-between gap-2">
                             <div>
-                                <DialogTitle className="text-lg font-bold mb-0">Menu</DialogTitle>
+                                <DialogTitle className="text-lg font-bold mb-0">{t("navMenu.title")}</DialogTitle>
                                 <VisuallyHidden>
-                                    <DialogDescription>Patient navigation menu</DialogDescription>
+                                    <DialogDescription>{t("navMenu.description")}</DialogDescription>
                                 </VisuallyHidden>
                             </div>
                             <Button
@@ -102,7 +105,9 @@ function DrawerSidebar() {
     );
 }
 
-/** Patient sidebar with responsive behavior */
+/**
+ * Patient Sidebar - Side navigation for patient portal
+ */
 export function PatientSidebar() {
     const store = usePatientLayoutStore();
     const location = useLocation();

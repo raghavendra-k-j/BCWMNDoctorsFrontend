@@ -14,6 +14,7 @@ import { createServerApi } from "./infra/api/server-api";
 const env = {
   apiUrl: process.env.APP_API_URL || "http://localhost:8080/",
   facilityId: Number(process.env.APP_FACILITY_ID) || 1,
+  branchId: Number(process.env.APP_BRANCH_ID) || 2001,
   isDevelopmentMode: process.env.APP_DEVELOPMENT_MODE === "true",
 };
 

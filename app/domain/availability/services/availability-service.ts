@@ -1,20 +1,17 @@
+import { facilityConfig } from "@/core/config/facility-config";
 import { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
+import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/facility-holiday-upsert";
 import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 import { QueryFacilityUnavailabilityReq, QueryFacilityUnavailabilityRes } from "@/domain/availability/models/query-facility-unavailability-models";
 import { QueryWorkingScheduleTemplatesReq, QueryWorkingScheduleTemplatesRes, WorkingScheduleTemplateWithWindows } from "@/domain/availability/models/query-working-schedule-templates-models";
-import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/facility-holiday-upsert";
 import { UpsertWorkingScheduleTemplateReq } from "@/domain/availability/models/upsert-working-schedule-templates-models";
 import { PageInfo } from "@/domain/common/models/page-info";
 import { NonWorkingDayItem, QueryNonWorkingDaysRes, type NonWorkingDayId, type QueryNonWorkingDaysReq } from "@/domain/usermgmt/models/non-working-day-models";
-import { QueryAvailabilityRes, type QueryAvailabilityReq } from "@/domain/usermgmt/models/query-availability-models";
 import { sampleFacilityAvailabilities } from "@/fakedb/facility-unavailability";
-import { sampleUserAvailabilities } from "@/fakedb/user-availability";
 import { sampleUserNonWorkingDays } from "@/fakedb/user-non-working-days";
 import { sampleWorkingScheduleTemplates, sampleWorkingScheduleWindows } from "@/fakedb/working-schedule-templates";
-import { logger } from "@/core/utils/logger";
 import { api } from "@/infra/api/api";
-import { facilityConfig } from "@/core/config/facility-config";
 
 
 export async function queryFacilityUnavailabilities(
@@ -87,49 +84,6 @@ export async function deleteFacilityUnavailability(
         );
 
         return ResEither.data(undefined);
-    }
-    catch (error) {
-        const apiError = AppError.fromAny(error);
-        return ResEither.error(apiError);
-    }
-}
-
-
-// User Availability Services
-export async function queryAvailability(req: QueryAvailabilityReq): Promise<ResEither<AppError, QueryAvailabilityRes>> {
-    try {
-        let data = [...sampleUserAvailabilities];
-
-        // Filter by userId
-        data = data.filter(item => item.userId === req.userId);
-
-        // Filter by dayOfWeek if provided
-        if (req.dayOfWeek) {
-            data = data.filter(item => item.dayOfWeek === req.dayOfWeek);
-        }
-
-        // Filter by isActive if provided
-        if (req.isActive !== null) {
-            data = data.filter(item => item.isActive === req.isActive);
-        }
-
-        const totalItems = data.length;
-        const startIndex = (req.page - 1) * req.pageSize;
-        const endIndex = Math.min(startIndex + req.pageSize, totalItems);
-        const items = data.slice(startIndex, endIndex);
-
-        const pageInfo = new PageInfo({
-            totalItems,
-            pageSize: req.pageSize,
-            currentPage: req.page
-        });
-
-        const res = new QueryAvailabilityRes({
-            items,
-            pageInfo
-        });
-
-        return ResEither.data(res);
     }
     catch (error) {
         const apiError = AppError.fromAny(error);

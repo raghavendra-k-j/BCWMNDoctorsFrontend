@@ -59,6 +59,17 @@ export const adminPatientDetailsGynecologyRecordsAddRoute = "/admin/patients/:pa
 export const adminPatientDetailsGynecologyRecordsEditRoute = "/admin/patients/:patientId/gynecology-records/edit/:visitId";
 
 // Add these helper functions
+export const buildGynecologyRecordsRoute = (patientId: number | string) =>
+  `/admin/patients/${patientId}/gynecology-records`;
+
+export const buildGynecologyRecordsAddRoute = (patientId: number | string) =>
+  `/admin/patients/${patientId}/gynecology-records/add`;
+
+export const buildGynecologyRecordsEditRoute = (patientId: number | string, visitId: string) =>
+  `/admin/patients/${patientId}/gynecology-records/edit/${visitId}`;
+
+
+// Add these helper functions
 export const buildConsultationFormRoute = (patientId: number | string) =>
   `/admin/patients/${patientId}/consultation-form`;
 

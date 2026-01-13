@@ -1,7 +1,3 @@
-/**
- * Patient Layout - Main layout with app bar, sidebar and content area
- */
-
 import { useSessionStore } from "@/features/session/context";
 import { useRef } from "react";
 import { Outlet, useNavigate } from "react-router";
@@ -11,20 +7,9 @@ import { PatientSidebar } from "./sidebar";
 import { PatientLayoutStore } from "./store";
 import "./styles.module.css";
 
-/** Inner layout structure */
-function PatientLayoutInner() {
-    return (
-        <div className="flex flex-col h-full overflow-hidden">
-            <PatientAppBar />
-            <div className="flex flex-1 overflow-hidden">
-                <PatientSidebar />
-                <Outlet />
-            </div>
-        </div>
-    );
-}
-
-/** Root layout with providers */
+/**
+ * Patient Layout - Main layout with AppBar, Sidebar, Content Area
+ */
 export default function PatientLayoutView() {
     const sessionStore = useSessionStore();
     const navigate = useNavigate();
@@ -40,7 +25,13 @@ export default function PatientLayoutView() {
 
     return (
         <PatientLayoutContext.Provider value={store}>
-            <PatientLayoutInner />
+            <div className="flex flex-col h-full overflow-hidden">
+                <PatientAppBar />
+                <div className="flex flex-1 h-full w-full overflow-hidden">
+                    <PatientSidebar />
+                    <Outlet />
+                </div>
+            </div>
         </PatientLayoutContext.Provider>
     );
 }

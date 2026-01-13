@@ -3,10 +3,10 @@ import type { FamilyHistoryStore } from "./store";
 
 export const FamilyHistoryContext = createContext<FamilyHistoryStore | null>(null);
 
-export function useFamilyHistoryStore() {
-    const store = useContext(FamilyHistoryContext);
-    if (!store) {
-        throw new Error("FamilyHistoryStore not provided");
+export const useFamilyHistoryStore = () => {
+    const context = useContext(FamilyHistoryContext);
+    if (!context) {
+        throw new Error("useFamilyHistoryStore must be used within FamilyHistoryContext.Provider");
     }
-    return store;
-}
+    return context;
+};

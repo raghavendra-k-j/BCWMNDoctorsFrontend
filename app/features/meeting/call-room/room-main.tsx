@@ -4,6 +4,7 @@ import { Observer } from "mobx-react-lite";
 import { MeetingAction } from "../components/action-button";
 import { MicToggleButton, VideoToggleButton } from "../components/call-buttons";
 import { MeetingTimeEndedModal } from "../components/meeting-time-ended-modal";
+import { NoParticipantsWarningModal } from "../components/no-participants-warning-modal";
 import { MeetingPageRoot } from "../components/page-components";
 import { VideoQualityLevel } from "../core";
 import { MediaDeviceState } from "../models";
@@ -50,6 +51,16 @@ export function CallRoomMain() {
                         endsAt={callRoomStore.meetingDetails.endsAt}
                         onContinue={() => callRoomStore.continueMeeting()}
                         onEndCall={() => callRoomStore.leave()}
+                    />
+                )}
+            </Observer>
+
+            <Observer>
+                {() => (
+                    <NoParticipantsWarningModal
+                        isOpen={callRoomStore.isNoParticipantsWarningModalOpen}
+                        onLeave={() => callRoomStore.leaveNoParticipants()}
+                        onKeepWaiting={() => callRoomStore.dismissNoParticipantsWarning()}
                     />
                 )}
             </Observer>

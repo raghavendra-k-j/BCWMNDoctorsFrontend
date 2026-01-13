@@ -4,8 +4,8 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { AppointmentPaymentStatusBadge } from "@/features/shared/components/badges/appointment-payment-status-badge";
-import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
+import { ApptPaymentStatusBadge } from "@/features/shared/components/badges/appt-payment-status-badge";
+import { AppointmentStatusBadge } from "@/features/shared/components/badges/appt-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
@@ -72,7 +72,7 @@ export function AppointmentsTable() {
         id: "paymentStatus",
         headerRenderFn: () => t("appointment_payment_label", { ns: patientNamespace }),
         cellRenderFn: (appt) => (
-          <AppointmentPaymentStatusBadge status={appt.paymentStatus} />
+          <ApptPaymentStatusBadge status={appt.paymentStatus} />
         ),
         width: { kind: "flex", weight: 1, min: 140 },
       },
@@ -246,7 +246,7 @@ export function AppointmentsTable() {
                         {/* Status Badges */}
                         <div className="flex gap-2 mt-3">
                           <AppointmentStatusBadge status={appt.status} />
-                          <AppointmentPaymentStatusBadge
+                          <ApptPaymentStatusBadge
                             status={appt.paymentStatus}
                             variant="outline"
                             showIcon

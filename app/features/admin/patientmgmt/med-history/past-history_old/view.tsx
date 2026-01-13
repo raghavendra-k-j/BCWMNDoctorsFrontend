@@ -1,21 +1,20 @@
-
-
 import { useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react-lite";
+import { useTranslation } from "react-i18next";
 import { PastHistoryContext, usePastHistoryStore } from "./context";
 import { PastHistoryStore } from "./store";
 import { DiseaseTable } from "./components/diseasetable";
 import { RecordsList } from "./components/recordlist";
 import { RecordModal } from "./components/recordmodal";
-import { getStickyTop } from "./constants";
+import { pastHistoryNamespace } from "../../../../../i18n/namespaces";
+import { useGlobalTranscriber } from '@/features/transcribe/global/context';
+import { logger } from '@/core/utils/logger';
 import type { SavedPastHistory } from "./store";
-import { ErrorBoundary } from "./errorboundary";
-
 
 const PastHistoryContent = observer(() => {
     const store = usePastHistoryStore();
+    const { t } = useTranslation(pastHistoryNamespace);
     
-    // Proper type - not 'any'!
     const [selectedRecordForView, setSelectedRecordForView] = useState<SavedPastHistory | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
 
@@ -27,6 +26,53 @@ const PastHistoryContent = observer(() => {
         }
     };
 
+    // ✅ Loading State
+    if (store.isLoading) {
+        return (
+            <div className="flex flex-col items-center justify-center h-full bg-white">
+                <div className="flex flex-col items-center gap-4">
+                    {/* Spinner */}
+                    <div className="w-12 h-12 border-4 border-yellow-200 border-t-yellow-600 rounded-full animate-spin"></div>
+                    <div className="text-gray-600 font-medium">Loading Past History...</div>
+                    <div className="text-gray-400 text-sm">Fetching medical history data from server</div>
+                </div>
+            </div>
+        );
+    }
+
+    // ✅ Error State
+    if (store.loadError) {
+        return (
+            <div className="flex flex-col items-center justify-center h-full bg-white">
+                <div className="flex flex-col items-center gap-4 max-w-md text-center">
+                    {/* Error Icon */}
+                    <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
+                        <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    
+                    <div>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">Failed to Load Past History</h3>
+                        <p className="text-gray-600 text-sm mb-1">We couldn't fetch the medical history data.</p>
+                        <p className="text-red-600 text-sm font-mono bg-red-50 px-3 py-2 rounded">{store.loadError}</p>
+                    </div>
+
+                    <button
+                        onClick={() => store.loadMasterData()}
+                        className="px-6 py-2.5 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Retry Loading
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    // ✅ Main Content
     return (
         <div className="flex flex-col h-full bg-white">
             {/* Tab Navigation */}
@@ -35,21 +81,21 @@ const PastHistoryContent = observer(() => {
                     onClick={() => store.setActiveTab("ADD")}
                     className={`px-6 py-3 font-medium transition-colors ${
                         store.activeTab === "ADD"
-                            ? "text-teal-600 border-b-2 border-teal-600"
+                            ? "text-yellow-600 border-b-2 border-yellow-600"
                             : "text-gray-500 hover:text-gray-700"
                     }`}
                 >
-                    ADD
+                    {t('tabs.add')}
                 </button>
                 <button
                     onClick={() => store.setActiveTab("LIST")}
                     className={`px-6 py-3 font-medium transition-colors ${
                         store.activeTab === "LIST"
-                            ? "text-teal-600 border-b-2 border-teal-600"
+                            ? "text-yellow-600 border-b-2 border-yellow-600"
                             : "text-gray-500 hover:text-gray-700"
                     }`}
                 >
-                    LIST
+                    {t('tabs.list')}
                 </button>
             </div>
 
@@ -57,13 +103,10 @@ const PastHistoryContent = observer(() => {
             <div className="flex-1 overflow-auto">
                 {store.activeTab === "ADD" && (
                     <div>
-              
-                        <div 
-                            className="sticky z-10 bg-white border-b border-gray-200 px-6 py-4"
-                            style={getStickyTop('QUESTION')}
-                        >
+                        {/* Question */}
+                        <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
                             <div className="flex items-center gap-4">
-                                <span className="font-medium text-gray-700">Past History?</span>
+                                <span className="font-medium text-gray-700">{t('question.label')}</span>
                                 <button
                                     onClick={() => store.setHasPastHistory(true)}
                                     className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
@@ -72,7 +115,7 @@ const PastHistoryContent = observer(() => {
                                             : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
                                     }`}
                                 >
-                                    Yes
+                                    {t('question.yes')}
                                 </button>
                                 <button
                                     onClick={() => store.setHasPastHistory(false)}
@@ -82,7 +125,7 @@ const PastHistoryContent = observer(() => {
                                             : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
                                     }`}
                                 >
-                                    No
+                                    {t('question.no')}
                                 </button>
                             </div>
                         </div>
@@ -95,7 +138,6 @@ const PastHistoryContent = observer(() => {
 
                 {store.activeTab === "LIST" && (
                     <div className="p-6">
-                        
                         <RecordsList onViewRecord={setSelectedRecordForView} />
                     </div>
                 )}
@@ -108,12 +150,11 @@ const PastHistoryContent = observer(() => {
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
                         </svg>
-                        <span className="font-medium">Past History Saved!</span>
+                        <span className="font-medium">{t('toast.success')}</span>
                     </div>
                 </div>
             )}
 
-            {/* ✅ FIX #1: Extracted RecordModal component */}
             <RecordModal 
                 record={selectedRecordForView} 
                 onClose={() => setSelectedRecordForView(null)} 
@@ -124,11 +165,24 @@ const PastHistoryContent = observer(() => {
 
 export default function PastHistoryView() {
     const store = useMemo(() => new PastHistoryStore(), []);
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         store.mount();
         return () => store.unmount();
     }, [store]);
+
+    // Register form with global transcriber for voice input
+    useEffect(() => {
+        logger.debug("[PastHistory] Registering form with transcriber");
+        const unregister = registerForm({
+            id: 'past-history-form',
+            name: 'Past History Form',
+            getPrompt: () => store.getTranscriptionPrompt(),
+            handleData: (data) => store.handleTranscriptionData(data)
+        });
+        return unregister;
+    }, [registerForm, store]);
 
     return (
         <PastHistoryContext.Provider value={store}>

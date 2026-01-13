@@ -1,7 +1,3 @@
-/**
- * Patient Layout Store
- */
-
 import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 import { action, makeObservable, observable } from "mobx";
 import type { NavigateFunction } from "react-router";
@@ -28,7 +24,7 @@ export class PatientLayoutStore {
     }
 
     get user(): CurrentPatientUser {
-        return this.sessionStore.currentUser as CurrentPatientUser;
+        return this.sessionStore.patientUser;
     }
 
     openDrawer() {

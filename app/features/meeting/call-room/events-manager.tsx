@@ -110,21 +110,23 @@ export class MeetingEventsManager {
     //#endregion
 
     //#region User Event Handlers
-    private onUsersJoined(users: MeetingParticipant[]) {
+    private async onUsersJoined(users: MeetingParticipant[]) {
         logger.debug("Users joined:", users.length);
-        this.callRoomStore.syncParticipants();
+        await this.callRoomStore.syncParticipants();
+        this.callRoomStore.onParticipantCountChanged();
         // Try auto-pin in case the target participant just joined
         this.screenShareStore.tryAutoPin();
     }
 
-    private onUsersLeft(users: MeetingParticipant[]) {
+    private async onUsersLeft(users: MeetingParticipant[]) {
         logger.debug("Users left:", users.length);
-        this.callRoomStore.syncParticipants();
+        await this.callRoomStore.syncParticipants();
+        this.callRoomStore.onParticipantCountChanged();
     }
 
-    private onUsersUpdated(users: MeetingParticipantPayload[]) {
+    private async onUsersUpdated(users: MeetingParticipantPayload[]) {
         logger.debug("Users updated:", users.length);
-        this.callRoomStore.syncParticipants();
+        await this.callRoomStore.syncParticipants();
     }
     //#endregion
 

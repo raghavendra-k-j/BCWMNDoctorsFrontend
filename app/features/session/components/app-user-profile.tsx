@@ -30,7 +30,7 @@ const UserProfileTrigger = forwardRef<HTMLButtonElement, { user: any; isDarkBg: 
                 imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
                 sizeClass="size-8"
                 textSizeClass="text-base"
-                className="cursor-pointer shrink-0 rounded-full lg:rounded-lg shadow-sm"
+                className="cursor-pointer shrink-0 shadow-sm"
             /> 
             <div className={cn("hidden lg:flex flex-col items-start min-w-0 text-start", isDarkBg ? "text-white" : "text-default")}>
                 <div className={cn("font-semibold text-sm truncate w-full", isDarkBg ? "text-white" : "text-default")}>{user.fullName}</div>

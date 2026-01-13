@@ -4,7 +4,7 @@ import { joinMeetingURL } from "@/features/meeting/utils";
 import { AdminActionsGroup, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { AppointmentStatusBadge } from "@/features/shared/components/badges/appointment-status-badge";
+import { AppointmentStatusBadge } from "@/features/shared/components/badges/appt-status-badge";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { adminAppointmentDetailsOverviewRoute, adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
@@ -20,9 +20,9 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useNavigate } from "react-router";
-import { CancelDialog } from "../cancel/view";
+import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
 import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
-import { RescheduleAppointmentModel } from "../reschedule/view";
+import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { ApptDetailsStore } from "./store";
 import { useApptId } from "./utils";
 
@@ -107,8 +107,7 @@ function LoadedView() {
             <AppointmentDetailsHeader />
             <Observer>
                 {() => store.isCancelDialogOpen ? (
-                    <CancelDialog
-                        isOpen={() => store.isCancelDialogOpen}
+                    <CancelAppointmentDialog
                         appointmentId={apptDetails.apptId}
                         onAppointmentCancelled={() => { store.onAppointmentCancelled(); }}
                         onClose={() => store.setCancelDialogOpen(false)}
@@ -263,32 +262,8 @@ export function AppointmentDetailsHeader() {
                                         icon={Copy}
                                         label={t('actions.copyPatientLink')}
                                         onClick={() => copyMeetingLink(
-                                            meetingDetails.patientLink,
-                                            t('messages.patientLinkCopied')
-                                        )}
-                                    />
-                                    <ActionPopoverItem
-                                        icon={Copy}
-                                        label={t('actions.copyDoctorLink')}
-                                        onClick={() => copyMeetingLink(
-                                            meetingDetails.doctorLink,
-                                            t('messages.doctorLinkCopied')
-                                        )}
-                                    />
-                                    <ActionPopoverItem
-                                        icon={Copy}
-                                        label={t('actions.copyCoHostLink')}
-                                        onClick={() => copyMeetingLink(
-                                            meetingDetails.coHostLink,
-                                            t('messages.coHostLinkCopied')
-                                        )}
-                                    />
-                                    <ActionPopoverItem
-                                        icon={Copy}
-                                        label={t('actions.copyCoParticipantLink')}
-                                        onClick={() => copyMeetingLink(
-                                            meetingDetails.coParticipantLink,
-                                            t('messages.coParticipantLinkCopied')
+                                            meetingDetails.meetingUid,
+                                            t('messages.copyLink')
                                         )}
                                     />
                                 </>

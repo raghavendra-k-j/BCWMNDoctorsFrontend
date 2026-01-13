@@ -3,8 +3,8 @@ import { formatDate, formatTime } from '@/core/utils/date-fmt';
 import { formatFullName } from '@/core/utils/name';
 import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
 import { AdminDataTableContainer } from '@/features/shared/components/admin-containers/data-table-container';
-import { AppointmentPaymentStatusBadge } from '@/features/shared/components/badges/appointment-payment-status-badge';
-import { AppointmentStatusBadge } from '@/features/shared/components/badges/appointment-status-badge';
+import { ApptPaymentStatusBadge } from '@/features/shared/components/badges/appt-payment-status-badge';
+import { AppointmentStatusBadge } from '@/features/shared/components/badges/appt-status-badge';
 import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/data-table-state-views';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
@@ -83,7 +83,7 @@ export function ApptsListTable() {
                 {
             id: 'paymentStatus',
             headerRenderFn: () => t("appt_list_col_payment_status", { ns: apptMgmtOldNamespace }),
-            cellRenderFn: (appt) => (appt.paymentStatus && <AppointmentPaymentStatusBadge status={appt.paymentStatus} />),
+            cellRenderFn: (appt) => (appt.paymentStatus && <ApptPaymentStatusBadge status={appt.paymentStatus} />),
             width: { kind: 'flex', weight: 1, min: 140 },
         },
         {

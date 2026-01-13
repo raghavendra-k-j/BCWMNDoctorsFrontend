@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
-import type { MedHistoryOverviewStore } from "./store";
+import type { OverviewStore } from "./store";
 
-export const MedHistoryOverviewContext = createContext<MedHistoryOverviewStore | null>(null);
+export const OverviewContext = createContext<OverviewStore | null>(null);
 
-export function useMedHistoryOverviewStore() {
-    const store = useContext(MedHistoryOverviewContext);
-    if (!store) {
-        throw new Error("MedHistoryOverviewStore not provided");
+export const useOverviewStore = () => {
+    const context = useContext(OverviewContext);
+    if (!context) {
+        throw new Error("useOverviewStore must be used within OverviewContext.Provider");
     }
-    return store;
-}
+    return context;
+};
