@@ -24,6 +24,22 @@ import { cn } from "@/ui/utils/cn";
 import { CurrentPregnancyContext, useCurrentPregnancyStore } from "./context";
 import { CurrentPregnancyStore } from "./store";
 import { MODE_OF_CONCEPTION_OPTIONS } from "./config";
+import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+
+export function generateCurrentPregnancyPrompt(): string {
+  return `You are a medical transcription assistant. Extract structured current pregnancy data from the doctor's dictation.
+
+Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
+- lmpDate: string (Last Menstrual Period date in ISO format, e.g., "2024-01-15")
+- eddDate: string (Expected Date of Delivery in ISO format, e.g., "2024-10-22")
+- scanEddDate: string (Scan-based EDD in ISO format, e.g., "2024-10-25")
+- modeOfConception: string (one of ["Nil", "Natural", "Barrier", "Cu-T", "IUD(Mirena)", "Implant", "Injectables", "OCP", "Sterilization"])
+
+Example: "Last menstrual period was January 15th 2024, expected delivery date October 22nd 2024, scan shows EDD October 25th, natural conception"
+Response: {"lmpDate": "2024-01-15", "eddDate": "2024-10-22", "scanEddDate": "2024-10-25", "modeOfConception": "Natural"}
+
+IMPORTANT: Return ONLY the JSON object. Dates should be in YYYY-MM-DD format.`;
+}
 
 
 // ============================================================================
@@ -38,18 +54,76 @@ function CreatePregnancyForm() {
     await store.createNewPregnancy();
   };
 
+  const handleTranscriptionResult = (result: TranscribeResult) => {
+    const text = result.data._text?.trim();
+    if (!text) return;
+
+    try {
+      let jsonStr = text;
+      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+      if (jsonMatch) {
+        jsonStr = jsonMatch[1].trim();
+      }
+
+      const data = JSON.parse(jsonStr);
+      console.log("Current Pregnancy Transcription Data:", data);
+
+      // Parse and set LMP date
+      if (data.lmpDate && store.lmpDate) {
+        const lmpDate = new Date(data.lmpDate);
+        if (!isNaN(lmpDate.getTime())) {
+          store.lmpDate.set(lmpDate);
+        }
+      }
+
+      // Parse and set EDD date
+      if (data.eddDate && store.eddDate) {
+        const eddDate = new Date(data.eddDate);
+        if (!isNaN(eddDate.getTime())) {
+          store.eddDate.set(eddDate);
+        }
+      }
+
+      // Parse and set Scan EDD date
+      if (data.scanEddDate && store.scanEddDate) {
+        const scanEddDate = new Date(data.scanEddDate);
+        if (!isNaN(scanEddDate.getTime())) {
+          store.scanEddDate.set(scanEddDate);
+        }
+      }
+
+      // Set mode of conception (case-insensitive match)
+      if (data.modeOfConception && store.modeOfConception) {
+        const modeMatch = Array.from(MODE_OF_CONCEPTION_OPTIONS).find(
+          (option) => option.toLowerCase() === data.modeOfConception.toLowerCase()
+        );
+        if (modeMatch) {
+          store.modeOfConception.set(modeMatch);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to parse current pregnancy transcription:', e);
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit} autoComplete="off">
       <DetailPanelCard>
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
             <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
-            <SaveButton
-              text={store.submitState.isLoading ? t("button_saving") : t("button_save")}
-              type="submit"
-              loading={store.submitState.isLoading}
-              disabled={store.submitState.isLoading}
-            />
+            <div className="flex items-center gap-2">
+              <RecordButton
+                prompt={generateCurrentPregnancyPrompt()}
+                onResult={handleTranscriptionResult}
+              />
+              <SaveButton
+                text={store.submitState.isLoading ? t("button_saving") : t("button_save")}
+                type="submit"
+                loading={store.submitState.isLoading}
+                disabled={store.submitState.isLoading}
+              />
+            </div>
           </div>
         </DetailPanelHeader>
 
@@ -112,14 +186,72 @@ function ViewPregnancyScreen() {
   const { t } = useTranslation([pregnancyNamespace]);
   const store = useCurrentPregnancyStore();
 
+  const handleTranscriptionResult = (result: TranscribeResult) => {
+    const text = result.data._text?.trim();
+    if (!text) return;
+
+    try {
+      let jsonStr = text;
+      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+      if (jsonMatch) {
+        jsonStr = jsonMatch[1].trim();
+      }
+
+      const data = JSON.parse(jsonStr);
+      console.log("Current Pregnancy Transcription Data (View Mode):", data);
+
+      // Parse and set LMP date
+      if (data.lmpDate && store.lmpDate) {
+        const lmpDate = new Date(data.lmpDate);
+        if (!isNaN(lmpDate.getTime())) {
+          store.lmpDate.set(lmpDate);
+        }
+      }
+
+      // Parse and set EDD date
+      if (data.eddDate && store.eddDate) {
+        const eddDate = new Date(data.eddDate);
+        if (!isNaN(eddDate.getTime())) {
+          store.eddDate.set(eddDate);
+        }
+      }
+
+      // Parse and set Scan EDD date
+      if (data.scanEddDate && store.scanEddDate) {
+        const scanEddDate = new Date(data.scanEddDate);
+        if (!isNaN(scanEddDate.getTime())) {
+          store.scanEddDate.set(scanEddDate);
+        }
+      }
+
+      // Set mode of conception (case-insensitive match)
+      if (data.modeOfConception && store.modeOfConception) {
+        const modeMatch = Array.from(MODE_OF_CONCEPTION_OPTIONS).find(
+          (option) => option.toLowerCase() === data.modeOfConception.toLowerCase()
+        );
+        if (modeMatch) {
+          store.modeOfConception.set(modeMatch);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to parse current pregnancy transcription:', e);
+    }
+  };
+
   return (
     <DetailPanelCard>
       <DetailPanelHeader>
         <div className="flex justify-between items-center">
           <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
-          <Button variant="outline" onClick={() => store.enterEditMode()}>
-            {t("button_edit")}
-          </Button>
+          <div className="flex items-center gap-2">
+            <RecordButton
+              prompt={generateCurrentPregnancyPrompt()}
+              onResult={handleTranscriptionResult}
+            />
+            <Button variant="outline" onClick={() => store.enterEditMode()}>
+              {t("button_edit")}
+            </Button>
+          </div>
         </div>
       </DetailPanelHeader>
 
@@ -205,6 +337,58 @@ function EditPregnancyScreen() {
     setShowUnsavedChangesDialog(false);
   };
 
+  const handleTranscriptionResult = (result: TranscribeResult) => {
+    const text = result.data._text?.trim();
+    if (!text) return;
+
+    try {
+      let jsonStr = text;
+      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+      if (jsonMatch) {
+        jsonStr = jsonMatch[1].trim();
+      }
+
+      const data = JSON.parse(jsonStr);
+      console.log("Current Pregnancy Transcription Data (Edit Mode):", data);
+
+      // Parse and set LMP date
+      if (data.lmpDate && store.lmpDate) {
+        const lmpDate = new Date(data.lmpDate);
+        if (!isNaN(lmpDate.getTime())) {
+          store.lmpDate.set(lmpDate);
+        }
+      }
+
+      // Parse and set EDD date
+      if (data.eddDate && store.eddDate) {
+        const eddDate = new Date(data.eddDate);
+        if (!isNaN(eddDate.getTime())) {
+          store.eddDate.set(eddDate);
+        }
+      }
+
+      // Parse and set Scan EDD date
+      if (data.scanEddDate && store.scanEddDate) {
+        const scanEddDate = new Date(data.scanEddDate);
+        if (!isNaN(scanEddDate.getTime())) {
+          store.scanEddDate.set(scanEddDate);
+        }
+      }
+
+      // Set mode of conception (case-insensitive match)
+      if (data.modeOfConception && store.modeOfConception) {
+        const modeMatch = Array.from(MODE_OF_CONCEPTION_OPTIONS).find(
+          (option) => option.toLowerCase() === data.modeOfConception.toLowerCase()
+        );
+        if (modeMatch) {
+          store.modeOfConception.set(modeMatch);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to parse current pregnancy transcription:', e);
+    }
+  };
+
   return (
     <>
       <form onSubmit={handleSubmit} autoComplete="off">
@@ -212,7 +396,11 @@ function EditPregnancyScreen() {
           <DetailPanelHeader>
             <div className="flex justify-between items-center">
               <DetailPanelTitle>{t("section_current_pregnancy_title")} - Edit</DetailPanelTitle>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
+                <RecordButton
+                  prompt={generateCurrentPregnancyPrompt()}
+                  onResult={handleTranscriptionResult}
+                />
                 <Button
                   variant="outline"
                   type="button"
