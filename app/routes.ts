@@ -85,6 +85,8 @@ const adminHomeRoutes = [
     index("./features/admin/home/redirect.tsx"),
     route("home", "./features/admin/home/page.tsx"),
     route("demo-form", "./features/transcribe/demo-form/page.tsx"),
+        route("doctor-fee-management", "./features/admin/doctor-fee-management/create-edit-bulk/page.tsx", { id: "doctor-fee-management" }),
+        route("doctor-fee-management-list", "./features/admin/doctor-fee-management/list/page.tsx", { id: "doctor-fee-management-list" }),
     // route("doctordashboard", "./features/admin/doctor-dashboard/page.tsx"),
     // route("admin-dashboard", "./features/admin/admin-dashboard/admin.tsx")
     // route("patient-list", "./features/admin/home3/PatientListPage.tsx")
@@ -121,6 +123,9 @@ const adminStaffManagementRoutes = [
         route("new", "./features/admin/staffmgmt/new/page.tsx", {
             id: "new-staff"
         }),
+        // route("fee-management", "./features/admin/doctor-fee-management/create-edit-bulk/page.tsx",{
+        //     id: "doctor-fee-management"
+        // }),
         route(":staffId", "./features/admin/staffmgmt/details/layout.tsx", { id: "staff-details-layout" }, [
             index("./features/admin/staffmgmt/details/redirect.tsx", { id: "staff-details-index" }),
             route("profile", "./features/admin/staffmgmt/profile/view.tsx", { id: "staff-profile" }),
