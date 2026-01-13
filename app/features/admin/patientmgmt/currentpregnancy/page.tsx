@@ -186,72 +186,14 @@ function ViewPregnancyScreen() {
   const { t } = useTranslation([pregnancyNamespace]);
   const store = useCurrentPregnancyStore();
 
-  const handleTranscriptionResult = (result: TranscribeResult) => {
-    const text = result.data._text?.trim();
-    if (!text) return;
-
-    try {
-      let jsonStr = text;
-      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-      if (jsonMatch) {
-        jsonStr = jsonMatch[1].trim();
-      }
-
-      const data = JSON.parse(jsonStr);
-      console.log("Current Pregnancy Transcription Data (View Mode):", data);
-
-      // Parse and set LMP date
-      if (data.lmpDate && store.lmpDate) {
-        const lmpDate = new Date(data.lmpDate);
-        if (!isNaN(lmpDate.getTime())) {
-          store.lmpDate.set(lmpDate);
-        }
-      }
-
-      // Parse and set EDD date
-      if (data.eddDate && store.eddDate) {
-        const eddDate = new Date(data.eddDate);
-        if (!isNaN(eddDate.getTime())) {
-          store.eddDate.set(eddDate);
-        }
-      }
-
-      // Parse and set Scan EDD date
-      if (data.scanEddDate && store.scanEddDate) {
-        const scanEddDate = new Date(data.scanEddDate);
-        if (!isNaN(scanEddDate.getTime())) {
-          store.scanEddDate.set(scanEddDate);
-        }
-      }
-
-      // Set mode of conception (case-insensitive match)
-      if (data.modeOfConception && store.modeOfConception) {
-        const modeMatch = Array.from(MODE_OF_CONCEPTION_OPTIONS).find(
-          (option) => option.toLowerCase() === data.modeOfConception.toLowerCase()
-        );
-        if (modeMatch) {
-          store.modeOfConception.set(modeMatch);
-        }
-      }
-    } catch (e) {
-      console.error('Failed to parse current pregnancy transcription:', e);
-    }
-  };
-
   return (
     <DetailPanelCard>
       <DetailPanelHeader>
         <div className="flex justify-between items-center">
           <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
-          <div className="flex items-center gap-2">
-            <RecordButton
-              prompt={generateCurrentPregnancyPrompt()}
-              onResult={handleTranscriptionResult}
-            />
-            <Button variant="outline" onClick={() => store.enterEditMode()}>
-              {t("button_edit")}
-            </Button>
-          </div>
+          <Button variant="outline" onClick={() => store.enterEditMode()}>
+            {t("button_edit")}
+          </Button>
         </div>
       </DetailPanelHeader>
 

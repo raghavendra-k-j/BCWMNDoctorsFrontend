@@ -131,10 +131,20 @@ export function ObstetricSummarySection() {
           <div className="flex justify-between items-center">
             <DetailPanelTitle>{t("sections.summary.title")}</DetailPanelTitle>
             <div className="flex items-center gap-2">
-              <RecordButton
-                prompt={generateObstetricSummaryPrompt()}
-                onResult={handleTranscriptionResult}
-              />
+              <Observer>
+                {() => {
+                  // Show RecordButton only when editing or creating (not in read-only mode)
+                  if (store.isEditingSummary || !store.hasSummaryData) {
+                    return (
+                      <RecordButton
+                        prompt={generateObstetricSummaryPrompt()}
+                        onResult={handleTranscriptionResult}
+                      />
+                    );
+                  }
+                  return null;
+                }}
+              </Observer>
               <Observer>
                 {() => {
                   if (store.hasSummaryData && !store.isEditingSummary) {
