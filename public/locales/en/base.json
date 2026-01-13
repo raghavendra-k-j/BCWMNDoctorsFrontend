@@ -20,6 +20,10 @@
         "login": "Login",
         "logout": "Log Out"
     },
+    "common": {
+        "yes": "Yes",
+        "no": "No"
+    },
     "pagination": {
         "btnFirst": "First",
         "btnPrev": "Prev",

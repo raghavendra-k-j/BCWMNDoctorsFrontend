@@ -24,6 +24,25 @@
 
   "all_appts_list_no_results_description": "No appointments match your search or filter criteria.",
   "all_appts_list_no_data_description": "No appointments have been created yet.",
+  "list": {
+    "columns": {
+      "medical": {
+        "records": "Have Medical Records"
+      },
+      "reports": {
+        "uploaded": "Reports Uploaded"
+      }
+    },
+    "actions": {
+      "upload": {
+        "reports": "Upload Reports"
+      }
+    },
+    "status": {
+      "yes": "Yes",
+      "no": "No"
+    }
+  },
 
   "btn_new_appt": "New Appointment",
   "new_appt_page_title": "New Appointment",

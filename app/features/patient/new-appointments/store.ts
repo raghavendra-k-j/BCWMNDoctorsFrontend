@@ -16,8 +16,7 @@ import { SlotSelectStore } from "./slot-select-store";
 import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 import { ConsultationDetailsStore } from "./consulation-details/store";
 import { ConfirmCreateApptStore } from "./review/store";
-import type { ConsultationMode } from "@/domain/common/models/consultation-mode";
-import { CONSULTATION_MODE_OPTIONS } from "@/domain/common/models/consultation-mode";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 
 //region Context and Hooks
 export const CreateApptContext = createContext<CreateApptStore | null>(null);
@@ -70,7 +69,7 @@ export class CreateApptStore {
     slotSelectionStore: SlotSelectStore;
     consultationDetailsStore: ConsultationDetailsStore;
     confirmationStore: ConfirmCreateApptStore;
-    consultationModes: ConsultationMode[] = CONSULTATION_MODE_OPTIONS;
+    consultationModes: ConsultationMode[] = ConsultationMode.list;
     // Initialize the steps
     steps: CreateApptStep[];
 

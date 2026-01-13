@@ -86,7 +86,7 @@ export class AllApptsListStore {
             patientFilter: observable.ref,
             doctorFilter: observable.ref,
             hasSearchOrFilters: computed,
-            
+
             // New batch update methods
             updateFiltersWithoutLoad: action,
             applyFilters: action,
@@ -104,7 +104,7 @@ export class AllApptsListStore {
     //region Search and Pagination
     changeSearchQuery(searchQuery: string) {
         this.resetPageAndLoad(() => {
-            this.searchQuery = searchQuery; 
+            this.searchQuery = searchQuery;
             this.debounceLoadAppts();
         }, true);
     }
@@ -154,14 +154,14 @@ export class AllApptsListStore {
     }) {
         if (updates.apptStatusFilterValues !== undefined) {
             this.apptStatusFilterValues = updates.apptStatusFilterValues;
-            this.apptStatusFilter = updates.apptStatusFilterValues.map(v => 
+            this.apptStatusFilter = updates.apptStatusFilterValues.map(v =>
                 ApptStatus.requireFromValue(v)
             );
         }
 
         if (updates.paymentStatusFilterValues !== undefined) {
             this.paymentStatusFilterValues = updates.paymentStatusFilterValues;
-            this.paymentStatusFilter = updates.paymentStatusFilterValues.map(v => 
+            this.paymentStatusFilter = updates.paymentStatusFilterValues.map(v =>
                 ApptPaymentStatus.requireFromValue(v)
             );
         }
@@ -238,6 +238,10 @@ export class AllApptsListStore {
     //region Navigation
     navigateToAppointmentDetails(apptId: string) {
         this.navigate(replaceRouteParams(adminAppointmentDetailsRoute, { apptId: apptId }));
+    }
+
+    navigateToUploadReport(apptId: string) {
+        this.navigate(replaceRouteParams("/patient/upload-report/:id", { id: apptId }));
     }
     //endregion
 }

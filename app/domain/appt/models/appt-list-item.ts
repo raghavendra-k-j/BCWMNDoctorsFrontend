@@ -13,6 +13,8 @@ export const ApptListItemSchema = z.object({
     status: z.string().transform((s) => ApptStatus.requireFromValue(s)),
     paymentStatus: z.string().transform((s) => ApptPaymentStatus.fromValue(s)).nullable(),
     isFreeAppointment: z.boolean(),
+    haveMedicalRecords: z.boolean().optional(),
+    reportsUploaded: z.boolean().optional(),
     createdAt: z.string().transform(val => new Date(val)),
 });
 

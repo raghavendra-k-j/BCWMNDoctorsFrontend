@@ -1,6 +1,6 @@
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
-import type { ConsultationMode } from "@/domain/common/models/consultation-mode";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import {
   AdminFixedContainer,
   AdminScrollableContainer,
@@ -76,7 +76,7 @@ function MainForm() {
 
   return (
     <div className="space-y-6">
-      
+
       {/* Top Section */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <SelectFormField<ConsultationMode>
@@ -84,12 +84,8 @@ function MainForm() {
           placeholder={t("fields.consultationMode.placeholder")}
           field={store.consultationMode}
           options={store.consultationModes}
-          optionValue={(o) => o}
-          optionLabel={(o) =>
-            o === "Online"
-              ? t("consultationMode.online")
-              : t("consultationMode.offline")
-          }
+          optionValue={(o) => o.value}
+          optionLabel={(o) => o.label}
           required
         />
         <SelectFormField<ClinicalCategory>
@@ -113,8 +109,18 @@ function MainForm() {
           required
         />
 
-        
+
         <FeeInputField />
+
+        <SelectFormField<boolean>
+          label={t("labels.hasMedicalReports")}
+          placeholder={t("fields.hasMedicalReports.placeholder")}
+          field={store.hasMedicalReports}
+          options={[true, false]}
+          optionValue={(o) => o ? "YES" : "NO"}
+          optionLabel={(o) => o ? t("common.yes", { ns: baseNamespace }) : t("common.no", { ns: baseNamespace })}
+          required
+        />
       </div>
 
       <FlexTextareaFormField
@@ -149,10 +155,10 @@ function FeeInputField() {
         const feeInfo = store.feeInfo;
         const tooltip = feeInfo
           ? t("consultationDetails.fee.tooltip", {
-              amount: feeInfo.feeAmount,
-              min: feeInfo.minAmount,
-              max: feeInfo.maxAmount,
-            })
+            amount: feeInfo.feeAmount,
+            min: feeInfo.minAmount,
+            max: feeInfo.maxAmount,
+          })
           : undefined;
 
         return (

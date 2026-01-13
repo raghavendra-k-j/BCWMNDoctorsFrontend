@@ -50,6 +50,18 @@ export function AppointmentsTable() {
         cellRenderFn: (appt) => formatTime(appt.slotStartsAt),
         width: { kind: "flex", weight: 1, min: 120 },
       },
+              {
+                  id: 'haveMedicalRecords',
+                  headerRenderFn: () => t("list.columns.medical.records", { ns: patientNamespace }),
+                  cellRenderFn: (appt) => (appt.haveMedicalRecords ? t("list.status.yes", { ns: patientNamespace }) : t("list.status.no", { ns: patientNamespace })),
+                  width: { kind: 'flex', weight: 1, min: 160 },
+              },
+              {
+                  id: 'reportsUploaded',
+                  headerRenderFn: () => t("list.columns.reports.uploaded", { ns: patientNamespace }),
+                  cellRenderFn: (appt) => (appt.reportsUploaded ? t("list.status.yes", { ns: patientNamespace }) : t("list.status.no", { ns: patientNamespace })),
+                  width: { kind: 'flex', weight: 1, min: 160 },
+              },
       {
         id: "status",
         headerRenderFn: () => t("appointment_status_label", { ns: patientNamespace }),
