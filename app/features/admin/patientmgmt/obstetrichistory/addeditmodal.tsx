@@ -39,20 +39,35 @@ export function generateObstetricPrompt(): string {
 Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
 - pregnancyYear: string (year, e.g., "2020"). ONLY include if explicitly mentioned.
 - conceptionMethod: CONTRACEPTION method used (one of ["Natural", "Barrier", "Cu-T", "IUD(Mirena)", "Implant", "Injectables", "OCP", "Sterilization", "Nil"]). ONLY include if explicitly mentioned. DO NOT default to "Nil" or "Natural".
-- numberOfFetus: string (number, e.g., "1", "2")
+- numberOfFetus: string (number, e.g., "1", "2", "3")
 - gestationalAge: string (e.g., "38 weeks", "40")
-- deliveryMode: HOW the baby was delivered (one of ["Normal", "Forceps", "Vacuum", "Sequential Instrumental Del", "Pre-term CS", "Pre-term Vaginal Del", "LSCS"])
 - risks: string (comma-separated complications)
 - remarks: string (any additional notes)
-- fetusDetails: array of objects with:
+- planOfManagement: string (treatment plan or follow-up instructions)
+- fetusDetails: array of objects (MUST have exactly numberOfFetus entries) with:
   - outcome: one of ["Live Birth", "Still birth", "IUD", "Neonatal Death", "Miscarriage", "Termination", "Others"]
+  - deliveryMode: HOW this baby was delivered (one of ["Normal", "Forceps", "Vacuum", "Sequential Instrumental Del", "Pre-term CS", "Pre-term Vaginal Del", "LSCS"])
   - gender: one of ["male", "female", "other"]
   - weight: string (in grams, e.g., "3200")
 
-Example: "Second pregnancy in 2020, twin pregnancy delivered at 38 weeks via LSCS, both live births, first baby boy 3200 grams, second baby girl 2900 grams, had gestational diabetes"
-Response: {"pregnancyYear": "2020", "numberOfFetus": "2", "gestationalAge": "38 weeks", "deliveryMode": "LSCS", "risks": "Gestational Diabetes", "fetusDetails": [{"outcome": "Live Birth", "gender": "male", "weight": "3200"}, {"outcome": "Live Birth", "gender": "female", "weight": "2900"}]}
+DICTATION PATTERNS:
+1. Sequential: "Number of fetus 2, baby 1 live birth normal delivery male 3200 grams, baby 2 live birth forceps female 2900 grams"
+2. Narrative: "Twin pregnancy delivered at 38 weeks, first baby via forceps - live birth boy 3200 grams, second baby via vacuum - live birth girl 2900 grams"
 
-IMPORTANT: Return ONLY the JSON object.`;
+Example 1 (Sequential):
+Input: "Number of fetus 1, baby 1 live birth normal delivery female 3200 grams, gestational age 38 weeks"
+Response: {"numberOfFetus": "1", "gestationalAge": "38 weeks", "fetusDetails": [{"outcome": "Live Birth", "deliveryMode": "Normal", "gender": "female", "weight": "3200"}]}
+
+Example 2 (Twins):
+Input: "Number of fetus 2, baby 1 outcome live birth delivery mode forceps gender male weight 3200, baby 2 outcome live birth delivery mode vacuum gender female weight 2900, gestational diabetes, plan follow up in 6 weeks"
+Response: {"numberOfFetus": "2", "risks": "Gestational Diabetes", "planOfManagement": "Follow up in 6 weeks", "fetusDetails": [{"outcome": "Live Birth", "deliveryMode": "Forceps", "gender": "male", "weight": "3200"}, {"outcome": "Live Birth", "deliveryMode": "Vacuum", "gender": "female", "weight": "2900"}]}
+
+CRITICAL RULES:
+1. If numberOfFetus is mentioned, fetusDetails array MUST have EXACTLY that many entries
+2. Listen for "baby 1", "baby 2", "first baby", "second baby" to identify individual fetus data
+3. Each baby's data should be a separate object in the fetusDetails array
+4. If only one baby is mentioned but numberOfFetus is 2, create 2 entries (second can be empty)
+5. Return ONLY the JSON object, no explanations`;
 }
 
 interface AddObstetricHistoryModalProps {
@@ -158,14 +173,9 @@ export function AddObstetricHistoryModal({
         store.modalFields.gestationalAgeField.set(data.gestationalAge);
       }
 
-      // Set delivery mode (case-insensitive match)
-      if (data.deliveryMode && store.modalFields.deliveryModeField) {
-        const deliveryMatch = Array.from(MODE_OF_DELIVERY_OPTIONS).find(
-          (option) => option.toLowerCase() === data.deliveryMode.toLowerCase()
-        );
-        if (deliveryMatch) {
-          store.modalFields.deliveryModeField.set(deliveryMatch);
-        }
+      // Set plan of management
+      if (data.planOfManagement && store.modalFields.planofmangementField) {
+        store.modalFields.planofmangementField.set(data.planOfManagement);
       }
 
       // Set risks
@@ -180,26 +190,45 @@ export function AddObstetricHistoryModal({
         store.modalFields.remarksField.set(data.remarks);
       }
 
-      // Set fetus details
+      // Set fetus details AFTER a small delay to ensure fields are created
       if (data.fetusDetails && Array.isArray(data.fetusDetails)) {
-        data.fetusDetails.forEach((fetusData: any, index: number) => {
-          const fetus = store.fetusDetails[index];
-          if (fetus) {
-            if (fetusData.outcome) {
-              fetus.outcome.set(fetusData.outcome);
+        // Use setTimeout to ensure the MobX reaction has created the fetus detail fields
+        setTimeout(() => {
+          console.log('Setting fetus details, store.fetusDetails.length:', store.fetusDetails.length);
+          data.fetusDetails.forEach((fetusData: any, index: number) => {
+            const fetus = store.fetusDetails[index];
+            console.log(`Setting fetus ${index}:`, fetusData, 'Field exists:', !!fetus);
+            if (fetus) {
+              if (fetusData.outcome) {
+                console.log(`  Setting outcome: ${fetusData.outcome}`);
+                fetus.outcome.set(fetusData.outcome);
+              }
+              if (fetusData.deliveryMode) {
+                const deliveryMatch = Array.from(MODE_OF_DELIVERY_OPTIONS).find(
+                  (option) => option.toLowerCase() === fetusData.deliveryMode.toLowerCase()
+                );
+                if (deliveryMatch) {
+                  console.log(`  Setting deliveryMode: ${deliveryMatch}`);
+                  fetus.deliveryMode.set(deliveryMatch);
+                }
+              }
+              if (fetusData.gender) {
+                const genderMatch = Gender.values.find((g: Gender) =>
+                  g.value?.toLowerCase() === fetusData.gender?.toLowerCase() ||
+                  g.label?.toLowerCase() === fetusData.gender?.toLowerCase()
+                );
+                console.log(`  Setting gender: ${genderMatch?.value}`);
+                fetus.gender.set(genderMatch || null);
+              }
+              if (fetusData.weight) {
+                console.log(`  Setting weight: ${fetusData.weight}`);
+                fetus.weight.set(fetusData.weight);
+              }
+            } else {
+              console.warn(`Fetus field at index ${index} not found!`);
             }
-            if (fetusData.gender) {
-              const genderMatch = Gender.values.find((g: Gender) =>
-                g.value?.toLowerCase() === fetusData.gender?.toLowerCase() ||
-                g.label?.toLowerCase() === fetusData.gender?.toLowerCase()
-              );
-              fetus.gender.set(genderMatch || null);
-            }
-            if (fetusData.weight) {
-              fetus.weight.set(fetusData.weight);
-            }
-          }
-        });
+          });
+        }, 100); // 100ms delay to allow MobX reaction to complete
       }
     } catch (e) {
       console.error('Failed to parse obstetric transcription:', e);
@@ -278,21 +307,7 @@ export function AddObstetricHistoryModal({
                     </div>
                   )}
 
-                  {store.modalFields.numberOfFetusField && (
-                    <div className="col-span-4">
-                      <TextFormField
-                        id="input-number-of-fetus"
-                        label="# of Fetus"
-                        placeholder="Enter number of fetus"
-                        field={store.modalFields.numberOfFetusField}
-                        disabled={store.modalSaveState.isLoading}
-                        inputFormatters={[
-                          digitsOnlyFormatter(),
-                          lengthLimitingFormatter(2)
-                        ]}
-                      />
-                    </div>
-                  )}
+
 
 
                   {store.modalFields.gestationalAgeField && (
@@ -310,7 +325,21 @@ export function AddObstetricHistoryModal({
                       />
                     </div>
                   )}
-
+                  {store.modalFields.numberOfFetusField && (
+                    <div className="col-span-4">
+                      <TextFormField
+                        id="input-number-of-fetus"
+                        label="# of Fetus"
+                        placeholder="Enter number of fetus"
+                        field={store.modalFields.numberOfFetusField}
+                        disabled={store.modalSaveState.isLoading}
+                        inputFormatters={[
+                          digitsOnlyFormatter(),
+                          lengthLimitingFormatter(2)
+                        ]}
+                      />
+                    </div>
+                  )}
 
                   {/* Fetus Details Section - Dynamic based on # of Fetus */}
                   <Observer>
@@ -336,7 +365,20 @@ export function AddObstetricHistoryModal({
                         // Helper function to check if user can fill a specific row
                         const canFillRow = (index: number): boolean => {
                           if (index === 0) return true; // First row is always fillable
-                          return isFetusRowComplete(index - 1); // Can only fill if previous row is complete
+
+                          // Allow filling if current row already has data (e.g., from transcription)
+                          const currentFetus = store.fetusDetails[index];
+                          const hasData = currentFetus && (
+                            currentFetus.outcome.value !== null ||
+                            currentFetus.deliveryMode.value !== null ||
+                            currentFetus.gender.value !== null ||
+                            (currentFetus.weight.value !== null && currentFetus.weight.value !== "")
+                          );
+
+                          if (hasData) return true;
+
+                          // Otherwise, can only fill if previous row is complete
+                          return isFetusRowComplete(index - 1);
                         };
 
                         // Define columns for the table
@@ -344,7 +386,7 @@ export function AddObstetricHistoryModal({
                           {
                             id: "index",
                             header: "#",
-                            width: "48px",
+
                             cellRender: (_row, index) => (
                               <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
                                 {index + 1}
