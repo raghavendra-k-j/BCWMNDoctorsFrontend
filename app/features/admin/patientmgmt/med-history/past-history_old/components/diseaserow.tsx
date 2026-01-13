@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { usePastHistoryStore } from "../context";
 import { pastHistoryNamespace } from "../../../../../../i18n/namespaces";
 import type { DiseaseEntry } from "../store";
-import diseasesData from "../diseases.json";
 
 interface DiseaseRowProps {
     entry: DiseaseEntry;
@@ -13,10 +12,22 @@ interface DiseaseRowProps {
 export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
     const store = usePastHistoryStore();
     const { t } = useTranslation(pastHistoryNamespace);
-    const isDisabled = entry.selectedOption === "" || entry.selectedOption === "No";
-    // Get options for this disease
-    const diseaseData = diseasesData.diseases.find(d => d.name === entry.disease);
-    const options = diseaseData?.options || [];
+    
+    const isDisabled = (() => {
+        if (Array.isArray(entry.selectedOption)) {
+            return entry.selectedOption.length === 0;
+        }
+        const value = (entry.selectedOption as string).toLowerCase();
+        return value === "" || value === "no";
+    })();
+
+    const handleMultiSelectToggle = (option: string) => {
+        const currentSelection = entry.selectedOption as string[];
+        const newSelection = currentSelection.includes(option)
+            ? currentSelection.filter(o => o !== option)
+            : [...currentSelection, option];
+        store.updateDiseaseOption(index, newSelection);
+    };
 
     return (
         <div className="px-6 py-2 hover:bg-gray-50 transition-colors border-b border-gray-200">
@@ -24,25 +35,53 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
                 className="grid gap-3 items-center" 
                 style={{gridTemplateColumns: 'repeat(16, minmax(0, 1fr))'}}
             >
-                {/* Disease Name */}
                 <div className="col-span-3 font-bold text-[13px] text-gray-900">
                     {entry.disease}
                 </div>
 
-                {/* Options Dropdown */}
                 <div className="col-span-2">
-                    <select
-                        value={entry.selectedOption}
-                        onChange={(e) => store.updateDiseaseOption(index, e.target.value)}
-                        className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white"
-                    >
-                        {options.map(option => (
-                            <option key={option} value={option}>{option}</option>
-                        ))}
-                    </select>
+                    {entry.type === "single" && (
+                        <select
+                            value={entry.selectedOption as string}
+                            onChange={(e) => store.updateDiseaseOption(index, e.target.value)}
+                            className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white"
+                        >
+                            {entry.options.map(option => (
+                                <option key={option} value={option}>{option}</option>
+                            ))}
+                        </select>
+                    )}
+
+                    {entry.type === "multi" && (
+                        <div className="flex flex-col gap-1">
+                            {entry.options.map(option => {
+                                const isChecked = (entry.selectedOption as string[]).includes(option);
+                                return (
+                                    <label key={option} className="flex items-center gap-2 text-[13px] cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={isChecked}
+                                            onChange={() => handleMultiSelectToggle(option)}
+                                            className="w-4 h-4 rounded border-gray-300 text-teal-600 focus:ring-teal-500"
+                                        />
+                                        <span className="text-gray-700">{option}</span>
+                                    </label>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {entry.type === "text" && (
+                        <input
+                            type="text"
+                            value={entry.selectedOption as string}
+                            onChange={(e) => store.updateDiseaseOption(index, e.target.value)}
+                            placeholder="Enter value..."
+                            className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-teal-500"
+                        />
+                    )}
                 </div>
 
-                {/* Since */}
                 <div className="col-span-2">
                     <input
                         type="text"
@@ -58,7 +97,6 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
                     />
                 </div>
 
-                {/* Notes */}
                 <div className="col-span-3">
                     <textarea
                         placeholder={t('placeholders.notes')}
@@ -74,7 +112,6 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
                     />
                 </div>
 
-                {/* Risk - Toggle Button */}
                 <div className="col-span-2 flex justify-center">
                     <button
                         onClick={() => store.updateDiseaseIsRisk(index, entry.isRisk === "Yes" ? "No" : "Yes")}
@@ -91,7 +128,6 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
                     </button>
                 </div>
 
-                {/* Plan of Management */}
                 <div className="col-span-4">
                     <textarea
                         placeholder={t('placeholders.plan')}

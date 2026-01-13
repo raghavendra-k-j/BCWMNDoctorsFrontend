@@ -27,6 +27,50 @@ const DrugAllergiesContent = observer(() => {
         }
     };
 
+    // ✅ Loading State
+    if (store.isLoading) {
+        return (
+            <div className="flex flex-col items-center justify-center h-full bg-white">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-12 h-12 border-4 border-red-200 border-t-red-600 rounded-full animate-spin"></div>
+                    <div className="text-gray-600 font-medium">Loading Drug Allergies...</div>
+                    <div className="text-gray-400 text-sm">Fetching drug allergy data from server</div>
+                </div>
+            </div>
+        );
+    }
+
+    // ✅ Error State
+    if (store.loadError) {
+        return (
+            <div className="flex flex-col items-center justify-center h-full bg-white">
+                <div className="flex flex-col items-center gap-4 max-w-md text-center">
+                    <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
+                        <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    
+                    <div>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">Failed to Load Drug Allergies</h3>
+                        <p className="text-gray-600 text-sm mb-1">We couldn't fetch the drug allergies data.</p>
+                        <p className="text-red-600 text-sm font-mono bg-red-50 px-3 py-2 rounded">{store.loadError}</p>
+                    </div>
+
+                    <button
+                        onClick={() => store.loadMasterData()}
+                        className="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Retry Loading
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="flex flex-col h-full bg-white">
             {/* Tab Navigation */}
@@ -129,7 +173,6 @@ export default function DrugAllergiesView() {
         return () => store.unmount();
     }, [store]);
 
-    // Register form with global transcriber for voice input
     useEffect(() => {
         logger.debug("[DrugAllergies] Registering form with transcriber");
         const unregister = registerForm({

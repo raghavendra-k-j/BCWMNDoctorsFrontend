@@ -1,15 +1,17 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
-import allergiesData from "./allergies.json";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
+import { DrugAllergiesService, type MedicalHistoryMasterItem } from './services/drug-allergies-service';
 
 export interface AllergyEntry {
+    medicalHistoryMasterId: number; // ✅ NEW: ID from API
     allergen: string;
     type: "yesno";
     status: "No" | "Yes";
     notes: string;
     isRisk: "Yes" | "No";
     planOfManagement: string;
+    displayOrder: number; // ✅ NEW: For sorting
 }
 
 export interface SavedDrugAllergies {
@@ -27,6 +29,11 @@ export class DrugAllergiesStore {
     isSaving: boolean = false;
     newAllergenName: string = "";
     duplicateError: string = "";
+    isLoading: boolean = false; // ✅ NEW
+    loadError: string | null = null; // ✅ NEW
+    
+    // ✅ NEW: Store the "No Drug Allergies" meta entry separately
+    private noDrugAllergiesEntry: MedicalHistoryMasterItem | null = null;
 
     constructor() {
         makeObservable(this, {
@@ -37,6 +44,8 @@ export class DrugAllergiesStore {
             isSaving: observable,
             newAllergenName: observable,
             duplicateError: observable,
+            isLoading: observable,
+            loadError: observable,
             setHasDrugAllergies: action,
             updateAllergyStatus: action,
             updateAllergyNotes: action,
@@ -48,21 +57,59 @@ export class DrugAllergiesStore {
             setNewAllergenName: action,
             addCustomAllergen: action,
             clearAllRecords: action,
+            clearForm: action,
         });
-        this.initializeAllergies();
     }
 
-    initializeAllergies() {
-        const allergyList = allergiesData.allergies;
-        
-        this.allergies = allergyList.map(item => ({
+    // ✅ NEW: Load master data from API
+    async loadMasterData() {
+        this.isLoading = true;
+        this.loadError = null;
+
+        const result = await DrugAllergiesService.getMasterData();
+
+        runInAction(() => {
+            if (result.isData()) {
+                const masterData = result.getData();
+                this.initializeAllergiesFromAPI(masterData);
+            } else {
+                this.loadError = result.getError().message;
+                logger.error("[DrugAllergiesStore] Failed to load master data:", this.loadError);
+            }
+            this.isLoading = false;
+        });
+    }
+
+    // ✅ NEW: Initialize allergies from API response
+    private initializeAllergiesFromAPI(masterData: MedicalHistoryMasterItem[]) {
+        // ✅ STEP 1: Extract "No Drug Allergies" meta entry
+        this.noDrugAllergiesEntry = masterData.find(
+            item => item.name.toLowerCase() === "no drug allergies" || 
+                    item.name.toLowerCase() === "no known drug allergies"
+        ) || null;
+
+        // ✅ STEP 2: Filter out "No Drug Allergies" from allergies list
+        const actualAllergies = masterData.filter(
+            item => item.name.toLowerCase() !== "no drug allergies" && 
+                    item.name.toLowerCase() !== "no known drug allergies"
+        );
+
+        // ✅ STEP 3: Sort by displayOrder
+        const sortedData = [...actualAllergies].sort((a, b) => a.displayOrder - b.displayOrder);
+
+        this.allergies = sortedData.map(item => ({
+            medicalHistoryMasterId: item.medicalHistoryMasterId,
             allergen: item.name,
-            type: item.type as "yesno",
+            type: "yesno",
             status: "No",
             notes: "",
             isRisk: "No",
             planOfManagement: "",
+            displayOrder: item.displayOrder
         }));
+
+        logger.debug("[DrugAllergiesStore] Initialized allergies from API (No Drug Allergies excluded):", this.allergies);
+        logger.debug("[DrugAllergiesStore] No Drug Allergies entry stored separately:", this.noDrugAllergiesEntry);
     }
 
     setHasDrugAllergies(value: boolean) {
@@ -99,8 +146,26 @@ export class DrugAllergiesStore {
         this.isSaving = true;
 
         try {
+            // ✅ STEP 1: Get active allergies
             const activeAllergies = this.allergies.filter(a => a.status === "Yes");
 
+            // ✅ STEP 2: Prepare data to save to backend
+            const dataToSave = {
+                hasDrugAllergies: this.hasDrugAllergies!,
+                allergies: activeAllergies.map(a => ({ ...a })),
+                // ✅ STEP 3: Include "No Drug Allergies" meta entry for backend
+                noDrugAllergies: this.noDrugAllergiesEntry ? {
+                    medicalHistoryMasterId: this.noDrugAllergiesEntry.medicalHistoryMasterId,
+                    selectedOption: this.hasDrugAllergies ? "No" : "Yes"
+                } : null
+            };
+
+            logger.debug("[DrugAllergiesStore] Saving drug allergies:", dataToSave);
+
+            // ✅ STEP 4: TODO - Send to backend API
+            // await DrugAllergiesService.save(patientId, dataToSave);
+
+            // ✅ STEP 5: Save to localStorage for LIST tab
             const newRecord: SavedDrugAllergies = {
                 id: Date.now().toString(),
                 date: new Date(),
@@ -123,8 +188,14 @@ export class DrugAllergiesStore {
         }
     }
 
-    resetForm() {
-        this.initializeAllergies();
+    async resetForm() {
+        await this.loadMasterData();
+        this.newAllergenName = "";
+        this.duplicateError = "";
+    }
+
+    async clearForm() {
+        await this.loadMasterData();
         this.newAllergenName = "";
         this.duplicateError = "";
     }
@@ -134,10 +205,12 @@ export class DrugAllergiesStore {
             const stored = localStorage.getItem('drugAllergiesRecords');
             if (stored) {
                 const records = JSON.parse(stored);
-                this.savedRecords = records.map((r: any) => ({
-                    ...r,
-                    date: new Date(r.date),
-                }));
+                runInAction(() => {
+                    this.savedRecords = records.map((r: any) => ({
+                        ...r,
+                        date: new Date(r.date),
+                    }));
+                });
             }
         } catch (error) {
             console.error("Failed to load saved records:", error);
@@ -170,12 +243,14 @@ export class DrugAllergiesStore {
             }
 
             const newAllergen: AllergyEntry = {
+                medicalHistoryMasterId: 0, // Custom entry
                 allergen: this.newAllergenName.trim(),
                 type: "yesno",
                 status: "No",
                 notes: "",
                 isRisk: "No",
                 planOfManagement: "",
+                displayOrder: 999
             };
             this.allergies.push(newAllergen);
             this.newAllergenName = "";
@@ -190,13 +265,7 @@ export class DrugAllergiesStore {
         localStorage.removeItem('drugAllergiesRecords');
     }
 
-    //region Transcription Integration
-    /**
-     * Returns the AI prompt for voice transcription.
-     * This describes the form's structure and expected data format.
-     */
     getTranscriptionPrompt(): string {
-        // Build allergies description from data
         const allergiesDescription = this.allergies
             .map(item => `- ${item.allergen}: "Yes" or "No"`)
             .join('\n');
@@ -252,10 +321,6 @@ Another example: If user says "I have a mild allergy to aspirin, causes stomach 
 Only include allergens that are mentioned. Use empty strings for missing optional fields.`;
     }
 
-    /**
-     * Handles transcribed data from the global transcriber.
-     * @param data The JSON object containing transcribed data
-     */
     handleTranscriptionData(data: JsonObject): void {
         logger.debug("[DrugAllergiesStore] Received transcription data:", data);
         
@@ -266,10 +331,8 @@ Only include allergens that are mentioned. Use empty strings for missing optiona
         }
 
         runInAction(() => {
-            // Auto-set hasDrugAllergies to true if we got any data
             this.hasDrugAllergies = true;
 
-            // Process each allergen from the transcription
             for (const [allergenName, allergyData] of Object.entries(allergies)) {
                 if (!allergyData || typeof allergyData !== 'object') continue;
 
@@ -285,12 +348,10 @@ Only include allergens that are mentioned. Use empty strings for missing optiona
                 const allerg = allergyData as JsonObject;
                 const allergy = this.allergies[allergyIndex];
 
-                // Set the status
                 if (allerg.status === 'Yes' || allerg.status === 'No') {
                     allergy.status = allerg.status;
                 }
 
-                // Set other fields only if allergy status is Yes
                 if (allergy.status === 'Yes') {
                     if (allerg.notes && typeof allerg.notes === 'string') {
                         allergy.notes = allerg.notes;
@@ -305,10 +366,10 @@ Only include allergens that are mentioned. Use empty strings for missing optiona
             }
         });
     }
-    //endregion
 
-    mount() {
+    async mount() {
         this.loadSavedRecords();
+        await this.loadMasterData(); // ✅ Load from API
     }
 
     unmount() {

@@ -5,14 +5,12 @@ import { OverviewContext, useOverviewStore } from "./context";
 import { OverviewStore } from "./store";
 import { SummaryCard } from "./components/summary";
 
-// Modals
 import { RecordModal as PastHistoryModal } from "../past-history_old/components/recordmodal";
 import { RecordModal as SurgicalHistoryModal } from "../surgical-history/components/recordmodal";
 import { RecordModal as FamilyHistoryModal } from "../family-history/components/recordmodal";
 import { RecordModal as PersonalHistoryModal } from "../personal-history/components/recordmodal";
 import { RecordModal as DrugAllergiesModal } from "../drug-allergies/components/recordmodal";
 
-// Current Medications Modal
 const CurrentMedicationsModal = ({ medications, onClose }: { medications: any[], onClose: () => void }) => {
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
@@ -88,11 +86,31 @@ const OverviewContent = observer(() => {
     const [showMedicationsModal, setShowMedicationsModal] = useState(false);
     const [showAllergiesModal, setShowAllergiesModal] = useState(false);
 
+    // ✅ Format last visit date
+    const formatLastVisit = (date: Date | null) => {
+        if (!date) return "No visits recorded";
+        return date.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+    };
+
     return (
         <div className="flex flex-col h-full bg-white">
+            {/* ✅ Updated Header with Last Visit */}
             <div className="border-b border-gray-200 px-6 py-4">
-                <h1 className="text-2xl font-bold text-gray-900">Medical History Overview</h1>
-                <p className="text-sm text-gray-600 mt-1">Summary of patient's medical records</p>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900">Medical History Overview</h1>
+                        <p className="text-sm text-gray-600 mt-1">Summary of patient's medical records</p>
+                    </div>
+                    {/* ✅ Last Visit Date Badge */}
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-2">
+                        <p className="text-xs text-blue-600 font-medium">Last Visit</p>
+                        <p className="text-sm text-blue-900 font-semibold">{formatLastVisit(store.lastVisitDate)}</p>
+                    </div>
+                </div>
             </div>
 
             <div className="flex-1 overflow-auto p-6">
@@ -121,7 +139,6 @@ const OverviewContent = observer(() => {
                 )}
             </div>
 
-            {/* Modals */}
             {showPastHistoryModal && store.pastHistoryRecords.length > 0 && (
                 <PastHistoryModal record={store.pastHistoryRecords[0]} onClose={() => setShowPastHistoryModal(false)} />
             )}

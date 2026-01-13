@@ -37,7 +37,6 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
             <div className="flex items-center justify-between gap-4">
                 <div className="bg-purple-50 border border-purple-200 rounded-lg px-4 py-3 flex items-center justify-between flex-1">
                     <div className="flex items-center gap-2">
-                        {/* Family Icon */}
                         <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
                         </svg>
@@ -48,7 +47,6 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                     </span>
                 </div>
 
-                {/* Clear All Button */}
                 <button
                     onClick={() => setShowDeleteConfirm(true)}
                     className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition-colors flex items-center gap-2 text-sm font-medium"
@@ -86,7 +84,6 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
 
             {/* Records Table */}
             <div className="border border-gray-200 rounded-lg overflow-hidden">
-                {/* Table Header */}
                 <div className="bg-gray-50 border-b border-gray-200 px-4 py-2">
                     <div className="grid grid-cols-12 gap-4 font-semibold text-[11px] text-gray-600 uppercase">
                         <div className="col-span-2">{t('list.date')}</div>
@@ -95,12 +92,18 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                     </div>
                 </div>
 
-                {/* All Records */}
                 <div className="divide-y divide-gray-200">
                     {store.savedRecords.map((record) => {
-                        const activeConditions = record.conditions.filter(
-                            c => c.selectedOption !== "Select..." && c.selectedOption !== "No"
-                        );
+                        // ✅ UPDATED: Filter active conditions for both single and multi select
+                        const activeConditions = record.conditions.filter(c => {
+                            if (Array.isArray(c.selectedOption)) {
+                                return c.selectedOption.length > 0;
+                            }
+                            return c.selectedOption !== "" && 
+                                   c.selectedOption !== "No" && 
+                                   c.selectedOption !== "Select...";
+                        });
+
                         const conditions = activeConditions.map(c => c.condition).join(", ");
                         const hasRisk = activeConditions.some(c => c.isRisk === "Yes");
 

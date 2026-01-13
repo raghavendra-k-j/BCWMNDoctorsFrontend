@@ -1,15 +1,18 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
-import familiesData from "./families.json";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
+import { FamilyHistoryService, type MedicalHistoryMasterItem } from './services/family-history-service';
 
 export interface FamilyConditionEntry {
+    medicalHistoryMasterId: number;
     condition: string;
-    type: "options" | "yesno";
-    selectedOption: string;
+    inputType: string; // ✅ CHANGED: Store raw string from API
+    options: string[];
+    selectedOption: string | string[];
     notes: string;
     isRisk: "Yes" | "No";
     planOfManagement: string;
+    displayOrder: number;
 }
 
 export interface SavedFamilyHistory {
@@ -27,6 +30,10 @@ export class FamilyHistoryStore {
     isSaving: boolean = false;
     newConditionName: string = "";
     duplicateError: string = "";
+    isLoading: boolean = false;
+    loadError: string | null = null;
+    
+    private noFamilyHistoryEntry: MedicalHistoryMasterItem | null = null;
 
     constructor() {
         makeObservable(this, {
@@ -37,6 +44,8 @@ export class FamilyHistoryStore {
             isSaving: observable,
             newConditionName: observable,
             duplicateError: observable,
+            isLoading: observable,
+            loadError: observable,
             setHasFamilyHistory: action,
             updateConditionOption: action,
             updateConditionNotes: action,
@@ -48,34 +57,81 @@ export class FamilyHistoryStore {
             setNewConditionName: action,
             addCustomCondition: action,
             clearAllRecords: action,
+            clearForm: action,
         });
-        this.initializeConditions();
     }
 
-    initializeConditions() {
-        const conditionList = familiesData.conditions;
-        
-        this.conditions = conditionList.map(item => ({
-            condition: item.name,
-            type: item.type as "options" | "yesno",
-            selectedOption: item.type === "options" ? "" : "No",
-            notes: "",
-            isRisk: "No",
-            planOfManagement: "",
-        }));
+    async loadMasterData() {
+        runInAction(() => {
+            this.isLoading = true;
+            this.loadError = null;
+        });
+
+        const result = await FamilyHistoryService.getMasterData();
+
+        runInAction(() => {
+            if (result.isData()) {
+                const masterData = result.getData();
+                this.initializeConditionsFromAPI(masterData);
+            } else {
+                this.loadError = result.getError().message;
+                logger.error("[FamilyHistoryStore] Failed to load master data:", this.loadError);
+            }
+            this.isLoading = false;
+        });
+    }
+
+    private initializeConditionsFromAPI(masterData: MedicalHistoryMasterItem[]) {
+        this.noFamilyHistoryEntry = masterData.find(
+            item => item.name.toLowerCase() === "no family history"
+        ) || null;
+
+        const actualConditions = masterData.filter(
+            item => item.name.toLowerCase() !== "no family history"
+        );
+
+        const sortedData = [...actualConditions].sort((a, b) => a.displayOrder - b.displayOrder);
+
+        this.conditions = sortedData.map(item => {
+            const options = item.options.split(',').map(opt => opt.trim());
+            
+            // ✅ FIXED: Check for "Multi select" or "Multi Select" (case insensitive)
+            const isMultiSelect = item.inputType.toLowerCase() === "multi select";
+            
+            logger.debug(`[FamilyHistoryStore] ${item.name}: inputType="${item.inputType}", isMultiSelect=${isMultiSelect}`);
+            
+            return {
+                medicalHistoryMasterId: item.medicalHistoryMasterId,
+                condition: item.name,
+                inputType: item.inputType, // ✅ Store original value from API
+                options: options,
+                selectedOption: isMultiSelect ? [] : "", // ✅ Array for multi, string for single
+                notes: "",
+                isRisk: "No",
+                planOfManagement: "",
+                displayOrder: item.displayOrder
+            };
+        });
+
+        logger.debug("[FamilyHistoryStore] Initialized conditions from API:", this.conditions);
     }
 
     setHasFamilyHistory(value: boolean) {
         this.hasFamilyHistory = value;
     }
 
-    updateConditionOption(index: number, option: string) {
-        this.conditions[index].selectedOption = option;
+    updateConditionOption(index: number, option: string | string[]) {
+        const condition = this.conditions[index];
+        condition.selectedOption = option;
         
-        if (option === "" || option === "No") {
-            this.conditions[index].notes = "";
-            this.conditions[index].isRisk = "No";
-            this.conditions[index].planOfManagement = "";
+        const isEmpty = Array.isArray(option) 
+            ? option.length === 0 
+            : (option === "" || option === "No");
+        
+        if (isEmpty) {
+            condition.notes = "";
+            condition.isRisk = "No";
+            condition.planOfManagement = "";
         }
     }
 
@@ -99,9 +155,23 @@ export class FamilyHistoryStore {
         this.isSaving = true;
 
         try {
-            const activeConditions = this.conditions.filter(
-                c => c.selectedOption !== "" && c.selectedOption !== "No"
-            );
+            const activeConditions = this.conditions.filter(c => {
+                if (Array.isArray(c.selectedOption)) {
+                    return c.selectedOption.length > 0;
+                }
+                return c.selectedOption !== "" && c.selectedOption !== "No";
+            });
+
+            const dataToSave = {
+                hasFamilyHistory: this.hasFamilyHistory!,
+                conditions: activeConditions.map(c => ({ ...c })),
+                noFamilyHistory: this.noFamilyHistoryEntry ? {
+                    medicalHistoryMasterId: this.noFamilyHistoryEntry.medicalHistoryMasterId,
+                    selectedOption: this.hasFamilyHistory ? "No" : "Yes"
+                } : null
+            };
+
+            logger.debug("[FamilyHistoryStore] Saving family history:", dataToSave);
 
             const newRecord: SavedFamilyHistory = {
                 id: Date.now().toString(),
@@ -111,11 +181,8 @@ export class FamilyHistoryStore {
             };
 
             this.savedRecords.unshift(newRecord);
-
             console.log("Successfully saved family history:", newRecord);
-
             this.resetForm();
-
             return true;
         } catch (error) {
             console.error("Failed to save family history:", error);
@@ -125,8 +192,14 @@ export class FamilyHistoryStore {
         }
     }
 
-    resetForm() {
-        this.initializeConditions();
+    async resetForm() {
+        await this.loadMasterData();
+        this.newConditionName = "";
+        this.duplicateError = "";
+    }
+
+    async clearForm() {
+        await this.loadMasterData();
         this.newConditionName = "";
         this.duplicateError = "";
     }
@@ -136,10 +209,12 @@ export class FamilyHistoryStore {
             const stored = localStorage.getItem('familyHistoryRecords');
             if (stored) {
                 const records = JSON.parse(stored);
-                this.savedRecords = records.map((r: any) => ({
-                    ...r,
-                    date: new Date(r.date),
-                }));
+                runInAction(() => {
+                    this.savedRecords = records.map((r: any) => ({
+                        ...r,
+                        date: new Date(r.date),
+                    }));
+                });
             }
         } catch (error) {
             console.error("Failed to load saved records:", error);
@@ -172,12 +247,15 @@ export class FamilyHistoryStore {
             }
 
             const newCondition: FamilyConditionEntry = {
+                medicalHistoryMasterId: 0,
                 condition: this.newConditionName.trim(),
-                type: "yesno",
-                selectedOption: "No",
+                inputType: "Single Select",
+                options: ["Select", "Mother", "Father", "Sister", "Brother", "No"],
+                selectedOption: "",
                 notes: "",
                 isRisk: "No",
                 planOfManagement: "",
+                displayOrder: 999
             };
             this.conditions.push(newCondition);
             this.newConditionName = "";
@@ -192,24 +270,12 @@ export class FamilyHistoryStore {
         localStorage.removeItem('familyHistoryRecords');
     }
 
-    //region Transcription Integration
-    /**
-     * Returns the AI prompt for voice transcription.
-     * This describes the form's structure and expected data format.
-     */
     getTranscriptionPrompt(): string {
-        // Build conditions description from data
         const conditionsDescription = this.conditions
             .map(item => {
-                if (item.type === "options") {
-                    // For conditions with options, parse from families.json
-                    const conditionData = familiesData.conditions.find(c => c.name === item.condition);
-                    if (conditionData && conditionData.options) {
-                        const optionsStr = conditionData.options.join(', ');
-                        return `- ${item.condition}: Options are [${optionsStr}]`;
-                    }
-                }
-                return `- ${item.condition}: "Yes" or "No"`;
+                const isMulti = item.inputType.toLowerCase() === "multi select";
+                const optionsStr = item.options.join(', ');
+                return `- ${item.condition}: Options are [${optionsStr}]${isMulti ? " (can select multiple)" : ""}`;
             })
             .join('\n');
 
@@ -220,7 +286,7 @@ ${conditionsDescription}
 
 For each condition mentioned, extract:
 - condition: The condition name (must match one from the list above)
-- selectedOption: The specific option (e.g., family member affected like "Father", "Mother", "Sibling") or "Yes"/"No"
+- selectedOption: For single select use one option (e.g., "Father"), for multi select use array of options (e.g., ["Father", "Uncle"])
 - notes: Any additional notes mentioned
 - isRisk: "Yes" or "No" if mentioned as a risk factor
 - planOfManagement: Any treatment or management plan mentioned
@@ -229,7 +295,7 @@ Return ONLY a valid JSON object with this structure:
 {
     "conditions": {
         "<condition_name>": {
-            "selectedOption": "<option or Yes/No>",
+            "selectedOption": "<single option>" or ["<option1>", "<option2>"],
             "notes": "<any notes>",
             "isRisk": "Yes" | "No",
             "planOfManagement": "<treatment plan>"
@@ -237,17 +303,11 @@ Return ONLY a valid JSON object with this structure:
     }
 }
 
-Example: If user says "My father had heart disease and my mother has diabetes":
+Example: If user says "My father and uncle both had heart disease":
 {
     "conditions": {
         "Heart Disease": {
-            "selectedOption": "Father",
-            "notes": "",
-            "isRisk": "Yes",
-            "planOfManagement": ""
-        },
-        "Diabetes": {
-            "selectedOption": "Mother",
+            "selectedOption": ["Father", "Uncle"],
             "notes": "",
             "isRisk": "Yes",
             "planOfManagement": ""
@@ -258,10 +318,6 @@ Example: If user says "My father had heart disease and my mother has diabetes":
 Only include conditions that are mentioned. Use empty strings for missing optional fields.`;
     }
 
-    /**
-     * Handles transcribed data from the global transcriber.
-     * @param data The JSON object containing transcribed data
-     */
     handleTranscriptionData(data: JsonObject): void {
         logger.debug("[FamilyHistoryStore] Received transcription data:", data);
         
@@ -272,10 +328,8 @@ Only include conditions that are mentioned. Use empty strings for missing option
         }
 
         runInAction(() => {
-            // Auto-set hasFamilyHistory to true if we got any data
             this.hasFamilyHistory = true;
 
-            // Process each condition from the transcription
             for (const [conditionName, conditionData] of Object.entries(conditions)) {
                 if (!conditionData || typeof conditionData !== 'object') continue;
 
@@ -291,13 +345,19 @@ Only include conditions that are mentioned. Use empty strings for missing option
                 const cond = conditionData as JsonObject;
                 const condition = this.conditions[conditionIndex];
 
-                // Set the selected option
-                if (cond.selectedOption && typeof cond.selectedOption === 'string') {
-                    condition.selectedOption = cond.selectedOption;
+                if (cond.selectedOption) {
+                    if (Array.isArray(cond.selectedOption)) {
+                        condition.selectedOption = cond.selectedOption;
+                    } else if (typeof cond.selectedOption === 'string') {
+                        condition.selectedOption = cond.selectedOption;
+                    }
                 }
 
-                // Set other fields only if condition has a selection
-                if (condition.selectedOption && condition.selectedOption !== "" && condition.selectedOption !== "No") {
+                const hasSelection = Array.isArray(condition.selectedOption)
+                    ? condition.selectedOption.length > 0
+                    : condition.selectedOption !== "" && condition.selectedOption !== "No";
+
+                if (hasSelection) {
                     if (cond.notes && typeof cond.notes === 'string') {
                         condition.notes = cond.notes;
                     }
@@ -311,10 +371,10 @@ Only include conditions that are mentioned. Use empty strings for missing option
             }
         });
     }
-    //endregion
 
-    mount() {
+    async mount() {
         this.loadSavedRecords();
+        await this.loadMasterData();
     }
 
     unmount() {

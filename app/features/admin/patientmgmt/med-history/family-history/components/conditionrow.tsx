@@ -1,9 +1,9 @@
 import { observer } from "mobx-react-lite";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFamilyHistoryStore } from "../context";
 import { familyHistoryNamespace } from "../../../../../../i18n/namespaces";
 import type { FamilyConditionEntry } from "../store";
-import familiesData from "../families.json";
 
 interface ConditionRowProps {
     entry: FamilyConditionEntry;
@@ -13,11 +13,37 @@ interface ConditionRowProps {
 export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
     const store = useFamilyHistoryStore();
     const { t } = useTranslation(familyHistoryNamespace);
-    const isDisabled = entry.selectedOption === "";
+    const [isMultiSelectOpen, setIsMultiSelectOpen] = useState(false);
+    
+    // ✅ FIXED: Case-insensitive check for "Multi select" or "Multi Select"
+    const isMultiSelect = entry.inputType.toLowerCase() === "multi select";
+    
+    const isDisabled = Array.isArray(entry.selectedOption)
+        ? entry.selectedOption.length === 0
+        : (entry.selectedOption === "" || entry.selectedOption === "No");
 
-    // Get options for this condition
-    const conditionData = familiesData.conditions.find(c => c.name === entry.condition);
-    const options = conditionData?.options || [];
+    const handleSingleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        store.updateConditionOption(index, e.target.value);
+    };
+
+    const handleMultiSelectToggle = (option: string) => {
+        const currentSelection = Array.isArray(entry.selectedOption) ? entry.selectedOption : [];
+        
+        if (currentSelection.includes(option)) {
+            const newSelection = currentSelection.filter(opt => opt !== option);
+            store.updateConditionOption(index, newSelection);
+        } else {
+            const newSelection = [...currentSelection, option];
+            store.updateConditionOption(index, newSelection);
+        }
+    };
+
+    const getMultiSelectDisplay = () => {
+        if (!Array.isArray(entry.selectedOption)) return "Select...";
+        if (entry.selectedOption.length === 0) return "Select...";
+        if (entry.selectedOption.length === 1) return entry.selectedOption[0];
+        return `${entry.selectedOption.length} selected`;
+    };
 
     return (
         <div className="px-6 py-2 hover:bg-gray-50 transition-colors border-b border-gray-200">
@@ -30,20 +56,72 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                     {entry.condition}
                 </div>
 
-                {/* Options Dropdown */}
+                {/* Options - Single or Multi Select */}
                 <div className="col-span-3">
-                    <select
-                        value={entry.selectedOption}
-                        onChange={(e) => store.updateConditionOption(index, e.target.value)}
-                        className={`w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-purple-500 bg-white ${
-                            entry.selectedOption === "" ? "text-gray-400" : "text-gray-900"
-                        }`}
-                    >
-                        <option value="" disabled>Select...</option>
-                        {options.map(option => (
-                            <option key={option} value={option}>{option}</option>
-                        ))}
-                    </select>
+                    {isMultiSelect ? (
+                        // ✅ Multi-Select Dropdown with Checkboxes
+                        <div className="relative">
+                            <button
+                                type="button"
+                                onClick={() => setIsMultiSelectOpen(!isMultiSelectOpen)}
+                                className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] bg-white text-left flex items-center justify-between focus:outline-none focus:ring-1 focus:ring-purple-500"
+                            >
+                                <span className={Array.isArray(entry.selectedOption) && entry.selectedOption.length === 0 ? "text-gray-400" : "text-gray-900"}>
+                                    {getMultiSelectDisplay()}
+                                </span>
+                                <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            {isMultiSelectOpen && (
+                                <>
+                                    <div 
+                                        className="fixed inset-0 z-10" 
+                                        onClick={() => setIsMultiSelectOpen(false)}
+                                    />
+                                    
+                                    <div className="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded shadow-lg max-h-60 overflow-y-auto">
+                                        {entry.options
+                                            .filter(opt => opt !== "Select" && opt !== "")
+                                            .map(option => {
+                                                const isSelected = Array.isArray(entry.selectedOption) && 
+                                                                 entry.selectedOption.includes(option);
+                                                
+                                                return (
+                                                    <label
+                                                        key={option}
+                                                        className="flex items-center gap-2 px-3 py-2 hover:bg-purple-50 cursor-pointer text-[13px]"
+                                                    >
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={isSelected}
+                                                            onChange={() => handleMultiSelectToggle(option)}
+                                                            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                                                        />
+                                                        <span className="text-gray-900">{option}</span>
+                                                    </label>
+                                                );
+                                            })}
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    ) : (
+                        // ✅ Single-Select Dropdown
+                        <select
+                            value={Array.isArray(entry.selectedOption) ? "" : entry.selectedOption}
+                            onChange={handleSingleSelectChange}
+                            className={`w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-purple-500 bg-white ${
+                                entry.selectedOption === "" ? "text-gray-400" : "text-gray-900"
+                            }`}
+                        >
+                            <option value="" disabled>Select...</option>
+                            {entry.options.map(option => (
+                                <option key={option} value={option}>{option}</option>
+                            ))}
+                        </select>
+                    )}
                 </div>
 
                 {/* Notes */}
@@ -62,7 +140,7 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                     />
                 </div>
 
-                {/* Risk - Toggle Button */}
+                {/* Risk Button */}
                 <div className="col-span-2 flex justify-center">
                     <button
                         onClick={() => store.updateConditionIsRisk(index, entry.isRisk === "Yes" ? "No" : "Yes")}

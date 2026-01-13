@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useSurgicalHistoryStore } from "../context";
 import { surgicalHistoryNamespace } from "../../../../../../i18n/namespaces";
 import type { SurgeryEntry } from "../store";
-import surgeriesData from "../surgeries.json";
 
 interface SurgeryRowProps {
     entry: SurgeryEntry;
@@ -13,11 +12,22 @@ interface SurgeryRowProps {
 export const SurgeryRow = observer(({ entry, index }: SurgeryRowProps) => {
     const store = useSurgicalHistoryStore();
     const { t } = useTranslation(surgicalHistoryNamespace);
-    const isDisabled = entry.selectedOption === "No";
+    
+    const isDisabled = (() => {
+        if (Array.isArray(entry.selectedOption)) {
+            return entry.selectedOption.length === 0;
+        }
+        const value = (entry.selectedOption as string).toLowerCase();
+        return value === "" || value === "no";
+    })();
 
-    // Get options for this surgery
-    const surgeryData = surgeriesData.surgeries.find(s => s.name === entry.surgery);
-    const options = surgeryData?.options || [];
+    const handleMultiSelectToggle = (option: string) => {
+        const currentSelection = entry.selectedOption as string[];
+        const newSelection = currentSelection.includes(option)
+            ? currentSelection.filter(o => o !== option)
+            : [...currentSelection, option];
+        store.updateSurgeryOption(index, newSelection);
+    };
 
     return (
         <div className="px-6 py-2 hover:bg-gray-50 transition-colors border-b border-gray-200">
@@ -30,17 +40,48 @@ export const SurgeryRow = observer(({ entry, index }: SurgeryRowProps) => {
                     {entry.surgery}
                 </div>
 
-                {/* Options Dropdown */}
+                {/* Dynamic Input Based on Type */}
                 <div className="col-span-3">
-                    <select
-                        value={entry.selectedOption}
-                        onChange={(e) => store.updateSurgeryOption(index, e.target.value)}
-                        className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
-                    >
-                        {options.map(option => (
-                            <option key={option} value={option}>{option}</option>
-                        ))}
-                    </select>
+                    {entry.type === "single" && (
+                        <select
+                            value={entry.selectedOption as string}
+                            onChange={(e) => store.updateSurgeryOption(index, e.target.value)}
+                            className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                        >
+                            {entry.options.map(option => (
+                                <option key={option} value={option}>{option}</option>
+                            ))}
+                        </select>
+                    )}
+
+                    {entry.type === "multi" && (
+                        <div className="flex flex-col gap-1">
+                            {entry.options.map(option => {
+                                const isChecked = (entry.selectedOption as string[]).includes(option);
+                                return (
+                                    <label key={option} className="flex items-center gap-2 text-[13px] cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={isChecked}
+                                            onChange={() => handleMultiSelectToggle(option)}
+                                            className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                        />
+                                        <span className="text-gray-700">{option}</span>
+                                    </label>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {entry.type === "text" && (
+                        <input
+                            type="text"
+                            value={entry.selectedOption as string}
+                            onChange={(e) => store.updateSurgeryOption(index, e.target.value)}
+                            placeholder="Enter value..."
+                            className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
+                    )}
                 </div>
 
                 {/* Notes */}

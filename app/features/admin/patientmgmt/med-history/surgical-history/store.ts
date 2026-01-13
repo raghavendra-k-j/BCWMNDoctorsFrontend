@@ -1,15 +1,19 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
-import surgeriesData from "./surgeries.json";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
+import { SurgicalHistoryService, type MedicalHistoryMasterItem } from './services/surgical-history-service';
 
 export interface SurgeryEntry {
+    medicalHistoryMasterId: number;
     surgery: string;
-    type: "options" | "yesno";
-    selectedOption: string;
+    type: "single" | "multi" | "text";
+    inputType: "Single Select" | "Multi Select" | "Text";
+    options: string[];
+    selectedOption: string | string[];
     notes: string;
     risk: "Yes" | "No";
     planOfManagement: string;
+    displayOrder: number;
 }
 
 export interface SavedSurgicalHistory {
@@ -27,6 +31,11 @@ export class SurgicalHistoryStore {
     isSaving: boolean = false;
     newSurgeryName: string = "";
     duplicateError: string = "";
+    isLoading: boolean = false;
+    loadError: string | null = null;
+    
+    // ✅ NEW: Store the "No Surgical History" meta entry separately
+    private noSurgicalHistoryEntry: MedicalHistoryMasterItem | null = null;
 
     constructor() {
         makeObservable(this, {
@@ -37,6 +46,8 @@ export class SurgicalHistoryStore {
             isSaving: observable,
             newSurgeryName: observable,
             duplicateError: observable,
+            isLoading: observable,
+            loadError: observable,
             setHasSurgicalHistory: action,
             updateSurgeryOption: action,
             updateSurgeryNotes: action,
@@ -48,34 +59,88 @@ export class SurgicalHistoryStore {
             setNewSurgeryName: action,
             addCustomSurgery: action,
             clearAllRecords: action,
+            clearForm: action,
         });
-        this.initializeSurgeries();
     }
 
-    initializeSurgeries() {
-        const surgeryList = surgeriesData.surgeries;
-        
-        this.surgeries = surgeryList.map(item => ({
-            surgery: item.name,
-            type: item.type as "options" | "yesno",
-            selectedOption: "No",
-            notes: "",
-            risk: "No",
-            planOfManagement: "",
-        }));
+    async loadMasterData() {
+        this.isLoading = true;
+        this.loadError = null;
+
+        const result = await SurgicalHistoryService.getMasterData();
+
+        runInAction(() => {
+            if (result.isData()) {
+                const masterData = result.getData();
+                this.initializeSurgeriesFromAPI(masterData);
+            } else {
+                this.loadError = result.getError().message;
+                logger.error("[SurgicalHistoryStore] Failed to load master data:", this.loadError);
+            }
+            this.isLoading = false;
+        });
+    }
+
+    // ✅ UPDATED: Filter out "No Surgical History" from UI
+    private initializeSurgeriesFromAPI(masterData: MedicalHistoryMasterItem[]) {
+        // ✅ STEP 1: Extract "No Surgical History" meta entry
+        this.noSurgicalHistoryEntry = masterData.find(
+            item => item.name.toLowerCase() === "no surgical history"
+        ) || null;
+
+        // ✅ STEP 2: Filter out "No Surgical History" from surgeries list
+        const actualSurgeries = masterData.filter(
+            item => item.name.toLowerCase() !== "no surgical history"
+        );
+
+        // ✅ STEP 3: Sort by displayOrder
+        const sortedData = [...actualSurgeries].sort((a, b) => a.displayOrder - b.displayOrder);
+
+        this.surgeries = sortedData.map(item => {
+            const options = item.options.split(',').map(opt => opt.trim());
+            const isMultiSelect = item.inputType === "Multi Select";
+            const isSingleSelect = item.inputType === "Single Select";
+
+            const defaultOption = options.includes("No") ? "No" : options[0];
+
+            return {
+                medicalHistoryMasterId: item.medicalHistoryMasterId,
+                surgery: item.name,
+                type: isMultiSelect ? "multi" : isSingleSelect ? "single" : "text",
+                inputType: item.inputType,
+                options: options,
+                selectedOption: isMultiSelect ? [] : defaultOption,
+                notes: "",
+                risk: "No",
+                planOfManagement: "",
+                displayOrder: item.displayOrder
+            };
+        });
+
+        logger.debug("[SurgicalHistoryStore] Initialized surgeries from API (No Surgical History excluded):", this.surgeries);
+        logger.debug("[SurgicalHistoryStore] No Surgical History entry stored separately:", this.noSurgicalHistoryEntry);
     }
 
     setHasSurgicalHistory(value: boolean) {
         this.hasSurgicalHistory = value;
     }
 
-    updateSurgeryOption(index: number, option: string) {
-        this.surgeries[index].selectedOption = option;
+    updateSurgeryOption(index: number, option: string | string[]) {
+        const surgery = this.surgeries[index];
+        surgery.selectedOption = option;
         
-        if (option === "No") {
-            this.surgeries[index].notes = "";
-            this.surgeries[index].risk = "No";
-            this.surgeries[index].planOfManagement = "";
+        const isEmpty = (() => {
+            if (Array.isArray(option)) {
+                return option.length === 0;
+            }
+            const value = option.toLowerCase();
+            return value === "" || value === "no";
+        })();
+        
+        if (isEmpty) {
+            surgery.notes = "";
+            surgery.risk = "No";
+            surgery.planOfManagement = "";
         }
     }
 
@@ -95,12 +160,39 @@ export class SurgicalHistoryStore {
         this.activeTab = tab;
     }
 
+    // ✅ UPDATED: Include "No Surgical History" meta entry when saving
     saveSurgicalHistory() {
         this.isSaving = true;
 
         try {
-            const activeSurgeries = this.surgeries.filter(s => s.selectedOption !== "No");
+            // ✅ STEP 1: Get active surgeries (actual procedures)
+            const activeSurgeries = this.surgeries.filter(s => {
+                if (Array.isArray(s.selectedOption)) {
+                    return s.selectedOption.length > 0;
+                }
+                const value = (s.selectedOption as string).toLowerCase();
+                return value !== "" && value !== "no";
+            });
 
+            // ✅ STEP 2: Prepare data to save to backend
+            const dataToSave = {
+                hasSurgicalHistory: this.hasSurgicalHistory!,
+                surgeries: activeSurgeries.map(s => ({ ...s })),
+                // ✅ STEP 3: Include "No Surgical History" meta entry for backend
+                noSurgicalHistory: this.noSurgicalHistoryEntry ? {
+                    medicalHistoryMasterId: this.noSurgicalHistoryEntry.medicalHistoryMasterId,
+                    // If user selected "No" at top, we set "No Surgical History" = "Yes"
+                    // If user selected "Yes" at top, we set "No Surgical History" = "No"
+                    selectedOption: this.hasSurgicalHistory ? "No" : "Yes"
+                } : null
+            };
+
+            logger.debug("[SurgicalHistoryStore] Saving surgical history:", dataToSave);
+
+            // ✅ STEP 4: TODO - Send to backend API
+            // await SurgicalHistoryService.save(patientId, dataToSave);
+
+            // ✅ STEP 5: Save to localStorage for LIST tab (without meta entry)
             const newRecord: SavedSurgicalHistory = {
                 id: Date.now().toString(),
                 date: new Date(),
@@ -123,8 +215,14 @@ export class SurgicalHistoryStore {
         }
     }
 
-    resetForm() {
-        this.initializeSurgeries();
+    async resetForm() {
+        await this.loadMasterData();
+        this.newSurgeryName = "";
+        this.duplicateError = "";
+    }
+
+    async clearForm() {
+        await this.loadMasterData();
         this.newSurgeryName = "";
         this.duplicateError = "";
     }
@@ -134,10 +232,12 @@ export class SurgicalHistoryStore {
             const stored = localStorage.getItem('surgicalHistoryRecords');
             if (stored) {
                 const records = JSON.parse(stored);
-                this.savedRecords = records.map((r: any) => ({
-                    ...r,
-                    date: new Date(r.date),
-                }));
+                runInAction(() => {
+                    this.savedRecords = records.map((r: any) => ({
+                        ...r,
+                        date: new Date(r.date),
+                    }));
+                });
             }
         } catch (error) {
             console.error("Failed to load saved records:", error);
@@ -170,12 +270,16 @@ export class SurgicalHistoryStore {
             }
 
             const newSurgery: SurgeryEntry = {
+                medicalHistoryMasterId: 0,
                 surgery: this.newSurgeryName.trim(),
-                type: "yesno",
+                type: "single",
+                inputType: "Single Select",
+                options: ["No", "Yes"],
                 selectedOption: "No",
                 notes: "",
                 risk: "No",
                 planOfManagement: "",
+                displayOrder: 999
             };
             this.surgeries.push(newSurgery);
             this.newSurgeryName = "";
@@ -190,15 +294,15 @@ export class SurgicalHistoryStore {
         localStorage.removeItem('surgicalHistoryRecords');
     }
 
-    //region Transcription Integration
-    /**
-     * Returns the AI prompt for voice transcription.
-     * This describes the form's structure and expected data format.
-     */
     getTranscriptionPrompt(): string {
-        // Build surgeries description from data
         const surgeriesDescription = this.surgeries
-            .map(item => `- ${item.surgery}: "Yes" or "No"`)
+            .map(item => {
+                if (item.options.length > 2) {
+                    const optionsStr = item.options.join(', ');
+                    return `- ${item.surgery}: Options are [${optionsStr}]`;
+                }
+                return `- ${item.surgery}: "Yes" or "No"`;
+            })
             .join('\n');
 
         return `You are a medical form-filling assistant. The user will describe their surgical history. Extract the relevant surgeries from their speech.
@@ -208,7 +312,7 @@ ${surgeriesDescription}
 
 For each surgery mentioned, extract:
 - surgery: The surgery name (must match one from the list above)
-- hadSurgery: "Yes" or "No" 
+- hadSurgery: "Yes" or "No" or specific option
 - notes: Any additional notes mentioned
 - risk: "Yes" or "No" if mentioned as a risk factor
 - planOfManagement: Any treatment or management plan mentioned
@@ -217,7 +321,7 @@ Return ONLY a valid JSON object with this structure:
 {
     "surgeries": {
         "<surgery_name>": {
-            "hadSurgery": "Yes" | "No",
+            "hadSurgery": "Yes" | "No" | "<option>",
             "notes": "<any notes>",
             "risk": "Yes" | "No",
             "planOfManagement": "<treatment plan>"
@@ -225,25 +329,9 @@ Return ONLY a valid JSON object with this structure:
     }
 }
 
-Example: If user says "I had an appendectomy in 2019 and it was a risk factor":
-{
-    "surgeries": {
-        "Appendectomy": {
-            "hadSurgery": "Yes",
-            "notes": "2019",
-            "risk": "Yes",
-            "planOfManagement": ""
-        }
-    }
-}
-
 Only include surgeries that are mentioned. Use empty strings for missing optional fields.`;
     }
 
-    /**
-     * Handles transcribed data from the global transcriber.
-     * @param data The JSON object containing transcribed data
-     */
     handleTranscriptionData(data: JsonObject): void {
         logger.debug("[SurgicalHistoryStore] Received transcription data:", data);
         
@@ -254,10 +342,8 @@ Only include surgeries that are mentioned. Use empty strings for missing optiona
         }
 
         runInAction(() => {
-            // Auto-set hasSurgicalHistory to true if we got any data
             this.hasSurgicalHistory = true;
 
-            // Process each surgery from the transcription
             for (const [surgeryName, surgeryData] of Object.entries(surgeries)) {
                 if (!surgeryData || typeof surgeryData !== 'object') continue;
 
@@ -273,15 +359,15 @@ Only include surgeries that are mentioned. Use empty strings for missing optiona
                 const surg = surgeryData as JsonObject;
                 const surgery = this.surgeries[surgeryIndex];
 
-                // Set the selected option
-                if (surg.hadSurgery === 'Yes') {
-                    surgery.selectedOption = 'Yes';
-                } else if (surg.hadSurgery === 'No') {
-                    surgery.selectedOption = 'No';
+                if (surg.hadSurgery && typeof surg.hadSurgery === 'string') {
+                    surgery.selectedOption = surg.hadSurgery;
                 }
 
-                // Set other fields only if surgery is Yes
-                if (surgery.selectedOption === 'Yes') {
+                const hasSelection = Array.isArray(surgery.selectedOption)
+                    ? surgery.selectedOption.length > 0
+                    : surgery.selectedOption.toLowerCase() !== "no" && surgery.selectedOption !== "";
+
+                if (hasSelection) {
                     if (surg.notes && typeof surg.notes === 'string') {
                         surgery.notes = surg.notes;
                     }
@@ -295,10 +381,10 @@ Only include surgeries that are mentioned. Use empty strings for missing optiona
             }
         });
     }
-    //endregion
 
-    mount() {
+    async mount() {
         this.loadSavedRecords();
+        await this.loadMasterData();
     }
 
     unmount() {

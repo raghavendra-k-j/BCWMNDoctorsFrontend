@@ -1,5 +1,4 @@
 import { observer } from "mobx-react-lite";
-import { useState } from "react";
 import type { OverviewSectionData } from "../store";
 
 interface SummaryCardProps {
@@ -8,9 +7,8 @@ interface SummaryCardProps {
 }
 
 export const SummaryCard = observer(({ data, onShowAll }: SummaryCardProps) => {
-    const { title, icon, count, lastUpdated, hasRisk, items, color } = data;
+    const { title, icon, count, lastUpdated, hasRisk, displayText, color } = data;
 
-    // Color configurations
     const colorConfig = {
         yellow: {
             bg: "bg-orange-50",
@@ -58,7 +56,6 @@ export const SummaryCard = observer(({ data, onShowAll }: SummaryCardProps) => {
 
     const colors = colorConfig[color as keyof typeof colorConfig] || colorConfig.blue;
 
-    // Icon components
     const getIcon = () => {
         switch (icon) {
             case "clock":
@@ -69,8 +66,8 @@ export const SummaryCard = observer(({ data, onShowAll }: SummaryCardProps) => {
                 );
             case "scissors":
                 return (
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M9 3L5 6.99h3V14h2V6.99h3L9 3zM16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3z"/>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
                     </svg>
                 );
             case "family":
@@ -102,7 +99,6 @@ export const SummaryCard = observer(({ data, onShowAll }: SummaryCardProps) => {
         }
     };
 
-    // Format date
     const formatDate = (date: Date | null) => {
         if (!date) return "Never updated";
         return date.toLocaleDateString('en-GB', {
@@ -112,7 +108,6 @@ export const SummaryCard = observer(({ data, onShowAll }: SummaryCardProps) => {
         });
     };
 
-    // If no data
     if (count === 0) {
         return (
             <div className={`${colors.bg} ${colors.border} border rounded-lg p-4`}>
@@ -127,14 +122,13 @@ export const SummaryCard = observer(({ data, onShowAll }: SummaryCardProps) => {
                         {formatDate(lastUpdated)}
                     </span>
                 </div>
-                <p className="text-sm text-gray-500 italic">No records</p>
+                <p className="text-sm text-gray-500 italic">{displayText}</p>
             </div>
         );
     }
 
     return (
         <div className={`${colors.bg} ${colors.border} border rounded-lg p-4 relative ${hasRisk ? 'ring-2 ring-red-400' : ''}`}>
-            {/* Header */}
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                     <div className={colors.text}>
@@ -146,7 +140,6 @@ export const SummaryCard = observer(({ data, onShowAll }: SummaryCardProps) => {
                     </span>
                 </div>
                 
-                {/* Risk Badge */}
                 {hasRisk && (
                     <span className="px-2 py-0.5 bg-red-100 text-red-700 text-xs font-bold rounded uppercase flex items-center gap-1">
                         <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -157,29 +150,19 @@ export const SummaryCard = observer(({ data, onShowAll }: SummaryCardProps) => {
                 )}
             </div>
 
-            {/* Last Updated */}
             <div className="mb-3">
                 <p className="text-xs text-gray-600">
                     Last updated: <span className="font-medium">{formatDate(lastUpdated)}</span>
                 </p>
             </div>
 
-            {/* Items Preview (max 3) */}
-            <div className="space-y-1 mb-3">
-                {items.slice(0, 3).map((item, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                        <div className={`w-1.5 h-1.5 rounded-full ${colors.badge}`}></div>
-                        <span className="text-sm text-gray-700 truncate">{item}</span>
-                    </div>
-                ))}
-                {items.length > 3 && (
-                    <p className="text-xs text-gray-500 italic ml-3.5">
-                        +{items.length - 3} more...
-                    </p>
-                )}
+            {/* ✅ Display Text with Inline Risk Icons (⚠️ emoji) */}
+            <div className="mb-3">
+                <p className="text-sm text-gray-700 leading-relaxed">
+                    {displayText}
+                </p>
             </div>
 
-            {/* Show All Button */}
             <button
                 onClick={onShowAll}
                 className={`w-full py-2 rounded font-medium text-sm transition-colors ${colors.button} border ${colors.border}`}

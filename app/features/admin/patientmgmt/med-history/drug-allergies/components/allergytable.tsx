@@ -1,4 +1,5 @@
 import { observer } from "mobx-react-lite";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDrugAllergiesStore } from "../context";
 import { drugAllergiesNamespace } from "../../../../../../i18n/namespaces";
@@ -12,7 +13,14 @@ interface AllergyTableProps {
 export const AllergyTable = observer(({ onSave }: AllergyTableProps) => {
     const store = useDrugAllergiesStore();
     const { t } = useTranslation(drugAllergiesNamespace);
+    const [showClearConfirm, setShowClearConfirm] = useState(false);
+    
     const activeCount = store.allergies.filter(a => a.status === "Yes").length;
+
+    const handleClear = () => {
+        store.clearForm();
+        setShowClearConfirm(false);
+    };
 
     return (
         <div>
@@ -22,7 +30,6 @@ export const AllergyTable = observer(({ onSave }: AllergyTableProps) => {
                 style={getStickyTop('TABLE_HEADER')}
             >
                 <div className="flex items-center gap-3">
-                    {/* Alert Icon */}
                     <svg className="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd"/>
                     </svg>
@@ -33,18 +40,55 @@ export const AllergyTable = observer(({ onSave }: AllergyTableProps) => {
                         </span>
                     )}
                 </div>
-                <button
-                    onClick={onSave}
-                    disabled={store.isSaving || activeCount === 0}
-                    className={`px-6 py-2 rounded font-medium transition-colors text-sm ${
-                        store.isSaving || activeCount === 0
-                            ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                            : "bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
-                    }`}
-                >
-                    {store.isSaving ? t('table.saving') : t('table.save')}
-                </button>
+                
+                <div className="flex items-center gap-2">
+                    {/* ✅ Clear Button - Only shows when activeCount > 0 */}
+                    {activeCount > 0 && (
+                        <button
+                            onClick={() => setShowClearConfirm(true)}
+                            className="px-4 py-2 rounded font-medium transition-colors text-sm border border-gray-300 text-gray-700 hover:bg-gray-50"
+                        >
+                            Clear
+                        </button>
+                    )}
+                    
+                    <button
+                        onClick={onSave}
+                        disabled={store.isSaving || activeCount === 0}
+                        className={`px-6 py-2 rounded font-medium transition-colors text-sm ${
+                            store.isSaving || activeCount === 0
+                                ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                                : "bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
+                        }`}
+                    >
+                        {store.isSaving ? t('table.saving') : t('table.save')}
+                    </button>
+                </div>
             </div>
+
+            {/* ✅ Clear Confirmation Dialog */}
+            {showClearConfirm && (
+                <div className="fixed inset-0 flex items-center justify-center z-50 p-4" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
+                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">Clear All Entries?</h3>
+                        <p className="text-sm text-gray-600 mb-6">This will reset all your unsaved entries. This action cannot be undone.</p>
+                        <div className="flex gap-3 justify-end">
+                            <button
+                                onClick={() => setShowClearConfirm(false)}
+                                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleClear}
+                                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                            >
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Column Headers */}
             <div 
@@ -93,10 +137,10 @@ export const AllergyTable = observer(({ onSave }: AllergyTableProps) => {
                         onClick={() => store.addCustomAllergen()}
                         disabled={!store.newAllergenName.trim()}
                         className="p-2 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
-                        title="Search"
+                        title="Add"
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                         </svg>
                     </button>
                 </div>

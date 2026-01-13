@@ -1,14 +1,16 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
-import habitsData from "./habits.json";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
+import { PersonalHistoryService, type MedicalHistoryMasterItem } from './services/personal-history-service';
 
 export interface HabitEntry {
+    medicalHistoryMasterId: number; // ✅ NEW: ID from API
     habit: string;
     type: "yesno";
     status: "No" | "Yes";
     duration: string;
     notes: string;
+    displayOrder: number; // ✅ NEW: For sorting
 }
 
 export interface SavedPersonalHistory {
@@ -24,6 +26,11 @@ export class PersonalHistoryStore {
     isSaving: boolean = false;
     newHabitName: string = "";
     duplicateError: string = "";
+    isLoading: boolean = false; // ✅ NEW
+    loadError: string | null = null; // ✅ NEW
+    
+    // ✅ NEW: Store the "No Personal History" meta entry separately
+    private noPersonalHistoryEntry: MedicalHistoryMasterItem | null = null;
 
     constructor() {
         makeObservable(this, {
@@ -33,6 +40,8 @@ export class PersonalHistoryStore {
             isSaving: observable,
             newHabitName: observable,
             duplicateError: observable,
+            isLoading: observable,
+            loadError: observable,
             updateHabitStatus: action,
             updateHabitDuration: action,
             updateHabitNotes: action,
@@ -42,20 +51,56 @@ export class PersonalHistoryStore {
             setNewHabitName: action,
             addCustomHabit: action,
             clearAllRecords: action,
+            clearForm: action,
         });
-        this.initializeHabits();
     }
 
-    initializeHabits() {
-        const habitList = habitsData.habits;
-        
-        this.habits = habitList.map(item => ({
+    // ✅ NEW: Load master data from API
+    async loadMasterData() {
+        this.isLoading = true;
+        this.loadError = null;
+
+        const result = await PersonalHistoryService.getMasterData();
+
+        runInAction(() => {
+            if (result.isData()) {
+                const masterData = result.getData();
+                this.initializeHabitsFromAPI(masterData);
+            } else {
+                this.loadError = result.getError().message;
+                logger.error("[PersonalHistoryStore] Failed to load master data:", this.loadError);
+            }
+            this.isLoading = false;
+        });
+    }
+
+    // ✅ NEW: Initialize habits from API response
+    private initializeHabitsFromAPI(masterData: MedicalHistoryMasterItem[]) {
+        // ✅ STEP 1: Extract "No Personal History" meta entry
+        this.noPersonalHistoryEntry = masterData.find(
+            item => item.name.toLowerCase() === "no personal history"
+        ) || null;
+
+        // ✅ STEP 2: Filter out "No Personal History" from habits list
+        const actualHabits = masterData.filter(
+            item => item.name.toLowerCase() !== "no personal history"
+        );
+
+        // ✅ STEP 3: Sort by displayOrder
+        const sortedData = [...actualHabits].sort((a, b) => a.displayOrder - b.displayOrder);
+
+        this.habits = sortedData.map(item => ({
+            medicalHistoryMasterId: item.medicalHistoryMasterId,
             habit: item.name,
-            type: item.type as "yesno",
+            type: "yesno",
             status: "No",
             duration: "",
             notes: "",
+            displayOrder: item.displayOrder
         }));
+
+        logger.debug("[PersonalHistoryStore] Initialized habits from API (No Personal History excluded):", this.habits);
+        logger.debug("[PersonalHistoryStore] No Personal History entry stored separately:", this.noPersonalHistoryEntry);
     }
 
     updateHabitStatus(index: number, status: "No" | "Yes") {
@@ -83,8 +128,26 @@ export class PersonalHistoryStore {
         this.isSaving = true;
 
         try {
+            // ✅ STEP 1: Get active habits
             const activeHabits = this.habits.filter(h => h.status === "Yes");
 
+            // ✅ STEP 2: Prepare data to save to backend
+            const dataToSave = {
+                hasPersonalHistory: activeHabits.length > 0,
+                habits: activeHabits.map(h => ({ ...h })),
+                // ✅ STEP 3: Include "No Personal History" meta entry for backend
+                noPersonalHistory: this.noPersonalHistoryEntry ? {
+                    medicalHistoryMasterId: this.noPersonalHistoryEntry.medicalHistoryMasterId,
+                    selectedOption: activeHabits.length > 0 ? "No" : "Yes"
+                } : null
+            };
+
+            logger.debug("[PersonalHistoryStore] Saving personal history:", dataToSave);
+
+            // ✅ STEP 4: TODO - Send to backend API
+            // await PersonalHistoryService.save(patientId, dataToSave);
+
+            // ✅ STEP 5: Save to localStorage for LIST tab
             const newRecord: SavedPersonalHistory = {
                 id: Date.now().toString(),
                 date: new Date(),
@@ -106,8 +169,14 @@ export class PersonalHistoryStore {
         }
     }
 
-    resetForm() {
-        this.initializeHabits();
+    async resetForm() {
+        await this.loadMasterData();
+        this.newHabitName = "";
+        this.duplicateError = "";
+    }
+
+    async clearForm() {
+        await this.loadMasterData();
         this.newHabitName = "";
         this.duplicateError = "";
     }
@@ -117,10 +186,12 @@ export class PersonalHistoryStore {
             const stored = localStorage.getItem('personalHistoryRecords');
             if (stored) {
                 const records = JSON.parse(stored);
-                this.savedRecords = records.map((r: any) => ({
-                    ...r,
-                    date: new Date(r.date),
-                }));
+                runInAction(() => {
+                    this.savedRecords = records.map((r: any) => ({
+                        ...r,
+                        date: new Date(r.date),
+                    }));
+                });
             }
         } catch (error) {
             console.error("Failed to load saved records:", error);
@@ -153,11 +224,13 @@ export class PersonalHistoryStore {
             }
 
             const newHabit: HabitEntry = {
+                medicalHistoryMasterId: 0, // Custom entry
                 habit: this.newHabitName.trim(),
                 type: "yesno",
                 status: "No",
                 duration: "",
                 notes: "",
+                displayOrder: 999
             };
             this.habits.push(newHabit);
             this.newHabitName = "";
@@ -172,13 +245,7 @@ export class PersonalHistoryStore {
         localStorage.removeItem('personalHistoryRecords');
     }
 
-    //region Transcription Integration
-    /**
-     * Returns the AI prompt for voice transcription.
-     * This describes the form's structure and expected data format.
-     */
     getTranscriptionPrompt(): string {
-        // Build habits description from data
         const habitsDescription = this.habits
             .map(item => `- ${item.habit}: "Yes" or "No"`)
             .join('\n');
@@ -230,10 +297,6 @@ Another example: If user says "I drink alcohol occasionally on weekends":
 Only include habits that are mentioned. Use empty strings for missing optional fields.`;
     }
 
-    /**
-     * Handles transcribed data from the global transcriber.
-     * @param data The JSON object containing transcribed data
-     */
     handleTranscriptionData(data: JsonObject): void {
         logger.debug("[PersonalHistoryStore] Received transcription data:", data);
         
@@ -244,7 +307,6 @@ Only include habits that are mentioned. Use empty strings for missing optional f
         }
 
         runInAction(() => {
-            // Process each habit from the transcription
             for (const [habitName, habitData] of Object.entries(habits)) {
                 if (!habitData || typeof habitData !== 'object') continue;
 
@@ -260,12 +322,10 @@ Only include habits that are mentioned. Use empty strings for missing optional f
                 const hab = habitData as JsonObject;
                 const habit = this.habits[habitIndex];
 
-                // Set the status
                 if (hab.status === 'Yes' || hab.status === 'No') {
                     habit.status = hab.status;
                 }
 
-                // Set other fields only if habit status is Yes
                 if (habit.status === 'Yes') {
                     if (hab.duration && typeof hab.duration === 'string') {
                         habit.duration = hab.duration;
@@ -277,10 +337,10 @@ Only include habits that are mentioned. Use empty strings for missing optional f
             }
         });
     }
-    //endregion
 
-    mount() {
+    async mount() {
         this.loadSavedRecords();
+        await this.loadMasterData(); // ✅ Load from API
     }
 
     unmount() {
