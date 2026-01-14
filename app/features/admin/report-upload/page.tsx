@@ -51,8 +51,8 @@ function PageTitleItem({
 const UploadFilePageInner: React.FC = observer(() => {
   const store = React.useContext(UploadFileContext)!;
   const { id } = useParams<{ id: string }>();
-  const sessionStore = useSessionStore();
-  const patientId = sessionStore.patientUser.patientId;
+  /* const sessionStore = useSessionStore(); */
+  const patientId = store.appointment?.patientId || "1202601040002";
 
   useEffect(() => {
     if (!id) return;
