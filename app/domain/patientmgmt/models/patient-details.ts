@@ -61,6 +61,8 @@ export const PatientDetailsSchema = z.object({
     // maritalStatus: z.string().nullable(),
     // accountCreatedBy: z.string().nullable(),
     // salutation: z.string().nullable(),
+    authorize: z.boolean().nullable().optional(),
+    agree: z.boolean().nullable().optional(),
 
     // Status
     isActive: z.boolean(),

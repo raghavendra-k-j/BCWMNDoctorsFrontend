@@ -17,6 +17,7 @@ export class Permissions {
     static readonly PATIENT_CREATE = 'patient_create';
     static readonly PATIENT_EDIT = 'patient_edit';
     static readonly PATIENT_DEACTIVATE = 'patient_deactivate';
+    static readonly PATIENT_RECORD_MANAGE = 'patient_record_manage';
 
     // Online Appointments Permissions
     static readonly ONLINE_APPOINTMENTS_VIEW = 'online_appointments_view';

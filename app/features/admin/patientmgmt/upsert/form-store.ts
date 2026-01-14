@@ -65,6 +65,8 @@ export class PatientFormStore {
     riskFactors!: FieldState<string>;
     planOfManagement!: FieldState<string>;
     basicComments!: FieldState<string>;
+    pregnancyStatus!: FieldState<string | null>;
+    hasRisks!: FieldState<boolean>;
     consultantIncharge!: FieldState<string>;
 
     // Emergency Contact
@@ -77,8 +79,8 @@ export class PatientFormStore {
     salutation!: FieldState<string | null>
 
     // Consent
-    consentDataProcessing!: FieldState<boolean>
-    consentCommunication!: FieldState<boolean>
+    authorize!: FieldState<boolean>
+    agree!: FieldState<boolean>
     consentTimestamp!: FieldState<Date | null>
 
     // OTP
@@ -248,6 +250,8 @@ export class PatientFormStore {
                 maxLength: PATIENT_RISK_FACTORS_MAX_LENGTH,
             }),
         });
+        this.pregnancyStatus = this.form.field<string | null>("pregnancyStatus", null);
+        this.hasRisks = this.form.field<boolean>("hasRisks", false);
         this.consultantIncharge = this.form.field<string>("consultantIncharge", "", {
             validator: buildFullNameValidator({
                 label: this.t('field_consultant_incharge_label', { ns: patientManagementNamespace }),
@@ -272,8 +276,8 @@ export class PatientFormStore {
         this.accountCreatedBy = this.form.field<string | null>("accountCreatedBy", null);
         this.salutation = this.form.field<string | null>("salutation", null);
 
-        this.consentDataProcessing = this.form.field<boolean>("consentDataProcessing", false);
-        this.consentCommunication = this.form.field<boolean>("consentCommunication", false);
+        this.authorize = this.form.field<boolean>("authorize", false);
+        this.agree = this.form.field<boolean>("agree", false);
         this.consentTimestamp = this.form.field<Date | null>("consentTimestamp", null);
 
         // OTP
@@ -284,11 +288,11 @@ export class PatientFormStore {
         this.form.addFormValidator(() => {
             if (this.parentStore.isSelfRegistration) {
                 const errors: Record<string, string> = {};
-                if (!this.consentDataProcessing.value) {
-                    errors.consentDataProcessing = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent' });
+                if (!this.authorize.value) {
+                    errors.authorize = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent' });
                 }
-                if (!this.consentCommunication.value) {
-                    errors.consentCommunication = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent for notification' });
+                if (!this.agree.value) {
+                    errors.agree = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent for notification' });
                 }
                 return Object.keys(errors).length ? errors : null;
             }
@@ -370,13 +374,11 @@ export class PatientFormStore {
             // Basic Info
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
             branch: this.branch.value || "",
-            createdAt: (() => {
+            regDate: (() => {
                 const date = this.registrationDate.value || new Date();
-                const [hours, minutes] = (this.registrationTime.value || "00:00").split(':').map(Number);
-                const createdAt = new Date(date);
-                createdAt.setHours(hours, minutes, 0, 0);
-                return createdAt;
+                return date.toISOString().split('T')[0];
             })(),
+            regTime: this.registrationTime.value || "00:00",
             name: this.name.value,
             dob: dobValue,
             age: ageValue,
@@ -407,9 +409,11 @@ export class PatientFormStore {
             bloodGroup: this.bloodType.value?.group?.value,
             bloodRhFactor: this.bloodType.value?.rhFactor?.value,
             menstrualCycle: this.menstrualCycle.value?.value,
+            hasRisks: this.hasRisks.value,
             riskFactors: toOptionalString(this.riskFactors.value),
             planOfManagement: toOptionalString(this.planOfManagement.value),
             basicComments: toOptionalString(this.basicComments.value),
+            pregnancyStatus: this.pregnancyStatus.value,
             consultantIncharge: toOptionalString(this.consultantIncharge.value),
 
             // Emergency Contact
@@ -420,6 +424,12 @@ export class PatientFormStore {
             // Account and Salutation
             accountCreatedBy: this.accountCreatedBy.value,
             salutation: this.salutation.value,
+            authorize: this.authorize.value,
+            agree: this.agree.value,
+            profilePictureUrl: toOptionalString(this.parentStore.patientDetails?.profilePictureUrl || ""),
+            isActive: this.parentStore.patientDetails?.isActive ?? true,
+            inactivatedAt: this.parentStore.patientDetails?.inactivatedAt,
+            inactivatedReason: toOptionalString(this.parentStore.patientDetails?.inactivatedReason || ""),
         };
         return PatientUpsertReqSchema.parse(rawData);
     }
@@ -524,9 +534,11 @@ export class PatientFormStore {
             this.bloodType.set(bloodGroup);
         }
         this.menstrualCycle.set(patientDetails.menstrualCycle);
+        this.hasRisks.set(patientDetails.hasRisks ?? false);
         this.riskFactors.set(patientDetails.riskFactors || "");
         this.planOfManagement.set(patientDetails.planOfManagement || "");
         this.basicComments.set(patientDetails.basicComments || "");
+        this.pregnancyStatus.set(patientDetails.pregnancyStatus?.value || (patientDetails.pregnancyStatus as unknown as string) || null);
         this.consultantIncharge.set(patientDetails.consultantIncharge || "");
 
         // Emergency Contact

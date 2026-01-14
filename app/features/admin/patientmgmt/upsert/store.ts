@@ -73,6 +73,9 @@ export class PatientUpsertStore {
     emailOtpTimer: number = 0;
     emailTimerInterval: NodeJS.Timeout | null = null;
 
+    // Profile Picture State - stored in memory until patient creation
+    profilePictureFile: File | null = null;
+
     constructor(props?: PatientUpsertStoreProps) {
         // Input Props
         this.patientId = props?.patientId ?? null;
@@ -103,6 +106,9 @@ export class PatientUpsertStore {
             emailOtpTimer: observable,
             canResendMobile: computed,
             canResendEmail: computed,
+
+            // Profile Picture
+            profilePictureFile: observable,
         });
     }
 
@@ -178,10 +184,15 @@ export class PatientUpsertStore {
     }
 
     async updateProfilePicture(file: File | null) {
+        // For new patient creation (create or self-registration), store file in memory
         if (!this.isUpdate) {
-            logger.error("Cannot upload profile picture for new patient");
+            runInAction(() => {
+                this.profilePictureFile = file;
+            });
             return;
         }
+
+        // For existing patients, upload immediately
         let toastId: string | number | null = null;
         let loadingMessage, successMessage: string;
         if (file) {
@@ -340,11 +351,41 @@ export class PatientUpsertStore {
                 this.saveState = DataState.loading();
             });
             const patientDetails = (await upsertPatient(this.formStore.getUpsertRequest(), this.patientId)).getOrThrow();
+
+            // If this is a new patient (create or self-registration) and we have a profile picture, upload it now
+            if (!this.isUpdate && this.profilePictureFile) {
+                try {
+                    const updatedPatientDetails = (await uploadPatientProfilePicture({
+                        patientId: patientDetails.patientId,
+                        file: this.profilePictureFile,
+                    })).getOrThrow();
+                    runInAction(() => {
+                        this.profilePictureFile = null;
+                        this.saveState = DataState.data(undefined);
+                    });
+                    this.onSave?.(updatedPatientDetails);
+                    toast.success(successMessage, { id: toastId! });
+                    return updatedPatientDetails;
+                } catch (picError) {
+                    // If profile picture upload fails, still consider save successful but log error
+                    logger.error("Error uploading patient profile picture after creation", picError);
+                    runInAction(() => {
+                        this.profilePictureFile = null;
+                        this.saveState = DataState.data(undefined);
+                    });
+                    this.onSave?.(patientDetails);
+                    const picAppError = toAppError(picError);
+                    toast.warning("Patient created, but profile picture upload failed: " + picAppError.message, { id: toastId! });
+                    return patientDetails;
+                }
+            }
+
             runInAction(() => {
                 this.saveState = DataState.data(undefined);
             });
             this.onSave?.(patientDetails);
             toast.success(successMessage, { id: toastId! });
+            return patientDetails;
         }
         catch (error) {
             const appError = toAppError(error);

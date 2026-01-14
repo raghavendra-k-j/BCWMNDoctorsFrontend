@@ -9,13 +9,9 @@ import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-co
 import { Button } from "@/ui/components/button/button";
 import { Card } from "@/ui/components/card-new/card-new";
 import { Plus, FileText, Loader2, Edit, Trash2 } from "lucide-react";
-import { cn } from "@/ui/utils/cn";
-import { formatDate, formatTime } from "@/core/utils/date-fmt";
+import { formatDate } from "@/core/utils/date-fmt";
 import { UploadFileModal } from "./uploadfilemodal";
-import { fetchPatientReportsByAppointment } from "@/domain/patients/reports_upload/services/services";
-import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
-import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
-import { UploadFileContext } from "./context";
+import { useUploadFileStore } from "./context";
 
 /* ------------------------ MOBILE CARD ------------------------------ */
 
@@ -98,63 +94,23 @@ interface UploadReportViewProps {
 }
 
 export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id, patientId }) => {
-    const store = React.useContext(UploadFileContext)!;
+    const store = useUploadFileStore();
 
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [reportToDelete, setReportToDelete] = useState<number | null>(null);
 
-    const openReport = async (reportId: number) => {
-        try {
-            const blob = await viewLabReport(reportId);
-            const fileUrl = URL.createObjectURL(blob);
-            window.open(fileUrl, "_blank");
-            setTimeout(() => URL.revokeObjectURL(fileUrl), 10000);
-        } catch (error) {
-            console.error("Failed to open report", error);
-        }
-    };
-
     useEffect(() => {
-        if (!id) return;
-
-        const loadData = async () => {
-            store.setLoading(true);
-            try {
-                const apptRes = await getAppointmentById({
-                    apptId: id,
-                    pageNumber: 0,
-                    pageSize: 1,
-                });
-
-                if (apptRes.isData()) {
-                    store.setAppointment(apptRes.getData().content[0] ?? null);
-                }
-
-                const reportsRes = await fetchPatientReportsByAppointment(id);
-                if (reportsRes.isData()) {
-                    store.loadReportsFromAPI(reportsRes.getData());
-                } else {
-                    store.setGlobalError("Failed to load reports");
-                }
-            } catch {
-                store.setGlobalError("Failed to load reports");
-            } finally {
-                store.setLoading(false);
-            }
-        };
-
-        loadData();
-    }, [id, store]);
+        store.init(id, patientId);
+    }, [id, patientId, store]);
 
     const handleOpenModal = () => {
-        store.clearEditingReport();
-        setIsModalOpen(true);
+        store.resetModal();
+        store.setIsModalOpen(true);
     };
 
     const handleEditReport = (row: typeof store.rows[0]) => {
         store.setEditingReport(row);
-        setIsModalOpen(true);
+        store.setIsModalOpen(true);
     };
 
     const handleDeleteReport = (rowId: number) => {
@@ -171,12 +127,8 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
         }
     };
 
-    const handleReportSaved = async () => {
-        if (!id) return;
-        const reportsRes = await fetchPatientReportsByAppointment(id);
-        if (reportsRes.isData()) {
-            store.loadReportsFromAPI(reportsRes.getData());
-        }
+    const handleReportSaved = () => {
+        store.loadData();
     };
 
     const columns = React.useMemo<ColumnDef<typeof store.rows[0]>[]>(
@@ -193,7 +145,7 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
                 cellRenderFn: (r) =>
                     r.id ? (
                         <button
-                            onClick={() => openReport(r.id)}
+                            onClick={() => store.openReport(r.id)}
                             className="flex items-center gap-1 text-primary hover:underline"
                         >
                             <FileText className="h-3 w-3" />
@@ -230,7 +182,7 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
                 width: { kind: "flex", weight: 0, min: 120 },
             },
         ],
-        [openReport, handleEditReport, handleDeleteReport]
+        [store, handleEditReport, handleDeleteReport]
     );
 
     return (
@@ -300,7 +252,7 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
                                         index={i}
                                         onEdit={() => handleEditReport(row)}
                                         onDelete={() => handleDeleteReport(row.id)}
-                                        onOpenFile={() => openReport(row.id)}
+                                        onOpenFile={() => store.openReport(row.id)}
                                     />
                                 ))}
                             </div>
@@ -310,13 +262,7 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
             </div>
 
             {/* Modals */}
-            <UploadFileModal
-                isOpen={isModalOpen}
-                onOpenChange={setIsModalOpen}
-                onSave={handleReportSaved}
-                appointmentId={id!}
-                patientId={patientId}
-            />
+            <UploadFileModal onSave={handleReportSaved} />
 
             <DeleteConfirmationDialog
                 open={deleteDialogOpen}

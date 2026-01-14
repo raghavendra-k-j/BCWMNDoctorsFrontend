@@ -1,9 +1,21 @@
-import { makeObservable, observable, action } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
-
 import { REPORT_TYPE_LABELS } from "@/domain/patients/reports_upload/constants/reportconstants";
-import { deletePatientUploadedReport } from "@/domain/patients/reports_upload/services/services";
+import { deletePatientUploadedReport, fetchPatientReportsByAppointment, uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
+import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
+import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
+import { toast } from "@/ui/components/toast";
+import { facilityConfig } from "@/core/config/facility-config";
+import {
+    validateReportForm,
+    validateReportFile,
+    validateDateOfTest,
+    validateFacilityName,
+    validateReportType,
+    validateTestSource,
+} from "@/domain/validation/reportvalidations";
+import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
 
 export interface UploadedReport {
     id: number;
@@ -17,11 +29,20 @@ export interface UploadedReport {
     testSource: string;
     reportUrl?: string;
     fileName?: string;
+    reportName?: string;
     branchId?: number;
     patientId?: number;
     visitId?: number;
     doctorId?: number;
     reportOriginalName?: string;
+}
+
+function formatDateForInput(date: Date | string): string {
+    const d = typeof date === 'string' ? new Date(date) : date;
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
 }
 
 export class UploadFileStore {
@@ -31,6 +52,23 @@ export class UploadFileStore {
     isLoading: boolean = false;
     editingReport: UploadedReport | null = null;
 
+    // Modal & Form State
+    isModalOpen: boolean = false;
+    modalReportType: string = "";
+    modalFile: File | null = null;
+    modalDateOfTest: string = "";
+    modalFacilityName: string = "";
+    modalDescription: string = "";
+    modalTestSource: "internal" | "external" | "" = "";
+    showCancelWarning: boolean = false;
+    isSaving: boolean = false;
+    isEditMode: boolean = false;
+    errors: ReportFormErrors = {};
+    touchedFields: Set<string> = new Set();
+
+    patientId: string = "";
+    appointmentId: string = "";
+
     constructor() {
         makeObservable(this, {
             appointment: observable,
@@ -38,6 +76,19 @@ export class UploadFileStore {
             globalError: observable,
             isLoading: observable,
             editingReport: observable,
+
+            isModalOpen: observable,
+            modalReportType: observable,
+            modalFile: observable,
+            modalDateOfTest: observable,
+            modalFacilityName: observable,
+            modalDescription: observable,
+            modalTestSource: observable,
+            showCancelWarning: observable,
+            isSaving: observable,
+            isEditMode: observable,
+            errors: observable,
+            touchedFields: observable,
 
             setAppointment: action,
             addReport: action,
@@ -47,6 +98,19 @@ export class UploadFileStore {
             loadReportsFromAPI: action,
             setEditingReport: action,
             clearEditingReport: action,
+
+            // New Actions
+            setIsModalOpen: action,
+            setModalReportType: action,
+            setModalFile: action,
+            setModalDateOfTest: action,
+            setModalFacilityName: action,
+            setModalDescription: action,
+            setModalTestSource: action,
+            setShowCancelWarning: action,
+            resetModal: action,
+            markTouched: action,
+            setErrors: action,
         });
     }
 
@@ -62,6 +126,78 @@ export class UploadFileStore {
         this.isLoading = loading;
     }
 
+    setIsModalOpen(isOpen: boolean) {
+        this.isModalOpen = isOpen;
+    }
+
+    setModalReportType(type: string) {
+        this.modalReportType = type;
+        this.markTouched("reportType");
+        const error = validateReportType(type);
+        this.setErrors({ ...this.errors, reportType: error || undefined });
+    }
+
+    setModalFile(file: File | null) {
+        this.modalFile = file;
+        this.markTouched("file");
+        if (file) {
+            const error = validateReportFile(file);
+            this.setErrors({ ...this.errors, file: error || undefined });
+        } else {
+            this.setErrors({ ...this.errors, file: undefined });
+        }
+    }
+
+    setModalDateOfTest(date: string) {
+        this.modalDateOfTest = date;
+        this.markTouched("dateOfTest");
+        const error = validateDateOfTest(date);
+        this.setErrors({ ...this.errors, dateOfTest: error || undefined });
+    }
+
+    setModalFacilityName(name: string) {
+        this.modalFacilityName = name;
+        this.markTouched("facilityName");
+        const error = validateFacilityName(name);
+        this.setErrors({ ...this.errors, facilityName: error || undefined });
+    }
+
+    setModalDescription(desc: string) {
+        this.modalDescription = desc;
+    }
+
+    setModalTestSource(source: "internal" | "external" | "") {
+        this.modalTestSource = source;
+        this.markTouched("testSource");
+        const error = validateTestSource(source);
+        this.setErrors({ ...this.errors, testSource: error || undefined });
+    }
+
+    setShowCancelWarning(show: boolean) {
+        this.showCancelWarning = show;
+    }
+
+    markTouched(field: string) {
+        this.touchedFields.add(field);
+    }
+
+    setErrors(errors: ReportFormErrors) {
+        this.errors = errors;
+    }
+
+    resetModal() {
+        this.modalReportType = "";
+        this.modalFile = null;
+        this.modalDateOfTest = "";
+        this.modalFacilityName = "";
+        this.modalDescription = "";
+        this.modalTestSource = "";
+        this.isEditMode = false;
+        this.errors = {};
+        this.touchedFields = new Set();
+        this.clearEditingReport();
+    }
+
     addReport(report: UploadedReport) {
         this.rows.push(report);
     }
@@ -72,10 +208,137 @@ export class UploadFileStore {
 
     setEditingReport(report: UploadedReport | null) {
         this.editingReport = report;
+        if (report) {
+            this.isEditMode = true;
+            this.modalReportType = report.reportType;
+            this.modalFile = null;
+            this.modalDateOfTest = report.dateOfTest ? formatDateForInput(report.dateOfTest) : "";
+            this.modalFacilityName = report.facilityName;
+            this.modalDescription = report.description || "";
+            this.modalTestSource = report.testSource as "internal" | "external";
+        }
     }
 
     clearEditingReport() {
         this.editingReport = null;
+        this.isEditMode = false;
+    }
+
+    async init(appointmentId: string, patientId: string) {
+        this.appointmentId = appointmentId;
+        this.patientId = patientId;
+        await this.loadData();
+    }
+
+    async loadData() {
+        if (!this.appointmentId) return;
+        this.setLoading(true);
+        try {
+            const [apptRes, reportsRes] = await Promise.all([
+                getAppointmentById({
+                    apptId: this.appointmentId,
+                    pageNumber: 0,
+                    pageSize: 1,
+                }),
+                fetchPatientReportsByAppointment(this.appointmentId)
+            ]);
+
+            runInAction(() => {
+                if (apptRes.isData()) {
+                    this.setAppointment(apptRes.getData().content[0] ?? null);
+                }
+                if (reportsRes.isData()) {
+                    this.loadReportsFromAPI(reportsRes.getData());
+                } else {
+                    this.setGlobalError("Failed to load reports");
+                }
+            });
+        } catch (error) {
+            this.setGlobalError("Failed to load reports");
+        } finally {
+            this.setLoading(false);
+        }
+    }
+
+    async handleSaveReport(onSave: () => void) {
+        // Mark all fields as touched on submit
+        runInAction(() => {
+            ["reportType", "dateOfTest", "testSource", "facilityName", "file"].forEach(f => this.touchedFields.add(f));
+        });
+
+        const fieldErrors = validateReportForm({
+            reportType: this.modalReportType,
+            dateOfTest: this.modalDateOfTest,
+            testSource: this.modalTestSource,
+            facilityName: this.modalFacilityName,
+            isEditMode: this.isEditMode,
+            file: this.modalFile,
+        });
+
+        this.setErrors(fieldErrors);
+
+        if (Object.keys(fieldErrors).length > 0) {
+            toast.error("Please fix all errors before submitting.");
+            return;
+        }
+
+        this.isSaving = true;
+
+        try {
+            const baseData = {
+                appointmentId: this.appointmentId,
+                reportType: this.modalReportType,
+                dateOfTest: this.modalDateOfTest,
+                facilityName: this.modalFacilityName,
+                testSource: this.modalTestSource,
+                description: this.modalDescription,
+                branchId: facilityConfig.branchId,
+                patientId: this.patientId,
+            };
+
+            let res;
+            if (this.isEditMode && this.editingReport) {
+                res = await uploadReportComplete(this.modalFile, {
+                    ...baseData,
+                    reportId: this.editingReport.id,
+                    existingReportUrl: this.editingReport.reportUrl,
+                    existingReportName: this.editingReport.reportName,
+                    existingReportOriginalName: this.editingReport.reportOriginalName,
+                    visitId: this.editingReport.visitId,
+                    doctorId: this.editingReport.doctorId,
+                });
+            } else {
+                res = await uploadReportComplete(this.modalFile!, baseData);
+            }
+
+            if (!res.isData()) {
+                toast.error(res.getError()?.message || "Failed to save report");
+            } else {
+                toast.success(this.isEditMode ? "Report updated successfully" : "Report uploaded successfully");
+                onSave();
+                this.resetModal();
+                this.setIsModalOpen(false);
+            }
+        } catch (error) {
+            console.error("Upload error:", error);
+            toast.error("Unexpected error occurred. Please try again.");
+        } finally {
+            runInAction(() => {
+                this.isSaving = false;
+            });
+        }
+    }
+
+    async openReport(reportId: number) {
+        try {
+            const blob = await viewLabReport(reportId);
+            const fileUrl = URL.createObjectURL(blob);
+            window.open(fileUrl, "_blank");
+            setTimeout(() => URL.revokeObjectURL(fileUrl), 10000);
+        } catch (error) {
+            console.error("Failed to open report", error);
+            toast.error("Failed to open report");
+        }
     }
 
     async removeRowFromServer(id: number): Promise<boolean> {
@@ -87,29 +350,23 @@ export class UploadFileStore {
         }
 
         this.removeRow(id);
+        toast.success("Report deleted successfully");
         return true;
     }
 
     loadReportsFromAPI(apiReports: any[]) {
         this.rows = apiReports.map((report) => {
             const id = report.patientUploadedReportId ?? report.id;
-            const appointmentId =
-                report.appointmentId != null ? String(report.appointmentId) : "";
+            const appointmentId = report.appointmentId != null ? String(report.appointmentId) : "";
 
             const reportUrl = report.reportUrl ?? report.fileUrl ?? undefined;
-            const fileNameFromUrl = reportUrl
-                ? String(reportUrl).split("/").pop()
-                : undefined;
-            const fileName = report.fileName ?? fileNameFromUrl ?? undefined;
+            const fileName = report.reportOriginalName || report.fileName || report.reportName || "Report";
 
-            const rawDate =
-                report.reportDoneAt ?? report.uploadDate ?? report.reportDoneAt;
-            const dateOfTest =
-                rawDate instanceof Date ? rawDate : rawDate ? new Date(rawDate) : new Date();
+            const rawDate = report.reportDoneAt ?? report.uploadDate;
+            const dateOfTest = rawDate instanceof Date ? rawDate : (rawDate ? new Date(rawDate) : new Date());
 
             const reportType = report.reportType ?? "other";
-            const reportTypeLabel =
-                REPORT_TYPE_LABELS[reportType] ?? reportType ?? "Unknown";
+            const reportTypeLabel = REPORT_TYPE_LABELS[reportType] ?? reportType ?? "Unknown";
 
             return {
                 id,
@@ -123,6 +380,7 @@ export class UploadFileStore {
                 testSource: report.reportDoneLocation || "external",
                 reportUrl,
                 fileName,
+                reportName: report.reportName || undefined,
                 branchId: report.branchId ?? undefined,
                 patientId: report.patientId ?? undefined,
                 visitId: report.visitId ?? undefined,

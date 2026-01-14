@@ -612,6 +612,7 @@ function MedicalInformation() {
                         optionLabel={(option: MenstrualCycle) => option.label}
                     />
 
+
                     <TextareaFormField
                         rows={2}
                         id="input-basic-comments"
@@ -699,24 +700,24 @@ function ConsentInformation() {
                             <>
                                 <div className="flex items-center gap-3">
                                     <Checkbox
-                                        id="consent-data-processing"
-                                        checked={store.formStore.consentDataProcessing.value}
+                                        id="consent-authorize"
+                                        checked={store.formStore.authorize.value}
                                         onCheckedChange={(checked) => {
-                                            store.formStore.consentDataProcessing.set(!!checked);
+                                            store.formStore.authorize.set(!!checked);
                                             if (checked && !store.formStore.consentTimestamp.value) {
                                                 store.formStore.consentTimestamp.set(new Date());
                                             }
                                         }}
                                     />
                                     <label
-                                        htmlFor="consent-data-processing"
+                                        htmlFor="consent-authorize"
                                         className="text-sm font-medium text-gray-700 cursor-pointer leading-relaxed"
                                     >
                                         {t('field_consent_data_processing_label', { ns: patientManagementNamespace })}
                                     </label>
                                 </div>
-                                {store.formStore.consentDataProcessing.errorMessage && (
-                                    <FieldError className="mt-2" errors={[{ message: store.formStore.consentDataProcessing.errorMessage }]} />
+                                {store.formStore.authorize.errorMessage && (
+                                    <FieldError className="mt-2" errors={[{ message: store.formStore.authorize.errorMessage }]} />
                                 )}
                             </>
                         )}
@@ -727,24 +728,24 @@ function ConsentInformation() {
                             <>
                                 <div className="flex items-center gap-3">
                                     <Checkbox
-                                        id="consent-communication"
-                                        checked={store.formStore.consentCommunication.value}
+                                        id="consent-agree"
+                                        checked={store.formStore.agree.value}
                                         onCheckedChange={(checked) => {
-                                            store.formStore.consentCommunication.set(!!checked);
+                                            store.formStore.agree.set(!!checked);
                                             if (checked && !store.formStore.consentTimestamp.value) {
                                                 store.formStore.consentTimestamp.set(new Date());
                                             }
                                         }}
                                     />
                                     <label
-                                        htmlFor="consent-communication"
+                                        htmlFor="consent-agree"
                                         className="text-sm font-medium text-gray-700 cursor-pointer leading-relaxed"
                                     >
                                         {t('field_consent_communication_label', { ns: patientManagementNamespace })}
                                     </label>
                                 </div>
-                                {store.formStore.consentCommunication.errorMessage && (
-                                    <FieldError className="mt-2" errors={[{ message: store.formStore.consentCommunication.errorMessage }]} />
+                                {store.formStore.agree.errorMessage && (
+                                    <FieldError className="mt-2" errors={[{ message: store.formStore.agree.errorMessage }]} />
                                 )}
                             </>
                         )}

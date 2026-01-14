@@ -9,6 +9,7 @@ import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/co
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/data-table-state-views';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { apptMgmtOldNamespace } from '@/i18n/namespaces';
+import { canManagePatientRecords } from '@/features/shared/permission/patientmgmt';
 import { Edit, UploadCloud } from 'lucide-react';
 import { Observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
@@ -61,7 +62,7 @@ export function ApptsListTable() {
             cellRenderFn: (appt) => formatTime(appt.slotEndsAt),
             width: { kind: 'flex', weight: 1, min: 120 },
         },
-        
+
         {
             id: 'haveMedicalRecords',
             headerRenderFn: () => t("list.columns.medical.records", { ns: apptMgmtOldNamespace }),
@@ -80,7 +81,7 @@ export function ApptsListTable() {
             cellRenderFn: (appt) => (<AppointmentStatusBadge status={appt.status} />),
             width: { kind: 'flex', weight: 1, min: 120 },
         },
-                {
+        {
             id: 'paymentStatus',
             headerRenderFn: () => t("appt_list_col_payment_status", { ns: apptMgmtOldNamespace }),
             cellRenderFn: (appt) => (appt.paymentStatus && <ApptPaymentStatusBadge status={appt.paymentStatus} />),
@@ -91,20 +92,23 @@ export function ApptsListTable() {
             headerRenderFn: () => t("appt_list_col_actions", { ns: apptMgmtOldNamespace }),
             sticky: "right",
             width: { kind: 'flex', weight: 1, min: 100 },
-            cellRenderFn: (appt) => (<ActionCell
-                actions={[
+            cellRenderFn: (appt) => {
+                const actions = [
                     {
                         label: t("appt_list_action_view", { ns: apptMgmtOldNamespace }),
                         icon: Edit,
                         onClick: () => { store.navigateToAppointmentDetails(appt.apptId) }
-                    },
-                    {
+                    }
+                ];
+                if (canManagePatientRecords(store.actor)) {
+                    actions.push({
                         label: t("list.actions.upload.reports", { ns: apptMgmtOldNamespace }),
                         icon: UploadCloud,
                         onClick: () => { store.navigateToUploadReport(appt.apptId) }
-                    },
-                ]}
-            />),
+                    });
+                }
+                return <ActionCell actions={actions} />;
+            },
         }
     ];
 
