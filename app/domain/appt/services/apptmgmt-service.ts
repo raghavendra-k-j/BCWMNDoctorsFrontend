@@ -9,13 +9,14 @@ import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { QueryApptsReqSchema, type QueryApptsReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, capturePaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getCancellationContextEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint, syncPaymentStatusEndpoint, captureApptPaymentEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getCancellationContextEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint, syncPaymentStatusEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptConfigurationsSchema, type ApptConfigurations } from '../models/appt-configurations';
 import { ApptPaymentInfo } from '../models/appt-payment-info';
 import { CancellationContextSchema, type CancellationContext } from '../models/cancellation-context';
-import type { CaptureApptPaymentReq } from '../models/capture-appt-payment';
+import { SyncApptPaymentResSchema, type SyncApptPaymentRes } from '@/domain/appt/models/sync-appt-payment';
+import { CaptureApptPaymentReqSchema, type CaptureApptPaymentReq } from '../models/capture-appt-payment';
 
 export async function getApptConfigurations(): Promise<ResEither<AppError, ApptConfigurations>> {
     try {
@@ -154,32 +155,14 @@ export async function confirmAppointment(apptId: string): Promise<ResEither<AppE
 }
 
 
-//TODO: Remove this method, since it belongs to unused code
-/**
- * Capture payment status from the payment gateway (LaserPay/Razorpay).
- * This endpoint fetches the latest payment status from the PG and updates
- * the appointment status accordingly (confirms if paid).
- */
-export async function capturePayment(apptId: string): Promise<ResEither<AppError, ApptDetails>> {
-    try {
-        const res = await api.client.post(capturePaymentEndpoint(apptId));
-        return ResEither.data(ApptDetails.fromJson(res.data));
-    }
-    catch (error) {
-        logger.error('Error capturing payment:', error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-
 /**
  * Sync payment status from the payment gateway.
  * Fetches and updates the latest payment status for the appointment.
  */
-export async function syncPaymentStatus(apptId: string): Promise<ResEither<AppError, ApptPaymentInfo>> {
+export async function syncPaymentStatus(apptId: string): Promise<ResEither<AppError, SyncApptPaymentRes>> {
     try {
         const res = await api.client.post(syncPaymentStatusEndpoint(apptId));
-        return ResEither.data(ApptPaymentInfo.fromJson(res.data));
+        return ResEither.data(SyncApptPaymentResSchema.parse(res.data));
     }
     catch (error) {
         logger.error('Error syncing payment status:', error);
@@ -194,7 +177,8 @@ export async function syncPaymentStatus(apptId: string): Promise<ResEither<AppEr
  */
 export async function captureApptPayment(apptId: string, payload: CaptureApptPaymentReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
-        const res = await api.client.post(captureApptPaymentEndpoint(apptId), payload);
+        const parsedReq = CaptureApptPaymentReqSchema.parse(payload);
+        const res = await api.client.post(captureApptPaymentEndpoint(apptId), parsedReq);
         return ResEither.data(ApptDetails.fromJson(res.data));
     }
     catch (error) {

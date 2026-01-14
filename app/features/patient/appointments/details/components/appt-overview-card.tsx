@@ -340,8 +340,8 @@ function ActionsSection() {
     if (!showActions) return null;
 
     const handleJoinMeeting = () => {
-        if (meetingDetails?.patientLink) {
-            window.open(joinMeetingFullURL(meetingDetails.patientLink), "_blank");
+        if (meetingDetails?.meetingUid) {
+            window.open(joinMeetingFullURL(meetingDetails.meetingUid, {meetingParticipantId: "123456"}), "_blank");
         }
     };
 

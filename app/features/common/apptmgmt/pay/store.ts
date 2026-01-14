@@ -74,6 +74,7 @@ export class ApptPayStore {
 
     // Internal
     private isProcessing = false;
+    private isMounted = false;
     private originalAlert: typeof window.alert | null = null;
 
     constructor(props: ApptPayStoreProps) {
@@ -121,12 +122,14 @@ export class ApptPayStore {
 
     // ─── Lifecycle ────────────────────────────────────────────────────
     mount() {
+        this.isMounted = true;
         if (this.pageState === ApptPayPageState.INIT) {
             this.loadInitData();
         }
     }
 
     unmount() {
+        this.isMounted = false;
         this.restoreAlerts();
     }
 
@@ -152,6 +155,9 @@ export class ApptPayStore {
 
             // Load Razorpay SDK
             await this.loadSdk();
+
+            // Check if still mounted after async operations
+            if (!this.isMounted) return;
 
             // Determine next state based on appointment
             this.evaluateStateAfterLoad(details);
@@ -209,20 +215,31 @@ export class ApptPayStore {
         try {
             runInAction(() => { this.pageState = ApptPayPageState.SYNCING; });
 
+            // Sync triggers server-side payment status check
             const result = await syncPaymentStatus(this.appointmentId);
-            const paymentInfo = result.getOrThrow();
+            const syncRes = result.getOrThrow();
 
-            runInAction(() => {
-                this._paymentInfo = paymentInfo;
-            });
+            // If sync succeeded, re-fetch appointment details for updated payment info
+            if (syncRes.success) {
+                const detailsRes = await getApptDetails(this.appointmentId);
+                const details = detailsRes.getOrThrow();
+                
+                runInAction(() => {
+                    this._apptDetails = details;
+                    this._paymentInfo = details.paymentInfo;
+                });
 
-            // Check if payment was completed externally
-            if (paymentInfo.status.value === ApptPaymentStatus.SUCCESS.value) {
-                runInAction(() => { this.pageState = ApptPayPageState.ALREADY_PAID; });
-                return;
+                // Check if payment was completed externally
+                if (details.paymentInfo?.status.value === ApptPaymentStatus.SUCCESS.value) {
+                    runInAction(() => { this.pageState = ApptPayPageState.ALREADY_PAID; });
+                    return;
+                }
             }
 
             runInAction(() => { this.pageState = ApptPayPageState.READY; });
+
+            // Check if still mounted before triggering payment
+            if (!this.isMounted) return;
 
             // Trigger payment on load if configured
             logger.debug("[ApptPayStore] syncPayment complete, triggerPaymentOnLoad:", this.triggerPaymentOnLoad);
@@ -235,6 +252,9 @@ export class ApptPayStore {
             logger.error("Error syncing payment status:", error);
             // Proceed to ready state even if sync fails
             runInAction(() => { this.pageState = ApptPayPageState.READY; });
+
+            // Check if still mounted before triggering payment
+            if (!this.isMounted) return;
             
             // Still trigger payment on load if configured
             if (this.triggerPaymentOnLoad) {
@@ -245,6 +265,15 @@ export class ApptPayStore {
 
     // ─── Initiate Payment ─────────────────────────────────────────────
     initiatePayment() {
+        // Guard against multiple invocations and unmounted state
+        if (this.isProcessing || this.pageState === ApptPayPageState.PROCESSING) {
+            logger.debug("[ApptPayStore] initiatePayment blocked: already processing");
+            return;
+        }
+        if (!this.isMounted) {
+            logger.debug("[ApptPayStore] initiatePayment blocked: not mounted");
+            return;
+        }
         if (!window.Razorpay || !this._paymentInfo?.pgRefId || !this._paymentConfig) {
             logger.warn("Cannot initiate payment: missing requirements");
             return;
@@ -288,6 +317,7 @@ export class ApptPayStore {
     private async handlePaymentSuccess(response: RZPPaymentSuccessPayload) {
         try {
             const captureReq: CaptureApptPaymentReq = {
+                apptId: this.appointmentId,
                 pgPaymentId: response.razorpay_payment_id,
                 pgOrderId: response.razorpay_order_id,
                 pgSignature: response.razorpay_signature,
