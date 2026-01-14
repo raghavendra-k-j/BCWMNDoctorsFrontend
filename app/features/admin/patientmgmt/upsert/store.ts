@@ -189,6 +189,7 @@ export class PatientUpsertStore {
             runInAction(() => {
                 this.profilePictureFile = file;
             });
+            logger.debug("Selected file name is ", file?.name);
             return;
         }
 

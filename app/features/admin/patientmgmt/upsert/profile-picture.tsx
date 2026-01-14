@@ -52,14 +52,14 @@ function ProfilePictureContent() {
             <div {...getRootProps()}>
                 <Observer>
                     {() => {
-                        if (store.patientDetails?.profilePictureUrl) {
+                        if (store.patientDetails?.profilePictureUrl|| store.profilePictureFile) {
                             return (
                                 <div className="flex flex-col items-start gap-3">
                                     <ImageUploadPreview
-                                        src={serverFileUrlSafe(store.patientDetails.profilePictureUrl)}
+                                        //src={serverFileUrlSafe(store.patientDetails.profilePictureUrl)}
+                                        src={store.profilePictureFile|| serverFileUrlSafe(store.patientDetails?.profilePictureUrl!)}
                                         alt={t('field_profile_picture_alt', { ns: patientManagementNamespace })}
                                         className="h-48 w-48 rounded-lg border-2 border-default object-cover cursor-pointer"
-                                        onClick={handleClick}
                                     />
                                     <div className="flex gap-2">
                                         <Button
@@ -84,7 +84,7 @@ function ProfilePictureContent() {
                                 </div>
                             );
                         } else {
-                            return <NoPictureView onClick={handleClick} isDragActive={isDragActive} />;
+                            return <NoPictureView isDragActive={isDragActive} />;
                         }
                     }}
                 </Observer>
@@ -99,7 +99,7 @@ function ProfilePictureContent() {
     );
 }
 
-function NoPictureView({ onClick, isDragActive }: { onClick: () => void; isDragActive: boolean }) {
+function NoPictureView({ isDragActive }: { isDragActive: boolean }) {
     const store = usePatientUpsertStore();
     const t = store.t;
     return (
@@ -108,7 +108,6 @@ function NoPictureView({ onClick, isDragActive }: { onClick: () => void; isDragA
                 "flex h-48 w-48 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-default p-5 text-center transition-colors",
                 isDragActive && "border-primary bg-primary/5"
             )}
-            onClick={onClick}
         >
             <UserCircle className="mb-1 size-12 text-tertiary" />
             <div className="mb-0.5 text-sm font-semibold text-secondary">
