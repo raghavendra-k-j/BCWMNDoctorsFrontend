@@ -146,9 +146,9 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
                     r.id ? (
                         <button
                             onClick={() => store.openReport(r.id)}
-                            className="flex items-center gap-1 text-primary hover:underline"
+                            className="flex items-center justify-start text-left w-full gap-1 text-primary hover:underline"
                         >
-                            <FileText className="h-3 w-3" />
+
                             {r.reportOriginalName || r.fileName || "Report"}
                         </button>
                     ) : (
