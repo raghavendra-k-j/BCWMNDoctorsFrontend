@@ -202,6 +202,7 @@
         "partialRefund": "{{percentage}}% refund",
         "partialRefundNote": "Based on our policy, a partial refund applies.",
         "paidAmount": "You paid",
+        "pgFee": "Processing fee",
         "refundRate": "Refund rate",
         "refundAmount": "You'll receive",
         "windowPassed": "The full refund period has ended, but you'll still receive a partial refund."
@@ -237,6 +238,7 @@
         "partialRefund": "{{percentage}}% refund",
         "partialRefundNote": "Outside full refund window.",
         "paidAmount": "Payment received",
+        "pgFee": "PG fee deducted",
         "refundRate": "Refund percentage",
         "refundAmount": "Refund amount",
         "windowPassed": "Full refund window has passed."
@@ -245,7 +247,9 @@
         "title": "Override Refund",
         "description": "Set a custom refund amount if needed.",
         "customRefund": "Custom Refund Amount",
-        "hint": "Leave empty to use calculated amount"
+        "hint": "Leave empty to use calculated amount",
+        "editReason": "Reason for Editing",
+        "editReasonPlaceholder": "Explain why the refund amount was changed..."
       },
       "actions": {
         "confirm": "Confirm Cancellation",
@@ -260,7 +264,8 @@
       "reasonMaxLength": "Reason must not exceed {{max}} characters",
       "invalidAmount": "Enter a valid amount",
       "negativeAmount": "Amount cannot be negative",
-      "exceedsPayment": "Refund cannot exceed payment amount"
+      "exceedsPayment": "Refund cannot exceed payment amount",
+      "amountEditedReasonRequired": "Please provide a reason for editing the refund amount"
     },
     "errors": {
       "loadFailed": "Failed to load cancellation details. Please try again."

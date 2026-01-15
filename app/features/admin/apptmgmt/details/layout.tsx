@@ -1,6 +1,5 @@
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
-import { joinMeetingURL } from "@/features/meeting/utils";
 import { AdminActionsGroup, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";

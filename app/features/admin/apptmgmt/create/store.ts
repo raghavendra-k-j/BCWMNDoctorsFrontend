@@ -1,7 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { ApptConfigurations } from "@/domain/appt/models/appt-configurations";
-import { getApptConfigurations } from "@/domain/appt/services/apptmgmt-service";
+import { getApptSchedulingPolicy } from "@/domain/appt/services/apptmgmt-service";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
@@ -17,6 +16,7 @@ import { ConsultationDetailsStore } from "../consulation-details/store";
 import type { SelectedSlot } from "../models/selected-slot";
 import { ConfirmCreateApptStore } from "../review/store";
 import { SlotSelectStore } from "../slot-select/store";
+import type { ApptSchedulingPolicy } from "@/domain/appt/models/appt-configurations";
 
 //region Context and Hooks
 export const CreateApptContext = createContext<CreateApptStore | null>(null);
@@ -57,7 +57,7 @@ export class CreateApptStore {
     t: TFunction;
 
     initDataState: DataState<void> = DataState.init();
-    _configurations: ApptConfigurations | null = null;
+    _shedulingPolicy: ApptSchedulingPolicy | null = null;
     _apptTypes: ApptType[] = [];
     _clinicalCategories: ClinicalCategory[] = [];
     _fallbackFee: DoctorConsultationFee | null = null;
@@ -107,8 +107,8 @@ export class CreateApptStore {
         return this.slotSelectionStore.apptDate;
     }
 
-    get configurations(): ApptConfigurations {
-        return this._configurations!;
+    get shedulingPolicy(): ApptSchedulingPolicy {
+        return this._shedulingPolicy!;
     }
 
     get apptTypes(): ApptType[] {
@@ -149,13 +149,13 @@ export class CreateApptStore {
     async loadInitData() {
         try {
             runInAction(() => this.initDataState = DataState.loading());
-            const [configurations, apptTypes, clinicalCategories, fallbackFee] = await Promise.all([
-                getApptConfigurations(),
+            const [shedulingPolicy, apptTypes, clinicalCategories, fallbackFee] = await Promise.all([
+                getApptSchedulingPolicy(),
                 getApptTypes(),
                 getClinicalCategories(),
                 getFallbackFee(),
             ]);
-            this._configurations = configurations.getOrThrow();
+            this._shedulingPolicy = shedulingPolicy.getOrThrow();
             this._apptTypes = apptTypes.getOrThrow();
             this._clinicalCategories = clinicalCategories.getOrThrow();
             this._fallbackFee = fallbackFee.getOrThrow();

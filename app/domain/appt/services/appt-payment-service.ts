@@ -9,16 +9,16 @@ import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { QueryApptsReqSchema, type QueryApptsReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, capturePaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getCancellationContextEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, capturePaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getApptCancellationPreviewEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptConfigurationsSchema, type ApptConfigurations } from '../models/appt-configurations';
 import { ApptPaymentInfo } from '../models/appt-payment-info';
-import { CancellationContextSchema, type CancellationContext } from '../models/cancellation-context';
+import { CancellationContextSchema, type CancellationContext } from '../models/cancellation-preview';
 
 export async function getApptConfigurations(): Promise<ResEither<AppError, ApptConfigurations>> {
     try {
-        const response = await api.client.get(apptConfigurationsEndpoint);
+        const response = await api.client.get(apptSchedulingPolicyEndpoint);
         const configurations = ApptConfigurationsSchema.parse(response.data);
         return ResEither.data(configurations);
     }
@@ -115,7 +115,7 @@ export async function cancelAppointment(apptId: string, req: CancellationReq): P
 
 export async function getCancellationContext(apptId: string): Promise<ResEither<AppError, CancellationContext>> {
     try {
-        const response = await api.client.get(getCancellationContextEndpoint(apptId));
+        const response = await api.client.get(getApptCancellationPreviewEndpoint(apptId));
         const ctx = CancellationContextSchema.parse(response.data);
         return ResEither.data(ctx);
     }

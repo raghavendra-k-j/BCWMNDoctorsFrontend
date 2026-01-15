@@ -85,7 +85,8 @@ export class AppointmentDetailsStore {
 
     onPaymentSuccess() {
         this.setPaymentDialogOpen(false);
-        this.loadInitData();
+        // Refresh the page to get the latest appointment state
+        window.location.reload();
     }
 
     onPaymentFailure() {

@@ -95,7 +95,7 @@ function DateAndPatientView({ className }: { className?: string }) {
                         value={store.apptDate}
                         onDateChange={(date) => store.setDate(date)}
                         min={formatInputDateString(new Date())}
-                        max={formatInputDateString(store.parentStore.configurations.bookingDateLimit)}
+                        max={formatInputDateString(store.parentStore.shedulingPolicy.bookingDateLimit)}
                     />)}
                 </Observer>
             </Field>

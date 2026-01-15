@@ -8,24 +8,24 @@ import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { QueryApptsReqSchema, type QueryApptsReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
+import { SyncApptPaymentResSchema, type SyncApptPaymentRes } from '@/domain/appt/models/sync-appt-payment';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptConfigurationsEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getCancellationContextEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint, syncPaymentStatusEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptPaymentInfoEndpoint, getApptCancellationPreviewEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint, syncPaymentStatusEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
-import { ApptConfigurationsSchema, type ApptConfigurations } from '../models/appt-configurations';
+import { ApptSchedulingPolicySchema, type ApptSchedulingPolicy } from '../models/appt-configurations';
 import { ApptPaymentInfo } from '../models/appt-payment-info';
-import { CancellationContextSchema, type CancellationContext } from '../models/cancellation-context';
-import { SyncApptPaymentResSchema, type SyncApptPaymentRes } from '@/domain/appt/models/sync-appt-payment';
 import { CaptureApptPaymentReqSchema, type CaptureApptPaymentReq } from '../models/capture-appt-payment';
+import { ApptCancellationPreviewSchema, ApptCancellationWindowSchema, type ApptCancellationPreview, type ApptCancellationWindow } from '../models/cancellation-preview';
 
-export async function getApptConfigurations(): Promise<ResEither<AppError, ApptConfigurations>> {
+export async function getApptSchedulingPolicy(): Promise<ResEither<AppError, ApptSchedulingPolicy>> {
     try {
-        const response = await api.client.get(apptConfigurationsEndpoint);
-        const configurations = ApptConfigurationsSchema.parse(response.data);
+        const response = await api.client.get(apptSchedulingPolicyEndpoint);
+        const configurations = ApptSchedulingPolicySchema.parse(response.data);
         return ResEither.data(configurations);
     }
     catch (error) {
-        logger.error('Error fetching appointment configurations:', error);
+        logger.error('Error fetching appointment scheduling policy:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
@@ -115,14 +115,14 @@ export async function cancelAppointment(apptId: string, req: CancellationReq): P
     }
 }
 
-export async function getCancellationContext(apptId: string): Promise<ResEither<AppError, CancellationContext>> {
+export async function getCancellationPreview(apptId: string): Promise<ResEither<AppError, ApptCancellationPreview>> {
     try {
-        const response = await api.client.get(getCancellationContextEndpoint(apptId));
-        const ctx = CancellationContextSchema.parse(response.data);
+        const response = await api.client.get(getApptCancellationPreviewEndpoint(apptId));
+        const ctx = ApptCancellationPreviewSchema.parse(response.data);
         return ResEither.data(ctx);
     }
     catch (error) {
-        logger.error('Error fetching cancellation context:', error);
+        logger.error('Error fetching cancellation preview:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
