@@ -28,6 +28,7 @@ import { ProfilePictureUpload } from "./profile-picture";
 import { PatientUpsertContext, PatientUpsertStore, usePatientUpsertStore } from "./store";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Button } from "@/ui/components/button";
+import { facilityConfig } from "@/core/config/facility-config";
 import { CheckCircle } from "lucide-react";
 
 //region Main Form
@@ -59,14 +60,14 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
                                 <BasicInformation />
                                 <AddressInformation />
                                 {(store.isUpdate || !store.isUpdate) && store.formStore.maritalStatus.value === "Married" && <HusbandInformation />}
-                                {(store.isUpdate || store.isSelfRegistration) && <MedicalInformation />}
+                                {store.isUpdate && !store.isSelfRegistration && <MedicalInformation />}
                                 <EmergencyContactInformation />
                                 {store.isSelfRegistration && <ConsentInformation />}
                                 {store.isSelfRegistration && (
                                     <div className="p-4 lg:p-6 flex justify-end gap-3 bg-gray-50 ">
                                         <Button
                                             onClick={() => store.savePatient()}
-                                            
+
                                         >
                                             Complete Registration
                                         </Button>
@@ -143,28 +144,28 @@ function BasicInformation() {
                             />
 
                             {/* Registration Date */}
-                            
-                                <DateFormField
-                                    id="input-registration-date"
-                                    label="Registration Date"
-                                    placeholder="Select registration date"
-                                    field={store.formStore.registrationDate}
-                                    required
-                                    className="@md/bic:col-span-6 @3xl/bic:col-span-3"
-                                />
-                          
+
+                            <DateFormField
+                                id="input-registration-date"
+                                label="Registration Date"
+                                placeholder="Select registration date"
+                                field={store.formStore.registrationDate}
+                                required
+                                className="@md/bic:col-span-6 @3xl/bic:col-span-3"
+                            />
+
 
                             {/* Registration Time */}
-                           
-                                <TimeFormField
-                                    id="input-registration-time"
-                                    label="Registration Time"
-                                    placeholder="HH:MM"
-                                    field={store.formStore.registrationTime}
-                                    required
-                                    className="@md/bic:col-span-6 @3xl/bic:col-span-3"
-                                />
-                          
+
+                            <TimeFormField
+                                id="input-registration-time"
+                                label="Registration Time"
+                                placeholder="HH:MM"
+                                field={store.formStore.registrationTime}
+                                required
+                                className="@md/bic:col-span-6 @3xl/bic:col-span-3"
+                            />
+
 
                             {/* Account Created By */}
                             {store.isSelfRegistration && (
@@ -210,6 +211,8 @@ function BasicInformation() {
 
                                                 <InputGroupInput
                                                     id="input-name"
+                                                    placeholder={t('field_patient_name_placeholder', { ns: patientManagementNamespace })}
+                                                    className="border-l border-default"
                                                     value={store.formStore.name.value}
                                                     onChange={(e) => store.formStore.name.set(e.target.value)}
                                                     onBlur={() => store.formStore.name.touch()}
@@ -633,7 +636,7 @@ function ConsentInformation() {
                                         htmlFor="consent-authorize"
                                         className="text-sm font-medium text-gray-700 cursor-pointer leading-relaxed"
                                     >
-                                        {t('field_consent_data_processing_label', { ns: patientManagementNamespace })}
+                                        {t('field_consent_data_processing_label', { ns: patientManagementNamespace, brandName: facilityConfig.brandName })}
                                     </label>
                                 </div>
                                 {store.formStore.authorize.errorMessage && (
@@ -661,7 +664,7 @@ function ConsentInformation() {
                                         htmlFor="consent-agree"
                                         className="text-sm font-medium text-gray-700 cursor-pointer leading-relaxed"
                                     >
-                                        {t('field_consent_communication_label', { ns: patientManagementNamespace })}
+                                        {t('field_consent_communication_label', { ns: patientManagementNamespace, brandName: facilityConfig.brandName })}
                                     </label>
                                 </div>
                                 {store.formStore.agree.errorMessage && (

@@ -275,8 +275,8 @@ export class PatientFormStore {
             }),
         });
 
-        this.accountCreatedBy = this.form.field<string | null>("accountCreatedBy", null);
-        this.salutation = this.form.field<string | null>("salutation", null);
+        this.accountCreatedBy = this.form.field<string | null>("accountCreatedBy", this.parentStore.isSelfRegistration ? "Self" : null);
+        this.salutation = this.form.field<string | null>("salutation", "Ms");
 
         this.authorize = this.form.field<boolean>("authorize", false);
         this.agree = this.form.field<boolean>("agree", false);
