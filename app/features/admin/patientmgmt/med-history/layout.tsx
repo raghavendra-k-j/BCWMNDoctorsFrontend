@@ -73,6 +73,3 @@ export default function MedHistoryLayout({
         </div>
     );
 }
-
-// Named export for convenience
-export { MedHistoryLayout };
