@@ -171,11 +171,6 @@ export function ApptDetailsAppBar() {
                         onClick={() => navigateBackOrFallback(navigate, patientAppointmentListRoute)}
                         tooltip={t('actions.back', { ns: baseNamespace })}
                     />
-                    <PatientAppBarButton
-                        icon={ArrowLeft}
-                        onClick={() => navigate(apptPgURL(store.appointmentId))}
-                        tooltip={t('actions.back', { ns: baseNamespace })}
-                    />
                     <PatientAppBarTitle>{t('apptDetails.pageTitle')}</PatientAppBarTitle>
                 </PatientAppBarLeading>
             }
