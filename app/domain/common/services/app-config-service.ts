@@ -4,18 +4,15 @@ import { ResEither } from "@/core/utils/res-either";
 import { pgUiConfigEndpoint } from "@/features/shared/endpoints/common";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { parsePGUIConfig, type PGUIConfig } from "../models/pg-ui-config";
+import { PgUiConfigSchema, type PgUiConfig } from "../models/pg-ui-config";
 
 /**
  * Fetches payment gateway UI configuration for checkout.
- * 
- * @param facilityId - The facility ID to fetch config for
- * @returns PGUIConfig containing checkout UI settings
  */
-export async function getPGUIConfig(facilityId: number): Promise<ResEither<AppError, PGUIConfig>> {
+export async function getPgUiConfig(facilityId: string): Promise<ResEither<AppError, PgUiConfig>> {
     try {
         const response = await api.client.get(pgUiConfigEndpoint(facilityId));
-        const config = parsePGUIConfig(response.data);
+        const config = PgUiConfigSchema.parse(response.data);
         return ResEither.data(config);
     } catch (error) {
         logger.error("Error fetching PG UI config:", error);

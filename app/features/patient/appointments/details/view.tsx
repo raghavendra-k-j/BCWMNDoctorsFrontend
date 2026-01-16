@@ -1,5 +1,6 @@
 import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
-import { ApptPayView } from "@/features/common/apptmgmt/pay";
+import { apptPgURL } from "@/features/common/apptmgmt/pg/utils";
+import { ApptPgView } from "@/features/common/apptmgmt/pg/view";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import {
     PatientAppBarButton,
@@ -15,9 +16,7 @@ import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
 import { apptBaseNamespace, baseNamespace, patientApptNamespace } from "@/i18n/namespaces";
 import {
     Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle
+    DialogContent
 } from "@/ui/components/dialog/dialog";
 import { DataStatus } from "@/ui/utils/data-state";
 import { ArrowLeft } from "lucide-react";
@@ -144,11 +143,7 @@ function LoadedView() {
                             onOpenChange={(open) => store.setPaymentDialogOpen(open)}
                         >
                             <DialogContent className="sm:max-w-md">
-                                <DialogHeader>
-                                    <DialogTitle>{t("pay.readyTitle")}</DialogTitle>
-                                </DialogHeader>
-                                <ApptPayView
-                                    triggerPaymentOnLoad={true}
+                                <ApptPgView
                                     appointmentId={store.appointmentId}
                                     onPaymentSuccess={() => store.onPaymentSuccess()}
                                     onPaymentFailure={() => store.onPaymentFailure()}
@@ -174,6 +169,11 @@ export function ApptDetailsAppBar() {
                     <PatientAppBarButton
                         icon={ArrowLeft}
                         onClick={() => navigateBackOrFallback(navigate, patientAppointmentListRoute)}
+                        tooltip={t('actions.back', { ns: baseNamespace })}
+                    />
+                    <PatientAppBarButton
+                        icon={ArrowLeft}
+                        onClick={() => navigate(apptPgURL(store.appointmentId))}
                         tooltip={t('actions.back', { ns: baseNamespace })}
                     />
                     <PatientAppBarTitle>{t('apptDetails.pageTitle')}</PatientAppBarTitle>

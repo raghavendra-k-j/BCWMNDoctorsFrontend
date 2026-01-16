@@ -1,5 +1,6 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
+import { CountdownBadge } from "@/features/common/apptmgmt/components/countdown-badge";
 import { joinMeetingFullURL } from "@/features/meeting/utils";
 import { apptBaseNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar/avatar";
@@ -8,7 +9,6 @@ import { cn } from "@/ui/utils/cn";
 import { CalendarClock, ChevronDown, ChevronUp, CircleCheck, CircleX, Clock, IndianRupee, Info, Video, X } from "lucide-react";
 import { useState } from "react";
 import { useAppointmentDetailsStore } from "../store";
-import { CountdownBadge } from "./countdown-badge";
 
 /**
  * Main overview card showing appointment status, doctor info, time, and actions.

@@ -50,7 +50,6 @@ function Separator({ textClass }: { textClass: string }) {
     return <span className={cn("mx-0.5", textClass)}>:</span>;
 }
 
-/** Animated countdown timer badge with pulsing dot when urgent. */
 export function CountdownBadge({
     targetTime,
     onExpire,

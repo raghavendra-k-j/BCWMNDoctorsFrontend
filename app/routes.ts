@@ -24,6 +24,7 @@ const patientHomeRoutes = [
     route("home", "./features/patient/home/page.tsx"),
 ];
 
+
 // Patient appointment routes
 const patientApptRoutes = [
     route("appointments", "./features/patient/appointments/page.tsx"),
@@ -217,7 +218,7 @@ export default [
 
         // Independent Web App Routes
         route("meeting/:meetingLink", "./features/meeting/page.tsx"),
-        route("pay-appointment/:apptId", "./features/appt/pg/page.tsx"),
+        route("pay/appointments/:appointmentId", "./features/common/apptmgmt/pg/page.tsx")
     ]),
 ] satisfies RouteConfig;
 //#endregion

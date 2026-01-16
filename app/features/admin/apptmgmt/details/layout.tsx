@@ -27,7 +27,7 @@ import { useApptId } from "./utils";
 
 
 import { copyMeetingLink } from "../utils/copy-meeting-link";
-import { getPaymentUrl } from "@/features/appt/pg/utils";
+import { apptPgURL } from "@/features/common/apptmgmt/pg/utils";
 
 
 //#region Main Layout
@@ -274,7 +274,7 @@ export function AppointmentDetailsHeader() {
                                     icon={Copy}
                                     label={t('actions.copyPaymentLink')}
                                     onClick={() => copyToClipboard(
-                                        getPaymentUrl(apptDetails.apptId),
+                                        apptPgURL(apptDetails.apptId),
                                         { message: t('messages.paymentLinkCopied') }
                                     )}
                                 />
