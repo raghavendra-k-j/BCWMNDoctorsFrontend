@@ -4,13 +4,13 @@
  */
 
 import { cn } from "@/ui/utils/cn";
-import { 
-    adminPatientDetailsProfileRoute, 
-    adminPatientDetailsCurrentPregnancyRoute, 
+import {
+    adminPatientDetailsProfileRoute,
+    adminPatientDetailsCurrentPregnancyRoute,
     adminPatientDetailsObstetricHistoryRoute,
     adminPatientDetailsMedicalHistoryRoute,
     adminPatientDetailsConsultationFormRoute,
-    adminPatientDetailsGynecologyRecordsRoute 
+    adminPatientDetailsGynecologyRecordsRoute
 } from "@/features/shared/routes/admin-routes";
 import { User, Baby, Stethoscope, FileHeart, CalendarDays, ClipboardList, ChevronRight, type LucideIcon } from "lucide-react";
 import { Link, useLocation } from "react-router";
@@ -48,12 +48,12 @@ const menuItems: MenuItemConfig[] = [
         route: adminPatientDetailsObstetricHistoryRoute,
         iconColor: "var(--ps-menu-icon-obstetric)"
     },
-    {
-        label: "Medical History",
-        icon: Stethoscope,
-        route: adminPatientDetailsMedicalHistoryRoute,
-        iconColor: "var(--ps-menu-icon-medical)"
-    },
+    // {
+    //     label: "Medical History",
+    //     icon: Stethoscope,
+    //     route: adminPatientDetailsMedicalHistoryRoute,
+    //     iconColor: "var(--ps-menu-icon-medical)"
+    // },
     {
         label: "Visits",
         icon: CalendarDays,
@@ -75,10 +75,10 @@ const menuItems: MenuItemConfig[] = [
 
 export function PatientMenu() {
     const store = usePatientDetailsStore();
-    
+
     return (
         <div className="ps-menu">
-            <div 
+            <div
                 className="ps-section-title"
                 style={{
                     paddingLeft: 'var(--ps-menu-item-padding-x)',
@@ -90,7 +90,7 @@ export function PatientMenu() {
             </div>
             <nav className="ps-menu__nav">
                 {menuItems.map((item, index) => (
-                    <MenuItem 
+                    <MenuItem
                         key={index}
                         label={item.label}
                         icon={item.icon}
@@ -115,10 +115,10 @@ interface MenuItemProps {
     iconColor: string;
 }
 
-function MenuItem({ 
-    label, 
-    icon: Icon, 
-    route, 
+function MenuItem({
+    label,
+    icon: Icon,
+    route,
     iconColor
 }: MenuItemProps) {
     const location = useLocation();
@@ -132,7 +132,7 @@ function MenuItem({
                 isActive && "ps-menu-item--active"
             )}
         >
-            <div 
+            <div
                 className="ps-menu-item__icon"
                 style={{
                     color: isActive ? 'var(--ps-menu-active-text)' : iconColor
@@ -144,7 +144,7 @@ function MenuItem({
                 {label}
             </span>
             {isActive && (
-                <ChevronRight 
+                <ChevronRight
                     className="ps-menu-item__chevron"
                 />
             )}

@@ -25,6 +25,16 @@ import {
 } from "@/ui/components/tabs";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
+import { MedHistoryMenu, medHistoryMenuItems } from "../med-history/menu/menu";
+import OverviewView from "../med-history/overview/view";
+import PastHistoryView from "../med-history/past-history-voice-added/view";
+import SurgicalHistoryView from "../med-history/surgical-history/view";
+import FamilyHistoryView from "../med-history/family-history/view";
+import PersonalHistoryView from "../med-history/personal-history/view";
+import CurrentMedicationsView from "../med-history/current-medications/view";
+import DrugAllergiesView from "../med-history/drug-allergies/view";
+import "../details/styles.css";
+import "../med-history/styles.css";
 
 // ================= REUSABLE COMPONENTS =================
 
@@ -193,6 +203,7 @@ export function AddEditHeader({
   managementContent
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
+  const [activeMedHistorySection, setActiveMedHistorySection] = useState("overview");
 
   return (
     <>
@@ -265,11 +276,64 @@ export function AddEditHeader({
             </div>
           </SquareTabContent>
 
-          <SquareTabContent value="medical-history" className="mt-0">
-            <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
-              <form id={formId} onSubmit={onSubmit} className="space-y-8">
-                {medicalHistoryContent || <div className="text-gray-500">Medical History content coming soon...</div>}
-              </form>
+          <SquareTabContent value="medical-history" className="mt-0 border-t border-strong">
+            <div className="flex h-[calc(100vh-180px)] w-full overflow-hidden">
+              {/* Medical History Sidebar */}
+              <aside className="med-history-sidebar shrink-0 border-r border-[var(--ps-border)] bg-white overflow-y-auto patient-sidebar">
+                <div
+                  className="px-3 py-2.5 border-b border-[var(--ps-divider-color)] uppercase tracking-widest text-[color:var(--color-gray-400)]"
+                  style={{
+                    fontSize: 'var(--ps-collapse-font-size)',
+                    fontWeight: 'var(--ps-collapse-font-weight)',
+                    letterSpacing: 'var(--ps-collapse-letter-spacing)'
+                  }}
+                >
+                  Medical History
+                </div>
+                <div className="ps-menu bg-white">
+                  <nav className="ps-menu__nav">
+                    {medHistoryMenuItems.map((item) => {
+                      const isActive = activeMedHistorySection === item.path;
+                      return (
+                        <button
+                          key={item.path}
+                          type="button"
+                          onClick={() => setActiveMedHistorySection(item.path)}
+                          className={`ps-menu-item w-full text-left ${isActive ? 'ps-menu-item--active' : ''}`}
+                        >
+                          <div
+                            className="ps-menu-item__icon"
+                            style={{
+                              color: isActive ? '#ffffff' : item.iconColor
+                            }}
+                          >
+                            <item.icon size={18} />
+                          </div>
+                          <span className="ps-menu-item__label">
+                            {item.label}
+                          </span>
+                          {isActive && (
+                            <svg className="ps-menu-item__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
+              </aside>
+
+              {/* Medical History Content Area */}
+              <main className="flex-1 overflow-y-auto bg-white">
+                {activeMedHistorySection === "overview" && <OverviewView />}
+                {activeMedHistorySection === "past-history" && <PastHistoryView />}
+                {activeMedHistorySection === "surgical-history" && <SurgicalHistoryView />}
+                {activeMedHistorySection === "family-history" && <FamilyHistoryView />}
+                {activeMedHistorySection === "personal-history" && <PersonalHistoryView />}
+                {activeMedHistorySection === "current-medications" && <CurrentMedicationsView />}
+                {activeMedHistorySection === "drug-allergies" && <DrugAllergiesView />}
+              </main>
             </div>
           </SquareTabContent>
 
