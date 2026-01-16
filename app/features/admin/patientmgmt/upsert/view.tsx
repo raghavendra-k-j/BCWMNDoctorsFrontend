@@ -143,7 +143,7 @@ function BasicInformation() {
                             />
 
                             {/* Registration Date */}
-                            {!store.isUpdate && (
+                            
                                 <DateFormField
                                     id="input-registration-date"
                                     label="Registration Date"
@@ -152,10 +152,10 @@ function BasicInformation() {
                                     required
                                     className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                                 />
-                            )}
+                          
 
                             {/* Registration Time */}
-                            {!store.isUpdate && (
+                           
                                 <TimeFormField
                                     id="input-registration-time"
                                     label="Registration Time"
@@ -164,7 +164,7 @@ function BasicInformation() {
                                     required
                                     className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                                 />
-                            )}
+                          
 
                             {/* Account Created By */}
                             {store.isSelfRegistration && (
