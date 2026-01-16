@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, Eye } from "lucide-react";
 import { type ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
@@ -10,6 +10,7 @@ import type { ObstetricHistoryRow } from "./store";
 interface UseObstetricHistoryColumnsProps {
   onEdit: (index: number, row: ObstetricHistoryRow) => void;
   onDelete: (index: number) => void;
+  onView: (index: number, row: ObstetricHistoryRow) => void;
   onViewMore: (data: {
     title: string;
     content: string;
@@ -20,6 +21,7 @@ interface UseObstetricHistoryColumnsProps {
 export function useObstetricHistoryColumns({
   onEdit,
   onDelete,
+  onView,
   onViewMore
 }: UseObstetricHistoryColumnsProps) {
   const { t } = useTranslation([obstetricHistoryNamespace]);
@@ -202,6 +204,18 @@ export function useObstetricHistoryColumns({
           <ActionCell
             actions={[
               {
+                label: t("table.actions.view"),
+                icon: Eye,
+                onClick: () => {
+                  const idx = store.ObstetricHistory.findIndex(
+                    (r) =>
+                      (r.pregnancyNo?.value ?? "") ===
+                      (row.pregnancyNo?.value ?? "")
+                  );
+                  onView(idx >= 0 ? idx : -1, row);
+                }
+              },
+              {
                 label: t("table.actions.edit"),
                 icon: Edit,
                 onClick: () => {
@@ -218,7 +232,7 @@ export function useObstetricHistoryColumns({
         )
       }
     ],
-    [store, t, onEdit, onDelete, onViewMore]
+    [store, t, onEdit, onDelete, onView, onViewMore]
   );
 
   return columns;

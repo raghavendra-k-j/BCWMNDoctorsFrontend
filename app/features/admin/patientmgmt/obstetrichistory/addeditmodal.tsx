@@ -1,23 +1,18 @@
-//add-obstetric-history-modal.tsx
+//add-obstetric-history-drawer.tsx
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Button } from "@/ui/components/button";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { SearchInput } from "@/ui/components/search-input/search-input";
 import { Gender } from "@/domain/common/models/gender";
-import BabyImg from "/illustrations/baby.svg";
+import BabyImg from "/illustrations/fetus.png";
+export { BabyImg };
 import {
-  ActionDialog,
-  ActionDialogBody,
-  ActionDialogCloseButton,
-  ActionDialogContent,
-  ActionDialogFooter,
-  ActionDialogHeader,
-  ActionDialogTitle
-} from "@/ui/components/dialog/action-dialog";
-// import { YearPicker } from "@/ui/components/date-field/year-picker";
+  Drawer,
+  DrawerContent,
+} from "@/ui/components/drawer";
+import { QuickDrawerHeader, QuickDrawerBody, QuickDrawerFooter } from "@/features/shared/components/admin-containers/quick-drawer-voice";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
@@ -25,12 +20,15 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { useObstetricHistoryStore } from "./context";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Trash, TrashIcon } from "lucide-react";
 import { lengthLimitingFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/ui/components/accordion/accordion";
 import { YearFormField } from "@/ui/components/date-field/year-picker";
 import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, PREGNANCY_COMPLICATIONS } from "./config";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
+import { ScrollArea } from "@/ui/components/scroll-area/scroll-area";
+import { cn } from "@/ui/utils/cn";
 
 
 export function generateObstetricPrompt(): string {
@@ -41,9 +39,11 @@ Return ONLY a valid JSON object with the following fields (ONLY if mentioned in 
 - conceptionMethod: CONTRACEPTION method used (one of ["Natural", "Barrier", "Cu-T", "IUD(Mirena)", "Implant", "Injectables", "OCP", "Sterilization", "Nil"]). ONLY include if explicitly mentioned. DO NOT default to "Nil" or "Natural".
 - numberOfFetus: string (number, e.g., "1", "2", "3")
 - gestationalAge: string (e.g., "38 weeks", "40")
-- risks: string (comma-separated complications)
+- complications: array of objects with:
+  - name: string (e.g., "Gestational Diabetes")
+  - isRisk: boolean (true if mentioned as a risk)
+  - management: string (treatment plan for this specific complication)
 - remarks: string (any additional notes)
-- planOfManagement: string (treatment plan or follow-up instructions)
 - fetusDetails: array of objects (MUST have exactly numberOfFetus entries) with:
   - outcome: one of ["Live Birth", "Still birth", "IUD", "Neonatal Death", "Miscarriage", "Termination", "Others"]
   - deliveryMode: HOW this baby was delivered (one of ["Normal", "Forceps", "Vacuum", "Sequential Instrumental Del", "Pre-term CS", "Pre-term Vaginal Del", "LSCS"])
@@ -60,7 +60,7 @@ Response: {"numberOfFetus": "1", "gestationalAge": "38 weeks", "fetusDetails": [
 
 Example 2 (Twins):
 Input: "Number of fetus 2, baby 1 outcome live birth delivery mode forceps gender male weight 3200, baby 2 outcome live birth delivery mode vacuum gender female weight 2900, gestational diabetes, plan follow up in 6 weeks"
-Response: {"numberOfFetus": "2", "risks": "Gestational Diabetes", "planOfManagement": "Follow up in 6 weeks", "fetusDetails": [{"outcome": "Live Birth", "deliveryMode": "Forceps", "gender": "male", "weight": "3200"}, {"outcome": "Live Birth", "deliveryMode": "Vacuum", "gender": "female", "weight": "2900"}]}
+Response: {"numberOfFetus": "2",  "fetusDetails": [{"outcome": "Live Birth", "deliveryMode": "Forceps", "gender": "male", "weight": "3200"}, {"outcome": "Live Birth", "deliveryMode": "Vacuum", "gender": "female", "weight": "2900"}]}
 
 CRITICAL RULES:
 1. If numberOfFetus is mentioned, fetusDetails array MUST have EXACTLY that many entries
@@ -70,18 +70,18 @@ CRITICAL RULES:
 5. Return ONLY the JSON object, no explanations`;
 }
 
-interface AddObstetricHistoryModalProps {
+interface AddObstetricHistoryDrawerProps {
   open: boolean;
   onClose: () => void;
   isEditing?: boolean;
   editingIndex?: number | null;
 }
 
-export function AddObstetricHistoryModal({
+export function AddObstetricHistoryDrawer({
   open,
   onClose,
   isEditing,
-}: AddObstetricHistoryModalProps) {
+}: AddObstetricHistoryDrawerProps) {
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
   const [showCancelWarning, setShowCancelWarning] = useState(false);
@@ -89,9 +89,68 @@ export function AddObstetricHistoryModal({
   const [complicationSearchQuery, setComplicationSearchQuery] = useState("");
   const prevOpenRef = useRef(open);
 
+  const riskColumns: TableWithFormColumn<string>[] = [
+    {
+      id: "complication",
+      header: "Complication",
+      width: "33.3%",
+      cellRender: (risk) => (
+        <div className="text-xs font-semibold text-destructive truncate pr-1" title={risk}>
+          {risk}
+        </div>
+      ),
+    },
+    {
+      id: "isRisk",
+      header: "Mark as Risk?",
+      width: "16.6%",
+      cellRender: (risk) => (
+        <Observer>
+          {() => {
+            const riskField = store.getRiskField(risk);
+            const isMarked = riskField.marked.value === "Yes";
+            return (
+              <button
+                type="button"
+                onClick={() => riskField.marked.set(isMarked ? "No" : "Yes")}
+                className={`px-2 py-0.5 text-[9px] font-bold border transition-all min-w-[38px] rounded-none ${isMarked ? 'bg-green-100 text-green-700 border-green-300' : 'bg-gray-100 text-gray-500 border-gray-200'}`}
+              >
+                {isMarked ? "YES" : "NO"}
+              </button>
+            );
+          }}
+        </Observer>
+      ),
+    },
+    {
+      id: "management",
+      header: "Plan of Management",
+      width: "41.6%",
+      cellRender: (risk) => (
+        <TextareaFormField rows={1} id={`management-${risk}`} field={store.getRiskField(risk).management} label="" className="text-xs py-1" />
+      ),
+    },
+    {
+      id: "actions",
+      header: "DEL",
+      width: "8.5%",
+      headerRenderFn: () => <div className="text-center font-bold text-[10px]">DEL</div>,
+      cellRender: (risk) => (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => store.removeRisk(risk)}
+            className="text-tertiary hover:text-destructive p-0.5 transition-colors rounded-none"
+            title="Remove"
+          >
+            <TrashIcon size={14} />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
   useEffect(() => {
-    // Only initialize when modal opens (transitions from closed to open)
-    // and only if NOT in editing mode
     if (open && !prevOpenRef.current && !isEditing) {
       const nextPregnancyNo = store.ObstetricHistory.length + 1;
       store.initializeModalFields(nextPregnancyNo.toString());
@@ -141,9 +200,7 @@ export function AddObstetricHistoryModal({
       const data = JSON.parse(jsonStr);
       console.log("Transcription Data:", data);
 
-      // Set pregnancy year
       if (data.pregnancyYear && store.modalFields.yearField) {
-        // Robust extraction: find 4 digits (e.g. "2020", "Year 2020", "2020.")
         const yearMatch = String(data.pregnancyYear).match(/\d{4}/);
         if (yearMatch) {
           const year = parseInt(yearMatch[0]);
@@ -153,7 +210,6 @@ export function AddObstetricHistoryModal({
         }
       }
 
-      // Set conception method (case-insensitive match)
       if (data.conceptionMethod && store.modalFields.conceptionMethodField) {
         const methodMatch = Array.from(CONCEPTION_METHOD_OPTIONS).find(
           (option) => option.toLowerCase() === data.conceptionMethod.toLowerCase()
@@ -163,44 +219,39 @@ export function AddObstetricHistoryModal({
         }
       }
 
-      // Set number of fetus
       if (data.numberOfFetus && store.modalFields.numberOfFetusField) {
         store.modalFields.numberOfFetusField.set(data.numberOfFetus);
       }
 
-      // Set gestational age
       if (data.gestationalAge && store.modalFields.gestationalAgeField) {
         store.modalFields.gestationalAgeField.set(data.gestationalAge);
       }
 
-      // Set plan of management
-      if (data.planOfManagement && store.modalFields.planofmangementField) {
-        store.modalFields.planofmangementField.set(data.planOfManagement);
+      if (data.complications && Array.isArray(data.complications)) {
+        data.complications.forEach((comp: any) => {
+          if (comp.name) {
+            store.addRisk(comp.name);
+            const riskField = store.getRiskField(comp.name);
+            if (comp.isRisk !== undefined) {
+              riskField.marked.set(comp.isRisk ? "Yes" : "No");
+            }
+            if (comp.management) {
+              riskField.management.set(comp.management);
+            }
+          }
+        });
       }
 
-      // Set risks
-      if (data.risks && store.modalFields.risksField) {
-        store.modalFields.risksField.set(data.risks);
-        // Parse risks into selectedRisks array
-        store.selectedRisks = data.risks.split(',').map((s: string) => s.trim()).filter((s: string) => s.length > 0);
-      }
-
-      // Set remarks
       if (data.remarks && store.modalFields.remarksField) {
         store.modalFields.remarksField.set(data.remarks);
       }
 
-      // Set fetus details AFTER a small delay to ensure fields are created
       if (data.fetusDetails && Array.isArray(data.fetusDetails)) {
-        // Use setTimeout to ensure the MobX reaction has created the fetus detail fields
         setTimeout(() => {
-          console.log('Setting fetus details, store.fetusDetails.length:', store.fetusDetails.length);
           data.fetusDetails.forEach((fetusData: any, index: number) => {
             const fetus = store.fetusDetails[index];
-            console.log(`Setting fetus ${index}:`, fetusData, 'Field exists:', !!fetus);
             if (fetus) {
               if (fetusData.outcome) {
-                console.log(`  Setting outcome: ${fetusData.outcome}`);
                 fetus.outcome.set(fetusData.outcome);
               }
               if (fetusData.deliveryMode) {
@@ -208,7 +259,6 @@ export function AddObstetricHistoryModal({
                   (option) => option.toLowerCase() === fetusData.deliveryMode.toLowerCase()
                 );
                 if (deliveryMatch) {
-                  console.log(`  Setting deliveryMode: ${deliveryMatch}`);
                   fetus.deliveryMode.set(deliveryMatch);
                 }
               }
@@ -217,22 +267,17 @@ export function AddObstetricHistoryModal({
                   g.value?.toLowerCase() === fetusData.gender?.toLowerCase() ||
                   g.label?.toLowerCase() === fetusData.gender?.toLowerCase()
                 );
-                console.log(`  Setting gender: ${genderMatch?.value}`);
                 fetus.gender.set(genderMatch || null);
               }
               if (fetusData.weight) {
-                console.log(`  Setting weight: ${fetusData.weight}`);
                 fetus.weight.set(fetusData.weight);
               }
-            } else {
-              console.warn(`Fetus field at index ${index} not found!`);
             }
           });
-        }, 100); // 100ms delay to allow MobX reaction to complete
+        }, 100);
       }
     } catch (e) {
       console.error('Failed to parse obstetric transcription:', e);
-      // Fallback: set as remarks if JSON parsing fails
       if (store.modalFields.remarksField) {
         store.modalFields.remarksField.set(text);
       }
@@ -241,7 +286,8 @@ export function AddObstetricHistoryModal({
 
   return (
     <>
-      <ActionDialog
+      <Drawer
+        direction="right"
         open={open}
         onOpenChange={(isOpen) => {
           if (!isOpen) {
@@ -249,24 +295,20 @@ export function AddObstetricHistoryModal({
           }
         }}
       >
-        <ActionDialogContent className="max-w-4xl min-h-60 h-full max-h-[700px]" aria-describedby={undefined}>
-          <ActionDialogHeader>
-            <ActionDialogTitle>
-              {isEditing ? t("modals.edit.title") : t("modals.add.title")}
-            </ActionDialogTitle>
-            <div className="flex items-center gap-2">
-              <RecordButton
-                prompt={generateObstetricPrompt()}
-                onResult={handleTranscriptionResult}
-              />
-              <ActionDialogCloseButton onClose={handleCancelClick} />
-            </div>
-          </ActionDialogHeader>
+        <DrawerContent className="!max-w-3xl h-full flex flex-col">
+          <QuickDrawerHeader
+            title={isEditing ? t("modals.edit.title") : t("modals.add.title")}
+          >
+            <RecordButton
+              prompt={generateObstetricPrompt()}
+              onResult={handleTranscriptionResult}
+            />
+          </QuickDrawerHeader>
 
           <Observer>
             {() => (
-              <ActionDialogBody className="p-6">
-                <div className="grid grid-cols-12 gap-4">
+              <QuickDrawerBody className="p-0 space-y-6">
+                <div className="px-4 pt-4 grid grid-cols-12 gap-4">
 
                   {store.modalFields.pregnancyNo && (
                     <div className="col-span-4">
@@ -307,9 +349,6 @@ export function AddObstetricHistoryModal({
                     </div>
                   )}
 
-
-
-
                   {store.modalFields.gestationalAgeField && (
                     <div className="col-span-4">
                       <TextFormField
@@ -341,96 +380,70 @@ export function AddObstetricHistoryModal({
                     </div>
                   )}
 
-                  {/* Fetus Details Section - Dynamic based on # of Fetus */}
-                  <Observer>
-                    {() => {
-                      const numberOfFetusField = store.modalFields.numberOfFetusField;
-                      const numberOfFetuses = parseInt(numberOfFetusField?.value || "0");
-                      const hasValidationError = numberOfFetusField?.errorMessage;
+                </div>
 
-                      // Only show table if there's a valid number and no validation errors
-                      if (numberOfFetuses > 0 && !hasValidationError) {
-                        // Helper function to check if a fetus row is complete
-                        const isFetusRowComplete = (index: number): boolean => {
-                          const fetus = store.fetusDetails[index];
-                          if (!fetus) return false;
-                          return (
-                            (fetus.outcome.value !== null && fetus.outcome.value !== "") &&
-                            (fetus.deliveryMode.value !== null && fetus.deliveryMode.value !== "") &&
-                            (fetus.gender.value !== null) &&
-                            (fetus.weight.value !== null && fetus.weight.value !== "")
-                          );
-                        };
+                <Observer>
+                  {() => {
+                    const numberOfFetusField = store.modalFields.numberOfFetusField;
+                    const numberOfFetuses = parseInt(numberOfFetusField?.value || "0");
+                    const hasValidationError = numberOfFetusField?.errorMessage;
 
-                        // Helper function to check if user can fill a specific row
-                        const canFillRow = (index: number): boolean => {
-                          if (index === 0) return true; // First row is always fillable
-
-                          // Allow filling if current row already has data (e.g., from transcription)
-                          const currentFetus = store.fetusDetails[index];
-                          const hasData = currentFetus && (
-                            currentFetus.outcome.value !== null ||
-                            currentFetus.deliveryMode.value !== null ||
-                            currentFetus.gender.value !== null ||
-                            (currentFetus.weight.value !== null && currentFetus.weight.value !== "")
-                          );
-
-                          if (hasData) return true;
-
-                          // Otherwise, can only fill if previous row is complete
-                          return isFetusRowComplete(index - 1);
-                        };
-
-
+                    if (numberOfFetuses > 0 && !hasValidationError) {
+                      const isFetusRowComplete = (index: number): boolean => {
+                        const fetus = store.fetusDetails[index];
+                        if (!fetus) return false;
                         return (
-                          <div className="col-span-12">.
-                            <Accordion type="single" collapsible defaultValue="fetus-details" className="w-full">
-                              <AccordionItem value="fetus-details" className="border-0 rounded-(--input-radius) overflow-hidden shadow-sm">
-                                <AccordionTrigger className="px-4 py-3 hover:no-underline bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700">
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-lg">
-                                      <div style={{ width: "30px", height: "30px" }}>
-                                        <img src={BabyImg} alt="BabyImg" />
-                                      </div>
-                                    </span>
-                                    {/* <img src={BabyImg} alt="BabyImg" /> */}
+                          (fetus.outcome.value !== null && fetus.outcome.value !== "") &&
+                          (fetus.deliveryMode.value !== null && fetus.deliveryMode.value !== "") &&
+                          (fetus.gender.value !== null) &&
+                          (fetus.weight.value !== null && fetus.weight.value !== "")
+                        );
+                      };
 
-                                    <span className="text-sm font-semibold text-white">Fetus Details</span>
-                                  </div>
-                                </AccordionTrigger>
-                                <AccordionContent className="px-0 pb-0  border border-strong border-t-0">
-                                  {/* Table Header */}
-                                  <div className="grid grid-cols-12 gap-3 px-3 py-2 border-b bg-background border-strong">
-                                    <div className="col-span-1 text-xs font-semibold">#</div>
-                                    <div className="col-span-3 text-xs font-semibold">
-                                      Outcome<span className="text-destructive">*</span>
-                                    </div>
-                                    <div className="col-span-3 text-xs font-semibold">
-                                      Delivery Mode<span className="text-destructive">*</span>
-                                    </div>
-                                    <div className="col-span-2 text-xs font-semibold">
-                                      Gender<span className="text-destructive">*</span>
-                                    </div>
-                                    <div className="col-span-3 text-xs font-semibold">
-                                      Birth Weight (grams)<span className="text-destructive">*</span>
-                                    </div>
-                                  </div>
+                      const canFillRow = (index: number): boolean => {
+                        if (index === 0) return true;
+                        const currentFetus = store.fetusDetails[index];
+                        const hasData = currentFetus && (
+                          currentFetus.outcome.value !== null ||
+                          currentFetus.deliveryMode.value !== null ||
+                          currentFetus.gender.value !== null ||
+                          (currentFetus.weight.value !== null && currentFetus.weight.value !== "")
+                        );
+                        if (hasData) return true;
+                        return isFetusRowComplete(index - 1);
+                      };
 
-                                  {/* Table Rows */}
-                                  <div className="divide-y divide-strong ">
+
+                      return (
+                        <div className="w-full">
+                          <Accordion type="single" collapsible defaultValue="fetus-details" className="w-full">
+                            <AccordionItem value="fetus-details" className="border-0 rounded-none overflow-hidden shadow-sm">
+                              <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#2D74C4] hover:bg-[#2563a3] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#2D74C4]">
+                                <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
+                                  <img src={BabyImg} alt="Baby" className="max-h-full max-w-full scale-x-[-1]" />
+                                </div>
+                                <span className="text-sm font-semibold pl-[52px]">Fetus Details</span>
+                              </AccordionTrigger>
+                              <AccordionContent className="px-0 pb-0 border border-strong border-t-0">
+                                <div className="grid grid-cols-12 gap-3 px-3 py-2 bg-background border-b bg-muted/50 border-strong">
+                                  <div className="col-span-1 text-xs font-semibold">#</div>
+                                  <div className="col-span-3 text-xs font-semibold">Outcome*</div>
+                                  <div className="col-span-3 text-xs font-semibold">Delivery Mode*</div>
+                                  <div className="col-span-2 text-xs font-semibold">Gender*</div>
+                                  <div className="col-span-3 text-xs font-semibold">Birth Weight (g)*</div>
+                                </div>
+
+                                <div
+                                  className={cn("overflow-y-auto", numberOfFetuses > 4 ? "h-[225px]" : "")}
+                                >
+                                  <div className={cn("divide-y divide-strong", numberOfFetuses > 3 ? "border-r-2 border-default" : "")}>
                                     {store.fetusDetails.map((fetus, index) => (
-                                      <div
-                                        key={index}
-                                        className="grid grid-cols-12 gap-3 px-3 py-2 items-center"
-                                      >
-                                        {/* Row Number */}
+                                      <div key={index} className="grid grid-cols-12 gap-3 px-3 py-2 items-center">
                                         <div className="col-span-1">
                                           <div className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
                                             {index + 1}
                                           </div>
                                         </div>
-
-                                        {/* Outcome */}
                                         <div className="col-span-3">
                                           <SelectFormField
                                             id={`input-fetus-outcome-${index}`}
@@ -443,8 +456,6 @@ export function AddObstetricHistoryModal({
                                             label=""
                                           />
                                         </div>
-
-                                        {/* Delivery Mode */}
                                         <div className="col-span-3">
                                           <SelectFormField
                                             id={`input-fetus-delivery-mode-${index}`}
@@ -458,7 +469,6 @@ export function AddObstetricHistoryModal({
                                           />
                                         </div>
 
-                                        {/* Gender */}
                                         <div className="col-span-2">
                                           <SelectFormField
                                             id={`input-fetus-gender-${index}`}
@@ -471,245 +481,205 @@ export function AddObstetricHistoryModal({
                                             label=""
                                           />
                                         </div>
-
-                                        {/* Birth Weight */}
                                         <div className="col-span-3">
                                           <TextFormField
                                             id={`input-fetus-weight-${index}`}
                                             placeholder="Enter weight"
                                             field={fetus.weight}
                                             disabled={store.modalSaveState.isLoading || !canFillRow(index)}
-                                            inputFormatters={[
-                                              digitsOnlyFormatter(),
-                                              lengthLimitingFormatter(5)
-                                            ]}
+                                            inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(5)]}
                                             label=""
                                           />
                                         </div>
                                       </div>
                                     ))}
                                   </div>
-                                </AccordionContent>
-                              </AccordionItem>
-                            </Accordion>
-                          </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  </Observer>
-
-
-                  {/* Previous Pregnancy Complications Section */}
-                  {store.modalFields.risksField && (
-                    <div className="col-span-12">
-                      <div className="space-y-3">
-                        <h3 className="text-sm font-semibold text-on-surface">
-                          Previous Pregnancy Complications
-                        </h3>
-
-                        {/* Risk Summary Accordion */}
-                        {store.selectedRisks.length > 0 && (
-                          <Accordion
-                            type="single"
-                            collapsible
-                            value={isRiskSummaryOpen ? "risk-summary" : ""}
-                            onValueChange={(value) => setIsRiskSummaryOpen(value === "risk-summary")}
-                          >
-                            <AccordionItem
-                              value="risk-summary"
-                              className="border border-destructive/20 bg-destructive/5 rounded-(--input-radius) overflow-hidden"
-                            >
-                              <AccordionTrigger className="px-3 py-2 hover:no-underline">
-                                <div className="flex items-center justify-between w-full">
-                                  <h4 className="text-sm font-medium text-destructive flex items-center gap-2">
-                                    <AlertTriangle className="w-4 h-4" />
-                                    Risk Summary
-                                  </h4>
-                                  <span className="bg-destructive text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full mr-2">
-                                    {store.selectedRisks.length} Risk{store.selectedRisks.length !== 1 ? 's' : ''}
-                                  </span>
-                                </div>
-                              </AccordionTrigger>
-                              <AccordionContent className="px-3 pb-3 pt-0">
-                                <div className="flex flex-wrap gap-2">
-                                  {store.selectedRisks.map((risk, index) => (
-                                    <div
-                                      key={index}
-                                      className="inline-content items-center gap-1.5 bg-destructive/10 text-destructive px-3 py-1 rounded-full text-sm
-                                                   whitespace-normal break-words max-w-full"
-
-                                    >
-                                      <span>{risk}</span>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          store.removeRisk(risk);
-                                        }}
-                                        className="hover:text-destructive/70 transition-colors font-bold"
-                                      >
-                                        (x)
-                                      </button>
-                                    </div>
-                                  ))}
                                 </div>
                               </AccordionContent>
                             </AccordionItem>
                           </Accordion>
-                        )}
-
-                        {/* Show Risk Text */}
-                        {store.selectedRisks.length > 0 && (
-                          <div className="text-sm text-black font-medium">
-                            Show Risk
-                          </div>
-                        )}
-
-                        {/* Search Input for Complications */}
-                        <div>
-                          <SearchInput
-                            placeholder="Search complications to add..."
-                            value={complicationSearchQuery}
-                            onTextChanged={setComplicationSearchQuery}
-                            className="bg-surface"
-                          />
                         </div>
+                      );
+                    }
+                    return null;
+                  }}
+                </Observer>
 
-                        {/* Complications List - Visible only when searching */}
-                        {complicationSearchQuery.trim().length > 0 && (
-                          <div className="border border-strong rounded-(--input-radius) max-h-60 overflow-y-auto animate-in slide-in-from-top-2">
-                            <div className="divide-y divide-default">
-                              {PREGNANCY_COMPLICATIONS
-                                .filter(c => c.toLowerCase().includes(complicationSearchQuery.toLowerCase()))
-                                .map((complication, index) => {
-                                  const isChecked = store.selectedRisks.includes(complication);
-                                  return (
-                                    <div
-                                      key={index}
-                                      className="flex items-center justify-between px-4 py-3 hover:bg-surface-container transition-colors"
-                                    >
-                                      <span className="text-sm text-on-surface">{complication}</span>
-                                      <div className="flex items-center gap-2">
-                                        <label htmlFor={`complication-${index}`} className="text-xs font-medium text-destructive cursor-pointer select-none">
-                                          Mark as Risk
-                                        </label>
-                                        <Checkbox
-                                          id={`complication-${index}`}
-                                          checked={isChecked}
-                                          onCheckedChange={() => store.toggleRisk(complication)}
-                                        />
+                {store.modalFields.risksField && (
+                  <div className="w-full">
+                    <Accordion type="single" collapsible defaultValue="complications" className="w-full">
+                      <AccordionItem value="complications" className="border-0 rounded-none overflow-hidden shadow-sm">
+                        <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#BA4232] hover:bg-[#9a3729] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#BA4232]">
+                          <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
+                            <div className=" flex items-center justify-center">
+                              <AlertTriangle className="w-4 h-4 " />
+                            </div>
+                          </div>
+                          <span className="text-sm font-semibold pl-[52px]">Previous Pregnancy Complications</span>
+                        </AccordionTrigger>
+                        <AccordionContent className="pt-4 pb-1 border-x border-b border-strong space-y-2 overflow-visible">
+                          <div className="space-y-4">
+                            {store.selectedRisks.some((risk) => store.riskFields.get(risk)?.marked.value === "Yes") && (
+                              <div className="px-4">
+                                <Accordion
+                                  type="single"
+                                  collapsible
+                                  value={isRiskSummaryOpen ? "risk-summary" : ""}
+                                  onValueChange={(value) => setIsRiskSummaryOpen(value === "risk-summary")}
+                                >
+                                  {/* <AccordionItem value="risk-summary" className="border border-destructive/20 bg-destructive/5 rounded-none overflow-hidden">
+                                    <AccordionTrigger className="px-3 py-2 hover:no-underline text-destructive">
+                                      <div className="flex items-center justify-between w-full">
+                                        <div className="flex items-center gap-2">
+                                          <AlertTriangle className="w-4 h-4" />
+                                          <span className="text-sm font-medium">Risk Summary</span>
+                                        </div>
+                                        <span className="bg-destructive text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full mr-2">
+                                          {store.selectedRisks.filter((risk) => store.riskFields.get(risk)?.marked.value === "Yes").length}
+                                        </span>
                                       </div>
-                                    </div>
-                                  );
-                                })}
-                              {PREGNANCY_COMPLICATIONS.filter(c => c.toLowerCase().includes(complicationSearchQuery.toLowerCase())).length === 0 && (
-                                <div className="p-4 text-center text-sm text-tertiary">
-                                  No matching complications found.
+                                    </AccordionTrigger>
+                                    <AccordionContent className="px-3 pb-3 pt-0">
+                                      <div className="flex flex-wrap gap-2">
+                                        {store.selectedRisks.map((risk) => {
+                                          if (store.riskFields.get(risk)?.marked.value !== "Yes") return null;
+                                          return (
+                                            <div key={risk} className="inline-flex items-center gap-1.5 bg-destructive/10 text-destructive px-3 py-1 rounded-none text-sm">
+                                              <span>{risk}</span>
+                                              <button onClick={() => store.removeRisk(risk)} className="hover:text-destructive/70 transition-colors font-bold">(x)</button>
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
+                                    </AccordionContent>
+                                  </AccordionItem> */}
+                                </Accordion>
+                              </div>
+                            )}
+
+                            <div className="px-4 grid grid-cols-12 gap-4 items-start mb-2">
+                              <div className="col-span-12 md:col-span-6">
+                                <SearchInput
+                                  placeholder="Search complications ..."
+                                  value={complicationSearchQuery}
+                                  onTextChanged={setComplicationSearchQuery}
+                                />
+                              </div>
+                              {store.modalFields.riskInputField && (
+                                <div className="col-span-12 md:col-span-6 flex gap-2 items-start">
+                                  <div className="flex-1">
+                                    <TextFormField
+                                      id="input-risks-other"
+                                      label=""
+                                      placeholder="Add other complications..."
+                                      field={store.modalFields.riskInputField}
+                                      className="gap-0"
+                                    />
+                                  </div>
+                                  <Button
+                                    variant="destructive"
+                                    className="shrink-0"
+                                    onClick={() => {
+                                      const val = store.modalFields.riskInputField?.value;
+                                      if (val?.trim()) {
+                                        store.addRisk(val.trim());
+                                        store.modalFields.riskInputField?.set("");
+                                      }
+                                    }}
+                                  >
+                                    + Add
+                                  </Button>
                                 </div>
                               )}
                             </div>
+
+                            {/* Complications List - Card Format like image */}
+                            {complicationSearchQuery.trim().length > 0 && (
+                              <div className="border border-strong rounded-none max-h-64 overflow-y-auto bg-surface shadow-md divide-y divide-default mb-2">
+                                {PREGNANCY_COMPLICATIONS
+                                  .filter(c => c.toLowerCase().includes(complicationSearchQuery.toLowerCase())).length === 0 ? (
+                                  <div className="px-4 py-8 text-center">
+                                    <p className="text-sm text-tertiary">No complications found</p>
+                                  </div>
+                                ) : (
+                                  PREGNANCY_COMPLICATIONS
+                                    .filter(c => c.toLowerCase().includes(complicationSearchQuery.toLowerCase()))
+                                    .map((complication) => {
+                                      const isSelected = store.selectedRisks.includes(complication);
+                                      const mnemonic = complication.substring(0, 3).toUpperCase();
+                                      return (
+                                        <div
+                                          key={complication}
+                                          onClick={() => {
+                                            if (!isSelected) {
+                                              store.addRisk(complication);
+                                              setComplicationSearchQuery("");
+                                            }
+                                          }}
+                                          className={`px-3 py-1 cursor-pointer transition-all flex items-center gap-2 ${isSelected
+                                            ? 'bg-primary/10 opacity-60 cursor-not-allowed'
+                                            : 'hover:bg-primary/5'
+                                            }`}
+                                        >
+                                          <div className="shrink-0 w-12 h-8 bg-primary/10 rounded-none flex items-center justify-center text-[10px] font-bold text-primary border border-primary/20">
+                                            {mnemonic}
+                                          </div>
+                                          <div className="flex-1 min-w-0">
+                                            <div className="font-semibold text-sm text-default truncate">{complication}</div>
+                                          </div>
+                                          {isSelected && (
+                                            <div className="shrink-0 text-primary">
+                                              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                              </svg>
+                                            </div>
+                                          )}
+                                        </div>
+                                      );
+                                    })
+                                )}
+                              </div>
+                            )}
+
+                            {/* Selected Risks Table - Using Imported TableWithForm */}
+                            {store.selectedRisks.length > 0 && (
+                              <div className="border-t border-strong mt-1">
+                                <TableWithForm
+                                  columns={riskColumns}
+                                  data={store.selectedRisks}
+                                  compact={true}
+                                  maxHeight={store.selectedRisks.length > 4 ? "200px" : undefined}
+                                />
+                              </div>
+                            )}
                           </div>
-                        )}
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  </div>
+                )}
 
-                        {/* Free Text Input */}
-                        {store.modalFields.riskInputField && (
-                          <div className="flex gap-3">
-                            <div className="flex-1">
-                              <TextFormField
-                                id="input-risks-other"
-                                label="Other Risk/s (Free text):"
-                                placeholder="Enter other risk factors..."
-                                field={store.modalFields.riskInputField}
-                                disabled={store.modalSaveState.isLoading}
-                              />
-                            </div>
-                            <div className="flex items-end">
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                className="whitespace-nowrap"
-                                disabled={store.modalSaveState.isLoading}
-                                onClick={() => {
-                                  const val = store.modalFields.riskInputField?.value;
-                                  if (val && val.trim().length > 0) {
-                                    store.addRisk(val.trim());
-                                    store.modalFields.riskInputField?.set("");
-                                  }
-                                }}
-                              >
-                                + Mark as Risk
-                              </Button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
+                {store.modalFields.remarksField && (
+                  <div className="px-4 pb-4">
+                    <TextareaFormField id="input-remarks" label={t("fields.remarks.label")} field={store.modalFields.remarksField} rows={3} />
+                  </div>
+                )}
 
-
-                  {store.modalFields.remarksField && (
-                    <div className="col-span-12">
-                      <TextareaFormField
-                        id="input-remarks"
-                        label={t("fields.remarks.label")}
-                        placeholder={t("fields.remarks.placeholder")}
-                        field={store.modalFields.remarksField}
-                        rows={3}
-                        disabled={store.modalSaveState.isLoading}
-                      />
-                    </div>
-                  )}
-
-                  {store.modalFields.planofmangementField && (
-                    <div className="col-span-12">
-                      <TextareaFormField
-                        id="input-planofmangement"
-                        label={t("fields.planofmangement.label")}
-                        placeholder={t("fields.planofmangement.placeholder")}
-                        field={store.modalFields.planofmangementField}
-                        rows={3}
-                        disabled={store.modalSaveState.isLoading}
-                      />
-                    </div>
-                  )}
-                </div>
-              </ActionDialogBody>
-
+              </QuickDrawerBody>
             )}
           </Observer>
 
-          <Observer>
-            {() => (
-              <ActionDialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={handleCancelClick}
-                  disabled={store.modalSaveState.isLoading}
-                >
-                  {t("actions.cancel")}
-                </Button>
-                <SaveButton
-                  text={
-                    isEditing
-                      ? store.modalSaveState.isLoading
-                        ? t("actions.saving")
-                        : t("actions.save_changes")
-                      : store.modalSaveState.isLoading
-                        ? t("actions.adding")
-                        : t("actions.save")
-                  }
-                  onClick={handleSave}
-                  loading={store.modalSaveState.isLoading}
-                  disabled={store.modalSaveState.isLoading}
-                />
-              </ActionDialogFooter>
-            )}
-          </Observer>
-        </ActionDialogContent>
-      </ActionDialog>
+          <QuickDrawerFooter>
+            <Button variant="outline" onClick={handleCancelClick} disabled={store.modalSaveState.isLoading}>{t("actions.cancel")}</Button>
+            <SaveButton
+              text={isEditing ? (store.modalSaveState.isLoading ? t("actions.saving") : t("actions.save_changes")) : (store.modalSaveState.isLoading ? t("actions.adding") : t("actions.save"))}
+              onClick={handleSave}
+              loading={store.modalSaveState.isLoading}
+            />
+          </QuickDrawerFooter>
+        </DrawerContent>
+      </Drawer >
 
-      {/* Warning Dialog for Unsaved Changes in Modal */}
       <ConfirmationDialog
         open={showCancelWarning}
         onOpenChange={setShowCancelWarning}

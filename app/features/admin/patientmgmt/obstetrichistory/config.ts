@@ -50,7 +50,6 @@ export const PREGNANCY_OUTCOME_OPTIONS = [
  * Common Pregnancy Complications
  */
 export const PREGNANCY_COMPLICATIONS = [
-  "Pregnancy complications are medical conditions that can arise during gestation, labor, or after delivery and may affect the health of the mother, the fetus, or both. Common complications include hypertensive disorders such as gestational hypertension",
   "Gestational Diabetes",
   "Placenta Previa",
   "Preterm Labor",
