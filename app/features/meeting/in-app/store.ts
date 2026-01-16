@@ -7,13 +7,23 @@ export enum DisplayMode {
     MAXIMIZED = "maximized",
 }
 
+export type JoinMeetingParams = {
+    meetingLink: string;
+    participantId: string;
+    password: string;
+};
+
 export class InAppMeetingStore {
     meetingLink: string | null = null;
+    participantId: string | null = null;
+    password: string | null = null;
     displayMode: DisplayMode = DisplayMode.MAXIMIZED;
 
     constructor() {
         makeObservable(this, {
             meetingLink: observable,
+            participantId: observable,
+            password: observable,
             displayMode: observable,
             isMinimized: computed,
             isMaximized: computed,
@@ -38,10 +48,12 @@ export class InAppMeetingStore {
         return this.meetingLink !== null;
     }
 
-    joinMeeting({ meetingLink }: { meetingLink: string }) {
-        logger.debug("joinMeeting", meetingLink);
+    joinMeeting({ meetingLink, participantId, password }: JoinMeetingParams) {
+        logger.debug("joinMeeting", meetingLink, participantId);
         runInAction(() => {
             this.meetingLink = meetingLink;
+            this.participantId = participantId;
+            this.password = password;
             this.displayMode = DisplayMode.MAXIMIZED;
         });
     }
@@ -69,6 +81,8 @@ export class InAppMeetingStore {
         logger.debug("close meeting");
         runInAction(() => {
             this.meetingLink = null;
+            this.participantId = null;
+            this.password = null;
             this.displayMode = DisplayMode.MAXIMIZED;
         });
     }

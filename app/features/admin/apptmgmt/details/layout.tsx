@@ -254,19 +254,24 @@ export function AppointmentDetailsHeader() {
                                 <Link className="size-4" />
                             </Button>}>
 
-                            {/* Meeting Links - only show if meeting details are present */}
-                            {meetingDetails && (
-                                <>
+                            {/* Meeting Links - only show if meeting details and participants are present */}
+                            {meetingDetails && meetingDetails.participants.length > 0 && (() => {
+                                const participant = meetingDetails.participants[0];
+                                return (
                                     <ActionPopoverItem
                                         icon={Copy}
                                         label={t('actions.copyPatientLink')}
                                         onClick={() => copyMeetingLink(
                                             meetingDetails.meetingUid,
+                                            {
+                                                participantId: participant.meetingParticipantId,
+                                                password: participant.password ?? ''
+                                            },
                                             t('messages.copyLink')
                                         )}
                                     />
-                                </>
-                            )}
+                                );
+                            })()}
 
                             {/* Payment Link - only show if not free appointment */}
                             {!apptDetails.isFreeAppointment && (
