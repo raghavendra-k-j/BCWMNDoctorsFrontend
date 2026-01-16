@@ -11,6 +11,8 @@ import type { PatientUpsertStore } from "./store";
 import { toast } from "@/ui/components/toast";
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { makeAutoObservable, reaction, runInAction } from "mobx";
+import type { TimeValue } from "@/core/utils/date-input-format";
+import { formatInputTimeString } from "@/core/utils/date-input-format";
 
 //region Types
 export type PatientFormStoreProps = {
@@ -29,7 +31,7 @@ export class PatientFormStore {
     hospitalNo!: FieldState<string>;
     branch!: FieldState<string | null>;
     registrationDate!: FieldState<Date | null>;
-    registrationTime!: FieldState<string>;
+    registrationTime!: FieldState<TimeValue | null>;
     patientId!: FieldState<string>;
     name!: FieldState<string>;
     dob!: FieldState<Date | null>;
@@ -116,8 +118,8 @@ export class PatientFormStore {
         });
 
         const now = new Date();
-        const timeString = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        this.registrationTime = this.form.field<string>("registrationTime", timeString, {
+        const initialTimeValue: TimeValue = { hours: now.getHours(), minutes: now.getMinutes() };
+        this.registrationTime = this.form.field<TimeValue | null>("registrationTime", initialTimeValue, {
             validator: (val) => !val ? this.t('field_registration_time_validation_required', { ns: patientManagementNamespace, defaultValue: "Time is required" }) : null
         });
 
@@ -378,7 +380,7 @@ export class PatientFormStore {
                 const date = this.registrationDate.value || new Date();
                 return date.toISOString().split('T')[0];
             })(),
-            regTime: this.registrationTime.value || "00:00",
+            regTime: formatInputTimeString(this.registrationTime.value) || "00:00",
             name: this.name.value,
             dob: dobValue,
             age: ageValue,
@@ -470,9 +472,10 @@ export class PatientFormStore {
         this.branch.set(patientDetails.branch || null);
         if (patientDetails.createdAt) {
             this.registrationDate.set(patientDetails.createdAt);
-            const hours = String(patientDetails.createdAt.getHours()).padStart(2, '0');
-            const minutes = String(patientDetails.createdAt.getMinutes()).padStart(2, '0');
-            this.registrationTime.set(`${hours}:${minutes}`);
+            this.registrationTime.set({
+                hours: patientDetails.createdAt.getHours(),
+                minutes: patientDetails.createdAt.getMinutes()
+            });
         }
 
         // patientId is readonly when updating; keep value empty so placeholder shows

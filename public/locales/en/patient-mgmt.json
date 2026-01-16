@@ -7,6 +7,7 @@
   "upsert_section_emergency_contact": "Emergency Contact Information",
   "upsert_section_husband_info": "Husband Information",
   "upsert_section_medical_info": "Medical Information",
+  "upsert_section_comments": "Comments",
   "upsert_section_consent": "Consent",
   "field_hospital_number_label": "Hospital Number",
   "field_hospital_number_placeholder": "Hospital number",

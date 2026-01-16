@@ -157,3 +157,17 @@
 .custom-datetime-picker input[type="datetime-local"]::-ms-clear {
 	display: none;
 }
+
+/* Hide the default browser time picker icon */
+.custom-time-picker input[type="time"]::-webkit-calendar-picker-indicator {
+	display: none;
+	-webkit-appearance: none;
+}
+
+.custom-time-picker input[type="time"]::-moz-calendar-picker-indicator {
+	display: none;
+}
+
+.custom-time-picker input[type="time"]::-ms-clear {
+	display: none;
+}
