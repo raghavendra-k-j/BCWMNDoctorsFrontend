@@ -27,7 +27,7 @@ import { useApptId } from "./utils";
 
 
 import { copyMeetingLink } from "../utils/copy-meeting-link";
-import { getPaymentUrl } from "@/features/appt/pg/utils";
+import { apptPgURL } from "@/features/common/apptmgmt/pg/utils";
 
 
 //#region Main Layout
@@ -254,19 +254,24 @@ export function AppointmentDetailsHeader() {
                                 <Link className="size-4" />
                             </Button>}>
 
-                            {/* Meeting Links - only show if meeting details are present */}
-                            {meetingDetails && (
-                                <>
+                            {/* Meeting Links - only show if meeting details and staff participant is present */}
+                            {meetingDetails && meetingDetails.staffParticipant && (() => {
+                                const participant = meetingDetails.staffParticipant;
+                                return (
                                     <ActionPopoverItem
                                         icon={Copy}
                                         label={t('actions.copyPatientLink')}
                                         onClick={() => copyMeetingLink(
                                             meetingDetails.meetingUid,
+                                            {
+                                                participantId: participant.meetingParticipantId,
+                                                password: participant.password ?? ''
+                                            },
                                             t('messages.copyLink')
                                         )}
                                     />
-                                </>
-                            )}
+                                );
+                            })()}
 
                             {/* Payment Link - only show if not free appointment */}
                             {!apptDetails.isFreeAppointment && (
@@ -274,7 +279,7 @@ export function AppointmentDetailsHeader() {
                                     icon={Copy}
                                     label={t('actions.copyPaymentLink')}
                                     onClick={() => copyToClipboard(
-                                        getPaymentUrl(apptDetails.apptId),
+                                        apptPgURL(apptDetails.apptId),
                                         { message: t('messages.paymentLinkCopied') }
                                     )}
                                 />

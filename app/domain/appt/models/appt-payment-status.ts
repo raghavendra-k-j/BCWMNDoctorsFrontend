@@ -9,15 +9,25 @@ export class ApptPaymentStatus {
 
     static PENDING = new ApptPaymentStatus({ value: "PENDING", label: "Pending" });
     static SUCCESS = new ApptPaymentStatus({ value: "SUCCESS", label: "Success" });
-    static FAILED = new ApptPaymentStatus({ value: "FAILED", label: "Failed" });
     static CANCELLED = new ApptPaymentStatus({ value: "CANCELLED", label: "Cancelled" });
 
     public static readonly list: ApptPaymentStatus[] = [
         ApptPaymentStatus.PENDING,
         ApptPaymentStatus.SUCCESS,
-        ApptPaymentStatus.FAILED,
         ApptPaymentStatus.CANCELLED,
     ];
+
+    get isPending() {
+        return this.value === ApptPaymentStatus.PENDING.value;
+    }
+
+    get isSuccess() {
+        return this.value === ApptPaymentStatus.SUCCESS.value;
+    }
+
+    get isCancelled() {
+        return this.value === ApptPaymentStatus.CANCELLED.value;
+    }
 
     static fromValue(value: string): ApptPaymentStatus | null {
         if (value === null || value === undefined) return null;

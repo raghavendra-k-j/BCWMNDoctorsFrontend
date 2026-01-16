@@ -15,9 +15,15 @@ export default function MeetingPage() {
 
     const meetingLink = params.meetingLink;
     const autoJoin = searchParams.get('auto_join') === 'true' || false;
+    const participantId = searchParams.get('participantId');
+    const password = searchParams.get('password');
 
     if (!meetingLink) {
         throw new Error('Meeting link not found');
+    }
+
+    if (!participantId || !password) {
+        throw new Error('Missing participant credentials');
     }
 
     return (
@@ -26,6 +32,8 @@ export default function MeetingPage() {
                 meetingLink={meetingLink}
                 viewMode={MeetingViewMode.PAGE}
                 autoJoin={autoJoin}
+                participantId={participantId}
+                password={password}
             />
         </Suspense>
     );

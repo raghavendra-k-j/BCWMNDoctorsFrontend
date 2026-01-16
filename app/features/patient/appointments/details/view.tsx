@@ -1,5 +1,4 @@
 import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
-import { ApptPayView } from "@/features/common/apptmgmt/pay";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import {
     PatientAppBarButton,
@@ -13,12 +12,7 @@ import { PatientPageLoader } from "@/features/shared/components/states/patient-p
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
 import { apptBaseNamespace, baseNamespace, patientApptNamespace } from "@/i18n/namespaces";
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle
-} from "@/ui/components/dialog/dialog";
+
 import { DataStatus } from "@/ui/utils/data-state";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -128,33 +122,6 @@ function LoadedView() {
                             onApptRescheduled={() => store.onApptRescheduled()}
                             onClose={() => store.setRescheduleDialogOpen(false)}
                         />
-                    );
-                }}
-            </Observer>
-
-            {/* Payment Dialog */}
-            <Observer>
-                {() => {
-                    if (!store.isPaymentDialogOpen) {
-                        return null;
-                    }
-                    return (
-                        <Dialog
-                            open={store.isPaymentDialogOpen}
-                            onOpenChange={(open) => store.setPaymentDialogOpen(open)}
-                        >
-                            <DialogContent className="sm:max-w-md">
-                                <DialogHeader>
-                                    <DialogTitle>{t("pay.readyTitle")}</DialogTitle>
-                                </DialogHeader>
-                                <ApptPayView
-                                    triggerPaymentOnLoad={true}
-                                    appointmentId={store.appointmentId}
-                                    onPaymentSuccess={() => store.onPaymentSuccess()}
-                                    onPaymentFailure={() => store.onPaymentFailure()}
-                                />
-                            </DialogContent>
-                        </Dialog>
                     );
                 }}
             </Observer>

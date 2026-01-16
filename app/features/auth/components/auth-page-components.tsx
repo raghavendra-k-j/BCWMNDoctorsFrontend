@@ -408,69 +408,7 @@ export function AuthDefaultCenteredPage({ children }: { children: React.ReactNod
 //#endregion
 
 //#region AuthLegalFooter
-export function AuthLegalFooter() {
-  const { t } = useTranslation(authNamespace);
-  const currentYear = new Date().getFullYear();
-
-  return (
-    <div className="mt-8 text-center shrink-0 space-y-3">
-      {/* Legal Links */}
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
-        <a
-          href={facilityConfig.legalLinks.termsOfService}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-secondary hover:text-primary transition-colors"
-        >
-          {t("legal.tac")}
-        </a>
-        <span className="text-neutral-300">•</span>
-        <a
-          href={facilityConfig.legalLinks.privacyPolicy}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-secondary hover:text-primary transition-colors"
-        >
-          {t("legal.privacy")}
-        </a>
-        <span className="text-neutral-300">•</span>
-        <a
-          href={facilityConfig.legalLinks.refundPolicy}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-secondary hover:text-primary transition-colors"
-        >
-          {t("legal.refund")}
-        </a>
-      </div>
-
-      {/* Copyright with linked brand name */}
-      <p className="text-sm text-muted">
-        © {currentYear}{" "}
-        <Link
-          to={siteHomeRoute}
-          className="font-semibold text-secondary hover:text-primary transition-colors"
-        >
-          {facilityConfig.brandName}
-        </Link>
-        . All rights reserved.
-      </p>
-
-      {/* Developer Branding */}
-      <p className="text-sm text-muted">
-        {t("footer.developed")}{" "}
-        <a
-          href={facilityConfig.developerBrandingURL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-secondary hover:text-primary transition-colors"
-        >
-          {facilityConfig.developerBrandingName}
-        </a>
-      </p>
-    </div>
-  );
-}
+export { LegalFooter as AuthLegalFooter } from "@/features/common/shared/components/legal-footer";
 //#endregion
 
 

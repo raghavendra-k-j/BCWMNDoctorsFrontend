@@ -9,9 +9,14 @@ import { parseMeetingConfig, type MeetingConfig } from "../models/meeting-config
 import { parseMeetingDetails, parseMeetingToken, type MeetingDetails, type MeetingToken } from "../models/meeting-details";
 
 
-export async function getMeetingDetails(link: string): Promise<ResEither<AppError, MeetingDetails>> {
+export async function getMeetingDetails(link: string, participantId: string, password: string): Promise<ResEither<AppError, MeetingDetails>> {
     try {
-        const response = await api.client.get(getMeetingDetailsEndpoint(link));
+        const params: Record<string, any> = {
+            participantId,
+            password
+        };
+        
+        const response = await api.client.get(getMeetingDetailsEndpoint(link), { params });
         const details = parseMeetingDetails(response.data);
         return ResEither.data(details);
     }
@@ -23,9 +28,15 @@ export async function getMeetingDetails(link: string): Promise<ResEither<AppErro
 }
 
 
-export async function generateMeetingToken(link: string, guestUserId?: string | null): Promise<ResEither<AppError, MeetingToken>> {
+export async function generateMeetingToken(link: string, guestUserId?: string | null, participantId?: string, password?: string): Promise<ResEither<AppError, MeetingToken>> {
     try {
-        const params = guestUserId ? { guestUserId } : undefined;
+        // const params = guestUserId ? { guestUserId } : undefined;
+        // Old logic was simple, now we need a more robust object construction
+        const params: Record<string, any> = {};
+        if (guestUserId) params.guestUserId = guestUserId;
+        if (participantId) params.participantId = participantId;
+        if (password) params.password = password;
+
         const response = await api.client.post(generateMeetingTokenEndpoint(link), null, { params });
         const token = parseMeetingToken(response.data);
         return ResEither.data(token);

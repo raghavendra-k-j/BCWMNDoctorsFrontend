@@ -1,5 +1,7 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
+import { CountdownBadge } from "@/features/common/apptmgmt/components/countdown-badge";
+import { apptPgURL } from "@/features/common/apptmgmt/pg/utils";
 import { joinMeetingFullURL } from "@/features/meeting/utils";
 import { apptBaseNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar/avatar";
@@ -7,8 +9,8 @@ import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
 import { CalendarClock, ChevronDown, ChevronUp, CircleCheck, CircleX, Clock, IndianRupee, Info, Video, X } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { useAppointmentDetailsStore } from "../store";
-import { CountdownBadge } from "./countdown-badge";
 
 /**
  * Main overview card showing appointment status, doctor info, time, and actions.
@@ -125,6 +127,7 @@ function ExpiredHoldSection() {
 /** Payment prompt for tentative appointments awaiting payment. */
 function TentativePaymentSection() {
     const store = useAppointmentDetailsStore();
+    const navigate = useNavigate();
     const { t } = store;
     const paymentInfo = store.apptDetails.paymentInfo;
     const slotInfo = store.apptDetails.slotInfo;
@@ -133,7 +136,7 @@ function TentativePaymentSection() {
     const formattedDeadline = `${formatDate(paymentDeadline)} at ${formatTime(paymentDeadline)}`;
 
     const handlePayNow = () => {
-        store.setPaymentDialogOpen(true);
+        navigate(apptPgURL(store.appointmentId));
     };
 
     return (
@@ -339,15 +342,24 @@ function ActionsSection() {
     const showActions = (status.isTentative && !isHoldExpired) || status.isConfirmed;
     if (!showActions) return null;
 
+    // Get patient participant credentials for meeting join (patient user type)
+    const participant = meetingDetails?.patientParticipant;
+
     const handleJoinMeeting = () => {
-        if (meetingDetails?.meetingUid) {
-            window.open(joinMeetingFullURL(meetingDetails.meetingUid, {meetingParticipantId: "123456"}), "_blank");
+        if (meetingDetails?.meetingUid && participant) {
+            window.open(joinMeetingFullURL(meetingDetails.meetingUid, {
+                participantId: participant.meetingParticipantId,
+                password: participant.password ?? ''
+            }), "_blank");
         }
     };
 
+    // Only show join meeting button if we have valid patient participant credentials
+    const canJoinMeeting = status.isConfirmed && meetingDetails && participant;
+
     return (
         <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-row gap-2">
-            {status.isConfirmed && meetingDetails && (
+            {canJoinMeeting && (
                 <Button
                     variant="default"
                     size="lg"
