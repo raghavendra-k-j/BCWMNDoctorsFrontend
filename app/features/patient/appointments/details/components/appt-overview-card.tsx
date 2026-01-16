@@ -339,15 +339,24 @@ function ActionsSection() {
     const showActions = (status.isTentative && !isHoldExpired) || status.isConfirmed;
     if (!showActions) return null;
 
+    // Get participant credentials for meeting join
+    const participant = meetingDetails?.participants?.[0];
+
     const handleJoinMeeting = () => {
-        if (meetingDetails?.meetingUid) {
-            window.open(joinMeetingFullURL(meetingDetails.meetingUid, {meetingParticipantId: "123456"}), "_blank");
+        if (meetingDetails?.meetingUid && participant) {
+            window.open(joinMeetingFullURL(meetingDetails.meetingUid, {
+                participantId: participant.meetingParticipantId,
+                password: participant.password ?? ''
+            }), "_blank");
         }
     };
 
+    // Only show join meeting button if we have valid participant credentials
+    const canJoinMeeting = status.isConfirmed && meetingDetails && participant;
+
     return (
         <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-row gap-2">
-            {status.isConfirmed && meetingDetails && (
+            {canJoinMeeting && (
                 <Button
                     variant="default"
                     size="lg"
