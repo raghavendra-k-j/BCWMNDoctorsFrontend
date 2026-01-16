@@ -1,6 +1,7 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
 import { CountdownBadge } from "@/features/common/apptmgmt/components/countdown-badge";
+import { apptPgURL } from "@/features/common/apptmgmt/pg/utils";
 import { joinMeetingFullURL } from "@/features/meeting/utils";
 import { apptBaseNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar/avatar";
@@ -8,6 +9,7 @@ import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
 import { CalendarClock, ChevronDown, ChevronUp, CircleCheck, CircleX, Clock, IndianRupee, Info, Video, X } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { useAppointmentDetailsStore } from "../store";
 
 /**
@@ -125,6 +127,7 @@ function ExpiredHoldSection() {
 /** Payment prompt for tentative appointments awaiting payment. */
 function TentativePaymentSection() {
     const store = useAppointmentDetailsStore();
+    const navigate = useNavigate();
     const { t } = store;
     const paymentInfo = store.apptDetails.paymentInfo;
     const slotInfo = store.apptDetails.slotInfo;
@@ -133,7 +136,7 @@ function TentativePaymentSection() {
     const formattedDeadline = `${formatDate(paymentDeadline)} at ${formatTime(paymentDeadline)}`;
 
     const handlePayNow = () => {
-        store.setPaymentDialogOpen(true);
+        navigate(apptPgURL(store.appointmentId));
     };
 
     return (
