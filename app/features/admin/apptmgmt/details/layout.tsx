@@ -254,9 +254,9 @@ export function AppointmentDetailsHeader() {
                                 <Link className="size-4" />
                             </Button>}>
 
-                            {/* Meeting Links - only show if meeting details and participants are present */}
-                            {meetingDetails && meetingDetails.participants.length > 0 && (() => {
-                                const participant = meetingDetails.participants[0];
+                            {/* Meeting Links - only show if meeting details and staff participant is present */}
+                            {meetingDetails && meetingDetails.staffParticipant && (() => {
+                                const participant = meetingDetails.staffParticipant;
                                 return (
                                     <ActionPopoverItem
                                         icon={Copy}

@@ -303,12 +303,13 @@ function DoctorInfoTrailing() {
     const meetingDetails = store.details.meetingDetails;
     const inAppMeetingStore = useInAppMeetingStore();
 
-    if (!meetingDetails || meetingDetails.participants.length === 0) {
+    // Get staff participant for admin/staff users
+    const participant = meetingDetails?.staffParticipant;
+
+    if (!meetingDetails || !participant) {
         return null;
     }
 
-    // Use first participant for now (typically doctor in admin context)
-    const participant = meetingDetails.participants[0];
     const meetingUrl = joinMeetingURL(meetingDetails.meetingUid, {
         participantId: participant.meetingParticipantId,
         password: participant.password ?? ''

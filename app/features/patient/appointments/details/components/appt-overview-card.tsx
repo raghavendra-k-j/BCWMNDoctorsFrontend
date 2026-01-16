@@ -342,8 +342,8 @@ function ActionsSection() {
     const showActions = (status.isTentative && !isHoldExpired) || status.isConfirmed;
     if (!showActions) return null;
 
-    // Get participant credentials for meeting join
-    const participant = meetingDetails?.participants?.[0];
+    // Get patient participant credentials for meeting join (patient user type)
+    const participant = meetingDetails?.patientParticipant;
 
     const handleJoinMeeting = () => {
         if (meetingDetails?.meetingUid && participant) {
@@ -354,7 +354,7 @@ function ActionsSection() {
         }
     };
 
-    // Only show join meeting button if we have valid participant credentials
+    // Only show join meeting button if we have valid patient participant credentials
     const canJoinMeeting = status.isConfirmed && meetingDetails && participant;
 
     return (
