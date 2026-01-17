@@ -12,8 +12,7 @@ import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action-popover";
 import { Skeleton } from "@/ui/components/skeleton/skeleton";
-import { copyToClipboard } from "@/ui/utils/copy-to-clipboard";
-import { Calendar, Copy, Link, MoreVertical } from "lucide-react";
+import { Calendar, MoreVertical } from "lucide-react";
 import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
@@ -24,10 +23,6 @@ import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { ApptDetailsStore } from "./store";
 import { useApptId } from "./utils";
-
-
-import { copyMeetingLink } from "../utils/copy-meeting-link";
-import { apptPgURL } from "@/features/common/apptmgmt/pg/utils";
 
 
 //#region Main Layout
@@ -246,48 +241,6 @@ export function AppointmentDetailsHeader() {
 
                 {/* Action Items */}
                 <AdminActionsGroup>
-
-                    {/* Copy Links Dropdown - Hide if cancelled */}
-                    {!apptDetails.status.isCancelled && (
-                        <ActionPopover trigger={
-                            <Button variant="outline" size="icon">
-                                <Link className="size-4" />
-                            </Button>}>
-
-                            {/* Meeting Links - only show if meeting details and staff participant is present */}
-                            {meetingDetails && meetingDetails.staffParticipant && (() => {
-                                const participant = meetingDetails.staffParticipant;
-                                return (
-                                    <ActionPopoverItem
-                                        icon={Copy}
-                                        label={t('actions.copyPatientLink')}
-                                        onClick={() => copyMeetingLink(
-                                            meetingDetails.meetingUid,
-                                            {
-                                                participantId: participant.meetingParticipantId,
-                                                password: participant.password ?? ''
-                                            },
-                                            t('messages.copyLink')
-                                        )}
-                                    />
-                                );
-                            })()}
-
-                            {/* Payment Link - only show if not free appointment */}
-                            {!apptDetails.isFreeAppointment && (
-                                <ActionPopoverItem
-                                    icon={Copy}
-                                    label={t('actions.copyPaymentLink')}
-                                    onClick={() => copyToClipboard(
-                                        apptPgURL(apptDetails.apptId),
-                                        { message: t('messages.paymentLinkCopied') }
-                                    )}
-                                />
-                            )}
-                        </ActionPopover>
-                    )}
-
-                    {/* More Actions Dropdown (3-dot menu) */}
                     <ActionPopover trigger={
                         <Button variant="outline" size="icon">
                             <MoreVertical className="size-4" />

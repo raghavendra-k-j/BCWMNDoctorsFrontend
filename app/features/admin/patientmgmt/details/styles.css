@@ -207,7 +207,7 @@
   align-items: center;
   gap: var(--ps-menu-item-gap);
   height: var(--ps-menu-item-height);
-  padding: 0 var(--ps-menu-item-padding-x);
+  padding: 0 10px 0 6px;
   font-size: var(--ps-menu-item-font-size);
   font-weight: var(--ps-menu-item-font-weight);
   color: var(--ps-menu-item-text);

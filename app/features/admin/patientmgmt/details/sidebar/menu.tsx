@@ -85,13 +85,6 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
             icon: MousePointerClick,
             route: adminPatientDetailsActionsRoute,
             colorVariant: "medical"
-        },
-        {
-            type: "item",
-            label: t("patientDetailsMenu.visits"),
-            icon: CalendarDays,
-            route: adminPatientDetailsConsultationFormRoute,
-            colorVariant: "visits"
         }
     ];
 
@@ -135,6 +128,15 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
             ]
         }
     );
+
+    // Add Visits at the end
+    baseMenuItems.push({
+        type: "item",
+        label: t("patientDetailsMenu.visits"),
+        icon: CalendarDays,
+        route: adminPatientDetailsConsultationFormRoute,
+        colorVariant: "visits"
+    });
 
     return baseMenuItems;
 };
