@@ -10,69 +10,69 @@ import { parseFacilityType, type FacilityType } from "../models/facility-type";
 
 // Get the current facility details
 export async function getFacilityDetailsById(facilityId: string): Promise<ResEither<AppError, FacilityDetails>> {
-    try {
-        const response = await api.client.get(getFacilityDetailsEndpoint(facilityId));
-        const facilityDetail = parseFacilityDetails(response.data);
-        return ResEither.data(facilityDetail);
-    }
-    catch (error) {
-        logger.error("Error fetching facility details:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
+  try {
+    const response = await api.client.get(getFacilityDetailsEndpoint(facilityId));
+    const facilityDetail = parseFacilityDetails(response.data);
+    return ResEither.data(facilityDetail);
+  }
+  catch (error) {
+    logger.error("Error fetching facility details:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
 }
 
 // Update facility details
 export async function updateFacilityDetails(facilityId: string, req: FacilityUpdateReq): Promise<ResEither<AppError, FacilityDetails>> {
-    try {
-        const response = await api.client.put(updateFacilityDetailsEndpoint(facilityId), req);
-        const facilityDetails = parseFacilityDetails(response.data);
-        return ResEither.data(facilityDetails);
-    }
-    catch (error) {
-        logger.error("Error updating facility details:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
+  try {
+    const response = await api.client.put(updateFacilityDetailsEndpoint(facilityId), req);
+    const facilityDetails = parseFacilityDetails(response.data);
+    return ResEither.data(facilityDetails);
+  }
+  catch (error) {
+    logger.error("Error updating facility details:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
 }
 
 
 // Upload facility logo
 export async function uploadFacilityLogo(facilityId: string, logoFile: File | null): Promise<ResEither<AppError, FacilityDetails>> {
-    try {
-        const formData = new FormData();
-        if (logoFile) {
-            formData.append('file', logoFile);
-        }
-        const endpoint = updateFacilityLogoEndpoint(facilityId);
-        const response = await api.client.post(endpoint, formData, {
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
-        });
-        const facilityDetails = parseFacilityDetails(response.data);
-        return ResEither.data(facilityDetails);
+  try {
+    const formData = new FormData();
+    if (logoFile) {
+      formData.append('file', logoFile);
     }
-    catch (error) {
-        logger.error("Error uploading facility logo:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
+    const endpoint = updateFacilityLogoEndpoint(facilityId);
+    const response = await api.client.post(endpoint, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    const facilityDetails = parseFacilityDetails(response.data);
+    return ResEither.data(facilityDetails);
+  }
+  catch (error) {
+    logger.error("Error uploading facility logo:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
 }
 
 export async function getFacilityTypeOptions(): Promise<ResEither<AppError, Array<FacilityType>>> {
-    const rawData = [
-        {
-            value: "Hospital",
-            label: "Hospital"
-        },
-        {
-            value: "Clinic",
-            label: "Clinic"
-        },
-    ];
-    const facilityTypes = rawData.map(item => parseFacilityType(item));
-    return ResEither.data(facilityTypes);
+  const rawData = [
+    {
+      value: "Hospital",
+      label: "Hospital"
+    },
+    {
+      value: "Clinic",
+      label: "Clinic"
+    },
+  ];
+  const facilityTypes = rawData.map(item => parseFacilityType(item));
+  return ResEither.data(facilityTypes);
 }
 
 //const createFacilityEndpoint = () => createFacilityEndpoint();
@@ -169,7 +169,7 @@ export async function getFacilitiesDummy(
         size,
         name: filters?.searchQuery ?? null,
         type: filters?.typeFilter ?? null,
-        city: filters?.cityFilter ?? null,
+        city: filters?.cityFilter ?? filters?.searchQuery ?? null,
         status:
           filters?.statusFilter === undefined
             ? null
@@ -192,17 +192,17 @@ export async function getFacilitiesDummy(
 
 
 export async function deleteFacility(
-    facilityId: string
+  facilityId: string
 ): Promise<ResEither<AppError, void>> {
-    try {
-        await api.client.post(
-            deleteFacilityEndpoint(facilityId)
-        );
+  try {
+    await api.client.put(
+      deleteFacilityEndpoint(facilityId)
+    );
 
-        return ResEither.data(undefined);
-    }
-    catch (error) {
-        const apiError = AppError.fromAny(error);
-        return ResEither.error(apiError);
-    }
+    return ResEither.data(undefined);
+  }
+  catch (error) {
+    const apiError = AppError.fromAny(error);
+    return ResEither.error(apiError);
+  }
 }

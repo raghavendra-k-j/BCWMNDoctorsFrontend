@@ -48,7 +48,7 @@ export function PatientProfileEditView() {
                     </Observer>
                 </AdminSubAppBarActions>
             </AdminSubAppBar>
-            <AdminScrollableContainer>
+            <AdminScrollableContainer className="p-6">
                 <PatientUpsertView store={store} />
             </AdminScrollableContainer>
         </AdminFixedContainer>

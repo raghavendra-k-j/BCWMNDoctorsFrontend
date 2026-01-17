@@ -10,6 +10,7 @@ export const CreateApptReqSchema = z.object({
     apptTypeId: z.string(),
     reason: z.string(),
     symptoms: z.string().optional().nullable(),
+    hasMedicalReports: z.boolean(),
     totalAmount: z.number(),
 });
 

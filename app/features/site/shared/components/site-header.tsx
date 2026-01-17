@@ -6,6 +6,7 @@ import { ChevronDown, Menu, Phone, X } from "lucide-react";
 import { observer } from "mobx-react-lite";
 import React from "react";
 import { Link } from "react-router";
+import { NEW_APPOINTMENT_PATH } from "@/routes/patient-routes";
 import { useTranslation } from "react-i18next";
 import { SECTION_ID_DOCTORS, SECTION_ID_SERVICES } from "../../home/const";
 import { facilityConfig } from "@/core/config/facility-config";
@@ -60,16 +61,15 @@ export const SiteHeader = observer(function SiteHeader() {
     <header className="fixed top-0 z-40 w-full bg-white/60 backdrop-blur-md shadow-sm">
       {/* Mobile phone number header */}
       <div className="lg:hidden bg-linear-to-r from-primary-600 via-primary-700 to-primary-800 px-4 py-3">
-        <div className="flex justify-center">
-          <a
-            href={`tel:${contactInfo.bookingPhone}`}
-            className="inline-flex items-center gap-2 text-on-primary hover:text-on-primary/90 transition font-semibold text-sm cursor-pointer"
-          >
-            <Phone size={16} className="text-on-primary" />
-            <span>{t('header.phone.bar', { phone: contactInfo.bookingDisplayPhone })}</span>
-          </a>
-        </div>
-      </div>
+  <div className="flex justify-center">
+    <Link
+      to={NEW_APPOINTMENT_PATH}
+      className="inline-flex items-center gap-2 text-on-primary hover:text-on-primary/90 transition font-semibold text-sm cursor-pointer"
+    >
+      {t('header.book.button', { phone: contactInfo.bookingDisplayPhone })}
+    </Link>
+  </div>
+</div>
 
       <div className="max-w-7xl mx-auto">
         <div className="px-6 py-3">
@@ -122,13 +122,15 @@ export const SiteHeader = observer(function SiteHeader() {
                 </>
               )}
               
-              <a
-                href={`tel:${contactInfo.bookingPhone}`}
-                className="ml-4 inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-primary-600 via-primary-700 to-primary-800 px-5 py-2.5 text-on-primary font-semibold shadow-sm hover:shadow-md hover:from-primary-700 hover:via-primary-800 hover:to-primary-900 transition-all duration-300 transform hover:scale-105 text-sm border border-white/20 cursor-pointer"
-              >
-                <Phone size={16} />
-                {t('header.book.button', { phone: contactInfo.bookingDisplayPhone })}
-              </a>
+              {NEW_APPOINTMENT_PATH && (
+                <Link
+                  to={NEW_APPOINTMENT_PATH}
+                  className="ml-4 inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-primary-600 via-primary-700 to-primary-800 px-5 py-2.5 text-on-primary font-semibold shadow-sm hover:shadow-md hover:from-primary-700 hover:via-primary-800 hover:to-primary-900 transition-all duration-300 transform hover:scale-105 text-sm border border-white/20 cursor-pointer"
+                >
+                  
+                  {t('header.book.button', { phone: contactInfo.bookingDisplayPhone })}
+                </Link>
+              )}
             </nav>
             <div className="lg:hidden flex items-center gap-3">
               {/* Mobile User Profile - only show when logged in */}

@@ -50,6 +50,18 @@ export function AppointmentsTable() {
         cellRenderFn: (appt) => formatTime(appt.slotStartsAt),
         width: { kind: "flex", weight: 1, min: 120 },
       },
+              {
+                  id: 'haveMedicalRecords',
+                  headerRenderFn: () => t("list.columns.medical.records", { ns: patientNamespace }),
+                  cellRenderFn: (appt) => (appt.haveMedicalRecords ? t("list.status.yes", { ns: patientNamespace }) : t("list.status.no", { ns: patientNamespace })),
+                  width: { kind: 'flex', weight: 1, min: 160 },
+              },
+              {
+                  id: 'reportsUploaded',
+                  headerRenderFn: () => t("list.columns.reports.uploaded", { ns: patientNamespace }),
+                  cellRenderFn: (appt) => (appt.reportsUploaded ? t("list.status.yes", { ns: patientNamespace }) : t("list.status.no", { ns: patientNamespace })),
+                  width: { kind: 'flex', weight: 1, min: 160 },
+              },
       {
         id: "status",
         headerRenderFn: () => t("appointment_status_label", { ns: patientNamespace }),
@@ -222,15 +234,26 @@ export function AppointmentsTable() {
                         </div>
 
                         {/* Appointment Details */}
-                        <div className="text-sm text-gray-600 mt-3 space-y-1">
+                        <div className="text-sm text-secondary mt-3 space-y-1">
                           <div>
-                            {t("date_label", { ns: patientNamespace })}: {formatDate(appt.slotStartsAt)}
+                            <span className="font-medium">{t("date_label", { ns: patientNamespace })}</span>{" "}
+                            : {formatDate(appt.slotStartsAt)}
                           </div>
                           <div>
-                            {t("time_label", { ns: patientNamespace })}: {formatTime(appt.slotStartsAt)}
+                            <span className="font-medium">{t("time_label", { ns: patientNamespace })}</span>
+                            : {formatTime(appt.slotStartsAt)}
                           </div>
-                        </div>
-
+                        
+                       
+                          <div>
+                             <span className="font-medium">{t("list.columns.medical.records", { ns: patientNamespace })}</span>
+                            : {appt.haveMedicalRecords ? t("list.status.yes", { ns: patientNamespace }) : t("list.status.no", { ns: patientNamespace })}
+                          </div>
+                          <div>
+                            <span className="font-medium">{t("list.columns.reports.uploaded", { ns: patientNamespace })}</span>
+                            : {appt.reportsUploaded ? t("list.status.yes", { ns: patientNamespace }) : t("list.status.no", { ns: patientNamespace })}
+                          </div>
+                         </div>
                         {/* Status Badges */}
                         <div className="flex gap-2 mt-3">
                           <AppointmentStatusBadge status={appt.status} />

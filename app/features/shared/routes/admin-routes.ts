@@ -121,3 +121,6 @@ export const allFacilities="/admin/all-facilities";
 export const facilityUpdate="/admin/facility-update/:facilityId";
 export const facilityView=(facilityId:string) => `/admin/facility-view/${facilityId}`;
 
+export const createBranch=(facilityId:string)=>`/admin/create-branch/${facilityId}`;
+export const branchList="/admin/branch-list";
+

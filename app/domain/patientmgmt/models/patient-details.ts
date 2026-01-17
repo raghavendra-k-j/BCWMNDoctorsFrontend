@@ -9,7 +9,9 @@ export const PatientDetailsSchema = z.object({
     // Ids
     patientId: z.string(),
     facilityId: z.string(),
-    branchId: z.string().nullable(),
+    branchId: z.string(),
+    branch: z.string().nullable().optional(),
+    registrationDate: z.string().nullable().optional().transform(val => val ? new Date(val) : null),
 
     // Basic Info
     hospitalNo: z.string().nullable(),
@@ -56,6 +58,11 @@ export const PatientDetailsSchema = z.object({
     emergencyContactName: z.string().nullable(),
     emergencyContactRelationship: z.string().nullable(),
     emergencyContactPhone: z.string().nullable(),
+    // maritalStatus: z.string().nullable(),
+    // accountCreatedBy: z.string().nullable(),
+    // salutation: z.string().nullable(),
+    authorize: z.boolean().nullable().optional(),
+    agree: z.boolean().nullable().optional(),
 
     // Status
     isActive: z.boolean(),

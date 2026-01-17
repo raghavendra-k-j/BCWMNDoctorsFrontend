@@ -5,6 +5,10 @@
   "myApptsList": {
     "pageTitle": "My Online Appointments"
   },
+  "consultationMode": {
+    "online": "Online Consultation",
+    "offline": "In-Patient (Offline)"
+  },
   "patientSelect": {
     "label": "Patient",
     "select": "Select Patient",
@@ -34,11 +38,13 @@
   },
   "labels": {
     "apptDate": "Appointment Date",
+    "consultationMode": "Consultation Mode",
     "clinicalCategory": "Clinical Category",
     "apptType": "Appointment Type",
     "fee": "Consultation Fee",
     "reason": "Reason",
     "symptoms": "Symptoms",
+    "hasMedicalReports": "Do you have Medical reports?",
     "patient": "Patient",
     "doctor": "Doctor",
     "patientId": "Patient ID",
@@ -62,6 +68,9 @@
     }
   },
   "fields": {
+    "consultationMode": {
+      "placeholder": "Select consultation mode"
+    },
     "clinicalCategory": {
       "placeholder": "Select clinical category"
     },
@@ -76,9 +85,15 @@
     },
     "symptoms": {
       "placeholder": "Enter symptoms (if any)"
+    },
+    "hasMedicalReports": {
+      "placeholder": "Select Yes or No"
     }
   },
   "validation": {
+    "consultationMode": {
+      "required": "Consultation mode is required"
+    },
     "clinicalCategory": {
       "required": "Clinical category is required"
     },
@@ -95,6 +110,9 @@
     },
     "reason": {
       "required": "Reason is required"
+    },
+    "hasMedicalReports": {
+      "required": "Please specify if you have medical reports"
     }
   },
   "consultationDetails": {
@@ -177,7 +195,6 @@
   },
   "cancelAppt": {
     "title": "Cancel Appointment",
-    
     "patient": {
       "subtitle": "We're sorry to see you go",
       "description": "Please share your reason for cancelling — it helps us serve you better.",
@@ -213,7 +230,6 @@
       },
       "success": "Your appointment has been cancelled. We hope to see you again soon!"
     },
-    
     "staff": {
       "subtitle": "Cancel patient appointment",
       "description": "Please document the reason for this cancellation.",
@@ -257,7 +273,6 @@
       },
       "success": "Appointment cancelled successfully."
     },
-    
     "validation": {
       "reasonRequired": "Please provide a cancellation reason",
       "reasonMinLength": "Reason must be at least {{min}} characters",

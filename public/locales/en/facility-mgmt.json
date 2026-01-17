@@ -4,15 +4,20 @@
   },
   "facilitySettings": {
     "title": "Facility Settings",
+    "branchTitle":"All Branches",
     "titlelist":"All Facilities",
     "fields": {
       "name": {
-        "label": "Name",
-        "placeholder": "Enter facility name"
+        "label": "Facility Name",
+        "placeholder": "Enter facility name",
+        "branchlabel":"Branch Name",
+        "branchplaceholder":"Enter branch name"
       },
       "type": {
-        "label": "Type",
-        "placeholder": "Select facility type"
+        "label": "Facility Type",
+        "placeholder": "Select facility type",
+        "branchtype":"Branch type",
+        "branchplaceholder":"Select branch type"
       },
       "phone": {
         "label": "Phone",

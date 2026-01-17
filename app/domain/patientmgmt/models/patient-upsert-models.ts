@@ -10,6 +10,7 @@ export const PatientUpsertReqSchema = z.object({
   whatsappNo: optionalString,
   phoneSecondary: optionalString,
   email: optionalString,
+  profilePictureUrl: optionalString,
   occupation: optionalString,
 
   addressLine1: z.string(),
@@ -27,19 +28,33 @@ export const PatientUpsertReqSchema = z.object({
   bloodGroup: optionalString,
   bloodRhFactor: optionalString,
   menstrualCycle: optionalString,
+  hasRisks: z.boolean().optional(),
   riskFactors: optionalString,
   planOfManagement: optionalString,
   basicComments: optionalString,
+  pregnancyStatus: optionalString,
   consultantIncharge: optionalString,
 
   emergencyContactName: optionalString,
   emergencyContactRelationship: optionalString,
   emergencyContactPhone: optionalString,
+
+  branch: z.string(),
+  regDate: z.string(),
+  regTime: z.string(),
+  accountCreatedBy: optionalString,
+  salutation: optionalString,
+  maritalStatus: optionalString,
+  authorize: z.boolean().optional(),
+  agree: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+  inactivatedAt: z.date().nullable().optional(),
+  inactivatedReason: optionalString,
 });
 
 export type PatientUpsertReq = z.infer<typeof PatientUpsertReqSchema>;
 
 export type UploadPatientPictureReq = {
-    patientId: string;
-    file: File | null;
+  patientId: string;
+  file: File | null;
 };

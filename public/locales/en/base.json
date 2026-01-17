@@ -22,6 +22,10 @@
         "more": "More Options",
         "viewDetails": "View details"
     },
+    "common": {
+        "yes": "Yes",
+        "no": "No"
+    },
     "pagination": {
         "btnFirst": "First",
         "btnPrev": "Prev",

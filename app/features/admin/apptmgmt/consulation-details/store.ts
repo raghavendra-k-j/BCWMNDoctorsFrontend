@@ -15,6 +15,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../create/store";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 
 //region Context and Hooks
 export const ConsulationDetailsContext = createContext<ConsultationDetailsStore | null>(null);
@@ -42,11 +43,13 @@ export class ConsultationDetailsStore {
 
     // Form Fields
     form = new FieldsController();
+    consultationMode!: FieldState<ConsultationMode | null>;
     clinicalCategory!: FieldState<ClinicalCategory | null>;
     apptType!: FieldState<ApptType | null>;
     reason!: FieldState<string>;
     symptoms!: FieldState<string>;
     fee!: FieldState<string>;
+    hasMedicalReports!: FieldState<boolean | null>;
     //#endregion
 
     //#region Constructor
@@ -61,6 +64,9 @@ export class ConsultationDetailsStore {
         });
 
         // Initialize form fields
+         this.consultationMode = this.form.field<ConsultationMode | null>("consultationMode", null, {
+            validator: buildNotNullValidator(this.t('validation.consultationMode.required')),
+        });
         this.clinicalCategory = this.form.field<ClinicalCategory | null>("clinicalCategory", null, {
             validator: buildNotNullValidator(this.t('labels.clinicalCategory')),
         });
@@ -68,6 +74,9 @@ export class ConsultationDetailsStore {
             validator: buildNotNullValidator(this.t('labels.apptType')),
         });
         this.fee = this.form.field<string>("fee", '');
+        this.hasMedicalReports = this.form.field<boolean | null>("hasMedicalReports", null, {
+                    validator: buildNotNullValidator(this.t('validation.hasMedicalReports.required')),
+                });
         this.reason = this.form.field<string>("reason", '', {
             validator: buildStringValidatorFn({
                 label: this.t('labels.reason'),
@@ -100,6 +109,9 @@ export class ConsultationDetailsStore {
 
     get clinicalCategories(): ClinicalCategory[] {
         return this.parentStore.clinicalCategories;
+    }
+    get consultationModes(): ConsultationMode[] {
+        return this.parentStore.consultationModes;
     }
 
     get fallbackFee(): DoctorConsultationFee {

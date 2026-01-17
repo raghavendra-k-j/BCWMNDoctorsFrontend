@@ -59,7 +59,7 @@ export async function uploadFileToServer(
     formData.append("file", file);
 
     const response = await api.client.post(
-      uploadLabReporttoServer(patientId,reportType),
+      uploadLabReporttoServer(patientId, reportType),
       formData,
       {
         headers: {

@@ -1,4 +1,4 @@
-import { ChevronRight, Mail, MapPin, Phone } from "lucide-react";
+import { ChevronRight,Mail, MapPin, Phone } from "lucide-react";
 import { facilityConfig } from "@/core/config/facility-config";
 import { SECTION_ID_DOCTORS, SECTION_ID_SERVICES } from "../../home/const";
 import { useSiteStore } from "@/features/site-shell/context";
@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { patientLoginRoute } from "@/features/shared/routes/auth-routes";
 import { adminLoginRoute } from "@/features/shared/routes/auth-routes";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
+import { NEW_APPOINTMENT_PATH } from "@/routes/patient-routes";
+import { Link } from "react-router";
 
 function FooterBackground() {
   return (
@@ -121,13 +123,12 @@ function FooterCTA() {
   return (
     <div>
       <h3 className="text-base font-semibold text-blue-200 mb-2">{t('footer.cta.title')}</h3>
-      <a
-        href={`tel:${contactInfo.bookingPhone}`}
-        className="inline-flex items-center gap-2 bg-linear-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg"
-      >
-        <Phone size={14} className="shrink-0" />
-        <span>{contactInfo.bookingPhone.slice(1)}</span>
-      </a>
+      <Link
+            to={NEW_APPOINTMENT_PATH}
+            className="inline-flex items-center gap-2 bg-linear-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg"
+          >
+            {t('footer.book.button', { phone: contactInfo.bookingDisplayPhone })}
+          </Link>
     </div>
   );
 }

@@ -56,14 +56,14 @@ export function LabRecordsTable() {
           record.id ? (
             <button
               onClick={() => openReport(record.id)}
-              className="flex items-center gap-1 text-blue-600 hover:underline"
+              className="flex items-center gap-1 text-primary hover:underline"
             >
-              <FileText size={14} />
+            
               {record.reportName}
             </button>
           ) : (
-            <span className="text-gray-500 flex items-center gap-1">
-              <FileText size={14} />
+            <span className="text-secondary flex items-center gap-1">
+             
               {t("report_not_uploaded", { ns: patientNamespace })}
             </span>
           ),
@@ -202,8 +202,8 @@ export function LabRecordsTable() {
                           {record.reportType}
                         </p>
 
-                        <p className="text-gray-700 mt-3">
-                          <strong>
+                        <p className="text-secondary mt-3">
+                           <strong>
                             {t("report_name", {
                               ns: patientNamespace,
                             })}
@@ -211,14 +211,14 @@ export function LabRecordsTable() {
                           </strong>{" "}
                           <button
                             onClick={() => openReport(record.id)}
-                            className="text-blue-600 underline inline-flex items-center gap-1"
+                            className="flex items-center justify-start text-left gap-1 text-primary hover:underline"
                           >
-                            <FileText size={14} />
+                            
                             {record.reportName}
                           </button>
                         </p>
 
-                        <p className="text-gray-700 mt-2">
+                        <p className="text-secondary mt-2">
                           <strong>
                             {t("done_at", {
                               ns: patientNamespace,
@@ -228,7 +228,7 @@ export function LabRecordsTable() {
                           {formatDate(record.reportDoneAt)}
                         </p>
 
-                        <p className="text-gray-700 mt-2">
+                        <p className="text-secondary mt-2">
                           <strong>
                             {t("facility_name", {
                               ns: patientNamespace,

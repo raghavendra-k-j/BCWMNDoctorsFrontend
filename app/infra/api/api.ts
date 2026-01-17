@@ -1,5 +1,5 @@
 import type { AuthToken } from '@/domain/common/models/auth-token';
-import axios, { type AxiosInstance, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
+import axios, { type AxiosInstance, type AxiosRequestConfig, type InternalAxiosRequestConfig, type AxiosRequestHeaders } from 'axios';
 
 //#region Types and Private State
 interface CustomAxiosRequestConfig extends AxiosRequestConfig {
@@ -86,7 +86,14 @@ export function addAuthInterceptor({
 
             const token = getAuthToken();
             if (token?.accessToken) {
-                config.headers.set('Authorization', `${token.type} ${token.accessToken}`);
+                if (!config.headers) {
+                    config.headers = {} as AxiosRequestHeaders;
+                }
+                const headersAny = config.headers as Record<string, any>;
+                // Do not overwrite an explicitly provided Authorization header
+                if (!headersAny['Authorization'] && !headersAny['authorization']) {
+                    headersAny['Authorization'] = `${token.type} ${token.accessToken}`;
+                }
             }
             return config;
         },

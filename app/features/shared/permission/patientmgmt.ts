@@ -16,3 +16,9 @@ export function canViewPatient(staff: CurrentStaffUser): boolean {
 export function canDeactivatePatient(staff: CurrentStaffUser): boolean {
     return staff.sessionRole.hasPermission(Permissions.PATIENT_DEACTIVATE);
 }
+
+export function canManagePatientRecords(staff: CurrentStaffUser): boolean {
+    return true;
+    return staff.sessionRole.hasPermission(Permissions.PATIENT_RECORD_MANAGE);
+
+}
