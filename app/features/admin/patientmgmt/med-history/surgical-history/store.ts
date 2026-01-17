@@ -34,7 +34,9 @@ export class SurgicalHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    // ✅ NEW: Store the "No Surgical History" meta entry separately
+    // ✅ NEW: Track if we're editing an existing record
+    editingRecordId: string | null = null;
+    
     private noSurgicalHistoryEntry: MedicalHistoryMasterItem | null = null;
 
     constructor() {
@@ -48,6 +50,7 @@ export class SurgicalHistoryStore {
             duplicateError: observable,
             isLoading: observable,
             loadError: observable,
+            editingRecordId: observable, // ✅ NEW
             setHasSurgicalHistory: action,
             updateSurgeryOption: action,
             updateSurgeryNotes: action,
@@ -60,6 +63,7 @@ export class SurgicalHistoryStore {
             addCustomSurgery: action,
             clearAllRecords: action,
             clearForm: action,
+            loadRecordForEditing: action, // ✅ NEW
         });
     }
 
@@ -81,19 +85,15 @@ export class SurgicalHistoryStore {
         });
     }
 
-    // ✅ UPDATED: Filter out "No Surgical History" from UI
     private initializeSurgeriesFromAPI(masterData: MedicalHistoryMasterItem[]) {
-        // ✅ STEP 1: Extract "No Surgical History" meta entry
         this.noSurgicalHistoryEntry = masterData.find(
             item => item.name.toLowerCase() === "no surgical history"
         ) || null;
 
-        // ✅ STEP 2: Filter out "No Surgical History" from surgeries list
         const actualSurgeries = masterData.filter(
             item => item.name.toLowerCase() !== "no surgical history"
         );
 
-        // ✅ STEP 3: Sort by displayOrder
         const sortedData = [...actualSurgeries].sort((a, b) => a.displayOrder - b.displayOrder);
 
         this.surgeries = sortedData.map(item => {
@@ -117,8 +117,45 @@ export class SurgicalHistoryStore {
             };
         });
 
-        logger.debug("[SurgicalHistoryStore] Initialized surgeries from API (No Surgical History excluded):", this.surgeries);
-        logger.debug("[SurgicalHistoryStore] No Surgical History entry stored separately:", this.noSurgicalHistoryEntry);
+        logger.debug("[SurgicalHistoryStore] Initialized surgeries from API:", this.surgeries);
+    }
+
+    // ✅ NEW: Load a saved record into the form for editing
+    loadRecordForEditing(record: SavedSurgicalHistory) {
+        this.editingRecordId = record.id;
+        this.hasSurgicalHistory = record.hasSurgicalHistory;
+        
+        // ✅ Reset all surgeries to default first
+        this.surgeries.forEach(surgery => {
+            if (surgery.type === "multi") {
+                surgery.selectedOption = [];
+            } else {
+                const defaultOption = surgery.options.includes("No") ? "No" : surgery.options[0];
+                surgery.selectedOption = defaultOption;
+            }
+            surgery.notes = "";
+            surgery.risk = "No";
+            surgery.planOfManagement = "";
+        });
+
+        // ✅ Load the saved values
+        record.surgeries.forEach(savedSurgery => {
+            const surgeryIndex = this.surgeries.findIndex(
+                s => s.surgery === savedSurgery.surgery
+            );
+            
+            if (surgeryIndex !== -1) {
+                this.surgeries[surgeryIndex] = { ...savedSurgery };
+            } else {
+                // ✅ This was a custom surgery, add it back
+                this.surgeries.push({ ...savedSurgery });
+            }
+        });
+
+        // ✅ Switch to ADD tab so user can see the form
+        this.activeTab = "ADD";
+        
+        logger.debug("[SurgicalHistoryStore] Loaded record for editing:", record.id);
     }
 
     setHasSurgicalHistory(value: boolean) {
@@ -160,12 +197,10 @@ export class SurgicalHistoryStore {
         this.activeTab = tab;
     }
 
-    // ✅ UPDATED: Include "No Surgical History" meta entry when saving
     saveSurgicalHistory() {
         this.isSaving = true;
 
         try {
-            // ✅ STEP 1: Get active surgeries (actual procedures)
             const activeSurgeries = this.surgeries.filter(s => {
                 if (Array.isArray(s.selectedOption)) {
                     return s.selectedOption.length > 0;
@@ -174,37 +209,47 @@ export class SurgicalHistoryStore {
                 return value !== "" && value !== "no";
             });
 
-            // ✅ STEP 2: Prepare data to save to backend
             const dataToSave = {
                 hasSurgicalHistory: this.hasSurgicalHistory!,
                 surgeries: activeSurgeries.map(s => ({ ...s })),
-                // ✅ STEP 3: Include "No Surgical History" meta entry for backend
                 noSurgicalHistory: this.noSurgicalHistoryEntry ? {
                     medicalHistoryMasterId: this.noSurgicalHistoryEntry.medicalHistoryMasterId,
-                    // If user selected "No" at top, we set "No Surgical History" = "Yes"
-                    // If user selected "Yes" at top, we set "No Surgical History" = "No"
                     selectedOption: this.hasSurgicalHistory ? "No" : "Yes"
                 } : null
             };
 
             logger.debug("[SurgicalHistoryStore] Saving surgical history:", dataToSave);
 
-            // ✅ STEP 4: TODO - Send to backend API
-            // await SurgicalHistoryService.save(patientId, dataToSave);
-
-            // ✅ STEP 5: Save to localStorage for LIST tab (without meta entry)
-            const newRecord: SavedSurgicalHistory = {
-                id: Date.now().toString(),
-                date: new Date(),
-                hasSurgicalHistory: this.hasSurgicalHistory!,
-                surgeries: activeSurgeries.map(s => ({ ...s })),
-            };
-
-            this.savedRecords.unshift(newRecord);
-
-            console.log("Successfully saved surgical history:", newRecord);
+            // ✅ Check if we're editing an existing record
+            if (this.editingRecordId) {
+                // ✅ UPDATE existing record
+                const recordIndex = this.savedRecords.findIndex(r => r.id === this.editingRecordId);
+                if (recordIndex !== -1) {
+                    this.savedRecords[recordIndex] = {
+                        id: this.editingRecordId,
+                        date: this.savedRecords[recordIndex].date, // Keep original date
+                        hasSurgicalHistory: this.hasSurgicalHistory!,
+                        surgeries: activeSurgeries.map(s => ({ ...s })),
+                    };
+                    console.log("Successfully updated surgical history record:", this.editingRecordId);
+                }
+                this.editingRecordId = null; // ✅ Clear editing state
+            } else {
+                // ✅ CREATE new record
+                const newRecord: SavedSurgicalHistory = {
+                    id: Date.now().toString(),
+                    date: new Date(),
+                    hasSurgicalHistory: this.hasSurgicalHistory!,
+                    surgeries: activeSurgeries.map(s => ({ ...s })),
+                };
+                this.savedRecords.unshift(newRecord);
+                console.log("Successfully saved new surgical history record:", newRecord);
+            }
 
             this.resetForm();
+            
+            // ✅ Switch to LIST tab to show the updated/new record
+            this.activeTab = "LIST";
 
             return true;
         } catch (error) {
@@ -219,12 +264,14 @@ export class SurgicalHistoryStore {
         await this.loadMasterData();
         this.newSurgeryName = "";
         this.duplicateError = "";
+        this.editingRecordId = null; // ✅ Clear editing state
     }
 
     async clearForm() {
         await this.loadMasterData();
         this.newSurgeryName = "";
         this.duplicateError = "";
+        this.editingRecordId = null; // ✅ Clear editing state
     }
 
     loadSavedRecords() {
@@ -327,9 +374,7 @@ Return ONLY a valid JSON object with this structure:
             "planOfManagement": "<treatment plan>"
         }
     }
-}
-
-Only include surgeries that are mentioned. Use empty strings for missing optional fields.`;
+}`;
     }
 
     handleTranscriptionData(data: JsonObject): void {
