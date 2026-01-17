@@ -2,6 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/patient-const";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
+import { BloodType } from "@/domain/common/models/blood-type";
 import { getEmergencyContactRelationships, getPatientDetailsById, uploadPatientProfilePicture, upsertPatient, getAccountCreatedByOptions, getSalutationOptions, getBranchOptions, getMaritalStatusOptions } from "@/domain/patientmgmt/services/patients-service";
 import type { SessionStore } from "@/features/session/store";
 import { toast } from "@/ui/components/toast";
@@ -11,6 +12,7 @@ import { createContext, useContext } from "react";
 import { PatientFormStore } from "./form-store";
 import type { TFunction } from "i18next";
 import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
+import type { TranscribeResult } from "@/features/transcribe";
 
 //region Context and Hook
 export const PatientUpsertContext = createContext<PatientUpsertStore | null>(null);
@@ -433,6 +435,98 @@ export class PatientUpsertStore {
         }
     }
     //endregion
+
+    //#region Voice Prompt
+    getPrompt(): string {
+    return `
+    branch: string,
+    hospitalNo: string,
+    registrationDate: string,
+    registrationTime: string,
+
+    salutation: string,
+    name: string,
+    dob: string,
+    age: number,
+
+    phone: string,
+    whatsappNo: string,
+    phoneSecondary: string,
+    email: string,
+
+    occupation: string,
+    maritalStatus: string,
+    bloodGroup: string,
+    bloodRhFactor: string,
+    menstrualCycle: string,
+
+    addressLine1: string,
+    addressLine2: string,
+    city: string,
+    state: string,
+    country: string,
+    pincode: string,
+
+    husbandName: string,
+    husbandOccupation: string,
+    husbandBloodGroup: string,
+    husbandBloodRhFactor: string,
+
+    emergencyContactName: string,
+    emergencyContactRelationship: string,
+    emergencyContactPhone: string,
+
+    
+    `;
+}
+    //#endregion
+
+    //#region Handle Voice
+    handleVoiceResult(json: TranscribeResult) {
+    const data = json.data;
+
+    if (data.branch) this.formStore.branch.set(data.branch);
+    if (data.hospitalNo) this.formStore.hospitalNo.set(data.hospitalNo);
+    if (data.registrationDate) this.formStore.registrationDate.set(data.registrationDate);
+    if (data.registrationTime) this.formStore.registrationTime.set(data.registrationTime);
+
+    if (data.salutation) this.formStore.salutation.set(data.salutation);
+    if (data.name) this.formStore.name.set(data.name);
+    if (data.dob) this.formStore.dob.set(data.dob);
+    if (data.age) this.formStore.age.set(data.age);
+
+    if (data.phone) this.formStore.phone.set(data.phone);
+    if (data.whatsappNo) this.formStore.whatsappNo.set(data.whatsappNo);
+    if (data.phoneSecondary) this.formStore.phoneSecondary.set(data.phoneSecondary);
+    if (data.email) this.formStore.email.set(data.email);
+
+    if (data.occupation) this.formStore.occupation.set(data.occupation);
+    if (data.maritalStatus) this.formStore.maritalStatus.set(data.maritalStatus);
+        if (data.bloodGroup && data.bloodRhFactor) {
+            const bloodType = BloodType.fromGroupAndRh(data.bloodGroup, data.bloodRhFactor);
+            if (bloodType) this.formStore.bloodType.set(bloodType);
+        }
+    if (data.addressLine1) this.formStore.addressLine1.set(data.addressLine1);
+    if (data.addressLine2) this.formStore.addressLine2.set(data.addressLine2);
+    if (data.city) this.formStore.city.set(data.city);
+    if (data.state) this.formStore.state.set(data.state);
+    if (data.country) this.formStore.country.set(data.country);
+    if (data.pincode) this.formStore.pincode.set(data.pincode);
+
+    if (data.husbandName) this.formStore.husbandName.set(data.husbandName);
+    if (data.husbandOccupation) this.formStore.husbandOccupation.set(data.husbandOccupation);
+        if (data.husbandBloodGroup && data.husbandBloodRhFactor) {
+            const husbandBloodType = BloodType.fromGroupAndRh(data.husbandBloodGroup, data.husbandBloodRhFactor);
+            if (husbandBloodType) this.formStore.husbandBloodType.set(husbandBloodType);
+        }
+    if (data.emergencyContactRelationship) this.formStore.emergencyContactRelationship.set(data.emergencyContactRelationship);
+    if (data.emergencyContactPhone) this.formStore.emergencyContactPhone.set(data.emergencyContactPhone);
+
+
+}
+//#endregion
+
+    //#endregion
 
 }
 //endregion

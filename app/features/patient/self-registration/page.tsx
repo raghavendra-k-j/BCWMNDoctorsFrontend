@@ -7,6 +7,7 @@ import { PatientUpsertStore } from "../../admin/patientmgmt/upsert/store";
 import PatientUpsertView from "../../admin/patientmgmt/upsert/view";
 import { AuthHeader } from "@/features/auth/components/auth-page-container";
 import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
+import { RecordButton } from "@/features/transcribe";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 
 export default function PatientSelfRegistrationPage() {
@@ -37,6 +38,10 @@ export default function PatientSelfRegistrationPage() {
                 <h1 className="text-lg font-semibold text-gray-900">
                     Patient Self Registration
                 </h1>
+                <RecordButton
+                    prompt={() => store.getPrompt()}
+                    onResult={(result) => store.handleVoiceResult(result)}
+                />
             </div>
             <AdminScrollableContainer className="p-6 pb-24">
                 <PatientUpsertView store={store} />
