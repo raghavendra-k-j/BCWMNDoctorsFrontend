@@ -2,8 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { CreateApptReq } from "@/domain/appt/models/appt-upsert-models";
 import { createAppointment } from "@/domain/appt/services/apptmgmt-service";
-import { ConsultationMode } from "@/domain/common/models/consulation-mode";
-import { PatientAppointmentDetailsRoute } from "@/features/shared/routes/patient-routes";
+import { patientAppointmentDetailsRoute } from "@/features/shared/routes/patient-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -84,7 +83,7 @@ export class ConfirmCreateApptStore {
             successToast(this.t('messages.apptCreateSuccess'));
             await new Promise((resolve) => setTimeout(resolve, 500));
             this.parentStore.navigate(
-                buildRouteUrl(PatientAppointmentDetailsRoute, { pathParams: { apptId: apptDetails.apptId } }),
+                buildRouteUrl(patientAppointmentDetailsRoute, { pathParams: { appointmentId: apptDetails.apptId } }),
                 { replace: true }
             );
             runInAction(() => {

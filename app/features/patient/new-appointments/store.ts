@@ -1,9 +1,11 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { ApptConfigurations } from "@/domain/appt/models/appt-configurations";
-import { getApptConfigurations } from "@/domain/appt/services/apptmgmt-service";
+import type { ApptSchedulingPolicy } from "@/domain/appt/models/appt-configurations";
+import { getApptSchedulingPolicy } from "@/domain/appt/services/apptmgmt-service";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
 import { getFallbackFee } from "@/domain/usermgmt/services/doctor-consultation-fee-service";
@@ -12,11 +14,9 @@ import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
-import { SlotSelectStore } from "./slot-select-store";
-import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 import { ConsultationDetailsStore } from "./consulation-details/store";
 import { ConfirmCreateApptStore } from "./review/store";
-import { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import { SlotSelectStore } from "./slot-select-store";
 
 //region Context and Hooks
 export const CreateApptContext = createContext<CreateApptStore | null>(null);
@@ -98,7 +98,7 @@ export class CreateApptStore {
         });
     }
 
-    get configurations(): ApptConfigurations {
+    get configurations(): ApptSchedulingPolicy {
         return this._configurations!;
     }
 
@@ -143,7 +143,7 @@ export class CreateApptStore {
 
             // Execute all initial data fetches
             const [configurationsRes, apptTypesRes, clinicalCategoriesRes, fallbackFeeRes] = await Promise.all([
-                getApptConfigurations(),
+                getApptSchedulingPolicy(),
                 getApptTypes(),
                 getClinicalCategories(),
                 getFallbackFee(),
