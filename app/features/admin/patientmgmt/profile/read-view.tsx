@@ -53,7 +53,7 @@ function BasicInformationView() {
         <FormCardSection>
             <FormSectionHeader className="justify-between pe-3">
                 <FormSectionTitle>{t('upsert_section_basic_info', { ns: patientManagementNamespace })}</FormSectionTitle>
-                {canEditPatient(patientDetailsStore.currentActor) && (
+                {canEditPatient(patientDetailsStore.actor) && (
                     <Button variant="outline" size="sm" onClick={() => patientDetailsStore.enterEditMode()}>
                         Edit
                     </Button>

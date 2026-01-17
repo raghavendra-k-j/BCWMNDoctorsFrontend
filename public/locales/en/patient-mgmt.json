@@ -124,5 +124,21 @@
       "email": "Email",
       "dob": "Date of Birth"
     }
+  },
+  "patientActions": {
+    "opdGynae": "OPD – Gynae",
+    "anc": "ANC",
+    "delivery": "Delivery",
+    "terminate": "Terminate",
+    "pnc": "PNC",
+    "inPatient": "In-patient"
+  },
+  "patientActionsPage": {
+    "title": "Patient Actions",
+    "subtitle": "Select an action to proceed with the patient's care journey."
+  },
+  "patientInfoSidebar": {
+    "moreDetails": "More Details",
+    "ageSuffix": "Y"
   }
 }

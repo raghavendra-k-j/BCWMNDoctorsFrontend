@@ -1,13 +1,15 @@
 import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
 import { getPatientDetailsById } from "@/domain/patientmgmt/services/patients-service";
 import type { SessionStore } from "@/features/session/store";
-import type { TFunction } from 'i18next';
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from 'i18next';
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { ProfileViewMode } from "./types";
 
 export class PatientDetailsStore {
+
 
     patientId: string;
     sessionStore: SessionStore;
@@ -26,13 +28,29 @@ export class PatientDetailsStore {
         });
     }
 
-    get currentActor() {
+
+    //#region Mounting and Unmounting
+    mount() {
+        if(this.patientDetailsState.isInit) {
+            this.loadPatientDetails();
+        }
+    }
+
+    unmount() {
+        this.patientDetailsState = DataState.init();
+    }
+    //#endregion
+
+    
+    //#region Common Getters
+    get actor() {
         return this.sessionStore.adminUser;
     }
 
     get patientDetails(): PatientDetails {
         return this.patientDetailsState.value!;
     }
+    //#endregion
 
     //region Loading Patient Details
     async loadPatientDetails() {
@@ -44,6 +62,7 @@ export class PatientDetailsStore {
             this.updatePatientDetails(result);
         }
         catch (error) {
+            logger.error("Unable to load patient details", error);
             const appError = toAppError(error);
             runInAction(() => {
                 this.patientDetailsState = DataState.error(appError);
