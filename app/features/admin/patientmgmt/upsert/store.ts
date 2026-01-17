@@ -439,14 +439,14 @@ export class PatientUpsertStore {
     //#region Voice Prompt
     getPrompt(): string {
     return `
-    branch: string,
+    branch: one of ["Branch 1", "Branch 2",, "Branch 3",, "Branch 4", "Branch 5"],
     hospitalNo: string,
-    registrationDate: string,
-    registrationTime: string,
-
-    salutation: string,
+    registrationDate: date string in DD-MM-YYYY format,
+    registrationTime: string in HH:MM format,
+    accountCreatedBy: one of ["Self", "Parent", "Spouse", "Guardian", "Others"],
+    salutation: one of ["Ms", "Mrs"],
     name: string,
-    dob: string,
+    date of birth: date string in DD-MM-YYYY format,
     age: number,
 
     phone: string,
@@ -455,10 +455,10 @@ export class PatientUpsertStore {
     email: string,
 
     occupation: string,
-    maritalStatus: string,
-    bloodGroup: string,
+    maritalStatus: one of ["Single", "Married", "Divorced", "Widowed"],
+    bloodGroup: one of ["A+","A-","B+","B-", "AB+","AB-" "O+","O-"],
     bloodRhFactor: string,
-    menstrualCycle: string,
+    menstrualCycle: One of ["Regular", "Irregular", "Menopause","Amenorrhea","Hysterectomy (Surgical)"],
 
     addressLine1: string,
     addressLine2: string,
@@ -473,7 +473,7 @@ export class PatientUpsertStore {
     husbandBloodRhFactor: string,
 
     emergencyContactName: string,
-    emergencyContactRelationship: string,
+    emergencyContactRelationship: one of ["Parent", "Spouse", "Sibling", "Friend", "Relative", "Guardian", "Others"],
     emergencyContactPhone: string,
 
     
@@ -489,7 +489,7 @@ export class PatientUpsertStore {
     if (data.hospitalNo) this.formStore.hospitalNo.set(data.hospitalNo);
     if (data.registrationDate) this.formStore.registrationDate.set(data.registrationDate);
     if (data.registrationTime) this.formStore.registrationTime.set(data.registrationTime);
-
+    if (data.accountCreatedBy) this.formStore.accountCreatedBy.set(data.accountCreatedBy);
     if (data.salutation) this.formStore.salutation.set(data.salutation);
     if (data.name) this.formStore.name.set(data.name);
     if (data.dob) this.formStore.dob.set(data.dob);
