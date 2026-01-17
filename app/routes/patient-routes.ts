@@ -25,6 +25,7 @@ export const adminPatientRoutes = [
         route("gynecology-records", "./features/admin/patientmgmt/gynac/page.tsx", { id: "patient-gynecology-records" }),
         route("gynecology-records/add", "./features/admin/patientmgmt/gynac/addeditgynac/add-gynac.tsx", { id: "patient-gynecology-records-add" }),
         route("gynecology-records/edit/:visitId", "./features/admin/patientmgmt/gynac/addeditgynac/edit-gynac.tsx", { id: "patient-gynecology-records-edit" }),
+        route("gynec-overview", "./features/admin/patientmgmt/gynac/overview/page.tsx", { id: "patient-gynec-overview" }),
         
         
         // Medical History Module
