@@ -5,16 +5,20 @@ import { getPatientDetailsById } from "@/domain/patientmgmt/services/patients-se
 import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from 'i18next';
-import { computed, makeObservable, observable, runInAction } from "mobx";
+import { makeObservable, observable, runInAction } from "mobx";
+import { getPregnancyByPatientId, type PregnancyDetailsDto } from "../currentpregnancy/service";
 import { ProfileViewMode } from "./types";
 
 export class PatientDetailsStore {
 
-
     patientId: string;
     sessionStore: SessionStore;
     t: TFunction;
-    patientDetailsState: DataState<PatientDetails> = DataState.init();
+
+    initDataState: DataState<void> = DataState.init();
+    _patientDetails: PatientDetails | null = null;
+    _currentPregnancy: PregnancyDetailsDto | null = null;
+
     profileViewMode: ProfileViewMode = ProfileViewMode.VIEW;
 
     constructor({ patientId, sessionStore, t }: { patientId: string; sessionStore: SessionStore; t: TFunction }) {
@@ -22,33 +26,42 @@ export class PatientDetailsStore {
         this.sessionStore = sessionStore;
         this.t = t;
         makeObservable(this, {
-            patientDetailsState: observable.ref,
-            profileViewMode: observable,
-            patientDetails: computed,
+            initDataState: observable.ref,
+            _patientDetails: observable.ref,
+            _currentPregnancy: observable.ref,
+            profileViewMode: observable.ref,
         });
     }
 
-
     //#region Mounting and Unmounting
     mount() {
-        if(this.patientDetailsState.isInit) {
+        if (this.initDataState.isInit) {
             this.loadPatientDetails();
         }
     }
 
     unmount() {
-        this.patientDetailsState = DataState.init();
+        this.initDataState = DataState.init();
+        this._patientDetails = null;
+        this._currentPregnancy = null;
     }
     //#endregion
 
-    
     //#region Common Getters
     get actor() {
         return this.sessionStore.adminUser;
     }
 
     get patientDetails(): PatientDetails {
-        return this.patientDetailsState.value!;
+        return this._patientDetails!;
+    }
+
+    get currentPregnancy(): PregnancyDetailsDto | null {
+        return this._currentPregnancy;
+    }
+
+    get hasActivePregnancy(): boolean {
+        return this._currentPregnancy != null;
     }
     //#endregion
 
@@ -56,23 +69,44 @@ export class PatientDetailsStore {
     async loadPatientDetails() {
         try {
             runInAction(() => {
-                this.patientDetailsState = DataState.loading();
+                this.initDataState = DataState.loading();
             });
-            const result = (await getPatientDetailsById(this.patientId)).getOrThrow();
-            this.updatePatientDetails(result);
+            const [patientResult, pregnancyResult] = await Promise.all([
+                getPatientDetailsById(this.patientId),
+                getPregnancyByPatientId(this.patientId),
+            ]);
+
+            const patientDetails = patientResult.getOrThrow();
+            const currentPregnancy = pregnancyResult.isData() ? pregnancyResult.data : null;
+
+            runInAction(() => {
+                this._patientDetails = patientDetails;
+                this._currentPregnancy = currentPregnancy;
+                this.initDataState = DataState.data(undefined);
+            });
+
+            if (pregnancyResult.isError()) {
+                logger.warn("Unable to load pregnancy details", pregnancyResult.error);
+            }
         }
         catch (error) {
             logger.error("Unable to load patient details", error);
             const appError = toAppError(error);
             runInAction(() => {
-                this.patientDetailsState = DataState.error(appError);
+                this.initDataState = DataState.error(appError);
             });
         }
     }
 
     updatePatientDetails(patientDetails: PatientDetails) {
         runInAction(() => {
-            this.patientDetailsState = DataState.data(patientDetails);
+            this._patientDetails = patientDetails;
+        });
+    }
+
+    updateCurrentPregnancy(pregnancy: PregnancyDetailsDto | null) {
+        runInAction(() => {
+            this._currentPregnancy = pregnancy;
         });
     }
     //endregion

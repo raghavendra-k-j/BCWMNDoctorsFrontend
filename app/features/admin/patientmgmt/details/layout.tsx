@@ -32,7 +32,7 @@ export default function PatientDetailsLayout() {
         <PatientDetailsContext.Provider value={store}>
             <Observer>
                 {() => {
-                    if (store.patientDetailsState.isLoaded) {
+                    if (store.initDataState.isLoaded) {
                         return (
                             <AdminMain className="flex-row">
                                 <PatientDetailsSidebar />
@@ -41,8 +41,8 @@ export default function PatientDetailsLayout() {
                         );
                     }
 
-                    if (store.patientDetailsState.isError) {
-                        const appError = store.patientDetailsState.error;
+                    if (store.initDataState.isError) {
+                        const appError = store.initDataState.error;
                         return (
                             <AdminMain centered scrollable>
                                 <AdminPageError

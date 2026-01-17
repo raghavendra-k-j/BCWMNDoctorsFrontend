@@ -1,6 +1,7 @@
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 import { patientManagementNamespace } from "@/i18n/namespaces";
+import { infoToast } from "@/ui/components/toast";
 import { cn } from "@/ui/utils/cn";
 import {
     Baby,
@@ -13,12 +14,13 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { toast } from "sonner";
 
 type ActionItem = {
     labelKey: string;
     icon?: LucideIcon;
     imageUrl?: string;
-    to: string;
+    to?: string;
     colorClass: string;
 };
 
@@ -26,37 +28,31 @@ const actions: ActionItem[] = [
     {
         labelKey: "patientActions.opdGynae",
         icon: Stethoscope,
-        to: "#",
         colorClass: "text-purple-600 bg-purple-50 group-hover:bg-purple-100"
     },
     {
         labelKey: "patientActions.anc",
         icon: Baby,
-        to: "#",
         colorClass: "text-emerald-600 bg-emerald-50 group-hover:bg-emerald-100"
     },
     {
         labelKey: "patientActions.delivery",
         icon: Hospital,
-        to: "#",
         colorClass: "text-blue-600 bg-blue-50 group-hover:bg-blue-100"
     },
     {
         labelKey: "patientActions.terminate",
         icon: Ban,
-        to: "#",
         colorClass: "text-rose-600 bg-rose-50 group-hover:bg-rose-100"
     },
     {
         labelKey: "patientActions.pnc",
         icon: Users,
-        to: "#",
         colorClass: "text-pink-600 bg-pink-50 group-hover:bg-pink-100"
     },
     {
         labelKey: "patientActions.inPatient",
         icon: BedDouble,
-        to: "#",
         colorClass: "text-cyan-600 bg-cyan-50 group-hover:bg-cyan-100"
     }
 ];
@@ -82,35 +78,55 @@ export default function PatientActionsPage() {
     );
 }
 
-function ActionCard({ action, t }: { action: ActionItem, t: any }) {
+function ActionCard({ action, t }: { action: ActionItem, t: ReturnType<typeof useTranslation>['t'] }) {
     const Icon = action.icon;
     
-    return (
-        <Link to={action.to} className="block group">
-            <DetailPanelCard className={cn(
-                "h-full p-3 transition-all duration-200",
-                "hover:shadow-md hover:border-primary-300 hover:-translate-y-0.5"
-            )}>
-                <div className="flex items-center gap-3">
-                    <div className={cn(
-                        "p-2 rounded-lg transition-colors shrink-0",
-                        action.colorClass
-                    )}>
-                        {action.imageUrl ? (
-                            <img 
-                                src={action.imageUrl} 
-                                alt={t(action.labelKey)}
-                                className="w-5 h-5 object-contain" 
-                            />
-                        ) : (
-                            Icon && <Icon size={20} />
-                        )}
-                    </div>
-                    <h3 className="text-sm font-semibold text-default group-hover:text-primary transition-colors">
-                        {t(action.labelKey)}
-                    </h3>
+    const handleNotImplementedClick = () => {
+        infoToast("This feature is coming soon!");
+    };
+
+    const cardContent = (
+        <DetailPanelCard className={cn(
+            "h-full p-3 transition-all duration-200",
+            "hover:shadow-md hover:border-primary-300 hover:-translate-y-0.5"
+        )}>
+            <div className="flex items-center gap-3">
+                <div className={cn(
+                    "p-2 rounded-lg transition-colors shrink-0",
+                    action.colorClass
+                )}>
+                    {action.imageUrl ? (
+                        <img 
+                            src={action.imageUrl} 
+                            alt={t(action.labelKey)}
+                            className="w-5 h-5 object-contain" 
+                        />
+                    ) : (
+                        Icon && <Icon size={20} />
+                    )}
                 </div>
-            </DetailPanelCard>
-        </Link>
+                <h3 className="text-sm font-semibold text-default group-hover:text-primary transition-colors">
+                    {t(action.labelKey)}
+                </h3>
+            </div>
+        </DetailPanelCard>
+    );
+
+    if (action.to) {
+        return (
+            <Link to={action.to} className="block group">
+                {cardContent}
+            </Link>
+        );
+    }
+
+    return (
+        <button 
+            type="button"
+            onClick={handleNotImplementedClick} 
+            className="block group w-full text-left cursor-pointer"
+        >
+            {cardContent}
+        </button>
     );
 }

@@ -17,7 +17,7 @@ export function PatientProfileReadView() {
     const store = usePatientDetailsStore();
     const patientDetails = store.patientDetails;
     return (
-        <AdminScrollableContainer key={store.patientDetailsState.instanceId} className="p-6">
+        <AdminScrollableContainer key={store.initDataState.instanceId} className="p-6">
             <FormCard className="divide-y divide-default">
                 <BasicInformationView />
                 <AddressInformationView />

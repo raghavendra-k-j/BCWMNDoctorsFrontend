@@ -1,11 +1,16 @@
 /**
  * Obstetric Summary Component
- * Displays Gravida, Para, Live Births, Abortions (GPLA) - Inline pills
+ * Displays Gravida, Para, Live Births, Abortions (GPLA) as inline pills.
  */
 
 import { cn } from "@/ui/utils/cn";
 
 
+// #region ObstetricSummary
+
+/**
+ * Props for the ObstetricSummary component.
+ */
 export interface ObstetricSummaryProps {
     gravida: number;
     para: number;
@@ -14,6 +19,10 @@ export interface ObstetricSummaryProps {
     className?: string;
 }
 
+/**
+ * Displays obstetric history in GPLA format using color-coded pills.
+ * G = Gravida (primary), P = Para (success), L = Live Births (info), A = Abortions (danger).
+ */
 export function ObstetricSummary({
     gravida,
     para,
@@ -34,17 +43,24 @@ export function ObstetricSummary({
     );
 }
 
+// #endregion
 
-// ============================================
-// GPLA PILL - Inline compact pill
-// ============================================
 
+// #region GPLAPill
+
+/**
+ * Props for the GPLAPill component.
+ */
 interface GPLAPillProps {
     label: string;
     value: number;
     color: "primary" | "success" | "info" | "danger";
 }
 
+/**
+ * A compact pill displaying a GPLA label and its numeric value.
+ * Color indicates the semantic meaning of the metric.
+ */
 function GPLAPill({ label, value, color }: GPLAPillProps) {
     const colorClass = `ps-gpla__pill--${color}`;
     
@@ -54,3 +70,5 @@ function GPLAPill({ label, value, color }: GPLAPillProps) {
         </span>
     );
 }
+
+// #endregion

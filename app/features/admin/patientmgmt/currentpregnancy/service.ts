@@ -30,7 +30,7 @@ export type PregnancyDetailsDto = {
  * GET - Fetch pregnancy details by patient ID
  */
 export async function getPregnancyByPatientId(
-    patientId: number
+    patientId: number | string
 ): Promise<ResEither<AppError, PregnancyDetailsDto | null>> {
     try {
         logger.info("📡 Fetching pregnancy for patient:", patientId);

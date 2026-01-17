@@ -9,7 +9,7 @@ export const PatientDetailsSchema = z.object({
     // Ids
     patientId: z.string(),
     facilityId: z.string(),
-    branchId: z.string(),
+    branchId: z.string().nullable(),
 
     // Basic Info
     hospitalNo: z.string().nullable(),
@@ -63,10 +63,10 @@ export const PatientDetailsSchema = z.object({
     inactivatedReason: z.string().nullable(),
 
     // Audit Info
-    createdAt: z.string().transform(val => new Date(val)),
-    creator: z.any().transform(val => StaffActor.fromJson(val)),
-    updatedAt: z.string().transform(val => new Date(val)),
-    updater: z.any().transform(val => StaffActor.fromJson(val)),
+    createdAt: z.string().nullable().transform(val => val ? new Date(val) : null),
+    creator: z.any().nullable().transform(val => val ? StaffActor.fromJson(val) : null),
+    updatedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
+    updater: z.any().nullable().transform(val => val ? StaffActor.fromJson(val) : null),
 });
 
 export type PatientDetails = z.infer<typeof PatientDetailsSchema>;

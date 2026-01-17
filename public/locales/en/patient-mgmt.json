@@ -140,5 +140,21 @@
   "patientInfoSidebar": {
     "moreDetails": "More Details",
     "ageSuffix": "Y"
+  },
+  "patientDetailsMenu": {
+    "sectionTitle": "Menu",
+    "profile": "Profile",
+    "overview": "Overview",
+    "actions": "Actions",
+    "addPregnancy": "Add Pregnancy",
+    "currentPregnancy": "Current Pregnancy",
+    "gynaecologicalVisits": "Gynaecological Visits",
+    "gynaecOverview": "Overview",
+    "gynaecHistory": "History",
+    "ancPncVisits": "ANC/PNC Visits",
+    "previousObstetricHistory": "Previous Obstetric History",
+    "medicalHistory": "Medical History",
+    "ancVisits": "ANC Visits",
+    "investigations": "Investigations"
   }
 }

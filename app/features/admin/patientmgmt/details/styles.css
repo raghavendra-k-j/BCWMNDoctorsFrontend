@@ -3,23 +3,17 @@
  * Design tokens scoped to .patient-sidebar (--ps-*) - Compact design like admin sidebar
  */
 
-/* ==========================================
-   PATIENT SIDEBAR CONTAINER & VARIABLES
-   ========================================== */
+/* ========================================== */
+/* SIDEBAR */
+/* ========================================== */
+
+/* ===== Container & Variables ===== */
 .patient-sidebar {
   /* Dimensions */
   --ps-width: 240px;
   --ps-padding: 8px;
   --ps-bg: #ffffff;
   --ps-border: var(--color-gray-200);
-
-  /* Patient Profile */
-  --ps-avatar-size: 60px;
-  --ps-name-size: 15px;
-  --ps-name-weight: 700;
-  --ps-hospital-no-size: 11px;
-  --ps-info-size: 12px;
-  --ps-info-gap: 10px;
 
   /* Collapsible Section */
   --ps-collapse-height: 32px;
@@ -102,43 +96,10 @@
   --ps-gpla-font-weight: 600;
   --ps-gpla-separator-color: var(--color-gray-300);
 
-  /* Profile Header */
-  --ps-profile-hospital-no-margin-top: 4px;
-  --ps-profile-hospital-no-padding-x: 6px;
-  --ps-profile-hospital-no-padding-y: 2px;
-  --ps-profile-hospital-no-weight: 600;
-  --ps-profile-age-margin-top: 6px;
-  --ps-profile-age-padding-x: 8px;
-  --ps-profile-age-padding-y: 4px;
-  --ps-profile-age-gap: 6px;
-  --ps-profile-age-weight: 600;
-  --ps-profile-avatar-text-size: 16px;
-
   /* Section Title */
   --ps-section-title-margin-bottom: 8px;
 
-  /* Menu */
-  --ps-menu-padding: 0;
-  --ps-menu-gap: 4px;
-  --ps-menu-section-font-size: 9px;
-  --ps-menu-section-font-weight: 600;
-  --ps-menu-section-letter-spacing: 0.05em;
-  --ps-menu-section-margin-bottom: 8px;
-  --ps-menu-item-height: 32px;
-  --ps-menu-item-padding-x: 10px;
-  --ps-menu-item-gap: 8px;
-  --ps-menu-item-radius: 0;
-  --ps-menu-item-font-size: 13px;
-  --ps-menu-item-font-weight: 500;
-  --ps-menu-icon-container: 20px;
-  --ps-menu-icon-size: 15px;
-  --ps-menu-chevron-size: 12px;
-  --ps-menu-text: var(--color-gray-600);
-  --ps-menu-text-hover: var(--color-gray-900);
-  --ps-menu-bg-hover: var(--color-gray-100);
-  --ps-menu-active-text: #ffffff;
-  
-  /* Menu Icon Colors */
+  /* Menu Icon Colors - Used in JS */
   --ps-menu-icon-profile: #6366f1;
   --ps-menu-icon-pregnancy: #f43f5e;
   --ps-menu-icon-obstetric: #ec4899;
@@ -164,37 +125,44 @@
   overflow: hidden;
 }
 
+/* ===== Scroll Container ===== */
 .patient-sidebar__scroll {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
 }
 
+/* ===== Section ===== */
 .patient-sidebar__section {
   padding: var(--ps-padding);
 }
 
-/* ==========================================
-   SECTION DIVIDER
-   ========================================== */
+
+/* ========================================== */
+/* DIVIDER */
+/* ========================================== */
 .ps-divider {
   height: var(--ps-divider-height);
   background-color: var(--ps-divider-color);
   margin: var(--ps-divider-margin-y) 0;
 }
 
-/* ==========================================
-   CONTACT INFO (More Details Content)
-   ========================================== */
+
+/* ========================================== */
+/* CONTACT INFO */
+/* ========================================== */
 .ps-contact-info {
   display: flex;
   flex-direction: column;
   gap: var(--ps-contact-content-gap);
 }
 
-/* ==========================================
-   COLLAPSIBLE SECTION
-   ========================================== */
+
+/* ========================================== */
+/* COLLAPSIBLE SECTION */
+/* ========================================== */
+
+/* ===== Base ===== */
 .ps-collapsible {
   border-bottom: 1px solid var(--ps-divider-color);
 }
@@ -244,7 +212,7 @@
   padding-top: 6px;
 }
 
-/* Collapsible Variants */
+/* ===== Variants ===== */
 .ps-collapsible--neutral {
   background-color: var(--ps-collapse-neutral-bg);
   border-color: var(--ps-collapse-neutral-border);
@@ -272,7 +240,7 @@
   color: var(--ps-collapse-danger-text);
 }
 
-/* Collapsible Actions & Badge */
+/* ===== Actions & Badge ===== */
 .ps-collapsible__actions {
   display: flex;
   align-items: center;
@@ -298,9 +266,10 @@
   background-color: var(--color-neutral-400);
 }
 
-/* ==========================================
-   SECTION TITLE
-   ========================================== */
+
+/* ========================================== */
+/* SECTION TITLE */
+/* ========================================== */
 .ps-section-title {
   text-transform: uppercase;
   letter-spacing: var(--ps-collapse-letter-spacing);
@@ -310,65 +279,13 @@
   font-weight: var(--ps-collapse-font-weight);
 }
 
-/* ==========================================
-   PROFILE HEADER
-   ========================================== */
-.ps-profile {
-  display: flex;
-  gap: var(--ps-info-gap);
-}
 
-.ps-profile__details {
-  flex: 1;
-  min-width: 0;
-}
 
-.ps-profile__name {
-  color: var(--color-gray-900);
-  text-transform: uppercase;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--ps-name-size);
-  font-weight: var(--ps-name-weight);
-}
+/* ========================================== */
+/* GPLA (OBSTETRIC SUMMARY) */
+/* ========================================== */
 
-.ps-profile__hospital-no {
-  display: inline-block;
-  padding: var(--ps-profile-hospital-no-padding-y) var(--ps-profile-hospital-no-padding-x);
-  background-color: var(--color-primary-50);
-  color: var(--color-primary-700);
-  letter-spacing: 0.025em;
-  font-family: ui-monospace, monospace;
-  font-size: var(--ps-hospital-no-size);
-  font-weight: var(--ps-profile-hospital-no-weight);
-}
-
-/* Inline Meta Row */
-.ps-profile__meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: var(--ps-profile-hospital-no-margin-top);
-}
-
-.ps-profile__meta-item {
-  font-size: var(--ps-info-size);
-  font-weight: 600;
-  color: var(--color-gray-600);
-  text-transform: uppercase;
-}
-
-.ps-profile__blood-group {
-  font-size: var(--ps-info-size);
-  font-weight: 700;
-  color: var(--color-error-600);
-}
-
-/* ==========================================
-   GPLA (Obstetric Summary) - Inline Pills
-   ========================================== */
+/* ===== Container ===== */
 .ps-gpla {
   display: flex;
   align-items: center;
@@ -376,6 +293,7 @@
   flex-wrap: wrap;
 }
 
+/* ===== Pill Base ===== */
 .ps-gpla__pill {
   display: inline-flex;
   align-items: center;
@@ -387,6 +305,7 @@
   border-style: solid;
 }
 
+/* ===== Pill Variants ===== */
 .ps-gpla__pill--primary {
   background-color: var(--color-primary-50);
   border-color: var(--color-primary-200);
@@ -411,20 +330,25 @@
   color: var(--color-error-700);
 }
 
+/* ===== Separator ===== */
 .ps-gpla__separator {
   color: var(--ps-gpla-separator-color);
   font-size: var(--ps-gpla-font-size);
 }
 
-/* ==========================================
-   TAGS (Drug Allergies, Risks)
-   ========================================== */
+
+/* ========================================== */
+/* TAGS (DRUG ALLERGIES, RISKS) */
+/* ========================================== */
+
+/* ===== Container ===== */
 .ps-tags-container {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ps-tags-container-gap);
 }
 
+/* ===== Tag Base ===== */
 .ps-tag {
   display: inline-flex;
   align-items: center;
@@ -441,6 +365,7 @@
   height: var(--ps-tag-icon-size);
 }
 
+/* ===== Tag Variants ===== */
 .ps-tag--warning {
   background-color: var(--ps-tag-warning-bg);
   color: var(--ps-tag-warning-text);
@@ -451,80 +376,4 @@
   background-color: var(--ps-tag-danger-bg);
   color: var(--ps-tag-danger-text);
   border-color: var(--ps-tag-danger-border);
-}
-/* ==========================================
-   PATIENT MENU
-   ========================================== */
-.ps-menu {
-  padding: var(--ps-menu-padding);
-  background-color: var(--color-surface);
-}
-
-.ps-menu__title {
-  font-size: var(--ps-menu-section-font-size);
-  font-weight: var(--ps-menu-section-font-weight);
-  text-transform: uppercase;
-  letter-spacing: var(--ps-menu-section-letter-spacing);
-  color: var(--color-gray-400);
-  margin-bottom: var(--ps-menu-section-margin-bottom);
-  padding: 0 var(--ps-menu-item-padding-x);
-}
-
-.ps-menu__nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ps-menu-gap);
-}
-
-.ps-menu-item {
-  display: flex;
-  align-items: center;
-  gap: var(--ps-menu-item-gap);
-  height: var(--ps-menu-item-height);
-  padding: 0 var(--ps-menu-item-padding-x);
-  border-radius: var(--ps-menu-item-radius);
-  font-size: var(--ps-menu-item-font-size);
-  font-weight: var(--ps-menu-item-font-weight);
-  color: var(--ps-menu-text);
-  text-decoration: none;
-  transition: all var(--ps-transition);
-  border: 1px solid transparent;
-}
-
-.ps-menu-item:not(.ps-menu-item--active):hover {
-  background-color: var(--ps-menu-bg-hover);
-  color: var(--ps-menu-text-hover);
-}
-
-.ps-menu-item--active {
-  background-color: var(--color-primary-600);
-  color: var(--ps-menu-active-text);
-}
-
-.ps-menu-item--active:hover {
-  background-color: var(--color-primary-700);
-}
-
-.ps-menu-item__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--ps-menu-icon-container);
-  height: var(--ps-menu-icon-container);
-  transition: all var(--ps-transition);
-}
-
-.ps-menu-item__icon svg {
-  width: var(--ps-menu-icon-size);
-  height: var(--ps-menu-icon-size);
-}
-
-.ps-menu-item__label {
-  flex: 1;
-}
-
-.ps-menu-item__chevron {
-  width: var(--ps-menu-chevron-size);
-  height: var(--ps-menu-chevron-size);
-  opacity: 0.5;
 }
