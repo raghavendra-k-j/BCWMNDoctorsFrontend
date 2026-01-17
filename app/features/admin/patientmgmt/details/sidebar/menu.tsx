@@ -1,6 +1,7 @@
 import {
     adminPatientDetailsActionsRoute,
     adminPatientDetailsAncVisitsRoute,
+    adminPatientDetailsConsultationFormRoute,
     adminPatientDetailsCurrentPregnancyRoute,
     adminPatientDetailsGynecOverviewRoute,
     adminPatientDetailsGynecologyRecordsRoute,
@@ -14,6 +15,7 @@ import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
 import {
     Baby,
+    CalendarDays,
     ChevronDown,
     ChevronRight,
     ClipboardList,
@@ -83,6 +85,13 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
             icon: MousePointerClick,
             route: adminPatientDetailsActionsRoute,
             colorVariant: "medical"
+        },
+        {
+            type: "item",
+            label: t("patientDetailsMenu.visits"),
+            icon: CalendarDays,
+            route: adminPatientDetailsConsultationFormRoute,
+            colorVariant: "visits"
         }
     ];
 
