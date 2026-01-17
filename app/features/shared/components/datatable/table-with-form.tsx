@@ -1,0 +1,80 @@
+import { Observer } from "mobx-react-lite";
+import {
+    Table,
+    TableHeader,
+    TableBody,
+    TableHead,
+    TableRow,
+    TableCell,
+} from "@/ui/components/table/table";
+import { cn } from "@/ui/utils/cn";
+
+export interface TableWithFormColumn<T = any> {
+    id: string;
+    header: string;
+    headerRenderFn?: () => React.ReactNode;
+    width?: string;
+    cellRender: (row: T, index: number) => React.ReactNode;
+}
+
+export interface TableWithFormProps<T> {
+    columns: TableWithFormColumn<T>[];
+    data: T[];
+    className?: string;
+    compact?: boolean;
+    maxHeight?: string;
+}
+
+export function TableWithForm<T = any>({ columns, data, className, compact, maxHeight }: TableWithFormProps<T>) {
+    const paddingClass = compact ? "px-2 py-1" : "px-3 py-2";
+    return (
+        <Observer>
+            {() => (
+                <div className={cn("flex flex-col", className)}>
+                    {/* Header Table - Not part of scroll area */}
+                    <div className="flex-none">
+                        <Table className={cn("border-separate border-spacing-0 table-fixed", maxHeight ? "border-r-2 border-default" : "")}>
+                            <TableHeader className="bg-background">
+                                <TableRow>
+                                    {columns.map((col) => (
+                                        <TableHead
+                                            key={col.id}
+                                            className={`${paddingClass} text-left text-xs font-semibold text-on-surface bg-inherit border-b border-strong`}
+                                            style={col.width ? { width: col.width } : undefined}
+                                        >
+                                            {col.headerRenderFn ? col.headerRenderFn() : col.header}
+                                        </TableHead>
+                                    ))}
+                                </TableRow>
+                            </TableHeader>
+                        </Table>
+                    </div>
+
+                    {/* Scrollable Body Table */}
+                    <div
+                        className={cn("flex-1 min-h-0", maxHeight ? "overflow-y-auto" : "")}
+                        style={maxHeight ? { maxHeight } : undefined}
+                    >
+                        <Table className={cn("border-separate border-spacing-0 table-fixed", maxHeight ? "border-r-2 border-default" : "")}>
+                            <TableBody>
+                                {data.map((row, index) => (
+                                    <TableRow key={index}>
+                                        {columns.map((col) => (
+                                            <TableCell
+                                                key={col.id}
+                                                className={cn(paddingClass, "border-b border-default")}
+                                                style={col.width ? { width: col.width } : undefined}
+                                            >
+                                                {col.cellRender(row, index)}
+                                            </TableCell>
+                                        ))}
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </div>
+            )}
+        </Observer>
+    );
+}
