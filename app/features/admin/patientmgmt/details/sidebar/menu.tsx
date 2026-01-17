@@ -100,20 +100,22 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
         });
     }
 
-    // Add group menus
-    baseMenuItems.push(
-        {
-            type: "group",
-            label: t("patientDetailsMenu.gynaecologicalVisits"),
-            icon: ClipboardList,
-            colorVariant: "gynac",
-            defaultOpen: true,
-            children: [
-                { label: t("patientDetailsMenu.gynaecOverview"), route: adminPatientDetailsGynecOverviewRoute },
-                { label: t("patientDetailsMenu.gynaecHistory"), route: adminPatientDetailsGynecologyRecordsRoute }
-            ]
-        },
-        {
+    // Add Gynaecological Visits group
+    baseMenuItems.push({
+        type: "group",
+        label: t("patientDetailsMenu.gynaecologicalVisits"),
+        icon: ClipboardList,
+        colorVariant: "gynac",
+        defaultOpen: true,
+        children: [
+            { label: t("patientDetailsMenu.gynaecOverview"), route: adminPatientDetailsGynecOverviewRoute },
+            { label: t("patientDetailsMenu.gynaecHistory"), route: adminPatientDetailsGynecologyRecordsRoute }
+        ]
+    });
+
+    // Add ANC/PNC Visits group only when patient has an active pregnancy
+    if (hasActivePregnancy) {
+        baseMenuItems.push({
             type: "group",
             label: t("patientDetailsMenu.ancPncVisits"),
             icon: Baby,
@@ -126,8 +128,8 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
                 { label: t("patientDetailsMenu.ancVisits"), route: adminPatientDetailsAncVisitsRoute },
                 { label: t("patientDetailsMenu.investigations"), route: adminPatientDetailsInvestigationsRoute }
             ]
-        }
-    );
+        });
+    }
 
     // Add Visits at the end
     baseMenuItems.push({
