@@ -110,13 +110,17 @@
             "title": "Technical Issue",
             "description": "We're experiencing a technical issue on our end. Please try again later or contact support if the problem persists."
         },
-        "unknown": {
-            "title": "Something went wrong",
-            "description": "An unexpected error occurred. Please refresh the page or return to the dashboard."
-        },
         "facilityNotFound": {
           "title": "Facility Not Configured",
           "description": "The facility configuration is missing or incomplete. Please reach out to your system administrator for assistance."
+        },
+        "unexpected": {
+            "title": "Something Went Wrong",
+            "description": "We're sorry, but an unexpected error occurred. Please try again or contact support if the problem persists."
+        },
+        "connectionError": {
+            "title": "Unable to Connect",
+            "description": "Please check your internet connection and try again. If the issue persists, our server may be temporarily down."
         }
     }
 }
