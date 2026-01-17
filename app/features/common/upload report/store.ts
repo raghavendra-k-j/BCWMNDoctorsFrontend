@@ -60,6 +60,7 @@ export class UploadFileStore {
     modalFacilityName: string = "";
     modalDescription: string = "";
     modalTestSource: "internal" | "external" | "" = "";
+    isExistingFileRemoved: boolean = false;
     showCancelWarning: boolean = false;
     isSaving: boolean = false;
     isEditMode: boolean = false;
@@ -84,6 +85,7 @@ export class UploadFileStore {
             modalFacilityName: observable,
             modalDescription: observable,
             modalTestSource: observable,
+            isExistingFileRemoved: observable,
             showCancelWarning: observable,
             isSaving: observable,
             isEditMode: observable,
@@ -107,6 +109,7 @@ export class UploadFileStore {
             setModalFacilityName: action,
             setModalDescription: action,
             setModalTestSource: action,
+            setExistingFileRemoved: action,
             setShowCancelWarning: action,
             resetModal: action,
             markTouched: action,
@@ -144,7 +147,12 @@ export class UploadFileStore {
             const error = validateReportFile(file);
             this.setErrors({ ...this.errors, file: error || undefined });
         } else {
-            this.setErrors({ ...this.errors, file: undefined });
+            // Validate if required (if no existing file or existing is removed)
+            if (!this.isEditMode || this.isExistingFileRemoved) {
+                this.setErrors({ ...this.errors, file: "File is required" });
+            } else {
+                this.setErrors({ ...this.errors, file: undefined });
+            }
         }
     }
 
@@ -173,6 +181,13 @@ export class UploadFileStore {
         this.setErrors({ ...this.errors, testSource: error || undefined });
     }
 
+    setExistingFileRemoved(removed: boolean) {
+        this.isExistingFileRemoved = removed;
+        if (removed && !this.modalFile) {
+            this.setErrors({ ...this.errors, file: "File is required" });
+        }
+    }
+
     setShowCancelWarning(show: boolean) {
         this.showCancelWarning = show;
     }
@@ -193,6 +208,7 @@ export class UploadFileStore {
         this.modalDescription = "";
         this.modalTestSource = "";
         this.isEditMode = false;
+        this.isExistingFileRemoved = false;
         this.errors = {};
         this.touchedFields = new Set();
         this.clearEditingReport();
@@ -210,6 +226,7 @@ export class UploadFileStore {
         this.editingReport = report;
         if (report) {
             this.isEditMode = true;
+            this.isExistingFileRemoved = false;
             this.modalReportType = report.reportType;
             this.modalFile = null;
             this.modalDateOfTest = report.dateOfTest ? formatDateForInput(report.dateOfTest) : "";

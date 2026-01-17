@@ -21,7 +21,7 @@ import {
     ActionDialogTitle,
 } from "@/ui/components/dialog/action-dialog";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
-import { Check, Upload, AlertCircle } from "lucide-react";
+import { Check, Upload, AlertCircle, FileText, X } from "lucide-react";
 import { REPORT_TYPE_OPTIONS } from "@/domain/patients/reports_upload/constants/reportconstants";
 import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
 
@@ -193,32 +193,73 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                             className="absolute inset-0 opacity-0 cursor-pointer"
                                             onChange={(e) => store.setModalFile(e.target.files?.[0] || null)}
                                         />
-                                        {store.modalFile ? (
-                                            <div className="flex items-center justify-center gap-3">
-                                                <Check className="text-green-600" />
-                                                <span className="text-sm font-medium">
-                                                    {store.modalFile.name}
-                                                </span>
-                                            </div>
-                                        ) : store.isEditMode && store.editingReport?.fileName ? (
-                                            <div className="text-sm">
-                                                <p className="text-gray-600">Current file:</p>
-                                                <p className="font-medium">
-                                                    {store.editingReport.fileName}
-                                                </p>
-                                            </div>
-                                        ) : (
-                                            <div className="space-y-2">
-                                                <Upload className="h-10 w-10 mx-auto text-gray-400" />
-                                                <p className="text-sm text-gray-600">
-                                                    Click to select a file
-                                                </p>
-                                                <p className="text-xs text-gray-500">
-                                                    PDF, JPG, PNG (max 100 MB)
-                                                </p>
-                                            </div>
-                                        )}
+                                        <div className="space-y-2">
+                                            <Upload className="h-10 w-10 mx-auto text-gray-400" />
+                                            <p className="text-sm text-gray-600">
+                                                Click to select a file or drag and drop
+                                            </p>
+                                            <p className="text-xs text-gray-500">
+                                                PDF, JPG, PNG (max 100 MB)
+                                            </p>
+                                        </div>
                                     </div>
+
+                                    {(() => {
+                                        const hasActiveFile = store.modalFile || (store.isEditMode && store.editingReport?.fileName && !store.isExistingFileRemoved);
+
+                                        if (!hasActiveFile) return null;
+
+                                        return (
+                                            <div className="mt-4 space-y-2">
+                                                <div className="flex items-center justify-between p-3 border rounded-xl bg-white shadow-sm">
+                                                    <div className="flex items-center gap-3 overflow-hidden">
+                                                        <div className="h-10 w-10 bg-gray-50 rounded-lg border flex items-center justify-center shrink-0">
+                                                            <FileText className="h-5 w-5 text-primary" />
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <button
+                                                                type="button"
+                                                                onClick={(e) => {
+                                                                    e.preventDefault();
+                                                                    if (store.modalFile) {
+                                                                        const url = URL.createObjectURL(store.modalFile);
+                                                                        window.open(url, "_blank");
+                                                                    } else if (store.editingReport?.reportUrl) {
+                                                                        window.open(store.editingReport.reportUrl, "_blank");
+                                                                    }
+                                                                }}
+                                                                className="text-sm font-medium text-gray-900 truncate hover:text-primary hover:underline block text-left"
+                                                            >
+                                                                {store.modalFile?.name || store.editingReport?.fileName}
+                                                            </button>
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="text-xs text-gray-500">
+                                                                    {store.modalFile
+                                                                        ? `${(store.modalFile.size / 1024 / 1024).toFixed(2)} MB • Ready`
+                                                                        : "Existing Report"}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="h-8 w-8 p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full"
+                                                        onClick={() => {
+                                                            if (store.modalFile) {
+                                                                store.setModalFile(null);
+                                                            } else {
+                                                                store.setExistingFileRemoved(true);
+                                                            }
+                                                        }}
+                                                    >
+                                                        <X className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
                                     {showError("file") && (
                                         <div className="flex items-center gap-1 text-red-600 text-sm">
                                             <AlertCircle className="h-4 w-4" />
