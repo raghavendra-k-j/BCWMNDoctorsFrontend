@@ -1,6 +1,5 @@
 export const startupEndpoint = (facilityId: number) => `dev/api/config/facility-config?facilityId=${facilityId}`;
-
-
+export const pgUiConfigEndpoint = (facilityId: string) => `dev/api/config/pg-ui-config?facilityId=${facilityId}`; 
 
 export const staffLoginEndpoint = 'dev/api/auth/staff/login';
 export const staffLogoutEndpoint = 'dev/api/auth/staff/logout';

@@ -17,7 +17,7 @@ export function PatientProfileReadView() {
     const store = usePatientDetailsStore();
     const patientDetails = store.patientDetails;
     return (
-        <AdminScrollableContainer key={store.patientDetailsState.instanceId} className="p-6">
+        <AdminScrollableContainer key={store.initDataState.instanceId} className="p-6">
             <FormCard className="divide-y divide-default">
                 <BasicInformationView />
                 <AddressInformationView />
@@ -53,7 +53,7 @@ function BasicInformationView() {
         <FormCardSection>
             <FormSectionHeader className="justify-between pe-3">
                 <FormSectionTitle>{t('upsert_section_basic_info', { ns: patientManagementNamespace })}</FormSectionTitle>
-                {canEditPatient(patientDetailsStore.currentActor) && (
+                {canEditPatient(patientDetailsStore.actor) && (
                     <Button variant="outline" size="sm" onClick={() => patientDetailsStore.enterEditMode()}>
                         Edit
                     </Button>
@@ -76,6 +76,7 @@ function BasicInformationView() {
                         </div>
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
                             <FormDataItem label={t('field_hospital_number_label', { ns: patientManagementNamespace })} value={patientDetails.hospitalNo} className="lg:col-span-6 xl:col-span-4" />
+                            <FormDataItem label={t('field_patient_id_label', { ns: patientManagementNamespace })} value={patientDetails.patientId} className="lg:col-span-6 xl:col-span-4" />
                             <FormDataItem label={t('field_patient_name_label', { ns: patientManagementNamespace })} value={patientDetails.name} className="lg:col-span-6 xl:col-span-4" />
                             <FormDataItem
                                 label={t('field_dob_label', { ns: patientManagementNamespace })}
@@ -152,9 +153,9 @@ function MedicalInformationView() {
                 <FormDataItem label={t('field_blood_group_label', { ns: patientManagementNamespace })} value={patientDetails.bloodGroup?.label} className="lg:col-span-4" />
                 <FormDataItem label={t('field_menstrual_cycle_label', { ns: patientManagementNamespace })} value={patientDetails.menstrualCycle?.label} className="lg:col-span-4" />
                 <FormDataItem label={t('field_risk_factors_label', { ns: patientManagementNamespace })} value={patientDetails.riskFactors} className="lg:col-span-4 xl:col-start-1" />
-                <FormDataItem label={t('field_plan_of_management_label', { ns: patientManagementNamespace })} value={patientDetails.planOfManagement} className="lg:col-span-4" />
+                {/* <FormDataItem label={t('field_plan_of_management_label', { ns: patientManagementNamespace })} value={patientDetails.planOfManagement} className="lg:col-span-4" /> */}
                 <FormDataItem label={t('field_basic_comments_label', { ns: patientManagementNamespace })} value={patientDetails.basicComments} className="lg:col-span-4" />
-                <FormDataItem label={t('field_consultant_incharge_label', { ns: patientManagementNamespace })} value={patientDetails.consultantIncharge} className="lg:col-span-12" />
+                {/* <FormDataItem label={t('field_consultant_incharge_label', { ns: patientManagementNamespace })} value={patientDetails.consultantIncharge} className="lg:col-span-12" /> */}
             </FormSectionContent>
         </FormCardSection>
     );

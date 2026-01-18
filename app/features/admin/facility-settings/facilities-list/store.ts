@@ -5,7 +5,7 @@ import type { NavigateFunction } from "react-router";
 import { DataState } from "@/ui/utils/data-state";
 import { getFacilitiesDummy, deleteFacility } from "@/domain/facilitymgmt/services/facility-service";
 import type { FacilityListItem } from "@/domain/facilitymgmt/models/facility-list-item";
-import { adminFacilitySettings, facilityView } from "@/features/shared/routes/admin-routes";
+import { adminFacilitySettings, createBranch, facilityView } from "@/features/shared/routes/admin-routes";
 import { logger } from "@/core/utils/logger";
 import { AppError } from "@/core/error/app-error";
 import { toast } from "@/ui/components/toast";
@@ -116,6 +116,9 @@ export class FacilityListPageStore {
 
   navigateToDetails(facilityId: string) {
     this.navigate(facilityView(facilityId));
+  }
+  navigateToCreateBranch(facilityId: string) {
+   this.navigate(createBranch (facilityId)); 
   }
 
   onClickDelete(facilityId: string) {

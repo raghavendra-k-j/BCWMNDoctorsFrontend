@@ -1,3 +1,21 @@
+export const MEETING_KEYS = {
+    ACTIVE_MEETING_ID: "meeting.activeMeetingId",
+};
+
+
+export const MEETING_CONST = {
+    /** Interval for running call room sync checks (in milliseconds) */
+    CALL_ROOM_SYNC_INTERVAL: 5000, // 5 seconds
+    
+    /** Time alone before showing warning modal (in milliseconds) */
+    ALONE_WARNING_TIME: 0.2 * 60 * 1000, // 5 minutes
+    
+    /** Time alone before auto-leaving the meeting (in milliseconds) */
+    ALONE_AUTO_LEAVE_TIME: 0.5 * 60 * 1000, // 15 minutes
+};
+
+
+
 export const CAMERA_STATE_PREFERENCE_KEY = "meeting_camera_state_preference";
 export const MICROPHONE_STATE_PREFERENCE_KEY = "meeting_microphone_state_preference";
 export const DEVICE_SETUP_COMPLETED_KEY = "meeting_device_setup_completed";

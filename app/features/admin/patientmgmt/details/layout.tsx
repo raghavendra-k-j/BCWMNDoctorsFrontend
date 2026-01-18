@@ -1,10 +1,10 @@
 import { useSessionStore } from "@/features/session/context";
-import { AdminFixedMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from 'react-i18next';
 import { Outlet } from "react-router";
 import { PatientDetailsContext } from "./context";
@@ -16,49 +16,48 @@ export default function PatientDetailsLayout() {
     const patientId = usePatientIdFromPath();
     const sessionStore = useSessionStore();
     const { t } = useTranslation([patientManagementNamespace]);
-    const storeRef = useRef<PatientDetailsStore | null>(null);
-    if (!storeRef.current) {
-        storeRef.current = new PatientDetailsStore({
-            patientId: patientId,
-            sessionStore: sessionStore,
-            t: t,
-        });
-    }
-    const store = storeRef.current;
+
+    const store = useMemo(() => new PatientDetailsStore({
+        patientId: patientId,
+        sessionStore: sessionStore,
+        t: t,
+    }), [patientId, sessionStore]);
 
     useEffect(() => {
-        if (store.patientDetailsState.isInit) {
-            store.loadPatientDetails();
-        }
-    }, []);
+        store.mount();
+        return () => store.unmount();
+    }, [store]);
 
     return (
         <PatientDetailsContext.Provider value={store}>
             <Observer>
                 {() => {
-                    const MainComponent = store.patientDetailsState.isLoaded ? AdminFixedMain : AdminScrollableMain;
-                    let content: ReactNode;
-                    if (store.patientDetailsState.isLoaded) {
-                        content = (
-                            <div className="flex h-full w-full overflow-hidden">
+                    if (store.initDataState.isLoaded) {
+                        return (
+                            <AdminMain className="flex-row">
                                 <PatientDetailsSidebar />
-                                <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-white">
-                                    <div className="flex-1 overflow-y-auto">
-                                        <Outlet />
-                                    </div>
-                                </div>
-                            </div>
+                                <Outlet />
+                            </AdminMain>
                         );
-                    } else if (store.patientDetailsState.isError) {
-                        const appError = store.patientDetailsState.error;
-                        content = <AdminPageError
-                            appError={appError}
-                            onRetry={() => store.loadPatientDetails()}
-                        />;
-                    } else {
-                        content = <AdminPageLoader />;
                     }
-                    return <MainComponent>{content}</MainComponent>;
+
+                    if (store.initDataState.isError) {
+                        const appError = store.initDataState.error;
+                        return (
+                            <AdminMain centered scrollable>
+                                <AdminPageError
+                                    appError={appError}
+                                    onRetry={() => store.loadPatientDetails()}
+                                />
+                            </AdminMain>
+                        );
+                    }
+
+                    return (
+                        <AdminMain centered scrollable>
+                            <AdminPageLoader />
+                        </AdminMain>
+                    );
                 }}
             </Observer>
         </PatientDetailsContext.Provider>

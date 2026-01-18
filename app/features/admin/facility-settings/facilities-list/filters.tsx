@@ -58,7 +58,7 @@ export function UnifiedFacilityFilterPopover() {
         {() => (
           <Input
             className="w-64"
-            placeholder="Search facilities..."
+            placeholder="Search by facility name or city"
             value={store.searchQuery}
             onChange={(e) => {
               store.updateFiltersWithoutLoad({ searchQuery: e.target.value });

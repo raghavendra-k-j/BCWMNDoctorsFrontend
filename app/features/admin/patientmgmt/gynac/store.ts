@@ -3,9 +3,8 @@ import { DataState } from "@/ui/utils/data-state";
 import { debounce } from "@/features/shared/utils/debounce";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
-
-import { PrintTemplate } from "./printtemplate";
-import { generateVisitPrintHTML } from "../gynac/multipleprint";
+import { generateVisitPrintHTML } from "./print/multipleprint";
+import { PrintTemplate } from "./print/printtemplate";
 
 
 
@@ -13,186 +12,11 @@ type VisitListStoreProps = {
   navigate: NavigateFunction;
 };
 
-export interface VisitItem {
-  id: number;
-  visit_type: string;
-  visit_date: string;
-  seen_by: string;
-    follow_up_date?: string; 
-  // Basic Vitals
-  weight: number;
-  bp: string; // e.g., "120/80"
-  pulse?: number;
+import type { VisitItem } from "./dummy-data";
+import { VisitStorage } from "./visit-storage";
 
-  // Complaints & Follow-up
-  complaints: string;
-  risks: string;
-  doctor_notes?: string;
-  next_visit?: string;
-  prescriptions?: string;
-  scans?: string;
-
-  // Billing
-  amount_to_collect?: number;
-
-  // ✅ Obstetric History
-  lmp?: string;
-  para?: string;
-  contraception?: string;
-  previous_smear?: string;
-  menstrual_cycles?: string;
-
-  // ✅ Presenting Complaints
-  micturition?: string;
-  bowels?: string;
-
-  // ✅ Physical Examination
-  height?: number;
-  bmi?: number;
-  pallor?: string;
-  goiter?: string;
-  cvs?: string;
-  breasts?: string;
-  rs?: string;
-  pa?: string;
-
-  // ✅ VE Examination
-  ve_vv?: string;
-  cervix?: string;
-  uterus?: string;
-  adnexa?: string;
-
-  // ✅ Assessment
-  impression?: string;
-  lab_test?: string;
-
-  // ✅ Print Template Fields
-  sfh?: number;
-  gest_age_weeks?: number;
-  gest_age_days?: number;
-  presentation?: string;
-  fetal_heart?: string;
-  plan_of_management?: string;
-  tests?: string;
-}
-
-// ✅ EXPORT VisitStorage class for Gynac visits
-export class VisitStorage {
-  private static visits: VisitItem[] = [
-    {
-      id: 1,
-      visit_type: "First Trimester",
-      visit_date: "2025-01-13",
-      weight: 52.5,
-      bp: "120/80",
-      menstrual_cycles: "regular",
-      complaints: "Nausea and fatigue",
-      risks: "None identified",
-      seen_by: "Dr. Sarah Johnson",
-      next_visit: "2025-02-15",
-      pulse: 72,
-      prescriptions: "Prenatal multivitamins",
-      scans: "Viability scan",
-      doctor_notes: "Counsel on diet and rest",
-      lmp: "2024-10-01",
-      para: "G1P0",
-      contraception: "None",
-      previous_smear: "Normal",
-      micturition: "Normal",
-      bowels: "Normal",
-      height: 160,
-      bmi: 20.5,
-      pallor: "No",
-      goiter: "No",
-      cvs: "Normal",
-      breasts: "Normal",
-      rs: "Clear",
-      pa: "Soft",
-      ve_vv: "Healthy",
-      cervix: "Closed",
-      uterus: "Normal",
-      adnexa: "Normal",
-      impression: "Stable pregnancy",
-      lab_test: "CBC, Blood sugar",
-      amount_to_collect: 500
-    },
-    {
-      id: 2,
-      visit_type: "Second Trimester",
-      visit_date: "2025-02-15",
-      weight: 55.0,
-      bp: "118/78",
-      menstrual_cycles: "irregular",
-      complaints: "Back pain",
-      risks: "Mild anemia",
-      seen_by: "Dr. Michael Chen",
-      next_visit: "2025-03-15",
-      pulse: 75,
-      prescriptions: "Folic acid, Iron",
-      scans: "Anomaly scan",
-      doctor_notes: "Monitor hemoglobin levels",
-      lmp: "2024-10-01",
-      para: "G1P0",
-      contraception: "None",
-      previous_smear: "Normal",
-      micturition: "Normal",
-      bowels: "Normal",
-      height: 160,
-      bmi: 21.5,
-      pallor: "Mild",
-      goiter: "No",
-      cvs: "Normal",
-      breasts: "Normal",
-      rs: "Clear",
-      pa: "Soft",
-      ve_vv: "Healthy",
-      cervix: "Closed",
-      uterus: "Normal",
-      adnexa: "Normal",
-      impression: "Monitor Hb",
-      lab_test: "Hb, Iron studies",
-      amount_to_collect: 600
-    }
-  ];
-
-  private static nextId = 3;
-
-  static getAll(): VisitItem[] {
-    return [...this.visits];
-  }
-
-  static add(visit: Omit<VisitItem, 'id'>): VisitItem {
-    const newVisit: VisitItem = {
-      ...visit,
-      id: this.nextId++,
-    };
-    this.visits.unshift(newVisit); // Add to beginning
-    console.log('✅ VisitStorage.add() called, new gynac visit:', newVisit);
-    console.log('✅ Total gynac visits now:', this.visits.length);
-    return newVisit;
-  }
-
-  static update(id: number, visit: Partial<VisitItem>): VisitItem | null {
-    const index = this.visits.findIndex(v => v.id === id);
-    if (index === -1) return null;
-
-    this.visits[index] = { ...this.visits[index], ...visit };
-    console.log('✅ VisitStorage.update() called, updated gynac visit:', this.visits[index]);
-    return this.visits[index];
-  }
-
-  static delete(id: number): boolean {
-    const index = this.visits.findIndex(v => v.id === id);
-    if (index === -1) return false;
-
-    this.visits.splice(index, 1);
-    return true;
-  }
-
-  static getById(id: number): VisitItem | null {
-    return this.visits.find(v => v.id === id) || null;
-  }
-}
+export type { VisitItem };
+export { VisitStorage };
 
 export class VisitListStore {
   applyFilters() {
@@ -355,8 +179,6 @@ export class VisitListStore {
   closeAncAdd() {
     this.editData = null;
     this.showAncAdd = false;
-    // ✅ Reload data when closing the form
-    console.log('✅ closeAncAdd() - reloading gynac appointments...');
     this.loadAppointments();
   }
 
@@ -481,7 +303,7 @@ export class VisitListStore {
     }, 500);
   }
 
-  // ✅ Load from storage instead of hardcoded data
+  //  Load from storage instead of hardcoded data
   async loadAppointments() {
     try {
       runInAction(() => {
@@ -492,7 +314,7 @@ export class VisitListStore {
       await new Promise((resolve) => setTimeout(resolve, 300));
 
       const data = VisitStorage.getAll();
-      console.log('✅ loadAppointments() loaded:', data.length, 'gynac visits');
+      console.log(' loadAppointments() loaded:', data.length, 'gynac visits');
 
       runInAction(() => {
         this.appointmentsState = DataState.data(data);

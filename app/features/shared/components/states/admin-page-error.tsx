@@ -8,20 +8,20 @@ import {
     EmptyMedia,
     EmptyTitle
 } from "@/ui/components/empty";
-import { AlertCircle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 
 export function AdminPageError({ appError, onRetry }: { appError: AppError, onRetry: () => void }) {
     return (
         <Empty>
             <EmptyHeader>
-                <EmptyMedia variant="icon" className="rounded-full">
-                    <AlertCircle className="size-10 text-destructive" />
+                <EmptyMedia variant="icon">
+                    <AlertTriangle className="size-12 text-destructive" />
                 </EmptyMedia>
-                <EmptyTitle className="font-semibold">{appError.message}</EmptyTitle>
-                <EmptyDescription className="text-base">{appError.description}</EmptyDescription>
+                <EmptyTitle className="font-bold text-lg">{appError.message}</EmptyTitle>
+                <EmptyDescription className="text-sm">{appError.description}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-                <Button variant="outline" onClick={onRetry}>Retry</Button>
+                <Button onClick={onRetry}>Retry</Button>
             </EmptyContent>
         </Empty>
     );

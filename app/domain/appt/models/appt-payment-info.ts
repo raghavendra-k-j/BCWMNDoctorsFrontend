@@ -34,6 +34,10 @@ export class ApptPaymentInfo {
         this.refundInfo = props.refundInfo;
     }
 
+    get pgOrderId() {
+        return this.pgRefId;
+    }
+
     static fromJson(json: JsonObject): ApptPaymentInfo {
         return new ApptPaymentInfo({
             apptPaymentId: json.apptPaymentId,

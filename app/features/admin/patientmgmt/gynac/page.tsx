@@ -25,6 +25,7 @@ import GynacAdd from "./addeditgynac/add-gynac";
 import GynacEdit from "./addeditgynac/edit-gynac";
 import { facilityConfig } from "@/core/config/facility-config";
 import dayjs from "dayjs";
+import { buildGynecologyRecordsEditRoute } from "@/features/shared/routes/admin-routes";
 
 export default function DoctorAncListPage() {
   const storeRef = useRef<VisitListStore | null>(null);
@@ -90,6 +91,8 @@ function PageInner() {
 
 function VisitTable() {
   const store = useVisitListStore();
+  const navigate = useNavigate();
+  const { patientId } = useParams();
 
   const [modalData, setModalData] = useState<{ title: string; content: string } | null>(null);
 
@@ -152,14 +155,10 @@ function VisitTable() {
         headerRenderFn: () => "BP (MMHG)",
         cellRenderFn: (a) => a.bp,
       },
-      {
-        id: "menstrual_cycles",
-        headerRenderFn: () => "Menstrual Cycles",
-        cellRenderFn: (a) => a.menstrual_cycles,
-      },
+
       {
         id: "complaints",
-        headerRenderFn: () => "Complaints",
+        headerRenderFn: () => "PresentComplaints",
         cellRenderFn: (a) => {
           const result = truncateText(a.complaints);
           if (typeof result === "string") return result || "No complaints";
@@ -198,7 +197,7 @@ function VisitTable() {
                   {
                     label: "Edit",
                     icon: Edit,
-                    onClick: () => store.navigateToEditVisit(anc.id),
+                    onClick: () => navigate(buildGynecologyRecordsEditRoute(patientId!, anc.id.toString())),
                     disabled: store.selectedItems.size > 0,
                   },
                   {
@@ -214,7 +213,7 @@ function VisitTable() {
         ),
       },
     ],
-    [store]
+    [store, navigate, patientId]
   );
 
   return (

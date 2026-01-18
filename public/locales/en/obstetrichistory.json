@@ -73,6 +73,10 @@
     "remarks": {
       "label": "Remarks",
       "placeholder": "Remarks"
+    },
+    "planofmangement": {
+      "label": "Plan of Management",
+      "placeholder": "Enter plan of management..."
     }
   },
   "actions": {
@@ -118,7 +122,8 @@
     },
     "actions": {
       "edit": "Edit",
-      "delete": "Delete"
+      "delete": "Delete",
+      "view": "View"
     },
     "empty": "No obstetric history records yet. Add a new record to get started.",
     "no_risks": "No risks",

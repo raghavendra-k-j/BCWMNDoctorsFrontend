@@ -210,8 +210,8 @@ export function AppErrorBoundary({ error }: { error: unknown }) {
     const { t } = useTranslation(baseNamespace);
 
     // Parse or interpret error here
-    let title = t("errors.unknown.title");
-    let userMessage = t("errors.unknown.description");
+    let title = t("errors.unexpected.title");
+    let userMessage = t("errors.unexpected.description");
     let technicalMessage = "";
     let statusCode: number | null = null;
     let stack: string | undefined;

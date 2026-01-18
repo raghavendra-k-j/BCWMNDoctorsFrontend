@@ -56,5 +56,25 @@
   "done_at": "Test Date",
   "facility_name": "Facility Name",
   "report_name": "Report Name",
-  "location_table": "Location"
+  "location_table": "Location",
+
+  "list": {
+    "columns": {
+      "medical": {
+        "records": "Have Medical Records"
+      },
+      "reports": {
+        "uploaded": "Reports Uploaded"
+      }
+    },
+    "actions": {
+      "upload": {
+        "reports": "Upload Reports"
+      }
+    },
+    "status": {
+      "yes": "Yes",
+      "no": "No"
+    }
+  }
 }

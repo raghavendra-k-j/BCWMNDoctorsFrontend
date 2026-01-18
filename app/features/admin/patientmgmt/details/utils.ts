@@ -1,6 +1,7 @@
-import { replaceRouteParams } from "@/features/shared/utils/route-utils";
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { useParams } from "react-router";
 
+/** Returns the id from the URL path parameter */
 export function usePatientIdFromPath(): string {
     const params = useParams<{ patientId: string }>();
     const patientId = params.patientId;
@@ -10,6 +11,9 @@ export function usePatientIdFromPath(): string {
     return patientId;
 }
 
+/** Returns the route with the patient id
+ * Example: /admin/patient/:patientId/profile -> /admin/patient/123456/profile 
+*/
 export function patientDetailsTabRoute(routeSegment: string, patientId: string): string {
-    return replaceRouteParams(routeSegment, { patientId: patientId });
+    return buildRouteUrl(routeSegment, { pathParams: { patientId: patientId } });
 }

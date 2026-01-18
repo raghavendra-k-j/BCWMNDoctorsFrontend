@@ -1,10 +1,10 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { type ApptConfigurations } from "@/domain/appt/models/appt-configurations";
+import { type ApptSchedulingPolicy } from "@/domain/appt/models/appt-configurations";
 import { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
-import { getApptConfigurations, getApptDetails, queryAppointmentsAvailabilitySearch, rescheduleAppointment } from "@/domain/appt/services/apptmgmt-service";
+import { getApptSchedulingPolicy, getApptDetails, queryAppointmentsAvailabilitySearch, rescheduleAppointment } from "@/domain/appt/services/apptmgmt-service";
 import { checkRescheduleEligibility } from "@/domain/appt/utils/appt-helpers";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
@@ -60,7 +60,7 @@ export class RescheduleApptStore {
 
     currentStep: RescheduleStep = RescheduleStep.SELECT_SLOT;
 
-    _apptConfigurations: ApptConfigurations | null = null;
+    _schedulingPolicy: ApptSchedulingPolicy | null = null;
     _apptDetails: ApptDetails | null = null;
 
     // Slot selection state
@@ -141,8 +141,8 @@ export class RescheduleApptStore {
         return this._apptDetails!;
     }
 
-    get configurations(): ApptConfigurations {
-        return this._apptConfigurations!;
+    get shedulingPolicy(): ApptSchedulingPolicy {
+        return this._schedulingPolicy!;
     }
 
     get slotsQueryRes(): PagedRes<DoctorSlotListItem> {
@@ -165,13 +165,13 @@ export class RescheduleApptStore {
      * Gets the reschedule eligibility result using the centralized helper.
      */
     private get _rescheduleEligibility() {
-        if (!this._apptDetails || !this._apptConfigurations) {
+        if (!this._apptDetails || !this._schedulingPolicy) {
             return null;
         }
         return checkRescheduleEligibility(
             this._apptDetails.status,
             this._apptDetails.slotInfo.startsAt,
-            this._apptConfigurations.staffRescheduleMinLeadTimeMinutes
+            this._schedulingPolicy.rescheduleMinLeadTimeMinutes
         );
     }
 
@@ -187,7 +187,7 @@ export class RescheduleApptStore {
      * Returns the reason why rescheduling is blocked, or null if rescheduling is allowed.
      */
     get rescheduleBlockedReason(): string | null {
-        if (!this._apptDetails || !this._apptConfigurations) {
+        if (!this._apptDetails || !this._schedulingPolicy) {
             return null;
         }
 
@@ -202,7 +202,7 @@ export class RescheduleApptStore {
         }
 
         if (eligibility.blockedReason === 'window') {
-            const leadTimeMinutes = this._apptConfigurations.staffRescheduleMinLeadTimeMinutes;
+            const leadTimeMinutes = this._schedulingPolicy.rescheduleMinLeadTimeMinutes;
             const humanReadableTime = humanReadableMinutes(leadTimeMinutes);
             return this.t('reschedule.errors.outsidewindow', { time: humanReadableTime });
         }
@@ -216,10 +216,10 @@ export class RescheduleApptStore {
      * Example: "Rescheduling is only allowed at least 1 day before the appointment."
      */
     get rescheduleNoticeMessage(): string {
-        if (!this._apptConfigurations) {
+        if (!this._schedulingPolicy) {
             return '';
         }
-        const leadTimeMinutes = this._apptConfigurations.staffRescheduleMinLeadTimeMinutes;
+        const leadTimeMinutes = this._schedulingPolicy.rescheduleMinLeadTimeMinutes;
 
         // Don't show notice if there's no lead time restriction
         if (leadTimeMinutes <= 0) {
@@ -258,10 +258,10 @@ export class RescheduleApptStore {
             });
             const [apptDetailsRes, apptConfigurationsRes] = await Promise.all([
                 getApptDetails(this.apptId),
-                getApptConfigurations()
+                getApptSchedulingPolicy()
             ]);
             this._apptDetails = apptDetailsRes.getOrThrow();
-            this._apptConfigurations = apptConfigurationsRes.getOrThrow();
+            this._schedulingPolicy = apptConfigurationsRes.getOrThrow();
             await this.loadDoctors();
             runInAction(() => {
                 this.initDataState = DataState.data(undefined);

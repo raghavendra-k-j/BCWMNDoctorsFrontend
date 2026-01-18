@@ -15,6 +15,7 @@ const authRoutes = [
     route("account-setup", "./features/auth/account-setup/page.tsx"),
     route("forgot-password", "./features/auth/forgot-password/page.tsx"),
     route("forgot-pass", "./features/auth/forgot-pass/page.tsx"),
+    route("patient-signup", "./features/patient/self-registration/page.tsx"),
 ];
 
 
@@ -23,6 +24,7 @@ const patientHomeRoutes = [
     index("./features/patient/home/redirect.tsx"),
     route("home", "./features/patient/home/page.tsx"),
 ];
+
 
 // Patient appointment routes
 const patientApptRoutes = [
@@ -60,6 +62,7 @@ const patientRecordsRoutes = [
     route("consultation-form/:patientId/add", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-add" }),
     route("consultation-form/:patientId/edit/:consultationId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-edit" }),
     route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
+    route("new-appointment", "./features/patient/new-appointments/page.tsx"),
 ];
 
 // Patient misc routes
@@ -84,6 +87,9 @@ const adminHomeRoutes = [
     index("./features/admin/home/redirect.tsx"),
     route("home", "./features/admin/home/page.tsx"),
     route("demo-form", "./features/transcribe/demo-form/page.tsx"),
+    route("doctor-fee-management", "./features/admin/doctor-fee-management/create-edit-bulk/page.tsx", { id: "doctor-fee-management" }),
+    route("doctor-fee-management-list", "./features/admin/doctor-fee-management/list/page.tsx", { id: "doctor-fee-management-list" }),
+    route("patient-report-upload/:id", "./features/admin/report-upload/page.tsx")
     // route("doctordashboard", "./features/admin/doctor-dashboard/page.tsx"),
     // route("admin-dashboard", "./features/admin/admin-dashboard/admin.tsx")
     // route("patient-list", "./features/admin/home3/PatientListPage.tsx")
@@ -120,6 +126,10 @@ const adminStaffManagementRoutes = [
         route("new", "./features/admin/staffmgmt/new/page.tsx", {
             id: "new-staff"
         }),
+        // route("patient-report-upload/:id", "./features/admin/report-upload/page.tsx"),
+        // route("fee-management", "./features/admin/doctor-fee-management/create-edit-bulk/page.tsx",{
+        //     id: "doctor-fee-management"
+        // }),
         route(":staffId", "./features/admin/staffmgmt/details/layout.tsx", { id: "staff-details-layout" }, [
             index("./features/admin/staffmgmt/details/redirect.tsx", { id: "staff-details-index" }),
             route("profile", "./features/admin/staffmgmt/profile/view.tsx", { id: "staff-profile" }),
@@ -168,7 +178,10 @@ const adminFacilityRoutes = [
     route("facility-update/:facilityId", "./features/admin/facility-settings/facility-update/page.tsx"),
     route("facility-view/:facilityId", "./features/admin/facility-settings/facility-view/page.tsx"),
 ];
-
+const adminBranchRoutes = [
+    route("create-branch/:facilityId", "./features/admin/branch-settings/create/page.tsx"),
+    route("branch-list", "./features/admin/branch-settings/branch-list/page.tsx"),
+]
 const adminMasterDataRoutes = [
     route("master-data/medical-history", "./features/admin/mastermgmt/medical-history/page.tsx"),
 ];
@@ -187,6 +200,7 @@ const adminRoutes = [
             ...adminFacilityRoutes,
             ...adminMasterDataRoutes,
             ...adminAppConfig,
+            ...adminBranchRoutes
         ])
     ],)
 ];
@@ -217,7 +231,7 @@ export default [
 
         // Independent Web App Routes
         route("meeting/:meetingLink", "./features/meeting/page.tsx"),
-        route("pay-appointment/:apptId", "./features/appt/pg/page.tsx"),
+        route("pay/appointments/:appointmentId", "./features/common/apptmgmt/pg/page.tsx")
     ]),
 ] satisfies RouteConfig;
 //#endregion

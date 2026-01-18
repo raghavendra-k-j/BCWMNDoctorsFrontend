@@ -6,7 +6,7 @@ import { Observer } from "mobx-react-lite";
 import { motion } from "motion/react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { useSessionStore } from "../../session/context";
 import {
     AuthCenteredContent,
@@ -142,6 +142,12 @@ function PatientLoginContent() {
                             loginLabel={t("actions.login", { ns: authNamespace })}
                             loginInProgressLabel={t("actions.loginInProgress", { ns: authNamespace })}
                         />
+                        <div className="mt-6 text-center text-sm text-secondary">
+                            Do not have an account?{" "}
+                            <Link to="/patient-signup" className="font-semibold text-primary hover:text-primary-600 hover:underline">
+                                Sign up
+                            </Link>
+                        </div>
                     </AuthFormCard>
                     <AuthLegalFooter />
                 </AuthCenteredContent>

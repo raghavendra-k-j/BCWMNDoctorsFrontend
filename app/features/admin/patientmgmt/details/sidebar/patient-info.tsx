@@ -1,34 +1,71 @@
 /**
  * Patient Info Component
- * Displays patient profile header with contact info, address, and occupation
+ * Displays patient profile header with contact info, address, and occupation.
  */
 
 import { formatPhone } from "@/core/utils/phone-fmt";
-import { serverFileUrl } from "@/infra/api/server-file";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
+import { patientManagementNamespace } from "@/i18n/namespaces";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
-import { Mail, Phone, MessageCircle, MapPin, Briefcase, Info } from "lucide-react";
+import { Briefcase, ChevronDown, Droplet, Info, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import type { ReactNode } from "react";
+import { FaWhatsapp } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
 import { usePatientDetailsStore } from "../context";
-import { CollapsibleSection, InfoRow } from "./components";
 
 
-// ============================================
-// PATIENT PROFILE HEADER
-// ============================================
+// #region PatientInfo
 
+/**
+ * Renders the patient profile header section within the sidebar.
+ */
 export function PatientInfo() {
+    const store = usePatientDetailsStore();
+    const { t } = useTranslation(patientManagementNamespace);
     return (
         <Observer>
             {() => {
-                const store = usePatientDetailsStore();
                 const patient = store.patientDetails;
-
-                if (!patient) return null;
-
+                const formattedPatientId = formatHashedId(patient.patientId);
+                const hasBloodGroup = patient.bloodGroup?.label && patient.bloodRhFactor?.label;
+                const bloodGroup = hasBloodGroup ? `${patient.bloodGroup?.label}${patient.bloodRhFactor?.label}` : null;
                 return (
-                    <div className="patient-sidebar__section">
-                        <ProfileHeader patient={patient} />
+                    <div className="p-3">
+                        <div className="flex gap-2.5">
+
+                            <Avatar
+                                id={patient.patientId}
+                                name={patient.name}
+                                imageUrl={serverFileUrlSafe(patient.profilePictureUrl)}
+                                sizeClass="size-16"
+                                textSizeClass="text-2xl"
+                            />
+
+                            <div className="flex-1 min-w-0 space-y-1.5">
+                                <div className="text-base font-semibold truncate">
+                                    {patient.name}
+                                </div>
+                                <div className="space-y-0.5">
+                                    <div className="text-xs font-semibold tracking-wide text-primary">
+                                        {formattedPatientId}
+                                    </div>
+                                    <div className="flex items-center flex-wrap gap-2">
+                                        <div className="text-xs font-semibold text-secondary uppercase">
+                                            {patient.age}{t('patientInfoSidebar.ageSuffix')}
+                                        </div>
+                                        {bloodGroup && (
+                                            <div className="flex items-center gap-0.5 text-xs font-semibold text-secondary uppercase">
+                                                <Droplet className="size-3 text-red-500 fill-current" />
+                                                <span>{bloodGroup}</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 );
             }}
@@ -36,66 +73,27 @@ export function PatientInfo() {
     );
 }
 
-
-// ============================================
-// PROFILE HEADER - Using Avatar component
-// ============================================
-
-function ProfileHeader({ patient }: { patient: any }) {
-    // Format display ID with hash prefix
-    const displayId = patient.hospitalNo ? `#${patient.hospitalNo}` : 'N/A';
-    const bloodGroup = `${patient.bloodGroup?.label || '?'}${patient.bloodRhFactor?.label || ''}`;
-    
-    return (
-        <div className="ps-profile">
-            {/* Avatar - Using standard Avatar component */}
-            <Avatar
-                id={patient.patientId}
-                name={patient.name}
-                imageUrl={patient.profilePictureUrl ? serverFileUrl(patient.profilePictureUrl) : null}
-                sizeClass="size-[var(--ps-avatar-size)]"
-                textSizeClass="text-[length:var(--ps-profile-avatar-text-size)]"
-                className="shrink-0 rounded-none"
-            />
-
-            {/* Patient Details */}
-            <div className="ps-profile__details">
-                <h2 className="ps-profile__name">
-                    {patient.name}
-                </h2>
-                
-                {/* Inline Meta: Hospital ID, Age, Blood Group */}
-                <div className="ps-profile__meta">
-                    <span className="ps-profile__hospital-no">{displayId}</span>
-                    <span className="ps-profile__meta-item">{patient.age}Y</span>
-                    <span className="ps-profile__blood-group">{bloodGroup}</span>
-                </div>
-            </div>
-        </div>
-    );
-}
+// #endregion
 
 
-// ============================================
-// MORE DETAILS SECTION - Contact, Address, Occupation
-// ============================================
+// #region PatientContactInfo
 
-export function ContactInfoSection() {
+/**
+ * Collapsible section displaying the patient's contact details, occupation, and address.
+ */
+export function PatientContactInfo() {
+    const store = usePatientDetailsStore();
+    const { t } = useTranslation(patientManagementNamespace);
     return (
         <Observer>
             {() => {
-                const store = usePatientDetailsStore();
                 const patient = store.patientDetails;
-
-                if (!patient) return null;
-
                 const hasPhone = !!patient.phone;
                 const hasEmail = !!patient.email;
                 const hasWhatsApp = !!patient.whatsappNo;
                 const hasOccupation = !!patient.occupation;
                 const hasAddress = !!patient.addressLine1;
 
-                // Format address
                 const addressParts = [
                     patient.addressLine1,
                     patient.addressLine2,
@@ -106,20 +104,20 @@ export function ContactInfoSection() {
                 const fullAddress = addressParts.join(', ');
 
                 return (
-                    <CollapsibleSection 
-                        title="More Details" 
-                        icon={Info} 
-                        defaultOpen={false}
-                        variant="neutral"
-                    >
-                        <div className="ps-contact-info">
+                    <details className="group">
+                        <summary className="flex px-3 py-2 items-center gap-2 cursor-pointer select-none text-xs font-medium hover:text-strong transition-colors list-none [&::-webkit-details-marker]:hidden">
+                            <Info className="size-3.5 text-secondary" />
+                            <span>{t('patientInfoSidebar.moreDetails')}</span>
+                            <ChevronDown className="size-3.5 ml-auto transition-transform group-open:rotate-180" />
+                        </summary>
+                        <div className="px-3 py-2 space-y-3 border-t border-secondary">
                             {hasPhone && (
                                 <InfoRow icon={Phone}>
                                     {formatPhone(patient.phone)}
                                 </InfoRow>
                             )}
                             {hasWhatsApp && patient.whatsappNo !== patient.phone && (
-                                <InfoRow icon={MessageCircle}>
+                                <InfoRow icon={FaWhatsapp}>
                                     {formatPhone(patient.whatsappNo!)}
                                 </InfoRow>
                             )}
@@ -139,9 +137,39 @@ export function ContactInfoSection() {
                                 </InfoRow>
                             )}
                         </div>
-                    </CollapsibleSection>
+                    </details>
                 );
             }}
         </Observer>
     );
 }
+
+// #endregion
+
+
+// #region InfoRow
+
+interface InfoRowProps {
+    icon: LucideIcon | React.ComponentType<{ className?: string }>;
+    children: ReactNode;
+    className?: string;
+}
+
+/**
+ * A row displaying an icon alongside text content.
+ */
+function InfoRow({ icon: Icon, children, className }: InfoRowProps) {
+    return (
+        <div className={cn(
+            "flex items-start gap-2.5  text-secondary",
+            className
+        )}>
+            <Icon className="shrink-0 mt-0.5 size-3.5 text-tertiary" />
+            <span className="font-medium tracking-tight break-words text-xs">
+                {children}
+            </span>
+        </div>
+    );
+}
+
+// #endregion

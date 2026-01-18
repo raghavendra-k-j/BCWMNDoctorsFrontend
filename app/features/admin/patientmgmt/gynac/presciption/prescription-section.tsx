@@ -15,6 +15,8 @@ import {
     FormSectionTitle,
     FormSectionContent
 } from "@/features/shared/components/card/form-card";
+import { useTranslation } from "react-i18next";
+import { prescriptionNamespace } from "@/i18n/namespaces";
 
 interface PrescriptionSectionProps {
     store: PrescriptionStore;
@@ -30,11 +32,17 @@ export function PrescriptionSection({
     store,
     disabled = false,
     showCard = true,
-    title = "Prescriptions",
-    addButtonText = "Add Prescription",
-    emptyMessage = "No prescriptions added yet",
+    title,
+    addButtonText,
+    emptyMessage,
     entityName = "Prescription"
 }: PrescriptionSectionProps) {
+    const { t } = useTranslation(prescriptionNamespace);
+
+    const displayTitle = title || t("section.title");
+    const displayAddButtonText = addButtonText || t("section.add.button");
+    const displayEmptyMessage = emptyMessage || t("section.empty.message");
+
     const [showAddModal, setShowAddModal] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -87,7 +95,7 @@ export function PrescriptionSection({
                                 );
                             }}
                             emptyRenderFn={() => (
-                                <DataTableEmpty description={emptyMessage} />
+                                <DataTableEmpty description={displayEmptyMessage} />
                             )}
                         />
                     )}
@@ -113,7 +121,7 @@ export function PrescriptionSection({
         <FormCard>
             <FormCardSection>
                 <FormSectionHeader className="flex justify-between items-center pr-6">
-                    <FormSectionTitle>{title}</FormSectionTitle>
+                    <FormSectionTitle>{displayTitle}</FormSectionTitle>
                     <Observer>
                         {() => (
                             <Button
@@ -122,7 +130,7 @@ export function PrescriptionSection({
                                 onClick={handleAddNew}
                                 disabled={disabled}
                             >
-                                {addButtonText}
+                                {displayAddButtonText}
                             </Button>
                         )}
                     </Observer>

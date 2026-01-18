@@ -5,6 +5,10 @@
   "myApptsList": {
     "pageTitle": "My Online Appointments"
   },
+  "consultationMode": {
+    "online": "Online Consultation",
+    "offline": "In-Patient (Offline)"
+  },
   "patientSelect": {
     "label": "Patient",
     "select": "Select Patient",
@@ -34,11 +38,13 @@
   },
   "labels": {
     "apptDate": "Appointment Date",
+    "consultationMode": "Consultation Mode",
     "clinicalCategory": "Clinical Category",
     "apptType": "Appointment Type",
     "fee": "Consultation Fee",
     "reason": "Reason",
     "symptoms": "Symptoms",
+    "hasMedicalReports": "Do you have Medical reports?",
     "patient": "Patient",
     "doctor": "Doctor",
     "patientId": "Patient ID",
@@ -62,6 +68,9 @@
     }
   },
   "fields": {
+    "consultationMode": {
+      "placeholder": "Select consultation mode"
+    },
     "clinicalCategory": {
       "placeholder": "Select clinical category"
     },
@@ -76,9 +85,15 @@
     },
     "symptoms": {
       "placeholder": "Enter symptoms (if any)"
+    },
+    "hasMedicalReports": {
+      "placeholder": "Select Yes or No"
     }
   },
   "validation": {
+    "consultationMode": {
+      "required": "Consultation mode is required"
+    },
     "clinicalCategory": {
       "required": "Clinical category is required"
     },
@@ -95,6 +110,9 @@
     },
     "reason": {
       "required": "Reason is required"
+    },
+    "hasMedicalReports": {
+      "required": "Please specify if you have medical reports"
     }
   },
   "consultationDetails": {
@@ -118,6 +136,7 @@
     "joinMeetingNewTab": "Join Meeting in New Tab",
     "cancelAppt": "Cancel Appointment",
     "rescheduleAppt": "Reschedule Appointment",
+    "copyLink": "Copy Link",
     "copyPatientLink": "Copy Patient's Link",
     "copyDoctorLink": "Copy Doctor's Link",
     "copyCoHostLink": "Copy Co-Host Link",
@@ -176,7 +195,6 @@
   },
   "cancelAppt": {
     "title": "Cancel Appointment",
-    
     "patient": {
       "subtitle": "We're sorry to see you go",
       "description": "Please share your reason for cancelling — it helps us serve you better.",
@@ -201,6 +219,7 @@
         "partialRefund": "{{percentage}}% refund",
         "partialRefundNote": "Based on our policy, a partial refund applies.",
         "paidAmount": "You paid",
+        "pgFee": "Processing fee",
         "refundRate": "Refund rate",
         "refundAmount": "You'll receive",
         "windowPassed": "The full refund period has ended, but you'll still receive a partial refund."
@@ -211,7 +230,6 @@
       },
       "success": "Your appointment has been cancelled. We hope to see you again soon!"
     },
-    
     "staff": {
       "subtitle": "Cancel patient appointment",
       "description": "Please document the reason for this cancellation.",
@@ -236,6 +254,7 @@
         "partialRefund": "{{percentage}}% refund",
         "partialRefundNote": "Outside full refund window.",
         "paidAmount": "Payment received",
+        "pgFee": "PG fee deducted",
         "refundRate": "Refund percentage",
         "refundAmount": "Refund amount",
         "windowPassed": "Full refund window has passed."
@@ -244,7 +263,9 @@
         "title": "Override Refund",
         "description": "Set a custom refund amount if needed.",
         "customRefund": "Custom Refund Amount",
-        "hint": "Leave empty to use calculated amount"
+        "hint": "Leave empty to use calculated amount",
+        "editReason": "Reason for Editing",
+        "editReasonPlaceholder": "Explain why the refund amount was changed..."
       },
       "actions": {
         "confirm": "Confirm Cancellation",
@@ -252,14 +273,14 @@
       },
       "success": "Appointment cancelled successfully."
     },
-    
     "validation": {
       "reasonRequired": "Please provide a cancellation reason",
       "reasonMinLength": "Reason must be at least {{min}} characters",
       "reasonMaxLength": "Reason must not exceed {{max}} characters",
       "invalidAmount": "Enter a valid amount",
       "negativeAmount": "Amount cannot be negative",
-      "exceedsPayment": "Refund cannot exceed payment amount"
+      "exceedsPayment": "Refund cannot exceed payment amount",
+      "amountEditedReasonRequired": "Please provide a reason for editing the refund amount"
     },
     "errors": {
       "loadFailed": "Failed to load cancellation details. Please try again."

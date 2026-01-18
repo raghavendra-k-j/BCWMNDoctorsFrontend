@@ -6,3 +6,4 @@ export type { DataTableProps } from "./data-table";
 export { DataTableLoader } from "./data-table-state-views";
 export { getColumnWidthStyles } from "./data-table-utils";
 export { DataTableFooter } from "./data-table-footer";
+export * from "./read-view-table";

@@ -10,6 +10,7 @@ export const PateintDetailOverviewRoute = "/admin/users/:userId/overview";
 export const patientHomePageRoute = "/patient/home"
 export const patientAppointmentListRoute = "/patient/appointments"
 export const patientAppointmentDetailsRoute = "/patient/appointments/:appointmentId"
+export const patientApptPgRoute = "/pay/appointments/:appointmentId"
 
 export const PatientProfileRoute="/patient/profile"
 export const PatientViewLabRoute="/patient/lab-records"
@@ -17,3 +18,4 @@ export const PatientAppointmentsRoute="/patient/appointments"
 export const PatientVisitsRoute="/patient/visists"
 export const PatientUploadReportsRoute="/patient/upload-report/:id"
 export const PatientAppointmentDetailsRoute = "/patient/appointments-details/overview/:apptId";
+export const PatientNewAppointmentRoute = "/patient/new-appointment"

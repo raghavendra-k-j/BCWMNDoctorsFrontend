@@ -79,6 +79,7 @@ function ActionHeader({ className }: { className?: string }) {
             >
                 Reschedule Appointment
             </Button>)}
+           
         </div>
     </PanelCard>);
 }

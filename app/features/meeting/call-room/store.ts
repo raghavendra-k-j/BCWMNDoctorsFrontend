@@ -4,9 +4,9 @@ import { AttendeeRole, type MeetingToken } from "@/domain/appt/models/meeting-de
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { CALL_SOUND_FILES, TIMER_URGENT_THRESHOLD } from "../constants";
+import { CALL_SOUND_FILES, MEETING_CONST, TIMER_URGENT_THRESHOLD } from "../constants";
 import type { MeetingClient } from "../core";
-import { getCameraPref, getMicPref, saveCameraPref, saveMicPref } from "../core/local-prefs";
+import { getActiveMeetingId, getCameraPref, getMicPref, saveActiveMeetingId, saveCameraPref, saveMicPref } from "../core/local-prefs";
 import { type MeetingChatMessage, type MeetingParticipant } from "../core/modals";
 import { MediaDeviceState, type LocalParticipant } from "../models";
 import { MeetingStore } from "../store";
@@ -70,6 +70,19 @@ export class CallRoomStore {
     private _hasShownTimeExpiredToast: boolean = false;
     //#endregion
 
+    //#region Health Check Polling
+    private _healthCheckInterval: ReturnType<typeof setInterval> | null = null;
+    //#endregion
+
+    //#region Alone Detection
+    /** Timestamp when user became alone, null if not alone */
+    private _aloneStartTime: number | null = null;
+    /** Whether the warning modal has been shown for current alone period */
+    private _aloneWarningShown: boolean = false;
+    /** Whether the no participants warning modal is open */
+    isNoParticipantsWarningModalOpen: boolean = false;
+    //#endregion
+
     constructor({ meetingToken, localParticipant, meetingClient, meetingStore, meetingZone }: {
         meetingToken: MeetingToken,
         localParticipant: LocalParticipant,
@@ -107,6 +120,8 @@ export class CallRoomStore {
             remainingSeconds: observable,
             isTimeExpired: observable,
             isMeetingTimeEndedModalOpen: observable,
+
+            isNoParticipantsWarningModalOpen: observable,
         });
     }
 
@@ -114,6 +129,10 @@ export class CallRoomStore {
     //#region Common Getters
     get t() {
         return this.meetingStore.t;
+    }
+
+    get meetingId() {
+        return this.meetingStore.meetingDetails.apptId;
     }
 
     get meetingDetails() {
@@ -240,16 +259,26 @@ export class CallRoomStore {
 
 
     //#region Leave Meeting
-    async leave() {
+    /**
+     * Leaves the meeting.
+     * @param options.shouldEndMeeting - If true, ends the meeting for all participants.
+     *   Defaults to true for host (doctor), false for others.
+     */
+    async leave(options?: { shouldEndMeeting?: boolean }) {
         try {
             logger.debug("Leaving meeting...");
             runInAction(() => {
                 this.leaveState = DataState.loading();
             });
             this.meetingZone.playSound(CALL_SOUND_FILES.CALL_END);
-            const end = this.localParticipant.role === AttendeeRole.DOCTOR;
-            logger.debug("Leaving meeting");
-            await this.meetingClient.leave({ end: end });
+            
+            // Determine if we should end the meeting
+            // If explicitly provided, use that; otherwise default based on role
+            const shouldEndMeeting = options?.shouldEndMeeting 
+                ?? (this.localParticipant.role === AttendeeRole.DOCTOR);
+            
+            logger.debug(`Leaving meeting (shouldEndMeeting: ${shouldEndMeeting})`);
+            await this.meetingClient.leave({ end: shouldEndMeeting });
             await new Promise(resolve => setTimeout(resolve, 500));
             logger.debug("Left meeting successfully");
             runInAction(() => {
@@ -291,6 +320,14 @@ export class CallRoomStore {
         this.startMeetingTimer();
         this.updateMicStateOnJoin();
         this.updateVideoStateOnJoin();
+        
+        // Generate unique browser session ID, store it, and start health check polling
+        const browserSessionId = this.meetingStore.generateBrowserMeetingSessionId();
+        saveActiveMeetingId(browserSessionId);
+        this.startHealthCheckPolling();
+        
+        // Initialize alone detection (check if user joined alone)
+        this.onParticipantCountChanged();
     }
     //#endregion
 
@@ -560,6 +597,163 @@ export class CallRoomStore {
     }
     //#endregion
 
+    //#region Health Check Polling
+    /**
+     * Starts the health check polling interval.
+     * Runs checks every HEALTH_CHECK_INTERVAL_MS to detect issues like joining from another session.
+     */
+    private startHealthCheckPolling() {
+        this.stopHealthCheckPolling();
+        
+        logger.debug("Starting health check polling");
+        this._healthCheckInterval = setInterval(() => {
+            this.runHealthChecks();
+        }, MEETING_CONST.CALL_ROOM_SYNC_INTERVAL);
+    }
+
+    /**
+     * Stops the health check polling interval.
+     */
+    private stopHealthCheckPolling() {
+        if (this._healthCheckInterval) {
+            clearInterval(this._healthCheckInterval);
+            this._healthCheckInterval = null;
+        }
+    }
+
+    /**
+     * Runs all health checks. Extensible pattern - add new checks here.
+     */
+    private runHealthChecks() {
+        try {
+            this.checkActiveMeetingId();
+            this.checkAloneStatus();
+        } catch (error) {
+            logger.error("Error running health checks", error);
+        }
+    }
+
+    /**
+     * Checks if the active session ID in localStorage matches this tab's session.
+     * If mismatch, it means user joined from another tab (localStorage was overwritten).
+     */
+    private checkActiveMeetingId() {
+        const storedSessionId = getActiveMeetingId();
+        const currentSessionId = this.meetingStore.browserMeetingSessionId;
+
+        if (storedSessionId !== currentSessionId) {
+            logger.info(`Session ID mismatch. Stored: ${storedSessionId}, Current: ${currentSessionId}. Ending meeting.`);
+            this.endMeetingDueToAnotherSession();
+        }
+    }
+
+    /**
+     * Ends this tab's session because user joined from another device/tab.
+     * Does NOT end the meeting for other participants - just leaves silently.
+     */
+    private async endMeetingDueToAnotherSession() {
+        // Stop polling to prevent multiple triggers
+        this.stopHealthCheckPolling();
+        
+        // Clear the browser session ID
+        saveActiveMeetingId(null);
+
+        // Leave the meeting silently (never end for others, regardless of role)
+        try {
+            await this.meetingClient.leave({ end: false });
+        } catch (error) {
+            logger.error("Error leaving meeting after another session detected", error);
+        }
+
+        // Navigate to post-call with the specific reason
+        this.meetingZone.enterPostCall("joined_another_session");
+    }
+    //#endregion
+
+    //#region Alone Detection
+    /**
+     * Checks if user has been alone for too long.
+     * Shows warning at ALONE_WARNING_TIME, auto-leaves at ALONE_AUTO_LEAVE_TIME.
+     */
+    private checkAloneStatus() {
+        const participantCount = this.participants.length;
+        
+        // If not alone, nothing to check
+        if (participantCount > 1) {
+            return;
+        }
+        
+        // If alone but no start time, initialize it
+        if (this._aloneStartTime === null) {
+            this._aloneStartTime = Date.now();
+            return;
+        }
+        
+        const aloneTime = Date.now() - this._aloneStartTime;
+        
+        // Check for auto-leave
+        if (aloneTime >= MEETING_CONST.ALONE_AUTO_LEAVE_TIME) {
+            logger.info(`User alone for ${aloneTime}ms, auto-leaving meeting`);
+            this.leaveNoParticipants();
+            return;
+        }
+        
+        // Check for warning
+        if (aloneTime >= MEETING_CONST.ALONE_WARNING_TIME && !this._aloneWarningShown) {
+            logger.info(`User alone for ${aloneTime}ms, showing warning`);
+            runInAction(() => {
+                this.isNoParticipantsWarningModalOpen = true;
+                this._aloneWarningShown = true;
+            });
+        }
+    }
+
+    /**
+     * Called when participant count changes (join/leave events).
+     * Resets alone detection state if no longer alone.
+     */
+    onParticipantCountChanged() {
+        const participantCount = this.participants.length;
+        
+        if (participantCount > 1) {
+            // No longer alone - reset state
+            this._aloneStartTime = null;
+            this._aloneWarningShown = false;
+            runInAction(() => {
+                this.isNoParticipantsWarningModalOpen = false;
+            });
+        } else if (participantCount === 1 && this._aloneStartTime === null) {
+            // Became alone - start tracking
+            this._aloneStartTime = Date.now();
+        }
+    }
+
+    /**
+     * User clicked "Leave Meeting" in the no participants warning modal.
+     */
+    async leaveNoParticipants() {
+        runInAction(() => {
+            this.isNoParticipantsWarningModalOpen = false;
+        });
+        
+        // Use leave() which handles host vs non-host logic
+        await this.leave();
+        
+        // Navigate to post-call with the specific reason
+        this.meetingZone.enterPostCall("no_participants");
+    }
+
+    /**
+     * User clicked "Keep Waiting" in the no participants warning modal.
+     */
+    dismissNoParticipantsWarning() {
+        runInAction(() => {
+            this.isNoParticipantsWarningModalOpen = false;
+        });
+        // Timer continues, but warning won't show again until next alone period
+    }
+    //#endregion
+
     //#region Unmount / Cleanup
     /**
      * Called when the call room is being unmounted.
@@ -570,6 +764,10 @@ export class CallRoomStore {
         
         // Stop the meeting timer
         this.stopMeetingTimer();
+        
+        // Stop health check polling and clear meeting ID
+        this.stopHealthCheckPolling();
+        saveActiveMeetingId(null);
         
         // Remove event listeners
         this.eventsManager.removeEventListeners();

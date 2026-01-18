@@ -59,6 +59,24 @@ export const adminPatientDetailsGynecologyRecordsAddRoute = "/admin/patients/:pa
 export const adminPatientDetailsGynecologyRecordsEditRoute = "/admin/patients/:patientId/gynecology-records/edit/:visitId";
 
 // Add these helper functions
+export const buildGynecologyRecordsRoute = (patientId: number | string) =>
+  `/admin/patients/${patientId}/gynecology-records`;
+
+export const buildGynecologyRecordsAddRoute = (patientId: number | string) =>
+  `/admin/patients/${patientId}/gynecology-records/add`;
+
+export const buildGynecologyRecordsEditRoute = (patientId: number | string, visitId: string) =>
+  `/admin/patients/${patientId}/gynecology-records/edit/${visitId}`;
+
+// Patient Details - Additional Routes
+export const adminPatientDetailsActionsRoute = "/admin/patients/:patientId/actions";
+export const adminPatientDetailsAddPregnancyRoute = "/admin/patients/:patientId/add-pregnancy";
+export const adminPatientDetailsGynecOverviewRoute = "/admin/patients/:patientId/gynecology-overview";
+export const adminPatientDetailsAncVisitsRoute = "/admin/patients/:patientId/anc-visits";
+export const adminPatientDetailsInvestigationsRoute = "/admin/patients/:patientId/investigations";
+
+
+// Add these helper functions
 export const buildConsultationFormRoute = (patientId: number | string) =>
   `/admin/patients/${patientId}/consultation-form`;
 
@@ -102,4 +120,7 @@ export const facilitySettings="/admin/new-facility";
 export const allFacilities="/admin/all-facilities";
 export const facilityUpdate="/admin/facility-update/:facilityId";
 export const facilityView=(facilityId:string) => `/admin/facility-view/${facilityId}`;
+
+export const createBranch=(facilityId:string)=>`/admin/create-branch/${facilityId}`;
+export const branchList="/admin/branch-list";
 

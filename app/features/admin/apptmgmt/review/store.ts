@@ -63,9 +63,10 @@ export class ConfirmCreateApptStore {
             symptoms: this.consultationDetailsStore.symptoms.value,
             patientId: this.slotSelectionStore.selectedPatient!.patientId,
             slotId: this.slotSelectionStore.selectedSlot!.slot.slotId,
-            consultationMode: ConsultationMode.ONLINE.value,
+            consultationMode: this.consultationDetailsStore.consultationMode.value!.value,
             apptTypeId: this.consultationDetailsStore.apptType.value!.apptTypeId,
             clinicalCategoryId: this.consultationDetailsStore.clinicalCategory.value!.clinicalCategoryId,
+            hasMedicalReports: this.consultationDetailsStore.hasMedicalReports.value!,
             totalAmount: Number(amountString),
         };
         return req;

@@ -7,6 +7,7 @@ import { getMeetingConfig, getMeetingDetails } from "@/domain/appt/services/meet
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
+import { v4 as uuidv4 } from "uuid";
 import { MeetingViewMode, type LocalParticipant } from "./models";
 
 //#region Types
@@ -16,6 +17,8 @@ export type MeetingStoreParams = {
     autoJoin: boolean;
     viewMode: MeetingViewMode;
     t: TFunction;
+    participantId: string;
+    password: string;
 }
 
 //#endregion
@@ -34,6 +37,8 @@ export class MeetingStore {
     meetingLink: string;
     viewMode: MeetingViewMode;
     autoJoin: boolean;
+    participantId: string;
+    password: string;
 
     // Init state
     initDataState: DataState<void> = DataState.init();
@@ -51,6 +56,12 @@ export class MeetingStore {
      * Used to display actual profile pictures in video tiles and avatars.
      */
     profilePictureMap: Map<string, string | null> = new Map();
+
+    /**
+     * Unique session identifier for this browser tab (format: meetingId:uuid).
+     * Used to detect when the same meeting is joined from another tab.
+     */
+    private _browserMeetingSessionId: string | null = null;
     //#endregion
 
     //#region Initialization
@@ -59,6 +70,8 @@ export class MeetingStore {
         this.meetingLink = params.meetingLink;
         this.viewMode = params.viewMode ?? MeetingViewMode.PAGE;
         this.autoJoin = params.autoJoin ?? false;
+        this.participantId = params.participantId;
+        this.password = params.password;
         makeObservable(this, {
             initDataState: observable.ref,
             _meetingDetails: observable.ref,
@@ -106,6 +119,20 @@ export class MeetingStore {
      */
     getProfilePictureUrl(userIdentity: string): string | null | undefined {
         return this.profilePictureMap.get(userIdentity);
+    }
+
+    /** Gets the current browser session ID. Must call generateBrowserMeetingSessionId first. */
+    get browserMeetingSessionId(): string {
+        return this._browserMeetingSessionId!;
+    }
+
+    /**
+     * Generates a unique session ID for this browser tab.
+     * Format: meetingId:uuid
+     */
+    generateBrowserMeetingSessionId(): string {
+        this._browserMeetingSessionId = `${this.meetingDetails.apptId}:${uuidv4()}`;
+        return this._browserMeetingSessionId;
     }
     //#endregion
 
@@ -164,7 +191,7 @@ export class MeetingStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            const meetingDetails = (await getMeetingDetails(this.meetingLink)).getOrThrow();
+            const meetingDetails = (await getMeetingDetails(this.meetingLink, this.participantId, this.password)).getOrThrow();
             const meetingConfig = (await getMeetingConfig(this.meetingLink)).getOrThrow();
             this.setParticipants(meetingDetails);
             runInAction(() => {

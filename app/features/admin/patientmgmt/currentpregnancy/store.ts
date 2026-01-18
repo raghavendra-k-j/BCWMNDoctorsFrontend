@@ -18,6 +18,7 @@ import {
 } from "@/domain/validation/currentpregrancy-validation";
 import { buildPregnancyOutcomeValidator } from "@/domain/validation/currentpregrancy-validation";
 
+
 export interface CurrentPregnancyStoreProps {
     t: TFunction;
 }
@@ -32,6 +33,7 @@ export class CurrentPregnancyStore {
     scanEddDate!: FieldState<Date | null>;
     pregnancyEndDate!: FieldState<Date | null>;
     pregnancyOutcome!: FieldState<string>;
+    modeOfConception!: FieldState<string | null>;
 
     // Data
     patientId: number | null = null;
@@ -52,6 +54,7 @@ export class CurrentPregnancyStore {
         scanEddDate: Date | null;
         pregnancyEndDate: Date | null;
         pregnancyOutcome: string;
+        modeOfConception: string | null;
     } | null = null;
 
     constructor({ t }: CurrentPregnancyStoreProps) {
@@ -67,12 +70,17 @@ export class CurrentPregnancyStore {
             scanEddDate: true,
             pregnancyEndDate: true,
             pregnancyOutcome: true,
+            modeOfConception: true,
             patientId: true,
             patientPregId: true,
             pregnancyData: true,
             mode: true,
             
             hasUnsavedChanges: computed,
+            isReadOnly: computed,
+            isEditing: computed,
+            isCreating: computed,
+            isLoading: computed,
         });
 
         this.initFields();
@@ -99,6 +107,10 @@ export class CurrentPregnancyStore {
 
         this.pregnancyOutcome = this.form.field<string>("pregnancyOutcome", "", {
             validator: buildPregnancyOutcomeValidator(false),
+        });
+
+        this.modeOfConception = this.form.field<string | null>("modeOfConception", null, {
+            // Optional field, no validation required
         });
     }
 
@@ -145,6 +157,7 @@ export class CurrentPregnancyStore {
             scanEddDate: this.scanEddDate.value,
             pregnancyEndDate: this.pregnancyEndDate.value,
             pregnancyOutcome: this.pregnancyOutcome.value,
+            modeOfConception: this.modeOfConception.value,
         };
     }
 
@@ -162,8 +175,28 @@ export class CurrentPregnancyStore {
         const scanEddChanged = this.initialValues.scanEddDate?.getTime() !== this.scanEddDate.value?.getTime();
         const endDateChanged = this.initialValues.pregnancyEndDate?.getTime() !== this.pregnancyEndDate.value?.getTime();
         const outcomeChanged = this.initialValues.pregnancyOutcome !== this.pregnancyOutcome.value;
+        const modeChanged = this.initialValues.modeOfConception !== this.modeOfConception.value;
 
-        return lmpChanged || eddChanged || scanEddChanged || endDateChanged || outcomeChanged;
+        return lmpChanged || eddChanged || scanEddChanged || endDateChanged || outcomeChanged || modeChanged;
+    }
+
+    /**
+     * Computed properties for simplified component logic
+     */
+    get isReadOnly(): boolean {
+        return this.mode === "view";
+    }
+
+    get isEditing(): boolean {
+        return this.mode === "edit";
+    }
+
+    get isCreating(): boolean {
+        return this.mode === "create";
+    }
+
+    get isLoading(): boolean {
+        return this.submitState.isLoading;
     }
 
     // Format date for API
@@ -183,7 +216,7 @@ export class CurrentPregnancyStore {
 
     async loadPregnancyData(patientId: number) {
         this.patientId = patientId;
-        logger.info("🔍 Loading pregnancy for patient:", patientId);
+        logger.info(" Loading pregnancy for patient:", patientId);
 
         runInAction(() => {
             this.loadState = DataState.loading();
@@ -192,7 +225,7 @@ export class CurrentPregnancyStore {
         try {
             const data = (await getPregnancyByPatientId(patientId)).getOrThrow();
             
-            logger.info("📦 Received data from API:", data);
+            logger.info(" Received data from API:", data);
             
             runInAction(() => {
                 if (data) {
@@ -205,30 +238,32 @@ export class CurrentPregnancyStore {
                     this.scanEddDate.value = this.parseDate(data.scanEDD);
                     this.pregnancyEndDate.value = this.parseDate(data.endDate);
                     this.pregnancyOutcome.set(data.outCome || "");
+                    this.modeOfConception.set(data.conceptionMode || null);
                     
-                    logger.info("✅ Field values set:", {
+                    logger.info(" Field values set:", {
                         lmpDate: this.lmpDate.value,
                         eddDate: this.eddDate.value,
                         scanEddDate: this.scanEddDate.value,
                         pregnancyEndDate: this.pregnancyEndDate.value,
-                        outcome: this.pregnancyOutcome.value
+                        outcome: this.pregnancyOutcome.value,
+                        modeOfConception: this.modeOfConception.value
                     });
                     
                     this.mode = "view";
                     this.captureInitialValues(); // Capture after loading
-                    logger.info("✅ Loaded existing data, mode: view");
+                    logger.info(" Loaded existing data, mode: view");
                 } else {
                     this.pregnancyData = null;
                     this.patientPregId = 0;
                     this.mode = "create";
                     this.captureInitialValues(); // Capture empty state
-                    logger.info("ℹ️ No data found, mode: create");
+                    logger.info(" No data found, mode: create");
                 }
                 
                 this.loadState = DataState.data(undefined);
             });
         } catch (error: any) {
-            logger.error("❌ Load failed:", error);
+            logger.error(" Load failed:", error);
             runInAction(() => {
                 this.loadState = DataState.error(toAppError(error));
             });
@@ -241,7 +276,7 @@ export class CurrentPregnancyStore {
         runInAction(() => {
             this.mode = "edit";
             this.captureInitialValues(); // Capture state when entering edit mode
-            logger.info("✏️ Entered edit mode");
+            logger.info(" Entered edit mode");
         });
     }
 
@@ -256,6 +291,7 @@ export class CurrentPregnancyStore {
             this.scanEddDate.value = this.parseDate(this.pregnancyData!.scanEDD);
             this.pregnancyEndDate.value = this.parseDate(this.pregnancyData!.endDate);
             this.pregnancyOutcome.value = this.pregnancyData!.outCome || "";
+            this.modeOfConception.value = this.pregnancyData!.conceptionMode || null;
             
             // Clear validation errors
             this.lmpDate.clearError();
@@ -263,10 +299,11 @@ export class CurrentPregnancyStore {
             this.scanEddDate.clearError();
             this.pregnancyEndDate.clearError();
             this.pregnancyOutcome.clearError();
+            this.modeOfConception.clearError();
             
             this.mode = "view";
             this.captureInitialValues(); // Update initial values after revert
-            logger.info("🚫 Cancelled edit, reverted to view mode");
+            logger.info(" Cancelled edit, reverted to view mode");
         });
     }
 
@@ -279,6 +316,18 @@ export class CurrentPregnancyStore {
         return isValid;
     }
 
+    /**
+     * Unified submit method - automatically calls create or update based on mode
+     */
+    async submit(): Promise<boolean> {
+        if (this.mode === "create") {
+            return await this.createNewPregnancy();
+        } else if (this.mode === "edit") {
+            return await this.updateExistingPregnancy();
+        }
+        return false;
+    }
+
     // Create new pregnancy
     async createNewPregnancy(): Promise<boolean> {
         if (!this.patientId) {
@@ -288,7 +337,7 @@ export class CurrentPregnancyStore {
 
         if (!this.validateForm()) return false;
 
-        logger.info("🆕 Creating new pregnancy");
+        logger.info(" Creating new pregnancy");
 
         runInAction(() => {
             this.submitState = DataState.loading();
@@ -302,6 +351,7 @@ export class CurrentPregnancyStore {
                 scanEDD: this.formatDateForAPI(this.scanEddDate.value),
                 endDate: this.formatDateForAPI(this.pregnancyEndDate.value),
                 outCome: this.pregnancyOutcome.value || null,
+                conceptionMode: this.modeOfConception.value || null,
             };
 
             const result = await createPregnancy(payload);
@@ -326,6 +376,7 @@ export class CurrentPregnancyStore {
                 this.scanEddDate.value = this.parseDate(savedData.scanEDD);
                 this.pregnancyEndDate.value = this.parseDate(savedData.endDate);
                 this.pregnancyOutcome.value = savedData.outCome || "";
+                this.modeOfConception.value = savedData.conceptionMode || null;
                 
                 this.mode = "view";
                 this.captureInitialValues(); // Capture after successful save
@@ -333,11 +384,11 @@ export class CurrentPregnancyStore {
             });
 
             toast.success("Pregnancy data created successfully");
-            logger.info("✅ Created successfully, patientPregId:", this.patientPregId);
+            logger.info(" Created successfully, patientPregId:", this.patientPregId);
             
             return true;
         } catch (error: any) {
-            logger.error("❌ Create failed:", error);
+            logger.error(" Create failed:", error);
             runInAction(() => {
                 this.submitState = DataState.error(toAppError(error));
             });
@@ -355,7 +406,7 @@ export class CurrentPregnancyStore {
 
         if (!this.validateForm()) return false;
 
-        logger.info("🔄 Updating pregnancy, ID:", this.patientPregId);
+        logger.info(" Updating pregnancy, ID:", this.patientPregId);
 
         runInAction(() => {
             this.submitState = DataState.loading();
@@ -370,6 +421,7 @@ export class CurrentPregnancyStore {
                 scanEDD: this.formatDateForAPI(this.scanEddDate.value),
                 endDate: this.formatDateForAPI(this.pregnancyEndDate.value),
                 outCome: this.pregnancyOutcome.value || null,
+                conceptionMode: this.modeOfConception.value || null,
             };
 
             const result = await updatePregnancy(
@@ -397,6 +449,7 @@ export class CurrentPregnancyStore {
                 this.scanEddDate.value = this.parseDate(savedData.scanEDD);
                 this.pregnancyEndDate.value = this.parseDate(savedData.endDate);
                 this.pregnancyOutcome.value = savedData.outCome || "";
+                this.modeOfConception.value = savedData.conceptionMode || null;
                 
                 this.mode = "view";
                 this.captureInitialValues(); // Capture after successful save
@@ -404,11 +457,11 @@ export class CurrentPregnancyStore {
             });
 
             toast.success("Pregnancy data updated successfully");
-            logger.info("✅ Updated successfully");
+            logger.info(" Updated successfully");
             
             return true;
         } catch (error: any) {
-            logger.error("❌ Update failed:", error);
+            logger.error(" Update failed:", error);
             runInAction(() => {
                 this.submitState = DataState.error(toAppError(error));
             });

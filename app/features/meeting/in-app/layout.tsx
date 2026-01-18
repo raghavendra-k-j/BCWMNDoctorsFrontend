@@ -101,7 +101,7 @@ function FloatingMeetingView() {
 
     return (<Observer>
         {() => {
-            if (!store.meetingLink) {
+            if (!store.meetingLink || !store.participantId || !store.password) {
                 return null;
             }
 
@@ -138,6 +138,8 @@ function FloatingMeetingView() {
                                     meetingLink={store.meetingLink!}
                                     autoJoin={true}
                                     viewMode={MeetingViewMode.IN_APP}
+                                    participantId={store.participantId!}
+                                    password={store.password!}
                                 />
                             </Suspense>
                         </PortalContainerProvider>

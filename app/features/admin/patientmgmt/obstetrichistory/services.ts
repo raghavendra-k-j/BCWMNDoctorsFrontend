@@ -25,11 +25,11 @@ import {
  */
 export async function getObstetricSummary(patientId: number): Promise<ResEither<AppError, ObstetricSummaryResponse>> {
     try {
-        logger.info("📡 Fetching obstetric summary for patient:", patientId);
+        logger.info("Fetching obstetric summary for patient:", patientId);
         const response = await api.client.get(
             getObstetricSummaryEndpoint(patientId)
         );
-        logger.info("✅ Obstetric summary fetch response:", response.data);
+        logger.info(" Obstetric summary fetch response:", response.data);
         return ResEither.data(ObstetricSummaryResponse.fromJson(response.data));
     } catch (error: any) {
         logger.error(" Error fetching obstetric summary:", error);
@@ -57,6 +57,7 @@ export async function createObstetricSummary(
             totalAbortions: req.totalAbortions ?? null,
             totalLivingChildren: req.totalLivingChildren ?? null,
             totalMiscarriages: req.totalMiscarriages ?? null,
+            ectopic: req.ectopic ?? null,
         };
         logger.info("Creating obstetric summary:", payload);
         const response = await api.client.post(
@@ -91,8 +92,9 @@ export async function updateObstetricSummary(
             totalAbortions: req.totalAbortions ?? null,
             totalLivingChildren: req.totalLivingChildren ?? null,
             totalMiscarriages: req.totalMiscarriages ?? null,
+            ectopic: req.ectopic ?? null,
         };
-        logger.info("💾 Updating obstetric summary:", payload);
+        logger.info("Updating obstetric summary:", payload);
         const response = await api.client.post(
             updateObstetricSummaryEndpoint(patientId),
             payload

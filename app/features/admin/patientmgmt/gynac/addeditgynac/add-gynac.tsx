@@ -1,66 +1,64 @@
 import { useEffect, useRef, useState } from "react";
 import { Observer } from "mobx-react-lite";
 import { useParams, useNavigate } from "react-router";
+import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-
-import { AncAddStore } from "./store";
-import { AncAddContext, usegyaneStore } from "./context";
+import { GynacAddStore } from "./store";
+import { GynacAddContext, usegyaneStore } from "./context";
 import { useSessionStore } from "@/features/session/context";
-
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 import { AddEditHeader } from "../header";
+import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace } from "@/i18n/namespaces";
 
+// Restructured Imports
 import {
-  HOPiFormView,
-  PhysicalExaminationsView,
-  InvestigationsView,
-  FollowUpView
-} from "./form";
+  generateFormFillingPrompt,
+  handleGynacTranscriptionResult,
+  useGynacTranscription
+} from "../tabs/form-logic/transcription";
+import { HOPiFormView } from "../tabs/hopi/hopi-view";
+import { ManagementSection } from "../tabs/management-section";
+import { ExaminationSection } from "../tabs/examination-section";
 
 interface AncAddPageProps {
   onBack?: () => void;
 }
 
 export default function AncAddPage({ onBack }: AncAddPageProps) {
-  const storeRef = useRef<AncAddStore | null>(null);
+  const storeRef = useRef<GynacAddStore | null>(null);
   const sessionStore = useSessionStore();
 
-  // 🔒 Initialize store only once - prevents store recreation on re-renders
+  //  Initialize store only once - prevents store recreation on re-renders
   if (!storeRef.current) {
-    storeRef.current = new AncAddStore(sessionStore);
+    storeRef.current = new GynacAddStore(sessionStore);
   }
 
   return (
-    <AncAddContext.Provider value={storeRef.current}>
+    <GynacAddContext.Provider value={storeRef.current}>
       <PageInner onBack={onBack} />
-    </AncAddContext.Provider>
+    </GynacAddContext.Provider>
   );
 }
 
 function PageInner({ onBack }: AncAddPageProps) {
   const store = usegyaneStore();
-  const navigate = useNavigate(); // ✅ Call useNavigate here at component level
+  const { t } = useTranslation(gynecologyNamespace);
+  const navigate = useNavigate(); // call useNavigate here at component level
   const { patientId } = useParams();
-  const [showBackModal, setShowBackModal] = useState(false);
 
-  // 🔄 INITIALIZATION: Reset form on mount
+  useGynacTranscription(store);
+
+  // INITIALIZATION: Reset form on mount
   useEffect(() => {
     store.resetForm();
-  }, [store]);
-
-  const handleBackClick = () => {
-    if (store.hasUnsavedChanges) {
-      setShowBackModal(true);
-    } else {
-      if (onBack) {
-        onBack();
-      } else {
-        navigate(`/admin/patients/${patientId}/gynecology-records`);
-      }
+    if (patientId) {
+      store.loadAppointmentDetails(patientId);
     }
-  };
+  }, [store, patientId]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -70,14 +68,19 @@ function PageInner({ onBack }: AncAddPageProps) {
       if (onBack) {
         onBack();
       } else {
-        navigate(`/admin/patients/${patientId}/gynecology-records`);
+        navigate(buildGynecologyRecordsRoute(patientId!));
       }
     });
   };
 
+  // Voice-to-Form: Handle transcription result
+  const handleTranscription = (result: TranscribeResult) => {
+    handleGynacTranscriptionResult(result, store);
+  };
+
   return (
     <AdminFixedMain>
-      {/* 🚧 Global Navigation Blocker - Prevents accidental navigation with unsaved changes */}
+      {/* Global Navigation Blocker - Prevents accidental navigation with unsaved changes */}
       <Observer>
         {() => (
           <GlobalNavigationBlocker
@@ -88,7 +91,7 @@ function PageInner({ onBack }: AncAddPageProps) {
         )}
       </Observer>
 
-      {/* 📋 Main Content Area with Form Sections */}
+      {/*  Main Content Area with Form Sections */}
       <Observer>
         {() => {
           if (store.initDataLoadState?.isLoading) return <AdminPageLoader />;
@@ -104,11 +107,18 @@ function PageInner({ onBack }: AncAddPageProps) {
             <AddEditHeader
               mode="add"
               patientId={patientId || ""}
-              onBackClick={handleBackClick}
               onSubmit={handleSubmit}
               formId="gynac-form"
-              submitButtonText={store.submitState.isLoading ? "Saving..." : "Save"}
+              submitButtonText={
+                store.submitState.isLoading ? t("actions.saving") : t("actions.save")
+              }
               isLoading={store.submitState.isLoading}
+              headerActions={
+                <RecordButton
+                  prompt={generateFormFillingPrompt()}
+                  onResult={handleTranscription}
+                />
+              }
               hopiContent={
                 <>
                   <HOPiFormView />
@@ -116,15 +126,12 @@ function PageInner({ onBack }: AncAddPageProps) {
               }
               examinationContent={
                 <>
-                  <div><PhysicalExaminationsView /></div>
+                  <div>
+                    <ExaminationSection />
+                  </div>
                 </>
               }
-              managementContent={
-                <>
-                  <div><InvestigationsView /></div>
-                  <div><FollowUpView /></div>
-                </>
-              }
+              managementContent={<ManagementSection />}
             />
           );
         }}

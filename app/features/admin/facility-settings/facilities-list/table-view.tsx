@@ -3,7 +3,7 @@ import { DataTableEmpty, DataTableError } from "@/features/shared/components/dat
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
-import { Eye, Trash2 } from "lucide-react";
+import { Eye, GitBranch, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useFacilityListStore } from "./store";
@@ -64,6 +64,12 @@ export function FacilityTableView() {
               onClick: () => store.onClickDelete(f.facilityId),
               variant: "destructive",
             },
+            {
+              label:"Create Branch",
+              onClick: () => store.navigateToCreateBranch(f.facilityId),
+              icon: GitBranch,
+              variant: "default",
+            }
           ]}
         />
       ),

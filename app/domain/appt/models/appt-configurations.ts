@@ -1,17 +1,13 @@
 import { z } from "zod";
 
-/* 
-Configurations required for common appointment operations
-*/
-
-export const ApptConfigurationsSchema = z.object({
+export const ApptSchedulingPolicySchema = z.object({
     bookingDateLimit: z.string().transform((v) => new Date(v)),
-    staffRescheduleMinLeadTimeMinutes: z.number(),
-    patientCancellationMinLeadTimeMinutes: z.number(),
-    staffCancellationMinLeadTimeMinutes: z.number(),
+    bookingMinAdvanceMinutes: z.number(),
+    rescheduleMinAdvanceMinutes: z.number(),
+    rescheduleMinLeadTimeMinutes: z.number(),
+    cancellationMinLeadTimeMinutes: z.number(),
 });
 
-export type ApptConfigurations = z.infer<typeof ApptConfigurationsSchema>;
-
+export type ApptSchedulingPolicy = z.infer<typeof ApptSchedulingPolicySchema>;
 
 

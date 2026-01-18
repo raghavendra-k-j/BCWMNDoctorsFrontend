@@ -51,7 +51,7 @@ export default function PatientNewPage() {
                 </AdminTitleGroup>
                 <Button onClick={() => store.savePatient()}>{t('action_save', { ns: commonNamespace })}</Button>
             </AdminPageHeaderBar>
-            <AdminScrollableContainer>
+            <AdminScrollableContainer className="p-6">
                 <PatientUpsertView store={store} />
             </AdminScrollableContainer>
         </AdminFixedMain>

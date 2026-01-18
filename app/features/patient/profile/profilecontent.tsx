@@ -5,7 +5,7 @@ import { Icon } from "@iconify/react";
 import { calculateAge } from "../utils/dateutils";
 import { formatDate } from "@/core/utils/date-fmt";
 import { useTranslation } from "react-i18next";
-import { patientMgmtNamespace } from "@/i18n/namespaces";
+import { patientManagementNamespace,patientMgmtNamespace } from "@/i18n/namespaces";
 
 import {
   DetailPanelCard,
@@ -36,7 +36,7 @@ function ProfilePictureView({ woman }: any) {
 export default function ProfileContent() {
   const store = useContext(WomanProfileContext);
   const sessionStore = useSessionStore();
-  const { t } = useTranslation(patientMgmtNamespace);
+  const { t } = useTranslation([patientManagementNamespace, patientMgmtNamespace]);
 
   // Fetch current pregnancy data when component mounts
   useEffect(() => {
@@ -110,10 +110,10 @@ export default function ProfileContent() {
                     <DetailPanelItem label={t("patients_list_column_age")} value={`${age} ${t("years_abbr")}`} />
                     <DetailPanelItem label={t("field_hospital_number_label")} value={w.hospitalNo} />
                     <DetailPanelItem label={t("field_dob_label")} value={formattedDOB} />
-                    <DetailPanelItem label={t("height_label")} value={w.height ? `${w.height} cm` : "-"} />
-                    <DetailPanelItem label={t("weight_label")} value={w.weight ? `${w.weight} kg` : "-"} />
-                    <DetailPanelItem label={t("blood_group_label")} value={w.bloodGroup} />
-                    <DetailPanelItem label={t("occupation_label")} value={w.occupation} />
+                    <DetailPanelItem label={t("height_label",{ns:patientMgmtNamespace})} value={w.height ? `${w.height} cm` : "-"} />
+                    <DetailPanelItem label={t("weight_label",{ns:patientMgmtNamespace})} value={w.weight ? `${w.weight} kg` : "-"} />
+                    <DetailPanelItem label={t("field_blood_group_label")} value={w.bloodGroup} />
+                    <DetailPanelItem label={t("field_occupation_label")} value={w.occupation} />
                   </div>
                 </div>
 
@@ -123,17 +123,17 @@ export default function ProfileContent() {
             {/* ---------------- CONTACT INFORMATION ---------------- */}
             <DetailPanelCard>
               <DetailPanelHeader>
-                <DetailPanelTitle>{t("contact_info_title")}</DetailPanelTitle>
+                <DetailPanelTitle>{t("contact_info_title",{ns:patientMgmtNamespace})}</DetailPanelTitle>
               </DetailPanelHeader>
 
               <DetailPanelContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4 lg:p-6">
-                <DetailPanelItem label={t("field_phone_label")} value={w.phonePrimary} />
+                <DetailPanelItem label={t("field_primary_phone_label")} value={w.phonePrimary} />
                 <DetailPanelItem label={t("field_whatsapp_label")} value={w.whatsappNo} />
                 <DetailPanelItem label={t("field_email_label")} value={w.email} />
 
                 <DetailPanelItem
                   className="col-span-full"
-                  label={t("field_address_label")}
+                  label={t("field_address_label",{ns:patientMgmtNamespace})}
                   value={<div className="whitespace-pre-line">{renderAddress() || "-"}</div>}
                 />
               </DetailPanelContent>
@@ -142,13 +142,13 @@ export default function ProfileContent() {
             {/* ---------------- HUSBAND INFORMATION ---------------- */}
             <DetailPanelCard>
               <DetailPanelHeader>
-                <DetailPanelTitle>{t("husband_info_title")}</DetailPanelTitle>
+                <DetailPanelTitle>{t("field_husband_info_title", { ns: patientManagementNamespace })}</DetailPanelTitle>
               </DetailPanelHeader>
 
               <DetailPanelContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4 lg:p-6">
-                <DetailPanelItem label={t("field_patient_name_label")} value={w.husbandName} />
-                <DetailPanelItem label={t("occupation_label")} value={w.husbandOccupation} />
-                <DetailPanelItem label={t("blood_group_label")} value={w.husbandBloodGroup} />
+                <DetailPanelItem label={t('field_husband_name_label', { ns: patientManagementNamespace })} value={w.husbandName} />
+                <DetailPanelItem label={t("field_husband_occupation_label")} value={w.husbandOccupation} />
+                <DetailPanelItem label={t("field_husband_blood_group_label")} value={w.husbandBloodGroup} />
               </DetailPanelContent>
             </DetailPanelCard>
 
@@ -159,7 +159,7 @@ export default function ProfileContent() {
               </DetailPanelHeader>
 
               <DetailPanelContent className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 lg:p-6">
-                <DetailPanelItem label={t("pregnancy_status_label")} value={w.pregnancyStatus} />
+                <DetailPanelItem label={t("pregnancy_status_label",{ns:patientMgmtNamespace})} value={w.pregnancyStatus} />
 
                 {/* {store.currentPregnancyLoading ? (
                   <div className="col-span-full flex items-center gap-2 text-muted-foreground text-sm">
@@ -196,28 +196,28 @@ export default function ProfileContent() {
                   </>
                 ) : null} */}
 
-                <DetailPanelItem
+                {/* <DetailPanelItem
                   className="col-span-full"
                   label={t("plan_of_management_label")}
                   value={<div className="whitespace-pre-line">{w.planOfManagement || "-"}</div>}
-                />
+                /> */}
               </DetailPanelContent>
             </DetailPanelCard>
 
             {/* ---------------- RISK FACTORS ---------------- */}
             <DetailPanelCard>
               <DetailPanelHeader>
-                <DetailPanelTitle>{t("risk_factors_title")}</DetailPanelTitle>
+                <DetailPanelTitle>{t("risk_factors_title",{ns:patientMgmtNamespace})}</DetailPanelTitle>
               </DetailPanelHeader>
 
               <DetailPanelContent className="grid grid-cols-1 gap-4 p-4 lg:p-6">
                 <DetailPanelItem
-                  label={t("registered_risk_factors_label")}
+                  label={t("registered_risk_factors_label",{ns:patientMgmtNamespace})}
                   value={<div className="whitespace-pre-line">{w.regRiskFactors || "-"}</div>}
                 />
 
                 <DetailPanelItem
-                  label={t("comments_label")}
+                  label={t("comments_label",{ns:patientMgmtNamespace})}
                   value={<div className="whitespace-pre-line">{w.basicComments || "-"}</div>}
                 />
               </DetailPanelContent>
@@ -226,7 +226,7 @@ export default function ProfileContent() {
             {/* ---------------- EMERGENCY CONTACT ---------------- */}
             <DetailPanelCard>
               <DetailPanelHeader>
-                <DetailPanelTitle>{t("emergency_contact_title")}</DetailPanelTitle>
+                <DetailPanelTitle>{t("emergency_contact_title",{ns:patientMgmtNamespace})}</DetailPanelTitle>
               </DetailPanelHeader>
 
               <DetailPanelContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4 lg:p-6">

@@ -73,6 +73,13 @@ function PostCallCard() {
                     stateKey = "kicked";
                     preventRejoin = true;
                     isError = true;
+                } else if (postCallReason === "joined_another_session") {
+                    stateKey = "joinedAnotherSession";
+                    preventRejoin = true;
+                    isError = true;
+                } else if (postCallReason === "no_participants") {
+                    stateKey = "noParticipants";
+                    preventRejoin = false; // Allow rejoin in case others join later
                 } else if (postCallReason === "connection_failed") {
                     stateKey = "connectionFailed";
                     isError = true;
