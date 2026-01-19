@@ -9,7 +9,6 @@ export const adminStaffDetailsRoute = "/admin/staffs/:staffId";
 export const adminStaffDetailsProfileRoute = "/admin/staffs/:staffId/profile";
 export const adminStaffDetailsAvailabilityRoute = "/admin/staffs/:staffId/availability";
 export const adminStaffDetailsUnavailabilityRoute = "/admin/staffs/:staffId/unavailability";
-export const adminStaffDetailsCalendarRoute = "/admin/staffs/:staffId/calendar";
 export const adminStaffDetailsFeesRoute = "/admin/staffs/:staffId/fees";
 export const adminCreateStaffRoute = "/admin/staffs/new";
 export const adminCreateDoctorRoute = "/admin/doctors/new";
