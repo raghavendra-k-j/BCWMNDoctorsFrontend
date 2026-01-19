@@ -7,6 +7,7 @@ import { usePatientDetailsStore } from "../details/context";
 import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
 import { useLocalObservable } from "mobx-react-lite";
 import { useEffect } from "react";
+import { useNavigate } from "react-router";
 import { getLabRecords, viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
 import { DataState } from "@/ui/utils/data-state";
 import type { LabRecord } from "@/domain/patients/labrecords/models/lab_record_model";
@@ -15,6 +16,7 @@ import { Eye } from "lucide-react";
 import { Button } from "@/ui/components/button";
 
 export const LabTestScanReport: React.FC = () => {
+    const navigate = useNavigate();
     const patientDetailsStore = usePatientDetailsStore();
     const patientId = patientDetailsStore.patientId;
 
@@ -64,8 +66,14 @@ export const LabTestScanReport: React.FC = () => {
         <Observer>
             {() => (
                 <DetailPanelCard>
-                    <DetailPanelHeader>
+                    <DetailPanelHeader className=" items-center justify-between">
                         <DetailPanelTitle>Recent Lab Reports and Tests & Scans</DetailPanelTitle>
+                        <Button 
+                            onClick={() => navigate("../medical-records")}
+                            //className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors"
+                        >
+                            View More
+                        </Button>
                     </DetailPanelHeader>
                     <DetailPanelContent className="p-0">
                         {store.state.isLoading && (
