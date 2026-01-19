@@ -5,6 +5,7 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { Observer } from "mobx-react-lite";
 import { usePatientDetailsStore } from "../details/context";
 import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
+import { LabTestScanReport } from "./lab-test-scan-report";
 
 export default function PatientOverviewPage() {
     return (
@@ -84,61 +85,7 @@ function PageInner() {
                     </DetailPanelCard>
 
                     {/* Recent Lab Reports and Tests & Scans */}
-                    <DetailPanelCard>
-                        <DetailPanelHeader>
-                            <DetailPanelTitle>Recent Lab Reports and Tests & Scans</DetailPanelTitle>
-                        </DetailPanelHeader>
-                        <DetailPanelContent className="p-0">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead className="w-1/4">Test Type</TableHead>
-                                        <TableHead className="w-1/4">Date</TableHead>
-                                        <TableHead className="w-1/4">Result</TableHead>
-                                        <TableHead className="w-1/4">Status</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    <TableRow>
-                                        <TableCell className="font-medium">Blood Test</TableCell>
-                                        <TableCell>Nov 15, 2025</TableCell>
-                                        <TableCell>Hemoglobin: 12.5 g/dL, WBC: 8.2 K/μL</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell className="font-medium">Ultrasound Scan</TableCell>
-                                        <TableCell>Nov 10, 2025</TableCell>
-                                        <TableCell>Normal fetal development - 20 weeks</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell className="font-medium">Blood Sugar Test</TableCell>
-                                        <TableCell>Nov 5, 2025</TableCell>
-                                        <TableCell>Fasting: 95 mg/dL, Postprandial: 140 mg/dL</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell className="font-medium">Thyroid Function</TableCell>
-                                        <TableCell>Oct 28, 2025</TableCell>
-                                        <TableCell>TSH: 2.1 mIU/L, T3: 1.2 ng/mL, T4: 8.5 μg/dL</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell className="font-medium">Urine Analysis</TableCell>
-                                        <TableCell>Oct 20, 2025</TableCell>
-                                        <TableCell>Protein: Negative, Glucose: Negative</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell className="font-medium">ECG Report</TableCell>
-                                        <TableCell>Oct 15, 2025</TableCell>
-                                        <TableCell>Normal sinus rhythm</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                </TableBody>
-                            </Table>
-                        </DetailPanelContent>
-                    </DetailPanelCard>
+                    <LabTestScanReport />
                 </div>
 
                 {/* Sidebar - 4 columns */}
