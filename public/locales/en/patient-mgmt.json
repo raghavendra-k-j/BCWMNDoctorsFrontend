@@ -166,6 +166,7 @@
     "previousObstetricHistory": "Previous Obstetric History",
     "medicalHistory": "Medical History",
     "ancVisits": "ANC Visits",
-    "investigations": "Investigations"
+    "investigations": "Investigations",
+    "medicalRecord": "Medical Record"
   }
 }
