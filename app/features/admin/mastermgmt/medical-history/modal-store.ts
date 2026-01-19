@@ -95,6 +95,8 @@ export class MedicalHistoryUpsertStore {
     }
 
     async loadAllAndCurrent(id: string | null) {
+        if (!id) return;
+
         try {
             runInAction(() => { this.isLoading = true; });
             const res = (await queryMedicalHistoryMaster({ page: 1, pageSize: 1000 })).getOrThrow();

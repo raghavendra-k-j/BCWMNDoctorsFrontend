@@ -40,6 +40,17 @@ export interface QueryMedicalHistoryMasterReq {
     pageSize: number;
 }
 
+export interface CreateMedicalHistoryMasterReq {
+    category: string;
+    name: string;
+    inputType: string;
+    options?: string;
+    displayDefault?: string;
+    displayOrder?: number;
+    isActive?: boolean;
+    inactivatedReason?: string;
+}
+
 export interface QueryMedicalHistoryMasterRes {
     items: MedicalHistoryMasterItem[];
     totalCount: number;
