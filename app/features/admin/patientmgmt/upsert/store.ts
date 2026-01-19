@@ -471,7 +471,7 @@ export class PatientUpsertStore {
 
     husbandName: string,
     husbandOccupation: string,
-    husbandBloodGroup: string,
+    husbandBloodGroup: one of ["A+","A-","B+","B-", "AB+","AB-" "O+","O-"],
     husbandBloodRhFactor: string,
 
     emergencyContactName: string,
