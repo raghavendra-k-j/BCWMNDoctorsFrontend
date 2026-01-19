@@ -204,7 +204,7 @@ function SlotListHeader() {
                         placeholder={t('reschedule.fields.date')}
                         className="w-auto"
                         min={formatInputDateString(startOfDay(new Date()))}
-                        max={formatInputDateString(startOfDay(store.configurations.bookingDateLimit))}
+                        max={formatInputDateString(startOfDay(store.shedulingPolicy.bookingDateLimit))}
                     />
                 )}
             </Observer>
@@ -237,7 +237,6 @@ function SlotListMain({ className }: { className?: string } = {}) {
             isLoaded={() => store.slotsListState.isLoaded}
             getError={() => store.slotsListState.error}
             getItems={() => store.doctorList}
-            hasSearchOrFilters={() => store.hasSearchOrFilters}
             onSlotSelect={(item, slot) => store.setSelectedSlot(item, slot)}
             isSlotSelected={(item, slot) => store.isSelectedSlot(item, slot)}
             isDoctorSelected={(item) => store.isSelectedDoctor(item)}

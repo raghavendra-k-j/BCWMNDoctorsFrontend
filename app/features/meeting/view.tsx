@@ -22,22 +22,26 @@ export type MeetingViewProps = {
     meetingLink: string;
     autoJoin: boolean;
     viewMode: MeetingViewMode;
+    participantId: string;
+    password: string;
 }
 
-export default function MeetingView({ meetingLink, autoJoin, viewMode }: MeetingViewProps) {
+export default function MeetingView({ meetingLink, autoJoin, viewMode, participantId, password }: MeetingViewProps) {
     const { t } = useTranslation([meetingNamespace, baseNamespace]);
     const meetingStoreRef = useRef<MeetingStore | null>(null);
-    const depsRef = useRef({ meetingLink, autoJoin, viewMode });
+    const depsRef = useRef({ meetingLink, autoJoin, viewMode, participantId, password });
 
     const hasDepsChanged =
         depsRef.current.meetingLink !== meetingLink ||
         depsRef.current.autoJoin !== autoJoin ||
-        depsRef.current.viewMode !== viewMode;
+        depsRef.current.viewMode !== viewMode ||
+        depsRef.current.participantId !== participantId ||
+        depsRef.current.password !== password;
 
 
     if (hasDepsChanged && meetingStoreRef.current) {
         meetingStoreRef.current = null;
-        depsRef.current = { meetingLink, autoJoin, viewMode };
+        depsRef.current = { meetingLink, autoJoin, viewMode, participantId, password };
     }
 
     if (!meetingStoreRef.current) {
@@ -45,7 +49,9 @@ export default function MeetingView({ meetingLink, autoJoin, viewMode }: Meeting
             t: t,
             meetingLink: meetingLink,
             autoJoin: autoJoin,
-            viewMode: viewMode
+            viewMode: viewMode,
+            participantId: participantId,
+            password: password
         });
     }
     const meetingStore = meetingStoreRef.current;

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { FamilyHistoryContext, useFamilyHistoryStore } from "./context";
@@ -18,8 +19,8 @@ const FamilyHistoryContent = observer(() => {
     const [selectedRecordForView, setSelectedRecordForView] = useState<SavedFamilyHistory | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
 
-    const handleSave = () => {
-        const success = store.saveFamilyHistory();
+    const handleSave = async () => {
+        const success = await store.saveFamilyHistory();
         if (success) {
             setShowSuccessToast(true);
             setTimeout(() => setShowSuccessToast(false), 3000);
@@ -157,11 +158,36 @@ const FamilyHistoryContent = observer(() => {
 export default function FamilyHistoryView() {
     const store = useMemo(() => new FamilyHistoryStore(), []);
     const { registerForm } = useGlobalTranscriber();
+    const { patientId } = useParams(); // ✅ Extracts from /admin/patients/:patientId/overview
 
     useEffect(() => {
-        store.mount();
+        if (patientId) {
+            const patientIdNum = parseInt(patientId, 10);
+            
+            // ✅ TODO: Get from auth context if available
+            const facilityId = 1;
+            const branchId = 1;
+            
+            // ✅ Debug logging
+            console.log('=== FAMILY HISTORY MOUNT ===');
+            console.log('Patient ID from URL:', patientId);
+            console.log('Parsed Patient ID:', patientIdNum);
+            console.log('Facility ID:', facilityId);
+            console.log('Branch ID:', branchId);
+            console.log('===========================');
+            
+            if (isNaN(patientIdNum) || patientIdNum === 0) {
+                console.error('❌ Invalid patient ID:', patientId);
+                return;
+            }
+            
+            store.mount(patientIdNum, facilityId, branchId);
+        } else {
+            console.error('❌ No patient ID in URL!');
+        }
+        
         return () => store.unmount();
-    }, [store]);
+    }, [store, patientId]);
 
     useEffect(() => {
         logger.debug("[FamilyHistory] Registering form with transcriber");

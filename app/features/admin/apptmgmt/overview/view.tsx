@@ -303,11 +303,17 @@ function DoctorInfoTrailing() {
     const meetingDetails = store.details.meetingDetails;
     const inAppMeetingStore = useInAppMeetingStore();
 
-    if (!meetingDetails) {
+    // Get staff participant for admin/staff users
+    const participant = meetingDetails?.staffParticipant;
+
+    if (!meetingDetails || !participant) {
         return null;
     }
 
-    const meetingUrl = joinMeetingURL(meetingDetails.meetingUid);
+    const meetingUrl = joinMeetingURL(meetingDetails.meetingUid, {
+        participantId: participant.meetingParticipantId,
+        password: participant.password ?? ''
+    });
 
     const handleJoinInNewTab = () => {
         window.open(meetingUrl, "_blank");
@@ -315,7 +321,9 @@ function DoctorInfoTrailing() {
 
     const handleJoinInApp = () => {
         inAppMeetingStore.joinMeeting({
-            meetingLink: meetingDetails.meetingUid
+            meetingLink: meetingDetails.meetingUid,
+            participantId: participant.meetingParticipantId,
+            password: participant.password ?? ''
         });
     };
 

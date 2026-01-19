@@ -1,5 +1,5 @@
 // GET - Get pregnancy by patient ID
-export const getPregnancyByPatientIdEndpoint = (patientId: number) => 
+export const getPregnancyByPatientIdEndpoint = (patientId: number | string) => 
     `/dev/api/patients/currentpregnancy/${patientId}`;
 
 // POST - Create a new pregnancy

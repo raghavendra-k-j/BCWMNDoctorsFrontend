@@ -17,6 +17,8 @@ export type MeetingStoreParams = {
     autoJoin: boolean;
     viewMode: MeetingViewMode;
     t: TFunction;
+    participantId: string;
+    password: string;
 }
 
 //#endregion
@@ -35,6 +37,8 @@ export class MeetingStore {
     meetingLink: string;
     viewMode: MeetingViewMode;
     autoJoin: boolean;
+    participantId: string;
+    password: string;
 
     // Init state
     initDataState: DataState<void> = DataState.init();
@@ -66,6 +70,8 @@ export class MeetingStore {
         this.meetingLink = params.meetingLink;
         this.viewMode = params.viewMode ?? MeetingViewMode.PAGE;
         this.autoJoin = params.autoJoin ?? false;
+        this.participantId = params.participantId;
+        this.password = params.password;
         makeObservable(this, {
             initDataState: observable.ref,
             _meetingDetails: observable.ref,
@@ -185,7 +191,7 @@ export class MeetingStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            const meetingDetails = (await getMeetingDetails(this.meetingLink)).getOrThrow();
+            const meetingDetails = (await getMeetingDetails(this.meetingLink, this.participantId, this.password)).getOrThrow();
             const meetingConfig = (await getMeetingConfig(this.meetingLink)).getOrThrow();
             this.setParticipants(meetingDetails);
             runInAction(() => {

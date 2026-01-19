@@ -7,9 +7,10 @@ import type { SavedDrugAllergies } from "../store";
 
 interface RecordsListProps {
     onViewRecord: (record: SavedDrugAllergies) => void;
+    onEditRecord: (record: SavedDrugAllergies) => void; // ✅ NEW: Edit callback
 }
 
-export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
+export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsListProps) => {
     const store = useDrugAllergiesStore();
     const { t } = useTranslation(drugAllergiesNamespace);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -90,8 +91,8 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                 <div className="bg-gray-50 border-b border-gray-200 px-4 py-2">
                     <div className="grid grid-cols-12 gap-4 font-semibold text-[11px] text-gray-600 uppercase">
                         <div className="col-span-2">{t('list.date')}</div>
-                        <div className="col-span-8">{t('list.allergies')}</div>
-                        <div className="col-span-2">{t('list.actions')}</div>
+                        <div className="col-span-7">{t('list.allergies')}</div>
+                        <div className="col-span-3">{t('list.actions')}</div>
                     </div>
                 </div>
 
@@ -115,7 +116,7 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                                                 })}
                                             </div>
                                         </div>
-                                        <div className="col-span-8">
+                                        <div className="col-span-7">
                                             <div className="flex items-center gap-2">
                                                 <div className="text-[13px] text-gray-700">
                                                     {allergies || t('list.noAllergies')}
@@ -127,7 +128,17 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="col-span-2">
+                                        {/* ✅ UPDATED: Edit + View buttons */}
+                                        <div className="col-span-3 flex items-center gap-3">
+                                            <button
+                                                onClick={() => onEditRecord(record)}
+                                                className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-[13px] font-medium"
+                                            >
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                </svg>
+                                                Edit
+                                            </button>
                                             <button
                                                 onClick={() => onViewRecord(record)}
                                                 className="flex items-center gap-1 text-red-600 hover:text-red-700 text-[13px] font-medium"

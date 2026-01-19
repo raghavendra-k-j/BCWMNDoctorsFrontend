@@ -448,6 +448,30 @@ export function buildRemarksValidator(isRequired: boolean = false) {
   return composeRules<string>(rules);
 }
 
+/**
+ * Validator for Number of Fetus
+ * Medical Context:
+ * - Singleton (1), Twins (2), Triplets (3), etc.
+ * - Maximum of 10 fetuses (extremely rare beyond 8)
+ */
+export function buildNumberOfFetusValidator(isRequired: boolean = false) {
+  const rules: any[] = [];
+  if (isRequired) {
+    rules.push(required('Number of fetus is required'));
+  }
+  rules.push((value: string | null) => {
+    if (value === null || value === '') return null;
+    const num = Number(value);
+    if (isNaN(num) || !Number.isInteger(num)) {
+      return 'Number of fetus must be a whole number';
+    }
+    if (num < 1) return 'Number of fetus must be at least 1';
+    if (num > 10) return 'Number of fetus cannot exceed 10';
+    return null;
+  });
+  return composeRules<string>(rules);
+}
+
 // ============================================================================
 // UTILITY FUNCTIONS
 // ============================================================================

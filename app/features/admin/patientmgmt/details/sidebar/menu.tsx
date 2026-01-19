@@ -1,125 +1,212 @@
-/**
- * Patient Menu Component
- * Navigation menu with improved padding and all menu items
- */
-
-import { cn } from "@/ui/utils/cn";
-import { 
-    adminPatientDetailsProfileRoute, 
-    adminPatientDetailsCurrentPregnancyRoute, 
-    adminPatientDetailsObstetricHistoryRoute,
-    adminPatientDetailsMedicalHistoryRoute,
+import {
+    adminPatientDetailsActionsRoute,
+    adminPatientDetailsAncVisitsRoute,
     adminPatientDetailsConsultationFormRoute,
-    adminPatientDetailsGynecologyRecordsRoute 
+    adminPatientDetailsCurrentPregnancyRoute,
+    adminPatientDetailsGynecOverviewRoute,
+    adminPatientDetailsGynecologyRecordsRoute,
+    adminPatientDetailsInvestigationsRoute,
+    adminPatientDetailsMedicalHistoryRoute,
+    adminPatientDetailsObstetricHistoryRoute,
+    adminPatientDetailsOverviewRoute,
+    adminPatientDetailsProfileRoute
 } from "@/features/shared/routes/admin-routes";
-import { User, Baby, Stethoscope, FileHeart, CalendarDays, ClipboardList, ChevronRight, type LucideIcon } from "lucide-react";
+import { cn } from "@/ui/utils/cn";
+import type { TFunction } from "i18next";
+import {
+    Baby,
+    CalendarDays,
+    ChevronDown,
+    ChevronRight,
+    ClipboardList,
+    LayoutDashboard,
+    MousePointerClick,
+    User,
+    type LucideIcon
+} from "lucide-react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { usePatientDetailsStore } from "../context";
 import { patientDetailsTabRoute } from "../utils";
 
 
-// ============================================
-// MENU ITEM CONFIGURATION
-// ============================================
+// #region Types
 
-type MenuItemConfig = {
+type MenuColorVariant = "profile" | "visits" | "medical" | "pregnancy" | "gynac";
+
+type SingleMenuItem = {
+    type: "item";
     label: string;
     icon: LucideIcon;
     route: string;
-    iconColor: string;
+    colorVariant: MenuColorVariant;
 };
 
-const menuItems: MenuItemConfig[] = [
-    {
-        label: "Profile Details",
-        icon: User,
-        route: adminPatientDetailsProfileRoute,
-        iconColor: "var(--ps-menu-icon-profile)"
-    },
-    {
-        label: "Current Pregnancy",
-        icon: Baby,
-        route: adminPatientDetailsCurrentPregnancyRoute,
-        iconColor: "var(--ps-menu-icon-pregnancy)"
-    },
-    {
-        label: "Obstetric History",
-        icon: FileHeart,
-        route: adminPatientDetailsObstetricHistoryRoute,
-        iconColor: "var(--ps-menu-icon-obstetric)"
-    },
-    {
-        label: "Medical History",
-        icon: Stethoscope,
-        route: adminPatientDetailsMedicalHistoryRoute,
-        iconColor: "var(--ps-menu-icon-medical)"
-    },
-    {
-        label: "Visits",
+type SubmenuItem = {
+    label: string;
+    route: string;
+};
+
+type MenuGroup = {
+    type: "group";
+    label: string;
+    icon: LucideIcon;
+    colorVariant: MenuColorVariant;
+    defaultOpen: boolean;
+    children: SubmenuItem[];
+};
+
+type MenuEntry = SingleMenuItem | MenuGroup;
+
+// #endregion
+
+
+// #region Menu Configuration
+
+const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] => {
+    const baseMenuItems: MenuEntry[] = [
+        {
+            type: "item",
+            label: t("patientDetailsMenu.profile"),
+            icon: User,
+            route: adminPatientDetailsProfileRoute,
+            colorVariant: "profile"
+        },
+        {
+            type: "item",
+            label: t("patientDetailsMenu.overview"),
+            icon: LayoutDashboard,
+            route: adminPatientDetailsOverviewRoute,
+            colorVariant: "visits"
+        },
+        {
+            type: "item",
+            label: t("patientDetailsMenu.actions"),
+            icon: MousePointerClick,
+            route: adminPatientDetailsActionsRoute,
+            colorVariant: "medical"
+        }
+    ];
+
+    // Show "Add Pregnancy" only when there's no active pregnancy
+    // Once pregnancy is added, it's accessible via ANC/PNC Visits submenu
+    if (!hasActivePregnancy) {
+        baseMenuItems.push({
+            type: "item",
+            label: t("patientDetailsMenu.addPregnancy"),
+            icon: Baby,
+            route: adminPatientDetailsCurrentPregnancyRoute,
+            colorVariant: "pregnancy"
+        });
+    }
+
+    // Add Gynaecological Visits group
+    baseMenuItems.push({
+        type: "group",
+        label: t("patientDetailsMenu.gynaecologicalVisits"),
+        icon: ClipboardList,
+        colorVariant: "gynac",
+        defaultOpen: true,
+        children: [
+            { label: t("patientDetailsMenu.gynaecOverview"), route: adminPatientDetailsGynecOverviewRoute },
+            { label: t("patientDetailsMenu.gynaecHistory"), route: adminPatientDetailsGynecologyRecordsRoute }
+        ]
+    });
+
+    // Add ANC/PNC Visits group only when patient has an active pregnancy
+    if (hasActivePregnancy) {
+        baseMenuItems.push({
+            type: "group",
+            label: t("patientDetailsMenu.ancPncVisits"),
+            icon: Baby,
+            colorVariant: "pregnancy",
+            defaultOpen: true,
+            children: [
+                { label: t("patientDetailsMenu.currentPregnancy"), route: adminPatientDetailsCurrentPregnancyRoute },
+                { label: t("patientDetailsMenu.previousObstetricHistory"), route: adminPatientDetailsObstetricHistoryRoute },
+                { label: t("patientDetailsMenu.medicalHistory"), route: adminPatientDetailsMedicalHistoryRoute },
+                { label: t("patientDetailsMenu.ancVisits"), route: adminPatientDetailsAncVisitsRoute },
+                { label: t("patientDetailsMenu.investigations"), route: adminPatientDetailsInvestigationsRoute }
+            ]
+        });
+    }
+
+    // Add Visits at the end
+    baseMenuItems.push({
+        type: "item",
+        label: t("patientDetailsMenu.visits"),
         icon: CalendarDays,
         route: adminPatientDetailsConsultationFormRoute,
-        iconColor: "var(--ps-menu-icon-visits)"
-    },
-    {
-        label: "Gynecology Records",
-        icon: ClipboardList,
-        route: adminPatientDetailsGynecologyRecordsRoute,
-        iconColor: "var(--ps-menu-icon-gynac)"
-    }
-];
+        colorVariant: "visits"
+    });
+
+    return baseMenuItems;
+};
+
+// #endregion
 
 
-// ============================================
-// PATIENT MENU
-// ============================================
+// #region PatientMenu
 
 export function PatientMenu() {
     const store = usePatientDetailsStore();
+    const menuConfig = getMenuConfig(store.t, store.hasActivePregnancy);
     
     return (
-        <div className="ps-menu">
+        <div className="p-2 bg-surface flex flex-col">
             <div 
-                className="ps-section-title"
-                style={{
-                    paddingLeft: 'var(--ps-menu-item-padding-x)',
-                    paddingRight: 'var(--ps-menu-item-padding-x)',
-                    marginTop: '8px'
-                }}
+                className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1"
             >
-                Menu
+                {store.t("patientDetailsMenu.sectionTitle")}
             </div>
-            <nav className="ps-menu__nav">
-                {menuItems.map((item, index) => (
-                    <MenuItem 
-                        key={index}
-                        label={item.label}
-                        icon={item.icon}
-                        route={patientDetailsTabRoute(item.route, store.patientId)}
-                        iconColor={item.iconColor}
-                    />
-                ))}
+            <nav className="flex flex-col gap-1">
+                {menuConfig.map((entry, index) => {
+                    if (entry.type === "item") {
+                        return (
+                            <MenuItem 
+                                key={index}
+                                label={entry.label}
+                                icon={entry.icon}
+                                route={patientDetailsTabRoute(entry.route, store.patientId)}
+                                colorVariant={entry.colorVariant}
+                            />
+                        );
+                    } else {
+                        return (
+                            <MenuGroupComponent
+                                key={index}
+                                label={entry.label}
+                                icon={entry.icon}
+                                colorVariant={entry.colorVariant}
+                                defaultOpen={entry.defaultOpen}
+                                children={entry.children}
+                                patientId={store.patientId}
+                            />
+                        );
+                    }
+                })}
             </nav>
         </div>
     );
 }
 
+// #endregion
 
-// ============================================
-// MENU ITEM
-// ============================================
+
+// #region MenuItem
 
 interface MenuItemProps {
     label: string;
     icon: LucideIcon;
     route: string;
-    iconColor: string;
+    colorVariant: MenuColorVariant;
 }
 
 function MenuItem({ 
     label, 
     icon: Icon, 
     route, 
-    iconColor
+    colorVariant
 }: MenuItemProps) {
     const location = useLocation();
     const isActive = location.pathname.startsWith(route);
@@ -128,26 +215,108 @@ function MenuItem({
         <Link
             to={route}
             className={cn(
-                "ps-menu-item",
+                "ps-menu-item group",
+                `ps-menu-item--${colorVariant}`,
                 isActive && "ps-menu-item--active"
             )}
         >
-            <div 
-                className="ps-menu-item__icon"
-                style={{
-                    color: isActive ? 'var(--ps-menu-active-text)' : iconColor
-                }}
-            >
-                <Icon />
+            <div className="ps-menu-item__icon">
+                <Icon className="w-4 h-4" />
             </div>
             <span className="ps-menu-item__label">
                 {label}
             </span>
-            {isActive && (
-                <ChevronRight 
-                    className="ps-menu-item__chevron"
-                />
-            )}
         </Link>
     );
 }
+
+// #endregion
+
+
+// #region MenuGroupComponent
+
+interface MenuGroupComponentProps {
+    label: string;
+    icon: LucideIcon;
+    colorVariant: MenuColorVariant;
+    defaultOpen: boolean;
+    children: SubmenuItem[];
+    patientId: string;
+}
+
+function MenuGroupComponent({ 
+    label, 
+    icon: Icon, 
+    colorVariant,
+    defaultOpen,
+    children,
+    patientId
+}: MenuGroupComponentProps) {
+    const [isOpen, setIsOpen] = useState(defaultOpen);
+
+    return (
+        <div className="flex flex-col">
+            <button
+                type="button"
+                onClick={() => setIsOpen(!isOpen)}
+                className={cn(
+                    "ps-menu-item group",
+                    `ps-menu-item--${colorVariant}`
+                )}
+            >
+                <div className="ps-menu-item__icon">
+                    <Icon className="w-4 h-4" />
+                </div>
+                <span className="ps-menu-item__label">
+                    {label}
+                </span>
+                <ChevronDown 
+                    className={cn(
+                        "w-3.5 h-3.5 text-gray-400 transition-transform duration-200",
+                        isOpen && "rotate-180"
+                    )}
+                />
+            </button>
+            {isOpen && (
+                <div className="ps-submenu">
+                    {children.map((child, index) => (
+                        <SubmenuItemComponent
+                            key={index}
+                            label={child.label}
+                            route={patientDetailsTabRoute(child.route, patientId)}
+                        />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+// #endregion
+
+
+// #region SubmenuItemComponent
+
+interface SubmenuItemComponentProps {
+    label: string;
+    route: string;
+}
+
+function SubmenuItemComponent({ label, route }: SubmenuItemComponentProps) {
+    const location = useLocation();
+    const isActive = location.pathname.startsWith(route);
+
+    return (
+        <Link
+            to={route}
+            className={cn(
+                "ps-submenu__item",
+                isActive && "ps-submenu__item--active"
+            )}
+        >
+            <span>{label}</span>
+        </Link>
+    );
+}
+
+// #endregion

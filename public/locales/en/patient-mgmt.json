@@ -134,5 +134,38 @@
       "email": "Email",
       "dob": "Date of Birth"
     }
+  },
+  "patientActions": {
+    "opdGynae": "OPD – Gynae",
+    "anc": "ANC",
+    "delivery": "Delivery",
+    "terminate": "Terminate",
+    "pnc": "PNC",
+    "inPatient": "In-patient"
+  },
+  "patientActionsPage": {
+    "title": "Patient Actions",
+    "subtitle": "Select an action to proceed with the patient's care journey."
+  },
+  "patientInfoSidebar": {
+    "moreDetails": "More Details",
+    "ageSuffix": "Y"
+  },
+  "patientDetailsMenu": {
+    "sectionTitle": "Menu",
+    "profile": "Profile",
+    "overview": "Overview",
+    "actions": "Actions",
+    "visits": "Visits",
+    "addPregnancy": "Add Pregnancy",
+    "currentPregnancy": "Current Pregnancy",
+    "gynaecologicalVisits": "Gynaecological Visits",
+    "gynaecOverview": "Overview",
+    "gynaecHistory": "History",
+    "ancPncVisits": "ANC/PNC Visits",
+    "previousObstetricHistory": "Previous Obstetric History",
+    "medicalHistory": "Medical History",
+    "ancVisits": "ANC Visits",
+    "investigations": "Investigations"
   }
 }

@@ -35,7 +35,9 @@ export class PastHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    // ✅ NEW: Store the "No Past History" meta entry separately
+    // ✅ NEW: Track if we're editing an existing record
+    editingRecordId: string | null = null;
+    
     private noPastHistoryEntry: MedicalHistoryMasterItem | null = null;
 
     constructor() {
@@ -49,6 +51,7 @@ export class PastHistoryStore {
             duplicateError: observable,
             isLoading: observable,
             loadError: observable,
+            editingRecordId: observable, // ✅ NEW
             setHasPastHistory: action,
             updateDiseaseOption: action,
             updateDiseaseSince: action,
@@ -62,6 +65,7 @@ export class PastHistoryStore {
             addCustomDisease: action,
             clearAllRecords: action,
             clearForm: action,
+            loadRecordForEditing: action, // ✅ NEW
         });
     }
 
@@ -84,17 +88,14 @@ export class PastHistoryStore {
     }
 
     private initializeDiseasesFromAPI(masterData: MedicalHistoryMasterItem[]) {
-        // ✅ STEP 1: Extract "No Past History" meta entry
         this.noPastHistoryEntry = masterData.find(
             item => item.name.toLowerCase() === "no past history"
         ) || null;
 
-        // ✅ STEP 2: Filter out "No Past History" from diseases list
         const actualDiseases = masterData.filter(
             item => item.name.toLowerCase() !== "no past history"
         );
 
-        // ✅ STEP 3: Sort by displayOrder
         const sortedData = [...actualDiseases].sort((a, b) => a.displayOrder - b.displayOrder);
 
         this.diseases = sortedData.map(item => {
@@ -119,8 +120,46 @@ export class PastHistoryStore {
             };
         });
 
-        logger.debug("[PastHistoryStore] Initialized diseases from API (No Past History excluded):", this.diseases);
-        logger.debug("[PastHistoryStore] No Past History entry stored separately:", this.noPastHistoryEntry);
+        logger.debug("[PastHistoryStore] Initialized diseases from API:", this.diseases);
+    }
+
+    // ✅ NEW: Load a saved record into the form for editing
+    loadRecordForEditing(record: SavedPastHistory) {
+        this.editingRecordId = record.id;
+        this.hasPastHistory = record.hasPastHistory;
+        
+        // ✅ Reset all diseases to default first
+        this.diseases.forEach(disease => {
+            if (disease.type === "multi") {
+                disease.selectedOption = [];
+            } else {
+                const defaultOption = disease.options.includes("No") ? "No" : disease.options[0];
+                disease.selectedOption = defaultOption;
+            }
+            disease.since = "";
+            disease.notes = "";
+            disease.isRisk = "No";
+            disease.planOfManagement = "";
+        });
+
+        // ✅ Load the saved values
+        record.diseases.forEach(savedDisease => {
+            const diseaseIndex = this.diseases.findIndex(
+                d => d.disease === savedDisease.disease
+            );
+            
+            if (diseaseIndex !== -1) {
+                this.diseases[diseaseIndex] = { ...savedDisease };
+            } else {
+                // ✅ This was a custom disease, add it back
+                this.diseases.push({ ...savedDisease });
+            }
+        });
+
+        // ✅ Switch to ADD tab so user can see the form
+        this.activeTab = "ADD";
+        
+        logger.debug("[PastHistoryStore] Loaded record for editing:", record.id);
     }
 
     setHasPastHistory(value: boolean) {
@@ -171,7 +210,6 @@ export class PastHistoryStore {
         this.isSaving = true;
 
         try {
-            // ✅ STEP 1: Get active diseases (actual medical conditions)
             const activeDiseases = this.diseases.filter(d => {
                 if (Array.isArray(d.selectedOption)) {
                     return d.selectedOption.length > 0;
@@ -180,37 +218,47 @@ export class PastHistoryStore {
                 return value !== "" && value !== "no";
             });
 
-            // ✅ STEP 2: Prepare data to save
             const dataToSave = {
                 hasPastHistory: this.hasPastHistory!,
                 diseases: activeDiseases.map(d => ({ ...d })),
-                // ✅ STEP 3: Include "No Past History" meta entry for backend
                 noPastHistory: this.noPastHistoryEntry ? {
                     medicalHistoryMasterId: this.noPastHistoryEntry.medicalHistoryMasterId,
-                    // If user selected "No" at top, we set "No Past History" = "Yes"
-                    // If user selected "Yes" at top, we set "No Past History" = "No"
                     selectedOption: this.hasPastHistory ? "No" : "Yes"
                 } : null
             };
 
             logger.debug("[PastHistoryStore] Saving past history:", dataToSave);
 
-            // ✅ STEP 4: TODO - Send to backend API
-            // await PastHistoryService.save(patientId, dataToSave);
-
-            // ✅ STEP 5: Save to localStorage for LIST tab (without meta entry)
-            const newRecord: SavedPastHistory = {
-                id: Date.now().toString(),
-                date: new Date(),
-                hasPastHistory: this.hasPastHistory!,
-                diseases: activeDiseases.map(d => ({ ...d })),
-            };
-
-            this.savedRecords.unshift(newRecord);
-
-            console.log("Successfully saved past history:", newRecord);
+            // ✅ Check if we're editing an existing record
+            if (this.editingRecordId) {
+                // ✅ UPDATE existing record
+                const recordIndex = this.savedRecords.findIndex(r => r.id === this.editingRecordId);
+                if (recordIndex !== -1) {
+                    this.savedRecords[recordIndex] = {
+                        id: this.editingRecordId,
+                        date: this.savedRecords[recordIndex].date, // Keep original date
+                        hasPastHistory: this.hasPastHistory!,
+                        diseases: activeDiseases.map(d => ({ ...d })),
+                    };
+                    console.log("Successfully updated past history record:", this.editingRecordId);
+                }
+                this.editingRecordId = null; // ✅ Clear editing state
+            } else {
+                // ✅ CREATE new record
+                const newRecord: SavedPastHistory = {
+                    id: Date.now().toString(),
+                    date: new Date(),
+                    hasPastHistory: this.hasPastHistory!,
+                    diseases: activeDiseases.map(d => ({ ...d })),
+                };
+                this.savedRecords.unshift(newRecord);
+                console.log("Successfully saved new past history record:", newRecord);
+            }
 
             this.resetForm();
+            
+            // ✅ Switch to LIST tab to show the updated/new record
+            this.activeTab = "LIST";
 
             return true;
         } catch (error) {
@@ -225,12 +273,14 @@ export class PastHistoryStore {
         await this.loadMasterData();
         this.newDiseaseName = "";
         this.duplicateError = "";
+        this.editingRecordId = null; // ✅ Clear editing state
     }
 
     async clearForm() {
         await this.loadMasterData();
         this.newDiseaseName = "";
         this.duplicateError = "";
+        this.editingRecordId = null; // ✅ Clear editing state
     }
 
     loadSavedRecords() {

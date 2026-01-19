@@ -7,9 +7,10 @@ import type { SavedPastHistory } from "../store";
 
 interface RecordsListProps {
     onViewRecord: (record: SavedPastHistory) => void;
+    onEditRecord: (record: SavedPastHistory) => void; // ✅ NEW: Edit callback
 }
 
-export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
+export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsListProps) => {
     const store = usePastHistoryStore();
     const { t } = useTranslation(pastHistoryNamespace);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -89,16 +90,22 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                 <div className="bg-gray-50 border-b border-gray-200 px-4 py-2">
                     <div className="grid grid-cols-12 gap-4 font-semibold text-[11px] text-gray-600 uppercase">
                         <div className="col-span-2">{t('list.date')}</div>
-                        <div className="col-span-8">{t('list.complications')}</div>
-                        <div className="col-span-2">{t('list.actions')}</div>
+                        <div className="col-span-7">{t('list.complications')}</div>
+                        <div className="col-span-3">{t('list.actions')}</div>
                     </div>
                 </div>
 
                 {/* All Records */}
                 <div className="divide-y divide-gray-200">
                     {store.savedRecords.map((record) => {
-const activeDiseases = record.diseases.filter(d => d.selectedOption !== "" && d.selectedOption !== "No");
-const complications = activeDiseases.map(d => d.disease).join(", ");
+                        const activeDiseases = record.diseases.filter(d => {
+                            if (Array.isArray(d.selectedOption)) {
+                                return d.selectedOption.length > 0;
+                            }
+                            const value = (d.selectedOption as string).toLowerCase();
+                            return value !== "" && value !== "no";
+                        });
+                        const complications = activeDiseases.map(d => d.disease).join(", ");
                         const hasRisk = activeDiseases.some(d => d.isRisk === "Yes");
 
                         return (
@@ -114,7 +121,7 @@ const complications = activeDiseases.map(d => d.disease).join(", ");
                                                 })}
                                             </div>
                                         </div>
-                                        <div className="col-span-8">
+                                        <div className="col-span-7">
                                             <div className="flex items-center gap-2">
                                                 <div className="text-[13px] text-gray-700">
                                                     {complications || t('list.noComplications')}
@@ -126,7 +133,17 @@ const complications = activeDiseases.map(d => d.disease).join(", ");
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="col-span-2">
+                                        {/* ✅ UPDATED: Edit + View buttons */}
+                                        <div className="col-span-3 flex items-center gap-3">
+                                            <button
+                                                onClick={() => onEditRecord(record)}
+                                                className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-[13px] font-medium"
+                                            >
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                </svg>
+                                                Edit
+                                            </button>
                                             <button
                                                 onClick={() => onViewRecord(record)}
                                                 className="flex items-center gap-1 text-teal-600 hover:text-teal-700 text-[13px] font-medium"

@@ -68,6 +68,13 @@ export const buildGynecologyRecordsAddRoute = (patientId: number | string) =>
 export const buildGynecologyRecordsEditRoute = (patientId: number | string, visitId: string) =>
   `/admin/patients/${patientId}/gynecology-records/edit/${visitId}`;
 
+// Patient Details - Additional Routes
+export const adminPatientDetailsActionsRoute = "/admin/patients/:patientId/actions";
+export const adminPatientDetailsAddPregnancyRoute = "/admin/patients/:patientId/add-pregnancy";
+export const adminPatientDetailsGynecOverviewRoute = "/admin/patients/:patientId/gynecology-overview";
+export const adminPatientDetailsAncVisitsRoute = "/admin/patients/:patientId/anc-visits";
+export const adminPatientDetailsInvestigationsRoute = "/admin/patients/:patientId/investigations";
+
 
 // Add these helper functions
 export const buildConsultationFormRoute = (patientId: number | string) =>

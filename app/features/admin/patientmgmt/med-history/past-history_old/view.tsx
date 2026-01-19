@@ -26,12 +26,16 @@ const PastHistoryContent = observer(() => {
         }
     };
 
-    // ✅ Loading State
+    // ✅ NEW: Handle editing a record
+    const handleEditRecord = (record: SavedPastHistory) => {
+        store.loadRecordForEditing(record);
+    };
+
+    // Loading State
     if (store.isLoading) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-white">
                 <div className="flex flex-col items-center gap-4">
-                    {/* Spinner */}
                     <div className="w-12 h-12 border-4 border-yellow-200 border-t-yellow-600 rounded-full animate-spin"></div>
                     <div className="text-gray-600 font-medium">Loading Past History...</div>
                     <div className="text-gray-400 text-sm">Fetching medical history data from server</div>
@@ -40,12 +44,11 @@ const PastHistoryContent = observer(() => {
         );
     }
 
-    // ✅ Error State
+    // Error State
     if (store.loadError) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-white">
                 <div className="flex flex-col items-center gap-4 max-w-md text-center">
-                    {/* Error Icon */}
                     <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
                         <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -72,7 +75,6 @@ const PastHistoryContent = observer(() => {
         );
     }
 
-    // ✅ Main Content
     return (
         <div className="flex flex-col h-full bg-white">
             {/* Tab Navigation */}
@@ -103,34 +105,72 @@ const PastHistoryContent = observer(() => {
             <div className="flex-1 overflow-auto">
                 {store.activeTab === "ADD" && (
                     <div>
-                        {/* Question */}
-                        <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
-                            <div className="flex items-center gap-4">
-                                <span className="font-medium text-gray-700">{t('question.label')}</span>
-                                <button
-                                    onClick={() => store.setHasPastHistory(true)}
-                                    className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
-                                        store.hasPastHistory === true
-                                            ? "bg-green-500 text-white"
-                                            : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
-                                    }`}
-                                >
-                                    {t('question.yes')}
-                                </button>
-                                <button
-                                    onClick={() => store.setHasPastHistory(false)}
-                                    className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
-                                        store.hasPastHistory === false
-                                            ? "bg-gray-500 text-white"
-                                            : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
-                                    }`}
-                                >
-                                    {t('question.no')}
-                                </button>
+                        {/* ✅ UPDATED: Show editing indicator or Yes/No question */}
+                        {store.editingRecordId ? (
+                            // ✅ Editing Mode - Show record date
+                            <div className="sticky top-0 z-10 bg-blue-50 border-b-2 border-blue-200 px-6 py-4">
+                                <div className="flex items-center gap-3">
+                                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    <span className="font-semibold text-blue-900">Currently Editing</span>
+                                    <span className="text-blue-700">-</span>
+                                    <span className="text-blue-800 font-medium">
+                                        {(() => {
+                                            const record = store.savedRecords.find(r => r.id === store.editingRecordId);
+                                            return record ? record.date.toLocaleDateString('en-GB', {
+                                                day: '2-digit',
+                                                month: 'short',
+                                                year: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                            }) : '';
+                                        })()}
+                                    </span>
+                                    <button
+                                        onClick={() => {
+                                            store.editingRecordId = null;
+                                            store.resetForm();
+                                        }}
+                                        className="ml-auto px-3 py-1 text-sm text-blue-700 hover:text-blue-900 font-medium flex items-center gap-1"
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        Cancel Edit
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+                        ) : (
+                            // ✅ Normal Mode - Show Yes/No question
+                            <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
+                                <div className="flex items-center gap-4">
+                                    <span className="font-medium text-gray-700">{t('question.label')}</span>
+                                    <button
+                                        onClick={() => store.setHasPastHistory(true)}
+                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
+                                            store.hasPastHistory === true
+                                                ? "bg-green-500 text-white"
+                                                : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                        }`}
+                                    >
+                                        {t('question.yes')}
+                                    </button>
+                                    <button
+                                        onClick={() => store.setHasPastHistory(false)}
+                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
+                                            store.hasPastHistory === false
+                                                ? "bg-gray-500 text-white"
+                                                : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                        }`}
+                                    >
+                                        {t('question.no')}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
 
-                        {store.hasPastHistory === true && (
+                        {(store.hasPastHistory === true || store.editingRecordId) && (
                             <DiseaseTable onSave={handleSave} />
                         )}
                     </div>
@@ -138,7 +178,11 @@ const PastHistoryContent = observer(() => {
 
                 {store.activeTab === "LIST" && (
                     <div className="p-6">
-                        <RecordsList onViewRecord={setSelectedRecordForView} />
+                        {/* ✅ UPDATED: Pass both onViewRecord and onEditRecord */}
+                        <RecordsList 
+                            onViewRecord={setSelectedRecordForView}
+                            onEditRecord={handleEditRecord}
+                        />
                     </div>
                 )}
             </div>
@@ -150,7 +194,9 @@ const PastHistoryContent = observer(() => {
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
                         </svg>
-                        <span className="font-medium">{t('toast.success')}</span>
+                        <span className="font-medium">
+                            {store.editingRecordId ? "Record Updated Successfully!" : t('toast.success')}
+                        </span>
                     </div>
                 </div>
             )}
@@ -172,7 +218,6 @@ export default function PastHistoryView() {
         return () => store.unmount();
     }, [store]);
 
-    // Register form with global transcriber for voice input
     useEffect(() => {
         logger.debug("[PastHistory] Registering form with transcriber");
         const unregister = registerForm({

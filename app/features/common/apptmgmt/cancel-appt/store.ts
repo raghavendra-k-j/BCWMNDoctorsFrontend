@@ -1,14 +1,15 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { CancellationContext } from "@/domain/appt/models/cancellation-context";
-import { cancelAppointment, getCancellationContext } from "@/domain/appt/services/apptmgmt-service";
+import type { ApptCancellationPreview } from "@/domain/appt/models/cancellation-preview";
+import { RefundTier } from "@/domain/appt/models/refund-tier";
+import { cancelAppointment, getCancellationPreview } from "@/domain/appt/services/apptmgmt-service";
 import { CHANGE_REASON_MAX_LENGTH, CHANGE_REASON_MIN_LENGTH } from "@/domain/common/const/consulation-const";
 import { errorToast, successToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 
 
@@ -48,8 +49,9 @@ export class CancelApptStore {
     readonly form = new FieldsController();
     reason: FieldState<string>;
     customRefundAmount: FieldState<string>;
+    amountEditedReason: FieldState<string>;
 
-    contextState: DataState<CancellationContext> = DataState.init();
+    previewState: DataState<ApptCancellationPreview> = DataState.init();
     cancelState: DataState<void> = DataState.init();
     //#endregion
 
@@ -63,15 +65,18 @@ export class CancelApptStore {
         this.onClose = props.onClose;
 
         makeObservable(this, {
-            contextState: observable.ref,
+            previewState: observable.ref,
             cancelState: observable.ref,
 
-            context: computed,
+            previewData: computed,
             canCancel: computed,
             cannotCancelReason: computed,
             showRefundInfo: computed,
             canEditRefund: computed,
             displayRefundAmount: computed,
+            isEarlyRefund: computed,
+            refundPercentage: computed,
+            paidAmount: computed,
         });
 
         // Initialize form fields
@@ -100,8 +105,23 @@ export class CancelApptStore {
                 if (amount < 0) {
                     return this.t('cancelAppt.validation.negativeAmount');
                 }
-                if (this.context && amount > (this.context.paymentAmount ?? 0)) {
+                // Validate against amount paid (after PG fee deduction)
+                const maxRefundable = this.previewData?.refundCalculation?.amountAfterPgFee ?? 0;
+                if (amount > maxRefundable) {
                     return this.t('cancelAppt.validation.exceedsPayment');
+                }
+                return null;
+            },
+        });
+
+        this.amountEditedReason = this.form.field<string>('amountEditedReason', '', {
+            validator: (value) => {
+                // Required only if custom refund amount is provided
+                const customAmount = this.customRefundAmount.value;
+                if (customAmount && customAmount.trim() !== '') {
+                    if (!value || value.trim() === '') {
+                        return this.t('cancelAppt.validation.amountEditedReasonRequired');
+                    }
                 }
                 return null;
             },
@@ -122,32 +142,66 @@ export class CancelApptStore {
 
 
     //#region Computed Properties
-    get context(): CancellationContext | null {
-        return this.contextState.value ?? null;
+    get previewData(): ApptCancellationPreview | null {
+        return this.previewState.value ?? null;
     }
 
+    /**
+     * Whether the cancellation is allowed based on the cancellation window.
+     */
     get canCancel(): boolean {
-        return this.context?.canCancel ?? false;
+        return this.previewData?.cancellationWindow.allowed ?? false;
     }
 
+    /**
+     * The reason why cancellation is not allowed, if applicable.
+     */
     get cannotCancelReason(): string | null {
-        return this.context?.cannotCancelReason ?? null;
+        return this.previewData?.cancellationWindow.notAllowedMessage ?? null;
     }
 
+    /**
+     * Show refund information if payment is done and it's not a free appointment.
+     */
     get showRefundInfo(): boolean {
-        if (!this.context) return false;
-        return this.context.hasPayment && !this.context.freeAppointment;
+        if (!this.previewData) return false;
+        return this.previewData.paymentDone && !this.previewData.freeAppointment;
     }
 
+    /**
+     * Whether the staff can edit the refund amount.
+     */
     get canEditRefund(): boolean {
-        return this.isStaffUser && (this.context?.staffCanEditRefund ?? false);
+        return this.isStaffUser && (this.previewData?.canStaffEditRefundAmount ?? false);
+    }
+
+    /**
+     * Whether the cancellation is within the early refund window (full refund tier).
+     */
+    get isEarlyRefund(): boolean {
+        const refundTier = this.previewData?.refundCalculation?.refundTier;
+        return refundTier?.value === RefundTier.EARLY.value;
+    }
+
+    /**
+     * The refund percentage based on the cancellation tier.
+     */
+    get refundPercentage(): number {
+        return this.previewData?.refundCalculation?.refundPercentage ?? 0;
+    }
+
+    /**
+     * The amount paid by the patient.
+     */
+    get paidAmount(): number {
+        return this.previewData?.refundCalculation?.amountPaid ?? 0;
     }
 
     /**
      * Computes the display refund amount considering staff custom amount.
      */
     get displayRefundAmount(): number {
-        if (!this.context) return 0;
+        if (!this.previewData) return 0;
 
         // If staff has entered a custom amount, use that
         const customValue = this.customRefundAmount.value;
@@ -158,8 +212,8 @@ export class CancelApptStore {
             }
         }
 
-        // Otherwise use computed value from context
-        return this.context.finalRefundAmount ?? 0;
+        // Otherwise use calculated refund amount from refund calculation
+        return this.previewData.refundCalculation?.calculatedRefundAmount ?? 0;
     }
     //#endregion
 
@@ -168,21 +222,21 @@ export class CancelApptStore {
     async loadContext() {
         try {
             runInAction(() => {
-                this.contextState = DataState.loading();
+                this.previewState = DataState.loading();
             });
 
-            const result = await getCancellationContext(this.apptId);
+            const result = await getCancellationPreview(this.apptId);
             const ctx = result.getOrThrow();
 
             runInAction(() => {
-                this.contextState = DataState.data(ctx);
+                this.previewState = DataState.data(ctx);
             });
         }
         catch (error) {
             logger.error("Error loading cancellation context", error);
             const appError = toAppError(error);
             runInAction(() => {
-                this.contextState = DataState.error(appError);
+                this.previewState = DataState.error(appError);
             });
             errorToast(appError.message, {
                 description: appError.description,
@@ -209,10 +263,11 @@ export class CancelApptStore {
 
             // Build request with optional staff custom refund
             const request: {
-                reason: string;
+                cancellationReason: string;
                 customRefundAmount?: number | null;
+                amountEditedReason?: string | null;
             } = {
-                reason: this.reason.value,
+                cancellationReason: this.reason.value,
             };
 
             // Add staff custom refund if applicable
@@ -222,6 +277,11 @@ export class CancelApptStore {
                     const custom = parseFloat(customValue);
                     if (!isNaN(custom) && custom >= 0) {
                         request.customRefundAmount = custom;
+                        // Include reason for editing the refund amount
+                        const editReason = this.amountEditedReason.value;
+                        if (editReason && editReason.trim() !== '') {
+                            request.amountEditedReason = editReason;
+                        }
                     }
                 }
             }

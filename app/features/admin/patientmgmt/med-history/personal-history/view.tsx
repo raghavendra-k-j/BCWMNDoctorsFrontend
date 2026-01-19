@@ -26,7 +26,12 @@ const PersonalHistoryContent = observer(() => {
         }
     };
 
-    // ✅ Loading State
+    // ✅ NEW: Handle editing a record
+    const handleEditRecord = (record: SavedPersonalHistory) => {
+        store.loadRecordForEditing(record);
+    };
+
+    // Loading State
     if (store.isLoading) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-white">
@@ -39,7 +44,7 @@ const PersonalHistoryContent = observer(() => {
         );
     }
 
-    // ✅ Error State
+    // Error State
     if (store.loadError) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-white">
@@ -99,12 +104,55 @@ const PersonalHistoryContent = observer(() => {
             {/* Content Area */}
             <div className="flex-1 overflow-auto">
                 {store.activeTab === "ADD" && (
-                    <HabitTable onSave={handleSave} />
+                    <div>
+                        {/* ✅ UPDATED: Show editing indicator when editing */}
+                        {store.editingRecordId && (
+                            <div className="sticky top-0 z-10 bg-blue-50 border-b-2 border-blue-200 px-6 py-4">
+                                <div className="flex items-center gap-3">
+                                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    <span className="font-semibold text-blue-900">Currently Editing</span>
+                                    <span className="text-blue-700">-</span>
+                                    <span className="text-blue-800 font-medium">
+                                        {(() => {
+                                            const record = store.savedRecords.find(r => r.id === store.editingRecordId);
+                                            return record ? record.date.toLocaleDateString('en-GB', {
+                                                day: '2-digit',
+                                                month: 'short',
+                                                year: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                            }) : '';
+                                        })()}
+                                    </span>
+                                    <button
+                                        onClick={() => {
+                                            store.editingRecordId = null;
+                                            store.resetForm();
+                                        }}
+                                        className="ml-auto px-3 py-1 text-sm text-blue-700 hover:text-blue-900 font-medium flex items-center gap-1"
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        Cancel Edit
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        <HabitTable onSave={handleSave} />
+                    </div>
                 )}
 
                 {store.activeTab === "LIST" && (
                     <div className="p-6">
-                        <RecordsList onViewRecord={setSelectedRecordForView} />
+                        {/* ✅ UPDATED: Pass both onViewRecord and onEditRecord */}
+                        <RecordsList 
+                            onViewRecord={setSelectedRecordForView}
+                            onEditRecord={handleEditRecord}
+                        />
                     </div>
                 )}
             </div>
@@ -116,7 +164,9 @@ const PersonalHistoryContent = observer(() => {
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
                         </svg>
-                        <span className="font-medium">{t('toast.success')}</span>
+                        <span className="font-medium">
+                            {store.editingRecordId ? "Record Updated Successfully!" : t('toast.success')}
+                        </span>
                     </div>
                 </div>
             )}

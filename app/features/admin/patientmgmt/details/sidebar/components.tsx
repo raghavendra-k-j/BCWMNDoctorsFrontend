@@ -8,10 +8,11 @@ import { ChevronDown, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 
-// ============================================
-// COLLAPSIBLE SECTION with variants
-// ============================================
+// #region CollapsibleSection
 
+/**
+ * Props for the CollapsibleSection component.
+ */
 export interface CollapsibleSectionProps {
     title: string;
     icon?: LucideIcon;
@@ -22,6 +23,10 @@ export interface CollapsibleSectionProps {
     badge?: number;
 }
 
+/**
+ * A collapsible section with header, icon, optional badge, and expandable content.
+ * Supports semantic variants for visual differentiation (neutral, warning, danger).
+ */
 export function CollapsibleSection({
     title,
     icon: Icon,
@@ -76,44 +81,16 @@ export function CollapsibleSection({
     );
 }
 
+// #endregion
 
-// ============================================
-// SECTION DIVIDER
-// ============================================
 
+// #region SectionDivider
+
+/**
+ * A horizontal divider used to separate sections within the sidebar.
+ */
 export function SectionDivider({ className }: { className?: string }) {
     return <div className={cn("ps-divider", className)} />;
 }
 
-
-// ============================================
-// INFO ROW
-// ============================================
-
-export interface InfoRowProps {
-    icon: LucideIcon;
-    children: ReactNode;
-    className?: string;
-}
-
-export function InfoRow({ icon: Icon, children, className }: InfoRowProps) {
-    return (
-        <div className={cn(
-            "flex items-start gap-[var(--ps-contact-row-gap)]",
-            "text-[length:var(--ps-contact-text-size)]",
-            "text-[color:var(--color-gray-600)]",
-            className
-        )}>
-            <Icon 
-                className="shrink-0 mt-0.5 text-[color:var(--color-gray-400)]"
-                style={{ 
-                    width: 'var(--ps-contact-icon-size)', 
-                    height: 'var(--ps-contact-icon-size)' 
-                }}
-            />
-            <span style={{ fontWeight: 'var(--ps-contact-text-weight)' }} className="tracking-tight break-words">
-                {children}
-            </span>
-        </div>
-    );
-}
+// #endregion

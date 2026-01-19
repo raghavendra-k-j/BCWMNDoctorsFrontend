@@ -1,7 +1,5 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { ApptConfigurations } from "@/domain/appt/models/appt-configurations";
-import { getApptConfigurations } from "@/domain/appt/services/apptmgmt-service";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
@@ -19,6 +17,8 @@ import type { NavigateFunction } from "react-router";
 import { SlotSelectStore } from "./slot-select/store";
 import type { SelectedSlot } from "../../admin/apptmgmt/models/selected-slot";
 import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
+import type { ApptSchedulingPolicy } from "@/domain/appt/models/appt-configurations";
+import { getApptSchedulingPolicy } from "@/domain/appt/services/apptmgmt-service";
 
 //region Context and Hooks
 export const CreateApptContext = createContext<CreateApptStore | null>(null);
@@ -61,7 +61,7 @@ export class CreateApptStore {
     patientUser: CurrentPatientUser;
 
     initDataState: DataState<void> = DataState.init();
-    _configurations: ApptConfigurations | null = null;
+    _configurations: ApptSchedulingPolicy | null = null;
     _apptTypes: ApptType[] = [];
     _clinicalCategories: ClinicalCategory[] = [];
     _fallbackFee: DoctorConsultationFee | null = null;
@@ -114,7 +114,7 @@ export class CreateApptStore {
         return this.slotSelectionStore.apptDate;
     }
 
-    get configurations(): ApptConfigurations {
+    get configurations(): ApptSchedulingPolicy {
         return this._configurations!;
     }
 
@@ -159,7 +159,7 @@ export class CreateApptStore {
 
             // Execute all initial data fetches
             const [configurationsRes, apptTypesRes, clinicalCategoriesRes, fallbackFeeRes] = await Promise.all([
-                getApptConfigurations(),
+                getApptSchedulingPolicy(),
                 getApptTypes(),
                 getClinicalCategories(),
                 getFallbackFee(),

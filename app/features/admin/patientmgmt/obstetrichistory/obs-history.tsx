@@ -19,7 +19,8 @@ import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog";
-import { AddObstetricHistoryModal } from "./addeditmodal";
+import { AddObstetricHistoryDrawer } from "./addeditmodal";
+import { ObstetricHistoryReadView } from "./read-view";
 import { useObstetricHistoryStore } from "./context";
 import type { ObstetricHistoryRow } from "./store";
 import { useObstetricHistoryColumns } from "./table-column";
@@ -32,6 +33,7 @@ export function ObstetricHistorySection() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteRowIndex, setDeleteRowIndex] = useState<number | null>(null);
   const [editingRowIndex, setEditingRowIndex] = useState<number | null>(null);
+  const [viewRowIndex, setViewRowIndex] = useState<number | null>(null);
   const [viewModalData, setViewModalData] = useState<{
     title: string;
     content: string;
@@ -42,6 +44,17 @@ export function ObstetricHistorySection() {
     if (patientId) {
       store.loadObstetricHistory(Number(patientId));
     }
+  };
+
+  const handleView = (index: number, row: ObstetricHistoryRow) => {
+    const resolvedIndex =
+      typeof index === "number" && index >= 0
+        ? index
+        : store.ObstetricHistory.findIndex(
+          (r) =>
+            (r.pregnancyNo?.value ?? "") === (row.pregnancyNo?.value ?? "")
+        );
+    setViewRowIndex(resolvedIndex >= 0 ? resolvedIndex : null);
   };
 
   const handleEdit = (index: number, row: ObstetricHistoryRow) => {
@@ -74,6 +87,7 @@ export function ObstetricHistorySection() {
   const columns = useObstetricHistoryColumns({
     onEdit: handleEdit,
     onDelete: handleDelete,
+    onView: handleView,
     onViewMore: setViewModalData
   });
 
@@ -162,8 +176,21 @@ export function ObstetricHistorySection() {
         }}
       />
 
-      {/* Add/Edit Modal */}
-      <AddObstetricHistoryModal
+      <ObstetricHistoryReadView
+        open={viewRowIndex !== null}
+        onClose={() => setViewRowIndex(null)}
+        rowIndex={viewRowIndex}
+        onEdit={() => {
+          if (viewRowIndex !== null) {
+            const row = store.ObstetricHistory[viewRowIndex];
+            setViewRowIndex(null);
+            handleEdit(viewRowIndex, row);
+          }
+        }}
+      />
+
+      {/* Add/Edit Drawer */}
+      <AddObstetricHistoryDrawer
         open={isAddModalOpen}
         onClose={() => {
           setEditingRowIndex(null);

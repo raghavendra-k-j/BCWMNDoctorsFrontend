@@ -111,7 +111,7 @@ function CancelDialogMainContent() {
     return (
         <Observer>
             {() => {
-                const state = store.contextState;
+                const state = store.previewState;
 
                 if (state.isLoading) {
                     return <LoadingView />;
@@ -171,7 +171,7 @@ function ErrorView() {
             <div className="text-center space-y-1">
                 <h3 className="font-semibold text-strong">Something went wrong</h3>
                 <p className="text-secondary text-sm">
-                    {store.contextState.error?.message ?? t('cancelAppt.errors.loadFailed')}
+                    {store.previewState.error?.message ?? t('cancelAppt.errors.loadFailed')}
                 </p>
             </div>
             <Button variant="outline" onClick={() => store.loadContext()}>
@@ -258,13 +258,16 @@ function CancelFormView() {
 //#region Refund Info Section
 /**
  * Displays refund details based on the cancellation policy.
- * Shows whether a full or partial refund applies, and the calculated amount.
+ * Shows whether a full or partial refund applies (based on refund tier), and the calculated amount.
  */
 function RefundInfoSection() {
     const store = useCancelApptStore();
     const t = store.t;
-    const ctx = store.context!;
     const prefix = store.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
+    const refundCalc = store.previewData?.refundCalculation;
+
+    // If no refund calculation available, don't render
+    if (!refundCalc) return null;
 
     return (
         <div className="p-5 bg-surface">
@@ -273,15 +276,15 @@ function RefundInfoSection() {
 
             {/* Refund Card */}
             <div className="rounded-lg border border-default bg-surface overflow-hidden">
-                {/* Status Banner */}
+                {/* Status Banner - Based on Refund Tier */}
                 <Observer>
                     {() => (
                         <div className={`px-4 py-3 flex items-center gap-2 border-b ${
-                            ctx.withinFullRefundWindow 
+                            store.isEarlyRefund 
                                 ? 'bg-success-50 border-success-200' 
                                 : 'bg-warning-50 border-warning-200'
                         }`}>
-                            {ctx.withinFullRefundWindow ? (
+                            {store.isEarlyRefund ? (
                                 <>
                                     <CheckCircle2 className="size-4 text-success-600" />
                                     <span className="text-success-700 text-sm font-medium">
@@ -292,7 +295,7 @@ function RefundInfoSection() {
                                 <>
                                     <CircleAlert className="size-4 text-warning-600" />
                                     <span className="text-warning-700 text-sm font-medium">
-                                        {t(`${prefix}.refund.partialRefund`, { percentage: ctx.refundPercentage })}
+                                        {t(`${prefix}.refund.partialRefund`, { percentage: store.refundPercentage })}
                                     </span>
                                 </>
                             )}
@@ -305,13 +308,21 @@ function RefundInfoSection() {
                     {/* Paid Amount */}
                     <div className="flex items-center justify-between">
                         <span className="text-secondary text-sm">{t(`${prefix}.refund.paidAmount`)}</span>
-                        <span className="text-strong font-medium">{formatAmtWithSymbol(ctx.paymentAmount ?? 0)}</span>
+                        <span className="text-strong font-medium">{formatAmtWithSymbol(store.paidAmount)}</span>
                     </div>
+
+                    {/* PG Fee (if applicable) */}
+                    {refundCalc.pgFee > 0 && (
+                        <div className="flex items-center justify-between">
+                            <span className="text-secondary text-sm">{t(`${prefix}.refund.pgFee`)}</span>
+                            <span className="text-strong">-{formatAmtWithSymbol(refundCalc.pgFee)}</span>
+                        </div>
+                    )}
 
                     {/* Refund Rate */}
                     <div className="flex items-center justify-between">
                         <span className="text-secondary text-sm">{t(`${prefix}.refund.refundRate`)}</span>
-                        <span className="text-strong">{ctx.refundPercentage}%</span>
+                        <span className="text-strong">{store.refundPercentage}%</span>
                     </div>
 
                     {/* Divider and Final Amount */}
@@ -330,10 +341,10 @@ function RefundInfoSection() {
                 </div>
             </div>
 
-            {/* Additional Note for partial refund */}
+            {/* Additional Note for late refund tier */}
             <Observer>
                 {() => {
-                    if (!ctx.withinFullRefundWindow) {
+                    if (!store.isEarlyRefund) {
                         return (
                             <p className="text-xs text-tertiary mt-3 flex items-start gap-1.5">
                                 <HelpCircle className="size-3.5 mt-0.5 shrink-0" />
@@ -350,30 +361,48 @@ function RefundInfoSection() {
 //#endregion
 
 
-//#region Staff Refund Section - Clean, no unnecessary icons
+//#region Staff Refund Section
 /**
- * Renders an optional field for staff users to override the refund amount.
+ * Renders optional fields for staff users to override the refund amount.
+ * Includes custom amount input and reason for editing.
  */
 function StaffRefundSection() {
     const store = useCancelApptStore();
     const t = store.t;
 
     return (
-        <div className="p-5 bg-border-tertiary">
+        <div className="p-5 bg-border-tertiary space-y-4">
             {/* Custom Refund Input */}
             <Observer>
                 {() => (
-                    <div className="space-y-1">
-                        <TextFormField
-                            id="custom-refund-amount"
-                            label={t('cancelAppt.staff.override.customRefund')}
-                            placeholder="0.00"
-                            field={store.customRefundAmount}
-                            description={t('cancelAppt.staff.override.hint')}
-                            type="number"
-                        />
-                    </div>
+                    <TextFormField
+                        id="custom-refund-amount"
+                        label={t('cancelAppt.staff.override.customRefund')}
+                        placeholder="0.00"
+                        field={store.customRefundAmount}
+                        description={t('cancelAppt.staff.override.hint')}
+                        type="number"
+                    />
                 )}
+            </Observer>
+
+            {/* Reason for editing (shown when custom amount is provided) */}
+            <Observer>
+                {() => {
+                    const hasCustomAmount = store.customRefundAmount.value?.trim() !== '';
+                    if (!hasCustomAmount) return null;
+                    
+                    return (
+                        <TextareaFormField
+                            id="amount-edited-reason"
+                            label={t('cancelAppt.staff.override.editReason')}
+                            placeholder={t('cancelAppt.staff.override.editReasonPlaceholder')}
+                            field={store.amountEditedReason}
+                            rows={2}
+                            required
+                        />
+                    );
+                }}
             </Observer>
         </div>
     );
@@ -406,7 +435,7 @@ function CancelDialogFooterView() {
                                 ? t(`${prefix}.actions.close`) 
                                 : t(`${prefix}.actions.keepAppt`)}
                         </Button>
-                        {store.contextState.isLoaded && store.canCancel && (
+                        {store.previewState.isLoaded && store.canCancel && (
                             <Button
                                 variant="destructive"
                                 onClick={() => store.submitCancellation()}

@@ -7,9 +7,10 @@ import type { SavedSurgicalHistory } from "../store";
 
 interface RecordsListProps {
     onViewRecord: (record: SavedSurgicalHistory) => void;
+    onEditRecord: (record: SavedSurgicalHistory) => void; // ✅ NEW: Edit callback
 }
 
-export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
+export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsListProps) => {
     const store = useSurgicalHistoryStore();
     const { t } = useTranslation(surgicalHistoryNamespace);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -38,8 +39,8 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                 <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 flex items-center justify-between flex-1">
                     <div className="flex items-center gap-2">
                         <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
-        </svg>
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+                        </svg>
                         <span className="font-bold text-blue-900 text-sm">{t('list.timeline')}</span>
                     </div>
                     <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded">
@@ -89,15 +90,21 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                 <div className="bg-gray-50 border-b border-gray-200 px-4 py-2">
                     <div className="grid grid-cols-12 gap-4 font-semibold text-[11px] text-gray-600 uppercase">
                         <div className="col-span-2">{t('list.date')}</div>
-                        <div className="col-span-8">{t('list.surgeries')}</div>
-                        <div className="col-span-2">{t('list.actions')}</div>
+                        <div className="col-span-7">{t('list.surgeries')}</div>
+                        <div className="col-span-3">{t('list.actions')}</div>
                     </div>
                 </div>
 
                 {/* Records */}
                 <div className="divide-y divide-gray-200">
                     {store.savedRecords.map((record) => {
-                        const activeSurgeries = record.surgeries.filter(s => s.selectedOption !== "No");
+                        const activeSurgeries = record.surgeries.filter(s => {
+                            if (Array.isArray(s.selectedOption)) {
+                                return s.selectedOption.length > 0;
+                            }
+                            const value = (s.selectedOption as string).toLowerCase();
+                            return value !== "" && value !== "no";
+                        });
                         const surgeryNames = activeSurgeries.map(s => s.surgery).join(", ");
                         const hasRisk = activeSurgeries.some(s => s.risk === "Yes");
 
@@ -114,7 +121,7 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                                                 })}
                                             </div>
                                         </div>
-                                        <div className="col-span-8">
+                                        <div className="col-span-7">
                                             <div className="flex items-center gap-2">
                                                 <div className="text-[13px] text-gray-700">
                                                     {surgeryNames || t('list.noSurgeries')}
@@ -126,7 +133,17 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="col-span-2">
+                                        {/* ✅ UPDATED: Edit + View buttons */}
+                                        <div className="col-span-3 flex items-center gap-3">
+                                            <button
+                                                onClick={() => onEditRecord(record)}
+                                                className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-[13px] font-medium"
+                                            >
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                </svg>
+                                                Edit
+                                            </button>
                                             <button
                                                 onClick={() => onViewRecord(record)}
                                                 className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-[13px] font-medium"

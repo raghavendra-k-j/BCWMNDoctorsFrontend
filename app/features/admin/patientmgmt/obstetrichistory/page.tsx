@@ -83,10 +83,10 @@ function PageInner() {
         <ConfirmationDialog
           open={showUnsavedChangesDialog}
           onOpenChange={setShowUnsavedChangesDialog}
-          title={t("dialog_unsaved_changes_title")}
-          description={t("dialog_unsaved_changes_description")}
-          confirmLabel={t("button_discard_changes")}
-          cancelLabel={t("button_stay_on_page")}
+          title={t("dialogs.unsaved.title")}
+          description={t("dialogs.unsaved.summary_description")}
+          confirmLabel={t("actions.discard")}
+          cancelLabel={t("actions.stay")}
           onConfirm={handleDiscardChanges}
           onCancel={handleStayOnPage}
           variant="destructive"

@@ -92,6 +92,9 @@ const variantConfig: Record<
         iconClass: string;
         textClass: string;
         descriptionClass: string;
+        actionButtonClass: string;
+        cancelButtonClass: string;
+        closeButtonClass: string;
     }
 > = {
     success: {
@@ -101,6 +104,9 @@ const variantConfig: Record<
         iconClass: "text-white",
         textClass: "text-white",
         descriptionClass: "text-white/90",
+        actionButtonClass: "bg-white text-gray-900 hover:bg-gray-100 focus:ring-white/50",
+        cancelButtonClass: "bg-white/20 text-white hover:bg-white/30 focus:ring-white/50",
+        closeButtonClass: "text-white/70 hover:text-white hover:bg-white/15",
     },
     error: {
         icon: <AlertCircle className="size-[18px]" strokeWidth={2} />,
@@ -109,14 +115,20 @@ const variantConfig: Record<
         iconClass: "text-white",
         textClass: "text-white",
         descriptionClass: "text-white/90",
+        actionButtonClass: "bg-white text-gray-900 hover:bg-gray-100 focus:ring-white/50",
+        cancelButtonClass: "bg-white/20 text-white hover:bg-white/30 focus:ring-white/50",
+        closeButtonClass: "text-white/70 hover:text-white hover:bg-white/15",
     },
     warning: {
         icon: <AlertTriangle className="size-[18px]" strokeWidth={2} />,
-        containerClass: "bg-amber-600 dark:bg-amber-600",
-        iconContainerClass: "bg-amber-700 dark:bg-amber-800",
+        containerClass: "bg-amber-500 dark:bg-amber-500",
+        iconContainerClass: "bg-amber-600 dark:bg-amber-600",
         iconClass: "text-white",
-        textClass: "text-white",
-        descriptionClass: "text-white/90",
+        textClass: "text-slate-900",
+        descriptionClass: "text-slate-800",
+        actionButtonClass: "bg-slate-900 text-white hover:bg-slate-800 focus:ring-slate-900/50",
+        cancelButtonClass: "bg-black/10 text-slate-900 hover:bg-black/20 focus:ring-slate-900/50",
+        closeButtonClass: "text-slate-900/60 hover:text-slate-900 hover:bg-black/10",
     },
     info: {
         icon: <Info className="size-[18px]" strokeWidth={2} />,
@@ -125,6 +137,9 @@ const variantConfig: Record<
         iconClass: "text-white",
         textClass: "text-white",
         descriptionClass: "text-white/90",
+        actionButtonClass: "bg-white text-gray-900 hover:bg-gray-100 focus:ring-white/50",
+        cancelButtonClass: "bg-white/20 text-white hover:bg-white/30 focus:ring-white/50",
+        closeButtonClass: "text-white/70 hover:text-white hover:bg-white/15",
     },
     loading: {
         icon: <Loader2 className="size-[18px] animate-spin" strokeWidth={2} />,
@@ -133,6 +148,9 @@ const variantConfig: Record<
         iconClass: "text-white",
         textClass: "text-white",
         descriptionClass: "text-white/90",
+        actionButtonClass: "bg-white text-gray-900 hover:bg-gray-100 focus:ring-white/50",
+        cancelButtonClass: "bg-white/20 text-white hover:bg-white/30 focus:ring-white/50",
+        closeButtonClass: "text-white/70 hover:text-white hover:bg-white/15",
     },
 };
 
@@ -221,11 +239,11 @@ export function ToastComponent({
                                 onClick={action.onClick}
                                 className={cn(
                                     "px-3 py-1.5 text-xs font-semibold rounded-md",
-                                    "bg-white text-gray-900",
                                     "shadow-sm",
                                     "transition-all duration-150 cursor-pointer",
-                                    "hover:bg-gray-100 active:scale-[0.98]",
-                                    "focus:outline-none focus:ring-2 focus:ring-white/50"
+                                    "active:scale-[0.98]",
+                                    "focus:outline-none focus:ring-2",
+                                    config.actionButtonClass
                                 )}
                             >
                                 {action.label}
@@ -236,10 +254,9 @@ export function ToastComponent({
                                 onClick={cancel.onClick}
                                 className={cn(
                                     "px-3 py-1.5 text-xs font-medium rounded-md",
-                                    "bg-white/20 text-white",
                                     "transition-all duration-150 cursor-pointer",
-                                    "hover:bg-white/30",
-                                    "focus:outline-none focus:ring-2 focus:ring-white/50"
+                                    "focus:outline-none focus:ring-2",
+                                    config.cancelButtonClass
                                 )}
                             >
                                 {cancel.label}
@@ -255,10 +272,9 @@ export function ToastComponent({
                     onClick={onDismiss}
                     className={cn(
                         "p-1 rounded-md shrink-0",
-                        "text-white/70 hover:text-white",
-                        "hover:bg-white/15",
                         "transition-all duration-150 cursor-pointer",
-                        "focus:outline-none"
+                        "focus:outline-none",
+                        config.closeButtonClass
                     )}
                     aria-label="Dismiss"
                 >
