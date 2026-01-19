@@ -27,9 +27,30 @@ export function useObstetricHistoryColumns({
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
 
-  const truncateText = (text: string, maxLength: number = 19) => {
+  const truncateText = (text: any, maxLength: number = 19) => {
     if (!text) return "";
-    const trimmed = text.trim();
+
+    // Convert non-string values to string
+    let stringValue: string;
+    if (typeof text === 'string') {
+      stringValue = text;
+    } else if (Array.isArray(text)) {
+      // If it's an array, join with commas
+      stringValue = text.map(item => {
+        if (typeof item === 'object' && item !== null) {
+          // For risk objects: { complication, isRisk, planOfmanagement }
+          return item.complication || JSON.stringify(item);
+        }
+        return String(item);
+      }).join(", ");
+    } else if (typeof text === 'object' && text !== null) {
+      // For objects, try to stringify
+      stringValue = JSON.stringify(text);
+    } else {
+      stringValue = String(text);
+    }
+
+    const trimmed = stringValue.trim();
     if (trimmed.length <= maxLength) return trimmed;
     return { text: trimmed.substring(0, maxLength), isTruncated: true };
   };
@@ -182,7 +203,7 @@ export function useObstetricHistoryColumns({
             t("table.columns.risks"),
             Number(row.pregnancyNo.value) || 0,
             19,
-            t("table.no_risks")
+            t("-")
           )
       },
       {
@@ -194,7 +215,7 @@ export function useObstetricHistoryColumns({
             t("table.columns.remarks"),
             Number(row.pregnancyNo.value) || 0,
             19,
-            t("table.no_remarks")
+            t("-")
           )
       },
       {

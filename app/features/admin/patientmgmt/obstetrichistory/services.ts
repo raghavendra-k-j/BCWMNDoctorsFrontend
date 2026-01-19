@@ -132,25 +132,61 @@ export async function getObstetricHistory(patientId: number): Promise<ResEither<
  */
 export async function createObstetricHistory(
     patientId: number, 
-    req: Omit<ObstetricHistoryCreateReq, 'patientId'>
+    req: Omit<ObstetricHistoryCreateReq, 'patientId'> & { conceptionMethod?: string }
 ): Promise<ResEither<AppError, ObstetricHistoryItem>> {
     try {
-        const payload: ObstetricHistoryCreateReq = {
+        // Transform risks - handle if it's already an array or needs parsing from string
+        let risksArray: any[] = [];
+        if (Array.isArray(req.risks)) {
+            logger.info("📝 Using structured risks payload (Create):", req.risks);
+            risksArray = req.risks;
+        } else {
+            risksArray = (String(req.risks || "").trim())
+                .split(",")
+                .map((r: string) => r.trim())
+                .filter((r: string) => r.length > 0)
+                .map((complication: string) => ({
+                    complication,
+                    isRisk: true,
+                    planOfmanagement: ""
+                }));
+        }
+
+        // Transform fetus data from comma-separated strings to structured array
+        const outcomes = (req.pregnancyOutcome?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
+        const deliveryModes = (req.modeOfDelivery?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
+        const genders = (req.babyGender?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
+        const weights = (req.babyWeight?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
+        
+        const maxFetusCount = Math.max(outcomes.length, deliveryModes.length, genders.length, weights.length);
+        const fetusDetailsArray = [];
+        
+        for (let i = 0; i < maxFetusCount; i++) {
+            fetusDetailsArray.push({
+                outCome: outcomes[i] || "",
+                deliveryMode: deliveryModes[i] || "",
+                gender: genders[i] || "",
+                weight: parseFloat(weights[i]) || 0
+            });
+        }
+
+        // Build structured backend payload
+        const backendPayload = {
             patientId: patientId,
-            pregnancyNo: req.pregnancyNo ?? null,
-            pregnancyYear: req.pregnancyYear?.trim() || null,
-            pregnancyOutcome: req.pregnancyOutcome?.trim() || null,
-            gestationalAge: req.gestationalAge?.trim() || null,
-            modeOfDelivery: req.modeOfDelivery?.trim() || null,
-            babyGender: req.babyGender?.trim() || null,
-            babyWeight: req.babyWeight?.trim() || null,
-            risks: req.risks?.trim() || null,
-            remarks: req.remarks?.trim() || null,
+            pregnancyNo: req.pregnancyNo ?? 0,
+            pregnancyYear: req.pregnancyYear?.trim() || "",
+            gestationalAge: req.gestationalAge?.trim() || "",
+            risks: risksArray,
+            remarks: req.remarks?.trim() || "",
+            conceptionMode: (req as any).conceptionMethod || "Natural",
+            fetusCount: fetusDetailsArray.length,
+            fetusDetails: fetusDetailsArray
         };
-        logger.info(" Payload for obstetric history:", payload);
+
+        logger.info(" Payload for obstetric history:", backendPayload);
         const response = await api.client.post(
             createObstetricHistoryEndpoint(),
-            payload
+            backendPayload
         );
         logger.info("Obstetric history saved:", response.data);
         return ResEither.data(ObstetricHistoryItem.fromJson(response.data));
@@ -166,25 +202,61 @@ export async function createObstetricHistory(
 export async function updateObstetricHistory(
     patientId: number,
     pregnancyNo: number,
-    req: Omit<ObstetricHistoryCreateReq, 'patientId' | 'pregnancyNo'>
+    req: Omit<ObstetricHistoryCreateReq, 'patientId' | 'pregnancyNo'> & { conceptionMethod?: string }
 ): Promise<ResEither<AppError, ObstetricHistoryItem>> {
     try {
-        const payload: ObstetricHistoryCreateReq = {
+        // Transform risks - handle if it's already an array or needs parsing from string
+        let risksArray: any[] = [];
+        if (Array.isArray(req.risks)) {
+            logger.info("📝 Using structured risks payload (Update):", req.risks);
+            risksArray = req.risks;
+        } else {
+            risksArray = (String(req.risks || "").trim())
+                .split(",")
+                .map((r: string) => r.trim())
+                .filter((r: string) => r.length > 0)
+                .map((complication: string) => ({
+                    complication,
+                    isRisk: true,
+                    planOfmanagement: ""
+                }));
+        }
+
+        // Transform fetus data from comma-separated strings to structured array
+        const outcomes = (req.pregnancyOutcome?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
+        const deliveryModes = (req.modeOfDelivery?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
+        const genders = (req.babyGender?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
+        const weights = (req.babyWeight?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
+        
+        const maxFetusCount = Math.max(outcomes.length, deliveryModes.length, genders.length, weights.length);
+        const fetusDetailsArray = [];
+        
+        for (let i = 0; i < maxFetusCount; i++) {
+            fetusDetailsArray.push({
+                outCome: outcomes[i] || "",
+                deliveryMode: deliveryModes[i] || "",
+                gender: genders[i] || "",
+                weight: parseFloat(weights[i]) || 0
+            });
+        }
+
+        // Build structured backend payload
+        const backendPayload = {
             patientId: patientId,
             pregnancyNo: pregnancyNo,
-            pregnancyYear: req.pregnancyYear?.trim() || null,
-            pregnancyOutcome: req.pregnancyOutcome?.trim() || null,
-            gestationalAge: req.gestationalAge?.trim() || null,
-            modeOfDelivery: req.modeOfDelivery?.trim() || null,
-            babyGender: req.babyGender?.trim() || null,
-            babyWeight: req.babyWeight?.trim() || null,
-            risks: req.risks?.trim() || null,
-            remarks: req.remarks?.trim() || null,
+            pregnancyYear: req.pregnancyYear?.trim() || "",
+            gestationalAge: req.gestationalAge?.trim() || "",
+            risks: risksArray,
+            remarks: req.remarks?.trim() || "",
+            conceptionMode: (req as any).conceptionMethod || "Natural",
+            fetusCount: fetusDetailsArray.length,
+            fetusDetails: fetusDetailsArray
         };
-        logger.info(" Updating obstetric history:", payload);
+
+        logger.info(" Updating obstetric history:", backendPayload);
         const response = await api.client.post(
             updateObstetricHistoryEndpoint(patientId, pregnancyNo),
-            payload
+            backendPayload
         );
         logger.info(" Obstetric history updated:", response.data);
         return ResEither.data(ObstetricHistoryItem.fromJson(response.data));

@@ -84,6 +84,7 @@ typeof ObstetricSummaryCreateReqSchema>;
 
 
 // Obstetric History Item Response Model
+// Obstetric History Item Response Model
 export type ObstetricHistoryItemProps = {
   obstetricHistoryId?: number | null;
   branchId?: number | null;
@@ -95,8 +96,12 @@ export type ObstetricHistoryItemProps = {
   modeOfDelivery: string | null;
   babyGender: string | null;
   babyWeight: string | null;
-  risks: string | null;
+  risks: any; // Can be string (old) or array (new)
   remarks: string | null;
+  conceptionMethod?: string | null;
+  conceptionMode?: string | null;
+  fetusCount?: number | null;
+  fetusDetails?: any[] | null;
   createdAt?: Date;
   creator?: any;
   updatedAt?: Date | null;
@@ -114,8 +119,11 @@ export class ObstetricHistoryItem {
   public readonly modeOfDelivery: string | null;
   public readonly babyGender: string | null;
   public readonly babyWeight: string | null;
-  public readonly risks: string | null;
+  public readonly risks: any;
   public readonly remarks: string | null;
+  public readonly conceptionMethod?: string | null;
+  public readonly fetusCount?: number | null;
+  public readonly fetusDetails?: any[] | null;
   public readonly createdAt?: Date;
   public readonly creator?: any;
   public readonly updatedAt?: Date | null;
@@ -134,6 +142,9 @@ export class ObstetricHistoryItem {
     this.babyWeight = props.babyWeight;
     this.risks = props.risks;
     this.remarks = props.remarks;
+    this.conceptionMethod = props.conceptionMethod || props.conceptionMode;
+    this.fetusCount = props.fetusCount;
+    this.fetusDetails = props.fetusDetails;
     this.createdAt = props.createdAt;
     this.creator = props.creator;
     this.updatedAt = props.updatedAt;
@@ -152,8 +163,12 @@ export class ObstetricHistoryItem {
       modeOfDelivery: json.modeOfDelivery as string | null,
       babyGender: json.babyGender as string | null,
       babyWeight: json.babyWeight as string | null,
-      risks: json.risks as string | null,
-      remarks: json.remarks as string | null
+      risks: json.risks,
+      remarks: json.remarks as string | null,
+      conceptionMethod: json.conceptionMethod as string | null,
+      conceptionMode: json.conceptionMode as string | null,
+      fetusCount: json.fetusCount as number | null,
+      fetusDetails: json.fetusDetails as any[] | null
     });
   }
 }
@@ -172,7 +187,7 @@ export const ObstetricHistoryCreateReqSchema = z.object({
   modeOfDelivery: z.string().nullable().optional(),
   babyGender: z.string().nullable().optional(),
   babyWeight: z.string().nullable().optional(),
-  risks: z.string().nullable().optional(),
+  risks: z.union([z.string(), z.array(z.any())]).nullable().optional(),
   remarks: z.string().nullable().optional()
 });
 

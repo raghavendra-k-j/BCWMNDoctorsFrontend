@@ -18,6 +18,7 @@ import {
 import { toAppError } from "@/core/error/app-error-factory";
 
 // Import validators
+import { CONCEPTION_METHOD_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, MODE_OF_DELIVERY_OPTIONS } from "./config";
 import {
   buildGravidaValidator,
   buildParaValidator,
@@ -47,6 +48,7 @@ export interface ObstetricHistoryRow {
   risks: FieldState<string>;
   conceptionMethod: FieldState<string>;
   remarks: FieldState<string>;
+  originalApiData?: any; // Store original API response for editing
 }
 
 export interface ObstetricHistoryStoreProps {
@@ -163,6 +165,8 @@ export class ObstetricHistoryStore {
     if (risk && !this.selectedRisks.includes(risk)) {
       runInAction(() => {
         this.selectedRisks.unshift(risk);
+        // Ensure field exists and defaults to Yes so it gets saved
+        this.getRiskField(risk).marked.set("Yes");
         this.updateRisksField();
       });
     }
@@ -238,13 +242,24 @@ export class ObstetricHistoryStore {
         this.fetusDetails = this.fetusDetails.slice(0, targetCount);
       } else if (targetCount > this.fetusDetails.length) {
         for (let i = this.fetusDetails.length; i < targetCount; i++) {
+          const outcome = this.form.field<string | null>(`fetus_${i}_outcome`, null);
+          const deliveryMode = this.form.field<string | null>(`fetus_${i}_deliveryMode`, null);
+          const gender = this.form.field<Gender | null>(`fetus_${i}_gender`, null);
+          const weight = this.form.field<string>(`fetus_${i}_weight`, "", {
+            validator: buildBabyWeightValidator(false)
+          });
+
+          // Clear validation errors when value changes
+          reaction(() => outcome.value, (val) => { if (val) outcome.error = ""; });
+          reaction(() => deliveryMode.value, (val) => { if (val) deliveryMode.error = ""; });
+          reaction(() => gender.value, (val) => { if (val) gender.error = ""; });
+          reaction(() => weight.value, (val) => { if (val) weight.error = ""; });
+
           this.fetusDetails.push({
-            outcome: this.form.field<string | null>(`fetus_${i}_outcome`, null),
-            deliveryMode: this.form.field<string | null>(`fetus_${i}_deliveryMode`, null),
-            gender: this.form.field<Gender | null>(`fetus_${i}_gender`, null),
-            weight: this.form.field<string>(`fetus_${i}_weight`, "", {
-              validator: buildBabyWeightValidator(false)
-            }),
+            outcome,
+            deliveryMode,
+            gender,
+            weight,
           });
         }
       }
@@ -625,33 +640,125 @@ export class ObstetricHistoryStore {
         const risksVal = row.risks.value ?? "";
         this.modalFields.risksField.value = risksVal;
         this.selectedRisks = risksVal.split(',').map(s => s.trim()).filter(s => s.length > 0);
-        this.selectedRisks.forEach(risk => {
-          this.getRiskField(risk).marked.set("Yes");
-        });
+        
+        // If we have original API data, use it to populate risk details with plan of management
+        if (row.originalApiData?.risks && Array.isArray(row.originalApiData.risks)) {
+          row.originalApiData.risks.forEach((r: any) => {
+            const riskName = r.complication;
+            if (riskName) {
+              const riskField = this.getRiskField(riskName);
+              riskField.marked.set("Yes");
+              
+              if (r.planOfmanagement) {
+                riskField.management.set(r.planOfmanagement);
+              } else if (row.originalApiData?.remarks) {
+                // Fallback: Try to extract plan from remarks for legacy data
+                const originalRemarks = row.originalApiData.remarks;
+                const escapedRiskName = riskName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`${escapedRiskName}\\s*\\(Plan:\\s*([^)]+)\\)`, 'i');
+                const match = originalRemarks.match(regex);
+                if (match && match[1]) {
+                  riskField.management.set(match[1].trim());
+                }
+              }
+            }
+          });
+        } else {
+          // Fallback: just mark the risks as selected
+          this.selectedRisks.forEach(risk => {
+            this.getRiskField(risk).marked.set("Yes");
+          });
+        }
       }
+      
       if (this.modalFields.remarksField) {
         this.modalFields.remarksField.value = row.remarks.value ?? "";
       }
 
-      // Populate fetus details logic
-      const outcomes = (row.pregnancyOutcome.value || "").split(",").map(s => s.trim());
-      const deliveryModes = (row.modeOfDelivery.value || "").split(",").map(s => s.trim());
-      const weights = (row.babyWeight.value || "").split(",").map(s => s.trim());
-      // Handle genders
-      const genderStrs = (row.babyGender.value || "").split(",").map(s => s.trim());
-      
-      this.fetusDetails.forEach((f, i) => {
-        if (i < outcomes.length) f.outcome.value = outcomes[i];
-        if (i < deliveryModes.length) f.deliveryMode.value = deliveryModes[i];
-        if (i < weights.length) f.weight.value = weights[i];
-        if (i < genderStrs.length) {
-             const gVal = genderStrs[i];
-             const match = Gender.values.find((g: Gender) => 
-               g.value === gVal || g.label === gVal || g.value?.toLowerCase() === gVal?.toLowerCase()
-             );
-             f.gender.value = match ?? null;
+      // Populate conception method
+      if (this.modalFields.conceptionMethodField) {
+        this.modalFields.conceptionMethodField.value = row.conceptionMethod.value ?? "";
+      }
+
+      // Use original API data if available for fetus details
+      let fetusCount = 0;
+      let fetusDetailsFromApi: any[] = [];
+
+      if (row.originalApiData?.fetusDetails && Array.isArray(row.originalApiData.fetusDetails)) {
+        // Use structured data from API
+        fetusDetailsFromApi = row.originalApiData.fetusDetails;
+        fetusCount = fetusDetailsFromApi.length;
+      } else {
+        // Fallback: Parse from comma-separated strings
+        const outcomes = (row.pregnancyOutcome.value || "").split(",").map(s => s.trim()).filter(s => s);
+        const deliveryModes = (row.modeOfDelivery.value || "").split(",").map(s => s.trim()).filter(s => s);
+        const weights = (row.babyWeight.value || "").split(",").map(s => s.trim()).filter(s => s);
+        const genderStrs = (row.babyGender.value || "").split(",").map(s => s.trim()).filter(s => s);
+        
+        fetusCount = Math.max(outcomes.length, deliveryModes.length, weights.length, genderStrs.length);
+        
+        // Build fetus details from parsed data
+        for (let i = 0; i < fetusCount; i++) {
+          fetusDetailsFromApi.push({
+            outCome: outcomes[i] || "",
+            deliveryMode: deliveryModes[i] || "",
+            gender: genderStrs[i] || "",
+            weight: weights[i] || ""
+          });
         }
-      });
+      }
+      
+      // Set the number of fetus field - this will trigger updateFetusDetails via reaction
+      if (this.modalFields.numberOfFetusField && fetusCount > 0) {
+        this.modalFields.numberOfFetusField.value = String(fetusCount);
+      }
+
+      // Wait for fetusDetails to be created, then populate them
+      setTimeout(() => {
+        runInAction(() => {
+          this.fetusDetails.forEach((f, i) => {
+            if (i < fetusDetailsFromApi.length) {
+              const fetusData = fetusDetailsFromApi[i];
+              
+              // Handle Outcome (Case Insensitive Match)
+              const outcomeVal = fetusData.outCome || "";
+              if (outcomeVal) {
+                const match = PREGNANCY_OUTCOME_OPTIONS.find(
+                  (opt: string) => opt.toLowerCase() === outcomeVal.toLowerCase()
+                );
+                f.outcome.value = match || outcomeVal; // Fallback to original if no match found
+              } else {
+                f.outcome.value = "";
+              }
+
+              // Handle Delivery Mode (Case Insensitive Match)
+              const deliveryVal = fetusData.deliveryMode || "";
+              if (deliveryVal) {
+                const match = MODE_OF_DELIVERY_OPTIONS.find(
+                  (opt: string) => opt.toLowerCase() === deliveryVal.toLowerCase()
+                );
+                f.deliveryMode.value = match || deliveryVal;
+              } else {
+                f.deliveryMode.value = "";
+              }
+
+              f.weight.value = String(fetusData.weight || "");
+              
+              // Handle gender
+              const gVal = fetusData.gender;
+              if (gVal) {
+                const match = Gender.values.find((g: Gender) => 
+                  g.value === gVal || 
+                  g.label === gVal || 
+                  g.value?.toLowerCase() === gVal?.toLowerCase() ||
+                  g.label?.toLowerCase() === gVal?.toLowerCase()
+                );
+                f.gender.value = match ?? null;
+              }
+            }
+          });
+        });
+      }, 0);
 
       this.modalEditingIndex = index;
       this.modalSaveState = DataState.init();
@@ -709,22 +816,17 @@ export class ObstetricHistoryStore {
     });
 
     try {
-      const markedRisks = this.selectedRisks
-        .filter(risk => this.riskFields.get(risk)?.marked.value === "Yes");
-      
-      const riskDetails = this.selectedRisks.map(risk => {
-        const field = this.riskFields.get(risk);
-        if (!field) return null;
-        const details = [];
-        if (field.complication.value) details.push(`Comp: ${field.complication.value}`);
-        if (field.management.value) details.push(`Plan: ${field.management.value}`);
-        if (details.length > 0) return `${risk} (${details.join(", ")})`;
-        return null;
-      }).filter(Boolean).join("; ");
-
-      const finalRemarks = [this.modalFields.remarksField?.value, riskDetails]
-        .filter(Boolean)
-        .join("; ");
+      // Construct structured risks array
+      const structuredRisks = this.selectedRisks
+        .filter(risk => this.riskFields.get(risk)?.marked.value === "Yes")
+        .map(risk => {
+           const field = this.riskFields.get(risk)!;
+           return {
+             complication: risk,
+             isRisk: true,
+             planOfmanagement: field.management.value || ""
+           };
+        });
 
       const historyPayload = {
         pregnancyNo: this.modalFields.pregnancyNo?.value ? Number(this.modalFields.pregnancyNo.value) : null,
@@ -734,9 +836,9 @@ export class ObstetricHistoryStore {
         modeOfDelivery: this.fetusDetails.map(f => f.deliveryMode.value || "").join(", "),
         babyGender: this.fetusDetails.map(f => f.gender.value?.value || "").join(", "),
         babyWeight: this.fetusDetails.map(f => f.weight.value || "").join(", "),
-        risks: markedRisks.join(", "),
-        conceptionMethod: this.modalFields.conceptionMethodField?.value ?? "Natural",
-        remarks: finalRemarks,
+        risks: structuredRisks,
+        conceptionMethod: this.modalFields.conceptionMethodField?.value ?? "",
+        remarks: this.modalFields.remarksField?.value || "",
       };
 
       logger.info("Sending payload:", historyPayload);
@@ -771,7 +873,7 @@ export class ObstetricHistoryStore {
             row.babyGender.value = historyPayload.babyGender;
             row.babyWeight.value = historyPayload.babyWeight;
             row.risks.value = this.modalFields.risksField?.value ?? "";
-            row.conceptionMethod.value = this.modalFields.conceptionMethodField?.value ?? "Natural";
+            row.conceptionMethod.value = this.modalFields.conceptionMethodField?.value ?? "";
             row.remarks.value = this.modalFields.remarksField?.value ?? "";
 
             this.modalSaveState = DataState.data(undefined);
@@ -804,7 +906,7 @@ export class ObstetricHistoryStore {
               babyGender: this.form.field<string>("babyGender", historyPayload.babyGender),
               babyWeight: this.form.field<string>("babyWeight", historyPayload.babyWeight),
               risks: this.form.field<string>("risks", this.modalFields.risksField?.value ?? ""),
-              conceptionMethod: this.form.field<string>("conceptionMethod", this.modalFields.conceptionMethodField?.value ?? "Natural"),
+              conceptionMethod: this.form.field<string>("conceptionMethod", this.modalFields.conceptionMethodField?.value ?? ""),
               remarks: this.form.field<string>("remarks", this.modalFields.remarksField?.value ?? ""),
             });
 
@@ -914,18 +1016,68 @@ export class ObstetricHistoryStore {
         const historyItems = historyResult.data || [];
         runInAction(() => {
           if (historyItems.length > 0) {
-            this.ObstetricHistory = historyItems.map((item: any) => ({
-              pregnancyNo: this.form.field<string>("pregnancyNo", item.pregnancyNo != null ? String(item.pregnancyNo) : ""),
-              pregnancyYear: this.form.field<string>("pregnancyYear", item.pregnancyYear ?? ""),
-              pregnancyOutcome: this.form.field<string>("pregnancyOutcome", item.pregnancyOutcome ?? ""),
-              gestationalAge: this.form.field<string>("gestationalAge", item.gestationalAge ?? ""),
-              modeOfDelivery: this.form.field<string>("modeOfDelivery", item.modeOfDelivery ?? ""),
-              babyGender: this.form.field<string>("babyGender", item.babyGender ?? ""),
-              babyWeight: this.form.field<string>("babyWeight", item.babyWeight ?? ""),
-              risks: this.form.field<string>("risks", item.risks ?? ""),
-              conceptionMethod: this.form.field<string>("conceptionMethod", item.conceptionMethod ?? "Natural"),
-              remarks: this.form.field<string>("remarks", item.remarks ?? ""),
-            }));
+            this.ObstetricHistory = historyItems.map((item: any) => {
+              // Handle risks - could be array or string
+              let risksStr = "";
+              let riskDetailsForRemarks: string[] = [];
+              
+              if (Array.isArray(item.risks)) {
+                risksStr = item.risks.map((r: any) => r.complication || r).join(", ");
+                
+                // Extract plan of management from risks array
+                item.risks.forEach((r: any) => {
+                  if (r.planOfmanagement && r.planOfmanagement.trim()) {
+                    riskDetailsForRemarks.push(`${r.complication} (Plan: ${r.planOfmanagement})`);
+                  }
+                });
+              } else {
+                risksStr = item.risks ?? "";
+              }
+
+              // Handle fetus details - could be array or comma-separated strings
+              let outcomeStr = "";
+              let deliveryModeStr = "";
+              let genderStr = "";
+              let weightStr = "";
+
+              if (Array.isArray(item.fetusDetails)) {
+                outcomeStr = item.fetusDetails.map((f: any) => f.outCome || "").join(", ");
+                deliveryModeStr = item.fetusDetails.map((f: any) => f.deliveryMode || "").join(", ");
+                genderStr = item.fetusDetails.map((f: any) => f.gender || "").join(", ");
+                weightStr = item.fetusDetails.map((f: any) => f.weight || "").join(", ");
+              } else {
+                // Fallback to flat fields if backend returns old format
+                outcomeStr = item.pregnancyOutcome ?? "";
+                deliveryModeStr = item.modeOfDelivery ?? "";
+                genderStr = item.babyGender ?? "";
+                weightStr = item.babyWeight ?? "";
+              }
+
+              // Clean up remarks - extract only the user-entered remarks, not the auto-generated risk details
+              let cleanRemarks = item.remarks ?? "";
+              if (cleanRemarks) {
+                // Remove auto-generated risk details from remarks
+                const parts = cleanRemarks.split("; ");
+                cleanRemarks = parts.filter((part: string) => {
+                  // Keep only parts that don't match the pattern "RiskName (Plan: ...)"
+                  return !part.includes("(Plan:") || !item.risks?.some((r: any) => part.startsWith(r.complication));
+                }).join("; ");
+              }
+
+              return {
+                pregnancyNo: this.form.field<string>("pregnancyNo", item.pregnancyNo != null ? String(item.pregnancyNo) : ""),
+                pregnancyYear: this.form.field<string>("pregnancyYear", item.pregnancyYear ?? ""),
+                pregnancyOutcome: this.form.field<string>("pregnancyOutcome", outcomeStr),
+                gestationalAge: this.form.field<string>("gestationalAge", item.gestationalAge ?? ""),
+                modeOfDelivery: this.form.field<string>("modeOfDelivery", deliveryModeStr),
+                babyGender: this.form.field<string>("babyGender", genderStr),
+                babyWeight: this.form.field<string>("babyWeight", weightStr),
+                risks: this.form.field<string>("risks", risksStr),
+                conceptionMethod: this.form.field<string>("conceptionMethod", item.conceptionMode || item.conceptionMethod || ""),
+                remarks: this.form.field<string>("remarks", cleanRemarks),
+                originalApiData: item, // Store original API data for editing
+              };
+            });
           } else {
             this.ObstetricHistory = [];
           }
@@ -1063,8 +1215,9 @@ export class ObstetricHistoryStore {
           babyGender: this.form.field<string>("babyGender", item.babyGender ?? ""),
           babyWeight: this.form.field<string>("babyWeight", item.babyWeight ?? ""),
           risks: this.form.field<string>("risks", item.risks ?? ""),
-          conceptionMethod: this.form.field<string>("conceptionMethod", item.conceptionMethod ?? "Natural"),
+          conceptionMethod: this.form.field<string>("conceptionMethod", item.conceptionMethod ?? ""),
           remarks: this.form.field<string>("remarks", item.remarks ?? ""),
+          originalApiData: item.originalApiData, // Preserve original API data
         }));
       } else {
         this.ObstetricHistory = [];
