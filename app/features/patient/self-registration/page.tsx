@@ -39,7 +39,7 @@ export default function PatientSelfRegistrationPage() {
             <AdminPageHeaderBar>
                 <AdminTitleGroup>
                     <AdminPageCrumb
-                    title= "PATIENT SELF REGISTRATION"
+                    title= "Patient Self Registration"
                      variant="active"
                     />
                 </AdminTitleGroup>
