@@ -1,9 +1,7 @@
 import { z } from "zod";
 
-export const PgUiConfigSchema = z.object({
-    pgBaseUrl: z.string(),
+export const PgUiDataSchema = z.object({
     pgKey: z.string(),
-    themeColor: z.string(),
 });
 
-export type PgUiConfig = z.infer<typeof PgUiConfigSchema>;
+export type PgUiData = z.infer<typeof PgUiDataSchema>;

@@ -5,8 +5,8 @@ import { logger } from "@/core/utils/logger";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import { CaptureApptPaymentReqSchema } from "@/domain/appt/models/capture-appt-payment";
 import { captureApptPayment, getApptDetails } from "@/domain/appt/services/apptmgmt-service";
-import type { PgUiConfig } from "@/domain/common/models/pg-ui-config";
-import { getPgUiConfig } from "@/domain/common/services/app-config-service";
+import type { PgUiData } from "@/domain/common/models/pg-ui-config";
+import { getPgUiData } from "@/domain/common/services/app-config-service";
 import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -44,7 +44,7 @@ export class ApptPgStore {
     initDataState: DataState<void> = DataState.init();
     captureState: DataState<void> = DataState.init();
     _apptDetails: ApptDetails | null = null;
-    _pgUiConfig: PgUiConfig | null = null;
+    _pgUiData: PgUiData | null = null;
     _pageState: ApptPgPageState = ApptPgPageState.INIT;
     _hasAutoReloaded: boolean = false;
     _lastRazorpayResponse: RazorpayResponse | null = null;
@@ -94,8 +94,8 @@ export class ApptPgStore {
         return this._apptDetails!;
     }
 
-    get pgUiConfig() {
-        return this._pgUiConfig!;
+    get pgUiData() {
+        return this._pgUiData!;
     }
 
     get pageState() {
@@ -128,15 +128,15 @@ export class ApptPgStore {
     async loadApptDetails() {
         try {
             runInAction(() => this.initDataState = DataState.loading());
-            const [pgUiConfigRes, apptDetailsRes] = await Promise.all([
-                getPgUiConfig(facilityConfig.facilityId),
+            const [pgUiDataRes, apptDetailsRes] = await Promise.all([
+                getPgUiData(facilityConfig.facilityId),
                 getApptDetails(this.appointmentId)
             ]);
             const apptDetails = apptDetailsRes.getOrThrow();
-            const pgUiConfig = pgUiConfigRes.getOrThrow();
+            const pgUiData = pgUiDataRes.getOrThrow();
             runInAction(() => {
                 this._apptDetails = apptDetails;
-                this._pgUiConfig = pgUiConfig;
+                this._pgUiData = pgUiData;
                 this.initDataState = DataState.data(undefined);
             });
             this.computePageState();
@@ -194,9 +194,8 @@ export class ApptPgStore {
         this._hasOpenedPayment = true;
         
         const options = {
-            "key": this.pgUiConfig.pgKey,
+            "key": this.pgUiData.pgKey,
             "theme": {
-                "color": this.pgUiConfig.themeColor,
                 "backdrop_color": "var(--dialog-backdrop)"
             },
             "modal": {
