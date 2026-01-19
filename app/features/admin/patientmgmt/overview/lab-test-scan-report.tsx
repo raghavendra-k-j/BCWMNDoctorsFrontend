@@ -16,66 +16,62 @@ import { Eye } from "lucide-react";
 import { Button } from "@/ui/components/button";
 
 export const LabTestScanReport: React.FC = () => {
-    const navigate = useNavigate();
-    const patientDetailsStore = usePatientDetailsStore();
-    const patientId = patientDetailsStore.patientId;
+  const navigate = useNavigate();
+  const patientDetailsStore = usePatientDetailsStore();
+  const patientId = patientDetailsStore.patientId;
 
-    const store = useLocalObservable(() => ({
-        state: DataState.init<LabRecord[]>(),
-        async load() {
-            this.state = DataState.loading();
-            const res = await getLabRecords({
-                patientId: patientId,
-                pageNumber: 0,
-                // Using 0 as requested by user, assuming it means fetch all or default large size
-                // However, logically passing 0 size usually returns nothing or default. 
-                // Using 1000 to be safe if 0 acts weird, but user said 0. 
-                // Let's stick to what user explicitly asked: "lab record size": 0
-                pageSize: 5,
-                sortBy: "createdAt",
-                sortDirection: "descending"
-            });
+  const store = useLocalObservable(() => ({
+    state: DataState.init<LabRecord[]>(),
+    async load() {
+      this.state = DataState.loading();
+      const res = await getLabRecords({
+        patientId,
+        pageNumber: 0,
+        pageSize: 5,
+        sortBy: "createdAt",
+        sortDirection: "descending",
+      });
 
-            if (res.isData()) {
-                // The service returns a paginated response, we just want the content list
-                this.state = DataState.data(res.getData().content);
-            } else {
-                this.state = DataState.error(res.getError());
-            }
-        },
-        async viewReport(report: LabRecord) {
-            try {
-                const blob = await viewLabReport(report.id);
-                // Create object URL and open in new tab
-                const fileUrl = window.URL.createObjectURL(blob);
-                window.open(fileUrl, '_blank');
+      this.state = res.isData()
+        ? DataState.data(res.getData().content)
+        : DataState.error(res.getError());
+    },
+    async viewReport(report: LabRecord) {
+      const blob = await viewLabReport(report.id);
+      const fileUrl = URL.createObjectURL(blob);
+      window.open(fileUrl, "_blank");
+      setTimeout(() => URL.revokeObjectURL(fileUrl), 10000);
+    },
+  }));
 
-                // Cleanup after a delay (optional but good practice)
-                setTimeout(() => window.URL.revokeObjectURL(fileUrl), 10000);
-            } catch (error) {
-                console.error("Failed to view report", error);
-            }
-        }
-    }));
+  useEffect(() => {
+    store.load();
+  }, [patientId]);
 
-    useEffect(() => {
-        store.load();
-    }, [patientId]);
+  return (
+    <Observer>
+      {() => (
+        <DetailPanelCard className="@container">
+          {/* Header */}
+          <DetailPanelHeader
+            className="
+              flex flex-col gap-3
+              @md:flex-row @md:items-center @md:justify-between
+            "
+          >
+            <DetailPanelTitle>
+              Recent Lab Reports, Tests & Scans
+            </DetailPanelTitle>
 
-    return (
-        <Observer>
-            {() => (
-                <DetailPanelCard>
-                    <DetailPanelHeader className=" items-center justify-between">
-                        <DetailPanelTitle>Recent Lab Reports and Tests & Scans</DetailPanelTitle>
-                        <Button 
-                            onClick={() => navigate("../medical-records")}
-                            //className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors"
-                        >
-                            View More
-                        </Button>
-                    </DetailPanelHeader>
-                    <DetailPanelContent className="p-0">
+            <Button
+              className="self-start @md:self-auto"
+              onClick={() => navigate("../medical-records")}
+            >
+              View More
+            </Button>
+          </DetailPanelHeader>
+
+                                 <DetailPanelContent className="p-0">
                         {store.state.isLoading && (
                             <div className="p-4 space-y-2">
                                 <Skeleton className="h-8 w-full" />
@@ -87,7 +83,7 @@ export const LabTestScanReport: React.FC = () => {
                         {store.state.isLoaded && (
                             <>
                                 {store.state.value.length === 0 ? (
-                                    <div className="p-6 text-center text-gray-500">
+                                    <div className="p-6 text-center text-secondary">
                                         No records found
                                     </div>
                                 ) : (
@@ -124,13 +120,13 @@ export const LabTestScanReport: React.FC = () => {
                         )}
 
                         {store.state.isError && (
-                            <div className="p-4 text-center text-red-500">
+                            <div className="p-4 text-center text-danger">
                                 Failed to load reports.
                             </div>
                         )}
                     </DetailPanelContent>
-                </DetailPanelCard>
-            )}
-        </Observer>
-    );
-}
+        </DetailPanelCard>
+      )}
+    </Observer>
+  );
+};
