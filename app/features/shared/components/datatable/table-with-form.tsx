@@ -34,7 +34,7 @@ export function TableWithForm<T = any>({ columns, data, className, compact, maxH
                     {/* Header Table - Not part of scroll area */}
                     <div className="flex-none">
                         <Table className={cn("border-separate border-spacing-0 table-fixed", maxHeight ? "border-r-2 border-default" : "")}>
-                            <TableHeader className="bg-background">
+                            <TableHeader className="bg-gray-100">
                                 <TableRow>
                                     {columns.map((col) => (
                                         <TableHead

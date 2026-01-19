@@ -56,6 +56,16 @@ import { PrescriptionStore } from "../presciption/prescription-store";
 import type { PrescriptionData } from "../presciption/prescription-store";
 import { AppointmentDetailsStore } from "../apptdetails/store";
 
+export interface DiagnosisRow {
+  id: string;
+  diagnosis: string;
+  icd: string;
+  status: 'CLINICAL' | 'CONFIRMED';
+  plan: string;
+  notes: string;
+  action?: string;
+}
+
 export class GynacAddStore {
   form = new FieldsController();
   sessionStore: SessionStore;
@@ -141,6 +151,28 @@ export class GynacAddStore {
   numberOfDays!: FieldState<string>;
   instructionsForNextVisit!: FieldState<string>;
 
+  // Diagnosis
+  diagnosisRows: DiagnosisRow[] = [];
+  activeDiagnoses: DiagnosisRow[] = [];
+  previousDiagnoses: DiagnosisRow[] = [
+    // {
+    //   id: "prev-1",
+    //   diagnosis: "Anemia",
+    //   icd: "D50.9",
+    //   status: "CONFIRMED",
+    //   plan: "Medical",
+    //   notes: "ferrous sulphate prescribed",
+    // },
+    // {
+    //   id: "prev-2",
+    //   diagnosis: "Vitamin D Deficiency",
+    //   icd: "E55.9",
+    //   status: "CLINICAL",
+    //   plan: "Medical",
+    //   notes: "Sachet weekly once",
+    // }
+  ];
+
   // State Management
   submitState: DataState<void> = DataState.init();
   initDataLoadState: DataState<void> = DataState.init();
@@ -162,7 +194,16 @@ export class GynacAddStore {
       hasUnsavedChanges: computed,
       markAsSaved: action,
       markAsTouched: action,
-      loadAppointmentDetails: action
+      loadAppointmentDetails: action,
+      diagnosisRows: observable,
+      addDiagnosisRow: action,
+      removeDiagnosisRow: action,
+      updateDiagnosisRow: action,
+      clearAllDiagnoses: action,
+      activeDiagnoses: observable,
+      saveDiagnoses: action,
+      updateActiveDiagnosisRow: action,
+      previousDiagnoses: observable
     });
     this.initFormSchema();
     this.setupChangeTracking();
@@ -260,6 +301,7 @@ export class GynacAddStore {
       doctorNotes: this.doctorNotes.value,
       scans: this.scans.value,
       advice: this.advice.value,
+      diagnosisRows: this.diagnosisRows,
       nextVisitDate: this.nextVisitDate.value,
       amountToCollect: this.amountToCollect.value,
       lmp: this.lmp.value,
@@ -530,6 +572,65 @@ export class GynacAddStore {
     }
   }
 
+  addDiagnosisRow(diagnosis = "", icd = "") {
+    this.diagnosisRows.push({
+      id: crypto.randomUUID(),
+      diagnosis,
+      icd,
+      status: 'CLINICAL',
+      plan: "",
+      notes: ""
+    });
+  }
+
+  removeDiagnosisRow(id: string) {
+    this.diagnosisRows = this.diagnosisRows.filter(r => r.id !== id);
+  }
+
+  updateDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
+    const row = this.diagnosisRows.find(r => r.id === id);
+    if (row) {
+      if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED')) return;
+      (row as any)[field] = value;
+    }
+  }
+
+  clearAllDiagnoses() {
+    this.diagnosisRows = [];
+  }
+
+  saveDiagnoses() {
+    // 1. Move 'resolved' or 'ruled_out' diagnoses to previous
+    const toArchive = this.activeDiagnoses.filter(
+      r => r.action === 'resolved' || r.action === 'ruled_out'
+    );
+    const toKeep = this.activeDiagnoses.filter(
+      r => r.action !== 'resolved' && r.action !== 'ruled_out'
+    );
+
+    if (toArchive.length > 0) {
+      this.previousDiagnoses = [...this.previousDiagnoses, ...toArchive];
+      this.activeDiagnoses = toKeep;
+    }
+
+    // 2. Add new diagnoses to active
+    if (this.diagnosisRows.length > 0) {
+      this.activeDiagnoses = [...this.activeDiagnoses, ...this.diagnosisRows];
+      this.diagnosisRows = [];
+    }
+  }
+
+  updateActiveDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
+    const row = this.activeDiagnoses.find(r => r.id === id);
+    if (row) {
+      if (field === 'status' && (value === 'CLINICAL' || value === 'CONFIRMED')) {
+        row.status = value;
+      } else {
+        (row as any)[field] = value;
+      }
+    }
+  }
+
   get isEdit() {
     return this.editData !== null;
   }
@@ -621,6 +722,12 @@ export class GynacAddStore {
         this.prescriptionStore.loadPrescriptions(data.prescriptions_data as PrescriptionData[]);
       } else {
         this.prescriptionStore.clearPrescriptions();
+      }
+
+      if ((data as any).diagnosis_data) {
+          this.diagnosisRows = (data as any).diagnosis_data;
+      } else {
+          this.diagnosisRows = [];
       }
 
       this.saveInitialFormState();

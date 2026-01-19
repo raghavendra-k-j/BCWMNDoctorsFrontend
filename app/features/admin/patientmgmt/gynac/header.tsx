@@ -258,10 +258,7 @@ export function AddEditHeader({
               <Stethoscope className="w-4 h-4 text-teal-500" />
               {t("tabs.examination")}
             </SquareTabTrigger>
-            <SquareTabTrigger value="diagnosis">
-              <ClipboardCheck className="w-4 h-4 text-amber-500" />
-              {t("tabs.diagnosis")}
-            </SquareTabTrigger>
+
             <SquareTabTrigger value="management">
               <ClipboardList className="w-4 h-4 text-emerald-500" />
               {t("tabs.management")}

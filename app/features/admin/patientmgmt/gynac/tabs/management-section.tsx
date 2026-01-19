@@ -17,6 +17,25 @@ import { PrescriptionSection } from "../presciption/prescription-section";
 import { FollowUpOption } from "@/domain/common/models/gyanerecord";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
+import { SquareTab, SquareTabList, SquareTabTrigger, SquareTabContent } from "@/ui/components/tabs/square-tabs";
+import { Plus, Trash2, Eraser, RotateCw } from "lucide-react";
+import { Button } from "@/ui/components/button/button";
+import { Input } from "@/ui/components/input/input";
+import { Textarea } from "@/ui/components/textarea/textarea";
+import { cn } from "@/ui/utils/cn";
+import { runInAction } from "mobx";
+import { CreateButton } from "@/features/shared/components/button/create-button";
+import { SaveButton } from "@/features/shared/components/button/save-button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
+import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
+
+const MOCK_ICD: Record<string, string> = {
+    "Heavy menstrual bleeding": "N92.0",
+    "Fibroids": "D25",
+    "Endometriosis": "N80",
+    "PCOS": "E28.2",
+    "Ovarian Cyst": "N83.2"
+};
 
 // Section: Investigations and Prescription
 export function InvestigationsView() {
@@ -173,10 +192,404 @@ export function FollowUpView() {
     );
 }
 
+import { SearchInput } from "@/ui/components/search-input/search-input";
+
+// Section: Diagnosis Management
+export function DiagnosisView() {
+    const store = usegyaneStore();
+    const { t } = useTranslation(gynecologyNamespace);
+
+    const columns: TableWithFormColumn<any>[] = [
+        {
+            id: "diagnosis",
+            header: "Diagnosis Search",
+            width: "30%",
+            cellRender: (row) => (
+                <div className="relative">
+                    <SearchInput
+                        placeholder="Search… (e.g., PCOS)"
+                        value={row.diagnosis}
+                        onTextChanged={(val) => {
+                            store.updateDiagnosisRow(row.id, 'diagnosis', val);
+                        }}
+                        className="h-9 text-sm"
+                    />
+                    {row.diagnosis && !MOCK_ICD[row.diagnosis] && Object.keys(MOCK_ICD).some(k => k.toLowerCase().includes(row.diagnosis.toLowerCase())) && (
+                        <div className="absolute top-10 left-0 bg-white border border-gray-200 shadow-lg rounded-md max-h-60 overflow-y-auto z-[9999] w-full">
+                            {Object.entries(MOCK_ICD)
+                                .filter(([name]) => name.toLowerCase().includes(row.diagnosis.toLowerCase()))
+                                .map(([name, code]) => (
+                                    <div
+                                        key={name}
+                                        className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
+                                        onClick={() => {
+                                            store.updateDiagnosisRow(row.id, 'diagnosis', name);
+                                            store.updateDiagnosisRow(row.id, 'icd', code);
+                                        }}
+                                    >
+                                        <div className="shrink-0 w-12 h-8 bg-indigo-50 border border-indigo-100 rounded flex items-center justify-center text-[10px] font-bold text-indigo-600">
+                                            {code}
+                                        </div>
+                                        <div className="font-medium text-sm text-gray-700">{name}</div>
+                                    </div>
+                                ))}
+                        </div>
+                    )}
+                </div>
+            )
+        },
+        {
+            id: "icd",
+            header: "ICD",
+            width: "10%",
+            cellRender: (row) => (
+                <div className="text-center font-mono text-sm text-gray-600">
+                    {row.icd || "---"}
+                </div>
+            )
+        },
+        {
+            id: "status",
+            header: "Status",
+            width: "15%",
+            cellRender: (row) => (
+                <div className="flex justify-center">
+                    <div className="inline-flex bg-gray-100 rounded-md p-0.5">
+                        <button
+                            type="button"
+                            onClick={() => store.updateDiagnosisRow(row.id, 'status', 'CLINICAL')}
+                            className={cn(
+                                "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
+                                row.status === 'CLINICAL'
+                                    ? "bg-white text-indigo-600 shadow-sm"
+                                    : "text-gray-400 hover:text-gray-600"
+                            )}
+                        >
+                            Clinical
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => store.updateDiagnosisRow(row.id, 'status', 'CONFIRMED')}
+                            className={cn(
+                                "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
+                                row.status === 'CONFIRMED'
+                                    ? "bg-white text-indigo-600 shadow-sm"
+                                    : "text-gray-400 hover:text-gray-600"
+                            )}
+                        >
+                            Confirmed
+                        </button>
+                    </div>
+                </div>
+            )
+        },
+        {
+            id: "plan",
+            header: "Treatment / Plan",
+            width: "20%",
+            cellRender: (row) => (
+                <Select
+                    value={row.plan}
+                    onValueChange={(val) => store.updateDiagnosisRow(row.id, 'plan', val)}
+                >
+                    <SelectTrigger className="h-9 w-full">
+                        <SelectValue placeholder="Select Plan..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {["Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
+                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            )
+        },
+        {
+            id: "notes",
+            header: "Notes",
+            // width: "25%", // remaining
+            cellRender: (row) => (
+                <div className="flex items-center gap-2">
+                    <Textarea
+                        rows={1}
+                        placeholder="Add notes..."
+                        value={row.notes}
+                        onChange={(e) => store.updateDiagnosisRow(row.id, 'notes', e.target.value)}
+                        className="min-h-[36px] text-xs py-1"
+                    />
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0"
+                        onClick={() => store.removeDiagnosisRow(row.id)}
+                    >
+                        <Trash2 className="w-4 h-4" />
+                    </Button>
+                </div>
+            )
+        }
+    ];
+
+    const activeColumns: TableWithFormColumn<any>[] = [
+        {
+            id: "diagnosis",
+            header: "Diagnosis",
+            width: "25%",
+            cellRender: (row) => (
+                <div>
+                    <div className="font-medium text-gray-900">{row.diagnosis}</div>
+                    <div className="text-[10px] text-gray-500 font-bold">Identified: Visit 1 ({formatDate(new Date())})</div>
+                </div>
+            )
+        },
+        {
+            id: "icd",
+            header: "ICD",
+            width: "10%",
+            cellRender: (row) => <div className="font-mono text-sm text-gray-600">{row.icd}</div>
+        },
+        {
+            id: "origin",
+            header: "Origin",
+            width: "15%",
+            cellRender: (row) => (
+                <div className="flex justify-center">
+                    <div className="inline-flex bg-gray-100 rounded-md p-0.5">
+                        <button
+                            type="button"
+                            onClick={() => store.updateActiveDiagnosisRow(row.id, 'status', 'CLINICAL')}
+                            className={cn(
+                                "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
+                                row.status === 'CLINICAL'
+                                    ? "bg-white text-indigo-600 shadow-sm"
+                                    : "text-gray-400 hover:text-gray-600"
+                            )}
+                        >
+                            Clinical
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => store.updateActiveDiagnosisRow(row.id, 'status', 'CONFIRMED')}
+                            className={cn(
+                                "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
+                                row.status === 'CONFIRMED'
+                                    ? "bg-white text-indigo-600 shadow-sm"
+                                    : "text-gray-400 hover:text-gray-600"
+                            )}
+                        >
+                            Confirmed
+                        </button>
+                    </div>
+                </div>
+            )
+        },
+        {
+            id: "plan",
+            header: "Treatment / Plan",
+            width: "15%",
+            cellRender: (row) => (
+                <Select
+                    value={row.plan}
+                    onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'plan', val)}
+                >
+                    <SelectTrigger className="h-9 w-full">
+                        <SelectValue placeholder="Select Plan..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {["Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
+                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            )
+        },
+        {
+            id: "notes",
+            header: "Notes",
+            width: "20%",
+            cellRender: (row) => (
+                <Textarea
+                    rows={1}
+                    placeholder="Add notes..."
+                    value={row.notes}
+                    onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'notes', e.target.value)}
+                    className="min-h-[36px] text-xs py-1"
+                />
+            )
+        },
+        {
+            id: "action",
+            header: "Action",
+            width: "15%",
+            cellRender: (row) => (
+                <Select
+                    value={row.action}
+                    onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'action', val)}
+                >
+                    <SelectTrigger className="h-8 w-full">
+                        <SelectValue placeholder="Select Action..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="maintain">Maintain Active</SelectItem>
+                        <SelectItem value="resolved">Resolved</SelectItem>
+                        <SelectItem value="ruled_out">Ruled-Out</SelectItem>
+                    </SelectContent>
+                </Select>
+            )
+        }
+    ];
+
+    const previousColumns: TableWithFormColumn<any>[] = [
+        {
+            id: "diagnosis",
+            header: "Diagnosis",
+            width: "35%",
+            cellRender: (row) => (
+                <div>
+                    <div className="font-medium text-gray-900">{row.diagnosis}</div>
+                    <div className="flex items-center gap-2 mt-0.5">
+                        {row.icd && (
+                            <span className="text-[10px] font-mono text-indigo-700 bg-indigo-50 border border-indigo-100 px-1 rounded">
+                                {row.icd}
+                            </span>
+                        )}
+                        <span className="text-[10px] text-gray-500">Identified: {formatDate(new Date())}</span>
+                    </div>
+                </div>
+            )
+        },
+        {
+            id: "status",
+            header: "Origin",
+            width: "15%",
+            cellRender: (row) => (
+                <span className="px-2 py-1 text-[10px] font-bold rounded border uppercase text-gray-600 bg-white border-gray-200">
+                    {row.status}
+                </span>
+            )
+        },
+        {
+            id: "plan",
+            header: "Treatment / Plan",
+            width: "20%",
+            cellRender: (row) => <div className="text-sm font-medium">{row.plan}</div>
+        },
+        {
+            id: "notes",
+            header: "Notes",
+            width: "20%",
+            cellRender: (row) => <div className="text-sm italic text-gray-500">"{row.notes}"</div>
+        },
+        {
+            id: "visit_date",
+            header: "Visit Date",
+            width: "10%",
+            cellRender: () => <div className="text-sm text-gray-500">{formatDate(new Date())}</div>
+        }
+    ];
+
+    return (
+        <FormCard>
+            <FormCardSection>
+                <FormSectionHeader>
+                    <FormSectionTitle>{t("management.diagnosis.title", "Diagnosis Management")}</FormSectionTitle>
+                </FormSectionHeader>
+                <FormSectionContent className="p-0">
+                    <SquareTab defaultValue="current">
+                        <SquareTabList className="px-4 pt-2">
+                            <SquareTabTrigger value="current" className="uppercase">
+                                {t("management.diagnosis.current_encounter", "Current Encounter")}
+                            </SquareTabTrigger>
+                            <SquareTabTrigger value="previous" className="uppercase">
+                                {t("management.diagnosis.previous_visits", "Previous Visits ")}
+                            </SquareTabTrigger>
+                        </SquareTabList>
+                        <SquareTabContent value="current" className="p-4">
+                            <Observer>
+                                {() => (
+                                    <div className="space-y-4">
+                                        {store.activeDiagnoses.length > 0 && (
+                                            <>
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-1 h-6 bg-yellow-400 rounded-full" />
+                                                    <RotateCw className="w-4 h-4 text-yellow-500" />
+                                                    <h3 className="text-sm font-bold text-gray-700 uppercase">Review Active Diagnoses</h3>
+                                                </div>
+                                                <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-hidden min-h-[100px]">
+                                                    <TableWithForm
+                                                        columns={activeColumns}
+                                                        data={store.activeDiagnoses}
+                                                        compact
+                                                    />
+                                                </div>
+                                            </>
+                                        )}
+
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-1 h-6 bg-primary rounded-full" />
+                                                <h3 className="text-sm font-bold text-gray-700 uppercase">{t("management.diagnosis.new_capture", "New Diagnoses Capture")}</h3>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <Button
+                                                    type="button"
+                                                    variant="destructive"
+                                                    size="sm"
+                                                    onClick={() => store.clearAllDiagnoses()}
+                                                >
+                                                    <Eraser className="w-4 h-4 mr-1" />
+                                                    {t("common.clear_all", "Clear All")}
+                                                </Button>
+                                                <SaveButton
+                                                    type="button"
+                                                    size="sm"
+                                                    text={t("common.save", "Save")}
+                                                    onClick={() => store.saveDiagnoses()}
+                                                />
+                                                <CreateButton
+                                                    type="button"
+                                                    size="sm"
+                                                    onClick={() => store.addDiagnosisRow()}
+                                                    text={t("common.new_row", "New Row")}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-visible">
+                                            <TableWithForm
+                                                columns={columns}
+                                                data={store.diagnosisRows}
+                                                compact
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+                            </Observer>
+                        </SquareTabContent>
+                        <SquareTabContent value="previous" className="p-4">
+                            <Observer>
+                                {() => (
+                                    <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-visible">
+                                        <TableWithForm
+                                            columns={previousColumns}
+                                            data={store.previousDiagnoses}
+                                            compact
+                                        />
+                                    </div>
+                                )}
+                            </Observer>
+                        </SquareTabContent>
+                    </SquareTab>
+                </FormSectionContent>
+            </FormCardSection>
+        </FormCard>
+    );
+}
+
 export function ManagementSection() {
     const store = usegyaneStore();
     return (
         <div className="space-y-6">
+            <DiagnosisView />
             <InvestigationsView />
             <PrescriptionSection store={store.prescriptionStore} />
             <FollowUpView />
