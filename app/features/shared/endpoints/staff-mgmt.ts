@@ -1,13 +1,16 @@
-// Role management endpoints
+
+//#region Role Management Endpoints
+// Code Review: COMPLETED
 export const getRoleByIdEndpoint = (roleId: string) => `dev/api/roles/${roleId}`;
 export const lookupRolesEndpoint = 'dev/api/roles/lookup';
 export const queryRolesEndpoint = 'dev/api/roles/query';
 export const createRoleEndpoint = 'dev/api/roles';
 export const updateRoleEndpoint = (roleId: string) => `dev/api/roles/${roleId}/update`;
-export const updateRoleStatusEndpoint = (roleId: string) => `dev/api/roles/${roleId}/update-status`;
+export const updateRoleStatusEndpoint = (roleId: string) => `dev/api/roles/${roleId}/deactivate`;
 export const getPermissionGroupsEndpoint = 'dev/api/roles/permission-groups';
+//#endregion
 
-// Staff management endpoints
+//#region Staff Management Endpoints
 export const queryStaffsEndpoint = 'dev/api/staff/query';
 export const getStaffDetailByIdEndpoint = (staffId: string) => `dev/api/staff/${staffId}`;
 export const createStaffEndpoint = 'dev/api/staff';

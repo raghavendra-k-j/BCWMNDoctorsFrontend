@@ -135,7 +135,6 @@ const adminStaffManagementRoutes = [
             route("profile", "./features/admin/staffmgmt/profile/view.tsx", { id: "staff-profile" }),
             route("availability", "./features/admin/staffmgmt/availability/view.tsx", { id: "staff-availability" }),
             route("unavailability", "./features/admin/staffmgmt/unavailability/view.tsx", { id: "staff-unavailability" }),
-            route("calendar", "./features/admin/staffmgmt/calendar/view.tsx", { id: "staff-calendar" }),
         ]),
     ]),
 
