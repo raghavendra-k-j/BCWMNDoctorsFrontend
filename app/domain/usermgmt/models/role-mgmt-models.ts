@@ -1,6 +1,5 @@
 import type { JsonObject } from "@/core/types/json";
 import { SearchablePagedReqSchema, SearchableReqSchema } from "@/domain/common/models/paged-req";
-import { StaffActor } from "@/domain/common/models/staff-actor";
 import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import { z } from "zod";
 
@@ -29,14 +28,12 @@ export const RoleDetailsSchema = z.object({
     type: z.string().transform(val => StaffRoleType.fromValue(val)),
     name: z.string(),
     description: z.string().nullable(),
+    permissions: z.array(z.string()).transform(val => new Set(val)),
     isActive: z.boolean(),
     inactivatedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
     inactivatedReason: z.string().nullable(),
     createdAt: z.string().transform(val => new Date(val)),
-    creator: z.any().nullable().transform(val => val ? StaffActor.fromJson(val) : null),
     updatedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
-    updater: z.any().nullable().transform(val => val ? StaffActor.fromJson(val) : null),
-    permissions: z.array(z.string()).transform(val => new Set(val)),
 });
 
 export type RoleDetails = z.infer<typeof RoleDetailsSchema>;
