@@ -179,7 +179,7 @@ export const LabTestScanReport: React.FC = () => {
             {/* ---------- ERROR ---------- */}
             {store.state.isError && (
               <div className="p-4 text-center text-danger">
-                Failed to load reports.
+                Failed to load lab records. Please try again.
               </div>
             )}
 
