@@ -112,22 +112,24 @@ export const LabTestScanReport: React.FC = () => {
                     No records found
                   </div>
                 ) : (
-                  <Table className="w-full table-fixed">
+                  <Table>
 
                     {/* ===== TABLE HEADER ===== */}
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="w-[20%]">
+                        <TableHead >
                           Test Name
                         </TableHead>
 
-                        <TableHead className="w-[30%]">
+                        <TableHead  className="min-w-[130px]">
                           Date
                         </TableHead>
 
-                        <TableHead className="w-[50%]">
+                        <TableHead >
                           File
                         </TableHead>
+
+                    
                       </TableRow>
                     </TableHeader>
 
@@ -145,6 +147,8 @@ export const LabTestScanReport: React.FC = () => {
                           <TableCell>
                             {formatDate(record.reportDoneAt)}
                           </TableCell>
+                            {/* Facility Name */}
+                            
 
                           {/* File */}
                           <TableCell className="align-top">
@@ -166,6 +170,7 @@ export const LabTestScanReport: React.FC = () => {
                               </span>
                             </Button>
                           </TableCell>
+                          
 
                         </TableRow>
                       ))}

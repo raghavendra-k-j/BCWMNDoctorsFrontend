@@ -28,7 +28,7 @@ function PageInner() {
     return (
         <div className="space-y-6 p-6">
             <UnderDevelopmentBanner />
-            <div className="grid grid-cols-12 gap-6">
+            <div >
                 {/* Main Content - 8 columns */}
                 <div className="col-span-8 space-y-6">
                     {/* Medical Details */}
@@ -53,9 +53,9 @@ function PageInner() {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="w-1/4">Date</TableHead>
-                                        <TableHead className="w-1/3">Risk</TableHead>
-                                        <TableHead className="w-2/5">Plan of Management</TableHead>
+                                        <TableHead className="min-w-[130px]">Date</TableHead>
+                                        <TableHead className="">Risk</TableHead>
+                                        <TableHead className="">Plan of Management</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -87,38 +87,9 @@ function PageInner() {
                     {/* Recent Lab Reports and Tests & Scans */}
                     <LabTestScanReport />
                 </div>
-
-                {/* Sidebar - 4 columns */}
-                <div className="col-span-4 space-y-6">
-                    {/* Visit Timeline */}
-                    <DetailPanelCard>
-                        <DetailPanelHeader>
-                            <DetailPanelTitle>Visit Timeline</DetailPanelTitle>
-                        </DetailPanelHeader>
-                        <DetailPanelContent className="p-4 space-y-4">
-                            <DetailPanelItem label="Nov 15, 2025" value="Initial Consultation - BP: 120/80" />
-                            <DetailPanelItem label="Nov 10, 2025" value="Ultrasound Scan - Normal" />
-                            <DetailPanelItem label="Nov 5, 2025" value="Blood Tests - All Normal" />
-                            <DetailPanelItem label="Oct 28, 2025" value="Routine Checkup - Weight: 65kg" />
-                            <DetailPanelItem label="Oct 20, 2025" value="ANC Visit - Fetal Heart: 150 bpm" />
-                            <DetailPanelItem label="Oct 15, 2025" value="Registration - LMP: Aug 15, 2025" />
-                        </DetailPanelContent>
-                    </DetailPanelCard>
-
-                    {/* Contact Details */}
-                    <DetailPanelCard>
-                        <DetailPanelHeader>
-                            <DetailPanelTitle>Contact Details</DetailPanelTitle>
-                        </DetailPanelHeader>
-                        <DetailPanelContent className="p-4 space-y-4">
-                            <DetailPanelItem label="Phone" value={patient.phone} />
-                            {patient.phoneSecondary && <DetailPanelItem label="Secondary Phone" value={patient.phoneSecondary} />}
-                            {patient.whatsappNo && <DetailPanelItem label="WhatsApp" value={patient.whatsappNo} />}
-                            <DetailPanelItem label="Email" value={patient.email || "Not provided"} />
-                            <DetailPanelItem label="Address" value={`${patient.addressLine1}${patient.addressLine2 ? ', ' + patient.addressLine2 : ''}, ${patient.city}, ${patient.state}, ${patient.country} - ${patient.pincode}`} />
-                        </DetailPanelContent>
-                    </DetailPanelCard>
-                </div>
+                
+               
+                
             </div>
         </div>
     );
