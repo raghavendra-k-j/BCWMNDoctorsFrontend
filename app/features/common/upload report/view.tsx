@@ -63,7 +63,7 @@ function MobileReportCard({
                     {row.reportTypeLabel}
                 </div>
                 <div>
-                    <span className="font-medium">Test Date:</span>{" "}
+                    <span className="font-medium">Test Done Date:</span>{" "}
                     {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
                 </div>
                 <div>
@@ -141,7 +141,7 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
             },
             {
                 id: "dateOfTest",
-                headerRenderFn: () => "Test Date",
+                headerRenderFn: () => "TestDate",
                 cellRenderFn: (r) => (r.dateOfTest ? formatDate(r.dateOfTest) : "-"),
                 width: { kind: "flex", weight: 1, min: 120 },
             },
