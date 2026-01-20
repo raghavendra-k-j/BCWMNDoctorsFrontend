@@ -18,7 +18,7 @@ import { FollowUpOption } from "@/domain/common/models/gyanerecord";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { SquareTab, SquareTabList, SquareTabTrigger, SquareTabContent } from "@/ui/components/tabs/square-tabs";
-import { Plus, Trash2, Eraser, RotateCw } from "lucide-react";
+import { Plus, Trash2, Eraser, RotateCw, Activity, History } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
 import { Input } from "@/ui/components/input/input";
 import { Textarea } from "@/ui/components/textarea/textarea";
@@ -250,7 +250,7 @@ export function DiagnosisView() {
         },
         {
             id: "status",
-            header: "Status",
+            header: "Origin",
             width: "15%",
             cellRender: (row) => (
                 <div className="flex justify-center">
@@ -353,32 +353,14 @@ export function DiagnosisView() {
             width: "15%",
             cellRender: (row) => (
                 <div className="flex justify-center">
-                    <div className="inline-flex bg-gray-100 rounded-md p-0.5">
-                        <button
-                            type="button"
-                            onClick={() => store.updateActiveDiagnosisRow(row.id, 'status', 'CLINICAL')}
-                            className={cn(
-                                "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
-                                row.status === 'CLINICAL'
-                                    ? "bg-white text-indigo-600 shadow-sm"
-                                    : "text-gray-400 hover:text-gray-600"
-                            )}
-                        >
-                            Clinical
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => store.updateActiveDiagnosisRow(row.id, 'status', 'CONFIRMED')}
-                            className={cn(
-                                "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
-                                row.status === 'CONFIRMED'
-                                    ? "bg-white text-indigo-600 shadow-sm"
-                                    : "text-gray-400 hover:text-gray-600"
-                            )}
-                        >
-                            Confirmed
-                        </button>
-                    </div>
+                    <span className={cn(
+                        "px-2 py-1 text-[10px] font-bold rounded uppercase border",
+                        row.status === 'CLINICAL'
+                            ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    )}>
+                        {row.status}
+                    </span>
                 </div>
             )
         },
@@ -386,39 +368,17 @@ export function DiagnosisView() {
             id: "plan",
             header: "Treatment / Plan",
             width: "15%",
-            cellRender: (row) => (
-                <Select
-                    value={row.plan}
-                    onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'plan', val)}
-                >
-                    <SelectTrigger className="h-9 w-full">
-                        <SelectValue placeholder="Select Plan..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {["Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
-                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            )
+            cellRender: (row) => <div className="text-sm font-medium text-gray-700">{row.plan || "-"}</div>
         },
         {
             id: "notes",
             header: "Notes",
             width: "20%",
-            cellRender: (row) => (
-                <Textarea
-                    rows={1}
-                    placeholder="Add notes..."
-                    value={row.notes}
-                    onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'notes', e.target.value)}
-                    className="min-h-[36px] text-xs py-1"
-                />
-            )
+            cellRender: (row) => <div className="text-sm italic text-gray-500">{row.notes || "-"}</div>
         },
         {
             id: "action",
-            header: "Action",
+            header: "Status",
             width: "15%",
             cellRender: (row) => (
                 <Select
@@ -497,10 +457,15 @@ export function DiagnosisView() {
                     <SquareTab defaultValue="current">
                         <SquareTabList className="px-4 pt-2">
                             <SquareTabTrigger value="current" className="uppercase">
+                                <Activity className="w-4 h-4 mr-2 text-blue-500" />
                                 {t("management.diagnosis.current_encounter", "Current Encounter")}
                             </SquareTabTrigger>
                             <SquareTabTrigger value="previous" className="uppercase">
+                                <History className="w-4 h-4 mr-2 text-orange-500" />
                                 {t("management.diagnosis.previous_visits", "Previous Visits ")}
+                                <Observer>
+                                    {() => <span className="ml-1">({store.previousDiagnoses.length})</span>}
+                                </Observer>
                             </SquareTabTrigger>
                         </SquareTabList>
                         <SquareTabContent value="current" className="p-4">
@@ -527,6 +492,7 @@ export function DiagnosisView() {
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2">
                                                 <div className="w-1 h-6 bg-primary rounded-full" />
+                                                <Plus className="w-3.5 h-3.5 text-blue-700 stroke-[3px]" />
                                                 <h3 className="text-sm font-bold text-gray-700 uppercase">{t("management.diagnosis.new_capture", "New Diagnoses Capture")}</h3>
                                             </div>
                                             <div className="flex items-center gap-2">
