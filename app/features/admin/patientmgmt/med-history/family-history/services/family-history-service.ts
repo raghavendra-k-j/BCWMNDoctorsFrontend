@@ -19,8 +19,8 @@ export interface MedicalHistoryDataPayload {
     facilityId: number;
     branchId: number;
     patientId: number;
-    visitId?: number; // ✅ ADD THIS
-    visitType?: string; // ✅ ADD THIS
+    visitId?: number;
+    visitType?: string;
     medicalHistoryMasterId: number;
     meddSelectedOption: string;
     meddSince: string;
@@ -66,40 +66,20 @@ export class FamilyHistoryService {
         }
     }
 
-    // ✅ CORRECTED: GET endpoint with patientId, visitId, visitType
     static async getPatientData(
         patientId: number,
         visitId: number = 1,
         visitType: string = 'Fam'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
-            // ✅ CORRECT URL FORMAT: /dev/api/patient/medicalhistorydata/{patientId}/{visitId}/{visitType}
             const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
-            console.log('=== GET PATIENT DATA ===');
-            console.log('URL:', url);
-            console.log('Patient ID:', patientId);
-            console.log('Visit ID:', visitId);
-            console.log('Visit Type:', visitType);
-            console.log('=======================');
-            
             const response = await api.client.get(url);
-            
-            console.log('=== GET RESPONSE SUCCESS ===');
-            console.log('Status:', response.status);
-            console.log('Data:', response.data);
-            console.log('Number of records:', Array.isArray(response.data) ? response.data.length : 0);
-            console.log('===========================');
             
             logger.info('[FamilyHistoryService] Patient data loaded successfully');
             return ResEither.data(response.data);
             
         } catch (e: any) {
-            console.log('=== GET REQUEST FAILED ===');
-            console.log('Status:', e.response?.status);
-            console.log('Error:', e.response?.data);
-            console.log('==========================');
-            
             if (e.response?.status === 404) {
                 logger.info('[FamilyHistoryService] No data found for patient');
                 return ResEither.data([]);
@@ -119,7 +99,6 @@ export class FamilyHistoryService {
         }
     }
 
-    // ✅ SAVE: POST /dev/api/patient/medicalhistorydata
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -129,27 +108,12 @@ export class FamilyHistoryService {
                 return ResEither.error(new AppError('No data to save', 400));
             }
             
-            console.log('=== SAVING FAMILY HISTORY ===');
-            console.log('URL:', url);
-            console.log('Number of items:', payload.length);
-            console.log('============================');
-            
             const response = await api.client.post(url, payload);
-            
-            console.log('=== SAVE SUCCESS ===');
-            console.log('Status:', response.status);
-            console.log('Saved records:', response.data.length);
-            console.log('===================');
             
             logger.info('[FamilyHistoryService] Save successful');
             return ResEither.data(response.data);
             
         } catch (e: any) {
-            console.log('=== SAVE FAILED ===');
-            console.log('Status:', e.response?.status);
-            console.log('Error:', e.response?.data);
-            console.log('==================');
-            
             logger.error('[FamilyHistoryService] Save failed:', {
                 message: e.message,
                 status: e.response?.status,
@@ -170,7 +134,6 @@ export class FamilyHistoryService {
         }
     }
 
-    // ✅ UPDATE: POST /dev/api/patient/medicalhistorydata/{patientId}/{visitId}/{visitType}
     static async update(
         patientId: number,
         visitId: number,
@@ -180,27 +143,12 @@ export class FamilyHistoryService {
         try {
             const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
-            console.log('=== UPDATING FAMILY HISTORY ===');
-            console.log('URL:', url);
-            console.log('Number of items:', payload.length);
-            console.log('==============================');
-            
             const response = await api.client.post(url, payload);
-            
-            console.log('=== UPDATE SUCCESS ===');
-            console.log('Status:', response.status);
-            console.log('Updated records:', response.data.length);
-            console.log('=====================');
             
             logger.info('[FamilyHistoryService] Update successful');
             return ResEither.data(response.data);
             
         } catch (e: any) {
-            console.log('=== UPDATE FAILED ===');
-            console.log('Status:', e.response?.status);
-            console.log('Error:', e.response?.data);
-            console.log('====================');
-            
             logger.error('[FamilyHistoryService] Update failed:', e);
             
             let errorMessage = 'Failed to update family history';

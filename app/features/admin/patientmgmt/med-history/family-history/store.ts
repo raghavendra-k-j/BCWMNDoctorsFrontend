@@ -42,8 +42,8 @@ export class FamilyHistoryStore {
     patientId: number = 0;
     facilityId: number = 1;
     branchId: number = 0;
-    visitId: number = 1; // ✅ NEW: Visit ID for API calls
-    visitType: string = 'Fam'; // ✅ NEW: Visit Type for API calls (Family History = 'Fam')
+    visitId: number = 1;
+    visitType: string = 'Fam';
     
     editingRecordId: string | null = null;
     
@@ -140,7 +140,6 @@ export class FamilyHistoryStore {
             this.isLoading = true;
         });
 
-        // ✅ CORRECTED: Pass visitId and visitType to GET endpoint
         const result = await FamilyHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
 
         runInAction(() => {
@@ -148,7 +147,6 @@ export class FamilyHistoryStore {
                 const patientData = result.getData();
                 
                 if (patientData.length > 0) {
-                    // ✅ Group by medicalHistoryDataId to create records
                     const recordsMap = new Map<number, any[]>();
                     
                     patientData.forEach(item => {
@@ -158,7 +156,6 @@ export class FamilyHistoryStore {
                         recordsMap.get(item.medicalHistoryDataId)!.push(item);
                     });
                     
-                    // ✅ Convert to SavedFamilyHistory format
                     this.savedRecords = Array.from(recordsMap.entries()).map(([id, items]) => {
                         const firstItem = items[0];
                         
@@ -194,12 +191,9 @@ export class FamilyHistoryStore {
                     
                     logger.info("[FamilyHistoryStore] Loaded patient data from backend:", this.savedRecords.length, "records");
                 } else {
-                    // ✅ Backend returned empty array - no data saved yet
                     logger.info("[FamilyHistoryStore] No patient data found in backend");
-                    // Don't clear savedRecords - might have fallback records from recent save
                 }
             } else {
-                // ✅ GET request failed (404 or other error) - keep existing savedRecords
                 logger.warn("[FamilyHistoryStore] Failed to load patient data:", result.getError().message);
                 logger.info("[FamilyHistoryStore] Keeping existing records:", this.savedRecords.length);
             }
@@ -239,6 +233,21 @@ export class FamilyHistoryStore {
 
     setHasFamilyHistory(value: boolean) {
         this.hasFamilyHistory = value;
+        
+        // ✅ NEW: If user clicks "No", reset all form fields
+        if (value === false) {
+            this.conditions.forEach(condition => {
+                const isMultiSelect = condition.inputType.toLowerCase() === "multi select";
+                condition.selectedOption = isMultiSelect ? [] : "";
+                condition.notes = "";
+                condition.isRisk = "No";
+                condition.planOfManagement = "";
+                condition.medicalHistoryDataId = undefined;
+            });
+            
+            this.newConditionName = "";
+            this.duplicateError = "";
+        }
     }
 
     updateConditionOption(index: number, option: string | string[]) {
@@ -275,12 +284,6 @@ export class FamilyHistoryStore {
     async saveFamilyHistory() {
         this.isSaving = true;
 
-        console.log('=== SAVE START ===');
-        console.log('editingRecordId:', this.editingRecordId);
-        console.log('Is null?', this.editingRecordId === null);
-        console.log('Is undefined?', this.editingRecordId === undefined);
-        console.log('==================');
-
         try {
             const activeConditions = this.conditions.filter(c => {
                 if (Array.isArray(c.selectedOption)) {
@@ -299,12 +302,6 @@ export class FamilyHistoryStore {
 
             const isEditing = this.editingRecordId !== null;
             
-            console.log('=== EDITING CHECK ===');
-            console.log('editingRecordId:', this.editingRecordId);
-            console.log('isEditing:', isEditing);
-            console.log('Type of editingRecordId:', typeof this.editingRecordId);
-            console.log('====================');
-            
             const backendPayload: MedicalHistoryDataPayload[] = activeConditions.map(c => {
                 const selectedOptionStr = Array.isArray(c.selectedOption)
                     ? c.selectedOption.join(", ")
@@ -315,8 +312,8 @@ export class FamilyHistoryStore {
                     facilityId: this.facilityId,
                     branchId: this.branchId,
                     patientId: this.patientId,
-                    visitId: this.visitId, // ✅ ADD THIS
-                    visitType: this.visitType, // ✅ ADD THIS
+                    visitId: this.visitId,
+                    visitType: this.visitType,
                     medicalHistoryMasterId: c.medicalHistoryMasterId,
                     meddSelectedOption: selectedOptionStr,
                     meddSince: "",
@@ -333,8 +330,8 @@ export class FamilyHistoryStore {
                     facilityId: this.facilityId,
                     branchId: this.branchId,
                     patientId: this.patientId,
-                    visitId: this.visitId, // ✅ ADD THIS
-                    visitType: this.visitType, // ✅ ADD THIS
+                    visitId: this.visitId,
+                    visitType: this.visitType,
                     medicalHistoryMasterId: this.noFamilyHistoryEntry.medicalHistoryMasterId,
                     meddSelectedOption: "Yes",
                     meddSince: "",
@@ -345,22 +342,8 @@ export class FamilyHistoryStore {
                 });
             }
 
-            console.log('=== SAVE DEBUG ===');
-            console.log('Is Editing:', isEditing);
-            console.log('Editing Record ID:', this.editingRecordId);
-            console.log('Active Conditions:', activeConditions.length);
-            console.log('Payload Details:');
-            backendPayload.forEach((item, index) => {
-                console.log(`  [${index}] medicalHistoryDataId:`, item.medicalHistoryDataId, 
-                            'masterId:', item.medicalHistoryMasterId,
-                            'condition:', activeConditions[index]?.condition);
-            });
-
-            // ✅ Use different endpoint for create vs update
             let result;
             if (isEditing) {
-                console.log('=== UPDATING EXISTING RECORD ===');
-                console.log('URL:', `/dev/api/patient/medicalhistorydata/${this.patientId}/${this.visitId}/${this.visitType}`);
                 result = await FamilyHistoryService.update(
                     this.patientId,
                     this.visitId,
@@ -368,7 +351,6 @@ export class FamilyHistoryStore {
                     backendPayload
                 );
             } else {
-                console.log('=== CREATING NEW RECORD ===');
                 result = await FamilyHistoryService.save(backendPayload);
             }
 
@@ -382,41 +364,30 @@ export class FamilyHistoryStore {
                 this.loadError = null;
                 this.editingRecordId = null;
             });
-
-            // ✅ REMOVED: Don't call loadPatientData here since GET endpoint doesn't exist
-            // Instead, we'll create the record from the save response (fallback below)
             
-            // ✅ FALLBACK: Always create record from save response
             if (Array.isArray(saveResponse) && saveResponse.length > 0) {
-                console.log('=== CREATING FALLBACK RECORD ===');
-                console.log('Response items:', saveResponse.length);
-                console.log('Active conditions:', activeConditions.length);
-                
-                const mappedConditions: FamilyConditionEntry[] = saveResponse.map((responseItem: any, index: number) => {
-                    const originalCondition = activeConditions[index];
-                    
-                    if (!originalCondition) {
-                        console.warn(`No active condition found at index ${index}`);
-                        return null;
-                    }
+                const mappedConditions: FamilyConditionEntry[] = saveResponse
+                    .map((responseItem: any, index: number) => {
+                        const originalCondition = activeConditions[index];
+                        
+                        if (!originalCondition) {
+                            return null;
+                        }
 
-                    console.log(`Index ${index}: ${originalCondition.condition} -> ID ${responseItem.medicalHistoryDataId}`);
-
-                    return {
-                        medicalHistoryMasterId: originalCondition.medicalHistoryMasterId,
-                        medicalHistoryDataId: responseItem.medicalHistoryDataId,
-                        condition: originalCondition.condition,
-                        inputType: originalCondition.inputType,
-                        options: originalCondition.options,
-                        selectedOption: originalCondition.selectedOption,
-                        notes: responseItem.meddNotes || originalCondition.notes || "",
-                        isRisk: responseItem.meddIsRisk ? "Yes" : "No",
-                        planOfManagement: responseItem.meddPlanOfManagement || originalCondition.planOfManagement || "",
-                        displayOrder: originalCondition.displayOrder
-                    };
-                }).filter((item): item is FamilyConditionEntry => item !== null);
-                
-                console.log('Mapped conditions:', mappedConditions);
+                        return {
+                            medicalHistoryMasterId: originalCondition.medicalHistoryMasterId,
+                            medicalHistoryDataId: responseItem.medicalHistoryDataId,
+                            condition: originalCondition.condition,
+                            inputType: originalCondition.inputType,
+                            options: originalCondition.options,
+                            selectedOption: originalCondition.selectedOption,
+                            notes: responseItem.meddNotes || originalCondition.notes || "",
+                            isRisk: responseItem.meddIsRisk ? "Yes" : "No",
+                            planOfManagement: responseItem.meddPlanOfManagement || originalCondition.planOfManagement || "",
+                            displayOrder: originalCondition.displayOrder
+                        };
+                    })
+                    .filter((item): item is FamilyConditionEntry => item !== null);
                 
                 if (mappedConditions.length > 0) {
                     const savedRecord: SavedFamilyHistory = {
@@ -426,46 +397,22 @@ export class FamilyHistoryStore {
                         conditions: mappedConditions
                     };
                     
-                    console.log('Created record:', savedRecord);
-                    
                     runInAction(() => {
-                        // ✅ FIX: Check if we're editing an existing record
                         if (isEditing && this.editingRecordId) {
-                            // ✅ UPDATE: Replace the existing record being edited
                             const recordIndex = this.savedRecords.findIndex(r => r.id === this.editingRecordId);
                             if (recordIndex !== -1) {
                                 this.savedRecords[recordIndex] = savedRecord;
-                                console.log('Updated existing record at index:', recordIndex);
                             } else {
-                                // Couldn't find the record to edit, add as new
                                 this.savedRecords.unshift(savedRecord);
-                                console.log('Added as new record (edit target not found)');
                             }
                         } else {
-                            // ✅ CREATE: Add new record to the beginning
                             this.savedRecords.unshift(savedRecord);
-                            console.log('Added new record. Total records now:', this.savedRecords.length);
-                        }
-                        
-                        // ✅ TEMPORARY: Save to localStorage as backup until GET works
-                        try {
-                            const storageKey = `family-history-${this.patientId}-${this.visitId}-${this.visitType}`;
-                            localStorage.setItem(storageKey, JSON.stringify(this.savedRecords));
-                            console.log('[STORAGE] Saved to localStorage:', storageKey);
-                        } catch (e) {
-                            console.error('[STORAGE] Failed to save to localStorage:', e);
                         }
                     });
-                } else {
-                    console.error('No conditions were mapped!');
                 }
             }
             
-            console.log('Final saved records:', this.savedRecords.length);
-            
-            // ✅ FIXED: Reset form WITHOUT calling loadMasterData() which wipes savedRecords
             runInAction(() => {
-                // ✅ Just reset the form fields, DON'T reload master data
                 this.conditions.forEach(condition => {
                     const isMultiSelect = condition.inputType.toLowerCase() === "multi select";
                     condition.selectedOption = isMultiSelect ? [] : "";
@@ -480,7 +427,6 @@ export class FamilyHistoryStore {
                 this.editingRecordId = null;
                 this.hasFamilyHistory = null;
                 
-                // ✅ Switch to LIST tab to show the saved record
                 this.setActiveTab("LIST");
             });
             
@@ -500,7 +446,6 @@ export class FamilyHistoryStore {
     }
 
     async resetForm() {
-        // ✅ Reset form fields only, preserve savedRecords
         runInAction(() => {
             this.conditions.forEach(condition => {
                 const isMultiSelect = condition.inputType.toLowerCase() === "multi select";
@@ -670,8 +615,6 @@ Only include conditions that are mentioned. Use empty strings for missing option
         this.visitId = visitId;
         this.visitType = visitType;
         
-        // ✅ Only load master data on mount (form structure)
-        // Patient data will be loaded by RecordsList component when LIST tab is viewed
         await this.loadMasterData();
     }
 

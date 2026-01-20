@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { PersonalHistoryContext, usePersonalHistoryStore } from "./context";
@@ -18,33 +19,30 @@ const PersonalHistoryContent = observer(() => {
     const [selectedRecordForView, setSelectedRecordForView] = useState<SavedPersonalHistory | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
 
-    const handleSave = () => {
-        const success = store.savePersonalHistory();
+    const handleSave = async () => {
+        const success = await store.savePersonalHistory();
         if (success) {
             setShowSuccessToast(true);
             setTimeout(() => setShowSuccessToast(false), 3000);
         }
     };
 
-    // ✅ NEW: Handle editing a record
     const handleEditRecord = (record: SavedPersonalHistory) => {
         store.loadRecordForEditing(record);
     };
 
-    // Loading State
     if (store.isLoading) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-white">
                 <div className="flex flex-col items-center gap-4">
                     <div className="w-12 h-12 border-4 border-pink-200 border-t-pink-600 rounded-full animate-spin"></div>
                     <div className="text-gray-600 font-medium">Loading Personal History...</div>
-                    <div className="text-gray-400 text-sm">Fetching personal habits data from server</div>
+                    <div className="text-gray-400 text-sm">Fetching personal history data from server</div>
                 </div>
             </div>
         );
     }
 
-    // Error State
     if (store.loadError) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-white">
@@ -101,11 +99,9 @@ const PersonalHistoryContent = observer(() => {
                 </button>
             </div>
 
-            {/* Content Area */}
             <div className="flex-1 overflow-auto">
                 {store.activeTab === "ADD" && (
                     <div>
-                        {/* ✅ UPDATED: Show editing indicator when editing */}
                         {store.editingRecordId && (
                             <div className="sticky top-0 z-10 bg-blue-50 border-b-2 border-blue-200 px-6 py-4">
                                 <div className="flex items-center gap-3">
@@ -148,7 +144,6 @@ const PersonalHistoryContent = observer(() => {
 
                 {store.activeTab === "LIST" && (
                     <div className="p-6">
-                        {/* ✅ UPDATED: Pass both onViewRecord and onEditRecord */}
                         <RecordsList 
                             onViewRecord={setSelectedRecordForView}
                             onEditRecord={handleEditRecord}
@@ -182,11 +177,27 @@ const PersonalHistoryContent = observer(() => {
 export default function PersonalHistoryView() {
     const store = useMemo(() => new PersonalHistoryStore(), []);
     const { registerForm } = useGlobalTranscriber();
+    const { patientId } = useParams();
 
     useEffect(() => {
-        store.mount();
+        if (patientId) {
+            const patientIdNum = parseInt(patientId, 10);
+            
+            const facilityId = 1;
+            const branchId = 1;
+            
+            if (isNaN(patientIdNum) || patientIdNum === 0) {
+                logger.error('[PersonalHistory] Invalid patient ID:', patientId);
+                return;
+            }
+            
+            store.mount(patientIdNum, facilityId, branchId);
+        } else {
+            logger.error('[PersonalHistory] No patient ID in URL!');
+        }
+        
         return () => store.unmount();
-    }, [store]);
+    }, [store, patientId]);
 
     useEffect(() => {
         logger.debug("[PersonalHistory] Registering form with transcriber");

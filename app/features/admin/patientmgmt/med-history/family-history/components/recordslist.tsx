@@ -6,6 +6,7 @@ import { useFamilyHistoryStore } from "../context";
 import { familyHistoryNamespace } from "../../../../../../i18n/namespaces";
 import type { SavedFamilyHistory } from "../store";
 import { api } from "@/infra/api/api";
+import { logger } from '@/core/utils/logger';
 
 interface RecordsListProps {
     onViewRecord: (record: SavedFamilyHistory) => void;
@@ -19,7 +20,6 @@ export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsList
     const hasLoadedRef = useRef(false);
 
     useEffect(() => {
-        // ✅ Prevent multiple runs
         if (hasLoadedRef.current) {
             return;
         }
@@ -29,29 +29,22 @@ export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsList
             setIsLoading(true);
 
             try {
-                // Read values ONCE (not reactive)
                 const patientId = store.patientId;
                 const visitId = store.visitId || 1;
                 const visitType = store.visitType || 'Fam';
                 
                 const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
                 
-                console.log('[RecordsList] Loading from:', url);
-                
                 const response = await api.client.get(url);
                 
-                console.log('[RecordsList] Got', response.data?.length || 0, 'records');
-                
                 if (!Array.isArray(response.data) || response.data.length === 0) {
-                    console.log('[RecordsList] No data from backend');
+                    logger.info('[RecordsList] No data from backend');
                     setIsLoading(false);
                     return;
                 }
 
-                // ✅ Process data directly HERE - don't call store.loadPatientData()
                 const backendData = response.data;
                 
-                // Group by medicalHistoryDataId
                 const recordsMap = new Map<number, any[]>();
                 
                 backendData.forEach((item: any) => {
@@ -61,7 +54,6 @@ export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsList
                     recordsMap.get(item.medicalHistoryDataId)!.push(item);
                 });
                 
-                // Convert to SavedFamilyHistory format
                 const records: SavedFamilyHistory[] = Array.from(recordsMap.entries()).map(([id, items]) => {
                     const firstItem = items[0];
                     
@@ -93,24 +85,24 @@ export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsList
                     };
                 });
                 
-                console.log('[RecordsList] Processed', records.length, 'records');
+                logger.info('[RecordsList] Processed records:', records.length);
                 
-                // ✅ Update store directly using runInAction - NO store method calls
                 runInAction(() => {
                     store.savedRecords = records;
                 });
                 
-                console.log('[RecordsList] ✅ Store updated');
-                
             } catch (error: any) {
-                console.log('[RecordsList] ❌ Error:', error.response?.status, error.message);
+                logger.error('[RecordsList] Error loading records:', {
+                    status: error.response?.status,
+                    message: error.message
+                });
             } finally {
                 setIsLoading(false);
             }
         };
 
         loadData();
-    }, []); // Empty deps - run once only
+    }, []);
 
     if (isLoading) {
         return (

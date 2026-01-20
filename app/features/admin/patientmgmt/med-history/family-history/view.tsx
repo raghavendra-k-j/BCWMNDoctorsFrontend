@@ -220,12 +220,7 @@ export default function FamilyHistoryView() {
             const facilityId = 1;
             const branchId = 1;
             
-            console.log('=== FAMILY HISTORY MOUNT ===');
-            console.log('Patient ID from URL:', patientId);
-            console.log('Parsed Patient ID:', patientIdNum);
-            console.log('Facility ID:', facilityId);
-            console.log('Branch ID:', branchId);
-            console.log('===========================');
+         
             
             if (isNaN(patientIdNum) || patientIdNum === 0) {
                 console.error('❌ Invalid patient ID:', patientId);

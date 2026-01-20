@@ -1,10 +1,16 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
-import { DrugAllergiesService, type MedicalHistoryMasterItem } from './services/drug-allergies-service';
+import { 
+    DrugAllergiesService, 
+    type MedicalHistoryMasterItem,
+    type MedicalHistoryDataPayload,
+    type MedicalHistoryDataItem
+} from './services/drug-allergies-service';
 
 export interface AllergyEntry {
     medicalHistoryMasterId: number;
+    medicalHistoryDataId?: number;
     allergen: string;
     type: "yesno";
     status: "No" | "Yes";
@@ -32,7 +38,12 @@ export class DrugAllergiesStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    // ✅ NEW: Track if we're editing an existing record
+    patientId: number = 0;
+    facilityId: number = 1;
+    branchId: number = 0;
+    visitId: number = 1;
+    visitType: string = 'Drug';
+    
     editingRecordId: string | null = null;
     
     private noDrugAllergiesEntry: MedicalHistoryMasterItem | null = null;
@@ -48,7 +59,10 @@ export class DrugAllergiesStore {
             duplicateError: observable,
             isLoading: observable,
             loadError: observable,
-            editingRecordId: observable, // ✅ NEW
+            patientId: observable,
+            facilityId: observable,
+            branchId: observable,
+            editingRecordId: observable,
             setHasDrugAllergies: action,
             updateAllergyStatus: action,
             updateAllergyNotes: action,
@@ -56,18 +70,18 @@ export class DrugAllergiesStore {
             updateAllergyPlanOfManagement: action,
             setActiveTab: action,
             saveDrugAllergies: action,
-            loadSavedRecords: action,
             setNewAllergenName: action,
             addCustomAllergen: action,
-            clearAllRecords: action,
             clearForm: action,
-            loadRecordForEditing: action, // ✅ NEW
+            loadRecordForEditing: action,
         });
     }
 
     async loadMasterData() {
-        this.isLoading = true;
-        this.loadError = null;
+        runInAction(() => {
+            this.isLoading = true;
+            this.loadError = null;
+        });
 
         const result = await DrugAllergiesService.getMasterData();
 
@@ -98,6 +112,7 @@ export class DrugAllergiesStore {
 
         this.allergies = sortedData.map(item => ({
             medicalHistoryMasterId: item.medicalHistoryMasterId,
+            medicalHistoryDataId: undefined,
             allergen: item.name,
             type: "yesno",
             status: "No",
@@ -110,34 +125,97 @@ export class DrugAllergiesStore {
         logger.debug("[DrugAllergiesStore] Initialized allergies from API:", this.allergies);
     }
 
-    // ✅ NEW: Load a saved record into the form for editing
+    async loadPatientData() {
+        if (this.patientId === 0) {
+            logger.warn("[DrugAllergiesStore] Cannot load patient data: invalid patientId");
+            return;
+        }
+
+        runInAction(() => {
+            this.isLoading = true;
+        });
+
+        const result = await DrugAllergiesService.getPatientData(this.patientId, this.visitId, this.visitType);
+
+        runInAction(() => {
+            if (result.isData()) {
+                const patientData = result.getData();
+                
+                if (patientData.length > 0) {
+                    const recordsMap = new Map<number, any[]>();
+                    
+                    patientData.forEach(item => {
+                        if (!recordsMap.has(item.medicalHistoryDataId)) {
+                            recordsMap.set(item.medicalHistoryDataId, []);
+                        }
+                        recordsMap.get(item.medicalHistoryDataId)!.push(item);
+                    });
+                    
+                    this.savedRecords = Array.from(recordsMap.entries()).map(([id, items]) => {
+                        const firstItem = items[0];
+                        
+                        return {
+                            id: id.toString(),
+                            date: new Date(firstItem.updatedAt || firstItem.createdAt || new Date()),
+                            hasDrugAllergies: true,
+                            allergies: items
+                                .filter(item => item.medicalHistoryMasterId !== this.noDrugAllergiesEntry?.medicalHistoryMasterId)
+                                .map(item => {
+                                    const masterItem = this.allergies.find(
+                                        a => a.medicalHistoryMasterId === item.medicalHistoryMasterId
+                                    );
+
+                                    return {
+                                        medicalHistoryMasterId: item.medicalHistoryMasterId,
+                                        medicalHistoryDataId: item.medicalHistoryDataId,
+                                        allergen: masterItem?.allergen || "Unknown",
+                                        type: "yesno" as const,
+                                        status: item.meddSelectedOption === "Yes" ? "Yes" : "No" as "Yes" | "No",
+                                        notes: item.meddNotes,
+                                        isRisk: item.meddIsRisk ? "Yes" : "No" as "Yes" | "No",
+                                        planOfManagement: item.meddPlanOfManagement,
+                                        displayOrder: masterItem?.displayOrder || 999
+                                    };
+                                })
+                        };
+                    });
+                    
+                    logger.info("[DrugAllergiesStore] Loaded patient data from backend:", this.savedRecords.length, "records");
+                } else {
+                    logger.info("[DrugAllergiesStore] No patient data found in backend");
+                }
+            } else {
+                logger.warn("[DrugAllergiesStore] Failed to load patient data:", result.getError().message);
+                logger.info("[DrugAllergiesStore] Keeping existing records:", this.savedRecords.length);
+            }
+            this.isLoading = false;
+        });
+    }
+
     loadRecordForEditing(record: SavedDrugAllergies) {
         this.editingRecordId = record.id;
         this.hasDrugAllergies = record.hasDrugAllergies;
         
-        // ✅ Reset all allergies to default first
         this.allergies.forEach(allergy => {
             allergy.status = "No";
             allergy.notes = "";
             allergy.isRisk = "No";
             allergy.planOfManagement = "";
+            allergy.medicalHistoryDataId = undefined;
         });
 
-        // ✅ Load the saved values
         record.allergies.forEach(savedAllergy => {
             const allergyIndex = this.allergies.findIndex(
-                a => a.allergen === savedAllergy.allergen
+                a => a.medicalHistoryMasterId === savedAllergy.medicalHistoryMasterId
             );
             
             if (allergyIndex !== -1) {
                 this.allergies[allergyIndex] = { ...savedAllergy };
             } else {
-                // ✅ This was a custom allergen, add it back
                 this.allergies.push({ ...savedAllergy });
             }
         });
 
-        // ✅ Switch to ADD tab so user can see the form
         this.activeTab = "ADD";
         
         logger.debug("[DrugAllergiesStore] Loaded record for editing:", record.id);
@@ -145,6 +223,19 @@ export class DrugAllergiesStore {
 
     setHasDrugAllergies(value: boolean) {
         this.hasDrugAllergies = value;
+        
+        if (value === false) {
+            this.allergies.forEach(allergy => {
+                allergy.status = "No";
+                allergy.notes = "";
+                allergy.isRisk = "No";
+                allergy.planOfManagement = "";
+                allergy.medicalHistoryDataId = undefined;
+            });
+            
+            this.newAllergenName = "";
+            this.duplicateError = "";
+        }
     }
 
     updateAllergyStatus(index: number, status: "No" | "Yes") {
@@ -173,96 +264,180 @@ export class DrugAllergiesStore {
         this.activeTab = tab;
     }
 
-    saveDrugAllergies() {
+    async saveDrugAllergies() {
         this.isSaving = true;
 
         try {
             const activeAllergies = this.allergies.filter(a => a.status === "Yes");
 
-            const dataToSave = {
-                hasDrugAllergies: this.hasDrugAllergies!,
-                allergies: activeAllergies.map(a => ({ ...a })),
-                noDrugAllergies: this.noDrugAllergiesEntry ? {
-                    medicalHistoryMasterId: this.noDrugAllergiesEntry.medicalHistoryMasterId,
-                    selectedOption: this.hasDrugAllergies ? "No" : "Yes"
-                } : null
-            };
-
-            logger.debug("[DrugAllergiesStore] Saving drug allergies:", dataToSave);
-
-            // ✅ Check if we're editing an existing record
-            if (this.editingRecordId) {
-                // ✅ UPDATE existing record
-                const recordIndex = this.savedRecords.findIndex(r => r.id === this.editingRecordId);
-                if (recordIndex !== -1) {
-                    this.savedRecords[recordIndex] = {
-                        id: this.editingRecordId,
-                        date: this.savedRecords[recordIndex].date, // Keep original date
-                        hasDrugAllergies: this.hasDrugAllergies!,
-                        allergies: activeAllergies.map(a => ({ ...a })),
-                    };
-                    console.log("Successfully updated drug allergies record:", this.editingRecordId);
-                }
-                this.editingRecordId = null; // ✅ Clear editing state
-            } else {
-                // ✅ CREATE new record
-                const newRecord: SavedDrugAllergies = {
-                    id: Date.now().toString(),
-                    date: new Date(),
-                    hasDrugAllergies: this.hasDrugAllergies!,
-                    allergies: activeAllergies.map(a => ({ ...a })),
-                };
-                this.savedRecords.unshift(newRecord);
-                console.log("Successfully saved new drug allergies record:", newRecord);
+            if (activeAllergies.length === 0 && this.hasDrugAllergies !== false) {
+                logger.warn("[DrugAllergiesStore] No active allergies to save");
+                runInAction(() => {
+                    this.loadError = "Please select at least one allergy or mark 'No Drug Allergies'";
+                });
+                return false;
             }
 
-            this.resetForm();
+            const isEditing = this.editingRecordId !== null;
             
-            // ✅ Switch to LIST tab to show the updated/new record
-            this.activeTab = "LIST";
+            const backendPayload: MedicalHistoryDataPayload[] = activeAllergies.map(a => ({
+                medicalHistoryDataId: a.medicalHistoryDataId || 0,
+                facilityId: this.facilityId,
+                branchId: this.branchId,
+                patientId: this.patientId,
+                visitId: this.visitId,
+                visitType: this.visitType,
+                medicalHistoryMasterId: a.medicalHistoryMasterId,
+                meddSelectedOption: a.status,
+                meddSince: "",
+                meddIsRisk: a.isRisk === "Yes",
+                meddNotes: a.notes || "",
+                meddPlanOfManagement: a.planOfManagement || "",
+                meddComments: ""
+            }));
 
+            if (this.noDrugAllergiesEntry && this.hasDrugAllergies === false) {
+                backendPayload.push({
+                    medicalHistoryDataId: 0,
+                    facilityId: this.facilityId,
+                    branchId: this.branchId,
+                    patientId: this.patientId,
+                    visitId: this.visitId,
+                    visitType: this.visitType,
+                    medicalHistoryMasterId: this.noDrugAllergiesEntry.medicalHistoryMasterId,
+                    meddSelectedOption: "Yes",
+                    meddSince: "",
+                    meddIsRisk: false,
+                    meddNotes: "",
+                    meddPlanOfManagement: "",
+                    meddComments: ""
+                });
+            }
+
+            let result;
+            if (isEditing) {
+                result = await DrugAllergiesService.update(
+                    this.patientId,
+                    this.visitId,
+                    this.visitType,
+                    backendPayload
+                );
+            } else {
+                result = await DrugAllergiesService.save(backendPayload);
+            }
+
+            if (result.isError()) {
+                throw new Error(result.getError().message);
+            }
+
+            const saveResponse = result.getData();
+
+            runInAction(() => {
+                this.loadError = null;
+                this.editingRecordId = null;
+            });
+            
+            if (Array.isArray(saveResponse) && saveResponse.length > 0) {
+                const mappedAllergies: AllergyEntry[] = saveResponse
+                    .map((responseItem: any, index: number) => {
+                        const originalAllergy = activeAllergies[index];
+                        
+                        if (!originalAllergy) {
+                            return null;
+                        }
+
+                        return {
+                            medicalHistoryMasterId: originalAllergy.medicalHistoryMasterId,
+                            medicalHistoryDataId: responseItem.medicalHistoryDataId,
+                            allergen: originalAllergy.allergen,
+                            type: "yesno" as const,
+                            status: originalAllergy.status,
+                            notes: responseItem.meddNotes || originalAllergy.notes || "",
+                            isRisk: responseItem.meddIsRisk ? "Yes" : "No" as "Yes" | "No",
+                            planOfManagement: responseItem.meddPlanOfManagement || originalAllergy.planOfManagement || "",
+                            displayOrder: originalAllergy.displayOrder
+                        };
+                    })
+                    .filter((item): item is AllergyEntry => item !== null);
+                
+                if (mappedAllergies.length > 0) {
+                    const savedRecord: SavedDrugAllergies = {
+                        id: saveResponse[0].medicalHistoryDataId?.toString() || Date.now().toString(),
+                        date: new Date(),
+                        hasDrugAllergies: true,
+                        allergies: mappedAllergies
+                    };
+                    
+                    runInAction(() => {
+                        if (isEditing && this.editingRecordId) {
+                            const recordIndex = this.savedRecords.findIndex(r => r.id === this.editingRecordId);
+                            if (recordIndex !== -1) {
+                                this.savedRecords[recordIndex] = savedRecord;
+                            } else {
+                                this.savedRecords.unshift(savedRecord);
+                            }
+                        } else {
+                            this.savedRecords.unshift(savedRecord);
+                        }
+                    });
+                }
+            }
+            
+            runInAction(() => {
+                this.allergies.forEach(allergy => {
+                    allergy.status = "No";
+                    allergy.notes = "";
+                    allergy.isRisk = "No";
+                    allergy.planOfManagement = "";
+                    allergy.medicalHistoryDataId = undefined;
+                });
+                
+                this.newAllergenName = "";
+                this.duplicateError = "";
+                this.editingRecordId = null;
+                this.hasDrugAllergies = null;
+                
+                this.setActiveTab("LIST");
+            });
+            
             return true;
+
         } catch (error) {
-            console.error("Failed to save drug allergies:", error);
+            logger.error("[DrugAllergiesStore] Failed to save:", error);
+            runInAction(() => {
+                this.loadError = error instanceof Error ? error.message : "Failed to save";
+            });
             return false;
         } finally {
-            this.isSaving = false;
+            runInAction(() => {
+                this.isSaving = false;
+            });
         }
     }
 
     async resetForm() {
-        await this.loadMasterData();
-        this.newAllergenName = "";
-        this.duplicateError = "";
-        this.editingRecordId = null; // ✅ Clear editing state
+        runInAction(() => {
+            this.allergies.forEach(allergy => {
+                allergy.status = "No";
+                allergy.notes = "";
+                allergy.isRisk = "No";
+                allergy.planOfManagement = "";
+                allergy.medicalHistoryDataId = undefined;
+            });
+            
+            this.newAllergenName = "";
+            this.duplicateError = "";
+            this.editingRecordId = null;
+            this.hasDrugAllergies = null;
+        });
     }
 
     async clearForm() {
-        await this.loadMasterData();
-        this.newAllergenName = "";
-        this.duplicateError = "";
-        this.editingRecordId = null; // ✅ Clear editing state
+        await this.resetForm();
     }
 
-    loadSavedRecords() {
-        try {
-            const stored = localStorage.getItem('drugAllergiesRecords');
-            if (stored) {
-                const records = JSON.parse(stored);
-                runInAction(() => {
-                    this.savedRecords = records.map((r: any) => ({
-                        ...r,
-                        date: new Date(r.date),
-                    }));
-                });
-            }
-        } catch (error) {
-            console.error("Failed to load saved records:", error);
-        }
-    }
-
-    deleteSavedRecord(id: string) {
-        this.savedRecords = this.savedRecords.filter(r => r.id !== id);
+    clearAllRecords() {
+        this.savedRecords = [];
     }
 
     setNewAllergenName(name: string) {
@@ -288,6 +463,7 @@ export class DrugAllergiesStore {
 
             const newAllergen: AllergyEntry = {
                 medicalHistoryMasterId: 0,
+                medicalHistoryDataId: undefined,
                 allergen: this.newAllergenName.trim(),
                 type: "yesno",
                 status: "No",
@@ -302,11 +478,6 @@ export class DrugAllergiesStore {
             return true;
         }
         return false;
-    }
-
-    clearAllRecords() {
-        this.savedRecords = [];
-        localStorage.removeItem('drugAllergiesRecords');
     }
 
     getTranscriptionPrompt(): string {
@@ -385,16 +556,23 @@ Return ONLY a valid JSON object with this structure:
         });
     }
 
-    async mount() {
-        this.loadSavedRecords();
+    async mount(
+        patientId: number, 
+        facilityId: number = 1, 
+        branchId: number = 0,
+        visitId: number = 1,
+        visitType: string = 'Drug'
+    ) {
+        this.patientId = patientId;
+        this.facilityId = facilityId;
+        this.branchId = branchId;
+        this.visitId = visitId;
+        this.visitType = visitType;
+        
         await this.loadMasterData();
     }
 
     unmount() {
-        try {
-            localStorage.setItem('drugAllergiesRecords', JSON.stringify(this.savedRecords));
-        } catch (error) {
-            console.error("Failed to save to localStorage:", error);
-        }
+        // Nothing to do on unmount
     }
 }
