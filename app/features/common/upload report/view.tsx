@@ -140,6 +140,12 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
                 width: { kind: "flex", weight: 1, min: 150 },
             },
             {
+                id: "dateOfTest",
+                headerRenderFn: () => "Test Date",
+                cellRenderFn: (r) => (r.dateOfTest ? formatDate(r.dateOfTest) : "-"),
+                width: { kind: "flex", weight: 1, min: 120 },
+            },
+            {
                 id: "reportName",
                 headerRenderFn: () => "Report",
                 cellRenderFn: (r) =>
@@ -156,12 +162,7 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
                     ),
                 width: { kind: "flex", weight: 1, min: 180 },
             },
-            {
-                id: "dateOfTest",
-                headerRenderFn: () => "Test Date",
-                cellRenderFn: (r) => (r.dateOfTest ? formatDate(r.dateOfTest) : "-"),
-                width: { kind: "flex", weight: 1, min: 120 },
-            },
+            
             {
                 id: "facility",
                 headerRenderFn: () => "Facility",
