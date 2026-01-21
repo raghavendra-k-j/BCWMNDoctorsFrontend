@@ -31,7 +31,7 @@ export const AllergyRow = observer(({ entry, index }: AllergyRowProps) => {
                         value={entry.status}
                         onChange={(e) => store.updateAllergyStatus(index, e.target.value as "No" | "Yes")}
                         className={`w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-red-500 bg-white ${
-                            entry.status === "Yes" ? "bg-red-50 text-red-800" : "bg-gray-50 text-gray-700"
+                            entry.status === "Yes" ? "bg-red-50 text-red-800" : "text-gray-700"
                         }`}
                     >
                         <option value="No">No</option>
@@ -47,15 +47,15 @@ export const AllergyRow = observer(({ entry, index }: AllergyRowProps) => {
                         onChange={(e) => store.updateAllergyNotes(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none ${
+                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
-                                ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                                ? "text-gray-400 cursor-not-allowed"
                                 : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-red-500"
                         }`}
                     />
                 </div>
 
-                {/* Risk - Toggle Button */}
+                {/* Risk Button */}
                 <div className="col-span-2 flex justify-center">
                     <button
                         onClick={() => store.updateAllergyIsRisk(index, entry.isRisk === "Yes" ? "No" : "Yes")}
@@ -80,9 +80,9 @@ export const AllergyRow = observer(({ entry, index }: AllergyRowProps) => {
                         onChange={(e) => store.updateAllergyPlanOfManagement(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none ${
+                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
-                                ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                                ? "text-gray-400 cursor-not-allowed"
                                 : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-red-500"
                         }`}
                     />
