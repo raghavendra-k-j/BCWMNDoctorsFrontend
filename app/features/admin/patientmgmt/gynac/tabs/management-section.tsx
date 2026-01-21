@@ -350,7 +350,7 @@ export function DiagnosisView() {
         {
             id: "origin",
             header: "Origin",
-            width: "15%",
+            width: "10%",
             cellRender: (row) => (
                 <div className="flex justify-center">
                     <span className={cn(
@@ -377,9 +377,82 @@ export function DiagnosisView() {
             cellRender: (row) => <div className="text-sm italic text-gray-500">{row.notes || "-"}</div>
         },
         {
+            id: "edit_origin",
+            header: "Edit Origin",
+            width: "15%",
+            minWidth: 160,
+            cellRender: (row) => (
+                <div className="flex justify-center">
+                    <div className="inline-flex bg-gray-100 rounded-md p-0.5">
+                        <button
+                            type="button"
+                            onClick={() => store.updateActiveDiagnosisRow(row.id, 'status', 'CLINICAL')}
+                            className={cn(
+                                "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
+                                row.status === 'CLINICAL'
+                                    ? "bg-white text-indigo-600 shadow-sm"
+                                    : "text-gray-400 hover:text-gray-600 wait"
+                            )}
+                        >
+                            Clinical
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => store.updateActiveDiagnosisRow(row.id, 'status', 'CONFIRMED')}
+                            className={cn(
+                                "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
+                                row.status === 'CONFIRMED'
+                                    ? "bg-white text-emerald-600 shadow-sm"
+                                    : "text-gray-400 hover:text-gray-600"
+                            )}
+                        >
+                            Confirmed
+                        </button>
+                    </div>
+                </div>
+            )
+        },
+        {
+            id: "edit_plan",
+            header: "Edit Treatment / Plan",
+            width: "15%",
+            minWidth: 140,
+            cellRender: (row) => (
+                <Select
+                    value={row.plan}
+                    onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'plan', val)}
+                >
+                    <SelectTrigger className="h-9 w-full">
+                        <SelectValue placeholder="Select Plan..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {["Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
+                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            )
+        },
+        {
+            id: "edit_notes",
+            header: "Edit Notes",
+            width: "20%",
+            minWidth: 200,
+            cellRender: (row) => (
+                <Textarea
+                    rows={1}
+                    placeholder="Add notes..."
+                    value={row.notes}
+                    onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'notes', e.target.value)}
+                    className="min-h-[36px] text-xs py-1"
+                />
+            )
+        },
+        {
             id: "action",
             header: "Status",
             width: "15%",
+            minWidth: 130,
             cellRender: (row) => (
                 <Select
                     value={row.action}
@@ -479,7 +552,7 @@ export function DiagnosisView() {
                                                     <RotateCw className="w-4 h-4 text-yellow-500" />
                                                     <h3 className="text-sm font-bold text-gray-700 uppercase">Review Active Diagnoses</h3>
                                                 </div>
-                                                <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-hidden min-h-[100px]">
+                                                <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-hidden min-h-[100px] overflow-x-auto">
                                                     <TableWithForm
                                                         columns={activeColumns}
                                                         data={store.activeDiagnoses}
@@ -505,12 +578,12 @@ export function DiagnosisView() {
                                                     <Eraser className="w-4 h-4 mr-1" />
                                                     {t("common.clear_all", "Clear All")}
                                                 </Button>
-                                                <SaveButton
+                                                {/* <SaveButton
                                                     type="button"
                                                     size="sm"
                                                     text={t("common.save", "Save")}
                                                     onClick={() => store.saveDiagnoses()}
-                                                />
+                                                /> */}
                                                 <CreateButton
                                                     type="button"
                                                     size="sm"

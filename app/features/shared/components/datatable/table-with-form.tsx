@@ -14,6 +14,7 @@ export interface TableWithFormColumn<T = any> {
     header: string;
     headerRenderFn?: () => React.ReactNode;
     width?: string;
+    minWidth?: string | number;
     cellRender: (row: T, index: number) => React.ReactNode;
 }
 
@@ -40,7 +41,10 @@ export function TableWithForm<T = any>({ columns, data, className, compact, maxH
                                         <TableHead
                                             key={col.id}
                                             className={`${paddingClass} text-left text-xs font-semibold text-on-surface bg-inherit border-b border-strong`}
-                                            style={col.width ? { width: col.width } : undefined}
+                                            style={{
+                                                width: col.width,
+                                                minWidth: col.minWidth
+                                            }}
                                         >
                                             {col.headerRenderFn ? col.headerRenderFn() : col.header}
                                         </TableHead>
@@ -63,7 +67,10 @@ export function TableWithForm<T = any>({ columns, data, className, compact, maxH
                                             <TableCell
                                                 key={col.id}
                                                 className={cn(paddingClass, "border-b border-default")}
-                                                style={col.width ? { width: col.width } : undefined}
+                                                style={{
+                                                    width: col.width,
+                                                    minWidth: col.minWidth
+                                                }}
                                             >
                                                 {col.cellRender(row, index)}
                                             </TableCell>

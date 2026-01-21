@@ -25,9 +25,9 @@ import {
 } from "@/ui/components/tabs";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
-import { MedHistoryMenu, medHistoryMenuItems } from "../med-history/menu/menu";
+import { medHistoryMenuItems } from "../med-history/menu/menu";
 import OverviewView from "../med-history/overview/view";
-import PastHistoryView from "../med-history/past-history-voice-added/view";
+import PastHistoryView from "../med-history/past-history_old/view";
 import SurgicalHistoryView from "../med-history/surgical-history/view";
 import FamilyHistoryView from "../med-history/family-history/view";
 import PersonalHistoryView from "../med-history/personal-history/view";
@@ -35,8 +35,39 @@ import CurrentMedicationsView from "../med-history/current-medications/view";
 import DrugAllergiesView from "../med-history/drug-allergies/view";
 import "../details/styles.css";
 import "../med-history/styles.css";
+import { usegyaneStore } from "./addeditgynac/context";
+import { Clock, Hash } from "lucide-react";
+import { formatDate } from "@/core/utils/date-fmt";
 
 // ================= REUSABLE COMPONENTS =================
+
+function VisitDetailsDisplay() {
+  const store = usegyaneStore();
+  return (
+    <div className="hidden sm:flex items-center gap-3 text-sm text-gray-600 font-medium">
+      {store.visitNumber.value && (
+        <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-md">
+          <Hash className="w-3.5 h-3.5 text-slate-500" />
+          <span>{store.visitNumber.value}</span>
+        </div>
+      )}
+
+      {store.visitDate.value && (
+        <div className="flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-md text-blue-700 border border-blue-100">
+          <Calendar className="w-3.5 h-3.5" />
+          <span>{formatDate(store.visitDate.value)}</span>
+        </div>
+      )}
+
+      {store.visitTime.value && (
+        <div className="flex items-center gap-1 bg-orange-50 px-2 py-1 rounded-md text-orange-700 border border-orange-100">
+          <Clock className="w-3.5 h-3.5" />
+          <span>{store.visitTime.value}</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
   const store = useVisitListStore();
@@ -204,11 +235,14 @@ export function AddEditHeader({
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
   const [activeMedHistorySection, setActiveMedHistorySection] = useState("overview");
+  const store = usegyaneStore();
 
   return (
     <>
       {/* 🔝 Page Header with Breadcrumbs and Actions */}
       <AdminPageHeaderBar>
+
+
         <AdminTitleGroup>
           {/* Breadcrumb: Gynecology Records List */}
           <AdminPageCrumb
@@ -225,8 +259,10 @@ export function AddEditHeader({
             variant="active"
             icon={Calendar}
           />
+          {/* Reusing the VisitDetailsDisplay component defined above for consistent styling */}
+          <AdminPageCrumbSeparator />
+          <VisitDetailsDisplay />
         </AdminTitleGroup>
-
         {/* Action Buttons: Voice Input + Save */}
         <div className="flex gap-2">
           {/* Voice Input Button */}
