@@ -117,13 +117,102 @@ export const InvestigationReqSchema = z.object({
 export type InvestigationReq = z.infer<typeof InvestigationReqSchema>;
 
 
+// Diagnosis Request Schema
+export const DiagnosisReqSchema = z.object({
+    visitDiagnosisId: z.number().optional().default(0),
+    patientId: z.number().optional(),
+    visitId: z.number().optional(),
+    visitType: z.string().nullish(),
+    icdCode: z.string().nullish(),
+    diagnosisInitialStatus: z.string().nullish(),
+    diagnosisTreatment: z.string().nullish(),
+    diagnosisFinalStatus: z.string().nullish(),
+    diagnosisFinalVisitId: z.number().optional().default(0),
+    diagnosisResolvedDate: z.string().nullish(),
+    notes: z.string().nullish()
+});
+export type DiagnosisReq = z.infer<typeof DiagnosisReqSchema>;
+
+// Diagnosis Follow Up Request Schema
+export const DiagnosisFollowUpReqSchema = z.object({
+    diagnosisFollowupId: z.number().optional().default(0),
+    patientId: z.number().optional(),
+    visitDiagnosisId: z.number().optional(), // This might need mapping from existing diagnosis ID
+    visitId: z.number().optional(),
+    visitType: z.string().nullish(),
+    initialOrigin: z.boolean().optional(),
+    diagnosisStatus: z.string().nullish(),
+    treatment: z.string().nullish(),
+    notes: z.string().nullish()
+});
+export type DiagnosisFollowUpReq = z.infer<typeof DiagnosisFollowUpReqSchema>;
+
+// Medical History Data Schema
+export const MedicalHistoryDataSchema = z.object({
+    medicalHistoryDataId: z.number().optional().default(0),
+    facilityId: z.number().optional().default(0),
+    branchId: z.number().optional().default(0),
+    patientId: z.number().optional(),
+    visitId: z.number().optional(),
+    visitType: z.string().nullish(),
+    pregnancyNo: z.number().optional().default(0),
+    medicalHistoryMasterId: z.number().optional().default(0),
+    category: z.string().nullish(),
+    name: z.string().nullish(),
+    meddSelectedOption: z.string().nullish(),
+    meddIsRisk: z.boolean().optional()
+});
+export type MedicalHistoryData = z.infer<typeof MedicalHistoryDataSchema>;
+
 // Partial schema for the full request
 export const CreateGynacVisitReqSchema = z.object({
     visitHeaderReq: VisitHeaderReqSchema.optional(),
     examinationReq: ExaminationReqSchema.optional(),
     gynaecologyReq: GynaecologyReqSchema.optional(),
     prescriptionReqList: z.array(PrescriptionReqSchema).optional(),
-    investigationReqList: z.array(InvestigationReqSchema).optional()
+    investigationReqList: z.array(InvestigationReqSchema).optional(),
+    diagnosisReqList: z.array(DiagnosisReqSchema).optional(),
+    diagnosisFollowUpReqList: z.array(DiagnosisFollowUpReqSchema).optional(),
+    medicalHistoryDataList: z.array(MedicalHistoryDataSchema).optional()
 }).passthrough(); 
 
 export type CreateGynacVisitReq = z.infer<typeof CreateGynacVisitReqSchema>;
+
+// Visit History Filter Request Schema
+export const VisitHistoryFilterReqSchema = z.object({
+    page: z.number().optional(),
+    size: z.number().optional(),
+    searchName: z.string().nullish(),
+    visitCategory: z.string().nullish(),
+    consultationMode: z.string().nullish(),
+    sortBy: z.string().nullish(),
+    menstrualStatus: z.string().nullish()
+});
+export type VisitHistoryFilterReq = z.infer<typeof VisitHistoryFilterReqSchema>;
+
+// Visit Item Schema (for table display)
+export const VisitItemSchema = z.object({
+    visitId: z.number(),
+    visitDate: z.string(),
+    complaints: z.string().nullish(),
+    weight: z.number().nullish(),
+    bpSystolic: z.number().nullish(),
+    bpDiastolic: z.number().nullish(),
+    seenBy: z.string().nullish(),
+    followUpDate: z.string().nullish(),
+    presentComplaints: z.string().nullish(),
+    allowedCount: z.number().nullish(),
+    visitCategory: z.string().nullish()
+});
+export type VisitItem = z.infer<typeof VisitItemSchema>;
+
+// Paginated Response Schema
+export const PaginatedVisitHistoryResponseSchema = z.object({
+    content: z.array(VisitItemSchema),
+    page: z.number(),
+    size: z.number(),
+    totalElements: z.number(),
+    totalPages: z.number(),
+    last: z.boolean()
+});
+export type PaginatedVisitHistoryResponse = z.infer<typeof PaginatedVisitHistoryResponseSchema>;

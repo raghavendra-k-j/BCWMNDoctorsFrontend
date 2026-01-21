@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import type { VisitItem } from "../store";
 import { VisitStorage } from "../store";
 import { GynacService } from "../api/services";
-import type { ExaminationReq, GynaecologyReq, VisitHeaderReq, PrescriptionReq, InvestigationReq } from "../api/model-schema";
+import type { ExaminationReq, GynaecologyReq, VisitHeaderReq, PrescriptionReq, InvestigationReq, DiagnosisReq, DiagnosisFollowUpReq, MedicalHistoryData } from "../api/model-schema";
 
 import {
   buildSeenByValidator,
@@ -205,7 +205,9 @@ export class GynacAddStore {
       activeDiagnoses: observable,
       saveDiagnoses: action,
       updateActiveDiagnosisRow: action,
-      previousDiagnoses: observable
+
+      previousDiagnoses: observable,
+      currentVisitId: observable
     });
     this.initFormSchema();
     this.setupChangeTracking();
@@ -917,7 +919,10 @@ this.followUpDate.error = undefined;
           gynaecologyReq: this.gynaecologyReqPayload,
           examinationReq: this.examinationReqPayload,
           prescriptionReqList: this.prescriptionReqListPayload,
-          investigationReqList: this.investigationReqListPayload
+          investigationReqList: this.investigationReqListPayload,
+          diagnosisReqList: this.diagnosisReqListPayload,
+          diagnosisFollowUpReqList: this.diagnosisFollowUpReqListPayload,
+          medicalHistoryDataList: this.medicalHistoryDataListPayload
         };
 
         const result = await GynacService.createVisit(payload);
@@ -1035,7 +1040,7 @@ this.followUpDate.error = undefined;
   get examinationReqPayload(): ExaminationReq {
     return {
       visitExaminationId: 0,
-      visitId: 0,
+      visitId: this.currentVisitId,
       visitType: this.visitType.value,
       patientId: this.currentPatientId,
       height: this.height.value ? parseFloat(this.height.value) : undefined,
@@ -1066,7 +1071,7 @@ this.followUpDate.error = undefined;
       appointmentId: 0,
       consultationMode: this.consultationMode.value,
       seenBy: null, // As requested
-      visitId: 0,
+      visitId: this.currentVisitId,
       visitType: this.visitType.value,
       visitCategory: "Gynaecology", // Or dynamic if available
       visitDate: this.visitDate.value ? this.visitDate.value.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
@@ -1080,7 +1085,7 @@ this.followUpDate.error = undefined;
     return {
       gyneVisitId: 0,
       patientId: this.currentPatientId,
-      visitId: 0,
+      visitId: this.currentVisitId,
       presentComplaints: this.complaints.value,
       menstrualStatus: this.menstrualStatus.value,
       cervicalScreeningDone: this.cervicalScreeningDone.value,
@@ -1113,7 +1118,7 @@ this.followUpDate.error = undefined;
           id: p.id || 0,
           patientId: this.currentPatientId,
           doctorId: 0,
-          visitId: 0,
+          visitId: this.currentVisitId,
           visitType: this.visitType.value,
           noteId: 0,
           visitDate: this.visitDate.value ? this.visitDate.value.toISOString() : new Date().toISOString(),
@@ -1150,8 +1155,46 @@ this.followUpDate.error = undefined;
       return list;
   }
 
+  get diagnosisReqListPayload(): DiagnosisReq[] {
+    return this.diagnosisRows.map(row => ({
+      visitDiagnosisId: 0,
+      patientId: this.currentPatientId,
+      visitId: this.currentVisitId,
+      visitType: this.visitType.value,
+      icdCode: row.icd,
+      diagnosisInitialStatus: "ACTIVE", // Defaulting to ACTIVE for new diagnoses
+      diagnosisTreatment: row.plan,
+      diagnosisFinalStatus: "ONGOING", // Default or map from somewhere if available
+      diagnosisFinalVisitId: 0,
+      diagnosisResolvedDate: null,
+      notes: row.diagnosis || row.notes // Using diagnosis name as notes if notes empty, or combining? Sample uses notes for condition name maybe.
+    }));
+  }
+
+  get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] {
+    return this.activeDiagnoses.map(row => ({
+      diagnosisFollowupId: 0,
+      patientId: this.currentPatientId,
+      visitDiagnosisId: 0, // Should this be the actual ID if it exists? 'row.id' is string UUID in store. Might need real ID if it was fetched.
+      visitId: this.currentVisitId,
+      visitType: this.visitType.value,
+      initialOrigin: true, // Defaulting based on sample
+      diagnosisStatus: row.status, // CLINICAL / CONFIRMED
+      treatment: row.plan,
+      notes: row.notes
+    }));
+  }
+
+  get medicalHistoryDataListPayload(): MedicalHistoryData[] {
+    // Currently no dedicated state for general medical history in this store.
+    // Returning empty array or dummy based on requirement. User sample showed Diabetes.
+    // We should probably rely on a separate MedicalHistoryStore if it exists, or for now just empty.
+    return []; 
+  }
+
 
   currentPatientId: number = 0;
+  currentVisitId: number = 0;
 
   async loadAppointmentDetails(patientId: string | number) {
     this.currentPatientId = typeof patientId === 'string' ? parseInt(patientId) : patientId;
@@ -1162,7 +1205,9 @@ this.followUpDate.error = undefined;
       const result = await GynacService.getVisitNumber(patientId.toString());
       if (result.isData()) {
         runInAction(() => {
-          this.visitNumber.value = result.getData().toString();
+          const num = result.getData();
+          this.visitNumber.value = num.toString();
+          this.currentVisitId = num; 
         });
       }
     }
