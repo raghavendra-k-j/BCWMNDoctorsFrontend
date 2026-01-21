@@ -11,15 +11,22 @@ import { pastHistoryNamespace } from "../../../../../i18n/namespaces";
 import { useGlobalTranscriber } from '@/features/transcribe/global/context';
 import { logger } from '@/core/utils/logger';
 import type { SavedPastHistory } from "./store";
+import { PatientVisitType, useOptPatientVisitContext } from "../../patient-visit-context";
+import { successToast } from "@/ui/components/toast";
 
 const PastHistoryContent = observer(() => {
     const store = usePastHistoryStore();
     const { t } = useTranslation(pastHistoryNamespace);
-    
+
     const [selectedRecordForView, setSelectedRecordForView] = useState<SavedPastHistory | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
 
+    const patientVisitContext = useOptPatientVisitContext();
     const handleSave = async () => {
+        if (patientVisitContext != null && patientVisitContext.visitType == PatientVisitType.GYNAE) {
+            successToast("This is Gayne Visit");
+            return;
+        }
         const success = await store.savePastHistory();
         if (success) {
             setShowSuccessToast(true);
@@ -52,7 +59,7 @@ const PastHistoryContent = observer(() => {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                    
+
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-2">Failed to Load Past History</h3>
                         <p className="text-gray-600 text-sm mb-1">We couldn't fetch the past history data.</p>
@@ -79,21 +86,19 @@ const PastHistoryContent = observer(() => {
             <div className="flex border-b border-gray-200 bg-white">
                 <button
                     onClick={() => store.setActiveTab("ADD")}
-                    className={`px-6 py-3 font-medium transition-colors ${
-                        store.activeTab === "ADD"
-                            ? "text-yellow-600 border-b-2 border-yellow-600"
-                            : "text-gray-500 hover:text-gray-700"
-                    }`}
+                    className={`px-6 py-3 font-medium transition-colors ${store.activeTab === "ADD"
+                        ? "text-yellow-600 border-b-2 border-yellow-600"
+                        : "text-gray-500 hover:text-gray-700"
+                        }`}
                 >
                     {t('tabs.add')}
                 </button>
                 <button
                     onClick={() => store.setActiveTab("LIST")}
-                    className={`px-6 py-3 font-medium transition-colors ${
-                        store.activeTab === "LIST"
-                            ? "text-yellow-600 border-b-2 border-yellow-600"
-                            : "text-gray-500 hover:text-gray-700"
-                    }`}
+                    className={`px-6 py-3 font-medium transition-colors ${store.activeTab === "LIST"
+                        ? "text-yellow-600 border-b-2 border-yellow-600"
+                        : "text-gray-500 hover:text-gray-700"
+                        }`}
                 >
                     {t('tabs.list')}
                 </button>
@@ -142,21 +147,19 @@ const PastHistoryContent = observer(() => {
                                     <span className="font-medium text-gray-700">{t('question.label')}</span>
                                     <button
                                         onClick={() => store.setHasPastHistory(true)}
-                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
-                                            store.hasPastHistory === true
-                                                ? "bg-green-500 text-white"
-                                                : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
-                                        }`}
+                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${store.hasPastHistory === true
+                                            ? "bg-green-500 text-white"
+                                            : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                            }`}
                                     >
                                         {t('question.yes')}
                                     </button>
                                     <button
                                         onClick={() => store.setHasPastHistory(false)}
-                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
-                                            store.hasPastHistory === false
-                                                ? "bg-gray-500 text-white"
-                                                : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
-                                        }`}
+                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${store.hasPastHistory === false
+                                            ? "bg-gray-500 text-white"
+                                            : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                            }`}
                                     >
                                         {t('question.no')}
                                     </button>
@@ -172,7 +175,7 @@ const PastHistoryContent = observer(() => {
 
                 {store.activeTab === "LIST" && (
                     <div className="p-6">
-                        <RecordsList 
+                        <RecordsList
                             onViewRecord={setSelectedRecordForView}
                             onEditRecord={handleEditRecord}
                         />
@@ -185,7 +188,7 @@ const PastHistoryContent = observer(() => {
                 <div className="fixed top-4 right-4 z-50">
                     <div className="bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 text-sm">
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
                         <span className="font-medium">
                             {store.editingRecordId ? "Record Updated Successfully!" : t('toast.success')}
@@ -194,9 +197,9 @@ const PastHistoryContent = observer(() => {
                 </div>
             )}
 
-            <RecordModal 
-                record={selectedRecordForView} 
-                onClose={() => setSelectedRecordForView(null)} 
+            <RecordModal
+                record={selectedRecordForView}
+                onClose={() => setSelectedRecordForView(null)}
             />
         </div>
     );
@@ -210,20 +213,20 @@ export default function PastHistoryView() {
     useEffect(() => {
         if (patientId) {
             const patientIdNum = parseInt(patientId, 10);
-            
+
             const facilityId = 1;
             const branchId = 1;
-            
+
             if (isNaN(patientIdNum) || patientIdNum === 0) {
                 logger.error('[PastHistory] Invalid patient ID:', patientId);
                 return;
             }
-            
+
             store.mount(patientIdNum, facilityId, branchId);
         } else {
             logger.error('[PastHistory] No patient ID in URL!');
         }
-        
+
         return () => store.unmount();
     }, [store, patientId]);
 

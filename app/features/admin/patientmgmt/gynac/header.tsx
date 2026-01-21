@@ -38,6 +38,7 @@ import "../med-history/styles.css";
 import { usegyaneStore } from "./addeditgynac/context";
 import { Clock, Hash } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
+import { PatientVisitContext, PatientVisitType } from "../patient-visit-context";
 
 // ================= REUSABLE COMPONENTS =================
 
@@ -358,15 +359,18 @@ export function AddEditHeader({
               </aside>
 
               {/* Medical History Content Area */}
-              <main className="flex-1 overflow-y-auto bg-white">
-                {activeMedHistorySection === "overview" && <OverviewView />}
-                {activeMedHistorySection === "past-history" && <PastHistoryView />}
-                {activeMedHistorySection === "surgical-history" && <SurgicalHistoryView />}
-                {activeMedHistorySection === "family-history" && <FamilyHistoryView />}
-                {activeMedHistorySection === "personal-history" && <PersonalHistoryView />}
-                {activeMedHistorySection === "current-medications" && <CurrentMedicationsView />}
-                {activeMedHistorySection === "drug-allergies" && <DrugAllergiesView />}
-              </main>
+
+              <PatientVisitContext.Provider value={{ visitType: PatientVisitType.GYNAE }}>
+                <main className="flex-1 overflow-y-auto bg-white">
+                  {activeMedHistorySection === "overview" && <OverviewView />}
+                  {activeMedHistorySection === "past-history" && <PastHistoryView />}
+                  {activeMedHistorySection === "surgical-history" && <SurgicalHistoryView />}
+                  {activeMedHistorySection === "family-history" && <FamilyHistoryView />}
+                  {activeMedHistorySection === "personal-history" && <PersonalHistoryView />}
+                  {activeMedHistorySection === "current-medications" && <CurrentMedicationsView />}
+                  {activeMedHistorySection === "drug-allergies" && <DrugAllergiesView />}
+                </main>
+              </PatientVisitContext.Provider>
             </div>
           </SquareTabContent>
 
