@@ -3,6 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/patient-const";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
 import { BloodType } from "@/domain/common/models/blood-type";
+import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import { getEmergencyContactRelationships, getPatientDetailsById, uploadPatientProfilePicture, upsertPatient, getAccountCreatedByOptions, getSalutationOptions, getBranchOptions, getMaritalStatusOptions } from "@/domain/patientmgmt/services/patients-service";
 import type { SessionStore } from "@/features/session/store";
 import { toast } from "@/ui/components/toast";
@@ -13,6 +14,7 @@ import { PatientFormStore } from "./form-store";
 import type { TFunction } from "i18next";
 import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
 import type { TranscribeResult } from "@/features/transcribe";
+import { parseInputTimeString } from "@/core/utils/date-input-format";
 
 //region Context and Hook
 export const PatientUpsertContext = createContext<PatientUpsertStore | null>(null);
@@ -438,7 +440,7 @@ export class PatientUpsertStore {
 
     //#region Voice Prompt
     getPrompt(): string {
-    return `
+        return `
     branch: one of ["Branch 1", "Branch 2",, "Branch 3",, "Branch 4", "Branch 5"],
     hospitalNo: string,
     registrationDate: date string in DD-MM-YYYY format,
@@ -477,54 +479,111 @@ export class PatientUpsertStore {
     emergencyContactPhone: string,
 
     
+    
     `;
-}
+    }
+
+    private parseDateDDMMYYYY(dateStr: string): Date | null {
+        if (!dateStr) return null;
+        const parts = dateStr.trim().split('-');
+        if (parts.length !== 3) return null;
+
+        const day = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10) - 1; // Months are 0-indexed
+        const year = parseInt(parts[2], 10);
+
+        const date = new Date(year, month, day);
+
+        // Validate date
+        if (isNaN(date.getTime())) return null;
+
+        return date;
+    }
     //#endregion
 
     //#region Handle Voice
     handleVoiceResult(json: TranscribeResult) {
-    const data = json.data;
+        const data = json.data;
 
-    if (data.branch) this.formStore.branch.set(data.branch);
-    if (data.hospitalNo) this.formStore.hospitalNo.set(data.hospitalNo);
-    if (data.registrationDate) this.formStore.registrationDate.set(data.registrationDate);
-    if (data.registrationTime) this.formStore.registrationTime.set(data.registrationTime);
-    if (data.accountCreatedBy) this.formStore.accountCreatedBy.set(data.accountCreatedBy);
-    if (data.salutation) this.formStore.salutation.set(data.salutation);
-    if (data.name) this.formStore.name.set(data.name);
-    if (data.dob) this.formStore.dob.set(data.dob);
-    if (data.age) this.formStore.age.set(data.age);
-
-    if (data.phone) this.formStore.phone.set(data.phone);
-    if (data.whatsappNo) this.formStore.whatsappNo.set(data.whatsappNo);
-    if (data.phoneSecondary) this.formStore.phoneSecondary.set(data.phoneSecondary);
-    if (data.email) this.formStore.email.set(data.email);
-
-    if (data.occupation) this.formStore.occupation.set(data.occupation);
-    if (data.maritalStatus) this.formStore.maritalStatus.set(data.maritalStatus);
-        if (data.bloodGroup && data.bloodRhFactor) {
-            const bloodType = BloodType.fromGroupAndRh(data.bloodGroup, data.bloodRhFactor);
-            if (bloodType) this.formStore.bloodType.set(bloodType);
+        if (data.branch) this.formStore.branch.set(data.branch);
+        if (data.hospitalNo) this.formStore.hospitalNo.set(data.hospitalNo);
+        if (data.registrationDate) {
+            const date = this.parseDateDDMMYYYY(data.registrationDate);
+            if (date) this.formStore.registrationDate.set(date);
         }
-    if (data.addressLine1) this.formStore.addressLine1.set(data.addressLine1);
-    if (data.addressLine2) this.formStore.addressLine2.set(data.addressLine2);
-    if (data.city) this.formStore.city.set(data.city);
-    if (data.state) this.formStore.state.set(data.state);
-    if (data.country) this.formStore.country.set(data.country);
-    if (data.pincode) this.formStore.pincode.set(data.pincode);
-
-    if (data.husbandName) this.formStore.husbandName.set(data.husbandName);
-    if (data.husbandOccupation) this.formStore.husbandOccupation.set(data.husbandOccupation);
-        if (data.husbandBloodGroup && data.husbandBloodRhFactor) {
-            const husbandBloodType = BloodType.fromGroupAndRh(data.husbandBloodGroup, data.husbandBloodRhFactor);
-            if (husbandBloodType) this.formStore.husbandBloodType.set(husbandBloodType);
+        if (data.registrationTime) {
+            const time = parseInputTimeString(data.registrationTime);
+            if (time) this.formStore.registrationTime.set(time);
         }
-    if (data.emergencyContactRelationship) this.formStore.emergencyContactRelationship.set(data.emergencyContactRelationship);
-    if (data.emergencyContactPhone) this.formStore.emergencyContactPhone.set(data.emergencyContactPhone);
+        if (data.accountCreatedBy) this.formStore.accountCreatedBy.set(data.accountCreatedBy);
+        if (data.salutation) this.formStore.salutation.set(data.salutation);
+        if (data.name) this.formStore.name.set(data.name);
+
+        const dobStr = data.dob || data['date of birth'];
+        if (dobStr) {
+            const date = this.parseDateDDMMYYYY(dobStr);
+            if (date) this.formStore.dob.set(date);
+        }
+        if (data.age) this.formStore.age.set(data.age);
+
+        if (data.phone) this.formStore.phone.set(data.phone);
+        if (data.whatsappNo) this.formStore.whatsappNo.set(data.whatsappNo);
+        if (data.phoneSecondary) this.formStore.phoneSecondary.set(data.phoneSecondary);
+        if (data.email) this.formStore.email.set(data.email);
+
+        if (data.occupation) this.formStore.occupation.set(data.occupation);
+        if (data.maritalStatus) this.formStore.maritalStatus.set(data.maritalStatus);
+        if (data.bloodGroup) {
+            // Try 1: If both group and Rh factor are provided separately
+            if (data.bloodRhFactor) {
+                const bloodType = BloodType.fromGroupAndRh(data.bloodGroup, data.bloodRhFactor);
+                if (bloodType) this.formStore.bloodType.set(bloodType);
+            }
+            // Try 2: Treat bloodGroup as the full label (e.g. "A+")
+            else {
+                const normalizedInput = data.bloodGroup.replace(/\s/g, '').toUpperCase();
+                const bloodType = BloodType.values.find(bt => bt.label.toUpperCase() === normalizedInput);
+                if (bloodType) this.formStore.bloodType.set(bloodType);
+            }
+        }
+
+        if (data.menstrualCycle) {
+            const normalizedInput = data.menstrualCycle.trim().toUpperCase();
+            const cycle = MenstrualCycle.values.find(mc =>
+                mc.value === normalizedInput ||
+                mc.label.toUpperCase() === normalizedInput
+            );
+            if (cycle) this.formStore.menstrualCycle.set(cycle);
+        }
+        if (data.addressLine1) this.formStore.addressLine1.set(data.addressLine1);
+        if (data.addressLine2) this.formStore.addressLine2.set(data.addressLine2);
+        if (data.city) this.formStore.city.set(data.city);
+        if (data.state) this.formStore.state.set(data.state);
+        if (data.country) this.formStore.country.set(data.country);
+        if (data.pincode) this.formStore.pincode.set(data.pincode);
+
+        if (data.husbandName) this.formStore.husbandName.set(data.husbandName);
+        if (data.husbandOccupation) this.formStore.husbandOccupation.set(data.husbandOccupation);
+        if (data.husbandBloodGroup) {
+            // Try 1: If both group and Rh factor are provided separately
+            if (data.husbandBloodRhFactor) {
+                const husbandBloodType = BloodType.fromGroupAndRh(data.husbandBloodGroup, data.husbandBloodRhFactor);
+                if (husbandBloodType) this.formStore.husbandBloodType.set(husbandBloodType);
+            }
+            // Try 2: Treat bloodGroup as the full label (e.g. "A+")
+            else {
+                const normalizedInput = data.husbandBloodGroup.replace(/\s/g, '').toUpperCase();
+                const husbandBloodType = BloodType.values.find(bt => bt.label.toUpperCase() === normalizedInput);
+                if (husbandBloodType) this.formStore.husbandBloodType.set(husbandBloodType);
+            }
+        }
+        if (data.emergencyContactName) this.formStore.emergencyContactName.set(data.emergencyContactName);
+        if (data.emergencyContactRelationship) this.formStore.emergencyContactRelationship.set(data.emergencyContactRelationship);
+        if (data.emergencyContactPhone) this.formStore.emergencyContactPhone.set(data.emergencyContactPhone);
 
 
-}
-//#endregion
+    }
+    //#endregion
 
     //#endregion
 

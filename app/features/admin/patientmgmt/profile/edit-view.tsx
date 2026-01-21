@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { usePatientDetailsStore } from "../details/context";
 import { PatientUpsertStore } from "../upsert/store";
 import PatientUpsertView from "../upsert/view";
+import { RecordButton } from "@/features/transcribe";
 
 export function PatientProfileEditView() {
     const { t } = useTranslation([patientManagementNamespace, commonNamespace]);
@@ -40,6 +41,10 @@ export function PatientProfileEditView() {
             <AdminSubAppBar>
                 <AdminSubAppBarTitle>{t('edit_patient_page_title', { ns: patientManagementNamespace })}</AdminSubAppBarTitle>
                 <AdminSubAppBarActions>
+                    <RecordButton
+                        prompt={() => store.getPrompt()}
+                        onResult={(result) => store.handleVoiceResult(result)}
+                    />
                     <Button size={"sm"} variant="outline" onClick={() => patientDetailsStore.enterViewMode()}>{t('action_cancel', { ns: commonNamespace })}</Button>
                     <Observer>
                         {() => (

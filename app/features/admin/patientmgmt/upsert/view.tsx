@@ -193,7 +193,7 @@ function BasicInformation() {
                                     <Observer>
                                         {() => (
                                             <InputGroup className="h-10">
-                                                <InputGroupAddon className="p-0 w-[100px] border-r border-default">
+                                                <InputGroupAddon className="p-0 w-auto px-3 border-r border-default">
                                                     <Select
                                                         value={store.formStore.salutation.value || undefined}
                                                         onValueChange={(val) => store.formStore.salutation.set(val)}

@@ -14,6 +14,8 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { PatientUpsertStore } from "../upsert/store";
 import PatientUpsertView from "../upsert/view";
+import { RecordButton } from "@/features/transcribe";
+import { AdminSubAppBarActions } from "@/features/shared/components/admin-containers/admin-subappbar";
 
 
 export default function PatientNewPage() {
@@ -49,7 +51,14 @@ export default function PatientNewPage() {
                         icon={UserPlus}
                     />
                 </AdminTitleGroup>
+                 <AdminSubAppBarActions>
+                     <RecordButton
+                    prompt={() => store.getPrompt()}
+                    onResult={(result) => store.handleVoiceResult(result)}
+                />
+               
                 <Button onClick={() => store.savePatient()}>{t('action_save', { ns: commonNamespace })}</Button>
+                </AdminSubAppBarActions>
             </AdminPageHeaderBar>
             <AdminScrollableContainer className="p-6">
                 <PatientUpsertView store={store} />
