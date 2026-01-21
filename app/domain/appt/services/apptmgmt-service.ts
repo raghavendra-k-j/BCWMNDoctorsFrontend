@@ -10,7 +10,7 @@ import { QueryApptsReqSchema, type QueryApptsReq } from '@/domain/appt/models/qu
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { SyncApptPaymentResSchema, type SyncApptPaymentRes } from '@/domain/appt/models/sync-appt-payment';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint, syncPaymentStatusEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, rescheduleAppointmentEndpoint, reconcileApptPaymentEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptSchedulingPolicySchema, type ApptSchedulingPolicy } from '../models/appt-configurations';
@@ -156,16 +156,16 @@ export async function confirmAppointment(apptId: string): Promise<ResEither<AppE
 
 
 /**
- * Sync payment status from the payment gateway.
+ * Reconcile appt payment status from the payment gateway.
  * Fetches and updates the latest payment status for the appointment.
  */
-export async function syncPaymentStatus(apptId: string): Promise<ResEither<AppError, SyncApptPaymentRes>> {
+export async function reconcileApptPayment(apptId: string): Promise<ResEither<AppError, SyncApptPaymentRes>> {
     try {
-        const res = await api.client.post(syncPaymentStatusEndpoint(apptId));
+        const res = await api.client.post(reconcileApptPaymentEndpoint(apptId));
         return ResEither.data(SyncApptPaymentResSchema.parse(res.data));
     }
     catch (error) {
-        logger.error('Error syncing payment status:', error);
+        logger.error('Error reconciling payment:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

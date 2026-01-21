@@ -103,6 +103,7 @@ function MainContent() {
                 case ApptPgPageState.PAYMENT_PENDING:
                     return (<PaymentPendingView />);
                 case ApptPgPageState.PAYMENT_CAPTURING:
+                case ApptPgPageState.PAYMENT_RECONCILING:
                     return (<PaymentCapturingView />);
                 case ApptPgPageState.PAYMENT_SUCCESS:
                     return (<PaymentSuccessView />);

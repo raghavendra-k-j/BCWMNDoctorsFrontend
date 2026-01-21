@@ -4,7 +4,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import { CaptureApptPaymentReqSchema } from "@/domain/appt/models/capture-appt-payment";
-import { captureApptPayment, getApptDetails } from "@/domain/appt/services/apptmgmt-service";
+import { captureApptPayment, getApptDetails, reconcileApptPayment } from "@/domain/appt/services/apptmgmt-service";
 import type { PgUiData } from "@/domain/common/models/pg-ui-config";
 import { getPgUiData } from "@/domain/common/services/app-config-service";
 import { DataState } from "@/ui/utils/data-state";
@@ -25,6 +25,7 @@ export enum ApptPgPageState {
     INIT = "init",
     PAYMENT_PENDING = "payment_pending",
     PAYMENT_CAPTURING = "payment_capturing",
+    PAYMENT_RECONCILING = "payment_reconciling",
     PAYMENT_SUCCESS = "payment_success",
     PAYMENT_FAILURE = "payment_failure",
     PAYMENT_CANCELLED = "payment_cancelled",
@@ -212,14 +213,6 @@ export class ApptPgStore {
             },
             "retry": {
                 "enabled": false
-            },
-            "config": {
-                "display": {
-                    "hide": [
-                        { "method": 'emi' },
-                        { "method": 'paylater' }
-                    ]
-                }
             }
         };
         const rzp = new (window as any).Razorpay(options);
@@ -292,13 +285,24 @@ export class ApptPgStore {
     //#endregion
 
 
-    //#region Handle Capture Error with Auto-Reload
+    //#region Handle Capture Error with Reconciliation
     async handleCaptureError(e: unknown) {
         if (!this._hasAutoReloaded) {
             this._hasAutoReloaded = true;
-            logger.debug("Auto-reloading appt details after capture failure (webhook may have processed)");
+            logger.debug("Attempting reconciliation after capture failure");
 
+            // First, try to reconcile payment status from the payment gateway
             try {
+                runInAction(() => {
+                    this._pageState = ApptPgPageState.PAYMENT_RECONCILING;
+                });
+
+                const reconcileRes = await reconcileApptPayment(this.appointmentId);
+                const syncResult = reconcileRes.getOrThrow();
+                
+                logger.debug("Reconciliation result:", syncResult);
+
+                // Reload appointment details to get updated state
                 const apptDetailsRes = await getApptDetails(this.appointmentId);
                 const apptDetails = apptDetailsRes.getOrThrow();
 
@@ -315,9 +319,40 @@ export class ApptPgStore {
                     this.onPaymentSuccess();
                     return;
                 }
+
+                if (apptDetails.paymentInfo?.status?.isPending) {
+                    runInAction(() => {
+                        this.captureState = DataState.init();
+                        this._pageState = ApptPgPageState.PAYMENT_PENDING;
+                    });
+                    return;
+                }
             }
-            catch (reloadError) {
-                logger.debug("Failed to reload appt details", reloadError);
+            catch (reconcileError) {
+                logger.debug("Reconciliation failed, trying to reload appt details", reconcileError);
+                
+                // Fallback: try to reload appt details directly
+                try {
+                    const apptDetailsRes = await getApptDetails(this.appointmentId);
+                    const apptDetails = apptDetailsRes.getOrThrow();
+
+                    runInAction(() => {
+                        this._apptDetails = apptDetails;
+                    });
+
+                    if (apptDetails.paymentInfo?.status?.isSuccess) {
+                        runInAction(() => {
+                            this.captureState = DataState.data(undefined);
+                            this._pageState = ApptPgPageState.PAYMENT_SUCCESS;
+                            this._isInitialPaymentSuccess = true;
+                        });
+                        this.onPaymentSuccess();
+                        return;
+                    }
+                }
+                catch (reloadError) {
+                    logger.debug("Failed to reload appt details", reloadError);
+                }
             }
         }
 
@@ -356,6 +391,67 @@ export class ApptPgStore {
     //#region Handle Modal Dismiss
     async handleModalDismiss() {
         logger.debug("Modal Dismissed");
+    }
+    //#endregion
+
+
+    //#region Manual Reconcile Payment
+    /**
+     * Manually trigger payment reconciliation.
+     * Called from the failure view to sync payment status from the payment gateway.
+     */
+    async reconcilePayment() {
+        try {
+            runInAction(() => {
+                this._pageState = ApptPgPageState.PAYMENT_RECONCILING;
+                this.captureState = DataState.loading();
+            });
+
+            // Call reconciliation endpoint
+            const reconcileRes = await reconcileApptPayment(this.appointmentId);
+            reconcileRes.getOrThrow();
+
+            // Reload appointment details to get updated state
+            const apptDetailsRes = await getApptDetails(this.appointmentId);
+            const apptDetails = apptDetailsRes.getOrThrow();
+
+            runInAction(() => {
+                this._apptDetails = apptDetails;
+            });
+
+            // Check payment status and update page state accordingly
+            if (apptDetails.paymentInfo?.status?.isSuccess) {
+                runInAction(() => {
+                    this.captureState = DataState.data(undefined);
+                    this._pageState = ApptPgPageState.PAYMENT_SUCCESS;
+                    this._isInitialPaymentSuccess = true;
+                });
+                this.onPaymentSuccess();
+                return;
+            }
+
+            if (apptDetails.paymentInfo?.status?.isPending) {
+                runInAction(() => {
+                    this.captureState = DataState.init();
+                    this._pageState = ApptPgPageState.PAYMENT_PENDING;
+                });
+                return;
+            }
+
+            // If still failed or unknown status, show failure view
+            runInAction(() => {
+                this.captureState = DataState.init();
+                this._pageState = ApptPgPageState.PAYMENT_FAILURE;
+            });
+        }
+        catch (error) {
+            logger.debug("Manual reconciliation failed", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.captureState = DataState.error(appError);
+                this._pageState = ApptPgPageState.PAYMENT_FAILURE;
+            });
+        }
     }
     //#endregion
 
