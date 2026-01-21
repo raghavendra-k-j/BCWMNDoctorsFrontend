@@ -181,7 +181,7 @@ function Main() {
                             </Label>
                             <TimeInput
                                 id="start-time"
-                                value={store.startTime.value ? `${String(store.startTime.value.hours).padStart(2, '0')}:${String(store.startTime.value.minutes).padStart(2, '0')}` : ''}
+                                value={store.startTime.value}
                                 onTimeChange={(time) => {
                                     store.startTime.value = time ? new TimeValue(time.hours, time.minutes) : null;
                                     store.startTime.validate();
@@ -202,7 +202,7 @@ function Main() {
                             </Label>
                             <TimeInput
                                 id="end-time"
-                                value={store.endTime.value ? `${String(store.endTime.value.hours).padStart(2, '0')}:${String(store.endTime.value.minutes).padStart(2, '0')}` : ''}
+                                value={store.endTime.value}
                                 onTimeChange={(time) => {
                                     store.endTime.value = time ? new TimeValue(time.hours, time.minutes) : null;
                                     store.endTime.validate();
@@ -299,27 +299,18 @@ function Main() {
                 )}
             </Observer>
 
-            {/* Status Checkboxes */}
             <div className="flex gap-4">
-                <Observer>
-                    {() => (
-                        <CheckField
-                            id="input-is-recurring"
-                            label="Recurring Schedule"
-                            field={store.isRecurring}
-                        />
-                    )}
-                </Observer>
+                <CheckField
+                    id="input-is-recurring"
+                    label="Recurring Schedule"
+                    field={store.isRecurring}
+                />
 
-                <Observer>
-                    {() => (
-                        <CheckField
-                            id="input-is-active"
-                            label="Active"
-                            field={store.isActive}
-                        />
-                    )}
-                </Observer>
+                <CheckField
+                    id="input-is-active"
+                    label="Active"
+                    field={store.isActive}
+                />
             </div>
         </QuickDrawerBody>
     );
@@ -333,6 +324,7 @@ function BreakSlotsSection() {
     const [breakEndTime, setBreakEndTime] = useState<TimeValue | null>(null);
     const [breakLabel, setBreakLabel] = useState("");
     const [editingSlotIndex, setEditingSlotIndex] = useState<{ breakSlotIndex: number; slotIndex: number } | null>(null);
+    const [breakSlotError, setBreakSlotError] = useState<string | null>(null);
 
     const resetForm = () => {
         setIsAdding(false);
@@ -341,10 +333,50 @@ function BreakSlotsSection() {
         setBreakEndTime(null);
         setBreakLabel("");
         setEditingSlotIndex(null);
+        setBreakSlotError(null);
+    };
+
+    useEffect(() => {
+        setBreakSlotError(null);
+    }, [selectedDay.value]);
+
+    const validateSlot = (day: string, start: TimeValue, end: TimeValue, editIndex: { breakSlotIndex: number; slotIndex: number } | null) => {
+        const startMins = start.hours * 60 + start.minutes;
+        const endMins = end.hours * 60 + end.minutes;
+
+        if (endMins <= startMins) {
+            return "End time must be after start time.";
+        }
+
+        const existingBreakSlots = store.breakSlots.value;
+        for (let bIdx = 0; bIdx < existingBreakSlots.length; bIdx++) {
+            const bs = existingBreakSlots[bIdx];
+            if (bs.dayOfWeek.value !== day) continue;
+
+            for (let sIdx = 0; sIdx < bs.slots.length; sIdx++) {
+                if (editIndex && editIndex.breakSlotIndex === bIdx && editIndex.slotIndex === sIdx) continue;
+
+                const slot = bs.slots[sIdx];
+                const sStartMins = slot.startTime.hours * 60 + slot.startTime.minutes;
+                const sEndMins = slot.endTime.hours * 60 + slot.endTime.minutes;
+
+                // Overlap check: (StartA < EndB) and (EndA > StartB)
+                if (startMins < sEndMins && endMins > sStartMins) {
+                    return "This break slot overlaps with an existing break on the same day.";
+                }
+            }
+        }
+        return null;
     };
 
     const handleAddBreakSlot = () => {
         if (!selectedDay.value || !breakStartTime || !breakEndTime || !breakLabel.trim()) {
+            return;
+        }
+
+        const error = validateSlot(selectedDay.value, breakStartTime, breakEndTime, null);
+        if (error) {
+            setBreakSlotError(error);
             return;
         }
 
@@ -382,14 +414,20 @@ function BreakSlotsSection() {
     };
 
     const handleUpdateBreakSlot = () => {
-        if (!editingSlotIndex || !breakStartTime || !breakEndTime || !breakLabel.trim()) {
+        if (!editingSlotIndex || !selectedDay.value || !breakStartTime || !breakEndTime || !breakLabel.trim()) {
+            return;
+        }
+
+        const error = validateSlot(selectedDay.value, breakStartTime, breakEndTime, editingSlotIndex);
+        if (error) {
+            setBreakSlotError(error);
             return;
         }
 
         const updatedBreakSlots = [...store.breakSlots.value];
         const breakSlot = updatedBreakSlots[editingSlotIndex.breakSlotIndex];
         const updatedSlots = [...breakSlot.slots];
-        
+
         const existingSlot = updatedSlots[editingSlotIndex.slotIndex];
         updatedSlots[editingSlotIndex.slotIndex] = new BreakSlotItem({
             id: existingSlot.id,
@@ -411,7 +449,7 @@ function BreakSlotsSection() {
     const handleEditBreakSlot = (breakSlotIndex: number, slotIndex: number) => {
         const breakSlot = store.breakSlots.value[breakSlotIndex];
         const slot = breakSlot.slots[slotIndex];
-        
+
         setSelectedDay(new InputValue<string | null>(breakSlot.dayOfWeek.value));
         setBreakStartTime(slot.startTime);
         setBreakEndTime(slot.endTime);
@@ -492,21 +530,26 @@ function BreakSlotsSection() {
                                     <Input
                                         id="break-label"
                                         value={breakLabel}
-                                        onChange={(e) => setBreakLabel(e.target.value)}
+                                        onChange={(e) => {
+                                            setBreakLabel(e.target.value);
+                                            setBreakSlotError(null);
+                                        }}
                                         placeholder="e.g., Lunch Break"
                                         className="h-9 text-sm"
                                     />
                                 </div>
                             </div>
 
+
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="break-start" className="text-xs text-secondary">Start Time</Label>
                                     <TimeInput
                                         id="break-start"
-                                        value={breakStartTime ? `${String(breakStartTime.hours).padStart(2, '0')}:${String(breakStartTime.minutes).padStart(2, '0')}` : ''}
+                                        value={breakStartTime}
                                         onTimeChange={(time) => {
                                             setBreakStartTime(time ? new TimeValue(time.hours, time.minutes) : null);
+                                            setBreakSlotError(null);
                                         }}
                                     />
                                 </div>
@@ -515,14 +558,19 @@ function BreakSlotsSection() {
                                     <Label htmlFor="break-end" className="text-xs text-secondary">End Time</Label>
                                     <TimeInput
                                         id="break-end"
-                                        value={breakEndTime ? `${String(breakEndTime.hours).padStart(2, '0')}:${String(breakEndTime.minutes).padStart(2, '0')}` : ''}
+                                        value={breakEndTime}
                                         onTimeChange={(time) => {
                                             setBreakEndTime(time ? new TimeValue(time.hours, time.minutes) : null);
+                                            setBreakSlotError(null);
                                         }}
                                     />
                                 </div>
                             </div>
-
+                            {breakSlotError && (
+                                <p className="text-sm text-destructive font-medium px-1">
+                                    {breakSlotError}
+                                </p>
+                            )}
                             <div className="flex gap-2 pt-1">
                                 <Button
                                     type="button"
