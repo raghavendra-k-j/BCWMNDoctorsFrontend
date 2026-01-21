@@ -139,7 +139,7 @@ export class PatientFormStore {
                 // If DOB is provided, validate it
                 return buildPatientDobValidator({
                     isUpdate: this.parentStore.isUpdate,
-                    createdAt: this.parentStore.isUpdate ? this.parentStore.patientDetails?.createdAt : undefined
+                    //createdAt: this.parentStore.isUpdate ? this.parentStore.patientDetails?.createdAt : undefined
                 })(value);
             },
         });

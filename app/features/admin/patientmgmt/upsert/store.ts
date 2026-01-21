@@ -459,7 +459,7 @@ export class PatientUpsertStore {
     occupation: string,
     maritalStatus: one of ["Single", "Married", "Divorced", "Widowed"],
     bloodGroup: one of ["A+","A-","B+","B-", "AB+","AB-" "O+","O-"],
-    bloodRhFactor: string,
+    
     menstrualCycle: One of ["Regular", "Irregular", "Menopause","Amenorrhea","Hysterectomy (Surgical)"],
 
     addressLine1: string,
@@ -468,11 +468,11 @@ export class PatientUpsertStore {
     state: string,
     country: string,
     pincode: string,
-
+    comments: string,
     husbandName: string,
     husbandOccupation: string,
     husbandBloodGroup: one of ["A+","A-","B+","B-", "AB+","AB-" "O+","O-"],
-    husbandBloodRhFactor: string,
+   
 
     emergencyContactName: string,
     emergencyContactRelationship: one of ["Parent", "Spouse", "Sibling", "Friend", "Relative", "Guardian", "Others"],
@@ -561,6 +561,7 @@ export class PatientUpsertStore {
         if (data.state) this.formStore.state.set(data.state);
         if (data.country) this.formStore.country.set(data.country);
         if (data.pincode) this.formStore.pincode.set(data.pincode);
+        if (data.comments) this.formStore.basicComments.set(data.comments);
 
         if (data.husbandName) this.formStore.husbandName.set(data.husbandName);
         if (data.husbandOccupation) this.formStore.husbandOccupation.set(data.husbandOccupation);

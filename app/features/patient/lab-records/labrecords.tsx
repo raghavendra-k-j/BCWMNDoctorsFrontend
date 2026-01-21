@@ -62,7 +62,7 @@ export function LabRecordsTable() {
           record.id ? (
             <button
               onClick={() => openReport(record.id)}
-              className="flex items-center gap-1 text-primary hover:underline"
+              className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
             >
             
               {record.reportName}

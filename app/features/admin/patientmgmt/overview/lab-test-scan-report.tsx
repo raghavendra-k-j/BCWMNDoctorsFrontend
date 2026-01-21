@@ -74,7 +74,7 @@ export const LabTestScanReport: React.FC = () => {
           {/* ================= HEADER ================= */}
           <DetailPanelHeader
             className="
-              flex flex-col gap-3
+              flex flex-row gap-3
               @md/lab:flex-row
               @md/lab:items-center
               @md/lab:justify-between
@@ -85,6 +85,7 @@ export const LabTestScanReport: React.FC = () => {
             </DetailPanelTitle>
 
             <Button
+              size="sm"
               className="self-start @md/lab:self-auto"
               onClick={() => navigate("../medical-records")}
             >
@@ -93,7 +94,7 @@ export const LabTestScanReport: React.FC = () => {
           </DetailPanelHeader>
 
           {/* ================= CONTENT ================= */}
-          <DetailPanelContent className="p-0 @container/lab-content">
+          <DetailPanelContent className="p-0">
 
             {/* ---------- LOADING ---------- */}
             {store.state.isLoading && (
@@ -117,16 +118,16 @@ export const LabTestScanReport: React.FC = () => {
                     {/* ===== TABLE HEADER ===== */}
                     <TableHeader>
                       <TableRow>
-                        <TableHead >
-                          Test Name
+                        <TableHead>
+                          Report Type
                         </TableHead>
 
-                        <TableHead  className="min-w-[130px]">
-                          Date
+                        <TableHead  className="min-w-[130px] max-w-[150px]">
+                          Test Date
                         </TableHead>
 
                         <TableHead >
-                          File
+                          Report Name
                         </TableHead>
 
                     
@@ -162,6 +163,7 @@ export const LabTestScanReport: React.FC = () => {
                                 whitespace-normal
                                 break-all
                                 leading-snug
+                                truncate
                                
                               "
                             >
