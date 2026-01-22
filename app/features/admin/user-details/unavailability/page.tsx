@@ -138,11 +138,6 @@ function DoctorUnavailabilityTable() {
                 <ActionCell
                     actions={[
                         {
-                            label: "Edit",
-                            icon: Edit,
-                            onClick: () => store.onClickEdit(item.batchId)
-                        },
-                        {
                             label: "Delete",
                             icon: Trash2,
                             onClick: () => store.onClickDelete(item.doctorId, item.batchId),

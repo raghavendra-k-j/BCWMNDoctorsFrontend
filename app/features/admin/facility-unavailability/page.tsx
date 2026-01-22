@@ -139,11 +139,6 @@ function FacilityUnavailabilityTable() {
                 <ActionCell
                     actions={[
                         {
-                            label: "Edit",
-                            icon: Edit,
-                            onClick: () => store.onClickEdit(item.holidayId)
-                        },
-                        {
                             label: "Delete",
                             icon: Trash2,
                             onClick: () => store.onClickDelete(item.holidayId),
