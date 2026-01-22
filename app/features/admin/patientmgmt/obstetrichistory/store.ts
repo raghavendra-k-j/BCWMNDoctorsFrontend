@@ -18,7 +18,7 @@ import {
 import { toAppError } from "@/core/error/app-error-factory";
 
 // Import validators
-import { CONCEPTION_METHOD_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, MODE_OF_DELIVERY_OPTIONS } from "./config";
+import { PREGNANCY_OUTCOME_OPTIONS, MODE_OF_DELIVERY_OPTIONS } from "./config";
 import {
   buildGravidaValidator,
   buildParaValidator,
@@ -76,7 +76,7 @@ export class ObstetricHistoryStore {
   totalMiscarriages!: FieldState<string>;
   totalEctopic!: FieldState<string>;
   ObstetricHistory: ObstetricHistoryRow[] = [];
-  
+
   // Dynamic fetus details
   fetusDetails: FetusDetail[] = [];
 
@@ -128,14 +128,14 @@ export class ObstetricHistoryStore {
 
   constructor({ t }: ObstetricHistoryStoreProps) {
     this.t = t;
-    
+
     makeAutoObservable(this, {
       loadState: true,
       submitState: true,
       modalSaveState: true,
       form: false,
     });
-    
+
     this.initFields();
     this.initializeModalFields("");
   }
@@ -237,7 +237,7 @@ export class ObstetricHistoryStore {
     runInAction(() => {
       // Ensure count is non-negative
       const targetCount = Math.max(0, count);
-      
+
       if (targetCount < this.fetusDetails.length) {
         this.fetusDetails = this.fetusDetails.slice(0, targetCount);
       } else if (targetCount > this.fetusDetails.length) {
@@ -301,10 +301,10 @@ export class ObstetricHistoryStore {
       (this.modalFields.remarksField?.value ?? "") !== "" ||
       (this.modalFields.planofmangementField?.value ?? "") !== "" ||
       // Check fetus details
-      this.fetusDetails.some(f => 
-        f.outcome.value !== null || 
+      this.fetusDetails.some(f =>
+        f.outcome.value !== null ||
         f.deliveryMode.value !== null ||
-        f.gender.value !== null || 
+        f.gender.value !== null ||
         f.weight.value !== ""
       )
     );
@@ -433,7 +433,7 @@ export class ObstetricHistoryStore {
 
           if (rowYearStr && !isNaN(rowPregNo)) {
             let rowYear: number | null = null;
-            
+
             if (/^\d{4}$/.test(rowYearStr)) {
               rowYear = Number(rowYearStr);
             } else {
@@ -455,7 +455,7 @@ export class ObstetricHistoryStore {
                 isValid = false;
                 break;
               }
-              
+
               if (rowPregNo > currentPregNo && rowYear < currentYear) {
                 const errorMsg = this.t("validation.year_after_subsequent", {
                   ns: obstetricHistoryNamespace,
@@ -477,14 +477,14 @@ export class ObstetricHistoryStore {
     // Validate fetus details if numberOfFetus is specified
     if (this.modalFields.numberOfFetusField) {
       const numberOfFetuses = parseInt(this.modalFields.numberOfFetusField.value || "0");
-      
+
       if (numberOfFetuses > 0) {
         let hasMissingFields = false;
-        
+
         // Validate that we have the correct number of fetus details
         for (let i = 0; i < numberOfFetuses; i++) {
           const fetus = this.fetusDetails[i];
-          
+
           if (!fetus) {
             hasMissingFields = true;
             isValid = false;
@@ -581,17 +581,17 @@ export class ObstetricHistoryStore {
       this.modalEditingIndex = null;
       return;
     }
-    
+
     const row = this.ObstetricHistory[index];
-    
+
     runInAction(() => {
       const pregnancyNo = row.pregnancyNo.value ?? "";
       this.initializeModalFields(pregnancyNo);
-      
+
       if (this.modalFields.pregnancyNo) {
         this.modalFields.pregnancyNo.value = pregnancyNo;
       }
-      
+
       if (this.modalFields.yearField) {
         const yearVal = row.pregnancyYear.value;
         let parsed: Date | null = null;
@@ -605,7 +605,7 @@ export class ObstetricHistoryStore {
         }
         this.modalFields.yearField.value = parsed;
       }
-      
+
       if (this.modalFields.outcomeField) {
         this.modalFields.outcomeField.value = row.pregnancyOutcome.value ?? "";
       }
@@ -615,13 +615,13 @@ export class ObstetricHistoryStore {
       if (this.modalFields.deliveryModeField) {
         this.modalFields.deliveryModeField.value = row.modeOfDelivery.value ?? "";
       }
-      
+
       if (this.modalFields.babyGenderField) {
         const genderValue = row.babyGender.value;
         if (genderValue) {
           const match = Gender.values.find((g: Gender) => {
-            const matches = 
-              g.value === genderValue || 
+            const matches =
+              g.value === genderValue ||
               g.label === genderValue ||
               g.value?.toLowerCase() === genderValue?.toLowerCase() ||
               g.label?.toLowerCase() === genderValue?.toLowerCase();
@@ -632,7 +632,7 @@ export class ObstetricHistoryStore {
           this.modalFields.babyGenderField.value = null;
         }
       }
-      
+
       if (this.modalFields.babyWeightField) {
         this.modalFields.babyWeightField.value = row.babyWeight.value ?? "";
       }
@@ -640,7 +640,7 @@ export class ObstetricHistoryStore {
         const risksVal = row.risks.value ?? "";
         this.modalFields.risksField.value = risksVal;
         this.selectedRisks = risksVal.split(',').map(s => s.trim()).filter(s => s.length > 0);
-        
+
         // If we have original API data, use it to populate risk details with plan of management
         if (row.originalApiData?.risks && Array.isArray(row.originalApiData.risks)) {
           row.originalApiData.risks.forEach((r: any) => {
@@ -648,7 +648,7 @@ export class ObstetricHistoryStore {
             if (riskName) {
               const riskField = this.getRiskField(riskName);
               riskField.marked.set("Yes");
-              
+
               if (r.planOfmanagement) {
                 riskField.management.set(r.planOfmanagement);
               } else if (row.originalApiData?.remarks) {
@@ -670,7 +670,7 @@ export class ObstetricHistoryStore {
           });
         }
       }
-      
+
       if (this.modalFields.remarksField) {
         this.modalFields.remarksField.value = row.remarks.value ?? "";
       }
@@ -694,9 +694,9 @@ export class ObstetricHistoryStore {
         const deliveryModes = (row.modeOfDelivery.value || "").split(",").map(s => s.trim()).filter(s => s);
         const weights = (row.babyWeight.value || "").split(",").map(s => s.trim()).filter(s => s);
         const genderStrs = (row.babyGender.value || "").split(",").map(s => s.trim()).filter(s => s);
-        
+
         fetusCount = Math.max(outcomes.length, deliveryModes.length, weights.length, genderStrs.length);
-        
+
         // Build fetus details from parsed data
         for (let i = 0; i < fetusCount; i++) {
           fetusDetailsFromApi.push({
@@ -707,7 +707,7 @@ export class ObstetricHistoryStore {
           });
         }
       }
-      
+
       // Set the number of fetus field - this will trigger updateFetusDetails via reaction
       if (this.modalFields.numberOfFetusField && fetusCount > 0) {
         this.modalFields.numberOfFetusField.value = String(fetusCount);
@@ -719,7 +719,7 @@ export class ObstetricHistoryStore {
           this.fetusDetails.forEach((f, i) => {
             if (i < fetusDetailsFromApi.length) {
               const fetusData = fetusDetailsFromApi[i];
-              
+
               // Handle Outcome (Case Insensitive Match)
               const outcomeVal = fetusData.outCome || "";
               if (outcomeVal) {
@@ -743,13 +743,13 @@ export class ObstetricHistoryStore {
               }
 
               f.weight.value = String(fetusData.weight || "");
-              
+
               // Handle gender
               const gVal = fetusData.gender;
               if (gVal) {
-                const match = Gender.values.find((g: Gender) => 
-                  g.value === gVal || 
-                  g.label === gVal || 
+                const match = Gender.values.find((g: Gender) =>
+                  g.value === gVal ||
+                  g.label === gVal ||
                   g.value?.toLowerCase() === gVal?.toLowerCase() ||
                   g.label?.toLowerCase() === gVal?.toLowerCase()
                 );
@@ -779,7 +779,7 @@ export class ObstetricHistoryStore {
     this.modalFields.riskInputField = null;
     this.modalFields.remarksField = null;
     this.modalFields.planofmangementField = null;
-    
+
     this.fetusDetails = [];
     if (this.fetusCountDisposer) {
       this.fetusCountDisposer();
@@ -789,7 +789,7 @@ export class ObstetricHistoryStore {
     this.modalFields.riskInputField = null;
     this.modalFields.remarksField = null;
     this.modalFields.planofmangementField = null;
-    
+
     this.selectedRisks = [];
     this.riskFields.clear();
     this.modalEditingIndex = null;
@@ -820,12 +820,12 @@ export class ObstetricHistoryStore {
       const structuredRisks = this.selectedRisks
         .filter(risk => this.riskFields.get(risk)?.marked.value === "Yes")
         .map(risk => {
-           const field = this.riskFields.get(risk)!;
-           return {
-             complication: risk,
-             isRisk: true,
-             planOfmanagement: field.management.value || ""
-           };
+          const field = this.riskFields.get(risk)!;
+          return {
+            complication: risk,
+            isRisk: true,
+            planOfmanagement: field.management.value || ""
+          };
         });
 
       const historyPayload = {
@@ -843,11 +843,22 @@ export class ObstetricHistoryStore {
 
       logger.info("Sending payload:", historyPayload);
 
+      // Construct local API data representation for immediate re-editing
+      const updatedApiData = {
+        ...historyPayload,
+        fetusDetails: this.fetusDetails.map(f => ({
+          outCome: f.outcome.value,
+          deliveryMode: f.deliveryMode.value,
+          gender: f.gender.value?.value || f.gender.value,
+          weight: f.weight.value
+        }))
+      };
+
       if (this.modalEditingIndex !== null) {
         logger.info("===  Updating obstetric history record ===");
-        
+
         const pregnancyNo = Number(this.modalFields.pregnancyNo?.value);
-        
+
         if (!pregnancyNo) {
           throw new Error("Pregnancy number is required for update");
         }
@@ -864,17 +875,20 @@ export class ObstetricHistoryStore {
           runInAction(() => {
             const idx = this.modalEditingIndex!;
             const row = this.ObstetricHistory[idx];
-            
+
             row.pregnancyNo.value = this.modalFields.pregnancyNo?.value ?? row.pregnancyNo.value;
             row.pregnancyYear.value = this.formatPregnancyYearForDisplay(this.modalFields.yearField?.value ?? null);
             row.pregnancyOutcome.value = historyPayload.pregnancyOutcome;
             row.gestationalAge.value = this.modalFields.gestationalAgeField?.value ?? "";
-            row.modeOfDelivery.value = this.modalFields.deliveryModeField?.value ?? "";
+            row.modeOfDelivery.value = historyPayload.modeOfDelivery;
             row.babyGender.value = historyPayload.babyGender;
             row.babyWeight.value = historyPayload.babyWeight;
             row.risks.value = this.modalFields.risksField?.value ?? "";
             row.conceptionMethod.value = this.modalFields.conceptionMethodField?.value ?? "";
             row.remarks.value = this.modalFields.remarksField?.value ?? "";
+
+            // Update originalApiData so re-opening edit modal works
+            row.originalApiData = updatedApiData;
 
             this.modalSaveState = DataState.data(undefined);
             this.captureInitialValues();
@@ -898,16 +912,17 @@ export class ObstetricHistoryStore {
 
           runInAction(() => {
             this.ObstetricHistory.push({
-              pregnancyNo: this.form.field<string>("pregnancyNo", this.modalFields.pregnancyNo?.value ?? ""),
-              pregnancyYear: this.form.field<string>("pregnancyYear", this.formatPregnancyYearForDisplay(this.modalFields.yearField?.value ?? null)),
-              pregnancyOutcome: this.form.field<string>("pregnancyOutcome", historyPayload.pregnancyOutcome),
-              gestationalAge: this.form.field<string>("gestationalAge", this.modalFields.gestationalAgeField?.value ?? ""),
-              modeOfDelivery: this.form.field<string>("modeOfDelivery", this.modalFields.deliveryModeField?.value ?? ""),
-              babyGender: this.form.field<string>("babyGender", historyPayload.babyGender),
-              babyWeight: this.form.field<string>("babyWeight", historyPayload.babyWeight),
-              risks: this.form.field<string>("risks", this.modalFields.risksField?.value ?? ""),
-              conceptionMethod: this.form.field<string>("conceptionMethod", this.modalFields.conceptionMethodField?.value ?? ""),
-              remarks: this.form.field<string>("remarks", this.modalFields.remarksField?.value ?? ""),
+              pregnancyNo: new FieldState(this.modalFields.pregnancyNo?.value ?? ""),
+              pregnancyYear: new FieldState(this.formatPregnancyYearForDisplay(this.modalFields.yearField?.value ?? null)),
+              pregnancyOutcome: new FieldState(historyPayload.pregnancyOutcome),
+              gestationalAge: new FieldState(this.modalFields.gestationalAgeField?.value ?? ""),
+              modeOfDelivery: new FieldState(historyPayload.modeOfDelivery),
+              babyGender: new FieldState(historyPayload.babyGender),
+              babyWeight: new FieldState(historyPayload.babyWeight),
+              risks: new FieldState(this.modalFields.risksField?.value ?? ""),
+              conceptionMethod: new FieldState(this.modalFields.conceptionMethodField?.value ?? ""),
+              remarks: new FieldState(this.modalFields.remarksField?.value ?? ""),
+              originalApiData: updatedApiData,
             });
 
             this.modalSaveState = DataState.data(undefined);
@@ -972,11 +987,11 @@ export class ObstetricHistoryStore {
     this.totalEctopic.value = summary.ectopic != null ? String(summary.ectopic) : "";
 
     this.hasSummaryData = !!(
-      summary.gravida || summary.para || summary.totalTermBirths || 
-      summary.totalPretermBirths || summary.totalAbortions || 
+      summary.gravida || summary.para || summary.totalTermBirths ||
+      summary.totalPretermBirths || summary.totalAbortions ||
       summary.totalLivingChildren || summary.totalMiscarriages || summary.ectopic
     );
-    
+
     // Set initial edit state based on whether summary has data
     this.isEditingSummary = !this.hasSummaryData;
   }
@@ -1020,10 +1035,10 @@ export class ObstetricHistoryStore {
               // Handle risks - could be array or string
               let risksStr = "";
               let riskDetailsForRemarks: string[] = [];
-              
+
               if (Array.isArray(item.risks)) {
                 risksStr = item.risks.map((r: any) => r.complication || r).join(", ");
-                
+
                 // Extract plan of management from risks array
                 item.risks.forEach((r: any) => {
                   if (r.planOfmanagement && r.planOfmanagement.trim()) {
@@ -1065,16 +1080,16 @@ export class ObstetricHistoryStore {
               }
 
               return {
-                pregnancyNo: this.form.field<string>("pregnancyNo", item.pregnancyNo != null ? String(item.pregnancyNo) : ""),
-                pregnancyYear: this.form.field<string>("pregnancyYear", item.pregnancyYear ?? ""),
-                pregnancyOutcome: this.form.field<string>("pregnancyOutcome", outcomeStr),
-                gestationalAge: this.form.field<string>("gestationalAge", item.gestationalAge ?? ""),
-                modeOfDelivery: this.form.field<string>("modeOfDelivery", deliveryModeStr),
-                babyGender: this.form.field<string>("babyGender", genderStr),
-                babyWeight: this.form.field<string>("babyWeight", weightStr),
-                risks: this.form.field<string>("risks", risksStr),
-                conceptionMethod: this.form.field<string>("conceptionMethod", item.conceptionMode || item.conceptionMethod || ""),
-                remarks: this.form.field<string>("remarks", cleanRemarks),
+                pregnancyNo: new FieldState(item.pregnancyNo != null ? String(item.pregnancyNo) : ""),
+                pregnancyYear: new FieldState(item.pregnancyYear ?? ""),
+                pregnancyOutcome: new FieldState(outcomeStr),
+                gestationalAge: new FieldState(item.gestationalAge ?? ""),
+                modeOfDelivery: new FieldState(deliveryModeStr),
+                babyGender: new FieldState(genderStr),
+                babyWeight: new FieldState(weightStr),
+                risks: new FieldState(risksStr),
+                conceptionMethod: new FieldState(item.conceptionMode || item.conceptionMethod || ""),
+                remarks: new FieldState(cleanRemarks),
                 originalApiData: item, // Store original API data for editing
               };
             });
@@ -1137,7 +1152,7 @@ export class ObstetricHistoryStore {
       };
 
       let summaryResult;
-      
+
       // If no summary data exists, create new summary, otherwise update
       if (!this.hasSummaryData) {
         logger.info(" Creating new obstetric summary");
@@ -1207,16 +1222,16 @@ export class ObstetricHistoryStore {
 
       if (this.initialExistingValues) {
         this.ObstetricHistory = this.initialExistingValues.map((item: any) => ({
-          pregnancyNo: this.form.field<string>("pregnancyNo", item.pregnancyNo ?? ""),
-          pregnancyYear: this.form.field<string>("pregnancyYear", item.pregnancyYear ?? ""),
-          pregnancyOutcome: this.form.field<string>("pregnancyOutcome", item.pregnancyOutcome ?? ""),
-          gestationalAge: this.form.field<string>("gestationalAge", item.gestationalAge ?? ""),
-          modeOfDelivery: this.form.field<string>("modeOfDelivery", item.modeOfDelivery ?? ""),
-          babyGender: this.form.field<string>("babyGender", item.babyGender ?? ""),
-          babyWeight: this.form.field<string>("babyWeight", item.babyWeight ?? ""),
-          risks: this.form.field<string>("risks", item.risks ?? ""),
-          conceptionMethod: this.form.field<string>("conceptionMethod", item.conceptionMethod ?? ""),
-          remarks: this.form.field<string>("remarks", item.remarks ?? ""),
+          pregnancyNo: new FieldState(item.pregnancyNo ?? ""),
+          pregnancyYear: new FieldState(item.pregnancyYear ?? ""),
+          pregnancyOutcome: new FieldState(item.pregnancyOutcome ?? ""),
+          gestationalAge: new FieldState(item.gestationalAge ?? ""),
+          modeOfDelivery: new FieldState(item.modeOfDelivery ?? ""),
+          babyGender: new FieldState(item.babyGender ?? ""),
+          babyWeight: new FieldState(item.babyWeight ?? ""),
+          risks: new FieldState(item.risks ?? ""),
+          conceptionMethod: new FieldState(item.conceptionMethod ?? ""),
+          remarks: new FieldState(item.remarks ?? ""),
           originalApiData: item.originalApiData, // Preserve original API data
         }));
       } else {

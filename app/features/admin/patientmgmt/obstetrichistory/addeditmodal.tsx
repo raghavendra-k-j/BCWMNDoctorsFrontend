@@ -509,7 +509,7 @@ export function AddObstetricHistoryDrawer({
                   <div className="w-full">
                     <Accordion type="single" collapsible defaultValue="complications" className="w-full">
                       <AccordionItem value="complications" className="border-0 rounded-none overflow-hidden shadow-sm">
-                        <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#BA4232] hover:bg-[#9a3729] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#BA4232]">
+                        <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#3248ba] hover:bg-[#2B3FA6] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#BA4232]">
                           <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
                             <div className=" flex items-center justify-center">
                               <AlertTriangle className="w-4 h-4 " />
@@ -577,7 +577,7 @@ export function AddObstetricHistoryDrawer({
                                     />
                                   </div>
                                   <Button
-                                    variant="destructive"
+                                    variant="default"
                                     className="shrink-0"
                                     onClick={() => {
                                       const val = store.modalFields.riskInputField?.value;
