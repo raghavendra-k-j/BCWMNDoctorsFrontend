@@ -549,9 +549,10 @@ export class PatientFormStore {
         this.emergencyContactRelationship.set(patientDetails.emergencyContactRelationship);
         this.emergencyContactPhone.set(patientDetails.emergencyContactPhone || "");
 
-        // this.maritalStatus.set(patientDetails.maritalStatus || null);
+        // Marital Status, Account Created By, and Salutation
+        this.maritalStatus.set(patientDetails.maritalStatus || null);
         // this.accountCreatedBy.set(patientDetails.accountCreatedBy || null);
-        // this.salutation.set(patientDetails.salutation || null);
+        this.salutation.set(patientDetails.salutation || null);
 
         this.form.captureInitialState();
     }
