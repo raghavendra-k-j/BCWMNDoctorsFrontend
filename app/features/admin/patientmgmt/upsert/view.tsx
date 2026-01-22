@@ -39,7 +39,7 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
         }
     }, []);
 
-
+    const facilityid=facilityConfig.facilityId
     return (
         <Observer>
             {() => {

@@ -13,6 +13,7 @@ import { patientManagementNamespace } from '@/i18n/namespaces';
 import { makeAutoObservable, reaction, runInAction } from "mobx";
 import type { TimeValue } from "@/core/utils/date-input-format";
 import { formatInputTimeString } from "@/core/utils/date-input-format";
+import { facilityConfig } from "@/core/config/facility-config";
 
 //region Types
 export type PatientFormStoreProps = {
@@ -432,6 +433,7 @@ export class PatientFormStore {
             isActive: this.parentStore.patientDetails?.isActive ?? true,
             inactivatedAt: this.parentStore.patientDetails?.inactivatedAt,
             inactivatedReason: toOptionalString(this.parentStore.patientDetails?.inactivatedReason || ""),
+            facilityId: facilityConfig.facilityId,
         };
         return PatientUpsertReqSchema.parse(rawData);
     }
