@@ -36,7 +36,7 @@ export class CurrentPregnancyStore {
     modeOfConception!: FieldState<string | null>;
 
     // Data
-    patientId: number | null = null;
+    patientId: string | null = null;
     patientPregId: number = 0;
     pregnancyData: PregnancyDetailsDto | null = null;
     
@@ -214,7 +214,7 @@ export class CurrentPregnancyStore {
         return new Date(dateStr);
     }
 
-    async loadPregnancyData(patientId: number) {
+    async loadPregnancyData(patientId: string) {
         this.patientId = patientId;
         logger.info(" Loading pregnancy for patient:", patientId);
 
