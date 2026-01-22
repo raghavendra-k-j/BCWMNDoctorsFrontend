@@ -1,5 +1,5 @@
 import { AppError } from "@/core/error/app-error";
-import { formatDateRange, formatTimeRange } from "@/core/utils/date-fmt";
+import { formatDate, formatDateRange, formatTimeRange } from "@/core/utils/date-fmt";
 import type { DoctorUnavailabilityNew } from "@/domain/availability/models/doctor-unavailability-new";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import { CreateButton } from "@/features/shared/components/button/create-button";
@@ -90,11 +90,11 @@ function PageInner() {
 }
 
 function DateCell({ item }: { item: DoctorUnavailabilityNew }) {
-    const primaryText = formatDateRange(item.startDate, item.endDate);
+    const isSameDay = isSameLocalDay(item.startDate, item.endDate);
+    const primaryText = isSameDay ? formatDate(item.startDate) : `${formatDate(item.startDate)} - ${formatDate(item.endDate)}`;
 
     let secondaryText = null;
     if (item.isFullDate) {
-        const isSameDay = isSameLocalDay(item.startDate, item.endDate);
         secondaryText = isSameDay ? "Full day" : "All days";
     } else if (item.startTime && item.endTime) {
         secondaryText = formatTimeRange(item.startTime, item.endTime);
@@ -140,7 +140,7 @@ function DoctorUnavailabilityTable() {
                         {
                             label: "Edit",
                             icon: Edit,
-                            onClick: () => store.onClickEdit(item.doctorId)
+                            onClick: () => store.onClickEdit(item.batchId)
                         },
                         {
                             label: "Delete",
