@@ -45,12 +45,12 @@ export default function DoctorAncListPage() {
 
 function PageInner() {
   const store = useVisitListStore();
-
+  const { patientId } = useParams();
 
   useEffect(() => {
     console.log("Gynac PageInner mounted");
-    store.loadAppointments();
-  }, [store]);
+    store.loadAppointments(patientId);
+  }, [store, patientId]);
 
   console.log("Gynac PageInner render", {
     showAncAdd: store.showAncAdd,

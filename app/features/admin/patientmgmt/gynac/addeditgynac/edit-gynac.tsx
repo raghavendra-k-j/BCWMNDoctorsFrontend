@@ -60,17 +60,9 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
     // Priority: 1. editData prop, 2. visitId from URL, 3. Reset (Add Mode)
     if (editData) {
       store.loadEditData(editData)
-    } else if (visitId) {
-      // ✅ Fallback: Parse ID from URL and fetch from Storage
-      const id = parseInt(visitId, 10)
-      const visit = VisitStorage.getById(id)
-      if (visit) {
-        store.loadEditData(visit)
-      } else {
-        // Handle case where ID not found (optional: redirect or show error)
-        console.warn(`Visit ID ${id} not found`)
-        store.resetForm()
-      }
+    } else if (visitId && patientId) {
+      // Fetch from API
+      store.loadVisitData(patientId, visitId);
     } else {
       store.resetForm()
     }

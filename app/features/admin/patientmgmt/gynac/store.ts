@@ -12,6 +12,9 @@ type VisitListStoreProps = {
   navigate: NavigateFunction;
 };
 
+import { GynacService } from "./api/services";
+import type { VisitHistoryFilterReq } from "./api/model-schema";
+
 import type { VisitItem } from "./dummy-data";
 import { VisitStorage } from "./visit-storage";
 
@@ -37,9 +40,11 @@ export class VisitListStore {
   filterDateTo: string = "";
   filterSeenBy: string = "";
   isWomanActive: boolean = true;
+  totalElements: number = 0;
 
   showPrintView: boolean = false;
   printData: VisitItem[] = [];
+  currentPatientId: string = "";
 
   private debouncedLoadAppointments: () => void;
 
@@ -56,6 +61,7 @@ export class VisitListStore {
       filterDateFrom: observable,
       filterDateTo: observable,
       filterSeenBy: observable,
+      totalElements: observable,
       selectedItems: observable,
       isWomanActive: observable,
       showPrintView: observable,
@@ -79,9 +85,9 @@ export class VisitListStore {
     });
 
     this.debouncedLoadAppointments = debounce({
-      callback: () => this.loadAppointments()
+      callback: () => this.loadAppointments(this.currentPatientId)
     });
-    this.loadAppointments();
+    // Removed automatic load on constructor without patientId
   }
 
   get appointments(): VisitItem[] {
@@ -89,62 +95,17 @@ export class VisitListStore {
   }
 
   get filteredAppointments(): VisitItem[] {
-    if (!this.appointmentsState.isLoaded) return [];
-
-    const term = this.searchQuery.toLowerCase();
-    return this.appointments.filter((item) => {
-      const searchTerm = term?.trim().replace(/\s+/g, "").toLowerCase() ?? "";
-
-      const d = new Date(item.visit_date);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-
-      const date1 = `${y}-${m}-${day}`.replace(/\s+/g, "").toLowerCase();
-      const date2 = `${day}/${m}/${y}`.replace(/\s+/g, "").toLowerCase();
-      const date3 = `${day}-${m}-${y}`.replace(/\s+/g, "").toLowerCase();
-
-      const seenBy = item.seen_by?.replace(/\s+/g, "").toLowerCase() ?? "";
-
-      const matchesSearch =
-        !searchTerm ||
-        date1.includes(searchTerm) ||
-        date2.includes(searchTerm) ||
-        date3.includes(searchTerm) ||
-        seenBy.includes(searchTerm);
-
-      const matchesVisitType =
-        !this.filterVisitType ||
-        item.visit_type.toLowerCase().replace(/\s+/g, "_") ===
-          this.filterVisitType.toLowerCase();
-
-      const matchesDateRange =
-        (!this.filterDateFrom ||
-          new Date(item.visit_date) >= new Date(this.filterDateFrom)) &&
-        (!this.filterDateTo ||
-          new Date(item.visit_date) <= new Date(this.filterDateTo));
-
-      const matchesSeenBy =
-        !this.filterSeenBy ||
-        item.seen_by
-          .toLowerCase()
-          .replace(/\./g, "")
-          .replace(/\s+/g, "_") === this.filterSeenBy.toLowerCase();
-
-      return (
-        matchesSearch && matchesVisitType && matchesDateRange && matchesSeenBy
-      );
-    });
+    // API handles filtering
+    return this.appointments;
   }
 
   get paginatedAppointments(): VisitItem[] {
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    const endIndex = startIndex + this.pageSize;
-    return this.filteredAppointments.slice(startIndex, endIndex);
+    // API handles pagination, so we return the whole current list
+    return this.appointments;
   }
 
   get totalItems(): number {
-    return this.filteredAppointments.length;
+    return this.totalElements;
   }
 
   get selectedItemsArray(): VisitItem[] {
@@ -154,6 +115,7 @@ export class VisitListStore {
   changeSearchQuery(query: string) {
     this.searchQuery = query;
     this.currentPage = 1;
+    this.debouncedLoadAppointments();
   }
 
   changePageSize(pageSize: number) {
@@ -303,23 +265,62 @@ export class VisitListStore {
     }, 500);
   }
 
-  //  Load from storage instead of hardcoded data
-  async loadAppointments() {
+  //  Load from API
+  async loadAppointments(patientId?: string) {
+    if (patientId) {
+        this.currentPatientId = patientId;
+    }
+    
+    if (!this.currentPatientId) {
+        console.warn("loadAppointments called without patientId");
+        return;
+    }
+
     try {
       runInAction(() => {
         this.appointmentsState = DataState.loading();
       });
 
-      // Simulate API delay
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      const filters: VisitHistoryFilterReq = {
+        page: this.currentPage - 1,
+        size: this.pageSize,
+        sortBy: "visitId",
+        sortDirection: "DESC",
+        searchName: this.searchQuery || undefined,
+        consultationMode: this.filterVisitType || undefined,
+        fromDate: this.filterDateFrom || undefined,
+        toDate: this.filterDateTo || undefined,
+        // seenBy filter not supported by API yet
+      };
 
-      const data = VisitStorage.getAll();
-      console.log(' loadAppointments() loaded:', data.length, 'gynac visits');
+      const result = await GynacService.getVisitHistory(this.currentPatientId, filters);
+
+      if (result.isError()) {
+        throw result.getError();
+      }
+
+      const response = result.getData();
+      
+      this.totalElements = response.totalElements;
+
+      const data: VisitItem[] = response.content.map(apiItem => ({
+        id: apiItem.visitId,
+        visit_type: apiItem.visitCategory || "Gynae Checkup",
+        visit_date: apiItem.visitDate,
+        weight: apiItem.weight || 0,
+        bp: (apiItem.bpSystolic && apiItem.bpDiastolic) ? `${apiItem.bpSystolic}/${apiItem.bpDiastolic}` : "N/A",
+        seen_by: apiItem.seenBy || "Unknown",
+        complaints: apiItem.presentComplaints || apiItem.complaints || "No complaints",
+        follow_up_date: apiItem.followUpDate || undefined,
+        visit_time: "00:00",
+        risks: "None",
+      } as VisitItem));
 
       runInAction(() => {
         this.appointmentsState = DataState.data(data);
       });
     } catch (error) {
+      console.error(error);
       const appError = AppError.fromAny(error);
       runInAction(() => {
         this.appointmentsState = DataState.error(appError);

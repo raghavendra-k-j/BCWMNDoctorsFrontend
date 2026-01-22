@@ -7,5 +7,5 @@ export const createPregnancyEndpoint = () =>
     `/dev/api/patients/currentpregnancy`;
 
 // POST - Update existing pregnancy
-export const updatePregnancyEndpoint = (patientId: number, patientPregId: number) => 
+export const updatePregnancyEndpoint = (patientId: string, patientPregId: number) => 
     `/dev/api/patients/currentpregnancy/${patientId}/${patientPregId}/update`;

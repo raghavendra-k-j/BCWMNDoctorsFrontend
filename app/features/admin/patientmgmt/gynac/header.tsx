@@ -39,6 +39,7 @@ import { usegyaneStore } from "./addeditgynac/context";
 import { Clock, Hash } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
 import { PatientVisitContext, PatientVisitType } from "../patient-visit-context";
+import dayjs from "dayjs";
 
 // ================= REUSABLE COMPONENTS =================
 
@@ -46,12 +47,14 @@ function VisitDetailsDisplay() {
   const store = usegyaneStore();
   return (
     <div className="hidden sm:flex items-center gap-3 text-sm text-gray-600 font-medium">
-      {store.visitNumber.value && (
-        <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-md">
-          <Hash className="w-3.5 h-3.5 text-slate-500" />
-          <span>{store.visitNumber.value}</span>
-        </div>
-      )}
+      <Observer>
+        {() => store.visitNumber.value ? (
+          <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-md">
+            <Hash className="w-3.5 h-3.5 text-slate-500" />
+            <span>{store.visitNumber.value}</span>
+          </div>
+        ) : null}
+      </Observer>
 
       {store.visitDate.value && (
         <div className="flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-md text-blue-700 border border-blue-100">
@@ -60,10 +63,16 @@ function VisitDetailsDisplay() {
         </div>
       )}
 
+
+
+
+
+
       {store.visitTime.value && (
         <div className="flex items-center gap-1 bg-orange-50 px-2 py-1 rounded-md text-orange-700 border border-orange-100">
           <Clock className="w-3.5 h-3.5" />
-          <span>{store.visitTime.value}</span>
+          {/* <span>{store.visitTime.value}</span> */}
+          <span>{dayjs(store.visitTime.value, 'HH:mm').format('h:mm A')}</span>
         </div>
       )}
     </div>

@@ -8,7 +8,7 @@ export const ExaminationReqSchema = z.object({
     visitExaminationId: z.number().optional(),
     visitId: z.number().optional(),
     visitType: z.string().nullish(),
-    patientId: z.number().optional(),
+    patientId: z.string().optional(),
     height: z.number().nullish(),
     weight: z.number().nullish(),
     bmi: z.number().nullish(),
@@ -35,7 +35,7 @@ export const VisitHeaderReqSchema = z.object({
     visitHeaderId: z.number().optional(),
     facilityId: z.number().optional(),
     branchId: z.number().optional(),
-    patientId: z.number().optional(),
+    patientId: z.string().optional(),
     appointmentId: z.number().optional(),
     consultationMode: z.string().nullish(),
     seenBy: z.number().nullish(), // Changed to number to match ID expectation, or keep string if name
@@ -52,7 +52,7 @@ export type VisitHeaderReq = z.infer<typeof VisitHeaderReqSchema>;
 // Gynaecology Request Schema
 export const GynaecologyReqSchema = z.object({
     gyneVisitId: z.number().optional(),
-    patientId: z.number().optional(),
+    patientId: z.string().optional(),
     visitId: z.number().optional(),
     presentComplaints: z.string().nullish(),
     menstrualStatus: z.string().nullish(),
@@ -85,7 +85,7 @@ export type GynaecologyReq = z.infer<typeof GynaecologyReqSchema>;
 // Prescription Schema
 export const PrescriptionReqSchema = z.object({
     id: z.number().optional(),
-    patientId: z.number().optional(),
+    patientId: z.string().optional(),
     doctorId: z.number().optional(),
     visitId: z.number().optional(),
     visitType: z.string().nullish(),
@@ -104,7 +104,7 @@ export type PrescriptionReq = z.infer<typeof PrescriptionReqSchema>;
 // Investigation Schema
 export const InvestigationReqSchema = z.object({
     id: z.number().optional(),
-    patientId: z.number().optional(),
+    patientId: z.string().optional(),
     doctorId: z.number().optional(),
     noteId: z.number().optional(),
     prescribedAt: z.string().nullish(),
@@ -120,7 +120,7 @@ export type InvestigationReq = z.infer<typeof InvestigationReqSchema>;
 // Diagnosis Request Schema
 export const DiagnosisReqSchema = z.object({
     visitDiagnosisId: z.number().optional().default(0),
-    patientId: z.number().optional(),
+    patientId: z.string().optional(),
     visitId: z.number().optional(),
     visitType: z.string().nullish(),
     icdCode: z.string().nullish(),
@@ -136,7 +136,7 @@ export type DiagnosisReq = z.infer<typeof DiagnosisReqSchema>;
 // Diagnosis Follow Up Request Schema
 export const DiagnosisFollowUpReqSchema = z.object({
     diagnosisFollowupId: z.number().optional().default(0),
-    patientId: z.number().optional(),
+    patientId: z.string().optional(),
     visitDiagnosisId: z.number().optional(), // This might need mapping from existing diagnosis ID
     visitId: z.number().optional(),
     visitType: z.string().nullish(),
@@ -152,7 +152,7 @@ export const MedicalHistoryDataSchema = z.object({
     medicalHistoryDataId: z.number().optional().default(0),
     facilityId: z.number().optional().default(0),
     branchId: z.number().optional().default(0),
-    patientId: z.number().optional(),
+    patientId: z.string().optional(),
     visitId: z.number().optional(),
     visitType: z.string().nullish(),
     pregnancyNo: z.number().optional().default(0),
@@ -186,6 +186,9 @@ export const VisitHistoryFilterReqSchema = z.object({
     visitCategory: z.string().nullish(),
     consultationMode: z.string().nullish(),
     sortBy: z.string().nullish(),
+    sortDirection: z.string().nullish(),
+    fromDate: z.string().nullish(),
+    toDate: z.string().nullish(),
     menstrualStatus: z.string().nullish()
 });
 export type VisitHistoryFilterReq = z.infer<typeof VisitHistoryFilterReqSchema>;
@@ -216,3 +219,117 @@ export const PaginatedVisitHistoryResponseSchema = z.object({
     last: z.boolean()
 });
 export type PaginatedVisitHistoryResponse = z.infer<typeof PaginatedVisitHistoryResponseSchema>;
+export const VisitDetailsResponseSchema = z.object({
+    visitHeaderEntity: z.object({
+        visitHeaderId: z.number(),
+        facilityId: z.number().nullish(),
+        branchId: z.number().nullish(),
+        patientId: z.string().nullish(),
+        consultationMode: z.string().nullish(),
+        seenBy: z.number().nullish(), // API sends number (ID)
+        visitId: z.number(),
+        appointmentId: z.number().nullish(),
+        visitType: z.string().nullish(),
+        visitCategory: z.string().nullish(),
+        visitDate: z.string().nullish(),
+        visitTime: z.string().nullish(),
+        followUpDate: z.string().nullish(),
+        advice: z.string().nullish(),
+        doctorName: z.string().nullish()
+    }).nullish(),
+
+    diagnosisEntityList: z.array(z.object({
+        visitDiagnosisId: z.number(),
+        patientId: z.string().nullish(),
+        visitId: z.number(),
+        icdCode: z.string().nullish(),
+        diagnosisInitialStatus: z.string().nullish(), // CLINICAL/CONFIRMED
+        diagnosisTreatment: z.string().nullish(),
+        diagnosisFinalStatus: z.string().nullish(),
+        diagnosisFinalVisitId: z.number().nullish(),
+        diagnosisResolvedDate: z.string().nullish(),
+        notes: z.string().nullish()
+    })).nullish(),
+
+    diagnosisFollowupEntityList: z.array(z.object({
+        diagnosisFollowupId: z.number(),
+        patientId: z.string().nullish(),
+        visitDiagnosisId: z.number(),
+        visitId: z.number(),
+        initialOrigin: z.boolean().nullish(),
+        diagnosisStatus: z.string().nullish(),
+        treatment: z.string().nullish(),
+        notes: z.string().nullish()
+    })).nullish(),
+
+    examinationEntity: z.object({
+        visitExaminationId: z.number(),
+        visitId: z.number(),
+        examHeight: z.number().nullish(),
+        examWeight: z.number().nullish(),
+        examBmi: z.number().nullish(),
+        examPulse: z.number().nullish(),
+        examBpSystolic: z.number().nullish(),
+        examBpDiastolic: z.number().nullish(),
+        pallor: z.string().nullish(),
+        thyroid: z.string().nullish(),
+        cvs: z.string().nullish(),
+        breats: z.string().nullish(),
+        respiratorySystem: z.string().nullish(),
+        perAbdomen: z.string().nullish(),
+        vaginaVulva: z.string().nullish(),
+        cervix: z.string().nullish(),
+        uterus: z.string().nullish(),
+        adnexa: z.string().nullish()
+    }).nullish(),
+
+    gynaecologyEntity: z.object({
+        gyneVisitId: z.number(),
+        visitId: z.number(),
+        presentComplaints: z.string().nullish(),
+        menstrualStatus: z.string().nullish(),
+        cervicalScreeningDone: z.string().nullish(),
+        cervicalScreeningType: z.string().nullish(),
+        cervicalScreeningDate: z.string().nullish(),
+        cervicalScreeningResult: z.string().nullish(),
+        lmp: z.string().nullish(),
+        para: z.number().nullish(), // API number
+        contraception: z.string().nullish(),
+        menstrualPattern: z.string().nullish(),
+        menarche: z.number().nullish(),
+        flow: z.string().nullish(),
+        cycleLength: z.number().nullish(),
+        bleedingDuration: z.number().nullish(),
+        painWithPeriods: z.string().nullish(),
+        painDuration: z.number().nullish(),
+        interMenstrualSpotting: z.boolean().nullish(),
+        postcoitalBleeding: z.boolean().nullish(),
+        micturition: z.string().nullish(),
+        bowels: z.string().nullish(),
+        weightChanges: z.string().nullish(),
+        micturitionComments: z.string().nullish(),
+        bowelsComments: z.string().nullish(),
+        weightChangeComments: z.string().nullish()
+    }).nullish(),
+
+    prescriptionDetailsEntities: z.array(z.object({
+        presscriptionId: z.number(),
+        patientId: z.string().nullish(),
+        medName: z.string().nullish(),
+        dose: z.string().nullish(),
+        frequency: z.string().nullish(),
+        duration: z.string().nullish(),
+        instructions: z.string().nullish(),
+        medIntakeTiming: z.string().nullish()
+    })).nullish(),
+
+    investigationHistoryEntity: z.array(z.object({
+        investigationId: z.number(),
+        test: z.string().nullish(),
+        scans: z.string().nullish()
+    })).nullish()
+
+    // MedicalHistoryDataList omitted for brevity as UI might not fully use it yet or handled separately
+}).passthrough();
+
+export type VisitDetailsResponse = z.infer<typeof VisitDetailsResponseSchema>;
