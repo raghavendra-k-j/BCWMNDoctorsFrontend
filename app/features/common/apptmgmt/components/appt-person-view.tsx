@@ -1,0 +1,110 @@
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
+import { apptBaseNamespace } from "@/i18n/namespaces";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { Avatar } from "@/ui/components/avatar/avatar";
+import { cn } from "@/ui/utils/cn";
+import { useTranslation } from "react-i18next";
+
+interface ApptPersonViewProps {
+    id: string;
+    name: string;
+    imageUrl?: string | null;
+    typeLabel: string;
+    subContent?: React.ReactNode;
+    className?: string;
+}
+
+/**
+ * Base Person View Component.
+ * Displays Avatar, Label | ID, Name, and optional SubContent.
+ * Code Review: COMPLETED
+ */
+export function ApptPersonView({
+    id,
+    name,
+    imageUrl,
+    typeLabel,
+    subContent,
+    className
+}: ApptPersonViewProps) {
+    return (
+        <div className={cn("flex items-start gap-4 px-4 py-3", className)}>
+            <Avatar
+                id={id}
+                name={name}
+                imageUrl={serverFileUrlSafe(imageUrl)}
+                sizeClass="size-16"
+                textSizeClass="text-3xl"
+                className="rounded-lg shrink-0"
+            />
+            <div className="flex-1 min-w-0">
+                <div className="text-xs text-secondary uppercase tracking-wide mb-0.5 flex items-center gap-1">
+                    <span>{typeLabel}</span>
+                    <span className="opacity-50">|</span>
+                    <span>{formatHashedId(id)}</span>
+                </div>
+                <div className="font-medium text-base-m truncate" title={name}>
+                    {name}
+                </div>
+                {subContent && (
+                    <div>
+                        {subContent}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+
+interface ApptPatientViewProps {
+    patientId: string;
+    name: string;
+    profilePictureUrl?: string | null;
+    className?: string;
+}
+
+/**
+ * Displays patient information: Avatar, Patient Label, ID, and Name.
+ * Code Review: COMPLETED
+ */
+export function ApptPatientView({ patientId, name, profilePictureUrl, className }: ApptPatientViewProps) {
+    const { t } = useTranslation(apptBaseNamespace);
+    return (
+        <ApptPersonView
+            id={patientId}
+            name={name}
+            imageUrl={profilePictureUrl}
+            typeLabel={t("labels.patient", {ns: apptBaseNamespace})}
+            className={className}
+        />
+    );
+}
+
+
+interface ApptDoctorViewProps {
+    doctorId: string;
+    fullName: string;
+    speciality?: string | null;
+    profilePictureUrl?: string | null;
+    className?: string;
+}
+
+/**
+ * Displays doctor information: Avatar, Doctor Label, ID, Name, and Specialization Badge.
+ * Code Review: COMPLETED
+ */
+export function ApptDoctorView({ doctorId, fullName, speciality, profilePictureUrl, className }: ApptDoctorViewProps) {
+    const { t } = useTranslation(apptBaseNamespace);
+    
+    return (
+        <ApptPersonView
+            id={doctorId}
+            name={fullName}
+            imageUrl={profilePictureUrl}
+            typeLabel={t("labels.doctor", {ns: apptBaseNamespace})}
+            subContent={speciality ? <span className="text-sm text-secondary">{speciality}</span> : null}
+            className={className}
+        />
+    );
+}

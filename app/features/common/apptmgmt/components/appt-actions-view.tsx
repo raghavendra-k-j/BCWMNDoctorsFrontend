@@ -1,110 +1,231 @@
+import type { ApptCancellationInfo } from "@/domain/appt/models/appt-cancellation-info";
+import { type ApptMeetingDetails } from "@/domain/appt/models/appt-meeting-details";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
+import { getMeetingParticipantForUserType, isCancellableInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import type { CurrentUser } from "@/domain/common/models/current-user";
+import { joinMeetingFullURL, joinMeetingInNewTab } from "@/features/meeting/utils";
 import { apptBaseNamespace } from "@/i18n/namespaces";
+import { ButtonGroup } from "@/ui/components/button-group/button-group";
 import { Button } from "@/ui/components/button/button";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action-popover";
+import { copyToClipboard } from "@/ui/utils/copy-to-clipboard";
 import type { TFunction } from "i18next";
-import { CalendarClock, ChevronDown, ExternalLink, Video, X } from "lucide-react";
-import { ButtonGroup } from "@/ui/components/button-group/button-group";
+import { CalendarClock, ChevronDown, Copy, ExternalLink, FileText, Info, type LucideIcon, MapPin, Video, X } from "lucide-react";
 
 interface ApptActionsViewProps {
-    canJoinMeeting: boolean;
-    isPatientView?: boolean;
+    status: ApptStatus;
+    actor: CurrentUser;
+    doctorId: string;
+    patientId: string;
+    meetingDetails: ApptMeetingDetails | null;
+    consultationMode: ConsultationMode;
+    visitId: string | null;
+    cancellationInfo: ApptCancellationInfo | null;
     onJoinMeetingInApp?: () => void;
-    onJoinMeetingInNewTab?: () => void;
-
-    canReschedule: boolean;
-    canCancel: boolean;
+    onViewVisit?: () => void;
+    onViewCancellation?: () => void;
     onReschedule: () => void;
     onCancel: () => void;
     t: TFunction;
 }
 
 /**
- * Displays action buttons for appointment management.
- * Renders buttons for joining meetings, rescheduling, and canceling appointments.
+ * Displays action buttons for appointment.
+ * Join, View Location, View Visit, Copy Link, Reschedule, Cancel
+ * Code Review: COMPLETED
  */
 export function ApptActionsView({
-    canJoinMeeting,
-    isPatientView,
+    status,
+    actor,
+    doctorId,
+    patientId,
+    meetingDetails,
+    consultationMode,
+    visitId,
+    cancellationInfo,
     onJoinMeetingInApp,
-    onJoinMeetingInNewTab,
-    canReschedule,
-    canCancel,
+    onViewVisit,
+    onViewCancellation,
     onReschedule,
     onCancel,
     t
 }: ApptActionsViewProps) {
+    const canReschedule = isReschedulableInThisState(status);
+    const canCancel = isCancellableInThisState(status);
+    const isDoctor = actor.isStaff && actor.userId === doctorId;
+    const isPatient = actor.isPatient && actor.userId === patientId;
+    const isApptRelatedUser = isDoctor || isPatient;
+    
+    // Status Logic
+    const showJoinMeeting = isApptRelatedUser && consultationMode.isOnline && status.isConfirmed && !!meetingDetails;
+    const showViewLocation = isPatient && consultationMode.isOffline && status.isConfirmed;
+    const showViewVisit = !!visitId && status.isCompleted;
+    const showViewCancellation = status.isCancelled && !!cancellationInfo;
+
+    let primaryActionConfig: ActionButtonConfig | null = null;
+
+    if (showJoinMeeting) {
+        if (!meetingDetails) {
+            throw new Error(`Meeting details not found for appointment`);
+        }
+        const participant = getMeetingParticipantForUserType(meetingDetails.participants, actor.userType);
+        
+        const handleJoinInNewTab = () => {
+            joinMeetingInNewTab(meetingDetails.apptMeetingId, {
+                participantId: participant.meetingParticipantId,
+                password: participant.password!
+            });
+        };
+
+        const handleCopyLink = () => {
+            const url = joinMeetingFullURL(meetingDetails.apptMeetingId, {
+                participantId: participant.meetingParticipantId,
+                password: participant.password!
+            });
+            copyToClipboard(url, { message: t("messages.linkCopied", { ns: apptBaseNamespace }) });
+        };
+
+        const canJoinInApp = !!onJoinMeetingInApp;
+
+        primaryActionConfig = {
+            label: t("actions.joinMeeting", { ns: apptBaseNamespace }),
+            icon: Video,
+            onClick: canJoinInApp ? onJoinMeetingInApp! : handleJoinInNewTab,
+            options: [
+                ...(canJoinInApp ? [{
+                    label: t("actions.joinMeetingNewTab", { ns: apptBaseNamespace }),
+                    icon: ExternalLink,
+                    onClick: handleJoinInNewTab
+                }] : []),
+                {
+                    label: t("actions.copyMeetingLink", { ns: apptBaseNamespace }),
+                    icon: Copy,
+                    onClick: handleCopyLink
+                }
+            ]
+        };
+    } else if (showViewLocation) {
+        const handleViewLocation = () => {
+            console.log("View Location");
+        };
+
+        const handleCopyMapLink = () => {
+            console.log("Copy Map Link");
+        };
+
+        primaryActionConfig = {
+            label: t("actions.viewLocation", { ns: apptBaseNamespace }),
+            icon: MapPin,
+            onClick: handleViewLocation,
+            options: [
+                {
+                    label: t("actions.copyMapLink", { ns: apptBaseNamespace }),
+                    icon: Copy,
+                    onClick: handleCopyMapLink
+                }
+            ]
+        };
+    } else if (showViewVisit && onViewVisit) {
+        primaryActionConfig = {
+            label: t("actions.viewVisit", { ns: apptBaseNamespace }),
+            icon: FileText,
+            onClick: onViewVisit,
+            options: []
+        };
+    } else if (showViewCancellation && onViewCancellation) {
+        primaryActionConfig = {
+            label: t("actions.viewCancellationDetails", { ns: apptBaseNamespace }),
+            icon: Info,
+            onClick: onViewCancellation,
+            options: []
+        };
+    }
+
     return (
-        <div className="p-4 @container grid grid-cols-1 @md:grid-cols-2 @lg:flex @lg:flex-row gap-2">
-            {canJoinMeeting && (
-                <JoinMeetingButton
-                    isPatientView={isPatientView}
-                    onJoinInApp={onJoinMeetingInApp}
-                    onJoinInNewTab={onJoinMeetingInNewTab}
-                    t={t}
-                />
-            )}
+        <div className="@container/appt-actions p-4">
+            <div className="grid grid-cols-12 gap-3 @2xl/appt-actions:flex @2xl/appt-actions:flex-wrap @2xl/appt-actions:items-center">
+                {primaryActionConfig && (
+                    <div className="col-span-12">
+                        <ActionSplitButton config={primaryActionConfig} />
+                    </div>
+                )}
 
-            {canReschedule && (
-                <Button
-                    variant="secondary"
-                    size="lg"
-                    className="w-full @lg:w-auto"
-                    onClick={onReschedule}
-                >
-                    <CalendarClock className="size-4" />
-                    {t("actions.rescheduleAppt", { ns: apptBaseNamespace })}
-                </Button>
-            )}
+                {canReschedule && (
+                    <Button
+                        variant="secondary"
+                        size="lg"
+                        className="col-span-12 @md/appt-actions:col-span-6 w-full @2xl/appt-actions:w-auto"
+                        onClick={onReschedule}
+                    >
+                        <CalendarClock className="size-4" />
+                        {t("actions.rescheduleAppt", { ns: apptBaseNamespace })}
+                    </Button>
+                )}
 
-            {canCancel && (
-                <Button
-                    variant="secondary"
-                    size="lg"
-                    className="w-full @lg:w-auto"
-                    onClick={onCancel}
-                >
-                    <X className="size-4" />
-                    {t("actions.cancelAppt", { ns: apptBaseNamespace })}
-                </Button>
-            )}
+                {canCancel && (
+                    <Button
+                        variant="secondary"
+                        size="lg"
+                        className="col-span-12 @md/appt-actions:col-span-6 w-full @2xl/appt-actions:w-auto"
+                        onClick={onCancel}
+                    >
+                        <X className="size-4" />
+                        {t("actions.cancelAppt", { ns: apptBaseNamespace })}
+                    </Button>
+                )}
+            </div>
         </div>
     );
 }
 
-interface JoinMeetingButtonProps {
-    isPatientView?: boolean;
-    onJoinInApp?: () => void;
-    onJoinInNewTab?: () => void;
-    t: TFunction;
+
+//#region Action Split Button
+interface ActionOption {
+    label: string;
+    icon: LucideIcon;
+    onClick: () => void;
 }
 
-function JoinMeetingButton({ isPatientView, onJoinInApp, onJoinInNewTab, t }: JoinMeetingButtonProps) {
-    // Patient View: Simple button (usually opens in new tab)
-    if (isPatientView) {
+interface ActionButtonConfig {
+    label: string;
+    icon: LucideIcon;
+    onClick: () => void;
+    options: ActionOption[];
+}
+
+/**
+ * A split button component that renders a primary action button and an optional dropdown menu.
+ * Code Review: COMPLETED
+ */
+function ActionSplitButton({ config }: { config: ActionButtonConfig }) {
+    const { label, icon: Icon, onClick, options } = config;
+    const showDropdown = options && options.length > 0;
+
+    if (!showDropdown) {
         return (
             <Button
                 variant="default"
                 size="lg"
-                className="w-full @md:col-span-2 @lg:w-auto font-bold"
-                onClick={onJoinInNewTab}
+                className="w-full @2xl/appt-actions:w-auto font-bold"
+                onClick={onClick}
             >
-                <Video className="size-4" />
-                {t("actions.joinMeeting", { ns: apptBaseNamespace })}
+                <Icon className="size-4" />
+                {label}
             </Button>
         );
     }
 
-    // Doctor/Staff View: Split button (In App + New Tab)
     return (
-        <ButtonGroup className="w-full @md:col-span-2 @lg:w-auto shadow-sm">
+        <ButtonGroup className="w-full @2xl/appt-actions:w-auto shadow-sm shrink-0 flex">
             <Button
                 variant="default"
                 size="lg"
-                className="w-full font-bold"
-                onClick={onJoinInApp}
+                className="flex-1 font-bold"
+                onClick={onClick}
             >
-                <Video className="size-4" />
-                {t("actions.joinMeeting", { ns: apptBaseNamespace })}
+                <Icon className="size-4" />
+                {label}
             </Button>
             <ActionPopover
                 trigger={
@@ -118,17 +239,16 @@ function JoinMeetingButton({ isPatientView, onJoinInApp, onJoinInNewTab, t }: Jo
                 }
                 align="end"
             >
-                <ActionPopoverItem
-                    icon={ExternalLink}
-                    label={t('actions.joinMeetingNewTab', { ns: apptBaseNamespace })}
-                    onClick={onJoinInNewTab}
-                />
-                <ActionPopoverItem
-                    icon={Video}
-                    label={t('actions.joinMeeting', { ns: apptBaseNamespace })}
-                    onClick={onJoinInApp}
-                />
+                {options.map((option, index) => (
+                    <ActionPopoverItem
+                        key={index}
+                        icon={option.icon}
+                        label={option.label}
+                        onClick={option.onClick}
+                    />
+                ))}
             </ActionPopover>
         </ButtonGroup>
     );
 }
+//#endregion

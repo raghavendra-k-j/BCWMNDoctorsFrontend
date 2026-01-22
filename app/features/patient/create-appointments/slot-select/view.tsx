@@ -214,7 +214,7 @@ function DoctorCard({ item, store }: { item: DoctorSlotListItem, store: SlotSele
                 <div className="flex-1 min-w-0">
                     <h3 className="text-base font-bold text-strong truncate">{fullName}</h3>
                     <p className="text-xs text-primary font-bold mb-2 uppercase tracking-tight">
-                        {doctor.specialization || 'General Physician'}
+                        {doctor.speciality || 'General Physician'}
                     </p>
                     <div className="flex items-center gap-1.5">
                         <Badge variant="secondary" className="bg-neutral-100 text-secondary text-[10px] py-0 px-1.5 h-5">

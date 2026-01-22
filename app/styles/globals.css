@@ -42,6 +42,52 @@
 	--color-fuchsia-1000: #1a0420;
 	--color-pink-1000: #1f0513;
 	--color-rose-1000: #200409;
+
+	/* Semantic Colors - Soft (100) & On-Soft (800) variants */
+	--color-slate-soft: var(--color-slate-100);
+	--color-slate-on-soft: var(--color-slate-800);
+	--color-gray-soft: var(--color-gray-100);
+	--color-gray-on-soft: var(--color-gray-800);
+	--color-zinc-soft: var(--color-zinc-100);
+	--color-zinc-on-soft: var(--color-zinc-800);
+	--color-neutral-soft: var(--color-neutral-100);
+	--color-neutral-on-soft: var(--color-neutral-800);
+	--color-stone-soft: var(--color-stone-100);
+	--color-stone-on-soft: var(--color-stone-800);
+	--color-red-soft: var(--color-red-100);
+	--color-red-on-soft: var(--color-red-800);
+	--color-orange-soft: var(--color-orange-100);
+	--color-orange-on-soft: var(--color-orange-800);
+	--color-amber-soft: var(--color-amber-100);
+	--color-amber-on-soft: var(--color-amber-800);
+	--color-yellow-soft: var(--color-yellow-100);
+	--color-yellow-on-soft: var(--color-yellow-800);
+	--color-lime-soft: var(--color-lime-100);
+	--color-lime-on-soft: var(--color-lime-800);
+	--color-green-soft: var(--color-green-100);
+	--color-green-on-soft: var(--color-green-800);
+	--color-emerald-soft: var(--color-emerald-100);
+	--color-emerald-on-soft: var(--color-emerald-800);
+	--color-teal-soft: var(--color-teal-100);
+	--color-teal-on-soft: var(--color-teal-800);
+	--color-cyan-soft: var(--color-cyan-100);
+	--color-cyan-on-soft: var(--color-cyan-800);
+	--color-sky-soft: var(--color-sky-100);
+	--color-sky-on-soft: var(--color-sky-800);
+	--color-blue-soft: var(--color-blue-100);
+	--color-blue-on-soft: var(--color-blue-800);
+	--color-indigo-soft: var(--color-indigo-100);
+	--color-indigo-on-soft: var(--color-indigo-800);
+	--color-violet-soft: var(--color-violet-100);
+	--color-violet-on-soft: var(--color-violet-800);
+	--color-purple-soft: var(--color-purple-100);
+	--color-purple-on-soft: var(--color-purple-800);
+	--color-fuchsia-soft: var(--color-fuchsia-100);
+	--color-fuchsia-on-soft: var(--color-fuchsia-800);
+	--color-pink-soft: var(--color-pink-100);
+	--color-pink-on-soft: var(--color-pink-800);
+	--color-rose-soft: var(--color-rose-100);
+	--color-rose-on-soft: var(--color-rose-800);
 }
 
 

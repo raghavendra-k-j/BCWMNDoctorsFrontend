@@ -20,7 +20,11 @@
         "inProgress": "In Progress",
         "previousSlot": "Previous Slot",
         "previousDoctor": "Previous Doctor",
-        "rescheduledAt": "Rescheduled At"
+        "rescheduledAt": "Rescheduled At",
+        "patient": "Patient",
+        "doctor": "Doctor",
+        "cancelledAt": "Cancelled At",
+        "at": "at"
     },
     "apptStatus": {
         "tentative": "Payment Pending",
@@ -32,8 +36,14 @@
     "messages": {
         "noFeeCollected": "No payment was collected for this appointment.",
         "paymentPendingWarning": "Payment is pending. Your appointment will be automatically cancelled if payment is not completed by {{deadline}}.",
-        "slotHoldExpired": "Your reservation has expired as payment was not completed in time. This appointment will be automatically cancelled. If you made a payment just before expiration, you will receive a confirmation shortly or a refund will be processed.",
-        "completed": "Your appointment has been successfully completed. Thank you for using our service."
+        "paymentPendingWarningPatient": "Payment is pending. Your appointment will be automatically cancelled if payment is not completed by {{deadline}}.",
+        "paymentPendingWarningStaff": "Payment is pending from the patient. This appointment will be automatically cancelled if payment is not completed by {{deadline}}.",
+        "paymentLinkCopied": "Payment link copied to clipboard",
+        "slotHoldExpired": "This appointment reservation has expired due to incomplete payment. The appointment will be automatically cancelled.",
+        "slotHoldExpiredPatient": "Your reservation has expired as payment was not completed in time. This appointment will be automatically cancelled. If you made a payment just before expiration, you will receive a confirmation shortly or a refund will be processed.",
+        "completed": "Your appointment has been successfully completed. Thank you for using our service.",
+        "freeApptPatient": "This appointment is free of charge. No payment is required.",
+        "freeApptStaff": "This is a free appointment. No fee was collected."
     },
     "countdown": {
         "days_one": "{{count}} day",
@@ -47,6 +57,15 @@
     },
     "actions": {
         "joinMeeting": "Join Meeting",
+        "joinMeetingNewTab": "Join Meeting in New Tab",
+        "copyMeetingLink": "Copy Meeting Link",
+        "viewLocation": "View on Map",
+        "copyMapLink": "Copy Map Link",
+        "viewVisit": "View Visit Details",
+        "viewCancellationDetails": "View Cancellation Details",
+        "cartPaymentPendingWarning": "Payment pending",
+        "copyPaymentLink": "Copy Payment Link",
+        "viewRescheduleDetails": "View Reschedule Details",
         "cancelAppt": "Cancel Appointment",
         "rescheduleAppt": "Reschedule Appointment",
         "payNow": "Make Payment"

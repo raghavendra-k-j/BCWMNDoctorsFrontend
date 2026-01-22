@@ -1,4 +1,5 @@
 import type { AppError } from "@/core/error/app-error";
+import { baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import {
     Empty,
@@ -9,8 +10,12 @@ import {
     EmptyTitle
 } from "@/ui/components/empty";
 import { AlertTriangle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
+/** Standard error state display for admin pages, showing error details and retry action.
+ * Code Review: COMPLETED */
 export function AdminPageError({ appError, onRetry }: { appError: AppError, onRetry: () => void }) {
+    const {t} = useTranslation(baseNamespace);
     return (
         <Empty>
             <EmptyHeader>
@@ -21,7 +26,7 @@ export function AdminPageError({ appError, onRetry }: { appError: AppError, onRe
                 <EmptyDescription className="text-sm">{appError.description}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-                <Button onClick={onRetry}>Retry</Button>
+                <Button onClick={onRetry}>{t('actions.retry')}</Button>
             </EmptyContent>
         </Empty>
     );

@@ -27,6 +27,7 @@ export const ApptDetailsSchema = z.object({
     apptType: ApptTypeSchema,
     reason: z.string(),
     symptoms: z.string().nullable(),
+    visitId: z.coerce.string().nullable(),
 });
 
 export type ApptDetails = z.infer<typeof ApptDetailsSchema>;

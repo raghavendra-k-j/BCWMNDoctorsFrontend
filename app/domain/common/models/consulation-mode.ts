@@ -32,4 +32,12 @@ export class ConsultationMode {
     return mode;
   }
 
+  get isOnline(): boolean {
+    return this.value === ConsultationMode.ONLINE.value;
+  }
+
+  get isOffline(): boolean {
+    return this.value === ConsultationMode.OFFLINE.value;
+  }
+
 }

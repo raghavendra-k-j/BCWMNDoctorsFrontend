@@ -9,7 +9,7 @@ export const DoctorInfoSchema = z.object({
     phone: z.string().nullable(),
     profilePictureUrl: z.string().nullable(),
     showProfilePicture: z.boolean(),
-    specialization: z.string().nullable(),
+    speciality: z.string().nullable(),
     yearsOfExperience: z.number().nullable(),
 });
 

@@ -2,6 +2,7 @@ import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { ReadMore } from "@/ui/components/readmore";
+import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
 import { Stethoscope } from "lucide-react";
 import { ApptCard, ApptCardHeader, ApptDetailItem } from "./appt-card";
@@ -18,6 +19,7 @@ export interface ConsultationDetailsProps {
 /**
  * Shared consultation details component used by both admin and patient views.
  * Displays clinical category, appointment type, reason, and symptoms in a card format.
+ * Code Review: COMPLETED
  */
 export function ConsultationDetails({
     clinicalCategory,
@@ -28,34 +30,38 @@ export function ConsultationDetails({
     className
 }: ConsultationDetailsProps) {
     return (
-        <ApptCard className={className}>
+        <ApptCard className={cn("@container/consultation", className)}>
             <ApptCardHeader
                 title={t("labels.consulationDetails", { ns: apptBaseNamespace })}
                 icon={Stethoscope}
-                iconBgClass="bg-emerald-50"
-                iconColorClass="text-emerald-600"
+                iconBgClass="bg-(--color-emerald-soft)"
+                iconColorClass="text-(--color-emerald-on-soft)"
             />
 
-            <div className="flex flex-col divide-y divide-default">
-                <ApptDetailItem
-                    label={t("labels.apptClinicalCategory", { ns: apptBaseNamespace })}
-                    value={clinicalCategory.name}
-                />
+            <div className="flex flex-col">
+                <div className="grid grid-cols-1 @xl/consultation:grid-cols-2 border-b border-default divide-y @xl/consultation:divide-y-0 @xl/consultation:divide-x divide-default">
+                    <ApptDetailItem
+                        label={t("labels.apptClinicalCategory", { ns: apptBaseNamespace })}
+                        value={clinicalCategory.name}
+                    />
 
-                <ApptDetailItem
-                    label={t("labels.apptType", { ns: apptBaseNamespace })}
-                    value={apptType.name}
-                />
+                    <ApptDetailItem
+                        label={t("labels.apptType", { ns: apptBaseNamespace })}
+                        value={apptType.name}
+                    />
+                </div>
 
-                <ApptDetailItem
-                    label={t("labels.reason", { ns: apptBaseNamespace })}
-                    value={<ReadMore>{reason || "-"}</ReadMore>}
-                />
+                <div className="divide-y divide-default">
+                    <ApptDetailItem
+                        label={t("labels.reason", { ns: apptBaseNamespace })}
+                        value={<ReadMore>{reason || "-"}</ReadMore>}
+                    />
 
-                <ApptDetailItem
-                    label={t("labels.symptoms", { ns: apptBaseNamespace })}
-                    value={<ReadMore>{symptoms || "-"}</ReadMore>}
-                />
+                    <ApptDetailItem
+                        label={t("labels.symptoms", { ns: apptBaseNamespace })}
+                        value={<ReadMore>{symptoms || "-"}</ReadMore>}
+                    />
+                </div>
             </div>
         </ApptCard>
     );

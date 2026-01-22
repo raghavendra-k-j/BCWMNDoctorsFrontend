@@ -1,6 +1,12 @@
 {
+  "pageBreadCrumbs": {
+    "rootPage": "Appointments"
+  },
   "apptsList": {
     "pageTitle": "Online Appointments"
+  },
+  "apptDetails": {
+    "pageTitle": "Appointment Details"
   },
   "myApptsList": {
     "pageTitle": "My Online Appointments"

@@ -9,6 +9,7 @@ type ApptCardProps = {
 /**
  * Common Card container for appointment detail sections.
  * Provides a styled wrapper for appointment-related content.
+ * Code Review: COMPLETED
  */
 export function ApptCard({ children, className }: ApptCardProps) {
     return (
@@ -29,6 +30,7 @@ type ApptCardHeaderProps = {
 /**
  * ApptCard header with icon and title.
  * Displays an icon and title at the top of the appointment card.
+ * Code Review: COMPLETED
  */
 export function ApptCardHeader({ 
     title, 
@@ -37,8 +39,8 @@ export function ApptCardHeader({
     iconColorClass = "text-primary"
 }: ApptCardHeaderProps) {
     return (
-        <div className="px-4 py-3 border-b border-default rounded-t-(--card-radius)">
-            <div className="flex items-center gap-3">
+        <div className="px-3 py-2 border-b border-default rounded-t-(--card-radius)">
+            <div className="flex items-center gap-2">
                 <div className={cn("flex items-center justify-center size-8 rounded-(--detail-icon-radius) shrink-0", iconBgClass)}>
                     <Icon className={cn("size-4", iconColorClass)} />
                 </div>
@@ -58,6 +60,7 @@ type ApptDetailItemProps = {
 /**
  * Displays a label-value pair for appointment details.
  * Shows structured information with a label and corresponding value.
+ * Code Review: COMPLETED
  */
 export function ApptDetailItem({ label, value }: ApptDetailItemProps) {
     return (

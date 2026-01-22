@@ -1,29 +1,34 @@
 import { formatDateTime } from "@/core/utils/date-fmt";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import type { ApptRefundInfo } from "@/domain/appt/models/appt-refund-info";
+import type { CurrentUser } from "@/domain/common/models/current-user";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
 import { ApptPaymentStatusBadge, ApptRefundStatusBadge } from "@/features/shared/components/badges/appt-payment-status-badge";
 import { apptBaseNamespace, baseNamespace } from "@/i18n/namespaces";
 import type { TFunction } from "i18next";
-import { BadgeCheck, Banknote } from "lucide-react";
+import { BadgeCheck, IndianRupee } from "lucide-react";
 import { ApptCard, ApptCardHeader } from "./appt-card";
 
 /**
  * Component that displays information for free appointments.
  * Shows a success badge and message indicating no fee was collected.
+ * Code Review: COMPLETED
  */
-function FreeApptPaymentView({t}: { t: TFunction }) {
+function FreeApptPaymentView({ actor, t }: { actor?: CurrentUser; t: TFunction }) {
+    const isPatient = actor?.isPatient ?? false;
+    const messageKey = isPatient ? "messages.freeApptPatient" : "messages.freeApptStaff";
+    
     return (
         <div className="p-4 flex items-center gap-3">
-            <div className="flex items-center justify-center size-10 rounded-full bg-success-50 shrink-0">
-                <BadgeCheck className="size-5 text-success-600" />
+            <div className="flex items-center justify-center size-10 rounded-full bg-(--color-emerald-soft) shrink-0">
+                <BadgeCheck className="size-5 text-(--color-emerald-on-soft)" />
             </div>
             <div className="flex flex-col">
                 <span className="text-base font-semibold text-success-700">
                     {t("labels.freeAppt", { ns: apptBaseNamespace })}
                 </span>
                 <span className="text-sm text-secondary">
-                    {t("messages.noFeeCollected", { ns: apptBaseNamespace })}
+                    {t(messageKey, { ns: apptBaseNamespace })}
                 </span>
             </div>
         </div>
@@ -32,6 +37,8 @@ function FreeApptPaymentView({t}: { t: TFunction }) {
 
 export interface PaymentDetailsCardProps {
     paymentInfo: ApptPaymentInfo | null;
+    isFreeAppointment?: boolean;
+    actor?: CurrentUser;
     t: TFunction;
     className?: string;
 }
@@ -39,23 +46,36 @@ export interface PaymentDetailsCardProps {
 /**
  * Displays payment information including amount, status, and refund details.
  * Used for both admin and patient views.
+ * Code Review: COMPLETED
  */
-export function PaymentDetailsCard({ paymentInfo, t, className }: PaymentDetailsCardProps) {
+export function PaymentDetailsCard({ 
+    paymentInfo, 
+    isFreeAppointment = false, 
+    actor, 
+    t, 
+    className 
+}: PaymentDetailsCardProps) {
+    const renderContent = () => {
+        if (isFreeAppointment) {
+            return <FreeApptPaymentView actor={actor} t={t} />;
+        }
+        if (!paymentInfo) {
+            throw new Error("Payment info is required for non-free appointments");
+        }
+        return <PaidAppointmentInfo paymentInfo={paymentInfo} t={t} />;
+    };
+
     return (
         <ApptCard className={className}>
             <ApptCardHeader
                 title={t("labels.paymentInfo", { ns: apptBaseNamespace })}
-                icon={Banknote}
-                iconBgClass="bg-blue-50"
-                iconColorClass="text-blue-600"
+                icon={IndianRupee}
+                iconBgClass="bg-(--color-blue-soft)"
+                iconColorClass="text-(--color-blue-on-soft)"
             />
 
             <div className="flex flex-col">
-                {paymentInfo ? (
-                    <PaidAppointmentInfo paymentInfo={paymentInfo} t={t} />
-                ) : (
-                    <FreeApptPaymentView t={t} />
-                )}
+                {renderContent()}
             </div>
         </ApptCard>
     );
