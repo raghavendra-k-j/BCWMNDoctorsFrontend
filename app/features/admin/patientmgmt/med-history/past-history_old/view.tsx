@@ -12,6 +12,7 @@ import { useGlobalTranscriber } from '@/features/transcribe/global/context';
 import { logger } from '@/core/utils/logger';
 import type { SavedPastHistory } from "./store";
 import { PatientVisitType, useOptPatientVisitContext } from "../../patient-visit-context";
+import { useGynacMedicalHistorySave, type MedicalHistoryDataPayload } from "../../gynac/gynac-medical-history-context";
 import { successToast } from "@/ui/components/toast";
 
 const PastHistoryContent = observer(() => {
@@ -22,11 +23,51 @@ const PastHistoryContent = observer(() => {
     const [showSuccessToast, setShowSuccessToast] = useState(false);
 
     const patientVisitContext = useOptPatientVisitContext();
+    const gynacSaveContext = useGynacMedicalHistorySave();
+
     const handleSave = async () => {
-        if (patientVisitContext != null && patientVisitContext.visitType == PatientVisitType.GYNAE) {
-            successToast("This is Gayne Visit");
+        // If in GYNAE visit context and external save handler is available
+        if (patientVisitContext != null && patientVisitContext.visitType === PatientVisitType.GYNAE && gynacSaveContext) {
+            // Collect the active diseases data
+            const activeDiseases = store.diseases.filter(d => {
+                if (Array.isArray(d.selectedOption)) {
+                    return d.selectedOption.length > 0;
+                }
+                return d.selectedOption !== "" && d.selectedOption !== "No";
+            });
+
+            // Build the payload in the expected format
+            const payload: MedicalHistoryDataPayload[] = activeDiseases.map(d => {
+                const selectedOptionStr = Array.isArray(d.selectedOption)
+                    ? d.selectedOption.join(", ")
+                    : d.selectedOption;
+
+                return {
+                    medicalHistoryDataId: d.medicalHistoryDataId || 0,
+                    facilityId: 0,
+                    branchId: 0,
+                    patientId: gynacSaveContext.patientId,
+                    visitId: gynacSaveContext.visitId,
+                    visitType: "GYNAE",
+                    pregnancyNo: 0,
+                    medicalHistoryMasterId: d.medicalHistoryMasterId,
+                    category: "PASTHISTORY",
+                    name: d.disease,
+                    meddSelectedOption: selectedOptionStr,
+                    meddIsRisk: d.isRisk === "Yes",
+                    meddSince: d.since || undefined,
+                    meddNotes: d.notes || undefined,
+                    meddPlanOfManagement: d.planOfManagement || undefined
+                };
+            });
+
+            // Call the external save handler to store in gynac store
+            gynacSaveContext.savePastHistory(payload);
+            successToast("Past History data saved to GYNAE visit");
             return;
         }
+
+        // Original save logic for non-GYNAE visits
         const success = await store.savePastHistory();
         if (success) {
             setShowSuccessToast(true);

@@ -16,6 +16,7 @@ import type { VisitItem } from "../store";
 import { VisitStorage } from "../store";
 import { GynacService } from "../api/services";
 import type { ExaminationReq, GynaecologyReq, VisitHeaderReq, PrescriptionReq, InvestigationReq, DiagnosisReq, DiagnosisFollowUpReq, MedicalHistoryData } from "../api/model-schema";
+import type { MedicalHistoryDataPayload } from "../gynac-medical-history-context";
 
 import {
   buildSeenByValidator,
@@ -181,6 +182,9 @@ export class GynacAddStore {
   initDataLoadState: DataState<void> = DataState.init();
   editData: VisitItem | null = null;
 
+  // Medical History Data
+  medicalHistoryDataList: MedicalHistoryDataPayload[] = [];
+
   // Unsaved Changes Tracking
   private initialFormState: Record<string, any> = {};
   hasFormBeenTouched = false;
@@ -206,7 +210,9 @@ export class GynacAddStore {
       activeDiagnoses: observable,
       saveDiagnoses: action,
       updateActiveDiagnosisRow: action,
-
+      medicalHistoryDataList: observable,
+      setMedicalHistoryData: action,
+      clearMedicalHistoryData: action,
       previousDiagnoses: observable,
       currentVisitId: observable
     });
@@ -638,6 +644,24 @@ export class GynacAddStore {
     }
   }
 
+  setMedicalHistoryData(data: MedicalHistoryDataPayload[]) {
+    // Append new data instead of replacing
+    // Filter out duplicates based on category and name
+    const existingCategories = new Set(
+      this.medicalHistoryDataList.map(item => `${item.category}-${item.name}`)
+    );
+    
+    const newData = data.filter(
+      item => !existingCategories.has(`${item.category}-${item.name}`)
+    );
+    
+    this.medicalHistoryDataList = [...this.medicalHistoryDataList, ...newData];
+  }
+
+  clearMedicalHistoryData() {
+    this.medicalHistoryDataList = [];
+  }
+
   get isEdit() {
     return this.editData !== null;
   }
@@ -847,9 +871,9 @@ this.followUpDate.error = undefined;
       this.numberOfDays.error = undefined;
       this.instructionsForNextVisit.value = "";
       this.instructionsForNextVisit.error = undefined;
-
+      this.diagnosisRows = [];
       this.prescriptionStore.clearPrescriptions();
-
+      this.clearMedicalHistoryData();
 
       this.saveInitialFormState();
     });
@@ -903,11 +927,9 @@ this.followUpDate.error = undefined;
 
   // ✅ UPDATED SUBMIT METHOD - Saves to VisitStorage
   async submit(onSuccess: () => void) {
-    if (!this.hasAnyData) {
-      toast.error("Please fill at least one field to save");
-      return;
-    }
-
+    // Allow saving with medical history or minimal data
+    // Removed hasAnyData check as it was too restrictive
+    
     if (!this.validateForm()) return;
 
     try {
@@ -1200,10 +1222,9 @@ this.followUpDate.error = undefined;
   }
 
   get medicalHistoryDataListPayload(): MedicalHistoryData[] {
-    // Currently no dedicated state for general medical history in this store.
-    // Returning empty array or dummy based on requirement. User sample showed Diabetes.
-    // We should probably rely on a separate MedicalHistoryStore if it exists, or for now just empty.
-    return []; 
+    // Return the medical history data collected from the Medical History tab
+    // The data is populated when user saves Past History in the Medical History tab
+    return this.medicalHistoryDataList as MedicalHistoryData[];
   }
 
 

@@ -39,6 +39,7 @@ import { usegyaneStore } from "./addeditgynac/context";
 import { Clock, Hash } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
 import { PatientVisitContext, PatientVisitType } from "../patient-visit-context";
+import { GynacMedicalHistorySaveContext, type MedicalHistoryDataPayload } from "./gynac-medical-history-context";
 import dayjs from "dayjs";
 
 // ================= REUSABLE COMPONENTS =================
@@ -247,6 +248,11 @@ export function AddEditHeader({
   const [activeMedHistorySection, setActiveMedHistorySection] = useState("overview");
   const store = usegyaneStore();
 
+  // Handler to save Past History data to gynac store
+  const handleSavePastHistory = (data: MedicalHistoryDataPayload[]) => {
+    store.setMedicalHistoryData(data);
+  };
+
   return (
     <>
       {/* 🔝 Page Header with Breadcrumbs and Actions */}
@@ -369,17 +375,19 @@ export function AddEditHeader({
 
               {/* Medical History Content Area */}
 
-              <PatientVisitContext.Provider value={{ visitType: PatientVisitType.GYNAE }}>
-                <main className="flex-1 overflow-y-auto bg-white">
-                  {activeMedHistorySection === "overview" && <OverviewView />}
-                  {activeMedHistorySection === "past-history" && <PastHistoryView />}
-                  {activeMedHistorySection === "surgical-history" && <SurgicalHistoryView />}
-                  {activeMedHistorySection === "family-history" && <FamilyHistoryView />}
-                  {activeMedHistorySection === "personal-history" && <PersonalHistoryView />}
-                  {activeMedHistorySection === "current-medications" && <CurrentMedicationsView />}
-                  {activeMedHistorySection === "drug-allergies" && <DrugAllergiesView />}
-                </main>
-              </PatientVisitContext.Provider>
+              <GynacMedicalHistorySaveContext.Provider value={{ savePastHistory: handleSavePastHistory, patientId, visitId: store.currentVisitId }}>
+                <PatientVisitContext.Provider value={{ visitType: PatientVisitType.GYNAE }}>
+                  <main className="flex-1 overflow-y-auto bg-white">
+                    {activeMedHistorySection === "overview" && <OverviewView />}
+                    {activeMedHistorySection === "past-history" && <PastHistoryView />}
+                    {activeMedHistorySection === "surgical-history" && <SurgicalHistoryView />}
+                    {activeMedHistorySection === "family-history" && <FamilyHistoryView />}
+                    {activeMedHistorySection === "personal-history" && <PersonalHistoryView />}
+                    {activeMedHistorySection === "current-medications" && <CurrentMedicationsView />}
+                    {activeMedHistorySection === "drug-allergies" && <DrugAllergiesView />}
+                  </main>
+                </PatientVisitContext.Provider>
+              </GynacMedicalHistorySaveContext.Provider>
             </div>
           </SquareTabContent>
 

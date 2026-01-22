@@ -417,21 +417,30 @@ export function DiagnosisView() {
             header: "Edit Treatment / Plan",
             width: "15%",
             minWidth: 140,
-            cellRender: (row) => (
-                <Select
-                    value={row.plan}
-                    onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'plan', val)}
-                >
-                    <SelectTrigger className="h-9 w-full">
-                        <SelectValue placeholder="Select Plan..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {["Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
-                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            )
+            cellRender: (row) => {
+                const planOptions = ["Medical", "Surgery", "Mirena", "Conservative", "Referral"];
+                const currentPlan = row.plan || "";
+
+                return (
+                    <Select
+                        value={currentPlan}
+                        onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'plan', val)}
+                    >
+                        <SelectTrigger className="h-9 w-full">
+                            <SelectValue placeholder="Select Plan..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {planOptions.map(opt => (
+                                <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                            ))}
+                            {/* If current value is not in the list, add it as an option */}
+                            {currentPlan && !planOptions.includes(currentPlan) && (
+                                <SelectItem key={currentPlan} value={currentPlan}>{currentPlan}</SelectItem>
+                            )}
+                        </SelectContent>
+                    </Select>
+                );
+            }
         },
         {
             id: "edit_notes",
@@ -442,7 +451,7 @@ export function DiagnosisView() {
                 <Textarea
                     rows={1}
                     placeholder="Add notes..."
-                    value={row.notes}
+                    value={row.notes || ""}
                     onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'notes', e.target.value)}
                     className="min-h-[36px] text-xs py-1"
                 />
@@ -468,6 +477,56 @@ export function DiagnosisView() {
                     </SelectContent>
                 </Select>
             )
+        }
+    ];
+
+    // Read-only columns for showing new diagnoses in Review Active Diagnoses section (edit mode)
+    const readOnlyActiveColumns: TableWithFormColumn<any>[] = [
+        {
+            id: "diagnosis",
+            header: "Diagnosis",
+            width: "25%",
+            cellRender: (row) => (
+                <div>
+                    <div className="font-medium text-gray-900">{row.diagnosis}</div>
+                    <div className="text-[10px] text-gray-500 font-bold">New in this visit</div>
+                </div>
+            )
+        },
+        {
+            id: "icd",
+            header: "ICD",
+            width: "10%",
+            cellRender: (row) => <div className="font-mono text-sm text-gray-600">{row.icd || "---"}</div>
+        },
+        {
+            id: "origin",
+            header: "Origin",
+            width: "15%",
+            cellRender: (row) => (
+                <div className="flex justify-center">
+                    <span className={cn(
+                        "px-2 py-1 text-[10px] font-bold rounded uppercase border",
+                        row.status === 'CLINICAL'
+                            ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    )}>
+                        {row.status}
+                    </span>
+                </div>
+            )
+        },
+        {
+            id: "plan",
+            header: "Treatment / Plan",
+            width: "20%",
+            cellRender: (row) => <div className="text-sm font-medium text-gray-700">{row.plan || "-"}</div>
+        },
+        {
+            id: "notes",
+            header: "Notes",
+            width: "30%",
+            cellRender: (row) => <div className="text-sm italic text-gray-500">{row.notes || "-"}</div>
         }
     ];
 
@@ -543,65 +602,78 @@ export function DiagnosisView() {
                         </SquareTabList>
                         <SquareTabContent value="current" className="p-4">
                             <Observer>
-                                {() => (
-                                    <div className="space-y-4">
-                                        {store.activeDiagnoses.length > 0 && (
-                                            <>
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-1 h-6 bg-yellow-400 rounded-full" />
-                                                    <RotateCw className="w-4 h-4 text-yellow-500" />
-                                                    <h3 className="text-sm font-bold text-gray-700 uppercase">Review Active Diagnoses</h3>
-                                                </div>
-                                                <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-hidden min-h-[100px] overflow-x-auto">
-                                                    <TableWithForm
-                                                        columns={activeColumns}
-                                                        data={store.activeDiagnoses}
-                                                        compact
-                                                    />
-                                                </div>
-                                            </>
-                                        )}
+                                {() => {
+                                    const isEditMode = store.currentVisitId > 0;
+                                    // In edit mode, combine activeDiagnoses (from API) with diagnosisRows (new ones)
+                                    const allDiagnosesForReview = isEditMode
+                                        ? [...store.activeDiagnoses, ...store.diagnosisRows]
+                                        : store.activeDiagnoses;
 
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-1 h-6 bg-primary rounded-full" />
-                                                <Plus className="w-3.5 h-3.5 text-blue-700 stroke-[3px]" />
-                                                <h3 className="text-sm font-bold text-gray-700 uppercase">{t("management.diagnosis.new_capture", "New Diagnoses Capture")}</h3>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <Button
-                                                    type="button"
-                                                    variant="destructive"
-                                                    size="sm"
-                                                    onClick={() => store.clearAllDiagnoses()}
-                                                >
-                                                    <Eraser className="w-4 h-4 mr-1" />
-                                                    {t("common.clear_all", "Clear All")}
-                                                </Button>
-                                                {/* <SaveButton
-                                                    type="button"
-                                                    size="sm"
-                                                    text={t("common.save", "Save")}
-                                                    onClick={() => store.saveDiagnoses()}
-                                                /> */}
-                                                <CreateButton
-                                                    type="button"
-                                                    size="sm"
-                                                    onClick={() => store.addDiagnosisRow()}
-                                                    text={t("common.new_row", "New Row")}
-                                                />
-                                            </div>
-                                        </div>
+                                    return (
+                                        <div className="space-y-4">
+                                            {(allDiagnosesForReview.length > 0 || isEditMode) && (
+                                                <>
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-1 h-6 bg-yellow-400 rounded-full" />
+                                                        <RotateCw className="w-4 h-4 text-yellow-500" />
+                                                        <h3 className="text-sm font-bold text-gray-700 uppercase">Review Active Diagnoses</h3>
+                                                    </div>
+                                                    <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-hidden min-h-[100px] overflow-x-auto">
+                                                        <TableWithForm
+                                                            columns={activeColumns}
+                                                            data={allDiagnosesForReview}
+                                                            compact
+                                                        />
+                                                    </div>
+                                                </>
+                                            )}
 
-                                        <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-visible">
-                                            <TableWithForm
-                                                columns={columns}
-                                                data={store.diagnosisRows}
-                                                compact
-                                            />
+                                            {/* Only show New Diagnoses Capture section in add mode */}
+                                            {!isEditMode && (
+                                                <>
+                                                    <div className="flex items-center justify-between">
+                                                        <div className="flex items-center gap-2">
+                                                            <div className="w-1 h-6 bg-primary rounded-full" />
+                                                            <Plus className="w-3.5 h-3.5 text-blue-700 stroke-[3px]" />
+                                                            <h3 className="text-sm font-bold text-gray-700 uppercase">{t("management.diagnosis.new_capture", "New Diagnoses Capture")}</h3>
+                                                        </div>
+                                                        <div className="flex items-center gap-2">
+                                                            <Button
+                                                                type="button"
+                                                                variant="destructive"
+                                                                size="sm"
+                                                                onClick={() => store.clearAllDiagnoses()}
+                                                            >
+                                                                <Eraser className="w-4 h-4 mr-1" />
+                                                                {t("common.clear_all", "Clear All")}
+                                                            </Button>
+                                                            {/* <SaveButton
+                                                                type="button"
+                                                                size="sm"
+                                                                text={t("common.save", "Save")}
+                                                                onClick={() => store.saveDiagnoses()}
+                                                            /> */}
+                                                            <CreateButton
+                                                                type="button"
+                                                                size="sm"
+                                                                onClick={() => store.addDiagnosisRow()}
+                                                                text={t("common.new_row", "New Row")}
+                                                            />
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-visible">
+                                                        <TableWithForm
+                                                            columns={columns}
+                                                            data={store.diagnosisRows}
+                                                            compact
+                                                        />
+                                                    </div>
+                                                </>
+                                            )}
                                         </div>
-                                    </div>
-                                )}
+                                    );
+                                }}
                             </Observer>
                         </SquareTabContent>
                         <SquareTabContent value="previous" className="p-4">
