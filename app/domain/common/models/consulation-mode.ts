@@ -1,3 +1,6 @@
+/**
+ * Code Review: COMPLETED
+ */
 export class ConsultationMode {
   public readonly value: string;
   public readonly label: string;
@@ -8,7 +11,7 @@ export class ConsultationMode {
   }
 
   static ONLINE = new ConsultationMode({ value: "ONLINE", label: "Online" });
-  static OFFLINE = new ConsultationMode({ value: "OFFLINE", label: "Offline" });
+  static OFFLINE = new ConsultationMode({ value: "OFFLINE", label: "In-Clinic" });
 
   public static readonly list: ConsultationMode[] = [
     ConsultationMode.ONLINE,

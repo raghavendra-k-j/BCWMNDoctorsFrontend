@@ -1,53 +1,21 @@
-import type { JsonObject } from "@/core/types/json";
+import { z } from "zod";
 import { ApptPaymentStatus } from "./appt-payment-status";
-import { ApptRefundInfo } from "./appt-refund-info";
+import { ApptRefundInfoSchema } from "./appt-refund-info";
 
-export type ApptPaymentInfoProps = {
-    apptPaymentId: string;
-    apptPaymentUid: string;
-    apptId: string;
-    status: ApptPaymentStatus;
-    totalAmount: number;
-    pgRefId: string | null;
-    updatedAt: Date;
-    refundInfo: ApptRefundInfo | null;
-};
+export const ApptPaymentInfoSchema = z.object({
+    apptPaymentId: z.coerce.string(),
+    apptId: z.coerce.string(),
+    status: z.string().transform((v) => ApptPaymentStatus.requireFromValue(v)),
 
-export class ApptPaymentInfo {
-    public readonly apptPaymentId: string;
-    public readonly apptPaymentUid: string;
-    public readonly apptId: string;
-    public readonly status: ApptPaymentStatus;
-    public readonly totalAmount: number;
-    public readonly pgRefId: string | null;
-    public readonly updatedAt: Date;
-    public readonly refundInfo: ApptRefundInfo | null;
+    totalAmount: z.number(),
+    pgFee: z.number().nullable(),
+    netAmount: z.number().nullable(),
 
-    constructor(props: ApptPaymentInfoProps) {
-        this.apptPaymentId = props.apptPaymentId;
-        this.apptPaymentUid = props.apptPaymentUid;
-        this.apptId = props.apptId;
-        this.status = props.status;
-        this.totalAmount = props.totalAmount;
-        this.pgRefId = props.pgRefId;
-        this.updatedAt = props.updatedAt;
-        this.refundInfo = props.refundInfo;
-    }
+    pgOrderId: z.string().nullable(),
+    pgPaymentId: z.string().nullable(),
 
-    get pgOrderId() {
-        return this.pgRefId;
-    }
+    updatedAt: z.coerce.date(),
+    refundInfo: ApptRefundInfoSchema.nullable(),
+});
 
-    static fromJson(json: JsonObject): ApptPaymentInfo {
-        return new ApptPaymentInfo({
-            apptPaymentId: json.apptPaymentId,
-            apptPaymentUid: json.apptPaymentUid,
-            apptId: json.apptId,
-            status: ApptPaymentStatus.requireFromValue(json.status),
-            totalAmount: json.totalAmount,
-            pgRefId: json.pgRefId,
-            updatedAt: new Date(json.updatedAt as string),
-            refundInfo: json.refundInfo ? ApptRefundInfo.fromJson(json.refundInfo) : null,
-        });
-    }
-}
+export type ApptPaymentInfo = z.infer<typeof ApptPaymentInfoSchema>;

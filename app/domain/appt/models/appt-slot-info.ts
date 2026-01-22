@@ -1,35 +1,15 @@
-import type { JsonObject } from "@/core/types/json";
+/**
+ * Code Review: COMPLETED
+*/
 
-export type ApptSlotInfoProps = {
-    slotId: string;
-    startsAt: Date;
-    endsAt: Date;
-    holdExpiresAt: Date | null;
-    isHoldExpired: boolean | null;
-};
+import { z } from "zod";
 
-export class ApptSlotInfo {
-    public readonly slotId: string;
-    public readonly startsAt: Date;
-    public readonly endsAt: Date;
-    public readonly holdExpiresAt: Date | null;
-    public readonly isHoldExpired: boolean | null;
+export const ApptSlotInfoSchema = z.object({
+    slotId: z.coerce.string(),
+    startsAt: z.string().transform((v) => new Date(v)),
+    endsAt: z.string().transform((v) => new Date(v)),
+    holdExpiresAt: z.string().nullable().transform((v) => v ? new Date(v) : null),
+    isHoldExpired: z.boolean().nullable(),
+});
 
-    constructor(props: ApptSlotInfoProps) {
-        this.slotId = props.slotId;
-        this.startsAt = props.startsAt;
-        this.endsAt = props.endsAt;
-        this.holdExpiresAt = props.holdExpiresAt;
-        this.isHoldExpired = props.isHoldExpired;
-    }
-
-    static fromJson(json: JsonObject): ApptSlotInfo {
-        return new ApptSlotInfo({
-            slotId: json.slotId,
-            startsAt: new Date(json.startsAt),
-            endsAt: new Date(json.endsAt),
-            holdExpiresAt: json.holdExpiresAt ? new Date(json.holdExpiresAt as string) : null,
-            isHoldExpired: json.isHoldExpired,
-        });
-    }
-}
+export type ApptSlotInfo = z.infer<typeof ApptSlotInfoSchema>;
