@@ -31,7 +31,7 @@ export const HabitRow = observer(({ entry, index }: HabitRowProps) => {
                         value={entry.status}
                         onChange={(e) => store.updateHabitStatus(index, e.target.value as "No" | "Yes")}
                         className={`w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-pink-500 bg-white ${
-                            entry.status === "Yes" ? "bg-green-50 text-green-800" : "bg-gray-50 text-gray-700"
+                            entry.status === "Yes" ? "text-green-800 font-medium" : "text-gray-700"
                         }`}
                     >
                         <option value="No">No</option>
@@ -47,9 +47,9 @@ export const HabitRow = observer(({ entry, index }: HabitRowProps) => {
                         value={entry.duration}
                         onChange={(e) => store.updateHabitDuration(index, e.target.value)}
                         disabled={isDisabled}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors ${
+                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors bg-white ${
                             isDisabled
-                                ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                                ? "text-gray-400 cursor-not-allowed"
                                 : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-pink-500"
                         }`}
                     />
@@ -63,9 +63,9 @@ export const HabitRow = observer(({ entry, index }: HabitRowProps) => {
                         onChange={(e) => store.updateHabitNotes(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none ${
+                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
-                                ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                                ? "text-gray-400 cursor-not-allowed"
                                 : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-pink-500"
                         }`}
                     />

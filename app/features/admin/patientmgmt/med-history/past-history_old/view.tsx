@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { PastHistoryContext, usePastHistoryStore } from "./context";
@@ -18,33 +19,30 @@ const PastHistoryContent = observer(() => {
     const [selectedRecordForView, setSelectedRecordForView] = useState<SavedPastHistory | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
 
-    const handleSave = () => {
-        const success = store.savePastHistory();
+    const handleSave = async () => {
+        const success = await store.savePastHistory();
         if (success) {
             setShowSuccessToast(true);
             setTimeout(() => setShowSuccessToast(false), 3000);
         }
     };
 
-    // ✅ NEW: Handle editing a record
     const handleEditRecord = (record: SavedPastHistory) => {
         store.loadRecordForEditing(record);
     };
 
-    // Loading State
     if (store.isLoading) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-white">
                 <div className="flex flex-col items-center gap-4">
                     <div className="w-12 h-12 border-4 border-yellow-200 border-t-yellow-600 rounded-full animate-spin"></div>
                     <div className="text-gray-600 font-medium">Loading Past History...</div>
-                    <div className="text-gray-400 text-sm">Fetching medical history data from server</div>
+                    <div className="text-gray-400 text-sm">Fetching past history data from server</div>
                 </div>
             </div>
         );
     }
 
-    // Error State
     if (store.loadError) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-white">
@@ -57,7 +55,7 @@ const PastHistoryContent = observer(() => {
                     
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-2">Failed to Load Past History</h3>
-                        <p className="text-gray-600 text-sm mb-1">We couldn't fetch the medical history data.</p>
+                        <p className="text-gray-600 text-sm mb-1">We couldn't fetch the past history data.</p>
                         <p className="text-red-600 text-sm font-mono bg-red-50 px-3 py-2 rounded">{store.loadError}</p>
                     </div>
 
@@ -101,13 +99,10 @@ const PastHistoryContent = observer(() => {
                 </button>
             </div>
 
-            {/* Content Area */}
             <div className="flex-1 overflow-auto">
                 {store.activeTab === "ADD" && (
                     <div>
-                        {/* ✅ UPDATED: Show editing indicator or Yes/No question */}
                         {store.editingRecordId ? (
-                            // ✅ Editing Mode - Show record date
                             <div className="sticky top-0 z-10 bg-blue-50 border-b-2 border-blue-200 px-6 py-4">
                                 <div className="flex items-center gap-3">
                                     <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,7 +137,6 @@ const PastHistoryContent = observer(() => {
                                 </div>
                             </div>
                         ) : (
-                            // ✅ Normal Mode - Show Yes/No question
                             <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
                                 <div className="flex items-center gap-4">
                                     <span className="font-medium text-gray-700">{t('question.label')}</span>
@@ -178,7 +172,6 @@ const PastHistoryContent = observer(() => {
 
                 {store.activeTab === "LIST" && (
                     <div className="p-6">
-                        {/* ✅ UPDATED: Pass both onViewRecord and onEditRecord */}
                         <RecordsList 
                             onViewRecord={setSelectedRecordForView}
                             onEditRecord={handleEditRecord}
@@ -212,11 +205,27 @@ const PastHistoryContent = observer(() => {
 export default function PastHistoryView() {
     const store = useMemo(() => new PastHistoryStore(), []);
     const { registerForm } = useGlobalTranscriber();
+    const { patientId } = useParams();
 
     useEffect(() => {
-        store.mount();
+        if (patientId) {
+            const patientIdNum = parseInt(patientId, 10);
+            
+            const facilityId = 1;
+            const branchId = 1;
+            
+            if (isNaN(patientIdNum) || patientIdNum === 0) {
+                logger.error('[PastHistory] Invalid patient ID:', patientId);
+                return;
+            }
+            
+            store.mount(patientIdNum, facilityId, branchId);
+        } else {
+            logger.error('[PastHistory] No patient ID in URL!');
+        }
+        
         return () => store.unmount();
-    }, [store]);
+    }, [store, patientId]);
 
     useEffect(() => {
         logger.debug("[PastHistory] Registering form with transcriber");
