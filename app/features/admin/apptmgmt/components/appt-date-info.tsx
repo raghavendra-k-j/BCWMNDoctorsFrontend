@@ -4,6 +4,10 @@ import { cn } from "@/ui/utils/cn";
 import { differenceInMinutes } from "date-fns";
 import { ChevronDown } from "lucide-react";
 import React, { useState } from "react";
+import { formatFullName } from "@/core/utils/name";
+import { useTranslation } from "react-i18next";
+import { apptMgmtNamespace } from "@/i18n/namespaces";
+import type { LastRescheduleInfo } from "@/domain/appt/models/last-reschedule-info";
 
 interface ApptDateInfoProps {
     startsAt: Date;
@@ -24,7 +28,8 @@ export function ApptDateInfo({
     expandableContent,
     showMoreLabel = "Show details",
     showLessLabel = "Hide details",
-}: ApptDateInfoProps) {
+    lastRescheduleInfo,
+}: ApptDateInfoProps & { lastRescheduleInfo?: LastRescheduleInfo }) {
     const [isExpanded, setIsExpanded] = useState(false);
     const durationMins = differenceInMinutes(endsAt, startsAt);
 
@@ -52,7 +57,7 @@ export function ApptDateInfo({
                     </div>
 
                     {/* Show more/less toggle button */}
-                    {expandableContent && (
+                    {(expandableContent || lastRescheduleInfo) && (
                         <button
                             type="button"
                             onClick={() => setIsExpanded(!isExpanded)}
@@ -72,7 +77,7 @@ export function ApptDateInfo({
             </div>
 
             {/* Expandable content section */}
-            {expandableContent && (
+            {(expandableContent || lastRescheduleInfo) && (
                 <div
                     className={cn(
                         "grid transition-all duration-200 ease-out",
@@ -82,10 +87,64 @@ export function ApptDateInfo({
                     <div className="overflow-hidden">
                         <div className="px-4 pb-3 pt-1 ml-[72px]">
                             {expandableContent}
+                            {lastRescheduleInfo && <RescheduleInfoSection lastRescheduleInfo={lastRescheduleInfo} />}
                         </div>
                     </div>
                 </div>
             )}
+        </div>
+    );
+}
+
+function RescheduleInfoSection({ lastRescheduleInfo }: { lastRescheduleInfo: LastRescheduleInfo }) {
+    const { t } = useTranslation(apptMgmtNamespace);
+    const previousSlot = lastRescheduleInfo.previousSlot;
+    const previousDoctor = previousSlot.doctorInfo;
+
+    return (
+        <div className="space-y-3 pt-2">
+            {/* Previous Slot Info */}
+            <div className="flex flex-col gap-0.5">
+                <div className="text-xs text-secondary uppercase tracking-wide">
+                    {t('labels.lastReschedule.previousSlot')}
+                </div>
+                <div className="text-sm">
+                    <span className="font-medium text-default">{formatDate(previousSlot.startsAt)}</span>
+                    <span className="text-secondary ml-1">
+                        • {formatTime(previousSlot.startsAt)} - {formatTime(previousSlot.endsAt)}
+                    </span>
+                </div>
+            </div>
+
+            {/* Previous Doctor (if different) */}
+            <div className="flex flex-col gap-0.5">
+                <div className="text-xs text-secondary uppercase tracking-wide">
+                    {t('labels.lastReschedule.previousDoctor')}
+                </div>
+                <div className="text-sm font-medium text-default">
+                    {formatFullName(previousDoctor.firstName, previousDoctor.lastName)}
+                </div>
+            </div>
+
+            {/* Reschedule Reason */}
+            {lastRescheduleInfo.rescheduleReason && (
+                <div className="flex flex-col gap-0.5">
+                    <div className="text-xs text-secondary uppercase tracking-wide">
+                        {t('labels.lastReschedule.reason')}
+                    </div>
+                    <div className="text-sm text-default">{lastRescheduleInfo.rescheduleReason}</div>
+                </div>
+            )}
+
+            {/* Rescheduled At */}
+            <div className="flex flex-col gap-0.5">
+                <div className="text-xs text-secondary uppercase tracking-wide">
+                    {t('labels.lastReschedule.rescheduledAt')}
+                </div>
+                <div className="text-sm text-secondary">
+                    {formatDate(lastRescheduleInfo.rescheduledAt)} at {formatTime(lastRescheduleInfo.rescheduledAt)}
+                </div>
+            </div>
         </div>
     );
 }

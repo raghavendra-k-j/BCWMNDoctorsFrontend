@@ -6,7 +6,10 @@ type ApptCardProps = {
     className?: string;
 };
 
-/** Styled card container for appointment detail sections. */
+/**
+ * Common Card container for appointment detail sections.
+ * Provides a styled wrapper for appointment-related content.
+ */
 export function ApptCard({ children, className }: ApptCardProps) {
     return (
         <div className={cn("bg-surface rounded-(--card-radius) border border-default shadow-sm", className)}>
@@ -15,6 +18,7 @@ export function ApptCard({ children, className }: ApptCardProps) {
     );
 }
 
+
 type ApptCardHeaderProps = {
     title: string;
     icon: LucideIcon;
@@ -22,7 +26,10 @@ type ApptCardHeaderProps = {
     iconColorClass?: string;
 };
 
-/** Card header with icon and title. */
+/**
+ * ApptCard header with icon and title.
+ * Displays an icon and title at the top of the appointment card.
+ */
 export function ApptCardHeader({ 
     title, 
     icon: Icon, 
@@ -48,7 +55,10 @@ type ApptDetailItemProps = {
     value: React.ReactNode;
 };
 
-/** Displays a label-value pair for appointment details. */
+/**
+ * Displays a label-value pair for appointment details.
+ * Shows structured information with a label and corresponding value.
+ */
 export function ApptDetailItem({ label, value }: ApptDetailItemProps) {
     return (
         <div className="flex flex-col gap-0.5 min-w-0 px-4 py-3">

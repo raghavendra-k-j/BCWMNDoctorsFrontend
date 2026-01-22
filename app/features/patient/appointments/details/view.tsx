@@ -19,8 +19,10 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
-import { ApptOverviewCard, ConsulationDetailsView, PaymentDetailsCard } from "./components";
+import { ConsultationDetails as ConsulationDetailsView } from "@/features/common/apptmgmt/components/consulation-details";
+import { PaymentDetailsCard } from "@/features/common/apptmgmt/components/payment-details-card";
 import { AppointmentDetailsContext, AppointmentDetailsStore, useAppointmentDetailsStore } from "./store";
+import { ApptOverviewCard } from "./appt-overview-card";
 
 export default function AppointmentDetailsView() {
     const { appointmentId } = useParams<{ appointmentId: string }>();
@@ -73,6 +75,7 @@ export default function AppointmentDetailsView() {
 function LoadedView() {
     const store = useAppointmentDetailsStore();
     const t = store.t;
+    const apptDetails = store.apptDetails;
 
     return (
         <PatientPageContainer scrollable={false}>
@@ -83,12 +86,21 @@ function LoadedView() {
                         {/* Left column: Overview + Consultation Details */}
                         <div className="lg:col-span-2 space-y-4">
                             <ApptOverviewCard />
-                            <ConsulationDetailsView />
+                            <ConsulationDetailsView
+                                clinicalCategory={apptDetails.clinicalCategory}
+                                apptType={apptDetails.apptType}
+                                reason={apptDetails.reason}
+                                symptoms={apptDetails.symptoms}
+                                t={t}
+                            />
                         </div>
 
                         {/* Right column: Payment Details */}
                         <div className="lg:col-span-1">
-                            <PaymentDetailsCard />
+                            <PaymentDetailsCard
+                                paymentInfo={apptDetails.paymentInfo}
+                                t={t}
+                            />
                         </div>
                     </div>
                 </div>

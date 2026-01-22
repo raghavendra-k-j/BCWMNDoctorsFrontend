@@ -2,20 +2,23 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
+import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 import { getApptDetails, getApptPaymentDetails } from "@/domain/appt/services/apptmgmt-service";
+import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import type { TFunction } from "i18next";
+import { makeObservable, observable, reaction, runInAction } from "mobx";
+import type { IReactionDisposer } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { PAYMENT_AUTO_REFRESH_INTERVAL_MS } from "../const";
-
-
-
 
 
 //region Types and Interfaces
 type ApptDetailsStoreProps = {
     navigate: NavigateFunction;
     apptId: string;
+    sessionStore: SessionStore;
+    t: TFunction;
 };
 //endregion
 
@@ -27,6 +30,8 @@ export class ApptDetailsStore {
     // Input Props
     navigate: NavigateFunction;
     apptId: string | null = null;
+    sessionStore: SessionStore;
+    t: TFunction;
 
     // States
     apptDetailsState: DataState<ApptDetails> = DataState.init();
@@ -38,11 +43,14 @@ export class ApptDetailsStore {
     paymentLastUpdated: Date | null = null;
     isRefreshingPaymentDetails: boolean = false;
     autoRefreshIntervalId: number | null = null;
+    paymentRefreshDisposer: IReactionDisposer | null = null;
 
     //region Constructor
     constructor(props: ApptDetailsStoreProps) {
         this.apptId = props.apptId;
         this.navigate = props.navigate;
+        this.sessionStore = props.sessionStore;
+        this.t = props.t;
         makeObservable(this, {
             // States
             apptDetailsState: observable.ref,
@@ -56,6 +64,43 @@ export class ApptDetailsStore {
         });
     }
     //endregion
+
+
+    //#region Layout Lifecycle
+    mount() {
+        if(this.apptDetailsState.isInit) {
+            this.loadAppointmentDetails();
+        }
+        if(this.paymentDetailsState.isInit) {
+            this.loadPaymentDetails();
+        }
+        
+        // Auto-refresh payment details if status is PENDING
+        this.paymentRefreshDisposer = reaction(
+            () => this.paymentDetailsState.isLoaded && this.paymentDetails?.status.value === ApptPaymentStatus.PENDING.value,
+            (shouldAutoRefresh) => {
+                if (shouldAutoRefresh) {
+                    this.startAutoRefreshPaymentDetails();
+                } else {
+                    this.stopAutoRefreshPaymentDetails();
+                }
+            },
+            { fireImmediately: true }
+        );
+    }
+
+    unmount() {
+        this.stopAutoRefreshPaymentDetails();
+        if (this.paymentRefreshDisposer) {
+            this.paymentRefreshDisposer();
+            this.paymentRefreshDisposer = null;
+        }
+    }
+
+    //#endregion
+
+
+
 
     //region Cancel and Reschedule Dialogs
     setCancelDialogOpen(isOpen: boolean) {
@@ -189,5 +234,39 @@ export class ApptDetailsStore {
         }
     }
     //endregion
+
+    //#region Getters - UI Visibility
+    get showCancel() {
+        return this.apptDetails.status.isTenative || this.apptDetails.status.isConfirmed;
+    }
+
+    get showReschedule() {
+        return this.apptDetails.status.isTenative || this.apptDetails.status.isConfirmed;
+    }
+
+    get showJoinMeeting() {
+        if (!this.apptDetails.status.isConfirmed) {
+            return false;
+        }
+        const adminUser = this.sessionStore.adminUser;
+        if (adminUser.sessionRole.type.isDoctor) {
+            //TODO: check if appointment is for this doctor
+            return true;
+        }
+        return false;
+    }
+    //#endregion
+
+    //#region Actions - Cancel
+    openCancelDialog(): void {
+        this.setCancelDialogOpen(true);
+    }
+    //#endregion
+
+    //#region Actions - Reschedule
+    openRescheduleDialog(): void {
+        this.setRescheduleDialogOpen(true);
+    }
+    //#endregion
 
 }

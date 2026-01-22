@@ -25,3 +25,11 @@ export function joinMeetingFullURL(meetingId: string, params: MeetingUrlParams) 
     const url = joinMeetingURL(meetingId, params);
     return new URL(url, window.location.origin).href;
 }
+
+/**
+ * Opens a meeting in a new browser tab.
+ */
+export function joinMeetingInNewTab(meetingId: string, { participantId, password }: MeetingUrlParams) {
+    const url = joinMeetingFullURL(meetingId, { participantId, password });
+    window.open(url, "_blank");
+}

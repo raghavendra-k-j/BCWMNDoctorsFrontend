@@ -6,7 +6,7 @@ import { AdminFixedContainer } from "@/features/shared/components/admin-containe
 import { AppointmentStatusBadge } from "@/features/shared/components/badges/appt-status-badge";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import {adminAppointmentDetailsOverviewRoute,adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
+import {adminAppointmentDetailsRoute,adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { Button } from "@/ui/components/button/button";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action-popover";
@@ -253,7 +253,7 @@ export function AppointmentDetailsHeader() {
             <AdminNavTabs className="px-6">
                 <AdminNavTabsList>
                     <AdminNavTabsTrigger
-                        to={replaceRouteParams(adminAppointmentDetailsOverviewRoute, { appointmentId: apptId })}>
+                        to={replaceRouteParams(adminAppointmentDetailsRoute, { appointmentId: apptId })}>
                         Overview
                     </AdminNavTabsTrigger>
                 </AdminNavTabsList>

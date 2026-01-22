@@ -33,7 +33,6 @@ export const adminNewAppointmentRoute = "/admin/new-appointment";
 export const adminAppointmentsListRoute = "/admin/appointments";
 export const adminAppointmentsCalendarRoute = "/admin/calendar";
 export const adminAppointmentDetailsRoute = "/admin/appointments/:apptId";
-export const adminAppointmentDetailsOverviewRoute = "/admin/appointments/:apptId/overview";
 //#endregion
 
 export const adminPatientsListRoute = "/admin/patients";

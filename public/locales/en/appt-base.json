@@ -32,7 +32,8 @@
     "messages": {
         "noFeeCollected": "No payment was collected for this appointment.",
         "paymentPendingWarning": "Payment is pending. Your appointment will be automatically cancelled if payment is not completed by {{deadline}}.",
-        "slotHoldExpired": "Your reservation has expired as payment was not completed in time. This appointment will be automatically cancelled. If you made a payment just before expiration, you will receive a confirmation shortly or a refund will be processed."
+        "slotHoldExpired": "Your reservation has expired as payment was not completed in time. This appointment will be automatically cancelled. If you made a payment just before expiration, you will receive a confirmation shortly or a refund will be processed.",
+        "completed": "Your appointment has been successfully completed. Thank you for using our service."
     },
     "countdown": {
         "days_one": "{{count}} day",
