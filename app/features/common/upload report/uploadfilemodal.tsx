@@ -178,8 +178,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 {/* File Upload */}
                                 <div className="col-span-2 space-y-2">
                                     <Label>
-                                        Upload Report{" "}
-                                        {!store.isEditMode && <span className="text-destructive">*</span>}
+                                        Upload Report <span className="text-destructive">*</span>
                                     </Label>
                                     <div
                                         className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${showError("file")
@@ -213,7 +212,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                             <div className="mt-4 space-y-2">
                                                 <div className="flex items-center justify-between p-3 border rounded-xl bg-white shadow-sm">
                                                     <div className="flex items-center gap-3 overflow-hidden">
-                                                        
+
                                                         <div className="min-w-0">
                                                             <button
                                                                 type="button"
@@ -230,7 +229,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                                             >
                                                                 {store.modalFile?.name || store.editingReport?.fileName}
                                                             </button>
-                                                            
+
                                                         </div>
                                                     </div>
                                                     <Button

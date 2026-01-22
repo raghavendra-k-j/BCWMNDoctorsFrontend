@@ -159,7 +159,7 @@ export class UploadFileStore {
         } else {
             // Validate if required (if no existing file or existing is removed)
             if (!this.isEditMode || this.isExistingFileRemoved) {
-                this.setErrors({ ...this.errors, file: "File is required" });
+                this.setErrors({ ...this.errors, file: "Please upload a report file." });
             } else {
                 this.setErrors({ ...this.errors, file: undefined });
             }
@@ -194,7 +194,9 @@ export class UploadFileStore {
     setExistingFileRemoved(removed: boolean) {
         this.isExistingFileRemoved = removed;
         if (removed && !this.modalFile) {
-            this.setErrors({ ...this.errors, file: "File is required" });
+            this.setErrors({ ...this.errors, file: "Please upload a report file." });
+        } else {
+            this.setErrors({ ...this.errors, file: undefined });
         }
     }
 
@@ -300,6 +302,7 @@ export class UploadFileStore {
             facilityName: this.modalFacilityName,
             isEditMode: this.isEditMode,
             file: this.modalFile,
+            isExistingFileRemoved: this.isExistingFileRemoved,
         });
 
         this.setErrors(fieldErrors);
