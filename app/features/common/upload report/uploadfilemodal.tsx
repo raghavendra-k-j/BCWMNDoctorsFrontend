@@ -72,14 +72,14 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 {/* Report Type */}
                                 <div className="space-y-2">
                                     <Label>
-                                        Report Type <span className="text-red-500">*</span>
+                                        Report Type <span className="text-destructive">*</span>
                                     </Label>
                                     <Select
                                         value={store.modalReportType}
                                         onValueChange={(v) => store.setModalReportType(v)}
                                     >
                                         <SelectTrigger
-                                            className={showError("reportType") ? "border-red-500" : ""}
+                                            className={showError("reportType") ? "border-destructive" : ""}
                                         >
                                             <SelectValue placeholder="Select report type" />
                                         </SelectTrigger>
@@ -92,7 +92,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         </SelectContent>
                                     </Select>
                                     {showError("reportType") && (
-                                        <div className="flex items-center gap-1 text-red-600 text-sm">
+                                        <div className="flex items-center gap-1 text-destructive text-sm">
                                             <AlertCircle className="h-4 w-4" />
                                             <span>{store.errors.reportType}</span>
                                         </div>
@@ -102,7 +102,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 {/* Date of Test */}
                                 <div className="space-y-2">
                                     <Label>
-                                        Date of Test <span className="text-red-500">*</span>
+                                        Date of Test <span className="text-destructive">*</span>
                                     </Label>
                                     <Input
                                         type="date"
@@ -110,10 +110,10 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         onChange={(e) => store.setModalDateOfTest(e.target.value)}
                                         onBlur={() => store.markTouched("dateOfTest")}
                                         max={new Date().toISOString().split("T")[0]}
-                                        className={showError("dateOfTest") ? "border-red-500" : ""}
+                                        className={showError("dateOfTest") ? "border-destructive" : ""}
                                     />
                                     {showError("dateOfTest") && (
-                                        <div className="flex items-center gap-1 text-red-600 text-sm">
+                                        <div className="flex items-center gap-1 text-destructive text-sm">
                                             <AlertCircle className="h-4 w-4" />
                                             <span>{store.errors.dateOfTest}</span>
                                         </div>
@@ -125,14 +125,14 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                     <div className="space-y-2">
                                         <Label>
                                             Where the test was done?{" "}
-                                            <span className="text-red-500">*</span>
+                                            <span className="text-destructive">*</span>
                                         </Label>
                                         <Select
                                             value={store.modalTestSource}
                                             onValueChange={(v) => store.setModalTestSource(v as any)}
                                         >
                                             <SelectTrigger
-                                                className={showError("testSource") ? "border-red-500" : ""}
+                                                className={showError("testSource") ? "border-destructive" : ""}
                                             >
                                                 <SelectValue placeholder="Select source" />
                                             </SelectTrigger>
@@ -146,7 +146,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                             </SelectContent>
                                         </Select>
                                         {showError("testSource") && (
-                                            <div className="flex items-center gap-1 text-red-600 text-sm">
+                                            <div className="flex items-center gap-1 text-destructive text-sm">
                                                 <AlertCircle className="h-4 w-4" />
                                                 <span>{store.errors.testSource}</span>
                                             </div>
@@ -156,7 +156,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                     <div className="space-y-2">
                                         <Label>
                                             Hospital/Facility Name{" "}
-                                            <span className="text-red-500">*</span>
+                                            <span className="text-destructive">*</span>
                                         </Label>
                                         <Input
                                             value={store.modalFacilityName}
@@ -164,10 +164,10 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                             onBlur={() => store.markTouched("facilityName")}
                                             placeholder="Enter facility name"
                                             maxLength={100}
-                                            className={showError("facilityName") ? "border-red-500" : ""}
+                                            className={showError("facilityName") ? "border-destructive" : ""}
                                         />
                                         {showError("facilityName") && (
-                                            <div className="flex items-center gap-1 text-red-600 text-sm">
+                                            <div className="flex items-center gap-1 text-destructive text-sm">
                                                 <AlertCircle className="h-4 w-4" />
                                                 <span>{store.errors.facilityName}</span>
                                             </div>
@@ -179,12 +179,12 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 <div className="col-span-2 space-y-2">
                                     <Label>
                                         Upload Report{" "}
-                                        {!store.isEditMode && <span className="text-red-500">*</span>}
+                                        {!store.isEditMode && <span className="text-destructive">*</span>}
                                     </Label>
                                     <div
                                         className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${showError("file")
-                                            ? "border-red-500 bg-red-50"
-                                            : "hover:border-gray-400"
+                                            ? "border-destructive bg-destructive/10 hover:border-destructive"
+                                            : "hover:border-secondary"
                                             }`}
                                     >
                                         <input
@@ -195,10 +195,10 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         />
                                         <div className="space-y-2">
                                             <Upload className="h-10 w-10 mx-auto text-gray-400" />
-                                            <p className="text-sm text-gray-600">
+                                            <p className="text-sm text-secondary">
                                                 Click to select a file or drag and drop
                                             </p>
-                                            <p className="text-xs text-gray-500">
+                                            <p className="text-xs text-secondary">
                                                 PDF, JPG, PNG (max 100 MB)
                                             </p>
                                         </div>
@@ -213,9 +213,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                             <div className="mt-4 space-y-2">
                                                 <div className="flex items-center justify-between p-3 border rounded-xl bg-white shadow-sm">
                                                     <div className="flex items-center gap-3 overflow-hidden">
-                                                        <div className="h-10 w-10 bg-gray-50 rounded-lg border flex items-center justify-center shrink-0">
-                                                            <FileText className="h-5 w-5 text-primary" />
-                                                        </div>
+                                                        
                                                         <div className="min-w-0">
                                                             <button
                                                                 type="button"
@@ -228,24 +226,18 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                                                         window.open(store.editingReport.reportUrl, "_blank");
                                                                     }
                                                                 }}
-                                                                className="text-sm font-medium text-gray-900 truncate hover:text-primary hover:underline block text-left"
+                                                                className="text-sm font-medium text-primary truncate hover:text-primary hover:underline block text-left"
                                                             >
                                                                 {store.modalFile?.name || store.editingReport?.fileName}
                                                             </button>
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="text-xs text-gray-500">
-                                                                    {store.modalFile
-                                                                        ? `${(store.modalFile.size / 1024 / 1024).toFixed(2)} MB • Ready`
-                                                                        : "Existing Report"}
-                                                                </span>
-                                                            </div>
+                                                            
                                                         </div>
                                                     </div>
                                                     <Button
                                                         type="button"
                                                         variant="ghost"
                                                         size="sm"
-                                                        className="h-8 w-8 p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full"
+                                                        className="h-8 w-8 p-0 text-secondary rounded-full"
                                                         onClick={() => {
                                                             if (store.modalFile) {
                                                                 store.setModalFile(null);
@@ -261,7 +253,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         );
                                     })()}
                                     {showError("file") && (
-                                        <div className="flex items-center gap-1 text-red-600 text-sm">
+                                        <div className="flex items-center gap-1 text-destructive text-sm">
                                             <AlertCircle className="h-4 w-4" />
                                             <span>{store.errors.file}</span>
                                         </div>
@@ -275,10 +267,10 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         rows={3}
                                         value={store.modalDescription}
                                         onChange={(e) => store.setModalDescription(e.target.value)}
-                                        placeholder="Add notes about this test why was it done, etc."
+                                        placeholder="Add a breif description about why the test was done, etc."
                                         maxLength={250}
                                     />
-                                    <p className="text-xs text-gray-500 mt-1">
+                                    <p className="text-xs text-secondary mt-1">
                                         {store.modalDescription.length}/250 characters
                                     </p>
                                 </div>

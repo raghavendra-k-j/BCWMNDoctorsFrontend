@@ -141,11 +141,21 @@ export class UploadFileStore {
     }
 
     setModalFile(file: File | null) {
+        if (file) {
+            const error = validateReportFile(file);
+            if (error) {
+                toast.error("please upload valid file type and size");
+                this.modalFile = null;
+                this.markTouched("file");
+                this.setErrors({ ...this.errors, file: error });
+                return;
+            }
+        }
+
         this.modalFile = file;
         this.markTouched("file");
         if (file) {
-            const error = validateReportFile(file);
-            this.setErrors({ ...this.errors, file: error || undefined });
+            this.setErrors({ ...this.errors, file: undefined });
         } else {
             // Validate if required (if no existing file or existing is removed)
             if (!this.isEditMode || this.isExistingFileRemoved) {
@@ -295,7 +305,7 @@ export class UploadFileStore {
         this.setErrors(fieldErrors);
 
         if (Object.keys(fieldErrors).length > 0) {
-            toast.error("Please fix all errors before submitting.");
+            toast.error("Please fix the errors in the form");
             return;
         }
 

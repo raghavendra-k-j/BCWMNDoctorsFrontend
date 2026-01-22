@@ -6,8 +6,6 @@ export const ALLOWED_REPORT_FILE_TYPES = [
   "application/pdf",
   "image/jpeg",
   "image/png",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ];
 
 export const ALLOWED_REPORT_FILE_EXTENSIONS_REGEX =
