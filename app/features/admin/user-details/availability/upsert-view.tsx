@@ -170,6 +170,24 @@ function Main() {
             </Observer>
 
             <Separator />
+            {/* Effective Dates Section */}
+            <div className="grid grid-cols-2 gap-4">
+                <DateField
+                    id="input-effective-from"
+                    label="Effective From"
+                    required
+                    field={store.effectiveFrom}
+                    placeholder="Select start date"
+                />
+
+                <DateField
+                    id="input-effective-to"
+                    label="Effective To"
+                    required
+                    field={store.effectiveTo}
+                    placeholder="Select end date"
+                />
+            </div>
 
             {/* Time and Duration Section */}
             <div className="grid grid-cols-2 gap-4">
@@ -246,24 +264,7 @@ function Main() {
 
             <Separator />
 
-            {/* Effective Dates Section */}
-            <div className="grid grid-cols-2 gap-4">
-                <DateField
-                    id="input-effective-from"
-                    label="Effective From"
-                    required
-                    field={store.effectiveFrom}
-                    placeholder="Select start date"
-                />
-
-                <DateField
-                    id="input-effective-to"
-                    label="Effective To"
-                    required
-                    field={store.effectiveTo}
-                    placeholder="Select end date"
-                />
-            </div>
+           
 
             <Observer>
                 {() => (
