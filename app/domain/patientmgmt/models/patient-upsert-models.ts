@@ -40,6 +40,7 @@ export const PatientUpsertReqSchema = z.object({
   emergencyContactPhone: optionalString,
 
   branch: z.string(),
+  branchId: z.number().nullable().optional(),
   regDate: z.string(),
   regTime: z.string(),
   accountCreatedBy: optionalString,

@@ -30,6 +30,7 @@ import { Checkbox } from "@/ui/components/checkbox";
 import { Button } from "@/ui/components/button";
 import { facilityConfig } from "@/core/config/facility-config";
 import { CheckCircle } from "lucide-react";
+import type { Branch } from "@/domain/branch-management/models/branch";
 
 //region Main Form
 export default function PatientUpsertView({ store }: { store: PatientUpsertStore }) {
@@ -39,7 +40,7 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
         }
     }, []);
 
-    const facilityid=facilityConfig.facilityId
+    const facilityid = facilityConfig.facilityId
     return (
         <Observer>
             {() => {
@@ -127,8 +128,8 @@ function BasicInformation() {
                                 placeholder="Select Branch"
                                 field={store.formStore.branch}
                                 options={store.branchOptions}
-                                optionValue={(option: string) => option}
-                                optionLabel={(option: string) => option}
+                                optionValue={(option: Branch) => option.branchId}
+                                optionLabel={(option: Branch) => option.branchName}
                                 required
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />

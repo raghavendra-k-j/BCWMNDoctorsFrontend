@@ -14,6 +14,7 @@ import { makeAutoObservable, reaction, runInAction } from "mobx";
 import type { TimeValue } from "@/core/utils/date-input-format";
 import { formatInputTimeString } from "@/core/utils/date-input-format";
 import { facilityConfig } from "@/core/config/facility-config";
+import type { Branch } from "@/domain/branch-management/models/branch";
 
 //region Types
 export type PatientFormStoreProps = {
@@ -30,7 +31,7 @@ export class PatientFormStore {
 
     // Basic Info
     hospitalNo!: FieldState<string>;
-    branch!: FieldState<string | null>;
+    branch!: FieldState<Branch | null>;
     registrationDate!: FieldState<Date | null>;
     registrationTime!: FieldState<TimeValue | null>;
     patientId!: FieldState<string>;
@@ -111,7 +112,7 @@ export class PatientFormStore {
                 return buildHospitalNoValidator({})(val);
             },
         });
-        this.branch = this.form.field<string | null>("branch", null, {
+        this.branch = this.form.field<Branch | null>("branch", null, {
             validator: (val) => !val ? this.t('field_branch_validation_required', { ns: patientManagementNamespace, defaultValue: "Branch is required" }) : null
         });
         this.registrationDate = this.form.field<Date | null>("registrationDate", new Date(), {
@@ -376,7 +377,8 @@ export class PatientFormStore {
         const rawData = {
             // Basic Info
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
-            branch: this.branch.value || "",
+            branch: this.branch.value?.branchName || "",
+            branchId: this.branch.value?.branchId,
             regDate: (() => {
                 const date = this.registrationDate.value || new Date();
                 return date.toISOString().split('T')[0];
@@ -471,7 +473,12 @@ export class PatientFormStore {
 
         // Basic Info
         this.hospitalNo.set(patientDetails.hospitalNo || "");
-        this.branch.set(patientDetails.branch || null);
+
+        const selectedBranch = this.parentStore.branchOptions.find(b =>
+            (patientDetails.branchId && b.branchId === Number(patientDetails.branchId)) ||
+            (patientDetails.branch && b.branchName === patientDetails.branch)
+        );
+        this.branch.set(selectedBranch || null);
         if (patientDetails.createdAt) {
             this.registrationDate.set(patientDetails.createdAt);
             this.registrationTime.set({

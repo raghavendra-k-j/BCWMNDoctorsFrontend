@@ -5,6 +5,7 @@ import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details
 import { BloodType } from "@/domain/common/models/blood-type";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import { getEmergencyContactRelationships, getPatientDetailsById, uploadPatientProfilePicture, upsertPatient, getAccountCreatedByOptions, getSalutationOptions, getBranchOptions, getMaritalStatusOptions } from "@/domain/patientmgmt/services/patients-service";
+import type { Branch } from "@/domain/branch-management/models/branch";
 import type { SessionStore } from "@/features/session/store";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -57,7 +58,7 @@ export class PatientUpsertStore {
     accountCreatedByOptions: string[] = [];
     salutationOptions: string[] = [];
     maritalStatusOptions: string[] = [];
-    branchOptions: string[] = [];
+    branchOptions: Branch[] = [];
     patientDetails: PatientDetails | null = null;
 
     // Save State
@@ -355,11 +356,17 @@ export class PatientUpsertStore {
         }
     }
     //endregion
+      getBranchesForVoicePrompt(): { id: number; name: string }[] {
+  return this.branchOptions.map(b => ({
+    id: b.branchId,
+    name: b.branchName
+  }));
+}
 
     //#region Voice Prompt
     getPrompt(): string {
         return `
-    branch: one of ["Branch 1", "Branch 2",, "Branch 3",, "Branch 4", "Branch 5"],
+    branch: one of [${this.getBranchesForVoicePrompt()}],
     hospitalNo: string,
     registrationDate: date string in DD-MM-YYYY format,
     registrationTime: string in HH:MM format,
@@ -423,7 +430,12 @@ export class PatientUpsertStore {
     handleVoiceResult(json: TranscribeResult) {
         const data = json.data;
 
-        if (data.branch) this.formStore.branch.set(data.branch);
+        if (data.branch) {
+            const selectedBranch = this.branchOptions.find(b => b.branchName.toLowerCase() === data.branch.toLowerCase());
+            if (selectedBranch) {
+                this.formStore.branch.set(selectedBranch);
+            }
+        }
         if (data.hospitalNo) this.formStore.hospitalNo.set(data.hospitalNo);
         if (data.registrationDate) {
             const date = this.parseDateDDMMYYYY(data.registrationDate);
