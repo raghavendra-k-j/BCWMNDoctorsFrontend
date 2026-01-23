@@ -11,6 +11,7 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { canCreateRole, canDeactivateRole, canEditRole, canViewRole } from "@/features/shared/permission/staffmgmt";
@@ -22,7 +23,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { RoleUpsertView } from "../upsert/view";
 import { RolesListContext, RolesListStore, useRolesListStore } from "./store";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 
 export default function RolesListPage() {
     const sessionStore = useSessionStore();

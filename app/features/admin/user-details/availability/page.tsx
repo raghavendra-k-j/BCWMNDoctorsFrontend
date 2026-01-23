@@ -167,30 +167,30 @@ function DoctorAvailabilityTable() {
             ),
             width: { kind: "fixed", value: 100, min: 80 },
         },
-        {
-            id: "actions",
-            headerRenderFn: () => "Actions",
-            cellRenderFn: (item: DoctorAvailability) => (
-                <div className="text-center">
-                    <ActionCell
-                        actions={[
-                            {
-                                label: "Edit",
-                                icon: Edit,
-                                onClick: () => store.openUpsertDrawer(item.id)
-                            },
-                            {
-                                label: "Delete",
-                                icon: Trash2,
-                                onClick: () => store.openDeleteConfirmation(item.id),
-                                variant: "destructive"
-                            }
-                        ]}
-                    />
-                </div>
-            ),
-            width: { kind: "fixed", value: 80, min: 80 },
-        },
+        // {
+        //     id: "actions",
+        //     headerRenderFn: () => "Actions",
+        //     cellRenderFn: (item: DoctorAvailability) => (
+        //         <div className="text-center">
+        //             <ActionCell
+        //                 actions={[
+        //                     {
+        //                         label: "Edit",
+        //                         icon: Edit,
+        //                         onClick: () => store.openUpsertDrawer(item.id)
+        //                     },
+        //                     {
+        //                         label: "Delete",
+        //                         icon: Trash2,
+        //                         onClick: () => store.openDeleteConfirmation(item.id),
+        //                         variant: "destructive"
+        //                     }
+        //                 ]}
+        //             />
+        //         </div>
+        //     ),
+        //     width: { kind: "fixed", value: 80, min: 80 },
+        // },
     ], [store]);
 
     return (

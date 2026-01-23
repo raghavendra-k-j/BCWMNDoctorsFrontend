@@ -30,6 +30,7 @@ import { Checkbox } from "@/ui/components/checkbox";
 import { Button } from "@/ui/components/button";
 import { facilityConfig } from "@/core/config/facility-config";
 import { CheckCircle } from "lucide-react";
+import type { Branch } from "@/domain/branch-management/models/branch";
 
 //region Main Form
 export default function PatientUpsertView({ store }: { store: PatientUpsertStore }) {
@@ -39,7 +40,7 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
         }
     }, []);
 
-
+    const facilityid = facilityConfig.facilityId
     return (
         <Observer>
             {() => {
@@ -59,7 +60,7 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
                             <FormCard className="divide-y divide-default @container w-full max-w-7xl mx-auto">
                                 <BasicInformation />
                                 <AddressInformation />
-                                {(store.isUpdate || !store.isUpdate) && store.formStore.maritalStatus.value === "Married" && <HusbandInformation />}
+                                {(store.isUpdate || !store.isUpdate) && store.formStore.maritalStatus.value != "Single" && <HusbandInformation />}
                                 {store.isUpdate && !store.isSelfRegistration && <MedicalInformation />}
                                 <EmergencyContactInformation />
                                 {store.isSelfRegistration && <ConsentInformation />}
@@ -127,8 +128,8 @@ function BasicInformation() {
                                 placeholder="Select Branch"
                                 field={store.formStore.branch}
                                 options={store.branchOptions}
-                                optionValue={(option: string) => option}
-                                optionLabel={(option: string) => option}
+                                optionValue={(option: Branch) => option.branchId}
+                                optionLabel={(option: Branch) => option.branchName}
                                 required
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
@@ -193,7 +194,7 @@ function BasicInformation() {
                                     <Observer>
                                         {() => (
                                             <InputGroup className="h-10">
-                                                <InputGroupAddon className="p-0 w-[100px] border-r border-default">
+                                                <InputGroupAddon className="p-0 w-auto px-3 border-r border-default">
                                                     <Select
                                                         value={store.formStore.salutation.value || undefined}
                                                         onValueChange={(val) => store.formStore.salutation.set(val)}

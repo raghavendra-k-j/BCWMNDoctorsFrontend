@@ -40,6 +40,7 @@ export const PatientUpsertReqSchema = z.object({
   emergencyContactPhone: optionalString,
 
   branch: z.string(),
+  branchId: z.number().nullable().optional(),
   regDate: z.string(),
   regTime: z.string(),
   accountCreatedBy: optionalString,
@@ -50,6 +51,7 @@ export const PatientUpsertReqSchema = z.object({
   isActive: z.boolean().optional(),
   inactivatedAt: z.date().nullable().optional(),
   inactivatedReason: optionalString,
+  facilityId: z.string(),
 });
 
 export type PatientUpsertReq = z.infer<typeof PatientUpsertReqSchema>;

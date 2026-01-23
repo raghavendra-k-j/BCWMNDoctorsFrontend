@@ -31,7 +31,6 @@ const CheckField = forwardRef<HTMLButtonElement, CheckFieldProps>(({
     disabled,
     ...props
 }, ref) => {
-    const checked = field ? field.value : (value ?? false);
     const handleChange = (checkedState: boolean | "indeterminate") => {
         const newValue = checkedState === true;
         if (field) {
@@ -44,15 +43,22 @@ const CheckField = forwardRef<HTMLButtonElement, CheckFieldProps>(({
     return (
         <Field className={cn("gap-1", className)}>
             <div className="flex items-center space-x-2">
-                <Checkbox
-                    ref={ref}
-                    id={id}
-                    checked={checked}
-                    onCheckedChange={handleChange}
-                    name={name}
-                    disabled={disabled}
-                    {...props}
-                />
+                <Observer>
+                    {() => {
+                        const checked = field ? field.value : (value ?? false);
+                        return (
+                            <Checkbox
+                                ref={ref}
+                                id={id}
+                                checked={checked}
+                                onCheckedChange={handleChange}
+                                name={name}
+                                disabled={disabled}
+                                {...props}
+                            />
+                        )
+                    }}
+                </Observer>
                 <FieldLabel htmlFor={id}>
                     {label}
                     {required && <FieldReqMark />}

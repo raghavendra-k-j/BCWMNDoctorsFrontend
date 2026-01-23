@@ -1,7 +1,7 @@
 /* 
 Represents the types of staff roles.
+Code Review: COMPLETED
 */
-
 export class StaffRoleType {
 
     public readonly value: string;
@@ -13,38 +13,39 @@ export class StaffRoleType {
     }
 
     public static readonly DOCTOR = new StaffRoleType({ value: "doctor", label: "Doctor" });
-    public static readonly FRONT_DESK = new StaffRoleType({ value: "front_desk", label: "Front Desk" });
-    public static readonly ADMIN = new StaffRoleType({ value: "admin", label: "Admin" });
+    public static readonly STAFF = new StaffRoleType({ value: "admin", label: "Staff" });
 
     private static readonly _roles = [
-        StaffRoleType.ADMIN,
+        StaffRoleType.STAFF,
         StaffRoleType.DOCTOR,
-        StaffRoleType.FRONT_DESK,
     ];
 
     static get values(): StaffRoleType[] {
         return this._roles;
     }
 
-    static fromValue(value: string): StaffRoleType {
+    static fromValue(value: string): StaffRoleType | null {
         const normalizedValue = value.toLowerCase();
         const role = this._roles.find(r => r.value === normalizedValue);
+        if (!role) {
+            return null;
+        }
+        return role;
+    }
+
+    static requiredFromValue(value: string): StaffRoleType {
+        const role = this.fromValue(value);
         if (!role) {
             throw new Error(`Invalid StaffRoleType value: ${value}`);
         }
         return role;
     }
 
-    get isDoctor() {
+    get isDoctor(): boolean {
         return this.value === StaffRoleType.DOCTOR.value;
     }
 
-    get isAdmin() {
-        return this.value === StaffRoleType.ADMIN.value;
+    get isStaff(): boolean {
+        return this.value === StaffRoleType.STAFF.value;
     }
-
-    get isFrontDesk() {
-        return this.value === StaffRoleType.FRONT_DESK.value;
-    }
-
 }

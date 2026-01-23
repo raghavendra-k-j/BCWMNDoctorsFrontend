@@ -130,7 +130,7 @@ function Main() {
                     if (!store.startDate.value || !store.endDate.value) {
                         return null;
                     }
-                    return (<>
+                    return (
                         <div className="space-y-3">
                             <RadioGroup
                                 value={store.isFullDate ? 'full' : 'custom'}
@@ -148,31 +148,37 @@ function Main() {
                                     label="Specific hours"
                                 />
                             </RadioGroup>
-                            {store.startDate.value && store.endDate.value && !store.isFullDate && (<div className="grid grid-cols-2 gap-4">
-                                <TimeField
-                                    id="input-start-time"
-                                    label="From Time"
-                                    required
-                                    field={store.startTime}
-                                />
-                                <TimeField
-                                    id="input-end-time"
-                                    label="To Time"
-                                    required
-                                    field={store.endTime}
-                                />
-                            </div>)}
+
+                            <Observer>
+                                {() => (!store.isFullDate ? (
+                                    <div className="grid grid-cols-2 gap-4 pt-2">
+                                        <TimeField
+                                            id="input-start-time"
+                                            label="From Time"
+                                            required
+                                            field={store.startTime}
+                                        />
+                                        <TimeField
+                                            id="input-end-time"
+                                            label="To Time"
+                                            required
+                                            field={store.endTime}
+                                        />
+                                    </div>
+                                ) : null)}
+                            </Observer>
                         </div>
-                        <TextAreaField
-                            id="input-notes"
-                            label="Additional Notes (Optional)"
-                            field={store.description}
-                            placeholder="Add any additional information"
-                            rows={2}
-                        />
-                    </>);
+                    );
                 }}
             </Observer>
+
+            <TextAreaField
+                id="input-notes"
+                label="Additional Notes (Optional)"
+                field={store.description}
+                placeholder="Add any additional information"
+                rows={2}
+            />
         </QuickDrawerBody>
     );
 }

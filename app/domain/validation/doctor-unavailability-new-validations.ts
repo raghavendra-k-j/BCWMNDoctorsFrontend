@@ -17,6 +17,16 @@ export function validateStartDate(value: Date | null, endDate: Date | null): str
     if (!value) {
         return "Start date is required";
     }
+
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const selectedDate = new Date(value);
+    selectedDate.setHours(0, 0, 0, 0);
+
+    if (selectedDate < now) {
+        return "Start date cannot be in the past.";
+    }
+
     if (endDate && value > endDate) {
         return "Start date cannot be after end date";
     }
@@ -27,16 +37,44 @@ export function validateEndDate(value: Date | null, startDate: Date | null): str
     if (!value) {
         return "End date is required";
     }
+
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const selectedDate = new Date(value);
+    selectedDate.setHours(0, 0, 0, 0);
+
+    if (selectedDate < now) {
+        return "End date cannot be in the past.";
+    }
+
     if (startDate && value < startDate) {
         return "End date cannot be before start date";
     }
     return null;
 }
 
-export function validateStartTime(value: TimeValue | null, endTime: TimeValue | null, isSameDay: boolean): string | null {
+export function validateStartTime(value: TimeValue | null, endTime: TimeValue | null, isSameDay: boolean, startDate: Date | null): string | null {
     if (!value) {
         return "Start time is required";
     }
+
+    if (startDate) {
+        const now = new Date();
+        const startOfToday = new Date(now);
+        startOfToday.setHours(0, 0, 0, 0);
+
+        const effectiveDate = new Date(startDate);
+        effectiveDate.setHours(0, 0, 0, 0);
+
+        if (effectiveDate.getTime() === startOfToday.getTime()) {
+            const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
+            const startTotalMinutes = value.hours * 60 + value.minutes;
+            if (startTotalMinutes <= currentTotalMinutes) {
+                return "Start time must be after the current time for today.";
+            }
+        }
+    }
+
     if (isSameDay && endTime && value.totalMinutes >= endTime.totalMinutes) {
         return "Start time must be before end time";
     }

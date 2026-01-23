@@ -1,16 +1,17 @@
 import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { ResEither } from "@/core/utils/res-either";
+import { DeactivateEntityReqSchema } from "@/domain/common/models/deactivate-entity-req";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import type { QueryRolesReq, RoleListItem } from "@/domain/usermgmt/models/role-mgmt-models";
-import { queryRoles, deactivateRole } from "@/domain/usermgmt/services/roles-services";
+import { deactivateRole, queryRoles } from "@/domain/usermgmt/services/roles-services";
+import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { RoleUpsertMode } from "../upsert/store";
-import type { SessionStore } from "@/features/session/store";
 
 //region Context and Hook
 export const RolesListContext = createContext<RolesListStore | null>(null);
@@ -180,13 +181,12 @@ export class RolesListStore {
         });
     }
 
-    async deactivateRole(roleId: number, reason: string): Promise<ResEither<AppError, void>> {
+    async deactivateRole(roleId: string, reason: string): Promise<ResEither<AppError, void>> {
         try {
-            await deactivateRole({
-                id: roleId,
-                isActive: false,
-                inactivatedReason: reason,
+            const req = DeactivateEntityReqSchema.parse({
+                reason: reason,
             });
+            await deactivateRole(roleId, req);
             return ResEither.data(undefined);
         }
         catch (error) {
