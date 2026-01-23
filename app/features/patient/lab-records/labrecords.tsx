@@ -50,13 +50,19 @@ export function LabRecordsTable() {
         width: { kind: "flex", weight: 1, min: 150 },
       },
       {
+        id: "reportDoneAt",
+        headerRenderFn: () => t("done_at", { ns: patientNamespace }),
+        cellRenderFn: (record) => formatDate(record.reportDoneAt),
+        width: { kind: "flex", weight: 1, min: 120 },
+      },
+      {
         id: "reportName",
         headerRenderFn: () => t("report_name", { ns: patientNamespace }),
         cellRenderFn: (record) =>
           record.id ? (
             <button
               onClick={() => openReport(record.id)}
-              className="flex items-center gap-1 text-primary hover:underline"
+              className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
             >
             
               {record.reportName}
@@ -70,18 +76,6 @@ export function LabRecordsTable() {
         width: { kind: "flex", weight: 1, min: 180 },
       },
       {
-        id: "reportDoneAt",
-        headerRenderFn: () => t("done_at", { ns: patientNamespace }),
-        cellRenderFn: (record) => formatDate(record.reportDoneAt),
-        width: { kind: "flex", weight: 1, min: 120 },
-      },
-      {
-        id: "reportDoneFacilityName",
-        headerRenderFn: () => t("facility_name", { ns: patientNamespace }),
-        cellRenderFn: (record) => record.reportDoneFacilityName,
-        width: { kind: "flex", weight: 1, min: 160 },
-      },
-      {
         id: "reportDoneLocation",
         headerRenderFn: () => t("location_table", { ns: patientNamespace }),
         cellRenderFn: (record) => (
@@ -93,6 +87,14 @@ export function LabRecordsTable() {
         ),
         width: { kind: "flex", weight: 1, min: 100 },
       },
+      
+      {
+        id: "reportDoneFacilityName",
+        headerRenderFn: () => t("facility_name", { ns: patientNamespace }),
+        cellRenderFn: (record) => record.reportDoneFacilityName,
+        width: { kind: "flex", weight: 1, min: 160 },
+      },
+      
     ],
     [t]
   );

@@ -169,7 +169,7 @@ async loadRecords() {
       reportDoneLocation: "",
       fromDate: "",
       toDate: "",
-      sortBy: "reportName",
+      sortBy: "CreatedAt",
       sortDirection: "ascending"
     };
 

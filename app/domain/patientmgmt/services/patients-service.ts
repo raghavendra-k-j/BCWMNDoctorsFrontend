@@ -11,6 +11,9 @@ import { PatientListItemSchema } from "../models/patient-list-item";
 import type { PatientUpsertReq, UploadPatientPictureReq } from "../models/patient-upsert-models";
 import { QueryPatientsReqSchema, type QueryPatientsReq } from "../models/query-patients-models";
 import type { DeactivateEntityReq } from "@/domain/common/models/deactivate-entity-req";
+import { getBranchesByFacilityIdEndpoint } from "@/features/shared/endpoints/facility-mgmt";
+import { parseBranches, type Branch } from "@/domain/branch-management/models/branch";
+import { facilityConfig } from "@/core/config/facility-config";
 
 export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<AppError, PagedRes<PatientListItem>>> {
     try {
@@ -132,10 +135,10 @@ export async function getMaritalStatusOptions(): Promise<ResEither<AppError, str
     }
 }
 
-export async function getBranchOptions(): Promise<ResEither<AppError, string[]>> {
+export async function getBranchOptions(facilityId: string = facilityConfig.facilityId): Promise<ResEither<AppError, Branch[]>> {
     try {
-        const options = ["Branch 1", "Branch 2", "Branch 3", "Branch 4", "Branch 5"];
-        return ResEither.data(options);
+        const response = await api.client.get(getBranchesByFacilityIdEndpoint(facilityId));
+        return ResEither.data(parseBranches(response.data));
     } catch (error) {
         logger.error("Error fetching branch options:", error);
         const appError = parseApiError(error);

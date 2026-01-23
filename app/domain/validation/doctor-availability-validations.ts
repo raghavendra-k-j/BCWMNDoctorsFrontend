@@ -8,9 +8,25 @@ export function validateDaysOfWeek(value: DayOfWeek[] | null): string | null {
     return null;
 }
 
-export function validateStartTime(value: TimeValue | null): string | null {
+export function validateStartTime(value: TimeValue | null, effectiveFrom: Date | null): string | null {
     if (!value) {
         return "Start time is required.";
+    }
+    if (effectiveFrom) {
+        const now = new Date();
+        const startOfToday = new Date(now);
+        startOfToday.setHours(0, 0, 0, 0);
+
+        const effectiveDate = new Date(effectiveFrom);
+        effectiveDate.setHours(0, 0, 0, 0);
+
+        if (effectiveDate.getTime() === startOfToday.getTime()) {
+            const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
+            const startTotalMinutes = value.hours * 60 + value.minutes;
+            if (startTotalMinutes <= currentTotalMinutes) {
+                return "Start time must be after the current time for today.";
+            }
+        }
     }
     return null;
 }
@@ -51,6 +67,13 @@ export function validateSlotDuration(value: number | null): string | null {
 export function validateEffectiveFrom(value: Date | null): string | null {
     if (!value) {
         return "Effective from date is required.";
+    }
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const selectedDate = new Date(value);
+    selectedDate.setHours(0, 0, 0, 0);
+    if (selectedDate < now) {
+        return "Effective from date cannot be in the past.";
     }
     return null;
 }
