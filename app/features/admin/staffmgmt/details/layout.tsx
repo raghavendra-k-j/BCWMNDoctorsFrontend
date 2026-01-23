@@ -6,7 +6,7 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsCalendarRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
+import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
 import { globalNamespace, staffManagementNamespace } from "@/i18n/namespaces";
 import { appEnv } from "@/core/config/app-env";
 import { Users } from "lucide-react";
@@ -115,13 +115,6 @@ function NavigationSection() {
                         to={staffDetailsTabRoute(adminStaffDetailsUnavailabilityRoute, store.staffId)}>
                         {t('staff_details_tab_unavailability')}
                     </AdminNavTabsTrigger>
-
-                    {appEnv.isDevelopmentMode && (
-                        <AdminNavTabsTrigger
-                            to={staffDetailsTabRoute(adminStaffDetailsCalendarRoute, store.staffId)}>
-                            {t('staff_details_tab_calendar')}
-                        </AdminNavTabsTrigger>
-                    )}
                 </>)}
             </AdminNavTabsList>
         </AdminNavTabs>

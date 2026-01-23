@@ -1,23 +1,117 @@
 import { observer } from "mobx-react-lite";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useState, useEffect, useRef } from "react";
+import { runInAction } from "mobx";
 import { useFamilyHistoryStore } from "../context";
 import { familyHistoryNamespace } from "../../../../../../i18n/namespaces";
 import type { SavedFamilyHistory } from "../store";
+import { api } from "@/infra/api/api";
+import { logger } from '@/core/utils/logger';
 
 interface RecordsListProps {
     onViewRecord: (record: SavedFamilyHistory) => void;
+    onEditRecord: (record: SavedFamilyHistory) => void;
 }
 
-export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
+export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsListProps) => {
     const store = useFamilyHistoryStore();
     const { t } = useTranslation(familyHistoryNamespace);
-    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const hasLoadedRef = useRef(false);
 
-    const handleClearAll = () => {
-        store.clearAllRecords();
-        setShowDeleteConfirm(false);
-    };
+    useEffect(() => {
+        if (hasLoadedRef.current) {
+            return;
+        }
+        hasLoadedRef.current = true;
+
+        const loadData = async () => {
+            setIsLoading(true);
+
+            try {
+                const patientId = store.patientId;
+                const visitId = store.visitId || 1;
+                const visitType = store.visitType || 'Fam';
+                
+                const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+                
+                const response = await api.client.get(url);
+                
+                if (!Array.isArray(response.data) || response.data.length === 0) {
+                    logger.info('[RecordsList] No data from backend');
+                    setIsLoading(false);
+                    return;
+                }
+
+                const backendData = response.data;
+                
+                const recordsMap = new Map<number, any[]>();
+                
+                backendData.forEach((item: any) => {
+                    if (!recordsMap.has(item.medicalHistoryDataId)) {
+                        recordsMap.set(item.medicalHistoryDataId, []);
+                    }
+                    recordsMap.get(item.medicalHistoryDataId)!.push(item);
+                });
+                
+                const records: SavedFamilyHistory[] = Array.from(recordsMap.entries()).map(([id, items]) => {
+                    const firstItem = items[0];
+                    
+                    return {
+                        id: id.toString(),
+                        date: new Date(firstItem.updatedAt || firstItem.createdAt || new Date()),
+                        hasFamilyHistory: true,
+                        conditions: items.map(item => {
+                            const masterItem = store.conditions.find(
+                                c => c.medicalHistoryMasterId === item.medicalHistoryMasterId
+                            );
+
+                            const selectedOptions = item.meddSelectedOption.split(",").map((s: string) => s.trim());
+                            const isMultiSelect = masterItem?.inputType.toLowerCase() === "multi select";
+
+                            return {
+                                medicalHistoryMasterId: item.medicalHistoryMasterId,
+                                medicalHistoryDataId: item.medicalHistoryDataId,
+                                condition: masterItem?.condition || "Unknown",
+                                inputType: masterItem?.inputType || "Single Select",
+                                options: masterItem?.options || [],
+                                selectedOption: isMultiSelect ? selectedOptions : item.meddSelectedOption,
+                                notes: item.meddNotes || "",
+                                isRisk: item.meddIsRisk ? "Yes" : "No",
+                                planOfManagement: item.meddPlanOfManagement || "",
+                                displayOrder: masterItem?.displayOrder || 999
+                            };
+                        })
+                    };
+                });
+                
+                logger.info('[RecordsList] Processed records:', records.length);
+                
+                runInAction(() => {
+                    store.savedRecords = records;
+                });
+                
+            } catch (error: any) {
+                logger.error('[RecordsList] Error loading records:', {
+                    status: error.response?.status,
+                    message: error.message
+                });
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        loadData();
+    }, []);
+
+    if (isLoading) {
+        return (
+            <div className="text-center py-12">
+                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+                <p className="text-gray-500 text-lg mt-4">Loading records...</p>
+            </div>
+        );
+    }
 
     if (store.savedRecords.length === 0) {
         return (
@@ -33,68 +127,29 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
 
     return (
         <div className="space-y-4">
-            {/* Timeline Header with Clear All Button */}
-            <div className="flex items-center justify-between gap-4">
-                <div className="bg-purple-50 border border-purple-200 rounded-lg px-4 py-3 flex items-center justify-between flex-1">
-                    <div className="flex items-center gap-2">
-                        <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
-                        </svg>
-                        <span className="font-bold text-purple-900 text-sm">{t('list.timeline')}</span>
-                    </div>
-                    <span className="px-2 py-1 bg-purple-100 text-purple-800 text-xs font-medium rounded">
-                        {store.savedRecords.length} {store.savedRecords.length === 1 ? t('list.record') : t('list.records')}
-                    </span>
-                </div>
-
-                <button
-                    onClick={() => setShowDeleteConfirm(true)}
-                    className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition-colors flex items-center gap-2 text-sm font-medium"
-                >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            <div className="bg-purple-50 border border-purple-200 rounded-lg px-4 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
                     </svg>
-                    {t('list.clearAll')}
-                </button>
+                    <span className="font-bold text-purple-900 text-sm">{t('list.timeline')}</span>
+                </div>
+                <span className="px-2 py-1 bg-purple-100 text-purple-800 text-xs font-medium rounded">
+                    {store.savedRecords.length} {store.savedRecords.length === 1 ? t('list.record') : t('list.records')}
+                </span>
             </div>
 
-            {/* Delete Confirmation Dialog */}
-            {showDeleteConfirm && (
-                <div className="fixed inset-0 flex items-center justify-center z-50 p-4" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
-                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('list.confirmDelete.title')}</h3>
-                        <p className="text-sm text-gray-600 mb-6">{t('list.confirmDelete.message')}</p>
-                        <div className="flex gap-3 justify-end">
-                            <button
-                                onClick={() => setShowDeleteConfirm(false)}
-                                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                            >
-                                {t('list.confirmDelete.cancel')}
-                            </button>
-                            <button
-                                onClick={handleClearAll}
-                                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-                            >
-                                {t('list.confirmDelete.confirm')}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Records Table */}
             <div className="border border-gray-200 rounded-lg overflow-hidden">
                 <div className="bg-gray-50 border-b border-gray-200 px-4 py-2">
                     <div className="grid grid-cols-12 gap-4 font-semibold text-[11px] text-gray-600 uppercase">
                         <div className="col-span-2">{t('list.date')}</div>
-                        <div className="col-span-8">{t('list.conditions')}</div>
-                        <div className="col-span-2">{t('list.actions')}</div>
+                        <div className="col-span-7">{t('list.conditions')}</div>
+                        <div className="col-span-3">{t('list.actions')}</div>
                     </div>
                 </div>
 
                 <div className="divide-y divide-gray-200">
                     {store.savedRecords.map((record) => {
-                        // ✅ UPDATED: Filter active conditions for both single and multi select
                         const activeConditions = record.conditions.filter(c => {
                             if (Array.isArray(c.selectedOption)) {
                                 return c.selectedOption.length > 0;
@@ -120,7 +175,7 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                                                 })}
                                             </div>
                                         </div>
-                                        <div className="col-span-8">
+                                        <div className="col-span-7">
                                             <div className="flex items-center gap-2">
                                                 <div className="text-[13px] text-gray-700">
                                                     {conditions || t('list.noConditions')}
@@ -132,7 +187,16 @@ export const RecordsList = observer(({ onViewRecord }: RecordsListProps) => {
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="col-span-2">
+                                        <div className="col-span-3 flex items-center gap-3">
+                                            <button
+                                                onClick={() => onEditRecord(record)}
+                                                className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-[13px] font-medium"
+                                            >
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                </svg>
+                                                Edit
+                                            </button>
                                             <button
                                                 onClick={() => onViewRecord(record)}
                                                 className="flex items-center gap-1 text-purple-600 hover:text-purple-700 text-[13px] font-medium"

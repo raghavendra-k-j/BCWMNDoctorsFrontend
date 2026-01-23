@@ -90,10 +90,11 @@ export class OverviewStore {
         }
 
         const activeDiseases = latestRecord.diseases.filter(d => {
+            if (d.selectedOption == null) return false;
             if (Array.isArray(d.selectedOption)) {
                 return d.selectedOption.length > 0;
             }
-            const value = (d.selectedOption as string).toLowerCase();
+            const value = String(d.selectedOption).toLowerCase();
             return value !== "" && value !== "no";
         });
 
@@ -103,7 +104,7 @@ export class OverviewStore {
         const displayItems = activeDiseases.map(d => {
             const option = Array.isArray(d.selectedOption) 
                 ? d.selectedOption.join(", ") 
-                : d.selectedOption;
+                : String(d.selectedOption ?? "");
             
             const riskIcon = d.isRisk === "Yes" ? "⚠️ " : "";
             const diseaseText = option.toLowerCase() === "yes" 
@@ -142,10 +143,11 @@ export class OverviewStore {
         }
 
         const activeSurgeries = latestRecord.surgeries.filter(s => {
+            if (s.selectedOption == null) return false;
             if (Array.isArray(s.selectedOption)) {
                 return s.selectedOption.length > 0;
             }
-            const value = (s.selectedOption as string).toLowerCase();
+            const value = String(s.selectedOption).toLowerCase();
             return value !== "" && value !== "no";
         });
 
@@ -155,7 +157,7 @@ export class OverviewStore {
         const displayItems = activeSurgeries.map(s => {
             const option = Array.isArray(s.selectedOption) 
                 ? s.selectedOption.join(", ") 
-                : s.selectedOption;
+                : String(s.selectedOption ?? "");
             
             const riskIcon = s.risk === "Yes" ? "⚠️ " : "";
             const surgeryText = option.toLowerCase() === "yes" 

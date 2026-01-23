@@ -29,7 +29,7 @@ function PageInner() {
     return (
         <div className="space-y-6">
             <UnderDevelopmentBanner />
-            {roleType.isAdmin ? (
+            {roleType.isStaff ? (
                 <TempAdminDashboard />
             ) : roleType.isDoctor ? (
                 <TempDoctorDashboard />
