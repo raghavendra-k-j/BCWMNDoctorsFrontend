@@ -1,3 +1,4 @@
+import { formatLocalDateIso, formatTimeIso } from "@/core/utils/date-fmt";
 import type { TimeValue } from "@/domain/common/models/time-value";
 import dayjs from "dayjs";
 
@@ -31,26 +32,12 @@ export class UpsertDoctorUnavailabilityNewReq {
         this.doctorId = Number(props.doctorId);
         this.batchId = props.batchId || 0;
         this.reason = props.reason;
-
+        this.fromTime = formatTimeIso(props.fromTime);
+        this.toTime = formatTimeIso(props.toTime);
         // Use dayjs to format dates as YYYY-MM-DD in local time
-        this.leaveFromDate = dayjs(props.leaveFromDate).format('YYYY-MM-DD');
-        this.leaveToDate = dayjs(props.leaveToDate).format('YYYY-MM-DD');
+        this.leaveFromDate = formatLocalDateIso(props.leaveFromDate);
+        this.leaveToDate = formatLocalDateIso(props.leaveToDate);
         this.leaveDate = this.leaveFromDate;
-
-        // Convert TimeValue to string format "HH:mm" or "HH:mm:ss"
-        // If full day, we might want to send null or default times. 
-        // Based on common patterns, if it's not full day we send times.
-        if (props.isFullDay) {
-            this.fromTime = null;
-            this.toTime = null;
-        } else {
-            this.fromTime = props.fromTime
-                ? `${String(props.fromTime.hours).padStart(2, '0')}:${String(props.fromTime.minutes).padStart(2, '0')}:00`
-                : null;
-            this.toTime = props.toTime
-                ? `${String(props.toTime.hours).padStart(2, '0')}:${String(props.toTime.minutes).padStart(2, '0')}:00`
-                : null;
-        }
 
         this.description = props.description;
     }
