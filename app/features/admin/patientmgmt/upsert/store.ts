@@ -5,6 +5,7 @@ import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details
 import { BloodType } from "@/domain/common/models/blood-type";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import { getEmergencyContactRelationships, getPatientDetailsById, uploadPatientProfilePicture, upsertPatient, getAccountCreatedByOptions, getSalutationOptions, getBranchOptions, getMaritalStatusOptions } from "@/domain/patientmgmt/services/patients-service";
+import type { Branch } from "@/domain/branch-management/models/branch";
 import type { SessionStore } from "@/features/session/store";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -57,7 +58,7 @@ export class PatientUpsertStore {
     accountCreatedByOptions: string[] = [];
     salutationOptions: string[] = [];
     maritalStatusOptions: string[] = [];
-    branchOptions: string[] = [];
+    branchOptions: Branch[] = [];
     patientDetails: PatientDetails | null = null;
 
     // Save State
@@ -242,88 +243,6 @@ export class PatientUpsertStore {
         return this.formAction === "self-registration";
     }
 
-    //region OTP Methods
-    startOtpTimer() {
-        this.isMobileOtpSent = true;
-        this.otpTimer = 30;
-        this.clearOtpTimer();
-
-        this.timerInterval = setInterval(() => {
-            runInAction(() => {
-                if (this.otpTimer > 0) {
-                    this.otpTimer--;
-                } else {
-                    this.clearOtpTimer();
-                }
-            });
-        }, 1000);
-    }
-
-    clearOtpTimer() {
-        if (this.timerInterval) {
-            clearInterval(this.timerInterval);
-            this.timerInterval = null;
-        }
-    }
-
-    verifyMobileOtp() {
-        if (this.formStore.mobileOtp.value === '123456') {
-            runInAction(() => {
-                this.isMobileVerified = true;
-                this.clearOtpTimer();
-            });
-            toast.success("Mobile number verified successfully!");
-        } else {
-            toast.error("Invalid OTP. Please try again.");
-        }
-    }
-
-    resendOtp() {
-        if (!this.formStore.phone.value) return;
-        this.startOtpTimer();
-    }
-
-    startEmailOtpTimer() {
-        this.isEmailOtpSent = true;
-        this.emailOtpTimer = 30;
-        this.clearEmailOtpTimer();
-
-        this.emailTimerInterval = setInterval(() => {
-            runInAction(() => {
-                if (this.emailOtpTimer > 0) {
-                    this.emailOtpTimer--;
-                } else {
-                    this.clearEmailOtpTimer();
-                }
-            });
-        }, 1000);
-    }
-
-    clearEmailOtpTimer() {
-        if (this.emailTimerInterval) {
-            clearInterval(this.emailTimerInterval);
-            this.emailTimerInterval = null;
-        }
-    }
-
-    verifyEmailOtp() {
-        if (this.formStore.emailOtp.value === '123456') {
-            runInAction(() => {
-                this.isEmailVerified = true;
-                this.clearEmailOtpTimer();
-            });
-            toast.success("Email verified successfully!");
-        } else {
-            toast.error("Invalid OTP. Please try again.");
-        }
-    }
-
-    resendEmailOtp() {
-        if (!this.formStore.email.value) return;
-        this.startEmailOtpTimer();
-    }
-    //endregion
-    //endregion
 
     //region Save Action
     async savePatient() {
@@ -437,11 +356,17 @@ export class PatientUpsertStore {
         }
     }
     //endregion
+      getBranchesForVoicePrompt(): { id: number; name: string }[] {
+  return this.branchOptions.map(b => ({
+    id: b.branchId,
+    name: b.branchName
+  }));
+}
 
     //#region Voice Prompt
     getPrompt(): string {
         return `
-    branch: one of ["Branch 1", "Branch 2",, "Branch 3",, "Branch 4", "Branch 5"],
+    branch: one of [${this.getBranchesForVoicePrompt()}],
     hospitalNo: string,
     registrationDate: date string in DD-MM-YYYY format,
     registrationTime: string in HH:MM format,
@@ -459,7 +384,7 @@ export class PatientUpsertStore {
     occupation: string,
     maritalStatus: one of ["Single", "Married", "Divorced", "Widowed"],
     bloodGroup: one of ["A+","A-","B+","B-", "AB+","AB-" "O+","O-"],
-    bloodRhFactor: string,
+    
     menstrualCycle: One of ["Regular", "Irregular", "Menopause","Amenorrhea","Hysterectomy (Surgical)"],
 
     addressLine1: string,
@@ -468,11 +393,11 @@ export class PatientUpsertStore {
     state: string,
     country: string,
     pincode: string,
-
+    comments: string,
     husbandName: string,
     husbandOccupation: string,
-    husbandBloodGroup: string,
-    husbandBloodRhFactor: string,
+    husbandBloodGroup: one of ["A+","A-","B+","B-", "AB+","AB-" "O+","O-"],
+   
 
     emergencyContactName: string,
     emergencyContactRelationship: one of ["Parent", "Spouse", "Sibling", "Friend", "Relative", "Guardian", "Others"],
@@ -505,7 +430,12 @@ export class PatientUpsertStore {
     handleVoiceResult(json: TranscribeResult) {
         const data = json.data;
 
-        if (data.branch) this.formStore.branch.set(data.branch);
+        if (data.branch) {
+            const selectedBranch = this.branchOptions.find(b => b.branchName.toLowerCase() === data.branch.toLowerCase());
+            if (selectedBranch) {
+                this.formStore.branch.set(selectedBranch);
+            }
+        }
         if (data.hospitalNo) this.formStore.hospitalNo.set(data.hospitalNo);
         if (data.registrationDate) {
             const date = this.parseDateDDMMYYYY(data.registrationDate);
@@ -561,6 +491,7 @@ export class PatientUpsertStore {
         if (data.state) this.formStore.state.set(data.state);
         if (data.country) this.formStore.country.set(data.country);
         if (data.pincode) this.formStore.pincode.set(data.pincode);
+        if (data.comments) this.formStore.basicComments.set(data.comments);
 
         if (data.husbandName) this.formStore.husbandName.set(data.husbandName);
         if (data.husbandOccupation) this.formStore.husbandOccupation.set(data.husbandOccupation);

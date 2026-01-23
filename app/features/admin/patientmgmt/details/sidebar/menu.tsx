@@ -9,7 +9,8 @@ import {
     adminPatientDetailsMedicalHistoryRoute,
     adminPatientDetailsObstetricHistoryRoute,
     adminPatientDetailsOverviewRoute,
-    adminPatientDetailsProfileRoute
+    adminPatientDetailsProfileRoute,
+    adminPatientLabRecordsRoute
 } from "@/features/shared/routes/admin-routes";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
@@ -126,8 +127,9 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
                 { label: t("patientDetailsMenu.previousObstetricHistory"), route: adminPatientDetailsObstetricHistoryRoute },
                 { label: t("patientDetailsMenu.medicalHistory"), route: adminPatientDetailsMedicalHistoryRoute },
                 { label: t("patientDetailsMenu.ancVisits"), route: adminPatientDetailsAncVisitsRoute },
-                { label: t("patientDetailsMenu.investigations"), route: adminPatientDetailsInvestigationsRoute }
-            ]
+                { label: t("patientDetailsMenu.investigations"), route: adminPatientDetailsInvestigationsRoute },
+                { label: t("patientDetailsMenu.medicalRecord"), route: adminPatientLabRecordsRoute} 
+        ]
         });
     }
 

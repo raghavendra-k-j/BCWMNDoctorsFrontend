@@ -118,7 +118,7 @@ export class UpsertFacilityUnavailabilityStore {
         this.form.register("startTime", this.startTime, {
             isActive: () => !this.isFullDate
         });
-        this.startTime.validator = (value) => validateStartTime(value, this.endTime.value, this.isSameLocalDay);
+        this.startTime.validator = (value) => validateStartTime(value, this.endTime.value, this.isSameLocalDay, this.fromDate.value);
 
         this.form.register("endTime", this.endTime, {
             isActive: () => !this.isFullDate
@@ -139,6 +139,34 @@ export class UpsertFacilityUnavailabilityStore {
                 }
             },
             { fireImmediately: true }
+        );
+        reaction(
+            () => this.fromDate.value,
+            () => {
+                if (this.toDate.error) this.toDate.validate();
+                if (this.startTime.error || this.fromDate.value) this.startTime.validate();
+            }
+        );
+
+        reaction(
+            () => this.toDate.value,
+            () => {
+                if (this.fromDate.error) this.fromDate.validate();
+            }
+        );
+
+        reaction(
+            () => this.startTime.value,
+            () => {
+                if (this.endTime.error) this.endTime.validate();
+            }
+        );
+
+        reaction(
+            () => this.endTime.value,
+            () => {
+                if (this.startTime.error) this.startTime.validate();
+            }
         );
     }
 

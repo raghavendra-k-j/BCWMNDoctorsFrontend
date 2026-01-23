@@ -16,7 +16,7 @@ export function LabRecordsHeader() {
   return (
     <AdminPageHeaderBar>
       <AdminTitleGroup>
-        <AdminPageCrumb title="Lab Records" icon={FileText} />
+        <AdminPageCrumb title="Laboratory & Imaging Records" icon={FileText} />
       </AdminTitleGroup>
 
       {/* DESKTOP VIEW */}

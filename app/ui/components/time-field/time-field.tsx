@@ -40,6 +40,7 @@ const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(({
                         ref={ref}
                         id={id}
                         name={name}
+                        value={field.value}
                         onTimeChange={(time) => {
                             if (time === null) {
                                 field.set(null);
