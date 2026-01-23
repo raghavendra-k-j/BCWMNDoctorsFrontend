@@ -43,7 +43,8 @@
         "slotHoldExpiredPatient": "Your reservation has expired as payment was not completed in time. This appointment will be automatically cancelled. If you made a payment just before expiration, you will receive a confirmation shortly or a refund will be processed.",
         "completed": "Your appointment has been successfully completed. Thank you for using our service.",
         "freeApptPatient": "This appointment is free of charge. No payment is required.",
-        "freeApptStaff": "This is a free appointment. No fee was collected."
+        "freeApptStaff": "This is a free appointment. No fee was collected.",
+        "linkCopied": "Link copied to clipboard"
     },
     "countdown": {
         "days_one": "{{count}} day",
