@@ -50,7 +50,7 @@ export function useCalendarViewStore() {
 export class CalendarViewStore {
   navigate: NavigateFunction;
   currentDate: Date = new Date();
-  view: ViewType = "month";
+  view: ViewType = "day";
   searchQuery: string = "";
 
   apptStatusFilter: ApptStatus[] = [];
@@ -116,7 +116,8 @@ export class CalendarViewStore {
   get currentUserDoctorId(): string | null {
     if (this.isUserDoctor) {
       const adminUser = this.sessionStore.adminUser;
-      return adminUser?.id ? String(adminUser.id) : null;
+      // return adminUser?.id ? String(adminUser.id) : null;
+      return adminUser?.staffId ? String(adminUser.staffId) : null;
     }
     return null;
   }

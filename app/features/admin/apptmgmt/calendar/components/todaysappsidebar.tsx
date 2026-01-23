@@ -1,7 +1,7 @@
 import React from "react";
 import { Observer } from "mobx-react-lite";
 import { CalendarViewContext } from "../store";
-import { Calendar, Search, AlertCircle } from "lucide-react";
+import { Calendar, Search, AlertCircle, Play } from "lucide-react";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import type { CalendarAppointment } from "../api/model";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
@@ -9,17 +9,38 @@ import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-e
 
 // --- Sub-components ---
 
-const SidebarHeader = ({ totalCount }: { totalCount: number }) => (
-  <div className="p-3 flex items-center justify-between border-b border-(--color-border-default)">
-    <div className="flex items-center gap-2">
-      <Calendar className="w-4 h-4 text-(--color-primary-600)" />
-      <h2 className="font-semibold text-base text-(--color-text-strong)">
-        Today's Appointments
-      </h2>
-    </div>
-    <div className="px-2.5 py-0.5 rounded-full text-s font-medium bg-(--color-neutral-100) text-(--color-text-secondary)">
-      Total Count: {totalCount}
-    </div>
+const SidebarHeader = ({
+  activeCount,
+  isCollapsed
+}: {
+  activeCount: number;
+  isCollapsed: boolean;
+}) => (
+  <div
+    className={`p-3 flex items-center ${isCollapsed ? "flex-col h-full py-4 gap-4" : "justify-between border-b"} border-(--color-border-default)`}
+  >
+    {isCollapsed ? (
+      <div className="flex-1 flex items-center justify-center min-h-0">
+        <span className="[writing-mode:vertical-rl] rotate-180 text-sm font-semibold text-(--color-text-strong) whitespace-nowrap flex items-center gap-2">
+          Today's Appointments
+          <span className="text-xs px-1.5 py-0.5 rounded-full bg-(--color-neutral-100) text-(--color-text-secondary)">
+            {activeCount}
+          </span>
+        </span>
+      </div>
+    ) : (
+      <>
+        <div className="flex items-center gap-2">
+          <Calendar className="w-4 h-4 text-(--color-primary-600)" />
+          <h2 className="font-semibold text-base text-(--color-text-strong)">
+            Today's Appointments
+          </h2>
+        </div>
+        <div className="px-2.5 py-0.5 rounded-full text-s font-medium bg-(--color-neutral-100) text-(--color-text-secondary)">
+          Active Count: {activeCount}
+        </div>
+      </>
+    )}
   </div>
 );
 
@@ -32,7 +53,7 @@ const StatusSummary = ({
 }) => (
   <div className="flex gap-2 mb-5 overflow-x-auto pb-2 scrollbar-none">
     {ApptStatus.list
-      .filter((status) => !isUserDoctor || status.value !== ApptStatus.DRAFT.value)
+      .filter((status) => status.value !== ApptStatus.DRAFT.value)
       .map((status) => {
         const count = summaryCounts[status.value] || 0;
         const statusClass = `status-${status.value.toLowerCase()}`;
@@ -183,6 +204,7 @@ const AppointmentList = ({
 export function TodaysAppointmentsSidebar() {
   const store = React.useContext(CalendarViewContext)!;
   const [activeTab, setActiveTab] = React.useState<"patient" | "doctor">("patient");
+  const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   return (
     <Observer>
@@ -210,31 +232,54 @@ export function TodaysAppointmentsSidebar() {
           return acc;
         }, {} as Record<string, number>);
 
+        const activeCount = todaysAppointments.filter(
+          apt => apt.status !== ApptStatus.CANCELLED.value && apt.status !== ApptStatus.DRAFT.value
+        ).length;
+
         return (
-          <div className="w-80 xl:w-96 flex flex-col h-full overflow-hidden bg-(--color-surface) border-l border-r border-(--color-border-default)">
-            <SidebarHeader totalCount={todaysAppointments.length} />
-
-            <div className="flex-1 overflow-y-auto">
-              <div className="px-4 pt-4">
-                <StatusSummary
-                  summaryCounts={summaryCounts}
-                  isUserDoctor={store.isUserDoctor}
-                />
-                <SidebarFilters
-                  today={today}
-                  activeTab={activeTab}
-                  onTabChange={setActiveTab}
-                  isUserDoctor={store.isUserDoctor}
-                />
-              </div>
-
-              <AppointmentList
-                appointments={todaysAppointments}
-                activeTab={activeTab}
-                onAppointmentClick={(id) => store.navigateToAppointmentDetails(id)}
-                listState={store.apptsListState}
-                onRetry={() => store.loadAppts()}
+          <div
+            className={`${isCollapsed ? "w-14" : "w-80 xl:w-96"} relative flex flex-col h-full bg-(--color-surface) border-l border-r border-(--color-border-default) transition-all duration-300 ease-in-out`}
+          >
+            <button
+              onClick={() => setIsCollapsed(!isCollapsed)}
+              className="absolute -left-3 top-6 z-50 p-1.5 bg-white rounded-full shadow-md border border-(--color-border-default) hover:bg-gray-50 transition-colors flex items-center justify-center"
+              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              <Play
+                className={`w-2.5 h-2.5 text-blue-900 fill-blue-900 ${isCollapsed ? "rotate-180" : ""}`}
               />
+            </button>
+
+            <div className="flex flex-col h-full overflow-hidden">
+              <SidebarHeader
+                activeCount={activeCount}
+                isCollapsed={isCollapsed}
+              />
+
+              {!isCollapsed && (
+                <div className="flex-1 overflow-y-auto">
+                  <div className="px-4 pt-4">
+                    <StatusSummary
+                      summaryCounts={summaryCounts}
+                      isUserDoctor={store.isUserDoctor}
+                    />
+                    <SidebarFilters
+                      today={today}
+                      activeTab={activeTab}
+                      onTabChange={setActiveTab}
+                      isUserDoctor={store.isUserDoctor}
+                    />
+                  </div>
+
+                  <AppointmentList
+                    appointments={todaysAppointments}
+                    activeTab={activeTab}
+                    onAppointmentClick={(id) => store.navigateToAppointmentDetails(id)}
+                    listState={store.apptsListState}
+                    onRetry={() => store.loadAppts()}
+                  />
+                </div>
+              )}
             </div>
           </div>
         );
