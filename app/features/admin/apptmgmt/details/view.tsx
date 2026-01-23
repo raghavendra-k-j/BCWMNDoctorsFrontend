@@ -144,7 +144,7 @@ function MainContentBody() {
                     {/* Payment Details */}
                     <PaymentDetailsCard
                         paymentInfo={apptDetails.paymentInfo}
-                        isFreeAppointment={apptDetails.isFreeAppointment}
+                        computedPaymentStatus={store.computedPaymentStatus}
                         actor={store.actor}
                         t={store.t}
                         className="@4xl/appt-details:col-span-5 self-start"

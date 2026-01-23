@@ -1,7 +1,99 @@
 import { UserType } from "@/domain/common/models/user-type";
-import { ApptComputedStatus } from "../models/appt-common-types";
+import { ApptComputedPaymentStatus, ApptComputedStatus, PaymentStatusCategory } from "../models/appt-common-types";
 import type { MeetingParticipant } from "../models/appt-meeting-details";
 import { ApptStatus } from "../models/appt-status";
+
+/*
+ * Computes the functional payment state for an appointment based on backend flags.
+ * Code Review: COMPLETED
+ */
+export function computeApptComputedPaymentStatus(props: {
+    isReceived: boolean;
+    isApproved: boolean | null;
+    isReceivedPostCancel: boolean;
+    isHoldExpired: boolean | null;
+    apptStatus: ApptStatus;
+}): ApptComputedPaymentStatus {
+    
+    const { 
+        isReceived, 
+        isApproved, 
+        isReceivedPostCancel, 
+        isHoldExpired, 
+        apptStatus 
+    } = props;
+
+    // Payment has been received (money is in the merchant bank).
+    // Check the appointment status to determine the final state.
+    if (isReceived) {
+        // Edge case: Payment was captured after the appointment was already cancelled.
+        // This happens due to race conditions between payment and cancellation flows.
+        if (isReceivedPostCancel) {
+            return ApptComputedPaymentStatus.RECEIVED_POST_CANCELLATION;
+        }
+
+        // Payment received and appointment is confirmed or completed.
+        if (apptStatus.isConfirmed || apptStatus.isCompleted) {
+            return ApptComputedPaymentStatus.RECEIVED_CONFIRMED;
+        }
+        
+        // Payment received but appointment was cancelled after payment.
+        if (apptStatus.isCancelled) {
+            return ApptComputedPaymentStatus.RECEIVED_CANCELLED;
+        }
+
+        throw new Error(`Invalid State: Payment Received but ApptStatus is ${apptStatus.value}`);
+    }
+    
+    // Payment has been approved (authorization hold placed) but not yet captured.
+    // Money is blocked on customer's card but not transferred to merchant bank.
+    if (isApproved) {
+        // Approved but cancelled before capture. Gateway will auto-reverse the hold.
+        if (apptStatus.isCancelled) {
+            return ApptComputedPaymentStatus.APPROVED_CANCELLED;
+        }
+
+        // Approved and waiting for capture. Check if slot hold expired.
+        if (apptStatus.isTentative) {
+            if (isHoldExpired === null) {
+                throw new Error("Invalid State: isHoldExpired cannot be null for Tentative appointment");
+            }
+            // Slot expired: gateway will auto-reverse. 
+            // Slot active: capture should be triggered.
+            return isHoldExpired 
+                ? ApptComputedPaymentStatus.APPROVED_EXPIRED 
+                : ApptComputedPaymentStatus.APPROVED_PENDING_RECEIPT;
+        }
+
+        throw new Error(`Invalid State: Payment Approved (Not Received) but ApptStatus is ${apptStatus.value}`);
+    }
+
+    // No payment approval or receipt. User has not done any successful payments.
+    // Cancelled before any payment action.
+    if (apptStatus.isCancelled) {
+        return ApptComputedPaymentStatus.UNPAID_CANCELLED;
+    }
+
+    // Tentative appointment waiting for payment.
+    if (apptStatus.isTentative) {
+        if (isHoldExpired === null) {
+            throw new Error("Invalid State: isHoldExpired cannot be null for Tentative appointment");
+        }
+        // Slot expired: no longer valid. not payments are accepted
+        // Slot active: user can proceed to payment.
+        return isHoldExpired 
+            ? ApptComputedPaymentStatus.UNPAID_EXPIRED 
+            : ApptComputedPaymentStatus.UNPAID_PENDING;
+    }
+
+    throw new Error(`Invalid State: Unpaid/Unapproved but ApptStatus is ${apptStatus.value}`);
+}
+
+
+
+
+
+
 
 /** Maps appointment status flags and hold expiry to a renderable status type.
  * Code Review: COMPLETED
@@ -79,4 +171,29 @@ export function getMeetingParticipantForUserType(participants: MeetingParticipan
         return getMeetingDoctorParticipant(participants);
     }
     throw new Error(`Invalid user type: ${userType.value}`);
+}
+
+/**
+ * Groups ApptComputedPaymentStatus into categories for UI display logic.
+ * Code Review: COMPLETED
+ */
+export function getPaymentStatusCategory(status: ApptComputedPaymentStatus): PaymentStatusCategory {
+    switch (status) {
+        case ApptComputedPaymentStatus.FREE:
+            return PaymentStatusCategory.FREE;
+        case ApptComputedPaymentStatus.UNPAID_PENDING:
+        case ApptComputedPaymentStatus.UNPAID_CANCELLED:
+        case ApptComputedPaymentStatus.UNPAID_EXPIRED:
+            return PaymentStatusCategory.UNPAID;
+        case ApptComputedPaymentStatus.RECEIVED_CONFIRMED:
+        case ApptComputedPaymentStatus.RECEIVED_CANCELLED:
+        case ApptComputedPaymentStatus.RECEIVED_POST_CANCELLATION:
+            return PaymentStatusCategory.RECEIVED;
+        case ApptComputedPaymentStatus.APPROVED_PENDING_RECEIPT:
+        case ApptComputedPaymentStatus.APPROVED_CANCELLED:
+        case ApptComputedPaymentStatus.APPROVED_EXPIRED:
+            return PaymentStatusCategory.APPROVED;
+        default:
+            throw new Error(`Unknown payment status: ${status}`);
+    }
 }

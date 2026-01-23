@@ -1,8 +1,9 @@
 import { toAppError } from "@/core/error/app-error-factory";
-import { ApptComputedStatus } from "@/domain/appt/models/appt-common-types";
+import { ApptComputedPaymentStatus, ApptComputedStatus } from "@/domain/appt/models/appt-common-types";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
+import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
-import { computeApptComputedStatus } from "@/domain/appt/utils/appt-common-utils";
+import { computeApptComputedPaymentStatus, computeApptComputedStatus } from "@/domain/appt/utils/appt-common-utils";
 import type { InAppMeetingStore } from "@/features/meeting/in-app";
 import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
@@ -52,6 +53,7 @@ export class ApptDetailsStore {
     initDataState: DataState<void> = DataState.init();
     private _apptDetails: ApptDetails | null = null;
     private _computedApptStatus: ApptComputedStatus | null = null;
+    private _computedPaymentStatus: ApptComputedPaymentStatus | null = null;
     isCancelDialogOpen: boolean = false;
     resheduleDialogOpen: boolean = false;
     isCancellationDetailsDialogOpen: boolean = false;
@@ -64,10 +66,11 @@ export class ApptDetailsStore {
         this.sessionStore = props.sessionStore;
         this.inAppMeetingStore = props.inAppMeetingStore;
         this.t = props.t;
-        makeObservable<ApptDetailsStore, "_apptDetails" | "_computedApptStatus">(this, {
+        makeObservable<ApptDetailsStore, "_apptDetails" | "_computedApptStatus" | "_computedPaymentStatus">(this, {
             initDataState: observable.ref,
             _apptDetails: observable.ref,
             _computedApptStatus: observable,
+            _computedPaymentStatus: observable,
             isCancelDialogOpen: observable,
             resheduleDialogOpen: observable,
             isCancellationDetailsDialogOpen: observable,
@@ -110,7 +113,7 @@ export class ApptDetailsStore {
             this.isCancellationDetailsDialogOpen = isOpen;
         });
         if (isOpen) {
-             console.log("Open Cancellation Details Dialog");
+            console.log("Open Cancellation Details Dialog");
         }
     }
 
@@ -119,7 +122,7 @@ export class ApptDetailsStore {
             this.isRescheduleDetailsDialogOpen = isOpen;
         });
         if (isOpen) {
-             console.log("Open Reschedule Details Dialog");
+            console.log("Open Reschedule Details Dialog");
         }
     }
 
@@ -148,6 +151,10 @@ export class ApptDetailsStore {
         return this._computedApptStatus!;
     }
 
+    get computedPaymentStatus() {
+        return this._computedPaymentStatus!;
+    }
+
     updateAppointmentDetails(details: ApptDetails) {
         this.loadAppointmentDetails();
     }
@@ -162,10 +169,24 @@ export class ApptDetailsStore {
             });
             const details = (await getApptDetails(this.apptId)).getOrThrow();
             const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true);
-
+            let computedApptPaymentStatus: ApptComputedPaymentStatus;
+            if (details.isFreeAppointment) {
+                computedApptPaymentStatus = ApptComputedPaymentStatus.FREE;
+            }
+            else {
+                const paymentInfo: ApptPaymentInfo = details.paymentInfo!;
+                computedApptPaymentStatus = computeApptComputedPaymentStatus({
+                    isReceived: paymentInfo.isPaymentReceived,
+                    isApproved: paymentInfo.isPaymentApproved,
+                    isReceivedPostCancel: paymentInfo.isPaymentReceivedPostCancel,
+                    isHoldExpired: details.slotInfo.isHoldExpired,
+                    apptStatus: details.status
+                });
+            }
             runInAction(() => {
                 this._apptDetails = details;
                 this._computedApptStatus = computedStatus;
+                this._computedPaymentStatus = computedApptPaymentStatus;
                 this.initDataState = DataState.data(undefined);
             });
         }

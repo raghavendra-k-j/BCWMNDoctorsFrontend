@@ -205,7 +205,7 @@ export class ApptPgStore {
                 "handleback": true,
                 "ondismiss": this.handleModalDismiss.bind(this)
             },
-            "order_id": this.apptDetails.paymentInfo!.pgRefId,
+            "order_id": this.apptDetails.paymentInfo!.pgOrderId,
             "handler": this.handleSuccess.bind(this),
             "prefill": {
                 "email": this.apptDetails.patientInfo.email,
