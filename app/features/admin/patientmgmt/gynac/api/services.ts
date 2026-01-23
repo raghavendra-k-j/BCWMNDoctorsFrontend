@@ -2,8 +2,8 @@ import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
 import { getVisitNumberEndpoint, createVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint } from "./gayne-endpoints";
-import { 
-    VisitNumberResponseSchema, 
+import {
+    VisitNumberResponseSchema,
 
     type CreateGynacVisitReq,
     type VisitHistoryFilterReq,
@@ -18,10 +18,10 @@ export class GynacService {
         try {
             const url = getVisitNumberEndpoint(patientId);
             const response = await api.client.get(url);
-            
+
             // Validate and parse the response
             const visitNumber = VisitNumberResponseSchema.parse(response.data);
-            
+
             return ResEither.data(visitNumber);
         } catch (e) {
             return ResEither.error(AppError.fromAny(e));
@@ -39,33 +39,33 @@ export class GynacService {
     }
 
     static async getVisitHistory(
-        patientId: string, 
+        patientId: string,
         filters: VisitHistoryFilterReq
     ): Promise<ResEither<AppError, PaginatedVisitHistoryResponse>> {
         try {
             const url = getVisitHistoryEndpoint(patientId);
-            const response = await api.client.post(url, filters);
-            //     const response = await api.client.get(url, { params: filters });
+            // const response = await api.client.post(url, filters);
+            const response = await api.client.get(url, { params: filters });
             // Validate and parse the response
             const visitHistory = PaginatedVisitHistoryResponseSchema.parse(response.data);
-            
+
             return ResEither.data(visitHistory);
         } catch (e) {
             return ResEither.error(AppError.fromAny(e));
         }
     }
-    
+
     static async getVisitDetails(
-        patientId: string, 
+        patientId: string,
         visitId: string
     ): Promise<ResEither<AppError, VisitDetailsResponse>> {
         try {
             const url = getVisitDetailsEndpoint(patientId, visitId);
             const response = await api.client.get(url);
-            
+
             // Validate and parse the response
             const visitDetails = VisitDetailsResponseSchema.parse(response.data);
-            
+
             return ResEither.data(visitDetails);
         } catch (e) {
             return ResEither.error(AppError.fromAny(e));

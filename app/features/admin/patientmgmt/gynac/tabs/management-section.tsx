@@ -1,5 +1,6 @@
 import React from "react";
 import { Observer } from "mobx-react-lite";
+import { toast } from "sonner";
 import { usegyaneStore } from "../addeditgynac/context";
 import {
     FormCard,
@@ -18,7 +19,8 @@ import { FollowUpOption } from "@/domain/common/models/gyanerecord";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { SquareTab, SquareTabList, SquareTabTrigger, SquareTabContent } from "@/ui/components/tabs/square-tabs";
-import { Plus, Trash2, Eraser, RotateCw, Activity, History } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
+import { Plus, Trash2, Eraser, RotateCw, Activity, History, Eye } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
 import { Input } from "@/ui/components/input/input";
 import { Textarea } from "@/ui/components/textarea/textarea";
@@ -206,35 +208,41 @@ export function DiagnosisView() {
             width: "30%",
             cellRender: (row) => (
                 <div className="relative">
-                    <SearchInput
-                        placeholder="Search… (e.g., PCOS)"
-                        value={row.diagnosis}
-                        onTextChanged={(val) => {
-                            store.updateDiagnosisRow(row.id, 'diagnosis', val);
-                        }}
-                        className="h-9 text-sm"
-                    />
-                    {row.diagnosis && !MOCK_ICD[row.diagnosis] && Object.keys(MOCK_ICD).some(k => k.toLowerCase().includes(row.diagnosis.toLowerCase())) && (
-                        <div className="absolute top-10 left-0 bg-white border border-gray-200 shadow-lg rounded-md max-h-60 overflow-y-auto z-[9999] w-full">
-                            {Object.entries(MOCK_ICD)
-                                .filter(([name]) => name.toLowerCase().includes(row.diagnosis.toLowerCase()))
-                                .map(([name, code]) => (
-                                    <div
-                                        key={name}
-                                        className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
-                                        onClick={() => {
-                                            store.updateDiagnosisRow(row.id, 'diagnosis', name);
-                                            store.updateDiagnosisRow(row.id, 'icd', code);
-                                        }}
-                                    >
-                                        <div className="shrink-0 w-12 h-8 bg-indigo-50 border border-indigo-100 rounded flex items-center justify-center text-[10px] font-bold text-indigo-600">
-                                            {code}
+                    <Popover open={!!(row.diagnosis && !MOCK_ICD[row.diagnosis] && Object.keys(MOCK_ICD).some(k => k.toLowerCase().includes(row.diagnosis.toLowerCase())))}>
+                        <PopoverTrigger asChild>
+                            <div>
+                                <SearchInput
+                                    placeholder="Search… (e.g., PCOS)"
+                                    value={row.diagnosis}
+                                    onTextChanged={(val) => {
+                                        store.updateDiagnosisRow(row.id, 'diagnosis', val);
+                                    }}
+                                    className="h-9 text-sm"
+                                />
+                            </div>
+                        </PopoverTrigger>
+                        <PopoverContent className="p-0" align="start">
+                            <div className="bg-white max-h-60 overflow-y-auto w-full min-w-[300px]">
+                                {Object.entries(MOCK_ICD)
+                                    .filter(([name]) => name.toLowerCase().includes(row.diagnosis.toLowerCase()))
+                                    .map(([name, code]) => (
+                                        <div
+                                            key={name}
+                                            className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
+                                            onClick={() => {
+                                                store.updateDiagnosisRow(row.id, 'diagnosis', name);
+                                                store.updateDiagnosisRow(row.id, 'icd', code);
+                                            }}
+                                        >
+                                            <div className="shrink-0 w-12 h-8 bg-indigo-50 border border-indigo-100 rounded flex items-center justify-center text-[10px] font-bold text-indigo-600">
+                                                {code}
+                                            </div>
+                                            <div className="font-medium text-sm text-gray-700">{name}</div>
                                         </div>
-                                        <div className="font-medium text-sm text-gray-700">{name}</div>
-                                    </div>
-                                ))}
-                        </div>
-                    )}
+                                    ))}
+                            </div>
+                        </PopoverContent>
+                    </Popover>
                 </div>
             )
         },
@@ -243,7 +251,8 @@ export function DiagnosisView() {
             header: "ICD",
             width: "10%",
             cellRender: (row) => (
-                <div className="text-center font-mono text-sm text-gray-600">
+                <div className="flex items-center gap-1.5 font-mono text-sm text-gray-600">
+                    <Eye className="w-3.5 h-3.5 text-gray-400" />
                     {row.icd || "---"}
                 </div>
             )
@@ -317,6 +326,7 @@ export function DiagnosisView() {
                         className="min-h-[36px] text-xs py-1"
                     />
                     <Button
+                        type="button"
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0"
@@ -334,6 +344,7 @@ export function DiagnosisView() {
             id: "diagnosis",
             header: "Diagnosis",
             width: "25%",
+            stickyLeft: true,
             cellRender: (row) => (
                 <div>
                     <div className="font-medium text-gray-900">{row.diagnosis}</div>
@@ -345,7 +356,12 @@ export function DiagnosisView() {
             id: "icd",
             header: "ICD",
             width: "10%",
-            cellRender: (row) => <div className="font-mono text-sm text-gray-600">{row.icd}</div>
+            cellRender: (row) => (
+                <div className="flex items-center gap-1.5 font-mono text-sm text-gray-600">
+                    <Eye className="w-3.5 h-3.5 text-gray-400" />
+                    {row.icd}
+                </div>
+            )
         },
         {
             id: "origin",
@@ -375,6 +391,27 @@ export function DiagnosisView() {
             header: "Notes",
             width: "20%",
             cellRender: (row) => <div className="text-sm italic text-gray-500">{row.notes || "-"}</div>
+        },
+        {
+            id: "action",
+            header: "Status",
+            width: "15%",
+            minWidth: 130,
+            cellRender: (row) => (
+                <Select
+                    value={row.action}
+                    onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'action', val)}
+                >
+                    <SelectTrigger className="h-8 w-full">
+                        <SelectValue placeholder="Select Action..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="maintain">Maintain Active</SelectItem>
+                        <SelectItem value="resolved">Resolved</SelectItem>
+                        <SelectItem value="ruled_out">Ruled-Out</SelectItem>
+                    </SelectContent>
+                </Select>
+            )
         },
         {
             id: "edit_origin",
@@ -455,27 +492,6 @@ export function DiagnosisView() {
                     onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'notes', e.target.value)}
                     className="min-h-[36px] text-xs py-1"
                 />
-            )
-        },
-        {
-            id: "action",
-            header: "Status",
-            width: "15%",
-            minWidth: 130,
-            cellRender: (row) => (
-                <Select
-                    value={row.action}
-                    onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'action', val)}
-                >
-                    <SelectTrigger className="h-8 w-full">
-                        <SelectValue placeholder="Select Action..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="maintain">Maintain Active</SelectItem>
-                        <SelectItem value="resolved">Resolved</SelectItem>
-                        <SelectItem value="ruled_out">Ruled-Out</SelectItem>
-                    </SelectContent>
-                </Select>
             )
         }
     ];
@@ -618,24 +634,29 @@ export function DiagnosisView() {
                                                         <RotateCw className="w-4 h-4 text-yellow-500" />
                                                         <h3 className="text-sm font-bold text-gray-700 uppercase">Review Active Diagnoses</h3>
                                                     </div>
-                                                    <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-hidden min-h-[100px] overflow-x-auto">
-                                                        <TableWithForm
-                                                            columns={activeColumns}
-                                                            data={allDiagnosesForReview}
-                                                            compact
-                                                        />
+                                                    <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-auto min-h-[100px] max-h-[250px]">
+                                                        <div className="min-w-[1600px]">
+                                                            <TableWithForm
+                                                                columns={activeColumns}
+                                                                data={allDiagnosesForReview}
+                                                                compact
+                                                            />
+                                                        </div>
                                                     </div>
                                                 </>
                                             )}
 
                                             {/* Only show New Diagnoses Capture section in add mode */}
-                                            {!isEditMode && (
+                                            {isEditMode && (
                                                 <>
                                                     <div className="flex items-center justify-between">
                                                         <div className="flex items-center gap-2">
                                                             <div className="w-1 h-6 bg-primary rounded-full" />
                                                             <Plus className="w-3.5 h-3.5 text-blue-700 stroke-[3px]" />
-                                                            <h3 className="text-sm font-bold text-gray-700 uppercase">{t("management.diagnosis.new_capture", "New Diagnoses Capture")}</h3>
+                                                            <h3 className="text-sm font-bold text-gray-700 uppercase">
+                                                                {t("management.diagnosis.new_capture", "New Diagnoses Capture")}
+                                                                <span className="ml-2 text-gray-500">({store.diagnosisRows.length})</span>
+                                                            </h3>
                                                         </div>
                                                         <div className="flex items-center gap-2">
                                                             <Button
@@ -656,13 +677,20 @@ export function DiagnosisView() {
                                                             <CreateButton
                                                                 type="button"
                                                                 size="sm"
-                                                                onClick={() => store.addDiagnosisRow()}
+                                                                onClick={() => {
+                                                                    const rows = store.diagnosisRows;
+                                                                    if (rows.length > 0 && !rows[rows.length - 1].diagnosis) {
+                                                                        toast.error("Please fill the diagnosis search before adding a new row.");
+                                                                        return;
+                                                                    }
+                                                                    store.addDiagnosisRow();
+                                                                }}
                                                                 text={t("common.new_row", "New Row")}
                                                             />
                                                         </div>
                                                     </div>
 
-                                                    <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-visible">
+                                                    <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-hidden overflow-y-auto max-h-[250px]">
                                                         <TableWithForm
                                                             columns={columns}
                                                             data={store.diagnosisRows}
