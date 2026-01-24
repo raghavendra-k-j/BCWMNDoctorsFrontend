@@ -5,7 +5,7 @@ import { z } from "zod";
 export type ObstetricSummaryResponseProps = {
   obsSummaryId?: number | null;
   branchId?: number | null;
-  patientId: number;
+  patientId: string;
   gravida: number | null;
   para: number | null;
   totalTermBirths: number | null;
@@ -19,7 +19,7 @@ export type ObstetricSummaryResponseProps = {
 export class ObstetricSummaryResponse {
   public readonly obsSummaryId?: number | null;
   public readonly branchId?: number | null;
-  public readonly patientId: number;
+  public readonly patientId: string;
   public readonly gravida: number | null;
   public readonly para: number | null;
   public readonly totalTermBirths: number | null;
@@ -47,7 +47,7 @@ export class ObstetricSummaryResponse {
     return new ObstetricSummaryResponse({
       obsSummaryId: json.obsSummaryId as number | null | undefined,
       branchId: json.branchId as number | null | undefined,
-      patientId: json.patientId as number,
+      patientId: json.patientId as string,
       gravida: json.gravida as number | null,
       para: json.para as number | null,
       totalTermBirths: json.totalTermBirths as number | null,
@@ -64,7 +64,7 @@ export class ObstetricSummaryResponse {
 export const ObstetricSummaryCreateReqSchema = z.object({
   pageNumber: z.number().default(0),
   pageSize: z.number().default(10),
-  patientId: z.number(),
+  patientId: z.string(),
   gravida: z.number().nullable().optional(),
   para: z.number().nullable().optional(),
   totalTermBirths: z.number().nullable().optional(),
@@ -75,8 +75,8 @@ export const ObstetricSummaryCreateReqSchema = z.object({
   ectopic: z.number().nullable().optional()
 });
 
-export type ObstetricSummaryCreateReq = z.infer <
-typeof ObstetricSummaryCreateReqSchema>;
+export type ObstetricSummaryCreateReq = z.infer<
+  typeof ObstetricSummaryCreateReqSchema>;
 
 // export type ObstetricSummaryCreateReq = z.infer<
 //   typeof ObstetricSummaryCreateReqSchema
@@ -88,7 +88,7 @@ typeof ObstetricSummaryCreateReqSchema>;
 export type ObstetricHistoryItemProps = {
   obstetricHistoryId?: number | null;
   branchId?: number | null;
-  patientId: number;
+  patientId: string;
   pregnancyNo: number | null;
   pregnancyYear: string | null;
   pregnancyOutcome: string | null;
@@ -111,7 +111,7 @@ export type ObstetricHistoryItemProps = {
 export class ObstetricHistoryItem {
   public readonly obstetricHistoryId?: number | null;
   public readonly branchId?: number | null;
-  public readonly patientId: number;
+  public readonly patientId: string;
   public readonly pregnancyNo: number | null;
   public readonly pregnancyYear: string | null;
   public readonly pregnancyOutcome: string | null;
@@ -155,7 +155,7 @@ export class ObstetricHistoryItem {
     return new ObstetricHistoryItem({
       obstetricHistoryId: json.obstetricHistoryId as number | null | undefined,
       branchId: json.branchId as number | null | undefined,
-      patientId: json.patientId as number,
+      patientId: json.patientId as string,
       pregnancyNo: json.pregnancyNo as number | null,
       pregnancyYear: json.pregnancyYear as string | null,
       pregnancyOutcome: json.pregnancyOutcome as string | null,
@@ -175,7 +175,7 @@ export class ObstetricHistoryItem {
 
 // Obstetric History Create Request Schema
 export const ObstetricHistoryCreateReqSchema = z.object({
-  patientId: z.number(),
+  patientId: z.string(),
   pregnancyNo: z.number().nullable().optional(),
   pregnancyYear: z
     .string()

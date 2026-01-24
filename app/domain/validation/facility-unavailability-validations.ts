@@ -62,10 +62,28 @@ export function validateEndDate(endDate: Date | null, startDate: Date | null): s
 export function validateStartTime(
     startTime: TimeValue | null,
     endTime: TimeValue | null,
-    isSameDay: boolean
+    isSameDay: boolean,
+    startDate?: Date | null
 ): string | null {
     if (!startTime) {
         return "Please select a start time.";
+    }
+
+    if (startDate) {
+        const now = new Date();
+        const startOfToday = new Date(now);
+        startOfToday.setHours(0, 0, 0, 0);
+
+        const effectiveDate = new Date(startDate);
+        effectiveDate.setHours(0, 0, 0, 0);
+
+        if (effectiveDate.getTime() === startOfToday.getTime()) {
+            const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
+            const startTotalMinutes = startTime.hours * 60 + startTime.minutes;
+            if (startTotalMinutes <= currentTotalMinutes) {
+                return "Start time must be after the current time for today.";
+            }
+        }
     }
 
     if (endTime) {

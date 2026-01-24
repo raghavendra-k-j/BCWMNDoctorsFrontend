@@ -3,17 +3,17 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { 
+import {
     createObstetricHistoryEndpoint,
-     getObstetricHistoryEndpoint,
-      updateObstetricHistoryEndpoint,
-    getObstetricSummaryEndpoint, 
+    getObstetricHistoryEndpoint,
+    updateObstetricHistoryEndpoint,
+    getObstetricSummaryEndpoint,
     createObstetricSummaryEndpoint,
     updateObstetricSummaryEndpoint,
-   
-   
+
+
 } from "./endpoints";
-import { 
+import {
     ObstetricSummaryResponse,
     ObstetricHistoryItem,
     type ObstetricSummaryCreateReq,
@@ -23,7 +23,7 @@ import {
 /**
  * GET - Fetch obstetric summary for a patient
  */
-export async function getObstetricSummary(patientId: number): Promise<ResEither<AppError, ObstetricSummaryResponse>> {
+export async function getObstetricSummary(patientId: string): Promise<ResEither<AppError, ObstetricSummaryResponse>> {
     try {
         logger.info("Fetching obstetric summary for patient:", patientId);
         const response = await api.client.get(
@@ -42,7 +42,7 @@ export async function getObstetricSummary(patientId: number): Promise<ResEither<
  * POST - Create obstetric summary for a patient (when no data exists)
  */
 export async function createObstetricSummary(
-    patientId: number, 
+    patientId: string,
     req: Omit<ObstetricSummaryCreateReq, 'patientId' | 'pageNumber' | 'pageSize'>
 ): Promise<ResEither<AppError, ObstetricSummaryResponse>> {
     try {
@@ -77,7 +77,7 @@ export async function createObstetricSummary(
  * PUT - Update obstetric summary for a patient (when data already exists)
  */
 export async function updateObstetricSummary(
-    patientId: number, 
+    patientId: string,
     req: Omit<ObstetricSummaryCreateReq, 'patientId' | 'pageNumber' | 'pageSize'>
 ): Promise<ResEither<AppError, ObstetricSummaryResponse>> {
     try {
@@ -111,12 +111,12 @@ export async function updateObstetricSummary(
 /**
  * GET - Fetch obstetric history for a patient
  */
-export async function getObstetricHistory(patientId: number): Promise<ResEither<AppError, ObstetricHistoryItem[]>> {
+export async function getObstetricHistory(patientId: string): Promise<ResEither<AppError, ObstetricHistoryItem[]>> {
     try {
         logger.info(" Fetching obstetric history for patient:", patientId);
         const response = await api.client.get(getObstetricHistoryEndpoint(patientId));
         logger.info(" Obstetric history fetch response:", response.data);
-        const historyItems = Array.isArray(response.data) 
+        const historyItems = Array.isArray(response.data)
             ? response.data.map((item: any) => ObstetricHistoryItem.fromJson(item))
             : [];
         return ResEither.data(historyItems);
@@ -131,7 +131,7 @@ export async function getObstetricHistory(patientId: number): Promise<ResEither<
  * POST - Create or update obstetric history for a patient
  */
 export async function createObstetricHistory(
-    patientId: number, 
+    patientId: string,
     req: Omit<ObstetricHistoryCreateReq, 'patientId'> & { conceptionMethod?: string }
 ): Promise<ResEither<AppError, ObstetricHistoryItem>> {
     try {
@@ -157,10 +157,10 @@ export async function createObstetricHistory(
         const deliveryModes = (req.modeOfDelivery?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
         const genders = (req.babyGender?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
         const weights = (req.babyWeight?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
-        
+
         const maxFetusCount = Math.max(outcomes.length, deliveryModes.length, genders.length, weights.length);
         const fetusDetailsArray = [];
-        
+
         for (let i = 0; i < maxFetusCount; i++) {
             fetusDetailsArray.push({
                 outCome: outcomes[i] || "",
@@ -200,7 +200,7 @@ export async function createObstetricHistory(
  * PUT - Update obstetric history for a patient
  */
 export async function updateObstetricHistory(
-    patientId: number,
+    patientId: string,
     pregnancyNo: number,
     req: Omit<ObstetricHistoryCreateReq, 'patientId' | 'pregnancyNo'> & { conceptionMethod?: string }
 ): Promise<ResEither<AppError, ObstetricHistoryItem>> {
@@ -227,10 +227,10 @@ export async function updateObstetricHistory(
         const deliveryModes = (req.modeOfDelivery?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
         const genders = (req.babyGender?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
         const weights = (req.babyWeight?.trim() || "").split(",").map(s => s.trim()).filter(s => s);
-        
+
         const maxFetusCount = Math.max(outcomes.length, deliveryModes.length, genders.length, weights.length);
         const fetusDetailsArray = [];
-        
+
         for (let i = 0; i < maxFetusCount; i++) {
             fetusDetailsArray.push({
                 outCome: outcomes[i] || "",

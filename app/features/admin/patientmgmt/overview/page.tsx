@@ -5,6 +5,7 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { Observer } from "mobx-react-lite";
 import { usePatientDetailsStore } from "../details/context";
 import { UnderDevelopmentBanner } from "@/features/shared/components/banners/under-development-panel";
+import { LabTestScanReport } from "./lab-test-scan-report";
 
 export default function PatientOverviewPage() {
     return (
@@ -27,7 +28,7 @@ function PageInner() {
     return (
         <div className="space-y-6 p-6">
             <UnderDevelopmentBanner />
-            <div className="grid grid-cols-12 gap-6">
+            <div >
                 {/* Main Content - 8 columns */}
                 <div className="col-span-8 space-y-6">
                     {/* Medical Details */}
@@ -52,9 +53,9 @@ function PageInner() {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="w-1/4">Date</TableHead>
-                                        <TableHead className="w-1/3">Risk</TableHead>
-                                        <TableHead className="w-2/5">Plan of Management</TableHead>
+                                        <TableHead className="min-w-[130px]">Date</TableHead>
+                                        <TableHead className="">Risk</TableHead>
+                                        <TableHead className="">Plan of Management</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -84,94 +85,11 @@ function PageInner() {
                     </DetailPanelCard>
 
                     {/* Recent Lab Reports and Tests & Scans */}
-                    <DetailPanelCard>
-                        <DetailPanelHeader>
-                            <DetailPanelTitle>Recent Lab Reports and Tests & Scans</DetailPanelTitle>
-                        </DetailPanelHeader>
-                        <DetailPanelContent className="p-0">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead className="w-1/4">Test Type</TableHead>
-                                        <TableHead className="w-1/4">Date</TableHead>
-                                        <TableHead className="w-1/4">Result</TableHead>
-                                        <TableHead className="w-1/4">Status</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    <TableRow>
-                                        <TableCell className="font-medium">Blood Test</TableCell>
-                                        <TableCell>Nov 15, 2025</TableCell>
-                                        <TableCell>Hemoglobin: 12.5 g/dL, WBC: 8.2 K/μL</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell className="font-medium">Ultrasound Scan</TableCell>
-                                        <TableCell>Nov 10, 2025</TableCell>
-                                        <TableCell>Normal fetal development - 20 weeks</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell className="font-medium">Blood Sugar Test</TableCell>
-                                        <TableCell>Nov 5, 2025</TableCell>
-                                        <TableCell>Fasting: 95 mg/dL, Postprandial: 140 mg/dL</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell className="font-medium">Thyroid Function</TableCell>
-                                        <TableCell>Oct 28, 2025</TableCell>
-                                        <TableCell>TSH: 2.1 mIU/L, T3: 1.2 ng/mL, T4: 8.5 μg/dL</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell className="font-medium">Urine Analysis</TableCell>
-                                        <TableCell>Oct 20, 2025</TableCell>
-                                        <TableCell>Protein: Negative, Glucose: Negative</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                    <TableRow>
-                                        <TableCell className="font-medium">ECG Report</TableCell>
-                                        <TableCell>Oct 15, 2025</TableCell>
-                                        <TableCell>Normal sinus rhythm</TableCell>
-                                        <TableCell className="text-green-600">Normal</TableCell>
-                                    </TableRow>
-                                </TableBody>
-                            </Table>
-                        </DetailPanelContent>
-                    </DetailPanelCard>
+                    <LabTestScanReport />
                 </div>
-
-                {/* Sidebar - 4 columns */}
-                <div className="col-span-4 space-y-6">
-                    {/* Visit Timeline */}
-                    <DetailPanelCard>
-                        <DetailPanelHeader>
-                            <DetailPanelTitle>Visit Timeline</DetailPanelTitle>
-                        </DetailPanelHeader>
-                        <DetailPanelContent className="p-4 space-y-4">
-                            <DetailPanelItem label="Nov 15, 2025" value="Initial Consultation - BP: 120/80" />
-                            <DetailPanelItem label="Nov 10, 2025" value="Ultrasound Scan - Normal" />
-                            <DetailPanelItem label="Nov 5, 2025" value="Blood Tests - All Normal" />
-                            <DetailPanelItem label="Oct 28, 2025" value="Routine Checkup - Weight: 65kg" />
-                            <DetailPanelItem label="Oct 20, 2025" value="ANC Visit - Fetal Heart: 150 bpm" />
-                            <DetailPanelItem label="Oct 15, 2025" value="Registration - LMP: Aug 15, 2025" />
-                        </DetailPanelContent>
-                    </DetailPanelCard>
-
-                    {/* Contact Details */}
-                    <DetailPanelCard>
-                        <DetailPanelHeader>
-                            <DetailPanelTitle>Contact Details</DetailPanelTitle>
-                        </DetailPanelHeader>
-                        <DetailPanelContent className="p-4 space-y-4">
-                            <DetailPanelItem label="Phone" value={patient.phone} />
-                            {patient.phoneSecondary && <DetailPanelItem label="Secondary Phone" value={patient.phoneSecondary} />}
-                            {patient.whatsappNo && <DetailPanelItem label="WhatsApp" value={patient.whatsappNo} />}
-                            <DetailPanelItem label="Email" value={patient.email || "Not provided"} />
-                            <DetailPanelItem label="Address" value={`${patient.addressLine1}${patient.addressLine2 ? ', ' + patient.addressLine2 : ''}, ${patient.city}, ${patient.state}, ${patient.country} - ${patient.pincode}`} />
-                        </DetailPanelContent>
-                    </DetailPanelCard>
-                </div>
+                
+               
+                
             </div>
         </div>
     );

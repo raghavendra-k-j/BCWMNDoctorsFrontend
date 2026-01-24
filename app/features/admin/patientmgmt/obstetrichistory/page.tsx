@@ -41,7 +41,7 @@ function PageInner() {
 
   useEffect(() => {
     if (patientId) {
-      store.loadObstetricHistory(Number(patientId));
+      store.loadObstetricHistory(patientId);
     }
   }, [patientId, store]);
 

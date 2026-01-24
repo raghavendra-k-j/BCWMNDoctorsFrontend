@@ -112,7 +112,7 @@ export class ObstetricHistoryStore {
     return this.modalEditingIndex !== null;
   }
 
-  private patientId: number | null = null;
+  private patientId: string | null = null;
   private initialPregnancySummary: {
     gravida: string;
     para: string;
@@ -802,6 +802,8 @@ export class ObstetricHistoryStore {
       throw new Error("Patient ID is missing");
     }
 
+    const patientId = this.patientId; // Store in local variable for type safety
+
     if (!this.hasAnyModalData()) {
       toast.error(this.t("validation.at_least_one_field", { ns: obstetricHistoryNamespace }));
       throw new Error("No data to save");
@@ -864,7 +866,7 @@ export class ObstetricHistoryStore {
         }
 
         const result = await updateObstetricHistory(
-          this.patientId,
+          patientId,
           pregnancyNo,
           historyPayload
         );
@@ -905,7 +907,7 @@ export class ObstetricHistoryStore {
       } else {
         logger.info("=== Creating obstetric history record ===");
 
-        const result = await createObstetricHistory(this.patientId, historyPayload);
+        const result = await createObstetricHistory(patientId, historyPayload);
 
         if (result.isData()) {
           logger.info("Obstetric history created:", result.data);
@@ -996,7 +998,7 @@ export class ObstetricHistoryStore {
     this.isEditingSummary = !this.hasSummaryData;
   }
 
-  async loadObstetricHistory(patientId: number) {
+  async loadObstetricHistory(patientId: string) {
     this.patientId = patientId;
     logger.info("===  Loading obstetric history ===");
 
@@ -1123,6 +1125,8 @@ export class ObstetricHistoryStore {
       return false;
     }
 
+    const patientId = this.patientId; // Store in local variable for type safety
+
     if (!this.hasAnySummaryData()) {
       toast.error(this.t("validation.at_least_one_field", { ns: obstetricHistoryNamespace }));
       return false;
@@ -1156,10 +1160,10 @@ export class ObstetricHistoryStore {
       // If no summary data exists, create new summary, otherwise update
       if (!this.hasSummaryData) {
         logger.info(" Creating new obstetric summary");
-        summaryResult = await createObstetricSummary(this.patientId, summaryPayload);
+        summaryResult = await createObstetricSummary(patientId, summaryPayload);
       } else {
         logger.info("Updating existing obstetric summary");
-        summaryResult = await updateObstetricSummary(this.patientId, summaryPayload);
+        summaryResult = await updateObstetricSummary(patientId, summaryPayload);
       }
 
       if (!summaryResult.isData()) {

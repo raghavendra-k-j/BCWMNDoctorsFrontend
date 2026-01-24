@@ -42,7 +42,7 @@ export function ObstetricHistorySection() {
 
   const handleRetry = () => {
     if (patientId) {
-      store.loadObstetricHistory(Number(patientId));
+      store.loadObstetricHistory(patientId);
     }
   };
 

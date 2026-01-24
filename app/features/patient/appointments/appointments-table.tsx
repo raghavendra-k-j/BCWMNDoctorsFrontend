@@ -85,7 +85,7 @@ export function AppointmentsTable() {
   const actions = [];
 
   // Allow upload report ONLY for confirmed appointments
-  if (appt.status.isTentative|| appt.status.isConfirmed) {
+  if (appt.status.isConfirmed) {
     actions.push({
       label: t("upload_report_action", { ns: patientNamespace }),
       onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
