@@ -44,8 +44,8 @@ export class GynacService {
     ): Promise<ResEither<AppError, PaginatedVisitHistoryResponse>> {
         try {
             const url = getVisitHistoryEndpoint(patientId);
-            // const response = await api.client.post(url, filters);
-            const response = await api.client.get(url, { params: filters });
+            const response = await api.client.post(url, filters);
+            // const response = await api.client.get(url, { params: filters });
             // Validate and parse the response
             const visitHistory = PaginatedVisitHistoryResponseSchema.parse(response.data);
 

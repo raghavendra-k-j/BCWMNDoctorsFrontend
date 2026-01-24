@@ -56,6 +56,7 @@ export function LMPFormField({ field, label, required }: { field: FieldState<str
                         <Input
                             ref={dateInputRef}
                             type="date"
+                            max={dayjs().format("YYYY-MM-DD")}
                             className="invisible absolute bottom-0 left-0 h-0 w-0"
                             onChange={handleDateChange}
                         />
