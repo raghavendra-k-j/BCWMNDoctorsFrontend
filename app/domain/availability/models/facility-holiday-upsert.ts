@@ -1,3 +1,4 @@
+import { formatLocalDateIso, formatTimeIso } from "@/core/utils/date-fmt";
 import type { JsonObject } from "@/core/types/json";
 import type { Time } from "@/domain/common/types/time";
 
@@ -9,18 +10,24 @@ export class UpsertFacilityUnavailabilityReq {
     startTime: Time | null;
     endTime: Time | null;
     description: string | null;
+    facilityId: number;
+    branchId: number;
+    transId: number;
+    holidayId: number;
 
     constructor({
-        
         reason,
         fromDate,
         toDate,
         isFullDate,
         startTime,
         endTime,
-        description
+        description,
+        facilityId,
+        branchId,
+        transId,
+        holidayId
     }: {
-        
         reason: string;
         toDate: Date;
         fromDate: Date;
@@ -28,8 +35,11 @@ export class UpsertFacilityUnavailabilityReq {
         startTime: Time | null;
         endTime: Time | null;
         description: string | null;
+        facilityId: number;
+        branchId: number;
+        transId: number;
+        holidayId: number;
     }) {
-       
         this.reason = reason;
         this.fromDate = fromDate;
         this.toDate = toDate;
@@ -37,18 +47,31 @@ export class UpsertFacilityUnavailabilityReq {
         this.startTime = startTime;
         this.endTime = endTime;
         this.description = description;
+        this.facilityId = facilityId;
+        this.branchId = branchId;
+        this.transId = transId;
+        this.holidayId = holidayId;
     }
 
     toJson(): JsonObject {
-        return {
-            
+        const json: JsonObject = {
+            holidayId: this.holidayId,
+            holidayDate: formatLocalDateIso(this.fromDate),
+            description: this.description,
+            recurrenceType: "None", // Defaulting to None as it's not in the UI yet
+            fromDate: formatLocalDateIso(this.fromDate),
+            toDate: formatLocalDateIso(this.toDate),
+            transId: this.transId,
             reason: this.reason,
-            fromDate: this.fromDate.toISOString().split('T')[0],
-            toDate: this.toDate.toISOString().split('T')[0],
-            isFullDate: this.isFullDate,
-            startTime: this.startTime ? { hours: this.startTime.hours, minutes: this.startTime.minutes } : null,
-            endTime: this.endTime ? { hours: this.endTime.hours, minutes: this.endTime.minutes } : null,
-            notes: this.description
+            fromTime: this.isFullDate ? null : formatTimeIso(this.startTime),
+            toTime: this.isFullDate ? null : formatTimeIso(this.endTime)
         };
+
+        if (this.transId !== 0) {
+            json.facilityId = this.facilityId;
+            json.branchId = this.branchId;
+        }
+
+        return json;
     }
 }

@@ -32,8 +32,8 @@ export class UpsertDoctorUnavailabilityNewReq {
         this.doctorId = Number(props.doctorId);
         this.batchId = props.batchId || 0;
         this.reason = props.reason;
-        this.fromTime = formatTimeIso(props.fromTime);
-        this.toTime = formatTimeIso(props.toTime);
+        this.fromTime = props.isFullDay ? null : formatTimeIso(props.fromTime);
+        this.toTime = props.isFullDay ? null : formatTimeIso(props.toTime);
         // Use dayjs to format dates as YYYY-MM-DD in local time
         this.leaveFromDate = formatLocalDateIso(props.leaveFromDate);
         this.leaveToDate = formatLocalDateIso(props.leaveToDate);

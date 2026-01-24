@@ -9,7 +9,7 @@ import { TimeValue } from "@/domain/common/models/time-value";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { logger } from "@/core/utils/logger";
-import {queryDoctorUnavailabilitiesEndpoint, upsertDoctorUnavailabilityEndpoint } from "@/features/shared/endpoints/staff-mgmt";
+import { queryDoctorUnavailabilitiesEndpoint, upsertDoctorUnavailabilityEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 // DUMMY DATA AND SERVICES - TO BE REPLACED WITH ACTUAL API CALLS
 
 
@@ -17,7 +17,7 @@ import {queryDoctorUnavailabilitiesEndpoint, upsertDoctorUnavailabilityEndpoint 
 let nextId = 4;
 
 export async function queryDoctorUnavailabilitiesNew(
-    req:{ doctorId: string } & QueryDoctorUnavailabilityNewReq
+    req: { doctorId: string } & QueryDoctorUnavailabilityNewReq
 ): Promise<ResEither<AppError, QueryDoctorUnavailabilityNewRes>> {
     try {
         const response = await api.client.get(queryDoctorUnavailabilitiesEndpoint(req.doctorId));
@@ -61,8 +61,8 @@ export async function upsertDoctorUnavailabilityNew(
 ): Promise<ResEither<AppError, void>> {
     try {
         const response = await api.client.post(upsertDoctorUnavailabilityEndpoint, req);
-        return ResEither.data(undefined);
-    } 
+        return ResEither.data(null as any);
+    }
     catch (error) {
         logger.error("Error saving doctor availability:", error);
         const appError = parseApiError(error);
@@ -79,8 +79,8 @@ export async function deleteDoctorUnavailabilityNew(
         await api.client.post(
             `/dev/api/doctor/nonworkingdays/${doctorId}/${batchId}/cancel`
         );
-        
-        return ResEither.data(undefined);
+
+        return ResEither.data(null as any);
     } catch (error) {
         return ResEither.error(AppError.fromAny(error));
     }

@@ -1,8 +1,9 @@
 import { AppError } from "@/core/error/app-error";
+import { appEnv } from "@/core/config/app-env";
+import { facilityConfig } from "@/core/config/facility-config";
 import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/facility-holiday-upsert";
-import { upsertFacilityUnavailability } from "@/domain/availability/services/availability-service";
-import { getFacilityUnavailabilityById } from "@/domain/availability/services/availability-service";
+import { upsertFacilityUnavailability, updateFacilityUnavailability, getFacilityUnavailabilityById } from "@/domain/availability/services/availability-service";
 import type { TimeValue } from "@/domain/common/models/time-value";
 import { validateReason, validateStartDate, validateEndDate, validateStartTime, validateEndTime, validateNotes } from "@/domain/validation/facility-unavailability-validations";
 import { DataState } from "@/ui/utils/data-state";
@@ -64,6 +65,7 @@ export class UpsertFacilityUnavailabilityStore {
     }
 
     async loadInitialData() {
+        logger.debug("Loading initial data for facility unavailability upsert", { id: this.id });
         if (this.id === null) {
             runInAction(() => {
                 this.initialLoadState = DataState.data(undefined);
@@ -75,7 +77,8 @@ export class UpsertFacilityUnavailabilityStore {
             runInAction(() => {
                 this.initialLoadState = DataState.loading();
             });
-            const facilityUnavailabilityData = (await getFacilityUnavailabilityById(this.id!)).getOrThrow();
+            const result = await getFacilityUnavailabilityById(this.id!);
+            const facilityUnavailabilityData = result.getOrThrow();
             runInAction(() => {
                 this.facilityUnavailability = facilityUnavailabilityData;
                 this.initialLoadState = DataState.data(undefined);
@@ -83,6 +86,7 @@ export class UpsertFacilityUnavailabilityStore {
             this.populateInitData();
         }
         catch (error) {
+            logger.error("Failed to load facility unavailability data", error);
             const appError = AppError.fromAny(error);
             this.initialLoadState = DataState.error(appError);
         }
@@ -190,7 +194,9 @@ export class UpsertFacilityUnavailabilityStore {
         }
         try {
             logger.debug("Submitting facility unavailability form");
-            this.submissionState = DataState.loading();
+            runInAction(() => {
+                this.submissionState = DataState.loading();
+            });
             const upsertRequest = new UpsertFacilityUnavailabilityReq({
                 reason: this.reason.value,
                 fromDate: this.fromDate.value!,
@@ -198,19 +204,33 @@ export class UpsertFacilityUnavailabilityStore {
                 isFullDate: this.isFullDate,
                 startTime: this.isFullDate ? null : this.startTime.value,
                 endTime: this.isFullDate ? null : this.endTime.value,
-                description: this.description.value || null
+                description: this.description.value || null,
+                facilityId: appEnv.facilityId,
+                branchId: appEnv.branchId,
+                transId: this.id ?? 0,
+                holidayId: this.facilityUnavailability?.holidayId ?? 0
             });
             logger.debug("Upsert request prepared", upsertRequest);
-            const savedId = (await upsertFacilityUnavailability(upsertRequest)).getOrThrow();
+            let savedId: number;
+            if (this.isEditMode) {
+                (await updateFacilityUnavailability(appEnv.facilityId, this.id!, upsertRequest)).getOrThrow();
+                savedId = this.id!;
+            } else {
+                savedId = (await upsertFacilityUnavailability(upsertRequest)).getOrThrow();
+            }
             logger.debug("Facility unavailability upserted successfully with ID:", savedId);
-            this.submissionState = DataState.data(savedId);
+            runInAction(() => {
+                this.submissionState = DataState.data(savedId);
+            });
             toast.success(`Saved successfully`);
             this.onSave(savedId);
         }
         catch (error) {
             logger.error("Failed to submit facility unavailability form", error);
             const appError = AppError.fromAny(error);
-            this.submissionState = DataState.error(appError);
+            runInAction(() => {
+                this.submissionState = DataState.error(appError);
+            });
             toast.error(appError.message, {
                 description: appError.description
             });
