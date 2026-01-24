@@ -39,22 +39,38 @@ export async function queryDoctorUnavailabilitiesNew(
     }
 }
 
-// export async function getDoctorUnavailabilityNewById(
-//     id: number
-// ): Promise<ResEither<AppError, DoctorUnavailabilityNew>> {
-//     try {
-//         // Simulate API delay
-//         await new Promise(resolve => setTimeout(resolve, 300));
+export async function getDoctorUnavailabilityNewById(
+    doctorId: string,
+    batchId: number
+): Promise<ResEither<AppError, DoctorUnavailabilityNew>> {
+    try {
+        const response = await api.client.get(`/dev/api/doctor/nonworkingdays/${doctorId}/${batchId}`);
+        // Backend returns an array -> first element contains the details
+        const item = response.data?.[0];
+        if (!item) {
+            return ResEither.error(new AppError({ message: "Not Found", description: "Doctor unavailability not found", code: "404" }));
+        }
+        return ResEither.data(DoctorUnavailabilityNew.fromJson(item));
+    } catch (error) {
+        return ResEither.error(AppError.fromAny(error));
+    }
+}
 
-//         const item = dummyData.find(item => item.id === id);
-//         if (!item) {
-//             return ResEither.error(AppError.fromAny(new Error(`Doctor unavailability with id ${id} not found`)));
-//         }
-//         return ResEither.data(item);
-//     } catch (error) {
-//         return ResEither.error(AppError.fromAny(error));
-//     }
-// }
+export async function updateDoctorUnavailabilityNew(
+    doctorId: string,
+    batchId: number,
+    req: UpsertDoctorUnavailabilityNewReq
+): Promise<ResEither<AppError, void>> {
+    try {
+        await api.client.post(`/dev/api/doctor/nonworkingdays/${doctorId}/${batchId}/update`, req);
+        return ResEither.data(null as any);
+    }
+    catch (error) {
+        logger.error("Error updating doctor availability:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
 
 export async function upsertDoctorUnavailabilityNew(
     req: UpsertDoctorUnavailabilityNewReq

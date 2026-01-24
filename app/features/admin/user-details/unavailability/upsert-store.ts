@@ -1,7 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { DoctorUnavailabilityNew } from "@/domain/availability/models/doctor-unavailability-new";
 import { UpsertDoctorUnavailabilityNewReq } from "@/domain/availability/models/upsert-doctor-unavailability-new-models";
-import { upsertDoctorUnavailabilityNew } from "@/domain/availability/services/doctor-unavailability-new-service";
+import { upsertDoctorUnavailabilityNew, updateDoctorUnavailabilityNew, getDoctorUnavailabilityNewById } from "@/domain/availability/services/doctor-unavailability-new-service";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import type { TimeValue } from "@/domain/common/models/time-value";
 import { validateReason, validateStartDate, validateEndDate, validateStartTime, validateEndTime, validateNotes } from "@/domain/validation/doctor-unavailability-new-validations";
@@ -45,7 +45,7 @@ export class UpsertDoctorUnavailabilityStore {
     saveState: DataState<void> = DataState.init();
 
     constructor(props: UpsertDoctorUnavailabilityStoreProps) {
-        this.staffId = props.staffId;
+        this.staffId = props.staffId as StaffId;
         this.id = props.id;
         this.onClose = props.onClose;
         this.onSave = props.onSave;
@@ -162,9 +162,9 @@ export class UpsertDoctorUnavailabilityStore {
             runInAction(() => {
                 this.initialLoadState = DataState.loading();
             });
-            //const fetched = (await getDoctorUnavailabilityNewById(this.id!)).getOrThrow();
+            const fetched = (await getDoctorUnavailabilityNewById(this.staffId, this.id!)).getOrThrow();
             runInAction(() => {
-                //this.unavailability = fetched;
+                this.unavailability = fetched;
                 this.initialLoadState = DataState.data(undefined);
             });
             this.populateInitData();
@@ -208,7 +208,7 @@ export class UpsertDoctorUnavailabilityStore {
             });
 
             const upsertRequest = new UpsertDoctorUnavailabilityNewReq({
-                id: 0, // For new records, or if we have a separate ID we should use it. 
+                id: (this.unavailability as any)?.doctorNonworkingDaysId ?? 0,
                 batchId: this.id, // Current item ID is the batchId
                 doctorId: this.staffId,
                 reason: this.reason.value,
@@ -220,14 +220,13 @@ export class UpsertDoctorUnavailabilityStore {
                 description: this.description.value || null
             });
 
-            console.log('upsertRequest:', upsertRequest);
-            console.log('upsertRequest.doctorId:', upsertRequest.doctorId);
+            logger.debug('upsertRequest:', upsertRequest);
 
-            const savedId = (await upsertDoctorUnavailabilityNew(upsertRequest));
-            if (savedId.isError()) {
-                throw savedId.error;
+            if (this.isEditMode) {
+                (await updateDoctorUnavailabilityNew(this.staffId, this.id!, upsertRequest)).getOrThrow();
+            } else {
+                (await upsertDoctorUnavailabilityNew(upsertRequest)).getOrThrow();
             }
-
 
             runInAction(() => {
                 this.saveState = DataState.data(undefined);

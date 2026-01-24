@@ -26,7 +26,7 @@ export class DoctorUnavailabilityStore {
     unavailabilityListState: DataState<QueryDoctorUnavailabilityNewRes> = DataState.init();
 
     isUpsertDrawerOpen: boolean = false;
-    unavailabilityId: number | null = null;
+    unavailabilityBatchId: number | null = null;
 
     isDeleteConfirmationOpen: boolean = false;
     deletingItem: DeletingItem | null = null;  // Changed to store both id and batchId
@@ -45,6 +45,7 @@ export class DoctorUnavailabilityStore {
             unavailabilityListState: observable.ref,
 
             isUpsertDrawerOpen: observable,
+            unavailabilityBatchId: observable,
             openUpsertDrawer: action,
             closeUpsertDrawer: action,
 
@@ -129,8 +130,8 @@ export class DoctorUnavailabilityStore {
         }
     }
 
-    onClickEdit(id: number) {
-        this.openUpsertDrawer(id);
+    onClickEdit(batchId: number) {
+        this.openUpsertDrawer(batchId);
     }
 
     onClickDelete(id: number, batchId: number) {
@@ -147,14 +148,14 @@ export class DoctorUnavailabilityStore {
         this.deletingItem = null;
     }
 
-    openUpsertDrawer(id: number | null = null) {
-        this.unavailabilityId = id;
+    openUpsertDrawer(batchId: number | null = null) {
+        this.unavailabilityBatchId = batchId;
         this.isUpsertDrawerOpen = true;
     }
 
     closeUpsertDrawer() {
         this.isUpsertDrawerOpen = false;
-        this.unavailabilityId = null;
+        this.unavailabilityBatchId = null;
     }
 
     async deleteUnavailability(id: number) {
