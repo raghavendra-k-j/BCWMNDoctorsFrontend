@@ -116,7 +116,7 @@ export function DiagnosisView() {
                             className={cn(
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
                                 row.status === 'CLINICAL'
-                                    ? "bg-white text-green-600 shadow-sm"
+                                    ? "bg-white text-indigo-600 shadow-sm"
                                     : "text-gray-400 hover:text-gray-600"
                             )}
                         >
@@ -160,13 +160,13 @@ export function DiagnosisView() {
         },
         {
             id: "notes",
-            header: "Notes",
+            header: "Advice",
             // width: "25%", // remaining
             cellRender: (row) => (
                 <div className="flex items-center gap-2">
                     <Textarea
                         rows={1}
-                        placeholder="Add notes..."
+                        placeholder="Add Advice..."
                         value={row.notes}
                         onChange={(e) => store.updateDiagnosisRow(row.id, 'notes', e.target.value)}
                         className="min-h-[36px] text-xs py-1"
@@ -246,7 +246,7 @@ export function DiagnosisView() {
         },
         {
             id: "notes",
-            header: "Notes",
+            header: "Advice",
             width: "20%",
             cellRender: (row) => <div className="text-sm italic text-gray-500">{row.notes || "-"}</div>
         },
@@ -339,13 +339,13 @@ export function DiagnosisView() {
         },
         {
             id: "edit_notes",
-            header: "Edit Notes",
+            header: "Edit Advice",
             width: "20%",
             minWidth: 200,
             cellRender: (row) => (
                 <Textarea
                     rows={1}
-                    placeholder="Add notes..."
+                    placeholder="Add Advice..."
                     value={row.notes || ""}
                     onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'notes', e.target.value)}
                     className="min-h-[36px] text-xs py-1"

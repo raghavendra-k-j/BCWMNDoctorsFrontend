@@ -1,7 +1,7 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint } from "./gayne-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint } from "./gayne-endpoints";
 import {
     VisitNumberResponseSchema,
 
@@ -31,6 +31,20 @@ export class GynacService {
     static async createVisit(data: CreateGynacVisitReq): Promise<ResEither<AppError, any>> {
         try {
             const url = createVisitEndpoint;
+            const response = await api.client.post(url, data);
+            return ResEither.data(response.data);
+        } catch (e) {
+            return ResEither.error(AppError.fromAny(e));
+        }
+    }
+
+    static async updateVisit(
+        patientId: string,
+        visitId: string,
+        data: CreateGynacVisitReq
+    ): Promise<ResEither<AppError, any>> {
+        try {
+            const url = updateVisitEndpoint(patientId, visitId);
             const response = await api.client.post(url, data);
             return ResEither.data(response.data);
         } catch (e) {

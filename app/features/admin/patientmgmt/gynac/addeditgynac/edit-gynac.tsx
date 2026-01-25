@@ -32,9 +32,15 @@ interface AncEditPageProps {
 export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
   const storeRef = useRef<GynacAddStore | null>(null)
   const sessionStore = useSessionStore()
+  const { visitId } = useParams()
+  // ref to track previous visitId to detect changes
+  const lastVisitIdRef = useRef<string | undefined>(visitId);
 
-  if (!storeRef.current) {
+  // Re-initialize store if visitId changes (handle route change without unmount)
+  // Or if it's the first render
+  if (!storeRef.current || (visitId && lastVisitIdRef.current !== visitId)) {
     storeRef.current = new GynacAddStore(sessionStore)
+    lastVisitIdRef.current = visitId;
   }
 
   return (
@@ -68,7 +74,8 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
     }
 
     if (patientId) {
-      store.loadAppointmentDetails(patientId)
+      // Pass isEditMode=true if we have a visitId or editData
+      store.loadAppointmentDetails(patientId, !!visitId || !!editData)
     }
   }, [editData, visitId, store, patientId])
 
@@ -103,7 +110,8 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
 
       <Observer>
         {() => {
-          if (store.initDataLoadState?.isLoading) return <AdminPageLoader />
+          // Use isPending to catch both INIT and LOADING states
+          if (store.initDataLoadState?.isPending) return <AdminPageLoader />
           if (store.initDataLoadState?.isError)
             return (
               <AdminPageError

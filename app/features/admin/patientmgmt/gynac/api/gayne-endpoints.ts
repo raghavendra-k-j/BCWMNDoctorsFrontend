@@ -1,4 +1,5 @@
 export const getVisitNumberEndpoint = (patientId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}`;
 export const createVisitEndpoint = `/dev/api/patient/gynaecologicalvisit`;
+export const updateVisitEndpoint = (patientId: string, visitId: string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/update`;
 export const getVisitHistoryEndpoint = (patientId: number | string) => `/dev/api/patient/gynaecologicalvisit/visithistory/${patientId}`;
 export const getVisitDetailsEndpoint = (patientId: number | string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}`;

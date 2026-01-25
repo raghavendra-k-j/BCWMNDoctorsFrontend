@@ -54,9 +54,9 @@ export function InvestigationsView() {
                         <TextareaFormField
                             id="input-advice"
                             className="col-span-12 md:col-span-4"
-                            label={t("management.advice")}
+                            label={t("management.remarks")}
                             field={store.advice}
-                            placeholder="Enter advice"
+                            placeholder="Enter Remarks"
                         />
                     </div>
                 </FormSectionContent>
