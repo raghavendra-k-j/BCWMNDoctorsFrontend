@@ -1,4 +1,4 @@
-import React from "react";
+import { useState, useMemo } from "react";
 import { Observer } from "mobx-react-lite";
 import { toast } from "sonner";
 import { usegyaneStore } from "../addeditgynac/context";
@@ -35,7 +35,7 @@ export function DiagnosisView() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
 
-    const columns: TableWithFormColumn<any>[] = [
+    const columns: TableWithFormColumn<any>[] = useMemo(() => [
         {
             id: "diagnosis",
             header: "Diagnosis Search",
@@ -183,9 +183,9 @@ export function DiagnosisView() {
                 </div>
             )
         }
-    ];
+    ], [store]);
 
-    const activeColumns: TableWithFormColumn<any>[] = [
+    const activeColumns: TableWithFormColumn<any>[] = useMemo(() => [
         {
             id: "diagnosis",
             header: "Diagnosis",
@@ -273,7 +273,7 @@ export function DiagnosisView() {
         },
         {
             id: "edit_origin",
-            header: "Edit Origin",
+            header: "New Origin",
             width: "15%",
             minWidth: 160,
             cellRender: (row) => (
@@ -281,10 +281,10 @@ export function DiagnosisView() {
                     <div className="inline-flex bg-gray-100 rounded-md p-0.5">
                         <button
                             type="button"
-                            onClick={() => store.updateActiveDiagnosisRow(row.id, 'status', 'CLINICAL')}
+                            onClick={() => store.updateActiveDiagnosisRow(row.id, 'newStatus', 'CLINICAL')}
                             className={cn(
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
-                                row.status === 'CLINICAL'
+                                row.newStatus === 'CLINICAL'
                                     ? "bg-white text-indigo-600 shadow-sm"
                                     : "text-gray-400 hover:text-gray-600"
                             )}
@@ -293,10 +293,10 @@ export function DiagnosisView() {
                         </button>
                         <button
                             type="button"
-                            onClick={() => store.updateActiveDiagnosisRow(row.id, 'status', 'CONFIRMED')}
+                            onClick={() => store.updateActiveDiagnosisRow(row.id, 'newStatus', 'CONFIRMED')}
                             className={cn(
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
-                                row.status === 'CONFIRMED'
+                                row.newStatus === 'CONFIRMED'
                                     ? "bg-white text-green-600 shadow-sm"
                                     : "text-gray-400 hover:text-gray-600"
                             )}
@@ -309,17 +309,17 @@ export function DiagnosisView() {
         },
         {
             id: "edit_plan",
-            header: "Edit Treatment / Plan",
+            header: "New Treatment / Plan",
             width: "15%",
             minWidth: 140,
             cellRender: (row) => {
                 const planOptions = ["Medical", "Surgery", "Mirena", "Conservative", "Referral"];
-                const currentPlan = row.plan || "";
+                const currentPlan = row.newPlan || "";
 
                 return (
                     <Select
                         value={currentPlan}
-                        onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'plan', val)}
+                        onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'newPlan', val)}
                     >
                         <SelectTrigger className="h-9 w-full">
                             <SelectValue placeholder="Select Plan..." />
@@ -339,22 +339,22 @@ export function DiagnosisView() {
         },
         {
             id: "edit_notes",
-            header: "Edit Advice",
+            header: "New Advice",
             width: "20%",
             minWidth: 200,
             cellRender: (row) => (
                 <Textarea
                     rows={1}
                     placeholder="Add Advice..."
-                    value={row.notes || ""}
-                    onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'notes', e.target.value)}
+                    value={row.newNotes || ""}
+                    onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'newNotes', e.target.value)}
                     className="min-h-[36px] text-xs py-1"
                 />
             )
         }
-    ];
+    ], [store]);
 
-    const previousColumns: TableWithFormColumn<any>[] = [
+    const previousColumns: TableWithFormColumn<any>[] = useMemo(() => [
         {
             id: "diagnosis",
             header: "Diagnosis",
@@ -401,7 +401,7 @@ export function DiagnosisView() {
             width: "10%",
             cellRender: () => <div className="text-sm text-gray-500">{formatDate(new Date())}</div>
         }
-    ];
+    ], []);
 
     return (
         <FormCard>

@@ -66,6 +66,9 @@ export interface DiagnosisRow {
   status: 'CLINICAL' | 'CONFIRMED';
   plan: string;
   notes: string;
+  newPlan?: string;
+  newNotes?: string;
+  newStatus?: 'CLINICAL' | 'CONFIRMED';
   action?: string;
 }
 
@@ -1439,6 +1442,46 @@ export class GynacAddStore {
     runInAction(() => {
       if (result.isData()) {
         this.previousVisitData = result.getData();
+
+        // Populate Active Diagnoses for Review in Add Mode
+        // If we are adding a new visit, the "active" list comes from:
+        // 1. Previous active diagnoses (diagnosisFollowupEntityList)
+        // 2. Newly created diagnoses in the previous visit (diagnosisEntityList)
+        if (!this.editData) {
+          const prevFollowUps = this.previousVisitData.diagnosisFollowupEntityList || [];
+          const prevNewDiagnoses = this.previousVisitData.diagnosisEntityList || [];
+
+          const mappedFollowUps = prevFollowUps.map((d: any, index: number) => ({
+            id: `active-prev-${index + 1}`,
+            diagnosis: d.diagnosis || "",
+            icd: d.icdCode || "",
+            status: d.diagnosisStatus || "CLINICAL",
+            plan: d.treatment || "",
+            notes: d.notes || "",
+            newPlan: "",
+            newNotes: "",
+            newStatus: "CLINICAL", // Default for new action
+            visitDate: d.visitDate ? new Date(d.visitDate) : new Date(),
+            action: undefined
+          }));
+
+          const mappedNewDiagnoses = prevNewDiagnoses.map((d: any, index: number) => ({
+            id: `active-new-${index + 1}`,
+            diagnosis: d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
+            icd: d.icdCode || "",
+            status: d.diagnosisInitialStatus || "CLINICAL",
+            plan: d.diagnosisTreatment || "",
+            notes: d.notes || "",
+            newPlan: "",
+            newNotes: "",
+            newStatus: "CLINICAL",
+            visitDate: this.previousVisitData.visitHeaderEntity?.visitDate ? new Date(this.previousVisitData.visitHeaderEntity.visitDate) : new Date(),
+            action: undefined
+          }));
+
+          this.activeDiagnoses = [...mappedFollowUps, ...mappedNewDiagnoses];
+        }
+
       } else {
         this.previousVisitData = null;
       }
