@@ -216,7 +216,7 @@ export class CalendarViewStore {
     return this.appointments.filter((apt) => {
       const matchesSearch =
         this.searchQuery === "" ||
-        apt.code.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        apt.id.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
         apt.patientName
           .toLowerCase()
           .includes(this.searchQuery.toLowerCase()) ||

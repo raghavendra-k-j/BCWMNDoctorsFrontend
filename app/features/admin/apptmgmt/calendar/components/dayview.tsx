@@ -40,7 +40,7 @@ export const AppointmentCard: React.FC<{
     <div
       onClick={onClick}
       className={`${statusColor} rounded-md px-3 py-2 text-sm-m hover:brightness-95 transition-all cursor-pointer flex items-center gap-3 shadow-sm border border-black/5 z-10 w-full group/apt`}
-      title={`${appointment.patientName} | ${appointment.code} | ${appointment.doctorName} | ${appointment.status} | ${appointment.paymentStatus}`}
+      title={`${appointment.patientName} | ${appointment.id} | ${appointment.doctorName} | ${appointment.status} | ${appointment.paymentStatus}`}
     >
       <span className="font-medium text-sm whitespace-nowrap shrink-0">
         {appointment.startTime}
@@ -57,7 +57,7 @@ export const AppointmentCard: React.FC<{
       </div>
 
       <span className="opacity-60 font-medium text-xs truncate shrink-0">
-        {appointment.code}
+        {appointment.id}
       </span>
     </div>
   );

@@ -3,7 +3,6 @@ import { z } from 'zod';
 // Schema for API Appointment response
 export const ApiAppointmentSchema = z.object({
     apptId: z.string(),
-    apptCode: z.string(),
     slotStartsAt: z.string().transform(str => new Date(str)),
     slotEndsAt: z.string().transform(str => new Date(str)),
     patientName: z.string(),
@@ -25,7 +24,6 @@ export type ApiAppointment = z.infer<typeof ApiAppointmentSchema>;
 // Calendar Appointment Model
 export interface CalendarAppointment {
     id: string;
-    code: string;
     date: Date;
     startTime: string;
     endTime: string;
@@ -64,7 +62,6 @@ export function parseCalendarAppointment(apiAppt: ApiAppointment): CalendarAppoi
 
     return {
         id: apiAppt.apptId,
-        code: apiAppt.apptCode,
         date: startDate,
         startTime: startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
         endTime: endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
