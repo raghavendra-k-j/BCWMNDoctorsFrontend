@@ -14,7 +14,7 @@ import {
 
 export type PregnancyDetailsDto = {
     patientPregId?: number | null;
-    patientId: number;
+    patientId: string;
     lmpDate?: string | null;
     eddDate?: string | null;
     scanEDD?: string | null;
@@ -93,7 +93,7 @@ export async function createPregnancy(
  * POST - Update existing pregnancy
  */
 export async function updatePregnancy(
-    patientId: number,
+    patientId: string,
     patientPregId: number,
     payload: PregnancyDetailsDto
 ): Promise<ResEither<AppError, PregnancyDetailsDto>> {

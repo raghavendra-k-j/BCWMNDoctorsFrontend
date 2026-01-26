@@ -88,6 +88,9 @@
 	--color-pink-on-soft: var(--color-pink-800);
 	--color-rose-soft: var(--color-rose-100);
 	--color-rose-on-soft: var(--color-rose-800);
+	
+	
+	--accordion-bg-hover:   oklch(0.36 0.145 260);
 }
 
 

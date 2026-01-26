@@ -67,7 +67,7 @@ export function ObstetricHistoryReadView({
         { id: "weight", header: "Birth Weight (g)*", cellRender: (_, i) => weights[i] || "-" },
     ];
 
-    const processedComplications = getProcessedComplications(row.risks.value, row.remarks.value);
+    const processedComplications = getProcessedComplications(row.risks.value, row.remarks.value, row.originalApiData);
     const complicationColumns: ReadViewTableColumn<any>[] = [
         { id: "name", header: "Complication", cellRender: (comp) => <span className="text-destructive font-semibold">{comp.name}</span> },
         {
@@ -173,29 +173,50 @@ export function ObstetricHistoryReadView({
 }
 
 
-function getProcessedComplications(risks: string | null, remarks: string | null) {
+function getProcessedComplications(risks: string | null, remarks: string | null, originalApiData?: any) {
+    // 1. Prioritize structured data from API
+    if (originalApiData?.risks && Array.isArray(originalApiData.risks) && originalApiData.risks.length > 0) {
+        return originalApiData.risks.map((r: any) => ({
+            name: r.complication,
+            isRisk: true, // Assuming if it's in the list, it's a risk. Or verify r.isRisk?
+            management: r.planOfmanagement || "-"
+        }));
+    }
+
+    // 2. Fallback: Parse from flattening strings (Legacy support)
     const riskSet = new Set((risks || "").split(",").map(s => s.trim()).filter(Boolean));
     const complications: Array<{ name: string; isRisk: boolean; management: string }> = [];
 
-    const remarksParts = (remarks || "").split("; ");
+    // Use original raw remarks if available, as store remarks are likely cleaned
+    const remarksToParse = String(originalApiData?.remarks || remarks || "");
+    const remarksParts = remarksToParse.split("; ");
     remarksParts.forEach(part => {
         if (part.includes(": Plan:")) {
             const [name, rest] = part.split(": Plan:");
+            const riskName = name.replace("Comp: ", "").trim();
             complications.push({
-                name: name.trim(),
-                isRisk: riskSet.has(name.trim()),
+                name: riskName,
+                isRisk: riskSet.has(riskName),
                 management: rest.trim()
             });
-        } else if (riskSet.has(part.trim())) {
-            complications.push({
-                name: part.trim(),
-                isRisk: true,
-                management: "-"
-            });
+            // Remove handled risk from set to avoid dupes
+            riskSet.delete(riskName);
+        } else if (part.includes("Comp:") && !part.includes("Plan:")) {
+            // Just Comp: name
+            const riskName = part.replace("Comp: ", "").trim();
+            if (riskSet.has(riskName)) {
+                complications.push({
+                    name: riskName,
+                    isRisk: true,
+                    management: "-"
+                });
+                riskSet.delete(riskName);
+            }
         }
     });
 
-    if (complications.length === 0 && riskSet.size > 0) {
+    // Add remaining risks from the simple list
+    if (riskSet.size > 0) {
         riskSet.forEach(risk => {
             complications.push({ name: risk, isRisk: true, management: "-" });
         });
