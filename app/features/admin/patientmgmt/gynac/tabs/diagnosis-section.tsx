@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { SquareTab, SquareTabList, SquareTabTrigger, SquareTabContent } from "@/ui/components/tabs/square-tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
-import { Plus, Trash2, Eraser, RotateCw, Activity, History, Eye } from "lucide-react";
+import { Plus, Trash2, Eraser, RotateCw, Activity, History, Eye, ChevronDown } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
 import { Textarea } from "@/ui/components/textarea/textarea";
 import { cn } from "@/ui/utils/cn";
@@ -35,6 +35,7 @@ const MOCK_ICD: Record<string, string> = {
 export function DiagnosisView() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
+    const [isActiveDiagnosesExpanded, setIsActiveDiagnosesExpanded] = useState(true);
 
     const columns: TableWithFormColumn<any>[] = useMemo(() => [
         {
@@ -471,20 +472,35 @@ export function DiagnosisView() {
                                         <div className="space-y-4">
                                             {showActiveDiagnoses && (
                                                 <>
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="w-1 h-6 bg-yellow-400 rounded-full" />
-                                                        <RotateCw className="w-4 h-4 text-yellow-500" />
-                                                        <h3 className="text-sm font-bold text-gray-700 uppercase">Review Active Diagnoses</h3>
-                                                    </div>
-                                                    <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-auto min-h-[100px] max-h-[250px]">
-                                                        <div className="min-w-[1600px]">
-                                                            <TableWithForm
-                                                                columns={activeColumns}
-                                                                data={allDiagnosesForReview}
-                                                                compact
-                                                            />
+                                                    <div className="flex items-center justify-between">
+                                                        <div className="flex items-center gap-2">
+                                                            <div className="w-1 h-6 bg-yellow-400 rounded-full" />
+                                                            <RotateCw className="w-4 h-4 text-yellow-500" />
+                                                            <h3 className="text-sm font-bold text-gray-700 uppercase">Review Active Diagnoses</h3>
                                                         </div>
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={() => setIsActiveDiagnosesExpanded(!isActiveDiagnosesExpanded)}
+                                                            className="h-8 px-2"
+                                                        >
+                                                            <ChevronDown className={cn("w-4 h-4 transition-transform", isActiveDiagnosesExpanded ? "" : "rotate-180")} />
+                                                        </Button>
                                                     </div>
+                                                    {isActiveDiagnosesExpanded && (
+                                                        <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-auto min-h-[100px] max-h-[250px] relative">
+                                                            {/* Continuous vertical divider line */}
+                                                            <div className="absolute top-0 bottom-0 left-[60%] w-0.5 bg-gray-300 pointer-events-none z-10" />
+                                                            <div className="min-w-[1600px]">
+                                                                <TableWithForm
+                                                                    columns={activeColumns}
+                                                                    data={allDiagnosesForReview}
+                                                                    compact
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                 </>
                                             )}
 
