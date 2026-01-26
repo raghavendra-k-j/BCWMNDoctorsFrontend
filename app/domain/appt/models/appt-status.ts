@@ -11,6 +11,8 @@ export class ApptStatus {
     static CONFIRMED = new ApptStatus({ value: "CONFIRMED", label: "Confirmed" });
     static COMPLETED = new ApptStatus({ value: "COMPLETED", label: "Completed" });
     static CANCELLED = new ApptStatus({ value: "CANCELLED", label: "Cancelled" });
+    // TODO: Remove the draft status
+    static DRAFT = new ApptStatus({ value: "DRAFT", label: "Draft" });
 
     public static readonly list: ApptStatus[] = [
         ApptStatus.TENTATIVE,

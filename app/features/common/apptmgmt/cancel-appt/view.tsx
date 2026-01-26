@@ -64,7 +64,7 @@ export function CancelAppointmentDialog(props: CancelDialogProps) {
     return (
         <CancelApptContext.Provider value={store}>
             <ActionDialog open={true} onOpenChange={(open) => !open && props.onClose()}>
-                <ActionDialogContent className="max-w-lg">
+                <ActionDialogContent className="@container max-w-lg">
                     <CancelDialogHeader />
                     <ActionDialogBody className="p-0 max-h-[70vh] overflow-y-auto">
                         <CancelDialogMainContent />
@@ -387,11 +387,12 @@ function CancelDialogFooterView() {
         <ActionDialogFooter className="border-t border-default bg-border-tertiary">
             <Observer>
                 {() => (
-                    <>
+                    <div className="flex flex-col @md:flex-row gap-2 w-full @md:justify-end">
                         <Button
                             variant="outline"
                             onClick={() => store.onClose()}
                             disabled={store.cancelState.isLoading}
+                            className="w-full @sm:w-auto"
                         >
                             {store.isStaffUser 
                                 ? t(`${prefix}.actions.close`) 
@@ -402,11 +403,12 @@ function CancelDialogFooterView() {
                                 variant="destructive"
                                 onClick={() => store.submitCancellation()}
                                 loading={store.cancelState.isLoading}
+                                className="w-full @md:w-auto"
                             >
                                 {t(`${prefix}.actions.confirm`)}
                             </Button>
                         )}
-                    </>
+                    </div>
                 )}
             </Observer>
         </ActionDialogFooter>
