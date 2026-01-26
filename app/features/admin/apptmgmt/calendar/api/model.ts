@@ -33,7 +33,7 @@ export interface CalendarAppointment {
     doctorName: string;
     doctorId: string;
     status: string;
-    paymentStatus?: string|null;
+    paymentStatus?: string | null;
     uid: string;
 }
 
@@ -47,19 +47,19 @@ export interface CalendarDoctor {
 export function parseCalendarAppointment(apiAppt: ApiAppointment): CalendarAppointment {
     const startDate = apiAppt.slotStartsAt;
     const endDate = apiAppt.slotEndsAt;
-    
+
     const firstName = apiAppt.doctorFirstName || '';
     const lastName = apiAppt.doctorLastName || '';
-    
+
     // Use doctorName from API if available, otherwise construct it
     let doctorName = apiAppt.doctorName || '';
     if (!doctorName) {
-        doctorName = firstName || lastName ? ` Dr.${firstName} ${lastName}`.trim() : 'No Doctor';
+        doctorName = firstName || lastName ? ` ${firstName} ${lastName}`.trim() : 'No Doctor';
     }
 
     // If doctorId is unknown but we have a name, use the name as ID to ensure filtering works
-    const doctorId = (apiAppt.doctorId && apiAppt.doctorId !== 'unknown') 
-        ? apiAppt.doctorId 
+    const doctorId = (apiAppt.doctorId && apiAppt.doctorId !== 'unknown')
+        ? apiAppt.doctorId
         : (doctorName !== 'No Doctor' ? doctorName : 'unknown');
 
     return {
@@ -84,5 +84,5 @@ export function extractUniqueDoctors(appointments: CalendarAppointment[]): Calen
             appointments.map(apt => [apt.doctorId, apt.doctorName])
         ).entries()
     ).map(([id, doctorName]) => ({ id, doctorName }))
-    .filter(doctor => doctor.id !== 'unknown'); // Filter out unknown doctors
+        .filter(doctor => doctor.id !== 'unknown'); // Filter out unknown doctors
 }

@@ -24,7 +24,6 @@ import {
 import {
   ViewToggle,
   NavigationButtons,
-  StatusLegend,
   DateRangeDisplay
 } from "./components/calendartopsection";
 import { MonthHeader, DayCell } from "./components/monthview";
@@ -47,10 +46,7 @@ function CalendarControls() {
             />
             <DateRangeDisplay text={store.getDateRangeText()} />
           </div>
-          <StatusLegend
-            getStatusColor={(status) => store.getStatusColor(status)}
-            isUserDoctor={store.isUserDoctor}
-          />
+
         </div>
       )}
     </Observer>

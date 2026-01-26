@@ -4,7 +4,7 @@ import { CalendarViewContext } from "../store";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Button } from "@/ui/components/button";
-import { Filter } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Input } from "@/ui/components/input";
 
 export function CalendarDoctorFilter() {
@@ -62,10 +62,12 @@ export function CalendarDoctorFilter() {
         return (
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="flex items-center gap-2">
-                <Filter size={16} />
-                <span>{selectedDoctor ? selectedDoctor.doctorName : "Filters"}</span>
-              </Button>
+              <button className="h-9 px-3 py-1.5 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-50 transition-colors flex items-center justify-between min-w-[140px] gap-2">
+                <span className="text-sm font-medium text-gray-700 truncate">
+                  {selectedDoctor ? selectedDoctor.doctorName : "All Doctors"}
+                </span>
+                <ChevronDown className="w-4 h-4 text-gray-500" />
+              </button>
             </PopoverTrigger>
 
             <PopoverContent className="w-80 p-0 overflow-hidden">
