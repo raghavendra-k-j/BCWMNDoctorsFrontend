@@ -20,7 +20,7 @@ import { Textarea } from "@/ui/components/textarea/textarea";
 import { cn } from "@/ui/utils/cn";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
-import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
+import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
 import { SearchInput } from "@/ui/components/search-input/search-input";
 
 const MOCK_ICD: Record<string, string> = {
