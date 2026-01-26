@@ -236,7 +236,7 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                                 "bg-gray-50/50 border border-dashed border-gray-200 rounded-lg flex flex-col items-center justify-center text-center transition-all duration-300",
                                 isSidebarsCollapsed ? "p-2 h-12" : "p-6 flex-1"
                             )}>
-                                <span className="text-gray-400 text-sm">No previous visit data available</span>
+                                {/* <span className="text-gray-400 text-sm">No previous visit data available</span> */}
                             </div>
                         )}
                     </div>

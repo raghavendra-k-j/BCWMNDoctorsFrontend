@@ -55,6 +55,8 @@ import {
   buildNumberOfDaysValidator
 } from "@/domain/validation/gynac-validations";
 import type { SessionStore } from "@/features/session/store";
+import type { Branch } from "@/domain/branch-management/models/branch";
+import { getBranchOptions } from "@/domain/patientmgmt/services/patients-service";
 import { PrescriptionStore } from "../presciption/prescription-store";
 import type { PrescriptionData } from "../presciption/prescription-store";
 import { AppointmentDetailsStore } from "../apptdetails/store";
@@ -83,6 +85,10 @@ export class GynacAddStore {
   visitTime!: FieldState<string>;
   seenBy!: FieldState<string>;
   consultationMode!: FieldState<string | null>;
+  visitCategory!: FieldState<string | null>;
+  branch!: FieldState<number | null>;
+  doctorPrivateNotes!: FieldState<string>;
+
 
   // Obstetric History
   menstrualStatus!: FieldState<string | null>;
@@ -198,6 +204,9 @@ export class GynacAddStore {
   private prescriptionIds: Map<number, number> = new Map(); // prescription row index -> prescriptionId
   private investigationIds: Map<number, number> = new Map(); // investigation row index -> investigationId
 
+  // Branch Options
+  branchOptions: Branch[] = [];
+
   // Unsaved Changes Tracking
   private initialFormState: Record<string, any> = {};
   hasFormBeenTouched = false;
@@ -236,6 +245,7 @@ export class GynacAddStore {
     this.setupFollowUpDateCalculation();
     this.setupScreeningReset();
     this.setupMenstrualReset();
+    this.loadBranchOptions();
   }
 
   private setupMenstrualReset() {
@@ -461,6 +471,10 @@ export class GynacAddStore {
       validator: buildSeenByValidator({ isRequired: () => !this.isEdit })
     });
     this.consultationMode = this.form.field<string | null>("consultationMode", "");
+    this.visitCategory = this.form.field<string | null>("visitCategory", "Normal");
+    this.branch = this.form.field<number | null>("branch", null);
+    this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "");
+
 
     // Obstetric History
     this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
@@ -1211,6 +1225,19 @@ export class GynacAddStore {
 
   currentPatientId: string = "";
   currentVisitId: number = 0;
+
+  async loadBranchOptions() {
+    try {
+      const result = await getBranchOptions();
+      if (result.isData()) {
+        runInAction(() => {
+          this.branchOptions = result.getData();
+        });
+      }
+    } catch (error) {
+      console.error("Failed to load branch options:", error);
+    }
+  }
 
   async loadAppointmentDetails(patientId: string, isEditMode: boolean = false) {
     this.currentPatientId = patientId;
